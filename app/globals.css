@@ -39,8 +39,24 @@ a:hover, a:focus-visible {
 }
 
 .grid {
-  width: min(92vw, 92svh, 800px);
+  width: min(92vw, calc(100svh - 10rem), 800px);
+  min-height: 0;
+  flex: none;
   aspect-ratio: 1;
   outline: 2px solid #ccab74;
   outline-offset: 4px;
+}
+
+.grid canvas {
+  display: block;
+}
+
+.battle {
+  gap: 1.5rem;
+}
+
+.status {
+  max-width: 90vw;
+  overflow-wrap: anywhere;
+  font: 0.95rem/1.5 system-ui;
 }
