@@ -15,6 +15,7 @@ export type BattleUnit = {
   hp: number;
   maxHp: number;
   defeated: boolean;
+  fled: boolean;
   hasMoved: boolean;
   movedFrom: Tile | null;
   hasActed: boolean;
@@ -30,8 +31,21 @@ export type AttackEvent = {
   defeated: boolean;
 };
 
+export function isInBattle(unit: BattleUnit) {
+  return !unit.defeated && !unit.fled;
+}
+
+export type Outcome = "victory" | "defeat";
+type BattleEvent =
+  | AttackEvent
+  | { type: "fled"; turn: number; unitId: string; hpAfter: number }
+  | { type: "outcome"; turn: number; outcome: Outcome };
+
 export type BattleState = {
-  log: AttackEvent[];
+  objectives: BattleConfig["objectives"];
+  exit_triggers: BattleConfig["exit_triggers"];
+  outcome: Outcome | null;
+  log: BattleEvent[];
   turn: number;
   phase: "ally" | "enemy";
   selectedUnitId: string | null;
@@ -58,6 +72,7 @@ export function createBattleState(
       ...positions[unit.id],
       stats,
       defeated: false,
+      fled: false,
       hp: stats.hp,
       maxHp: stats.hp,
       hasMoved: false,
@@ -65,7 +80,12 @@ export function createBattleState(
       hasActed: false,
     };
   });
-  return { turn: 1, phase: "ally", selectedUnitId: null, units, log: [] };
+  return {
+    turn: 1, phase: "ally", selectedUnitId: null, units, log: [],
+    objectives: config.objectives,
+    exit_triggers: config.exit_triggers,
+    outcome: null,
+  };
 }
 
 function selectionLocked(state: BattleState) {
@@ -73,20 +93,20 @@ function selectionLocked(state: BattleState) {
 }
 
 export function deselect(state: BattleState): BattleState {
-  if (state.selectedUnitId === null || selectionLocked(state)) return state;
+  if (state.outcome || state.selectedUnitId === null || selectionLocked(state)) return state;
   return { ...state, selectedUnitId: null };
 }
 
 export function selectUnit(state: BattleState, unitId: string): BattleState {
-  if (state.phase !== "ally" || selectionLocked(state)) return state;
+  if (state.outcome || state.phase !== "ally" || selectionLocked(state)) return state;
   const unit = state.units.find(unit => unit.id === unitId);
-  if (!unit || unit.defeated || unit.faction !== "ally" || unit.hasActed) return state;
+  if (!unit || !isInBattle(unit) || unit.faction !== "ally" || unit.hasActed) return state;
   if (state.selectedUnitId === unitId) return deselect(state);
   return { ...state, selectedUnitId: unitId };
 }
 
 export function waitUnit(state: BattleState): BattleState {
-  if (state.selectedUnitId === null) return state;
+  if (state.outcome || state.selectedUnitId === null) return state;
   const units = state.units.map(unit =>
     unit.id === state.selectedUnitId ? { ...unit, hasActed: true, movedFrom: null } : unit
   );
@@ -94,6 +114,7 @@ export function waitUnit(state: BattleState): BattleState {
 }
 
 export function endPhase(state: BattleState): BattleState {
+  if (state.outcome) return state;
   const phase = state.phase === "ally" ? "enemy" : "ally";
   const units = state.units.map(unit =>
     unit.faction === phase ? { ...unit, hasActed: false, hasMoved: false, movedFrom: null } : unit
