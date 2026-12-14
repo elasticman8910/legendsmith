@@ -1,0 +1,116 @@
+import { z } from "zod";
+import { isInBattle, type BattleState, type BattleUnit } from "../engine/core/battleState";
+import { loadRegistries } from "./registries";
+
+const { vocab } = loadRegistries();
+const fate = z.enum(["alive", "alive_critical", "dead", "fled", "captured"]);
+const keyEvent = z.strictObject({
+  tag: z.enum(vocab.event_tags),
+  unit_id: z.string().min(1),
+  detail: z.string().min(1),
+});
+
+export const battleSummarySchema = z.strictObject({
+  schema_version: z.literal("1.0"),
+  outcome: z.enum(["victory", "defeat"]),
+  turns: z.int().positive(),
+  key_events: z.array(keyEvent).max(6),
+  unit_fates: z.record(z.string().min(1), fate),
+}).refine(summary => summary.key_events.every(event =>
+  Object.hasOwn(summary.unit_fates, event.unit_id)
+), "Each event must refer to a unit with a fate");
+
+export type BattleSummary = z.infer<typeof battleSummarySchema>;
+type SummaryResult = { ok: true; summary: BattleSummary } | { ok: false; error: string };
+type Candidate = {
+  priority: number;
+  turn: number;
+  index: number;
+  event: z.infer<typeof keyEvent>;
+};
+
+function unitFate(unit: BattleUnit) {
+  if (unit.defeated) return "dead";
+  if (unit.fled) return "fled";
+  return unit.hp <= unit.maxHp / 4 ? "alive_critical" : "alive";
+}
+
+function percentage(hp: number, unit: BattleUnit) {
+  return Math.round(100 * hp / unit.maxHp);
+}
+
+function failedObjective(state: BattleState) {
+  if (state.outcome !== "defeat") return;
+  for (const objective of state.objectives.lose) {
+    const unit = state.units.find(unit => unit.id === objective.target_id);
+    if (unit && (unit.defeated || (objective.type === "defeat_target" && unit.fled))) {
+      return unit;
+    }
+  }
+}
+
+function keyEvents(state: BattleState) {
+  const units = new Map(state.units.map(unit => [unit.id, unit]));
+  const candidates: Candidate[] = [];
+  const lowest = new Map<string, { hp: number; turn: number; index: number }>();
+
+  state.log.forEach((entry, index) => {
+    if (entry.type === "outcome") return;
+    const { turn } = entry;
+    if (entry.type === "fled") {
+      const unit = units.get(entry.unitId)!;
+      const detail = `escaped at ${percentage(entry.hpAfter, unit)}% HP`;
+      candidates.push({ priority: 3, turn, index, event: { tag: "fled", unit_id: unit.id, detail } });
+      return;
+    }
+
+    const unit = units.get(entry.targetId)!;
+    if (entry.defeated) {
+      const attacker = units.get(entry.attackerId)!;
+      const detail = `defeated by ${attacker.name} on turn ${turn}`;
+      candidates.push({
+        priority: unit.faction === "ally" ? 1 : 4, turn, index,
+        event: { tag: "unit_killed", unit_id: unit.id, detail },
+      });
+    } else if (isInBattle(unit) && entry.targetHpAfter <= unit.maxHp / 4) {
+      const previous = lowest.get(unit.id);
+      if (!previous || entry.targetHpAfter < previous.hp) {
+        lowest.set(unit.id, { hp: entry.targetHpAfter, turn, index });
+      }
+    }
+  });
+
+  for (const [id, { hp, turn, index }] of lowest) {
+    const detail = `survived at ${percentage(hp, units.get(id)!)}% HP, turn ${turn}`;
+    candidates.push({ priority: 2, turn, index, event: { tag: "near_death", unit_id: id, detail } });
+  }
+
+  const events = candidates
+    .sort((a, b) => a.priority - b.priority || a.turn - b.turn || a.index - b.index)
+    .map(candidate => candidate.event);
+  const failed = failedObjective(state);
+  if (failed) {
+    const detail = failed.defeated ? `${failed.name} was defeated` : `${failed.name} fled`;
+    events.unshift({ tag: "objective_failed", unit_id: failed.id, detail });
+  }
+  return events.slice(0, 6);
+}
+
+export function summarizeBattle(state: BattleState): SummaryResult {
+  if (!state.outcome) return { ok: false, error: "The battle is still in progress." };
+
+  const schema = battleSummarySchema.refine(summary =>
+    Object.keys(summary.unit_fates).length === state.units.length &&
+    state.units.every(unit => Object.hasOwn(summary.unit_fates, unit.id)),
+    "Every battle unit must have a fate",
+  );
+  const result = schema.safeParse({
+    schema_version: "1.0",
+    outcome: state.outcome,
+    turns: state.turn,
+    key_events: keyEvents(state),
+    unit_fates: Object.fromEntries(state.units.map(unit => [unit.id, unitFate(unit)])),
+  });
+  if (!result.success) return { ok: false, error: result.error.message };
+  return { ok: true, summary: result.data };
+}
