@@ -58,8 +58,17 @@ export function createBattleState(
   roster: Roster,
 ): BattleState {
   const entries = new Map(roster.units.map(unit => [unit.id, unit]));
+  const counts = new Map<string, number>();
+  for (const unit of config.units) {
+    const { name } = entries.get(unit.roster_ref)!;
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+
+  const seen = new Map<string, number>();
   const units = config.units.map(unit => {
     const { name, stats: base } = entries.get(unit.roster_ref)!;
+    const number = (seen.get(name) ?? 0) + 1;
+    seen.set(name, number);
     const stats = { ...base };
     for (const key of Object.keys(base) as (keyof typeof base)[]) {
       const multiplier = unit.stat_mods?.[key] ?? 1;
@@ -67,7 +76,7 @@ export function createBattleState(
     }
     return {
       id: unit.id,
-      name,
+      name: counts.get(name)! > 1 ? `${name} ${number}` : name,
       faction: unit.faction,
       ...positions[unit.id],
       stats,

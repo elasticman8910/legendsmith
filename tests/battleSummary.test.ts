@@ -66,7 +66,7 @@ test("the failed objective precedes ally deaths in the idle skirmish", () => {
   expect(summary.unit_fates.hero).toBe("dead");
   expect(summary.key_events).toEqual([
     { tag: "objective_failed", unit_id: "hero", detail: "Hero was defeated by Bandit Leader on turn 10" },
-    { tag: "unit_killed", unit_id: "archer", detail: "defeated by Bandit on turn 9" },
+    { tag: "unit_killed", unit_id: "archer", detail: "defeated by Bandit 1 on turn 9" },
   ]);
 });
 

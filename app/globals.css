@@ -63,7 +63,7 @@ a:hover, a:focus-visible {
   font: 0.95rem/1.5 system-ui;
 }
 
-.battle > a {
+header a {
   align-self: flex-start;
   display: flex;
   align-items: center;
@@ -147,4 +147,61 @@ a:hover, a:focus-visible {
 .battle-summary pre {
   white-space: pre-wrap;
   font-size: 0.8rem;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  width: min(100%, 50rem);
+}
+
+header h1 {
+  font-size: clamp(1.25rem, 5vw, 1.75rem);
+  letter-spacing: 0;
+}
+
+header a, header a:hover, header a:focus-visible {
+  background: transparent;
+}
+
+.picker {
+  width: min(100%, 32rem);
+  margin: auto;
+  gap: 1rem;
+  font: 1rem/1.4 system-ui;
+}
+
+.picker h1 {
+  font-size: 2rem;
+}
+
+.picker nav {
+  display: grid;
+  width: 92%;
+  gap: 0.75rem;
+}
+
+.picker nav a {
+  display: grid;
+  align-content: center;
+  gap: 0.25rem;
+  text-align: left;
+  min-height: 44px;
+  padding: 0.8rem 1rem;
+  color: #faf0d9;
+  border: 1px solid #537674;
+  background: #193638;
+}
+
+.picker nav a:is(:hover, :focus-visible) {
+  border-color: #ebc587;
+}
+
+.picker strong {
+  color: #ebc587;
+  font: 1.3rem Georgia, serif;
+}
+
+.picker span {
+  font: 0.9rem/1.4 system-ui;
 }
