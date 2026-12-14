@@ -3,9 +3,10 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import BattleSummary from "./BattleSummary";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { nextEnemyAction } from "../src/engine/core/enemy";
-import { attackUnit } from "../src/engine/core/combat";
+import type { UnitFocus } from "../src/engine/scene/battle";
+import { attackUnit, previewAttack } from "../src/engine/core/combat";
 import { moveUnit, undoMove } from "../src/engine/core/movement";
 import {
   type BattleState, isInBattle, deselect, endPhase, selectUnit, waitUnit,
@@ -51,21 +52,35 @@ export default function BattlePlay({ title, initialState, messages }: Props) {
   const [state, setState] = useState(initialState);
   const selected = state?.units.find(unit => unit.id === state.selectedUnitId);
 
-  const onTile = useCallback((column: number, row: number) => {
-    setState(current => {
-      if (current?.phase !== "ally" || current.outcome) return current;
-      const moved = moveUnit(current, column, row);
-      if (moved !== current) return moved;
-      const unit = current.units.find(unit =>
-        isInBattle(unit) && unit.column === column && unit.row === row
-      );
-      if (unit) {
-        const attacked = attackUnit(current, unit.id);
-        if (attacked !== current) return attacked;
-      }
-      return unit?.faction === "ally" ? selectUnit(current, unit.id) : deselect(current);
-    });
-  }, []);
+  const [focus, setFocus] = useState<UnitFocus>(null);
+  const focused = state?.units.find(unit => unit.id === focus?.id);
+  const shown = focus?.kind === "inspect" ? focused : selected;
+  const preview = state && selected && focused && focus?.kind === "pending"
+    ? previewAttack(state, selected.id, focused.id) : null;
+
+  function apply(next: BattleState | null) {
+    setFocus(null);
+    setState(next);
+  }
+
+  function onTile(column: number, row: number) {
+    if (state?.phase !== "ally" || state.outcome) return;
+    const unit = state.units.find(unit =>
+      isInBattle(unit) && unit.column === column && unit.row === row
+    );
+    if (!unit) {
+      if (preview) return setFocus(null);
+      const moved = moveUnit(state, column, row);
+      return apply(moved === state ? deselect(state) : moved);
+    }
+    if (selected && previewAttack(state, selected.id, unit.id)) {
+      if (preview && focused === unit) return apply(attackUnit(state, unit.id));
+      return setFocus({ kind: "pending", id: unit.id });
+    }
+    const next = selectUnit(state, unit.id);
+    if (next !== state) return apply(next);
+    setFocus({ kind: "inspect", id: unit.id });
+  }
 
   useEffect(() => {
     if (state?.phase !== "enemy" || state.outcome) return;
@@ -77,12 +92,14 @@ export default function BattlePlay({ title, initialState, messages }: Props) {
   }, [state]);
 
   return (
-    <main className="battle">
+    <main className="battle" onClick={event => {
+      if (!(event.target as Element).closest(".grid, button:enabled")) setFocus(null);
+    }}>
       <header>
         <Link href="/battle">Battles</Link>
         <h1>{title}</h1>
       </header>
-      <BattleGrid state={state} onTile={onTile} />
+      <BattleGrid state={state} focus={focus} onTile={onTile} />
       {state && (
         <section className="turn-panel">
           {state.outcome ? (
@@ -98,27 +115,39 @@ export default function BattlePlay({ title, initialState, messages }: Props) {
                 <div>Win: {goals(state, "win")}</div>
                 <div>Lose: {goals(state, "lose") || "all allies are out"}</div>
               </div>
-              <div className="unit-info" style={{ minHeight: selected ? undefined : "auto" }}>
-                {selected ? (
-                  <>
-                    <div>{selected.name} · HP {selected.hp}/{selected.maxHp}{selected.hasMoved && " · Moved"}</div>
-                    <div>Attack {selected.stats.attack} · Defense {selected.stats.defense} · Move {selected.stats.move} · Range {selected.stats.range}</div>
-                  </>
-                ) : state.phase === "ally" && "Tap an ally to select it."}
-              </div>
+              {preview && selected && focused ? (
+                <div className="attack-preview">
+                  <div aria-live="polite">
+                    {selected.name} attacks {focused.name}: {preview.damage} damage
+                    {preview.defeats ? ", defeats it" : ` (${focused.hp} to ${preview.targetHpAfter} HP)`}
+                  </div>
+                  <div className="actions">
+                    <button onClick={() => apply(attackUnit(state, focused.id))}>Attack</button>
+                  </div>
+                </div>
+              ) : (
+                <div className="unit-info" aria-live="polite" style={{ minHeight: shown ? undefined : "auto" }}>
+                  {shown ? (
+                    <>
+                      <div>{focus?.kind === "inspect" && "Inspecting "}{shown.name} · HP {shown.hp}/{shown.maxHp}{shown.hasMoved && " · Moved"}</div>
+                      <div>Attack {shown.stats.attack} · Defense {shown.stats.defense} · Move {shown.stats.move} · Range {shown.stats.range}</div>
+                    </>
+                  ) : state.phase === "ally" && "Tap an ally to select it or an enemy to inspect."}
+                </div>
+              )}
             </>
           )}
           <div aria-live="polite">{latestEvent(state)}</div>
           {state.outcome && (
             <div className="actions" style={{ marginTop: "0.5rem" }}>
-              <button onClick={() => setState(initialState)}>Restart battle</button>
+              <button onClick={() => apply(initialState)}>Restart battle</button>
             </div>
           )}
           {state.outcome && <BattleSummary state={state} />}
           <div className="actions">
-            <button disabled={!!state.outcome || !selected?.hasMoved} onClick={() => setState(undoMove(state))}>Undo move</button>
-            <button disabled={!!state.outcome || !selected} onClick={() => setState(waitUnit(state))}>Wait</button>
-            <button disabled={!!state.outcome || state.phase !== "ally"} onClick={() => setState(endPhase(state))}>End turn</button>
+            <button disabled={!!state.outcome || !selected?.hasMoved} onClick={() => apply(undoMove(state))}>Undo move</button>
+            <button disabled={!!state.outcome || !selected} onClick={() => apply(waitUnit(state))}>Wait</button>
+            <button disabled={!!state.outcome || state.phase !== "ally"} onClick={() => apply(endPhase(state))}>End turn</button>
           </div>
         </section>
       )}

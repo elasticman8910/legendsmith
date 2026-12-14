@@ -8,11 +8,14 @@ import { isInBattle, type BattleState, type BattleUnit } from "../core/battleSta
 const tileSize = 80;
 type TileHandler = (column: number, row: number) => void;
 
+export type UnitFocus = { kind: "inspect" | "pending"; id: string } | null;
+
 class BattleScene extends Phaser.Scene {
   private markers = new Map<string, Phaser.GameObjects.Container>();
   private highlights?: Phaser.GameObjects.Graphics;
   private bars?: Phaser.GameObjects.Graphics;
   private ring?: Phaser.GameObjects.Arc;
+  private focus: UnitFocus = null;
   private state: BattleState | null = null;
 
   constructor(private readonly onTile: TileHandler) {
@@ -34,12 +37,13 @@ class BattleScene extends Phaser.Scene {
       this.onTile(Math.floor(pointer.x / tileSize), Math.floor(pointer.y / tileSize));
     });
     this.ring = this.add.circle(0, 0, 31).setStrokeStyle(6, 0xffdf58).setDepth(1);
-    this.syncState(this.state);
+    this.syncState(this.state, this.focus);
   }
 
-  syncState(state: BattleState | null) {
+  syncState(state: BattleState | null, focus: UnitFocus) {
     // React can supply the initial state before Phaser finishes booting.
     this.state = state;
+    this.focus = focus;
     if (!this.ring || !this.highlights || !this.bars) return;
     this.bars.clear();
     this.highlights.clear();
@@ -48,8 +52,14 @@ class BattleScene extends Phaser.Scene {
       for (const { column, row } of reachableTiles(state, state.selectedUnitId)) {
         this.highlights.fillRect(column * tileSize + 3, row * tileSize + 3, tileSize - 6, tileSize - 6);
       }
-      this.highlights.lineStyle(6, 0xff9852);
+
       for (const target of attackTargets(state, state.selectedUnitId)) {
+        const pending = focus?.kind === "pending" && focus.id === target.id;
+        if (pending) {
+          this.highlights.fillStyle(0xe88d31).fillRect(target.column * tileSize, target.row * tileSize,
+            tileSize, tileSize);
+        }
+        this.highlights.lineStyle(pending ? 9 : 6, pending ? 0xfff3c2 : 0xff9852);
         this.highlights.strokeRect(target.column * tileSize + 5, target.row * tileSize + 5,
           tileSize - 10, tileSize - 10);
       }
@@ -70,6 +80,9 @@ class BattleScene extends Phaser.Scene {
       this.bars.fillStyle(0x081517).fillRect(marker.x - 34, marker.y + 33, 68, 12);
       this.bars.fillStyle(0x87f89b).fillRect(marker.x - 32, marker.y + 35, 64 * unit.hp / unit.maxHp, 8);
       marker.setAlpha(unit.faction === state?.phase && unit.hasActed ? 0.35 : 1);
+      if (focus?.kind === "inspect" && focus.id === unit.id) {
+        this.bars.lineStyle(4, 0xb6faff).strokeCircle(marker.x, marker.y, 33);
+      }
       if (state?.selectedUnitId === unit.id) {
         this.ring.setPosition(marker.x, marker.y).setVisible(true);
       }
