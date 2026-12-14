@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.1",
+  "narrative_context": "The Hero leads two archers against a towering brute and his frightened bandits.",
+  "environment": { "tags": [] },
+  "mechanics": [],
+  "units": [
+    {"id": "hero", "roster_ref": "unit_hero_swordsman", "faction": "ally", "disposition": "calm"},
+    {"id": "archer_1", "roster_ref": "unit_militia_archer", "faction": "ally", "disposition": "calm"},
+    {"id": "archer_2", "roster_ref": "unit_militia_archer", "faction": "ally", "disposition": "calm"},
+    {"id": "brute", "roster_ref": "unit_brute", "faction": "enemy", "disposition": "enraged", "stat_mods": {"hp": 1.5, "attack": 1.2}},
+    {"id": "grunt_1", "roster_ref": "unit_bandit_grunt", "faction": "enemy", "disposition": "cowardly", "stat_mods": {"attack": 1.4}},
+    {"id": "grunt_2", "roster_ref": "unit_bandit_grunt", "faction": "enemy", "disposition": "cowardly", "stat_mods": {"attack": 1.4}},
+    {"id": "grunt_3", "roster_ref": "unit_bandit_grunt", "faction": "enemy", "disposition": "cowardly", "stat_mods": {"attack": 1.4}}
+  ],
+  "objectives": {
+    "win": [{"type": "defeat_target", "target_id": "brute"}],
+    "lose": [{"type": "unit_dies", "target_id": "hero"}]
+  },
+  "exit_triggers": [
+    {"condition": "hp_below_pct", "target_id": "grunt_1", "threshold": 0.5, "action": "flee_battle"},
+    {"condition": "hp_below_pct", "target_id": "grunt_2", "threshold": 0.5, "action": "flee_battle"},
+    {"condition": "hp_below_pct", "target_id": "grunt_3", "threshold": 0.5, "action": "flee_battle"}
+  ]
+}

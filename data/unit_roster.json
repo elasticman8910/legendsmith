@@ -24,6 +24,30 @@
       "name": "Bandit Leader",
       "role": "melee",
       "stats": { "hp": 28, "attack": 7, "defense": 3, "move": 3, "range": 1 }
+    },
+    {
+      "id": "unit_knight",
+      "name": "Knight",
+      "role": "melee",
+      "stats": {"hp": 36, "attack": 7, "defense": 6, "move": 3, "range": 1}
+    },
+    {
+      "id": "unit_villager",
+      "name": "Villager",
+      "role": "melee",
+      "stats": {"hp": 14, "attack": 2, "defense": 1, "move": 3, "range": 1}
+    },
+    {
+      "id": "unit_bandit_archer",
+      "name": "Bandit Archer",
+      "role": "ranged",
+      "stats": {"hp": 16, "attack": 6, "defense": 1, "move": 4, "range": 3}
+    },
+    {
+      "id": "unit_brute",
+      "name": "Brute",
+      "role": "melee",
+      "stats": {"hp": 34, "attack": 9, "defense": 3, "move": 3, "range": 1}
     }
   ]
 }

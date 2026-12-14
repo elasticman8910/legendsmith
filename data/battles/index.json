@@ -1,0 +1,26 @@
+[
+  {
+    "id": "bandit-ambush",
+    "file": "test_skirmish.json",
+    "title": "Bandit Ambush",
+    "description": "Defeat the Bandit Leader and keep the Hero alive."
+  },
+  {
+    "id": "hold-the-pass",
+    "file": "hold_the_pass.json",
+    "title": "Hold the Pass",
+    "description": "Keep the Hero alive through turn 6."
+  },
+  {
+    "id": "protect-the-villager",
+    "file": "protect_the_villager.json",
+    "title": "Protect the Villager",
+    "description": "Defeat all enemies while guarding the Villager and Hero."
+  },
+  {
+    "id": "slay-the-brute",
+    "file": "slay_the_brute.json",
+    "title": "Slay the Brute",
+    "description": "Defeat the Brute before the Hero falls."
+  }
+]

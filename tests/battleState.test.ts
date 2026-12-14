@@ -24,7 +24,8 @@ test("turn one starts with five unspent units at full roster HP", () => {
   for (const [index, unit] of state.units.entries()) {
     const entry = roster.units.find(item => item.id === skirmish.units[index].roster_ref)!;
     expect(unit).toMatchObject({
-      name: entry.name, stats: entry.stats, hp: entry.stats.hp, maxHp: entry.stats.hp, hasActed: false,
+      name: ["Hero", "Archer", "Bandit 1", "Bandit 2", "Bandit Leader"][index],
+      stats: entry.stats, hp: entry.stats.hp, maxHp: entry.stats.hp, hasActed: false,
     });
     expect(unit.stats).not.toBe(entry.stats);
   }
