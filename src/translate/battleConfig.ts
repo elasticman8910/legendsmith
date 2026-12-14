@@ -45,6 +45,12 @@ const battleConfigSchema = z.strictObject({
   }),
   exit_triggers: z.array(trigger).default([]),
 }).superRefine((config, ctx) => {
+  for (const faction of ["ally", "enemy"]) {
+    if (!config.units.some(unit => unit.faction === faction)) {
+      ctx.addIssue({ code: "custom", message: `At least one ${faction} unit is required.` });
+    }
+  }
+
   const ids = new Set<string>();
   for (const unit of config.units) {
     if (ids.has(unit.id)) {

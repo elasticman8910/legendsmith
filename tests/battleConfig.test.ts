@@ -93,3 +93,11 @@ test("removes unknown mechanics and tags with separate warnings without mutating
   expect(result.warnings).toContainEqual(expect.stringMatching(/environment tag.*unknown_tag/));
   expect(input).toEqual(original);
 });
+
+test.each(["ally", "enemy"])("rejects a battle missing the %s side", missing => {
+  const units = skirmish.units.map(unit => ({
+    ...unit,
+    faction: missing === "ally" ? "enemy" : "ally",
+  }));
+  expectError({ ...skirmish, units }, `At least one ${missing} unit is required`);
+});
