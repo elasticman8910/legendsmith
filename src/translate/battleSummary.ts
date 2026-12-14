@@ -42,6 +42,7 @@ function percentage(hp: number, unit: BattleUnit) {
 function failedObjective(state: BattleState) {
   if (state.outcome !== "defeat") return;
   for (const objective of state.objectives.lose) {
+    if (!("target_id" in objective)) continue;
     const unit = state.units.find(unit => unit.id === objective.target_id);
     if (unit && (unit.defeated || (objective.type === "defeat_target" && unit.fled))) {
       return unit;
@@ -51,6 +52,7 @@ function failedObjective(state: BattleState) {
 
 function keyEvents(state: BattleState) {
   const units = new Map(state.units.map(unit => [unit.id, unit]));
+  const failed = failedObjective(state);
   const candidates: Candidate[] = [];
   const lowest = new Map<string, { hp: number; turn: number; index: number }>();
 
@@ -68,6 +70,13 @@ function keyEvents(state: BattleState) {
     if (entry.defeated) {
       const attacker = units.get(entry.attackerId)!;
       const detail = `defeated by ${attacker.name} on turn ${turn}`;
+      if (unit === failed) {
+        candidates.push({
+          priority: 0, turn, index,
+          event: { tag: "objective_failed", unit_id: unit.id, detail: `${unit.name} was ${detail}` },
+        });
+        return;
+      }
       candidates.push({
         priority: unit.faction === "ally" ? 1 : 4, turn, index,
         event: { tag: "unit_killed", unit_id: unit.id, detail },
@@ -88,8 +97,7 @@ function keyEvents(state: BattleState) {
   const events = candidates
     .sort((a, b) => a.priority - b.priority || a.turn - b.turn || a.index - b.index)
     .map(candidate => candidate.event);
-  const failed = failedObjective(state);
-  if (failed) {
+  if (failed && !events.some(event => event.tag === "objective_failed")) {
     const detail = failed.defeated ? `${failed.name} was defeated` : `${failed.name} fled`;
     events.unshift({ tag: "objective_failed", unit_id: failed.id, detail });
   }

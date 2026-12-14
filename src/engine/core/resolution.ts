@@ -1,4 +1,4 @@
-import { isInBattle, type BattleState, type Outcome } from "./battleState";
+import { finishBattle, isInBattle, type BattleState, type Outcome } from "./battleState";
 
 function applyExitTriggers(state: BattleState): BattleState {
   let result = state;
@@ -20,6 +20,9 @@ function applyExitTriggers(state: BattleState): BattleState {
 
 function checkOutcome(state: BattleState): Outcome | null {
   function met(objective: BattleState["objectives"]["win"][number]) {
+    // The unconditional side elimination checks below also cover defeat_all.
+    // Survival is checked only when the enemy phase ends.
+    if (!("target_id" in objective)) return false;
     const target = state.units.find(unit => unit.id === objective.target_id);
     if (!target) return false;
     if (objective.type === "defeat_target") return !isInBattle(target);
@@ -40,11 +43,5 @@ export function resolveBattle(state: BattleState): BattleState {
   if (state.outcome) return state;
   const afterExits = applyExitTriggers(state);
   const outcome = checkOutcome(afterExits);
-  if (!outcome) return afterExits;
-  return {
-    ...afterExits,
-    outcome,
-    selectedUnitId: null,
-    log: [...afterExits.log, { type: "outcome", turn: state.turn, outcome }],
-  };
+  return outcome ? finishBattle(afterExits, outcome) : afterExits;
 }

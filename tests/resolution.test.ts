@@ -78,7 +78,7 @@ test("exact threshold does not trigger flight", () => {
   expect(after.outcome).toBeNull();
 });
 
-test.each(["unit_dies", "defeat_target"])("%s accepts death without flight", type => {
+test.each(["unit_dies", "defeat_target"] as const)("%s accepts death without flight", type => {
   const { state, leader } = setup();
   state.objectives.win[0].type = type;
   leader.hp = 5;
