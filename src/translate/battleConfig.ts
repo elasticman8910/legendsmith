@@ -1,0 +1,100 @@
+import { z } from "zod";
+import { loadRegistries, statsSchema } from "./registries";
+
+const { roster, vocab, mechanics } = loadRegistries();
+const mechanicIds = mechanics.mechanics.map(entry => entry.id);
+const rosterIds = roster.units.map(unit => unit.id);
+const id = z.string().regex(/\S/, "Expected a nonblank unit ID");
+
+function known(values: string[], field: string) {
+  return z.string().refine(value => values.includes(value), {
+    error: issue => `Unknown ${field} "${issue.input}"`,
+  });
+}
+
+const unitSchema = z.strictObject({
+  id,
+  roster_ref: known(rosterIds, "roster_ref"),
+  faction: known(vocab.factions, "faction"),
+  disposition: known(vocab.dispositions, "disposition"),
+  behavior: known(vocab.behaviors, "behavior").optional(),
+  stat_mods: z.partialRecord(statsSchema.keyof(), z.number()).optional(),
+});
+
+const condition = known(vocab.condition_types, "condition type");
+const objective = z.strictObject({ type: condition, target_id: id });
+const trigger = z.strictObject({
+  condition,
+  target_id: id,
+  threshold: z.number().min(0).max(1),
+  action: known(vocab.actions, "action"),
+});
+
+const battleConfigSchema = z.strictObject({
+  schema_version: z.literal("1.0"),
+  narrative_context: z.string(),
+  environment: z.strictObject({
+    tags: z.array(z.string()),
+    weather: z.string().optional(),
+  }),
+  mechanics: z.array(z.string()).default([]),
+  units: z.array(unitSchema),
+  objectives: z.strictObject({
+    win: z.array(objective).min(1, "At least one win condition is required"),
+    lose: z.array(objective),
+  }),
+  exit_triggers: z.array(trigger).default([]),
+}).superRefine((config, ctx) => {
+  const ids = new Set<string>();
+  for (const unit of config.units) {
+    if (ids.has(unit.id)) {
+      ctx.addIssue({ code: "custom", message: `Duplicate unit ID "${unit.id}"` });
+    }
+    ids.add(unit.id);
+  }
+
+  function checkTargets(entries: { target_id: string }[], field: string) {
+    entries.forEach(({ target_id }, index) => {
+      if (!ids.has(target_id)) {
+        ctx.addIssue({
+          code: "custom",
+          message: `${field}[${index}].target_id refers to unknown unit "${target_id}"`,
+        });
+      }
+    });
+  }
+
+  checkTargets(config.objectives.win, "objectives.win");
+  checkTargets(config.objectives.lose, "objectives.lose");
+  checkTargets(config.exit_triggers, "exit_triggers");
+});
+
+export type BattleConfig = z.infer<typeof battleConfigSchema>;
+type ValidationResult =
+  | { ok: true; config: BattleConfig; warnings: string[] }
+  | { ok: false; errors: string[] };
+
+export function validateBattleConfig(input: unknown): ValidationResult {
+  const result = battleConfigSchema.safeParse(input);
+  if (!result.success) {
+    const errors = result.error.issues.map(issue => {
+      const field = issue.path.join(".") || "Battle config";
+      return `${field}: ${issue.message}`;
+    });
+    return { ok: false, errors };
+  }
+
+  const warnings: string[] = [];
+  function keepKnown(entries: string[], allowed: string[], field: string) {
+    return entries.filter(entry => {
+      if (allowed.includes(entry)) return true;
+      warnings.push(`Removed unknown ${field} "${entry}"`);
+      return false;
+    });
+  }
+
+  const config = result.data;
+  config.mechanics = keepKnown(config.mechanics, mechanicIds, "mechanic");
+  config.environment.tags = keepKnown(config.environment.tags, vocab.environment_tags, "environment tag");
+  return { ok: true, config, warnings };
+}
