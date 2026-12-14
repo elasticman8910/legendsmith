@@ -69,7 +69,7 @@ class BattleScene extends Phaser.Scene {
       marker.setPosition((unit.column + 0.5) * tileSize, (unit.row + 0.5) * tileSize - 6);
       this.bars.fillStyle(0x081517).fillRect(marker.x - 34, marker.y + 33, 68, 12);
       this.bars.fillStyle(0x87f89b).fillRect(marker.x - 32, marker.y + 35, 64 * unit.hp / unit.maxHp, 8);
-      marker.setAlpha(unit.hasActed ? 0.35 : 1);
+      marker.setAlpha(unit.faction === state?.phase && unit.hasActed ? 0.35 : 1);
       if (state?.selectedUnitId === unit.id) {
         this.ring.setPosition(marker.x, marker.y).setVisible(true);
       }

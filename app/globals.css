@@ -105,3 +105,46 @@ a:hover, a:focus-visible {
 .actions button:disabled {
   opacity: 0.45;
 }
+
+.battle-summary {
+  text-align: left;
+  overflow-wrap: anywhere;
+  margin: 1rem 0;
+  padding: 0.9rem;
+  border: 1px solid #315457;
+  border-radius: 0.35rem;
+  font-size: 0.95rem;
+}
+
+.battle-summary :is(h3, h4, summary) {
+  color: #ebc587;
+  margin: 0;
+}
+
+.battle-summary ul {
+  padding-left: 1.2rem;
+}
+
+.battle-summary dl {
+  margin: 0.25rem 0 0.5rem;
+}
+
+.battle-summary dl div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.battle-summary dd {
+  margin: 0;
+  color: #c1d6cc;
+}
+
+.battle-summary summary {
+  line-height: 44px;
+  cursor: pointer;
+}
+
+.battle-summary pre {
+  white-space: pre-wrap;
+  font-size: 0.8rem;
+}

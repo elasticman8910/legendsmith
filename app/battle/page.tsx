@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import BattleSummary from "../../components/BattleSummary";
 import { useCallback, useEffect, useState } from "react";
 import skirmish from "../../data/battles/test_skirmish.json";
 import { nextEnemyAction } from "../../src/engine/core/enemy";
@@ -100,6 +101,7 @@ export default function BattleTest() {
             </>
           )}
           <div aria-live="polite">{latestEvent(state)}</div>
+          {state.outcome && <BattleSummary state={state} />}
           <div className="actions">
             <button disabled={!!state.outcome || !selected?.hasMoved} onClick={() => setState(undoMove(state))}>Undo move</button>
             <button disabled={!!state.outcome || !selected} onClick={() => setState(waitUnit(state))}>Wait</button>
