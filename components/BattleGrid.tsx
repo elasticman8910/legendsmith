@@ -1,17 +1,33 @@
 import { useEffect, useRef } from "react";
-import { createBattle, type DrawUnit } from "../src/engine/scene/battle";
+import type { BattleState } from "../src/engine/core/battleState";
+import { GRID } from "../src/engine/core/placeUnits";
+import { createBattle } from "../src/engine/scene/battle";
 
-export default function BattleGrid({ units }: { units: DrawUnit[] }) {
+type Props = {
+  state: BattleState | null;
+  onTile: (column: number, row: number) => void;
+};
+
+export default function BattleGrid({ state, onTile }: Props) {
   const host = useRef<HTMLDivElement>(null);
+  const battle = useRef<ReturnType<typeof createBattle> | null>(null);
 
   useEffect(() => {
-    const game = createBattle(host.current!, units);
-    return () => game.destroy(true);
-  }, [units]);
+    const instance = createBattle(host.current!, onTile);
+    battle.current = instance;
+    return () => {
+      battle.current = null;
+      instance.game.destroy(true);
+    };
+  }, [onTile]);
 
-  const description = units.map(unit => `${unit.faction} ${unit.name}`).join(", ");
+  useEffect(() => {
+    battle.current?.scene.syncState(state);
+  }, [state]);
+
+  const description = state?.units.map(unit => `${unit.faction} ${unit.name}`).join(", ");
   return (
     <div className="grid" ref={host} role="img"
-      aria-label={`10 by 10 battle grid: ${description || "empty"}`} />
+      aria-label={`${GRID.columns} by ${GRID.rows} battle grid: ${description || "empty"}`} />
   );
 }
