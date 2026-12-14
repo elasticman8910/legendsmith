@@ -79,6 +79,19 @@ The docs are the project's memory. If a decision isn't in the docs, it doesn't e
 - If a task conflicts with this file or any doc, stop and flag the conflict. Do
   not silently pick one.
 
+## Roles and territory
+
+- **Director (maintainer):** decides what gets built, tests previews, handles sign-ins, secrets and payments.
+- **Lead:** owns the design docs, writes every task brief, reviews every pull request.
+- **Builder (coding agents):** owns everything inside this repository: code, tests and config files.
+- **Platform operator:** owns the platforms around the repository: hosting, repository settings, merging pull requests, and later the database and AI provider dashboards.
+
+Rules:
+- Coding agents never assume a platform setting exists. If a task needs one (an environment variable, a domain, a service), say so in the PR summary under "Ops needed" instead of working around it.
+- If a setting can live in a file in this repository, it lives here, not only in a dashboard.
+- Every platform change is recorded in `docs/OPS.md`.
+- Pull requests are merged by the platform operator or the Director, only after the Lead's review and a preview check. Coding agents never merge.
+
 ## Code rules
 
 - Files under ~300 lines. Split before you exceed it.
@@ -104,6 +117,7 @@ The docs are the project's memory. If a decision isn't in the docs, it doesn't e
 2. How to check it on the phone using the preview link (exact taps).
 3. Which tests cover it, and the result of `npm test` and `npm run build`.
 4. Any design questions, assumptions or doc changes needed.
+5. Ops needed: any platform setting this change depends on, or 'none'.
 
 ## Directory layout
 
@@ -116,7 +130,7 @@ src/engine/scene/   Phaser battle scene and input
 src/translate/      zod validator (inbound) and battle summary compressor (outbound)
 src/story/          story layer and story state (Phase 4+; empty until then)
 data/               registries: mechanics, units, maps, vocab
-docs/               DESIGN.md, BATTLE_SCHEMA.md, ui/
+docs/               DESIGN.md, BATTLE_SCHEMA.md, OPS.md, ui/
 tests/              unit tests
 ```
 
