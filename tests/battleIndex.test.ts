@@ -48,7 +48,7 @@ test("duplicate names are numbered independently in configuration order", () => 
 
 function idlePass() {
   let state = setup("hold-the-pass");
-  for (let turn = 1; turn <= 6 && !state.outcome; turn++) {
+  for (let turn = 1; turn <= 8 && !state.outcome; turn++) {
     state = endPhase(state);
     for (let i = 0; i < state.units.length; i++) {
       const next = nextEnemyAction(state);
@@ -60,11 +60,15 @@ function idlePass() {
   return state;
 }
 
-test("Hold the Pass ends deterministically by the end of turn six", () => {
+test("Hold the Pass ends deterministically by the end of turn eight", () => {
   const result = idlePass();
   expect(["victory", "defeat"]).toContain(result.outcome);
-  expect(result.turn).toBeLessThanOrEqual(6);
+  expect(result.turn).toBeLessThanOrEqual(8);
   expect(idlePass()).toEqual(result);
+});
+
+test("Hold the Pass ends in defeat without player actions", () => {
+  expect(idlePass().outcome).toBe("defeat");
 });
 
 test.each(["grunt_1", "grunt_2", "grunt_3"])("Slay the Brute lets %s flee below half HP", id => {

@@ -15,7 +15,7 @@
     {"id": "shooter_2", "roster_ref": "unit_bandit_archer", "faction": "enemy", "disposition": "calm"}
   ],
   "objectives": {
-    "win": [{"type": "survive_turns", "turns": 6}],
+    "win": [{"type": "survive_turns", "turns": 8}],
     "lose": [{"type": "unit_dies", "target_id": "hero"}]
   },
   "exit_triggers": []

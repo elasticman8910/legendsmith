@@ -7,7 +7,12 @@ test("all three checked-in registries validate", () => {
   const { mechanics, roster, vocab } = loadRegistries();
   expect(mechanics.mechanics).toBeInstanceOf(Array);
   expect(roster.units).toBeInstanceOf(Array);
-  expect(roster.units).toHaveLength(4);
+  const ids = roster.units.map(unit => unit.id);
+  expect(new Set(ids).size).toBe(ids.length);
+  expect(ids).toEqual(expect.arrayContaining([
+    "unit_hero_swordsman", "unit_militia_archer", "unit_bandit_grunt", "unit_bandit_leader",
+    "unit_knight", "unit_villager", "unit_bandit_archer", "unit_brute",
+  ]));
   expect(vocab.actions).toContain("flee_battle");
   expect(vocab.factions).toEqual(["ally", "enemy"]);
   expect(vocab.environment_tags).toContain("narrow");
