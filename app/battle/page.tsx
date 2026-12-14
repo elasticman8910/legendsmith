@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import skirmish from "../../data/battles/test_skirmish.json";
+import { nextEnemyAction } from "../../src/engine/core/enemy";
 import { attackUnit } from "../../src/engine/core/combat";
 import { moveUnit, undoMove } from "../../src/engine/core/movement";
 import { GRID, placeUnits } from "../../src/engine/core/placeUnits";
@@ -50,7 +51,7 @@ export default function BattleTest() {
 
   const onTile = useCallback((column: number, row: number) => {
     setState(current => {
-      if (!current || current.outcome) return current;
+      if (current?.phase !== "ally" || current.outcome) return current;
       const moved = moveUnit(current, column, row);
       if (moved !== current) return moved;
       const unit = current.units.find(unit =>
@@ -67,10 +68,11 @@ export default function BattleTest() {
   useEffect(() => {
     if (state?.phase !== "enemy" || state.outcome) return;
     const timer = window.setTimeout(() => {
-      setState(current => current?.phase === "enemy" ? endPhase(current) : current);
-    }, 600);
+      const next = nextEnemyAction(state);
+      setState(next === state ? endPhase(state) : next);
+    }, 500);
     return () => window.clearTimeout(timer);
-  }, [state?.phase, state?.outcome]);
+  }, [state]);
 
   return (
     <main className="battle">

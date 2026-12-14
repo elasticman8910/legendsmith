@@ -1,6 +1,10 @@
 import { resolveBattle } from "./resolution";
 import { isInBattle } from "./battleState";
-import type { AttackEvent, BattleState, BattleUnit } from "./battleState";
+import type { AttackEvent, BattleState, BattleUnit, Tile } from "./battleState";
+
+export function distance(a: Tile, b: Tile) {
+  return Math.abs(a.column - b.column) + Math.abs(a.row - b.row);
+}
 
 export function attackTargets(state: BattleState, unitId: string): BattleUnit[] {
   const attacker = state.units.find(unit => unit.id === unitId);
@@ -10,13 +14,17 @@ export function attackTargets(state: BattleState, unitId: string): BattleUnit[] 
 
   return state.units.filter(target => {
     if (!isInBattle(target) || target.faction === attacker.faction) return false;
-    const distance = Math.abs(target.column - attacker.column) + Math.abs(target.row - attacker.row);
-    return distance <= attacker.stats.range;
+    return distance(target, attacker) <= attacker.stats.range;
   });
 }
 
 export function attackUnit(state: BattleState, targetId: string): BattleState {
-  const attacker = state.units.find(unit => unit.id === state.selectedUnitId);
+  if (!state.selectedUnitId) return state;
+  return attackUnitById(state, state.selectedUnitId, targetId);
+}
+
+export function attackUnitById(state: BattleState, attackerId: string, targetId: string): BattleState {
+  const attacker = state.units.find(unit => unit.id === attackerId);
   if (!attacker) return state;
   const target = attackTargets(state, attacker.id).find(unit => unit.id === targetId);
   if (!target) return state;
