@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 
+import { reachableTiles } from "../core/movement";
 import { GRID } from "../core/placeUnits";
 import type { BattleState, BattleUnit } from "../core/battleState";
 
@@ -8,6 +9,7 @@ type TileHandler = (column: number, row: number) => void;
 
 class BattleScene extends Phaser.Scene {
   private markers = new Map<string, Phaser.GameObjects.Container>();
+  private highlights?: Phaser.GameObjects.Graphics;
   private ring?: Phaser.GameObjects.Arc;
   private state: BattleState | null = null;
 
@@ -24,6 +26,7 @@ class BattleScene extends Phaser.Scene {
         board.fillRect(column * tileSize + 2, row * tileSize + 2, tileSize - 4, tileSize - 4);
       }
     }
+    this.highlights = this.add.graphics();
     this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
       this.onTile(Math.floor(pointer.x / tileSize), Math.floor(pointer.y / tileSize));
     });
@@ -34,7 +37,14 @@ class BattleScene extends Phaser.Scene {
   syncState(state: BattleState | null) {
     // React can supply the initial state before Phaser finishes booting.
     this.state = state;
-    if (!this.ring) return;
+    if (!this.ring || !this.highlights) return;
+    this.highlights.clear();
+    if (state?.selectedUnitId) {
+      this.highlights.fillStyle(0x52cfad, 0.65);
+      for (const { column, row } of reachableTiles(state, state.selectedUnitId)) {
+        this.highlights.fillRect(column * tileSize + 3, row * tileSize + 3, tileSize - 6, tileSize - 6);
+      }
+    }
     this.ring.setVisible(false);
     for (const unit of state?.units ?? []) {
       let marker = this.markers.get(unit.id);
@@ -42,6 +52,7 @@ class BattleScene extends Phaser.Scene {
         marker = this.drawUnit(unit);
         this.markers.set(unit.id, marker);
       }
+      marker.setPosition((unit.column + 0.5) * tileSize, (unit.row + 0.5) * tileSize);
       marker.setAlpha(unit.hasActed ? 0.35 : 1);
       if (state?.selectedUnitId === unit.id) {
         this.ring.setPosition(marker.x, marker.y).setVisible(true);
@@ -50,8 +61,6 @@ class BattleScene extends Phaser.Scene {
   }
 
   private drawUnit(unit: BattleUnit) {
-    const x = (unit.column + 0.5) * tileSize;
-    const y = (unit.row + 0.5) * tileSize;
     const shape = unit.faction === "ally"
       ? this.add.circle(0, 0, 36, 0x145acd).setStrokeStyle(3, 0x93caff)
       : this.add.rectangle(0, 0, 52, 52, 0xbc2438).setAngle(45).setStrokeStyle(3, 0xffadb0);
@@ -65,7 +74,7 @@ class BattleScene extends Phaser.Scene {
       strokeThickness: 4,
     }).setOrigin(0.5);
     if (label.width > 72) label.displayWidth = 72;
-    return this.add.container(x, y, [shape, label]);
+    return this.add.container(0, 0, [shape, label]);
   }
 }
 
