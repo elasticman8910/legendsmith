@@ -12,13 +12,19 @@ function neighbors({ column, row }: Tile): Tile[] {
 }
 
 export function reachableTiles(state: BattleState, unitId: string): Tile[] {
+  return movementOptions(state, unitId).map(({ column, row }) => ({ column, row }));
+}
+
+type MoveOption = Tile & { steps: number };
+
+export function movementOptions(state: BattleState, unitId: string): MoveOption[] {
   if (state.outcome) return [];
   const unit = state.units.find(unit => unit.id === unitId);
-  if (state.phase !== "ally" || unit?.faction !== "ally" || !isInBattle(unit) || unit.hasMoved || unit.hasActed) {
+  if (!unit || unit.faction !== state.phase || !isInBattle(unit) || unit.hasMoved || unit.hasActed) {
     return [];
   }
 
-  const stops: Tile[] = [];
+  const stops: MoveOption[] = [];
   const visited = new Set([unit.row * GRID.columns + unit.column]);
   let frontier: Tile[] = [unit];
 
@@ -35,7 +41,7 @@ export function reachableTiles(state: BattleState, unitId: string): Tile[] {
       const occupant = state.units.find(other => isInBattle(other) && other.column === column && other.row === row);
       if (occupant && occupant.faction !== unit.faction) continue;
       next.push(tile);
-      if (!occupant) stops.push(tile);
+      if (!occupant) stops.push({ ...tile, steps: step + 1 });
     }
     frontier = next;
   }
@@ -47,7 +53,12 @@ function replaceUnit(state: BattleState, updated: BattleUnit): BattleState {
 }
 
 export function moveUnit(state: BattleState, column: number, row: number): BattleState {
-  const unit = state.units.find(unit => unit.id === state.selectedUnitId);
+  if (state.phase !== "ally" || !state.selectedUnitId) return state;
+  return moveUnitById(state, state.selectedUnitId, { column, row });
+}
+
+export function moveUnitById(state: BattleState, unitId: string, { column, row }: Tile): BattleState {
+  const unit = state.units.find(unit => unit.id === unitId);
   if (!unit) return state;
   const reachable = reachableTiles(state, unit.id);
   if (!reachable.some(tile => tile.column === column && tile.row === row)) return state;
