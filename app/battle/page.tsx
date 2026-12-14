@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import skirmish from "../../data/battles/test_skirmish.json";
+import { attackUnit } from "../../src/engine/core/combat";
 import { moveUnit, undoMove } from "../../src/engine/core/movement";
 import { GRID, placeUnits } from "../../src/engine/core/placeUnits";
 import {
@@ -27,6 +28,15 @@ function prepareBattle(): { state: BattleState | null; messages: string[] } {
   return { state, messages: [`Battle config OK: ${state.units.length} units`, ...result.warnings] };
 }
 
+function latestEvent(state: BattleState) {
+  const event = state.log.at(-1);
+  if (!event) return null;
+  const attacker = state.units.find(unit => unit.id === event.attackerId)!;
+  const target = state.units.find(unit => unit.id === event.targetId)!;
+  if (event.defeated) return `${attacker.name} defeated ${target.name}`;
+  return `${attacker.name} hit ${target.name} for ${event.damage} (${event.targetHpAfter} HP left)`;
+}
+
 const battle = prepareBattle();
 
 export default function BattleTest() {
@@ -38,7 +48,13 @@ export default function BattleTest() {
       if (!current) return null;
       const moved = moveUnit(current, column, row);
       if (moved !== current) return moved;
-      const unit = current.units.find(unit => unit.column === column && unit.row === row);
+      const unit = current.units.find(unit =>
+        !unit.defeated && unit.column === column && unit.row === row
+      );
+      if (unit) {
+        const attacked = attackUnit(current, unit.id);
+        if (attacked !== current) return attacked;
+      }
       return unit?.faction === "ally" ? selectUnit(current, unit.id) : deselect(current);
     });
   }, []);
@@ -68,6 +84,7 @@ export default function BattleTest() {
               </>
             ) : state.phase === "ally" && "Tap an ally to select it."}
           </div>
+          <div aria-live="polite">{latestEvent(state)}</div>
           <div className="actions">
             <button disabled={!selected?.hasMoved} onClick={() => setState(undoMove(state))}>Undo move</button>
             <button disabled={!selected} onClick={() => setState(waitUnit(state))}>Wait</button>

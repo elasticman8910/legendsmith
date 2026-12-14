@@ -18,7 +18,7 @@ const unitSchema = z.strictObject({
   faction: known(vocab.factions, "faction"),
   disposition: known(vocab.dispositions, "disposition"),
   behavior: known(vocab.behaviors, "behavior").optional(),
-  stat_mods: z.partialRecord(statsSchema.keyof(), z.number()).optional(),
+  stat_mods: z.partialRecord(statsSchema.keyof(), z.number().positive()).optional(),
 });
 
 const condition = known(vocab.condition_types, "condition type");
@@ -84,6 +84,13 @@ export function validateBattleConfig(input: unknown): ValidationResult {
   const result = battleConfigSchema.safeParse(input);
   if (!result.success) {
     const errors = result.error.issues.map(issue => {
+      const [section, index, key, stat] = issue.path;
+      if (section === "units" && typeof index === "number" && key === "stat_mods" && stat) {
+        const source = z.object({ units: z.array(z.unknown()) }).safeParse(input);
+        const unit = z.object({ id: z.string() }).safeParse(source.data?.units[index]);
+        const name = unit.data?.id ?? `units.${index}`;
+        return `Unit ${name}: stat_mods.${String(stat)} must be a known stat with a number greater than 0.`;
+      }
       const field = issue.path.join(".") || "Battle config";
       return `${field}: ${issue.message}`;
     });
