@@ -21,12 +21,11 @@ const unitSchema = z.strictObject({
   stat_mods: z.partialRecord(statsSchema.keyof(), z.number().positive()).optional(),
 });
 
-const condition = known(vocab.condition_types, "condition type");
-const objective = z.strictObject({ type: condition, target_id: id });
+const objective = z.strictObject({ type: known(vocab.objective_types, "condition type for objective"), target_id: id });
 const trigger = z.strictObject({
-  condition,
+  condition: known(vocab.trigger_conditions, "condition type for exit trigger"),
   target_id: id,
-  threshold: z.number().min(0).max(1),
+  threshold: z.number({ error: "A numeric threshold is required" }).min(0).max(1),
   action: known(vocab.actions, "action"),
 });
 

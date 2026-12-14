@@ -1,13 +1,15 @@
+import { resolveBattle } from "./resolution";
+import { isInBattle } from "./battleState";
 import type { AttackEvent, BattleState, BattleUnit } from "./battleState";
 
 export function attackTargets(state: BattleState, unitId: string): BattleUnit[] {
   const attacker = state.units.find(unit => unit.id === unitId);
-  if (!attacker || attacker.defeated || attacker.hasActed || attacker.faction !== state.phase) {
+  if (state.outcome || !attacker || !isInBattle(attacker) || attacker.hasActed || attacker.faction !== state.phase) {
     return [];
   }
 
   return state.units.filter(target => {
-    if (target.defeated || target.faction === attacker.faction) return false;
+    if (!isInBattle(target) || target.faction === attacker.faction) return false;
     const distance = Math.abs(target.column - attacker.column) + Math.abs(target.row - attacker.row);
     return distance <= attacker.stats.range;
   });
@@ -31,5 +33,5 @@ export function attackUnit(state: BattleState, targetId: string): BattleState {
     if (unit === target) return { ...unit, hp: targetHpAfter, defeated };
     return unit;
   });
-  return { ...state, units, selectedUnitId: null, log: [...state.log, event] };
+  return resolveBattle({ ...state, units, selectedUnitId: null, log: [...state.log, event] });
 }

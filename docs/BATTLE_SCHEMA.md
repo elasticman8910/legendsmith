@@ -133,7 +133,7 @@ or they will drift apart.
 
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` — available units + roles
-- `data/vocab.json` — dispositions, behaviors, condition types, event tags
+- `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
 strips it.** Adding content to the game = adding registry entries, which

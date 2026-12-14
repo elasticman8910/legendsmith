@@ -8,7 +8,7 @@ import { attackUnit } from "../../src/engine/core/combat";
 import { moveUnit, undoMove } from "../../src/engine/core/movement";
 import { GRID, placeUnits } from "../../src/engine/core/placeUnits";
 import {
-  type BattleState, createBattleState, deselect, endPhase, selectUnit, waitUnit,
+  type BattleState, isInBattle, createBattleState, deselect, endPhase, selectUnit, waitUnit,
 } from "../../src/engine/core/battleState";
 import { validateBattleConfig } from "../../src/translate/battleConfig";
 import { loadRegistries } from "../../src/translate/registries";
@@ -29,8 +29,13 @@ function prepareBattle(): { state: BattleState | null; messages: string[] } {
 }
 
 function latestEvent(state: BattleState) {
-  const event = state.log.at(-1);
-  if (!event) return null;
+  // The heading shows the outcome. Keep the event that caused it visible.
+  const event = state.log.at(state.outcome ? -2 : -1);
+  if (!event || event.type === "outcome") return null;
+  if (event.type === "fled") {
+    const unit = state.units.find(unit => unit.id === event.unitId)!;
+    return `${unit.name} fled the battle`;
+  }
   const attacker = state.units.find(unit => unit.id === event.attackerId)!;
   const target = state.units.find(unit => unit.id === event.targetId)!;
   if (event.defeated) return `${attacker.name} defeated ${target.name}`;
@@ -45,11 +50,11 @@ export default function BattleTest() {
 
   const onTile = useCallback((column: number, row: number) => {
     setState(current => {
-      if (!current) return null;
+      if (!current || current.outcome) return current;
       const moved = moveUnit(current, column, row);
       if (moved !== current) return moved;
       const unit = current.units.find(unit =>
-        !unit.defeated && unit.column === column && unit.row === row
+        isInBattle(unit) && unit.column === column && unit.row === row
       );
       if (unit) {
         const attacked = attackUnit(current, unit.id);
@@ -60,12 +65,12 @@ export default function BattleTest() {
   }, []);
 
   useEffect(() => {
-    if (state?.phase !== "enemy") return;
+    if (state?.phase !== "enemy" || state.outcome) return;
     const timer = window.setTimeout(() => {
       setState(current => current?.phase === "enemy" ? endPhase(current) : current);
     }, 600);
     return () => window.clearTimeout(timer);
-  }, [state?.phase]);
+  }, [state?.phase, state?.outcome]);
 
   return (
     <main className="battle">
@@ -73,23 +78,36 @@ export default function BattleTest() {
       <BattleGrid state={state} onTile={onTile} />
       {state && (
         <section className="turn-panel">
-          <strong aria-live="polite">
-            Turn {state.turn} · {state.phase === "ally" ? "Ally" : "Enemy"} phase
-          </strong>
-          <div className="unit-info">
-            {selected ? (
-              <>
-                <div>{selected.name} · HP {selected.hp}/{selected.maxHp}{selected.hasMoved && " · Moved"}</div>
-                <div>Attack {selected.stats.attack} · Defense {selected.stats.defense} · Move {selected.stats.move} · Range {selected.stats.range}</div>
-              </>
-            ) : state.phase === "ally" && "Tap an ally to select it."}
-          </div>
+          {state.outcome ? (
+            <h2 aria-live="polite" style={{ margin: 0 }}>
+              {state.outcome === "victory" ? "Victory" : "Defeat"}
+            </h2>
+          ) : (
+            <>
+              <strong aria-live="polite">
+                Turn {state.turn} · {state.phase === "ally" ? "Ally" : "Enemy"} phase
+              </strong>
+              <div className="unit-info">
+                {selected ? (
+                  <>
+                    <div>{selected.name} · HP {selected.hp}/{selected.maxHp}{selected.hasMoved && " · Moved"}</div>
+                    <div>Attack {selected.stats.attack} · Defense {selected.stats.defense} · Move {selected.stats.move} · Range {selected.stats.range}</div>
+                  </>
+                ) : state.phase === "ally" && "Tap an ally to select it."}
+              </div>
+            </>
+          )}
           <div aria-live="polite">{latestEvent(state)}</div>
           <div className="actions">
-            <button disabled={!selected?.hasMoved} onClick={() => setState(undoMove(state))}>Undo move</button>
-            <button disabled={!selected} onClick={() => setState(waitUnit(state))}>Wait</button>
-            <button disabled={state.phase !== "ally"} onClick={() => setState(endPhase(state))}>End turn</button>
+            <button disabled={!!state.outcome || !selected?.hasMoved} onClick={() => setState(undoMove(state))}>Undo move</button>
+            <button disabled={!!state.outcome || !selected} onClick={() => setState(waitUnit(state))}>Wait</button>
+            <button disabled={!!state.outcome || state.phase !== "ally"} onClick={() => setState(endPhase(state))}>End turn</button>
           </div>
+          {state.outcome && (
+            <div className="actions" style={{ marginTop: "0.5rem" }}>
+              <button onClick={() => setState(battle.state)}>Restart battle</button>
+            </div>
+          )}
         </section>
       )}
       <div className="status" role="status">

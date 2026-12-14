@@ -3,7 +3,7 @@ import Phaser from "phaser";
 import { attackTargets } from "../core/combat";
 import { reachableTiles } from "../core/movement";
 import { GRID } from "../core/placeUnits";
-import type { BattleState, BattleUnit } from "../core/battleState";
+import { isInBattle, type BattleState, type BattleUnit } from "../core/battleState";
 
 const tileSize = 80;
 type TileHandler = (column: number, row: number) => void;
@@ -57,7 +57,7 @@ class BattleScene extends Phaser.Scene {
     this.ring.setVisible(false);
     for (const unit of state?.units ?? []) {
       let marker = this.markers.get(unit.id);
-      if (unit.defeated) {
+      if (!isInBattle(unit)) {
         marker?.setVisible(false);
         continue;
       }
@@ -65,6 +65,7 @@ class BattleScene extends Phaser.Scene {
         marker = this.drawUnit(unit);
         this.markers.set(unit.id, marker);
       }
+      marker.setVisible(true);
       marker.setPosition((unit.column + 0.5) * tileSize, (unit.row + 0.5) * tileSize - 6);
       this.bars.fillStyle(0x081517).fillRect(marker.x - 34, marker.y + 33, 68, 12);
       this.bars.fillStyle(0x87f89b).fillRect(marker.x - 32, marker.y + 35, 64 * unit.hp / unit.maxHp, 8);

@@ -1,3 +1,4 @@
+import { isInBattle } from "./battleState";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
 import { GRID } from "./placeUnits";
 
@@ -11,8 +12,9 @@ function neighbors({ column, row }: Tile): Tile[] {
 }
 
 export function reachableTiles(state: BattleState, unitId: string): Tile[] {
+  if (state.outcome) return [];
   const unit = state.units.find(unit => unit.id === unitId);
-  if (state.phase !== "ally" || unit?.faction !== "ally" || unit.defeated || unit.hasMoved || unit.hasActed) {
+  if (state.phase !== "ally" || unit?.faction !== "ally" || !isInBattle(unit) || unit.hasMoved || unit.hasActed) {
     return [];
   }
 
@@ -30,7 +32,7 @@ export function reachableTiles(state: BattleState, unitId: string): Tile[] {
       if (visited.has(key)) continue;
       visited.add(key);
 
-      const occupant = state.units.find(other => !other.defeated && other.column === column && other.row === row);
+      const occupant = state.units.find(other => isInBattle(other) && other.column === column && other.row === row);
       if (occupant && occupant.faction !== unit.faction) continue;
       next.push(tile);
       if (!occupant) stops.push(tile);
@@ -58,6 +60,6 @@ export function moveUnit(state: BattleState, column: number, row: number): Battl
 
 export function undoMove(state: BattleState): BattleState {
   const unit = state.units.find(unit => unit.id === state.selectedUnitId);
-  if (!unit?.hasMoved || unit.hasActed || !unit.movedFrom) return state;
+  if (state.outcome || !unit?.hasMoved || !isInBattle(unit) || unit.hasActed || !unit.movedFrom) return state;
   return replaceUnit(state, { ...unit, ...unit.movedFrom, hasMoved: false, movedFrom: null });
 }
