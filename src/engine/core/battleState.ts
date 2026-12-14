@@ -14,12 +14,24 @@ export type BattleUnit = {
   stats: Roster["units"][number]["stats"];
   hp: number;
   maxHp: number;
+  defeated: boolean;
   hasMoved: boolean;
   movedFrom: Tile | null;
   hasActed: boolean;
 };
 
+export type AttackEvent = {
+  type: "attack";
+  turn: number;
+  attackerId: string;
+  targetId: string;
+  damage: number;
+  targetHpAfter: number;
+  defeated: boolean;
+};
+
 export type BattleState = {
+  log: AttackEvent[];
   turn: number;
   phase: "ally" | "enemy";
   selectedUnitId: string | null;
@@ -33,13 +45,19 @@ export function createBattleState(
 ): BattleState {
   const entries = new Map(roster.units.map(unit => [unit.id, unit]));
   const units = config.units.map(unit => {
-    const { name, stats } = entries.get(unit.roster_ref)!;
+    const { name, stats: base } = entries.get(unit.roster_ref)!;
+    const stats = { ...base };
+    for (const key of Object.keys(base) as (keyof typeof base)[]) {
+      const multiplier = unit.stat_mods?.[key] ?? 1;
+      stats[key] = Math.max(1, Math.round(base[key] * multiplier));
+    }
     return {
       id: unit.id,
       name,
       faction: unit.faction,
       ...positions[unit.id],
-      stats: { ...stats },
+      stats,
+      defeated: false,
       hp: stats.hp,
       maxHp: stats.hp,
       hasMoved: false,
@@ -47,7 +65,7 @@ export function createBattleState(
       hasActed: false,
     };
   });
-  return { turn: 1, phase: "ally", selectedUnitId: null, units };
+  return { turn: 1, phase: "ally", selectedUnitId: null, units, log: [] };
 }
 
 function selectionLocked(state: BattleState) {
@@ -62,7 +80,7 @@ export function deselect(state: BattleState): BattleState {
 export function selectUnit(state: BattleState, unitId: string): BattleState {
   if (state.phase !== "ally" || selectionLocked(state)) return state;
   const unit = state.units.find(unit => unit.id === unitId);
-  if (!unit || unit.faction !== "ally" || unit.hasActed) return state;
+  if (!unit || unit.defeated || unit.faction !== "ally" || unit.hasActed) return state;
   if (state.selectedUnitId === unitId) return deselect(state);
   return { ...state, selectedUnitId: unitId };
 }
@@ -81,6 +99,7 @@ export function endPhase(state: BattleState): BattleState {
     unit.faction === phase ? { ...unit, hasActed: false, hasMoved: false, movedFrom: null } : unit
   );
   return {
+    ...state,
     turn: phase === "ally" ? state.turn + 1 : state.turn,
     phase,
     selectedUnitId: null,

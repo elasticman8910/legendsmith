@@ -12,7 +12,7 @@ function neighbors({ column, row }: Tile): Tile[] {
 
 export function reachableTiles(state: BattleState, unitId: string): Tile[] {
   const unit = state.units.find(unit => unit.id === unitId);
-  if (state.phase !== "ally" || unit?.faction !== "ally" || unit.hasMoved || unit.hasActed) {
+  if (state.phase !== "ally" || unit?.faction !== "ally" || unit.defeated || unit.hasMoved || unit.hasActed) {
     return [];
   }
 
@@ -30,7 +30,7 @@ export function reachableTiles(state: BattleState, unitId: string): Tile[] {
       if (visited.has(key)) continue;
       visited.add(key);
 
-      const occupant = state.units.find(other => other.column === column && other.row === row);
+      const occupant = state.units.find(other => !other.defeated && other.column === column && other.row === row);
       if (occupant && occupant.faction !== unit.faction) continue;
       next.push(tile);
       if (!occupant) stops.push(tile);

@@ -101,3 +101,10 @@ test.each(["ally", "enemy"])("rejects a battle missing the %s side", missing => 
   }));
   expectError({ ...skirmish, units }, `At least one ${missing} unit is required`);
 });
+
+test.each([0, -0.5, "2", null])("rejects invalid stat modifier %s and names its unit", attack => {
+  const units = skirmish.units.map(unit =>
+    unit.id === "archer" ? { ...unit, stat_mods: { attack } } : unit
+  );
+  expectError({ ...skirmish, units }, "Unit archer: stat_mods.attack");
+});

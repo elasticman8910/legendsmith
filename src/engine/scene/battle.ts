@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 
+import { attackTargets } from "../core/combat";
 import { reachableTiles } from "../core/movement";
 import { GRID } from "../core/placeUnits";
 import type { BattleState, BattleUnit } from "../core/battleState";
@@ -10,6 +11,7 @@ type TileHandler = (column: number, row: number) => void;
 class BattleScene extends Phaser.Scene {
   private markers = new Map<string, Phaser.GameObjects.Container>();
   private highlights?: Phaser.GameObjects.Graphics;
+  private bars?: Phaser.GameObjects.Graphics;
   private ring?: Phaser.GameObjects.Arc;
   private state: BattleState | null = null;
 
@@ -27,32 +29,45 @@ class BattleScene extends Phaser.Scene {
       }
     }
     this.highlights = this.add.graphics();
+    this.bars = this.add.graphics().setDepth(2);
     this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
       this.onTile(Math.floor(pointer.x / tileSize), Math.floor(pointer.y / tileSize));
     });
-    this.ring = this.add.circle(0, 0, 35).setStrokeStyle(8, 0xffdf58).setDepth(1);
+    this.ring = this.add.circle(0, 0, 31).setStrokeStyle(6, 0xffdf58).setDepth(1);
     this.syncState(this.state);
   }
 
   syncState(state: BattleState | null) {
     // React can supply the initial state before Phaser finishes booting.
     this.state = state;
-    if (!this.ring || !this.highlights) return;
+    if (!this.ring || !this.highlights || !this.bars) return;
+    this.bars.clear();
     this.highlights.clear();
     if (state?.selectedUnitId) {
       this.highlights.fillStyle(0x52cfad, 0.65);
       for (const { column, row } of reachableTiles(state, state.selectedUnitId)) {
         this.highlights.fillRect(column * tileSize + 3, row * tileSize + 3, tileSize - 6, tileSize - 6);
       }
+      this.highlights.lineStyle(6, 0xff9852);
+      for (const target of attackTargets(state, state.selectedUnitId)) {
+        this.highlights.strokeRect(target.column * tileSize + 5, target.row * tileSize + 5,
+          tileSize - 10, tileSize - 10);
+      }
     }
     this.ring.setVisible(false);
     for (const unit of state?.units ?? []) {
       let marker = this.markers.get(unit.id);
+      if (unit.defeated) {
+        marker?.setVisible(false);
+        continue;
+      }
       if (!marker) {
         marker = this.drawUnit(unit);
         this.markers.set(unit.id, marker);
       }
-      marker.setPosition((unit.column + 0.5) * tileSize, (unit.row + 0.5) * tileSize);
+      marker.setPosition((unit.column + 0.5) * tileSize, (unit.row + 0.5) * tileSize - 6);
+      this.bars.fillStyle(0x081517).fillRect(marker.x - 34, marker.y + 33, 68, 12);
+      this.bars.fillStyle(0x87f89b).fillRect(marker.x - 32, marker.y + 35, 64 * unit.hp / unit.maxHp, 8);
       marker.setAlpha(unit.hasActed ? 0.35 : 1);
       if (state?.selectedUnitId === unit.id) {
         this.ring.setPosition(marker.x, marker.y).setVisible(true);
@@ -62,8 +77,8 @@ class BattleScene extends Phaser.Scene {
 
   private drawUnit(unit: BattleUnit) {
     const shape = unit.faction === "ally"
-      ? this.add.circle(0, 0, 36, 0x145acd).setStrokeStyle(3, 0x93caff)
-      : this.add.rectangle(0, 0, 52, 52, 0xbc2438).setAngle(45).setStrokeStyle(3, 0xffadb0);
+      ? this.add.circle(0, 0, 31, 0x145acd).setStrokeStyle(3, 0x93caff)
+      : this.add.rectangle(0, 0, 44, 44, 0xbc2438).setAngle(45).setStrokeStyle(3, 0xffadb0);
 
     const label = this.add.text(0, 0, shortLabel(unit.name), {
       fontFamily: "Arial, sans-serif",
@@ -73,7 +88,7 @@ class BattleScene extends Phaser.Scene {
       stroke: "#101820",
       strokeThickness: 4,
     }).setOrigin(0.5);
-    if (label.width > 72) label.displayWidth = 72;
+    if (label.width > 62) label.displayWidth = 62;
     return this.add.container(0, 0, [shape, label]);
   }
 }
