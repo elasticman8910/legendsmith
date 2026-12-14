@@ -86,6 +86,15 @@ header a {
   color: #c1d6cc;
 }
 
+.attack-preview {
+  text-wrap: balance;
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.4rem 0;
+  font-size: 0.9rem;
+  color: #ffe1ac;
+}
+
 .actions {
   display: flex;
   gap: 0.5rem;

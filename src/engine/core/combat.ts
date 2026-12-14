@@ -23,22 +23,28 @@ export function attackUnit(state: BattleState, targetId: string): BattleState {
   return attackUnitById(state, state.selectedUnitId, targetId);
 }
 
-export function attackUnitById(state: BattleState, attackerId: string, targetId: string): BattleState {
+export function previewAttack(state: BattleState, attackerId: string, targetId: string) {
   const attacker = state.units.find(unit => unit.id === attackerId);
-  if (!attacker) return state;
-  const target = attackTargets(state, attacker.id).find(unit => unit.id === targetId);
-  if (!target) return state;
+  if (!attacker) return null;
+  const target = attackTargets(state, attackerId).find(unit => unit.id === targetId);
+  if (!target) return null;
 
   const damage = Math.max(1, attacker.stats.attack - target.stats.defense);
   const targetHpAfter = Math.max(0, target.hp - damage);
-  const defeated = targetHpAfter === 0;
+  return { damage, targetHpAfter, defeats: targetHpAfter === 0 };
+}
+
+export function attackUnitById(state: BattleState, attackerId: string, targetId: string): BattleState {
+  const preview = previewAttack(state, attackerId, targetId);
+  if (!preview) return state;
+  const { damage, targetHpAfter, defeats: defeated } = preview;
   const event: AttackEvent = {
-    type: "attack", turn: state.turn, attackerId: attacker.id, targetId,
+    type: "attack", turn: state.turn, attackerId, targetId,
     damage, targetHpAfter, defeated,
   };
   const units = state.units.map(unit => {
-    if (unit === attacker) return { ...unit, hasActed: true, movedFrom: null };
-    if (unit === target) return { ...unit, hp: targetHpAfter, defeated };
+    if (unit.id === attackerId) return { ...unit, hasActed: true, movedFrom: null };
+    if (unit.id === targetId) return { ...unit, hp: targetHpAfter, defeated };
     return unit;
   });
   return resolveBattle({ ...state, units, selectedUnitId: null, log: [...state.log, event] });
