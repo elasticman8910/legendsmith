@@ -16,7 +16,7 @@ Consumed by the Battle Engine.
 
 ```json
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "narrative_context": "One-sentence human-readable summary, for debugging only",
 
   "environment": {
@@ -74,6 +74,15 @@ Consumed by the Battle Engine.
   and/or behavior defaults; explicit `stat_mods`/`behavior` override.
 - **objectives / exit_triggers** — closed vocabulary of condition and action
   types. New types = schema version bump.
+- **objectives** — each objective requires `type` and only the fields listed below.
+  Any matching objective on a list is sufficient. Defeat takes priority over victory.
+  - `defeat_target` requires `target_id`. The named unit must be defeated or have fled.
+  - `unit_dies` requires `target_id`. Only the named unit's death counts.
+  - `defeat_all` takes no additional fields. In `win`, every enemy must be defeated
+    or have fled. In `lose`, the same applies to every ally.
+  - `survive_turns` is allowed only in `win` and requires a positive integer `turns`.
+    Victory occurs at the end of that turn's enemy phase if the battle is still
+    undecided. The turn count does not advance.
 
 ### Validation policy
 

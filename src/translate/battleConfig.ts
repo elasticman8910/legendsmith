@@ -21,7 +21,19 @@ const unitSchema = z.strictObject({
   stat_mods: z.partialRecord(statsSchema.keyof(), z.number().positive()).optional(),
 });
 
-const objective = z.strictObject({ type: known(vocab.objective_types, "condition type for objective"), target_id: id });
+const objective = z.looseObject({
+  type: known(vocab.objective_types, "condition type for objective"),
+}).pipe(z.discriminatedUnion("type", [
+  z.strictObject({ type: z.literal("defeat_target"), target_id: id }),
+  z.strictObject({ type: z.literal("unit_dies"), target_id: id }),
+  z.strictObject({ type: z.literal("defeat_all") }),
+  z.strictObject({ type: z.literal("survive_turns"), turns: z.int().positive() }),
+]));
+
+const loseObjective = objective.refine(goal => goal.type !== "survive_turns", {
+  error: "survive_turns is only allowed as a win objective",
+});
+
 const trigger = z.strictObject({
   condition: known(vocab.trigger_conditions, "condition type for exit trigger"),
   target_id: id,
@@ -30,7 +42,7 @@ const trigger = z.strictObject({
 });
 
 const battleConfigSchema = z.strictObject({
-  schema_version: z.literal("1.0"),
+  schema_version: z.literal("1.1"),
   narrative_context: z.string(),
   environment: z.strictObject({
     tags: z.array(z.string()),
@@ -40,7 +52,7 @@ const battleConfigSchema = z.strictObject({
   units: z.array(unitSchema),
   objectives: z.strictObject({
     win: z.array(objective).min(1, "At least one win condition is required"),
-    lose: z.array(objective),
+    lose: z.array(loseObjective),
   }),
   exit_triggers: z.array(trigger).default([]),
 }).superRefine((config, ctx) => {
@@ -58,8 +70,10 @@ const battleConfigSchema = z.strictObject({
     ids.add(unit.id);
   }
 
-  function checkTargets(entries: { target_id: string }[], field: string) {
-    entries.forEach(({ target_id }, index) => {
+  function checkTargets(entries: (z.infer<typeof objective> | z.infer<typeof trigger>)[], field: string) {
+    entries.forEach((entry, index) => {
+      if (!("target_id" in entry)) return;
+      const { target_id } = entry;
       if (!ids.has(target_id)) {
         ctx.addIssue({
           code: "custom",

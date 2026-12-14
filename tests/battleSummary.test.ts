@@ -65,9 +65,8 @@ test("the failed objective precedes ally deaths in the idle skirmish", () => {
   expect(summary.outcome).toBe("defeat");
   expect(summary.unit_fates.hero).toBe("dead");
   expect(summary.key_events).toEqual([
-    { tag: "objective_failed", unit_id: "hero", detail: "Hero was defeated" },
+    { tag: "objective_failed", unit_id: "hero", detail: "Hero was defeated by Bandit Leader on turn 10" },
     { tag: "unit_killed", unit_id: "archer", detail: "defeated by Bandit on turn 9" },
-    { tag: "unit_killed", unit_id: "hero", detail: "defeated by Bandit Leader on turn 10" },
   ]);
 });
 
@@ -102,6 +101,7 @@ test("ranks mixed events by drama, turn and log order before keeping six", () =>
   state.turn = 8;
   const hero = state.units.find(unit => unit.id === "hero")!;
   const leader = state.units.find(unit => unit.id === "bandit_leader")!;
+  state.units.push({ ...hero, id: "medic", defeated: true, hp: 0 });
   state.units.push({ ...hero, id: "guard", hp: 3 }, { ...hero, id: "scout", hp: 4 });
   for (const unit of state.units) {
     if (["hero", "grunt_1", "grunt_2"].includes(unit.id)) {
@@ -114,14 +114,14 @@ test("ranks mixed events by drama, turn and log order before keeping six", () =>
   state.units.find(unit => unit.id === "archer")!.hp = 2;
   state.objectives.lose = [{ type: "unit_dies", target_id: "hero" }];
   state.log = [
-    hit("hero", 5, 1), hit("bandit_leader", 4, 2),
+    hit("medic", 0, 1), hit("hero", 5, 1), hit("bandit_leader", 4, 2),
     { type: "fled", unitId: leader.id, hpAfter: 4, turn: 2 },
     hit("scout", 4, 3), hit("guard", 3, 3), hit("archer", 2, 4),
     hit("grunt_2", 0, 5), hit("grunt_1", 0, 6), hit("hero", 0, 8),
   ];
   const summary = checked(state);
   expect(summary.key_events.map(event => [event.tag, event.unit_id])).toEqual([
-    ["objective_failed", "hero"], ["unit_killed", "hero"], ["near_death", "scout"],
+    ["objective_failed", "hero"], ["unit_killed", "medic"], ["near_death", "scout"],
     ["near_death", "guard"], ["near_death", "archer"], ["fled", "bandit_leader"],
   ]);
   state.log = state.log.filter(event => event.type !== "attack" || event.targetId !== "archer");

@@ -113,8 +113,22 @@ export function waitUnit(state: BattleState): BattleState {
   return { ...state, selectedUnitId: null, units };
 }
 
+export function finishBattle(state: BattleState, outcome: Outcome): BattleState {
+  return {
+    ...state,
+    outcome,
+    selectedUnitId: null,
+    log: [...state.log, { type: "outcome", turn: state.turn, outcome }],
+  };
+}
+
 export function endPhase(state: BattleState): BattleState {
   if (state.outcome) return state;
+  if (state.phase === "enemy" && state.objectives.win.some(
+    goal => goal.type === "survive_turns" && state.turn >= goal.turns
+  )) {
+    return finishBattle(state, "victory");
+  }
   const phase = state.phase === "ally" ? "enemy" : "ally";
   const units = state.units.map(unit =>
     unit.faction === phase ? { ...unit, hasActed: false, hasMoved: false, movedFrom: null } : unit

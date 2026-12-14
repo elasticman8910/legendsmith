@@ -44,6 +44,18 @@ function latestEvent(state: BattleState) {
   return `${attacker.name} hit ${target.name} for ${event.damage} (${event.targetHpAfter} HP left)`;
 }
 
+function goals(state: BattleState, side: "win" | "lose") {
+  return state.objectives[side].map(goal => {
+    if (goal.type === "survive_turns") return `survive until the end of turn ${goal.turns}`;
+    if (goal.type === "defeat_all") {
+      return side === "win" ? "defeat all enemies" : "all allies are out";
+    }
+    const name = state.units.find(unit => unit.id === goal.target_id)!.name;
+    if (goal.type === "unit_dies") return `${name} is defeated`;
+    return side === "win" ? `defeat ${name}` : `${name} is defeated or flees`;
+  }).join(" or ");
+}
+
 const battle = prepareBattle();
 
 export default function BattleTest() {
@@ -90,7 +102,11 @@ export default function BattleTest() {
               <strong aria-live="polite">
                 Turn {state.turn} · {state.phase === "ally" ? "Ally" : "Enemy"} phase
               </strong>
-              <div className="unit-info">
+              <div style={{ fontSize: "0.875rem" }}>
+                <div>Win: {goals(state, "win")}</div>
+                <div>Lose: {goals(state, "lose") || "all allies are out"}</div>
+              </div>
+              <div className="unit-info" style={{ minHeight: selected ? undefined : "auto" }}>
                 {selected ? (
                   <>
                     <div>{selected.name} · HP {selected.hp}/{selected.maxHp}{selected.hasMoved && " · Moved"}</div>
@@ -101,17 +117,17 @@ export default function BattleTest() {
             </>
           )}
           <div aria-live="polite">{latestEvent(state)}</div>
+          {state.outcome && (
+            <div className="actions" style={{ marginTop: "0.5rem" }}>
+              <button onClick={() => setState(battle.state)}>Restart battle</button>
+            </div>
+          )}
           {state.outcome && <BattleSummary state={state} />}
           <div className="actions">
             <button disabled={!!state.outcome || !selected?.hasMoved} onClick={() => setState(undoMove(state))}>Undo move</button>
             <button disabled={!!state.outcome || !selected} onClick={() => setState(waitUnit(state))}>Wait</button>
             <button disabled={!!state.outcome || state.phase !== "ally"} onClick={() => setState(endPhase(state))}>End turn</button>
           </div>
-          {state.outcome && (
-            <div className="actions" style={{ marginTop: "0.5rem" }}>
-              <button onClick={() => setState(battle.state)}>Restart battle</button>
-            </div>
-          )}
         </section>
       )}
       <div className="status" role="status">
