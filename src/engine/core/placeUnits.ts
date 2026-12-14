@@ -1,6 +1,8 @@
 import type { BattleConfig } from "../../translate/battleConfig";
 
-type Positions = Record<string, { column: number; row: number }>;
+export const GRID = { columns: 10, rows: 10 } as const;
+
+export type Positions = Record<string, { column: number; row: number }>;
 type Placement = { ok: true; positions: Positions } | { ok: false; error: string };
 
 export function placeUnits(config: BattleConfig, columns: number, rows: number): Placement {

@@ -4,3 +4,6 @@ Platform changes made outside this repository, newest first.
 
 | Date | Platform | Change | By |
 |---|---|---|---|
+| 2026-12-14 | Vercel | Project created on the Hobby account from elasticman8910/legendsmith with the Next.js preset and no environment variables. Production URL: https://legendsmith-ashen.vercel.app | Director |
+| 2026-12-13 | GitHub | PRs #1, #2 and #3 squash-merged and their branches deleted | Director / Platform operator |
+| 2026-12-13 | GitHub | Codex connector granted access to legendsmith. Secret protection and push protection confirmed on | Director |
