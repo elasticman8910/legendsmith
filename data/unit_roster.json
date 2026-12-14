@@ -1,1 +1,29 @@
-{"schema_version":"1.0","units":[]}
+{
+  "schema_version": "1.0",
+  "units": [
+    {
+      "id": "unit_hero_swordsman",
+      "name": "Hero",
+      "role": "melee",
+      "stats": { "hp": 30, "attack": 8, "defense": 4, "move": 4, "range": 1 }
+    },
+    {
+      "id": "unit_militia_archer",
+      "name": "Archer",
+      "role": "ranged",
+      "stats": { "hp": 20, "attack": 6, "defense": 2, "move": 4, "range": 4 }
+    },
+    {
+      "id": "unit_bandit_grunt",
+      "name": "Bandit",
+      "role": "melee",
+      "stats": { "hp": 18, "attack": 5, "defense": 2, "move": 4, "range": 1 }
+    },
+    {
+      "id": "unit_bandit_leader",
+      "name": "Bandit Leader",
+      "role": "melee",
+      "stats": { "hp": 28, "attack": 7, "defense": 3, "move": 3, "range": 1 }
+    }
+  ]
+}

@@ -15,9 +15,18 @@ export const mechanicsSchema = z.strictObject({
   mechanics: z.array(z.strictObject({ id: label, description: label })),
 });
 
+const stat = z.int().positive();
+export const statsSchema = z.strictObject({
+  hp: stat,
+  attack: stat,
+  defense: stat,
+  move: stat,
+  range: stat,
+});
+
 export const rosterSchema = z.strictObject({
   schema_version: version,
-  units: z.array(z.strictObject({ id: label, role: label })),
+  units: z.array(z.strictObject({ id: label, name: label, role: label, stats: statsSchema })),
 });
 
 export const vocabSchema = z.strictObject({
@@ -25,6 +34,9 @@ export const vocabSchema = z.strictObject({
   dispositions: vocabulary,
   behaviors: vocabulary,
   condition_types: vocabulary,
+  actions: vocabulary,
+  factions: vocabulary,
+  environment_tags: vocabulary,
   event_tags: vocabulary,
 });
 

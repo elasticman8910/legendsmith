@@ -3,6 +3,9 @@
   "dispositions": ["enraged", "cowardly", "desperate", "calm", "fanatical"],
   "behaviors": ["aggressive_charge", "protect_hero"],
   "condition_types": ["defeat_target", "unit_dies", "hp_below_pct"],
+  "actions": ["flee_battle"],
+  "factions": ["ally", "enemy"],
+  "environment_tags": ["narrow", "high_fall_risk", "low_visibility"],
   "event_tags": [
     "critical_hit", "near_death", "fled", "unit_killed",
     "environment_kill", "objective_failed", "clutch_save", "flawless"
