@@ -7,6 +7,7 @@ import { latestEvent } from "./latestEvent";
 import BattleSummary from "./BattleSummary";
 import { DOUBLE_TAP_MS, isDoubleTap, type GridTap } from "./gridTap";
 import { useEffect, useRef, useState } from "react";
+import { attackDestination } from "../src/engine/core/boardReach";
 import { nextEnemyAction } from "../src/engine/core/enemy";
 import type { UnitFocus } from "../src/engine/scene/battle";
 import { attackOptions, attackUnit, previewAttack } from "../src/engine/core/combat";
@@ -80,6 +81,15 @@ export default function BattlePlay({ title, initialState, messages }: Props) {
     const double = isDoubleTap(previousTap.current, tap, DOUBLE_TAP_MS);
     // A tap that cancels targeting must never start a wait gesture.
     previousTap.current = aiming ? null : tap;
+    // The first tap may have opened a shortcut preview of an intercepted shot.
+    if (double && unit?.faction === "enemy" && selected && focus?.kind !== "attack") {
+      const destination = attackDestination(state, unit.id);
+      if (destination) {
+        previousTap.current = null;
+        setState(moveUnit(state, destination.column, destination.row));
+        return setFocus({ kind: "shortcut", id: unit.id });
+      }
+    }
     if (double && !aiming && unit?.faction === "ally") {
       const waited = waitUnitById(state, unit.id);
       if (waited !== state) {
