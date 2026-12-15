@@ -42,3 +42,6 @@ Use the values in the mockup's :root block as named CSS variables: background, p
 - Every button is at least 44px tall. No text under 12px.
 - Only one button in the row is emphasized at a time: Attack when the selected unit can attack, Confirm while choosing a target, End turn when every unit has finished.
 - Friendly and enemy units are told apart by shape as well as color.
+
+## Other screens
+The home page and the battle list use the same background, colors, fonts, panel style and button style as the battle screen. They add no new components.
