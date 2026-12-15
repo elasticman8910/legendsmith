@@ -7,6 +7,7 @@ type Roster = ReturnType<typeof loadRegistries>["roster"];
 
 export type BattleUnit = {
   id: string;
+  readonly rosterRef: string;
   name: string;
   faction: string;
   behavior?: string;
@@ -89,6 +90,7 @@ export function createBattleState(
     }
     return {
       id: unit.id,
+      rosterRef: unit.roster_ref,
       name: counts.get(name)! > 1 ? `${name} ${number}` : name,
       faction: unit.faction,
       behavior: unit.behavior,

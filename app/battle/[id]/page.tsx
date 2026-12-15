@@ -32,6 +32,6 @@ export default async function BattlePage({ params }: { params: Promise<{ id: str
   }
 
   const state = createBattleState(result.config, placement.positions, loadRegistries().roster);
-  const messages = [`Battle config OK: ${state.units.length} units`, ...result.warnings];
+  const messages = result.warnings.length ? [`Battle config OK: ${state.units.length} units`, ...result.warnings] : [];
   return <BattlePlay key={id} title={title} initialState={state} messages={messages} />;
 }

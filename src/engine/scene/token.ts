@@ -1,0 +1,118 @@
+import type { BattleUnit } from "../core/battleState";
+
+export function weaponIcon(rosterRef: string, range: number) {
+  switch (rosterRef) {
+    case "unit_hero_swordsman": return "sword";
+    case "unit_knight": return "shield";
+    case "unit_militia_archer":
+    case "unit_bandit_archer": return "bow";
+    case "unit_bandit_grunt": return "axe";
+    case "unit_bandit_leader": return "crown";
+    case "unit_brute": return "club";
+    case "unit_villager": return "pitchfork";
+    default: return range >= 2 ? "bow" : "sword";
+  }
+}
+
+export function unitNumber(name: string) {
+  const suffix = name.match(/ (\d+)$/);
+  return suffix ? Number(suffix[1]) : null;
+}
+
+// Original silhouettes on a 24-unit square, with negative space for small screens.
+const weapons = {
+  sword: "M2 20L6 16 3 13 5 11 8 14 17 3 23 1 21 7 10 16 13 19 11 21 8 18 4 22Z",
+  shield: "M3 4L12 1 21 4V11Q21 18 12 23Q3 18 3 11Z M12 5V19Q18 15 18 11V6Z",
+  bow: "M4 1Q24 12 4 23L0 12Z M6 5L3 12 6 19Q16 12 6 5Z",
+  axe: "M2 20L12 8 9 5 13 1 17 5Q20 8 23 7Q24 14 17 18L14 12 5 23Z",
+  crown: "M2 6L8 11 12 2 16 11 22 6 20 17H4Z M4 19H20V22H4Z",
+  club: "M2 20L9 12 12 5 17 1 22 3 23 8 18 13 12 15 5 23Z M14 10L20 5 18 4Z",
+  pitchfork: "M3 1L6 4V10H10V3L12 0 14 3V10H18V4L21 1V11L17 14H14V24H10V14H7L3 11Z",
+};
+
+type Context = CanvasRenderingContext2D;
+
+function drawWeapon(ctx: Context, unit: BattleUnit, ally: boolean, finished: boolean) {
+  const number = unitNumber(unit.name);
+  const icon = weaponIcon(unit.rosterRef, unit.stats.range);
+  const size = number === null ? 67 : 54;
+  const x = number === null ? 60 : 39;
+  const y = ally ? 42 : 51;
+  ctx.save();
+  ctx.translate(x - size / 2, y - size / 2);
+  ctx.scale(size / 24, size / 24);
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#101522";
+  ctx.lineWidth = 1.6;
+  ctx.fillStyle = "#fff";
+  const path = new Path2D(weapons[icon]);
+  ctx.stroke(path);
+  ctx.fill(path, "evenodd");
+  if (icon === "bow") {
+    const arrow = new Path2D("M1 10.5H17V7L24 12 17 17V13.5H1Z");
+    ctx.stroke(arrow);
+    ctx.fill(arrow);
+  }
+  ctx.restore();
+
+  if (number !== null) {
+    ctx.font = "bold 64px Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.strokeStyle = "#101522";
+    ctx.lineWidth = 8;
+    ctx.fillStyle = "white";
+    const baseline = finished ? 68 : y + 3;
+    ctx.strokeText(String(number), 84, baseline);
+    ctx.fillText(String(number), 84, baseline);
+  }
+}
+
+function checkBadge(ctx: Context) {
+  ctx.beginPath();
+  ctx.arc(96, 24, 22, 0, Math.PI * 2);
+  ctx.fillStyle = "#e9e3d1";
+  ctx.fill();
+  ctx.strokeStyle = "#0b0c11";
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.lineWidth = 7;
+  ctx.lineCap = "round";
+  ctx.stroke(new Path2D("M84 24l8 8 16-17"));
+}
+
+// The scene translates to the top left of a 120px tile before drawing.
+export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, inspected: boolean) {
+  const ally = unit.faction === "ally";
+  const shape = new Path2D(ally
+    ? "M12 8H108V55L60 90 12 55Z"
+    : "M12 7L33 18H87L108 7V55L87 88H33L12 55Z");
+  const gradient = ctx.createLinearGradient(0, 8, 0, 90);
+  gradient.addColorStop(0, finished ? "#8c9098" : ally ? "#63b0ec" : "#d9553a");
+  gradient.addColorStop(1, finished ? "#393b42" : ally ? "#1f5488" : "#6f1a10");
+  ctx.lineJoin = "round";
+  if (inspected) {
+    ctx.strokeStyle = "#fff9da";
+    ctx.lineWidth = 16;
+    ctx.stroke(shape);
+    ctx.strokeStyle = "#101522";
+    ctx.lineWidth = 10;
+    ctx.stroke(shape);
+  }
+  ctx.fillStyle = gradient;
+  ctx.fill(shape);
+  ctx.strokeStyle = ally ? (finished ? "#bcbec2" : "#d7ebff") : "#2a0a06";
+  ctx.lineWidth = 5;
+  ctx.stroke(shape);
+  ctx.globalAlpha = finished ? 0.7 : 1;
+  drawWeapon(ctx, unit, ally, finished);
+  ctx.beginPath();
+  ctx.roundRect(10, 96, 100, 18, 6);
+  ctx.fillStyle = "#07080b";
+  ctx.fill();
+  const hp = unit.hp / unit.maxHp;
+  ctx.fillStyle = hp <= 0.25 ? "#f0b24a" : "#7bd389";
+  ctx.fillRect(13, 99, hp * 94, 12);
+  ctx.globalAlpha = 1;
+  if (finished) checkBadge(ctx);
+}

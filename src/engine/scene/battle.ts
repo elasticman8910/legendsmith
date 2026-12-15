@@ -1,23 +1,99 @@
 import Phaser from "phaser";
-
 import { attackOptions } from "../core/combat";
 import { reachableTiles } from "../core/movement";
 import { GRID } from "../core/placeUnits";
-import { isInBattle, type BattleState, type BattleUnit } from "../core/battleState";
+import { isInBattle, type BattleState, type Tile } from "../core/battleState";
+import { drawToken } from "./token";
 
-const tileSize = 80;
+const tileSize = 120;
+const width = GRID.columns * tileSize;
+const height = GRID.rows * tileSize;
 type TileHandler = (column: number, row: number) => void;
+type Context = CanvasRenderingContext2D;
 
 export type UnitFocus =
   | { kind: "inspect" | "shortcut"; id: string }
   | { kind: "attack"; id: string | null }
   | null;
 
+function atTile(ctx: Context, tile: Tile, draw: () => void) {
+  ctx.save();
+  ctx.translate(tile.column * tileSize, tile.row * tileSize);
+  draw();
+  ctx.restore();
+}
+
+function grass(ctx: Context) {
+  ctx.fillStyle = "#0d0f14";
+  ctx.fillRect(0, 0, width, height);
+  for (let row = 0; row < GRID.rows; row++) {
+    for (let col = 0; col < GRID.columns; col++) {
+      ctx.fillStyle = (col + row) % 2 ? "#2b402c" : "#2f4530";
+      ctx.fillRect(col * tileSize + 2, row * tileSize + 2, tileSize - 4, tileSize - 4);
+    }
+  }
+}
+
+function moveTile(ctx: Context) {
+  ctx.beginPath();
+  ctx.roundRect(10, 10, 100, 100, 10);
+  ctx.fillStyle = "rgba(64,146,236,.42)";
+  ctx.fill();
+  ctx.strokeStyle = "#aad6ff";
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.fillStyle = "#d7ecff";
+  for (let y = 24; y <= 96; y += 24) {
+    for (let x = 24; x <= 96; x += 24) {
+      ctx.beginPath();
+      ctx.arc(x, y, 4.5, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+  }
+}
+
+function markTarget(ctx: Context, friendly: boolean) {
+  ctx.lineWidth = 8;
+  if (!friendly) {
+    const corners = new Path2D("M5 36V5H36 M84 5H115V36 M115 84V115H84 M36 115H5V84");
+    ctx.strokeStyle = "#ff7a63";
+    ctx.stroke(corners);
+    return;
+  }
+  ctx.strokeStyle = "#f5a524";
+  ctx.setLineDash([18, 10]);
+  ctx.strokeRect(5, 5, 110, 110);
+  ctx.setLineDash([]);
+  const badge = new Path2D("M24 2L46 42H2Z");
+  ctx.fillStyle = "#f5a524";
+  ctx.strokeStyle = "#1a1206";
+  ctx.lineWidth = 4;
+  ctx.lineJoin = "round";
+  ctx.fill(badge);
+  ctx.stroke(badge);
+  ctx.lineWidth = 6;
+  ctx.stroke(new Path2D("M24 15V28 M24 32V37"));
+}
+
+function shot(ctx: Context, from: Tile, to: Tile, color: string, dashed = false) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = dashed ? 7 : 10;
+  ctx.lineCap = "round";
+  if (dashed) ctx.setLineDash([11, 16]);
+  ctx.shadowColor = "#000";
+  ctx.shadowBlur = 5;
+  ctx.beginPath();
+  ctx.moveTo((from.column + .5) * tileSize, (from.row + .5) * tileSize);
+  ctx.lineTo((to.column + .5) * tileSize, (to.row + .5) * tileSize);
+  ctx.stroke();
+  ctx.restore();
+}
+
 class BattleScene extends Phaser.Scene {
-  private markers = new Map<string, Phaser.GameObjects.Container>();
-  private highlights?: Phaser.GameObjects.Graphics;
-  private bars?: Phaser.GameObjects.Graphics;
-  private ring?: Phaser.GameObjects.Arc;
+  private board?: Phaser.Textures.CanvasTexture;
+  private pulse?: Phaser.GameObjects.Graphics;
+  private reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   private focus: UnitFocus = null;
   private state: BattleState | null = null;
 
@@ -26,106 +102,76 @@ class BattleScene extends Phaser.Scene {
   }
 
   create() {
-    const board = this.add.graphics();
-    for (let row = 0; row < GRID.rows; row++) {
-      for (let column = 0; column < GRID.columns; column++) {
-        const color = (row + column) % 2 === 0 ? 0x315457 : 0x29494e;
-        board.fillStyle(color);
-        board.fillRect(column * tileSize + 2, row * tileSize + 2, tileSize - 4, tileSize - 4);
-      }
-    }
-    this.highlights = this.add.graphics();
-    this.bars = this.add.graphics().setDepth(2);
+    this.board = this.textures.createCanvas("board", width, height)!;
+    this.add.image(0, 0, this.board).setOrigin(0);
+    this.pulse = this.add.graphics();
     this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
       this.onTile(Math.floor(pointer.x / tileSize), Math.floor(pointer.y / tileSize));
     });
-    this.ring = this.add.circle(0, 0, 31).setStrokeStyle(6, 0xffdf58).setDepth(1);
     this.syncState(this.state, this.focus);
   }
 
+  update(time: number) {
+    if (!this.pulse || !this.state?.selectedUnitId) return;
+    this.pulse.setAlpha(this.reducedMotion.matches ? 1 : .84 + .16 * Math.sin(time / 250));
+  }
+
   syncState(state: BattleState | null, focus: UnitFocus) {
-    // React can supply the initial state before Phaser finishes booting.
+    // React may supply the initial state before Phaser has created the texture.
     this.state = state;
     this.focus = focus;
-    if (!this.ring || !this.highlights || !this.bars) return;
-    this.bars.clear();
-    this.highlights.clear();
-    if (state?.selectedUnitId) {
-      const aiming = focus?.kind === "attack" || focus?.kind === "shortcut";
-      if (!aiming) {
-        this.highlights.fillStyle(0x52cfad, 0.65);
-        for (const { column, row } of reachableTiles(state, state.selectedUnitId)) {
-          this.highlights.fillRect(column * tileSize + 3, row * tileSize + 3, tileSize - 6, tileSize - 6);
-        }
-      }
+    if (!this.board || !this.pulse) return;
+    const ctx = this.board.getContext();
+    this.pulse.clear();
+    grass(ctx);
+    if (!state) return;
 
-      const options = attackOptions(state, state.selectedUnitId);
-      const impact = aiming ? options.find(option => option.aimed.id === focus.id)?.hit : null;
+    const selected = state.units.find(unit => unit.id === state.selectedUnitId);
+    const aiming = focus?.kind === "attack" || focus?.kind === "shortcut";
+    if (selected && !aiming) {
+      for (const tile of reachableTiles(state, selected.id)) {
+        atTile(ctx, tile, () => moveTile(ctx));
+      }
+    }
+    for (const unit of state.units.filter(isInBattle)) {
+      const finished = unit.faction === state.phase && unit.hasActed;
+      const inspected = focus?.kind === "inspect" && unit.id === focus.id;
+      atTile(ctx, unit, () => drawToken(ctx, unit, finished, inspected));
+    }
+    if (selected) {
+      atTile(ctx, selected, () => {
+        ctx.shadowColor = "#e6b85c";
+        ctx.shadowBlur = 26;
+        ctx.strokeStyle = "#b8862f";
+        ctx.lineWidth = 8;
+        ctx.strokeRect(5, 5, 110, 110);
+      });
+      this.pulse.lineStyle(8, 0xf4d48d).strokeRoundedRect(
+        selected.column * tileSize + 5, selected.row * tileSize + 5, 110, 110, 7
+      );
+      const options = attackOptions(state, selected.id);
+      const chosen = aiming && options.find(option => option.aimed.id === focus.id);
       for (const { aimed } of options) {
-        const friendly = aimed.faction === state.phase;
-        if (friendly && focus?.kind !== "attack" && aimed !== impact) continue;
-        const pending = aiming && focus.id === aimed.id;
-        const intercepted = aimed === impact && !pending;
-        const x = aimed.column * tileSize;
-        const y = aimed.row * tileSize;
-        if (pending || intercepted) {
-          this.highlights.fillStyle(pending ? 0xe88d31 : 0xbd2354).fillRect(x, y, tileSize, tileSize);
-        }
-        const outline = friendly ? 0x65e7ff : 0xff9852;
-        this.highlights.lineStyle(pending ? 9 : 6, pending ? 0xfff3c2 : outline);
-        this.highlights.strokeRect(x + 5, y + 5, tileSize - 10, tileSize - 10);
-        if (intercepted) {
-          this.bars.lineStyle(5, 0xff87b3).strokeCircle(x + 40, y + 34, 33);
+        const friendly = aimed.faction === selected.faction;
+        if (friendly && focus?.kind !== "attack") continue;
+        if (chosen && chosen.hit === aimed) continue;
+        atTile(ctx, aimed, () => markTarget(ctx, friendly));
+      }
+      if (chosen) {
+        const { aimed, hit } = chosen;
+        shot(ctx, selected, hit, hit.faction === selected.faction ? "#f5a524" : "#fff");
+        if (hit !== aimed) shot(ctx, hit, aimed, "rgba(255,255,255,.75)", true);
+        const x = (hit.column + .5) * tileSize;
+        const y = (hit.row + .5) * tileSize;
+        this.pulse.lineStyle(7, 0xffffff).strokeCircle(x, y, 48);
+        for (const sign of [-1, 1]) {
+          this.pulse.lineBetween(x + sign * 34, y, x + sign * 60, y);
+          this.pulse.lineBetween(x, y + sign * 34, x, y + sign * 60);
         }
       }
     }
-    this.ring.setVisible(false);
-    for (const unit of state?.units ?? []) {
-      let marker = this.markers.get(unit.id);
-      if (!isInBattle(unit)) {
-        marker?.setVisible(false);
-        continue;
-      }
-      if (!marker) {
-        marker = this.drawUnit(unit);
-        this.markers.set(unit.id, marker);
-      }
-      marker.setVisible(true);
-      marker.setPosition((unit.column + 0.5) * tileSize, (unit.row + 0.5) * tileSize - 6);
-      this.bars.fillStyle(0x081517).fillRect(marker.x - 34, marker.y + 33, 68, 12);
-      this.bars.fillStyle(0x87f89b).fillRect(marker.x - 32, marker.y + 35, 64 * unit.hp / unit.maxHp, 8);
-      marker.setAlpha(unit.faction === state?.phase && unit.hasActed ? 0.35 : 1);
-      if (focus?.kind === "inspect" && focus.id === unit.id) {
-        this.bars.lineStyle(4, 0xb6faff).strokeCircle(marker.x, marker.y, 33);
-      }
-      if (state?.selectedUnitId === unit.id) {
-        this.ring.setPosition(marker.x, marker.y).setVisible(true);
-      }
-    }
+    this.board.refresh();
   }
-
-  private drawUnit(unit: BattleUnit) {
-    const shape = unit.faction === "ally"
-      ? this.add.circle(0, 0, 31, 0x145acd).setStrokeStyle(3, 0x93caff)
-      : this.add.rectangle(0, 0, 44, 44, 0xbc2438).setAngle(45).setStrokeStyle(3, 0xffadb0);
-
-    const label = this.add.text(0, 0, shortLabel(unit.name), {
-      fontFamily: "Arial, sans-serif",
-      fontSize: "32px",
-      fontStyle: "bold",
-      color: "#ffffff",
-      stroke: "#101820",
-      strokeThickness: 4,
-    }).setOrigin(0.5);
-    if (label.width > 62) label.displayWidth = 62;
-    return this.add.container(0, 0, [shape, label]);
-  }
-}
-
-function shortLabel(name: string) {
-  const words = name.split(/\s+/);
-  if (words.length > 1) return words.map(word => word[0]).join("").slice(0, 3);
-  return name.length <= 4 ? name : name.slice(0, 3);
 }
 
 export function createBattle(parent: HTMLElement, onTile: TileHandler) {
@@ -133,9 +179,9 @@ export function createBattle(parent: HTMLElement, onTile: TileHandler) {
   const game = new Phaser.Game({
     parent,
     type: Phaser.CANVAS,
-    width: GRID.columns * tileSize,
-    height: GRID.rows * tileSize,
-    backgroundColor: "#102326",
+    width,
+    height,
+    backgroundColor: "#0d0f14",
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     scene,
     audio: { noAudio: true },

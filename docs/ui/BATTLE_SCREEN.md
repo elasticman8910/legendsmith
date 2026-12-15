@@ -21,6 +21,22 @@ Use the values in the mockup's :root block as named CSS variables: background, p
 - Unit tokens carry a weapon icon for the unit's type, drawn for this project (do not copy icon files from elsewhere). A numbered unit also shows its number.
 - All wording comes from the game, not from the mockup.
 
+## The board
+- Tiles: plain, in the mockup's two grass tones, with thin dark gaps between tiles and the mockup's gold frame. No rock, forest or road tiles.
+- Your units: the mockup's shield shape (point down) with a light rim and the blue gradient. Enemy units: the mockup's horned shape with a dark rim and the red gradient.
+- Each token shows a weapon icon for its unit type, and a numbered unit ("Bandit 2") also shows its number. No names on the board; the name is in the info panel.
+- Icons by unit type: Hero sword; Knight shield; Archer and Bandit Archer bow; Bandit axe; Bandit Leader crown; Brute club; Villager pitchfork. Any other unit: bow if its range is 2 or more, otherwise sword.
+- HP bar under each token in the mockup's style, switching to the low-HP color at 25% or less.
+- Selected unit: gold rim and glow on its tile.
+- Finished unit: token greyed, with the mockup's check badge at its top right corner.
+- Tile the selected unit can move to: the mockup's blue fill with dot pattern and inner rim.
+- Enemy that can be targeted: red corner brackets. Own-side unit that can be targeted (attack mode only): dashed amber border with a small warning badge.
+- Chosen target: the unit that will actually be hit gets the white crosshair. If the shot is intercepted, the unit that was aimed at keeps its brackets.
+- Shot line, only while a target is chosen: a solid line from the attacker to the unit that will be hit, white for a normal hit and amber when an ally will be hit; when intercepted, a dashed white line continues from the hit unit to the unit aimed at.
+- Inspected unit: a thin light outline around its token.
+- Any text drawn on the board is at least 12 CSS pixels tall on a 320-pixel-wide screen.
+- Motion is limited to a gentle pulse on the selected unit and the crosshair, and is switched off when the device asks for reduced motion.
+
 ## Rules that always hold
 - At 320 by 568 the whole grid and the whole button row are visible without scrolling, in every mode. It must also look right at 390 by 844.
 - Every button is at least 44px tall. No text under 12px.
