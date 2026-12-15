@@ -128,7 +128,9 @@ export default function BattlePlay({ title, initialState, messages }: Props) {
         <h1>{title}</h1>
         {state && (
           <div className="turn" aria-live="polite">
-            Turn {state.turn} - <strong className={state.phase}>{state.phase === "ally" ? "Ally" : "Enemy"} phase</strong>
+            Turn {state.turn} - {state.outcome ? "Battle over" : (
+              <strong className={state.phase}>{state.phase === "ally" ? "Ally" : "Enemy"} phase</strong>
+            )}
           </div>
         )}
       </header>
@@ -176,7 +178,7 @@ export default function BattlePlay({ title, initialState, messages }: Props) {
               ) : (
                 <div className="unit-info" aria-live="polite">
                   {aiming ? (
-                    <>Choose an outlined target.<br />Orange: enemy · Blue: ally</>
+                    <>Choose a marked target.<br />Red brackets: enemy · Amber dashes: ally</>
                   ) : shown ? (
                     <>
                       <Badge unit={shown} />

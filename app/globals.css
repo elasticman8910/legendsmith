@@ -50,17 +50,16 @@ a:hover, a:focus-visible {
 }
 
 .grid {
-  width: min(92vw, calc(100svh - 10rem), 800px);
+  width: min(100vw - 16px, 100svh - 250px, 480px);
   min-height: 0;
   flex: none;
   aspect-ratio: 1;
-  outline: 2px solid #ccab74;
-  outline-offset: 4px;
+  border-radius: 5px;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px #0c0d12, 0 0 0 3px var(--gold-lo), 0 10px 26px #0009;
 }
 
-.grid canvas {
-  display: block;
-}
+.grid canvas { display: block; }
 
 .picker {
   width: min(100%, 32rem);
