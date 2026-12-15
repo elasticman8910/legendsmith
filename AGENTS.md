@@ -130,7 +130,7 @@ src/engine/scene/   Phaser battle scene and input
 src/translate/      zod validator (inbound) and battle summary compressor (outbound)
 src/story/          story layer and story state (Phase 4+; empty until then)
 data/               registries: mechanics, units, maps, vocab
-docs/               DESIGN.md, BATTLE_SCHEMA.md, OPS.md, ui/
+docs/               DESIGN.md, ROADMAP.md, BATTLE_SCHEMA.md, OPS.md, ui/
 tests/              unit tests
 ```
 
