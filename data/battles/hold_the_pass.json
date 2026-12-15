@@ -11,8 +11,8 @@
     {"id": "grunt_2", "roster_ref": "unit_bandit_grunt", "faction": "enemy", "disposition": "enraged", "stat_mods": {"attack": 1.4}},
     {"id": "grunt_3", "roster_ref": "unit_bandit_grunt", "faction": "enemy", "disposition": "enraged", "stat_mods": {"attack": 1.4}},
     {"id": "grunt_4", "roster_ref": "unit_bandit_grunt", "faction": "enemy", "disposition": "enraged", "stat_mods": {"attack": 1.4}},
-    {"id": "shooter_1", "roster_ref": "unit_bandit_archer", "faction": "enemy", "disposition": "calm"},
-    {"id": "shooter_2", "roster_ref": "unit_bandit_archer", "faction": "enemy", "disposition": "calm"}
+    {"id": "shooter_1", "roster_ref": "unit_bandit_archer", "faction": "enemy", "disposition": "calm", "behavior": "keep_distance"},
+    {"id": "shooter_2", "roster_ref": "unit_bandit_archer", "faction": "enemy", "disposition": "calm", "behavior": "keep_distance"}
   ],
   "objectives": {
     "win": [{"type": "survive_turns", "turns": 8}],

@@ -119,6 +119,11 @@ test("an enemy takes a clear shot instead of hitting a friendly blocker", () => 
   far.stats.range = 4;
   hero.hp = 1;
   Object.assign(archer, tile(4, 3));
+  const lethal = nextEnemyAction(endPhase(state));
+  expect(lethal.log[0]).toMatchObject({ attackerId: far.id, targetId: hero.id, defeated: true });
+  expect(lethal.units[2]).toMatchObject({ column: 2, row: 1, hasMoved: true });
+  // With no way around the blocker this turn, the clear shot still wins.
+  far.stats.move = 1;
   const enemy = endPhase(state);
   const before = structuredClone(enemy);
   const result = nextEnemyAction(enemy);
@@ -141,6 +146,10 @@ test("enemies rank the units they would hit, even when the aimed ally has lower 
   far.stats.range = 4;
   Object.assign(near, tile(9, 8));
   archer.hp = 1;
+  const lethal = nextEnemyAction(endPhase(state));
+  expect(lethal.units[2]).toMatchObject({ column: 1, row: 1 });
+  expect(lethal.log[0]).toMatchObject({ attackerId: far.id, targetId: archer.id, defeated: true });
+  far.stats.move = 1;
   const result = nextEnemyAction(endPhase(state));
   expect(result.log[0]).toMatchObject({ attackerId: far.id, targetId: hero.id });
   expect(result.units[1].hp).toBe(1);

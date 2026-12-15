@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "dispositions": ["enraged", "cowardly", "desperate", "calm", "fanatical"],
-  "behaviors": ["aggressive_charge", "protect_hero"],
+  "behaviors": ["aggressive_charge", "protect_hero", "keep_distance", "hunt_target", "hold_ground"],
   "objective_types": ["defeat_target", "unit_dies", "defeat_all", "survive_turns"],
   "trigger_conditions": ["hp_below_pct"],
   "actions": ["flee_battle"],
