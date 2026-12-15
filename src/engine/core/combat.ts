@@ -1,5 +1,6 @@
 import { resolveBattle } from "./resolution";
-import { isInBattle } from "./battleState";
+import { reachableTiles } from "./reachability";
+import { isInBattle, waitUnit } from "./battleState";
 import type { AttackEvent, BattleState, BattleUnit, Tile } from "./battleState";
 
 export function distance(a: Tile, b: Tile) {
@@ -100,5 +101,10 @@ export function attackUnitById(state: BattleState, attackerId: string, aimedId: 
     return unit;
   });
   const selectedUnitId = finished ? null : state.selectedUnitId;
-  return resolveBattle({ ...state, units, selectedUnitId, undoableUnitId: null, log: [...state.log, event] });
+  const result = resolveBattle({ ...state, units, selectedUnitId, undoableUnitId: null, log: [...state.log, event] });
+  // A defeat or flight can open a tile that was occupied before the attack.
+  if (!finished && !result.outcome && reachableTiles(result, attackerId).length === 0) {
+    return waitUnit(result);
+  }
+  return result;
 }

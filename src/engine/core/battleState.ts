@@ -45,6 +45,7 @@ type BattleEvent =
   | { type: "outcome"; turn: number; outcome: Outcome };
 
 export type BattleRules = {
+  readonly unit_commitment: boolean;
   readonly line_of_sight: boolean;
   readonly friendly_fire: boolean;
   readonly action_order: "free" | "move_then_attack";
@@ -106,6 +107,7 @@ export function createBattleState(
   return {
     rules: {
       action_order: rules.action_order ?? "free",
+      unit_commitment: rules.unit_commitment ?? true,
       line_of_sight: rules.line_of_sight ?? true,
       friendly_fire: rules.friendly_fire ?? true,
     },
@@ -121,7 +123,11 @@ export function canUndoMove(unit: BattleUnit) {
 }
 
 function selectionLocked(state: BattleState) {
-  return state.units.some(unit => unit.id === state.selectedUnitId && canUndoMove(unit));
+  const selected = state.units.find(unit => unit.id === state.selectedUnitId);
+  if (!selected || selected.hasActed) return false;
+  return state.rules.unit_commitment
+    ? selected.hasMoved || selected.hasAttacked
+    : canUndoMove(selected);
 }
 
 export function deselect(state: BattleState): BattleState {

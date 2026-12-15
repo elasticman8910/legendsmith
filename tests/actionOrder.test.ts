@@ -50,7 +50,7 @@ test("free is the default and one attack leaves only movement or Wait", () => {
 });
 
 test("an attacker can be deselected, switched away from and reselected to move", () => {
-  const hit = attackUnit(setup(), "grunt_2");
+  const hit = attackUnit(setup({ unit_commitment: false }), "grunt_2");
   expect(deselect(hit).selectedUnitId).toBeNull();
   const hero = selectUnit(hit, "hero");
   expect(hero.selectedUnitId).toBe("hero");
@@ -76,15 +76,18 @@ test("moving first locks selection until undo, Wait or attack", () => {
   expect(undoMove(hit)).toBe(hit);
 });
 
-test("an attacker boxed into a corner still has to wait or end the turn", () => {
-  const state = setup();
+test.each([true, false])("a boxed-in attacker finishes with commitment %s", unit_commitment => {
+  const state = setup({ unit_commitment });
   Object.assign(unit(state), { column: 0, row: 0 });
   Object.assign(unit(state, "grunt_1"), { column: 1, row: 0 });
   Object.assign(unit(state, "grunt_2"), { column: 0, row: 1 });
+  const before = structuredClone(state);
   const hit = attackUnit(state, "grunt_1");
+  expect(state).toEqual(before);
   expect(reachableTiles(hit, "archer")).toEqual([]);
-  expect(unit(hit)).toMatchObject({ hasAttacked: true, hasActed: false });
-  expect(hit.selectedUnitId).toBe("archer");
+  expect(unit(hit)).toMatchObject({ hasAttacked: true, hasActed: true });
+  expect(hit.selectedUnitId).toBeNull();
+  expect(waitUnit(hit)).toBe(hit);
   expect(unit(waitUnit(hit)).hasActed).toBe(true);
   const enemy = endPhase(hit);
   expect(unit(enemy).hasAttacked).toBe(true);
@@ -92,7 +95,9 @@ test("an attacker boxed into a corner still has to wait or end the turn", () => 
 });
 
 test("move_then_attack ends the turn even if the unit attacks in place", () => {
-  const rules: BattleRules = { action_order: "move_then_attack", line_of_sight: true, friendly_fire: true };
+  const rules: BattleRules = {
+    action_order: "move_then_attack", line_of_sight: true, friendly_fire: true, unit_commitment: true,
+  };
   const hit = attackUnit(setup(rules), "grunt_2");
   expect(hit.rules).toEqual(rules);
   expect(unit(hit)).toMatchObject({ hasActed: true, hasAttacked: true, hasMoved: false });
@@ -110,4 +115,42 @@ test.each(["free", "move_then_attack"] as const)("standing enemies finish under 
   expect(enemy).toEqual(before);
   expect(unit(after, "grunt_1")).toMatchObject({ hasAttacked: true, hasActed: true, hasMoved: false });
   expect(unit(endPhase(endPhase(after)), "grunt_1").hasAttacked).toBe(false);
+});
+
+test("default commitment locks an attacker until movement, Wait or End turn", () => {
+  const state = setup();
+  expect(state.rules.unit_commitment).toBe(true);
+  const hit = attackUnit(state, "grunt_2");
+  const before = structuredClone(hit);
+  expect(selectUnit(hit, "hero")).toBe(hit);
+  expect(selectUnit(hit, "archer")).toBe(hit);
+  expect(deselect(hit)).toBe(hit);
+  expect(selectUnit(waitUnit(hit), "hero").selectedUnitId).toBe("hero");
+  expect(selectUnit(moveUnit(hit, 5, 3), "hero").selectedUnitId).toBe("hero");
+  expect(endPhase(hit)).toMatchObject({ phase: "enemy", selectedUnitId: null });
+  expect(hit).toEqual(before);
+});
+
+test.each([true, false])("Undo releases a moved unit with commitment %s", unit_commitment => {
+  const state = setup({ unit_commitment });
+  const moved = moveUnit(state, 5, 3);
+  const before = structuredClone(moved);
+  expect(selectUnit(moved, "hero")).toBe(moved);
+  expect(deselect(moved)).toBe(moved);
+  const restored = undoMove(moved);
+  expect(restored).toEqual(state);
+  expect(selectUnit(restored, "hero").selectedUnitId).toBe("hero");
+  expect(moved).toEqual(before);
+});
+
+test("defeating a blocker leaves its tile available to the attacker", () => {
+  const state = setup();
+  Object.assign(unit(state), { column: 0, row: 0 });
+  Object.assign(unit(state, "grunt_1"), { column: 1, row: 0, hp: 1 });
+  Object.assign(unit(state, "grunt_2"), { column: 0, row: 1 });
+  expect(reachableTiles(state, "archer")).toEqual([]);
+  const hit = attackUnit(state, "grunt_1");
+  expect(hit.selectedUnitId).toBe("archer");
+  expect(unit(hit).hasActed).toBe(false);
+  expect(reachableTiles(hit, "archer")).toContainEqual({ column: 1, row: 0 });
 });

@@ -81,6 +81,7 @@ export default function BattlePlay({ title, initialState, messages }: Props) {
     const unit = state.units.find(unit =>
       isInBattle(unit) && unit.column === column && unit.row === row
     );
+    if (aiming && unit === selected) return setFocus(null);
     const canAim = unit && options.some(option => option.aimed === unit);
     if (focus?.kind === "attack") {
       if (!canAim) return setFocus({ kind: "attack", id: null });
@@ -96,10 +97,7 @@ export default function BattlePlay({ title, initialState, messages }: Props) {
       if (preview && focused === unit) return apply(attackUnit(state, unit.id));
       return setFocus({ kind: "shortcut", id: unit.id });
     }
-    if (unit === selected && unit.hasMoved) {
-      if (aiming) return setFocus(null);
-      return apply(waitUnit(state));
-    }
+    if (unit === selected && unit.hasMoved) return apply(waitUnit(state));
     const next = selectUnit(state, unit.id);
     if (next !== state) return apply(next);
     setFocus({ kind: "inspect", id: unit.id });
