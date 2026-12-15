@@ -6,41 +6,89 @@ export function distance(a: Tile, b: Tile) {
   return Math.abs(a.column - b.column) + Math.abs(a.row - b.row);
 }
 
-export function attackTargets(state: BattleState, unitId: string): BattleUnit[] {
+// Bresenham steps from the attacker, taking both axes on a tie.
+export function shotPath(from: Tile, to: Tile): Tile[] {
+  const path: Tile[] = [];
+  let { column, row } = from;
+  const dx = Math.abs(to.column - column);
+  const dy = Math.abs(to.row - row);
+  const stepX = Math.sign(to.column - column);
+  const stepY = Math.sign(to.row - row);
+  let error = dx - dy;
+  while (column !== to.column || row !== to.row) {
+    const twice = 2 * error;
+    if (twice >= -dy) {
+      error -= dy;
+      column += stepX;
+    }
+    if (twice <= dx) {
+      error += dx;
+      row += stepY;
+    }
+    if (column !== to.column || row !== to.row) path.push({ column, row });
+  }
+  return path;
+}
+
+function hitUnit(state: BattleState, attacker: BattleUnit, aimed: BattleUnit) {
+  if (!state.rules.line_of_sight || distance(attacker, aimed) === 1) return aimed;
+  for (const tile of shotPath(attacker, aimed)) {
+    const blocker = state.units.find(unit =>
+      isInBattle(unit) && unit.column === tile.column && unit.row === tile.row
+    );
+    if (blocker) return blocker;
+  }
+  return aimed;
+}
+
+export function attackOptions(state: BattleState, unitId: string) {
   const attacker = state.units.find(unit => unit.id === unitId);
   if (state.outcome || !attacker || !isInBattle(attacker)) return [];
-  if (attacker.hasAttacked || attacker.hasActed || attacker.faction !== state.phase) {
-    return [];
+  if (attacker.hasAttacked || attacker.hasActed || attacker.faction !== state.phase) return [];
+
+  const options: { aimed: BattleUnit; hit: BattleUnit }[] = [];
+  for (const aimed of state.units) {
+    if (aimed === attacker || !isInBattle(aimed) || distance(attacker, aimed) > attacker.stats.range) continue;
+    if (!state.rules.friendly_fire && aimed.faction === attacker.faction) continue;
+    const hit = hitUnit(state, attacker, aimed);
+    if (!state.rules.friendly_fire && hit.faction === attacker.faction) continue;
+    options.push({ aimed, hit });
   }
-
-  return state.units.filter(target => {
-    if (!isInBattle(target) || target.faction === attacker.faction) return false;
-    return distance(target, attacker) <= attacker.stats.range;
-  });
+  return options;
 }
 
-export function attackUnit(state: BattleState, targetId: string): BattleState {
+export function attackTargets(state: BattleState, unitId: string): BattleUnit[] {
+  const hits = new Set(attackOptions(state, unitId).map(option => option.hit));
+  return state.units.filter(unit => unit.faction !== state.phase && hits.has(unit));
+}
+
+export function attackUnit(state: BattleState, aimedId: string): BattleState {
   if (!state.selectedUnitId) return state;
-  return attackUnitById(state, state.selectedUnitId, targetId);
+  return attackUnitById(state, state.selectedUnitId, aimedId);
 }
 
-export function previewAttack(state: BattleState, attackerId: string, targetId: string) {
+export function previewAttack(state: BattleState, attackerId: string, aimedId: string) {
   const attacker = state.units.find(unit => unit.id === attackerId);
   if (!attacker) return null;
-  const target = attackTargets(state, attackerId).find(unit => unit.id === targetId);
-  if (!target) return null;
-
+  const option = attackOptions(state, attackerId).find(({ aimed }) => aimed.id === aimedId);
+  if (!option) return null;
+  const target = option.hit;
   const damage = Math.max(1, attacker.stats.attack - target.stats.defense);
   const targetHpAfter = Math.max(0, target.hp - damage);
-  return { damage, targetHpAfter, defeats: targetHpAfter === 0 };
+  return {
+    hit: target, friendly: target.faction === attacker.faction,
+    damage, targetHpAfter, defeats: targetHpAfter === 0,
+  };
 }
 
-export function attackUnitById(state: BattleState, attackerId: string, targetId: string): BattleState {
-  const preview = previewAttack(state, attackerId, targetId);
+export function attackUnitById(state: BattleState, attackerId: string, aimedId: string): BattleState {
+  const preview = previewAttack(state, attackerId, aimedId);
   if (!preview) return state;
   const { damage, targetHpAfter, defeats: defeated } = preview;
+  const targetId = preview.hit.id;
   const event: AttackEvent = {
     type: "attack", turn: state.turn, attackerId, targetId,
+    ...(aimedId === targetId ? {} : { aimedId }),
     damage, targetHpAfter, defeated,
   };
   const attacker = state.units.find(unit => unit.id === attackerId)!;

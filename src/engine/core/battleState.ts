@@ -27,6 +27,7 @@ export type AttackEvent = {
   turn: number;
   attackerId: string;
   targetId: string;
+  aimedId?: string;
   damage: number;
   targetHpAfter: number;
   defeated: boolean;
@@ -43,6 +44,8 @@ type BattleEvent =
   | { type: "outcome"; turn: number; outcome: Outcome };
 
 export type BattleRules = {
+  readonly line_of_sight: boolean;
+  readonly friendly_fire: boolean;
   readonly action_order: "free" | "move_then_attack";
 };
 
@@ -98,7 +101,11 @@ export function createBattleState(
     };
   });
   return {
-    rules: { action_order: rules.action_order ?? "free" },
+    rules: {
+      action_order: rules.action_order ?? "free",
+      line_of_sight: rules.line_of_sight ?? true,
+      friendly_fire: rules.friendly_fire ?? true,
+    },
     turn: 1, phase: "ally", selectedUnitId: null, units, log: [],
     objectives: config.objectives,
     exit_triggers: config.exit_triggers,
