@@ -25,7 +25,6 @@ function nearest(tile: Tile, targets: BattleUnit[]) {
 
 function rank(a: Candidate, b: Candidate) {
   return Number(b.defeats) - Number(a.defeats)
-    || Number(b.key) - Number(a.key)
     || b.damage - a.damage
     || a.hpAfter - b.hpAfter
     || b.clearance - a.clearance

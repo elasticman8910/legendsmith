@@ -29,7 +29,7 @@ Built and playable. All rules are pure code in src/engine/core/.
 - Range: column distance plus row distance. Distance 1 is melee. Distance 2 or more is ranged.
 - Out of battle: a unit at 0 HP is defeated. A unit can also flee when a trigger says so, for example when its HP drops below a set share.
 - Goals: each battle lists ways to win and ways to lose: defeat a target, a unit dies, defeat all, survive a number of turns. Losing is checked before winning. If every ally is out, the battle is lost. If every enemy is out, it is won.
-- Enemy behavior: each enemy ranks the attacks it can make this turn: an attack that defeats a unit first, then an attack on a unit whose loss ends the battle, then the most damage, then the lowest HP left. It never hits its own side. A unit's behavior decides how it positions: aggressive_charge closes in by the shortest route, keep_distance shoots from as far away as it can, hunt_target goes for the unit whose loss ends the battle, and hold_ground waits until an ally comes within its reach or it is hurt.
+- Enemy behavior: each enemy ranks the attacks it can make this turn: an attack that defeats a unit first, then the most damage, then the lowest HP left. It never hits its own side. A unit's behavior decides how it positions: aggressive_charge closes in by the shortest route, keep_distance shoots from as far away as it can, hunt_target goes for the unit whose loss ends the battle and prefers hitting it over anything else, and hold_ground waits until an ally comes within its reach or it is hurt.
 - Before any attack the player sees a preview of the exact result. The real attack uses the same calculation.
 
 ### Rule settings
@@ -38,11 +38,12 @@ Rules that can differ from game to game live in one rules object, separate from 
 - action_order: "free". Each unit may move once and attack once per turn, in either order. The other value, "move_then_attack", ends the unit's turn when it attacks.
 - line_of_sight: on. A ranged attack hits the first unit standing in the straight line between attacker and target. Melee attacks are never blocked.
 - friendly_fire: on. A unit may aim at its own side, and a blocked shot can hit its own side. When off, own-side units cannot be aimed at and shots that would hit them are not offered.
+- unit_commitment: on. Once a unit has moved or attacked, the player cannot switch to another unit until it finishes. When off, the player may switch away from a unit that has attacked but not moved.
 
 Players will be able to change these settings later. New rules that could differ between games are added here, not hard-coded.
 
 ### Controls
-Tapping an ally selects it. Tapping a highlighted tile moves. Tapping an enemy in reach shows the attack preview. Tapping any other unit inspects it. The button row is Attack, Wait, Undo and End turn. Attack opens attack mode, where every unit that can be aimed at is outlined, including allies, and the row becomes Confirm and Cancel. A unit that has moved and cannot hit any enemy finishes automatically, and tapping a unit that has just moved makes it wait.
+Tapping an ally selects it. Tapping a highlighted tile moves. Tapping an enemy in reach shows the attack preview. Tapping any other unit inspects it. The button row is Attack, Wait, Undo and End turn. Attack opens attack mode, where every unit that can be aimed at is outlined, including allies, and the row becomes Confirm and Cancel. A unit that has moved and cannot hit any enemy finishes automatically, and tapping a unit that has just moved makes it wait. While choosing a target, tapping the selected unit cancels targeting.
 
 ## Mechanic modules
 Planned for Phase 6. A module is an optional rule set that a battle can switch on, listed in data/mechanics_registry.json, so that different stories can fight differently. Nothing here is built yet. Candidates:

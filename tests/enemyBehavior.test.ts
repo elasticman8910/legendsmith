@@ -35,12 +35,14 @@ function act(state: BattleState) {
   return result;
 }
 
-test("defeat outranks a key unit, then key status outranks damage, then damage outranks HP", () => {
-  const { state, hero, archer } = setup();
+test.each(["aggressive_charge", "keep_distance"])("%s ranks defeat, damage and remaining HP", behavior => {
+  const { state, hero, archer } = setup(behavior);
   archer.hp = 3;
   expect(act(state).log[0]).toMatchObject({ targetId: archer.id, defeated: true });
   archer.hp = 20;
-  expect(act(state).log[0]).toMatchObject({ targetId: hero.id, damage: 1 });
+  expect(act(state).log[0]).toMatchObject({ targetId: archer.id, damage: 3 });
+  hero.hp = 1;
+  expect(act(state).log[0]).toMatchObject({ targetId: hero.id, damage: 1, defeated: true });
   state.objectives.lose = [{ type: "defeat_all" }];
   hero.hp = 2;
   expect(act(state).log[0]).toMatchObject({ targetId: archer.id, damage: 3 });
@@ -49,6 +51,7 @@ test("defeat outranks a key unit, then key status outranks damage, then damage o
 test("charge chooses the best target before steps, then breaks tile ties by row and column", () => {
   const { state, hero, archer } = setup("aggressive_charge");
   Object.assign(hero, tile(6, 6));
+  hero.hp = 1;
   const result = act(state);
   expect(result.log[0]).toMatchObject({ targetId: hero.id });
   expect(result.units[2]).toMatchObject(tile(6, 5));
@@ -108,7 +111,7 @@ test("with no key a hunter takes the same available hit as charge", () => {
 test("hold_ground rechecks reach and injury each turn and can attack in place", () => {
   const { state, hero, archer, enemy } = setup("hold_ground");
   expect(act(state).units[2].hasMoved).toBe(false);
-  expect(act(state).log[0]).toMatchObject({ targetId: hero.id });
+  expect(act(state).log[0]).toMatchObject({ targetId: archer.id });
   Object.assign(archer, tile(0, 0));
   Object.assign(hero, tile(9, 5));
   const still = act(state);
