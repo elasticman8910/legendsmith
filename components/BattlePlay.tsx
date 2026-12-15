@@ -6,15 +6,25 @@ import BattleSummary from "./BattleSummary";
 import { useEffect, useState } from "react";
 import { nextEnemyAction } from "../src/engine/core/enemy";
 import type { UnitFocus } from "../src/engine/scene/battle";
-import { attackUnit, previewAttack } from "../src/engine/core/combat";
-import { moveUnit, undoMove } from "../src/engine/core/movement";
+import { attackTargets, attackUnit, previewAttack } from "../src/engine/core/combat";
+import { moveUnit, reachableTiles, undoMove } from "../src/engine/core/movement";
 import {
-  type BattleState, isInBattle, deselect, endPhase, selectUnit, waitUnit,
+  type BattleState, type BattleUnit, canUndoMove, isInBattle, deselect, endPhase, selectUnit, waitUnit,
 } from "../src/engine/core/battleState";
 
 const BattleGrid = dynamic(() => import("./BattleGrid"), {
   ssr: false,
 });
+
+function remainingActions(state: BattleState, unit: BattleUnit) {
+  if (unit.hasMoved) {
+    return attackTargets(state, unit.id).length ? "Can attack" : "Wait or undo move";
+  }
+  if (!reachableTiles(state, unit.id).length) {
+    return attackTargets(state, unit.id).length ? "Can attack" : "Can wait";
+  }
+  return unit.hasAttacked ? "Can move" : "Can move and attack";
+}
 
 function latestEvent(state: BattleState) {
   // The heading shows the outcome. Keep the event that caused it visible.
@@ -54,7 +64,8 @@ export default function BattlePlay({ title, initialState, messages }: Props) {
 
   const [focus, setFocus] = useState<UnitFocus>(null);
   const focused = state?.units.find(unit => unit.id === focus?.id);
-  const shown = focus?.kind === "inspect" ? focused : selected;
+  const inspecting = focus?.kind === "inspect";
+  const shown = inspecting ? focused : selected;
   const preview = state && selected && focused && focus?.kind === "pending"
     ? previewAttack(state, selected.id, focused.id) : null;
 
@@ -129,7 +140,11 @@ export default function BattlePlay({ title, initialState, messages }: Props) {
                 <div className="unit-info" aria-live="polite" style={{ minHeight: shown ? undefined : "auto" }}>
                   {shown ? (
                     <>
-                      <div>{focus?.kind === "inspect" && "Inspecting "}{shown.name} · HP {shown.hp}/{shown.maxHp}{shown.hasMoved && " · Moved"}</div>
+                      <div>
+                        {inspecting && "Inspecting "}{shown.name} · HP {shown.hp}/{shown.maxHp}
+                        {!inspecting && shown.hasMoved && " · Moved"}
+                      </div>
+                      {!inspecting && <strong>{remainingActions(state, shown)}</strong>}
                       <div>Attack {shown.stats.attack} · Defense {shown.stats.defense} · Move {shown.stats.move} · Range {shown.stats.range}</div>
                     </>
                   ) : state.phase === "ally" && "Tap an ally to select it or an enemy to inspect."}
@@ -145,7 +160,7 @@ export default function BattlePlay({ title, initialState, messages }: Props) {
           )}
           {state.outcome && <BattleSummary state={state} />}
           <div className="actions">
-            <button disabled={!!state.outcome || !selected?.hasMoved} onClick={() => apply(undoMove(state))}>Undo move</button>
+            <button disabled={!!state.outcome || !selected || !canUndoMove(selected)} onClick={() => apply(undoMove(state))}>Undo move</button>
             <button disabled={!!state.outcome || !selected} onClick={() => apply(waitUnit(state))}>Wait</button>
             <button disabled={!!state.outcome || state.phase !== "ally"} onClick={() => apply(endPhase(state))}>End turn</button>
           </div>

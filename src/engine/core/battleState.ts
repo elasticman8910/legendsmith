@@ -17,6 +17,7 @@ export type BattleUnit = {
   defeated: boolean;
   fled: boolean;
   hasMoved: boolean;
+  hasAttacked: boolean;
   movedFrom: Tile | null;
   hasActed: boolean;
 };
@@ -41,7 +42,12 @@ type BattleEvent =
   | { type: "fled"; turn: number; unitId: string; hpAfter: number }
   | { type: "outcome"; turn: number; outcome: Outcome };
 
+export type BattleRules = {
+  readonly action_order: "free" | "move_then_attack";
+};
+
 export type BattleState = {
+  readonly rules: BattleRules;
   objectives: BattleConfig["objectives"];
   exit_triggers: BattleConfig["exit_triggers"];
   outcome: Outcome | null;
@@ -56,6 +62,7 @@ export function createBattleState(
   config: BattleConfig,
   positions: Positions,
   roster: Roster,
+  rules: Partial<BattleRules> = {},
 ): BattleState {
   const entries = new Map(roster.units.map(unit => [unit.id, unit]));
   const counts = new Map<string, number>();
@@ -85,11 +92,13 @@ export function createBattleState(
       hp: stats.hp,
       maxHp: stats.hp,
       hasMoved: false,
+      hasAttacked: false,
       movedFrom: null,
       hasActed: false,
     };
   });
   return {
+    rules: { action_order: rules.action_order ?? "free" },
     turn: 1, phase: "ally", selectedUnitId: null, units, log: [],
     objectives: config.objectives,
     exit_triggers: config.exit_triggers,
@@ -97,8 +106,12 @@ export function createBattleState(
   };
 }
 
+export function canUndoMove(unit: BattleUnit) {
+  return unit.hasMoved && !unit.hasAttacked && !unit.hasActed && unit.movedFrom !== null;
+}
+
 function selectionLocked(state: BattleState) {
-  return state.units.some(unit => unit.id === state.selectedUnitId && unit.hasMoved && !unit.hasActed);
+  return state.units.some(unit => unit.id === state.selectedUnitId && canUndoMove(unit));
 }
 
 export function deselect(state: BattleState): BattleState {
@@ -140,7 +153,9 @@ export function endPhase(state: BattleState): BattleState {
   }
   const phase = state.phase === "ally" ? "enemy" : "ally";
   const units = state.units.map(unit =>
-    unit.faction === phase ? { ...unit, hasActed: false, hasMoved: false, movedFrom: null } : unit
+    unit.faction === phase
+      ? { ...unit, hasActed: false, hasMoved: false, hasAttacked: false, movedFrom: null }
+      : unit
   );
   return {
     ...state,

@@ -1,4 +1,4 @@
-import { isInBattle } from "./battleState";
+import { canUndoMove, isInBattle } from "./battleState";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
 import { GRID } from "./placeUnits";
 
@@ -63,6 +63,11 @@ export function moveUnitById(state: BattleState, unitId: string, { column, row }
   const reachable = reachableTiles(state, unit.id);
   if (!reachable.some(tile => tile.column === column && tile.row === row)) return state;
 
+  if (unit.hasAttacked) {
+    const finished = { ...unit, column, row, hasMoved: true, hasActed: true, movedFrom: null };
+    return { ...replaceUnit(state, finished), selectedUnitId: null };
+  }
+
   return replaceUnit(state, {
     ...unit, column, row, hasMoved: true,
     movedFrom: { column: unit.column, row: unit.row },
@@ -71,6 +76,6 @@ export function moveUnitById(state: BattleState, unitId: string, { column, row }
 
 export function undoMove(state: BattleState): BattleState {
   const unit = state.units.find(unit => unit.id === state.selectedUnitId);
-  if (state.outcome || !unit?.hasMoved || !isInBattle(unit) || unit.hasActed || !unit.movedFrom) return state;
+  if (state.outcome || !unit || !isInBattle(unit) || !canUndoMove(unit)) return state;
   return replaceUnit(state, { ...unit, ...unit.movedFrom, hasMoved: false, movedFrom: null });
 }

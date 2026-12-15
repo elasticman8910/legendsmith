@@ -8,7 +8,8 @@ export function distance(a: Tile, b: Tile) {
 
 export function attackTargets(state: BattleState, unitId: string): BattleUnit[] {
   const attacker = state.units.find(unit => unit.id === unitId);
-  if (state.outcome || !attacker || !isInBattle(attacker) || attacker.hasActed || attacker.faction !== state.phase) {
+  if (state.outcome || !attacker || !isInBattle(attacker)) return [];
+  if (attacker.hasAttacked || attacker.hasActed || attacker.faction !== state.phase) {
     return [];
   }
 
@@ -42,10 +43,14 @@ export function attackUnitById(state: BattleState, attackerId: string, targetId:
     type: "attack", turn: state.turn, attackerId, targetId,
     damage, targetHpAfter, defeated,
   };
+  const attacker = state.units.find(unit => unit.id === attackerId)!;
+  const finished = attacker.faction === "enemy" || attacker.hasMoved ||
+    state.rules.action_order === "move_then_attack";
   const units = state.units.map(unit => {
-    if (unit.id === attackerId) return { ...unit, hasActed: true, movedFrom: null };
+    if (unit === attacker) return { ...unit, hasAttacked: true, hasActed: finished, movedFrom: null };
     if (unit.id === targetId) return { ...unit, hp: targetHpAfter, defeated };
     return unit;
   });
-  return resolveBattle({ ...state, units, selectedUnitId: null, log: [...state.log, event] });
+  const selectedUnitId = finished ? null : state.selectedUnitId;
+  return resolveBattle({ ...state, units, selectedUnitId, log: [...state.log, event] });
 }
