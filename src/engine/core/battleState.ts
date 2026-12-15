@@ -144,13 +144,21 @@ export function selectUnit(state: BattleState, unitId: string): BattleState {
 }
 
 export function waitUnit(state: BattleState): BattleState {
-  if (state.outcome || state.selectedUnitId === null) return state;
-  const selected = state.units.find(unit => unit.id === state.selectedUnitId)!;
-  const undoableUnitId = canUndoMove(selected) ? selected.id : null;
-  const units = state.units.map(unit =>
-    unit === selected ? { ...unit, hasActed: true } : unit
-  );
-  return { ...state, selectedUnitId: null, undoableUnitId, units };
+  return state.selectedUnitId === null ? state : waitUnitById(state, state.selectedUnitId);
+}
+
+export function waitUnitById(state: BattleState, id: string): BattleState {
+  if (state.outcome || state.phase !== "ally") return state;
+  if (state.selectedUnitId !== id && selectionLocked(state)) return state;
+  const ally = state.units.find(unit => unit.id === id);
+  if (!ally || ally.faction !== "ally" || !isInBattle(ally) || ally.hasActed) return state;
+  const units = state.units.map(unit => unit === ally ? { ...unit, hasActed: true } : unit);
+  return { ...state, selectedUnitId: null, undoableUnitId: id, units };
+}
+
+export function allAlliesFinished(state: BattleState) {
+  const allies = state.units.filter(unit => unit.faction === "ally" && isInBattle(unit));
+  return allies.length > 0 && allies.every(unit => unit.hasActed);
 }
 
 export function finishBattle(state: BattleState, outcome: Outcome): BattleState {

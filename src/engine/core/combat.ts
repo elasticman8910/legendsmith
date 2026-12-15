@@ -104,7 +104,8 @@ export function attackUnitById(state: BattleState, attackerId: string, aimedId: 
   const result = resolveBattle({ ...state, units, selectedUnitId, undoableUnitId: null, log: [...state.log, event] });
   // A defeat or flight can open a tile that was occupied before the attack.
   if (!finished && !result.outcome && reachableTiles(result, attackerId).length === 0) {
-    return waitUnit(result);
+    // The attack itself finished the unit, so there is no separate Wait to undo.
+    return { ...waitUnit(result), undoableUnitId: null };
   }
   return result;
 }

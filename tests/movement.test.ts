@@ -80,8 +80,8 @@ test("Wait commits movement and prevents further moves even when waiting in plac
   state.units.find(unit => unit.id === "grunt_2")!.row = 7;
   const stayed = waitUnit(state);
   expect(reachableTiles(stayed, "hero")).toEqual([]);
-  expect(stayed.undoableUnitId).toBeNull();
-  expect(undoMove(stayed)).toBe(stayed);
+  expect(stayed.undoableUnitId).toBe("hero");
+  expect(undoMove(stayed)).toEqual(state);
   const moved = moveUnit(state, 4, 8);
   expect(moved.selectedUnitId).toBe("hero");
   const before = structuredClone(moved);
@@ -192,7 +192,10 @@ test("a later attack, Wait, phase change or outcome clears the finished move", (
   expect(attackOptions(other, "archer").some(option => option.hit.id === "bandit_leader")).toBe(true);
   const hit = attackUnit(other, "bandit_leader");
   expect(hit.log).toHaveLength(1);
-  for (const next of [deselect(hit), waitUnit(other), endPhase(other), finishBattle(other, "defeat")]) {
+  const waited = waitUnit(other);
+  expect(waited.undoableUnitId).toBe("archer");
+  expect(undoMove(waited)).toEqual({ ...other, undoableUnitId: null });
+  for (const next of [deselect(hit), endPhase(other), finishBattle(other, "defeat")]) {
     expect(next.undoableUnitId).toBeNull();
     expect(undoMove(next)).toBe(next);
   }

@@ -22,7 +22,7 @@ export function moveUnitById(state: BattleState, unitId: string, { column, row }
 
   const moved = replaceUnit(state, {
     ...unit, column, row, hasMoved: true,
-    movedFrom: unit.hasAttacked ? null : { column: unit.column, row: unit.row },
+    movedFrom: { column: unit.column, row: unit.row },
   });
   if (unit.faction !== "ally") return moved;
 
@@ -35,9 +35,9 @@ export function undoableUnit(state: BattleState) {
   if (state.outcome || state.phase !== "ally") return null;
   const id = state.selectedUnitId ?? state.undoableUnitId;
   const unit = state.units.find(unit => unit.id === id);
-  if (!unit || !isInBattle(unit) || unit.hasAttacked || !unit.movedFrom) return null;
-  if (state.selectedUnitId !== null && !canUndoMove(unit)) return null;
-  return unit;
+  if (!unit || !isInBattle(unit) || unit.faction !== "ally") return null;
+  if (state.selectedUnitId !== null) return canUndoMove(unit) ? unit : null;
+  return unit.hasActed ? unit : null;
 }
 
 export function undoMove(state: BattleState): BattleState {
