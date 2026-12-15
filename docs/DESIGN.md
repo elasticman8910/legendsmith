@@ -16,7 +16,7 @@ The storyteller never decides who wins a fight. The battle engine never writes s
 6. Story: the storyteller continues from the summary.
 
 ## Story layer
-Planned for Phase 4. The storyteller runs only before and after battles. It reads the story state and the latest battle summary, and writes scenes and battle configs. All AI calls go through server routes, never from the browser.
+In progress (Phase 4). A story is a set of scenes. Each scene has a place and a list of lines, and ends in choices, a jump to another scene, or an ending. Every spoken line records its speaker and an expression from a fixed list, so that pictures can be added later without changing the story. The first stories are written by hand; the AI storyteller will later write scenes in the same shape. The storyteller runs only before and after battles, and all AI calls go through server routes, never from the browser. Progress is saved as one document per story through a single saving module, which starts in the browser and will move to a database with email sign-in.
 
 ## Battle engine
 Built and playable. All rules are pure code in src/engine/core/.
@@ -58,7 +58,13 @@ Planned for Phase 6. A module is an optional rule set that a battle can switch o
 ## Editable story state
 Planned for Phase 4. The story's important facts (characters, places, relationships, inventory, open plot threads) are kept as structured data, not only as chat history, so the story does not drift. The player can view and edit this state at any time, and the storyteller must respect the edits.
 
+## Presentation tiers
+Planned, not built. The same saved story plays at every tier; a tier only changes how a scene is shown. Tier 1: text only. Tier 2: one fixed picture of each character in the dialogue box. Tier 3: a side portrait that changes with the line's expression. Tier 4: the side portrait with a moving mouth and blinking, made by repainting only the mouth and eyes of each expression picture, with the mouth and eye areas found automatically and adjustable by hand. Character pictures are AI-generated from the player's own description of the character. Expression prompts are written by the game and cannot be edited by players. Players can reroll a picture and can report a bad one. A player's tier and credits are stored on the server, never in the browser. Credits meter usage: story turns and every picture generated, including rerolls.
+
+## Content rules
+Allowed: blood, battle wounds and death; romance between clearly adult characters; crime as part of a story. Not allowed: nudity, sexual content, extreme gore or torture, romance or sexual content involving anyone who is or looks underage, real people, other companies' characters, and real-world illegal content or instructions for harm. These rules apply to the storyteller's writing and to pictures. Player-written text is checked before it is used, generated pictures are checked before they are shown, and repeated violations lock a player's picture generation.
+
 ## Scope of v1
 In: one story at a time, the storyteller, the grid battle engine with rule settings, the full story-battle-story loop, editable story state, a small set of mechanic modules.
 
-Out for v1: multiplayer, AI-generated images or video, voice, a second battle engine, a public module editor.
+Out for v1: multiplayer, AI-generated images in the base tier, AI-generated video, voice, a second battle engine, a public module editor.

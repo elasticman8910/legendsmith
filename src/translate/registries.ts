@@ -38,6 +38,7 @@ export const vocabSchema = z.strictObject({
   actions: vocabulary,
   factions: vocabulary,
   environment_tags: vocabulary,
+  expressions: vocabulary,
   event_tags: vocabulary,
 });
 

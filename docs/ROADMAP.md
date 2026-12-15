@@ -6,7 +6,7 @@
 | 1 | Battle engine: grid, turns, movement, attacks, goals, enemy behavior | Done |
 | 2 | Battle summary sent back out of the engine | Done |
 | 3 | Feel check: handwritten battles, inspect and preview, free action order, line of sight, friendly fire, attack mode | Done |
-| 4 | Story layer: storyteller, story state, editing | Not started |
+| 4 | Story layer: storyteller, story state, editing | In progress |
 | 5 | Story to battle: the storyteller writes battle configs; validator loosened and hardened for AI input | Not started |
 | 6 | Full loop and mechanic modules | Not started |
 

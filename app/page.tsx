@@ -5,7 +5,8 @@ export default function Home() {
     <main className="home">
       <h1>Legendsmith</h1>
       <p>Your Story, Your Battles</p>
-      <Link className="primary" href="/battle">Battles</Link>
+      <Link className="primary" href="/story">Stories</Link>
+      <Link href="/battle">Battles</Link>
     </main>
   );
 }
