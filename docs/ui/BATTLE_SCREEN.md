@@ -29,7 +29,8 @@ Use the values in the mockup's :root block as named CSS variables: background, p
 - HP bar under each token in the mockup's style, switching to the low-HP color at 25% or less.
 - Selected unit: gold rim and glow on its tile.
 - Finished unit: token greyed, with the mockup's check badge at its top right corner.
-- Tile the selected unit can move to: the mockup's blue fill with dot pattern and inner rim.
+- Tile the selected unit can move to: a plain translucent blue fill over the whole tile, with no pattern or border (changed from the mockup by the Director on 2026-12-15).
+- Inspected enemy: every tile it could move to on its turn gets a light translucent red fill, and every tile it could not move to but could attack after moving gets a stronger red fill. Both are plain fills in the same style as the blue tiles.
 - Enemy that can be targeted: red corner brackets. Own-side unit that can be targeted (attack mode only): dashed amber border with a small warning badge.
 - Chosen target: the unit that will actually be hit gets the white crosshair. If the shot is intercepted, the unit that was aimed at keeps its brackets.
 - Shot line, only while a target is chosen: a solid line from the attacker to the unit that will be hit, white for a normal hit and amber when an ally will be hit; when intercepted, a dashed white line continues from the hit unit to the unit aimed at.

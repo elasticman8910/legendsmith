@@ -1,4 +1,4 @@
-import { roundedRect } from "./roundedRect";
+import { inspectionArea } from "../core/boardReach";
 import Phaser from "phaser";
 import { attackOptions } from "../core/combat";
 import { reachableTiles } from "../core/movement";
@@ -35,21 +35,10 @@ function grass(ctx: Context) {
   }
 }
 
-function moveTile(ctx: Context) {
-  ctx.beginPath();
-  roundedRect(ctx, 10, 10, 100, 100, 10);
-  ctx.fillStyle = "rgba(64,146,236,.42)";
-  ctx.fill();
-  ctx.strokeStyle = "#aad6ff";
-  ctx.lineWidth = 5;
-  ctx.stroke();
-  ctx.fillStyle = "#d7ecff";
-  for (let y = 24; y <= 96; y += 24) {
-    for (let x = 24; x <= 96; x += 24) {
-      ctx.beginPath();
-      ctx.arc(x, y, 4.5, 0, 2 * Math.PI);
-      ctx.fill();
-    }
+function tintTiles(ctx: Context, tiles: Tile[], color: string) {
+  ctx.fillStyle = color;
+  for (const tile of tiles) {
+    ctx.fillRect(tile.column * tileSize + 2, tile.row * tileSize + 2, tileSize - 4, tileSize - 4);
   }
 }
 
@@ -130,8 +119,13 @@ class BattleScene extends Phaser.Scene {
     const selected = state.units.find(unit => unit.id === state.selectedUnitId);
     const aiming = focus?.kind === "attack" || focus?.kind === "shortcut";
     if (selected && !aiming) {
-      for (const tile of reachableTiles(state, selected.id)) {
-        atTile(ctx, tile, () => moveTile(ctx));
+      tintTiles(ctx, reachableTiles(state, selected.id), "rgba(74,156,240,.35)");
+    }
+    if (focus?.kind === "inspect" && state.units.some(unit => unit.id === focus.id && unit.faction === "enemy")) {
+      const area = inspectionArea(state, focus.id);
+      if (area) {
+        tintTiles(ctx, area.move, "rgba(217,85,58,.22)");
+        tintTiles(ctx, area.attack, "rgba(217,85,58,.50)");
       }
     }
     for (const unit of state.units.filter(isInBattle)) {
