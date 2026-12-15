@@ -7,7 +7,7 @@
     {"id": "hero", "roster_ref": "unit_hero_swordsman", "faction": "ally", "disposition": "calm"},
     {"id": "archer_1", "roster_ref": "unit_militia_archer", "faction": "ally", "disposition": "calm"},
     {"id": "archer_2", "roster_ref": "unit_militia_archer", "faction": "ally", "disposition": "calm"},
-    {"id": "brute", "roster_ref": "unit_brute", "faction": "enemy", "disposition": "enraged", "stat_mods": {"hp": 1.5, "attack": 1.2}},
+    {"id": "brute", "roster_ref": "unit_brute", "faction": "enemy", "disposition": "enraged", "behavior": "hold_ground", "stat_mods": {"hp": 1.5, "attack": 1.2}},
     {"id": "grunt_1", "roster_ref": "unit_bandit_grunt", "faction": "enemy", "disposition": "cowardly", "stat_mods": {"attack": 1.4}},
     {"id": "grunt_2", "roster_ref": "unit_bandit_grunt", "faction": "enemy", "disposition": "cowardly", "stat_mods": {"attack": 1.4}},
     {"id": "grunt_3", "roster_ref": "unit_bandit_grunt", "faction": "enemy", "disposition": "cowardly", "stat_mods": {"attack": 1.4}}

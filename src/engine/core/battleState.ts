@@ -9,6 +9,7 @@ export type BattleUnit = {
   id: string;
   name: string;
   faction: string;
+  behavior?: string;
   column: number;
   row: number;
   stats: Roster["units"][number]["stats"];
@@ -89,6 +90,7 @@ export function createBattleState(
       id: unit.id,
       name: counts.get(name)! > 1 ? `${name} ${number}` : name,
       faction: unit.faction,
+      behavior: unit.behavior,
       ...positions[unit.id],
       stats,
       defeated: false,

@@ -10,7 +10,7 @@
     {"id": "grunt_1", "roster_ref": "unit_bandit_grunt", "faction": "enemy", "disposition": "enraged", "stat_mods": {"attack": 1.4}},
     {"id": "grunt_2", "roster_ref": "unit_bandit_grunt", "faction": "enemy", "disposition": "enraged", "stat_mods": {"attack": 1.4}},
     {"id": "grunt_3", "roster_ref": "unit_bandit_grunt", "faction": "enemy", "disposition": "enraged", "stat_mods": {"attack": 1.4}},
-    {"id": "brute", "roster_ref": "unit_brute", "faction": "enemy", "disposition": "enraged"}
+    {"id": "brute", "roster_ref": "unit_brute", "faction": "enemy", "disposition": "enraged", "behavior": "hunt_target"}
   ],
   "objectives": {
     "win": [{"type": "defeat_all"}],

@@ -72,6 +72,7 @@ Consumed by the Battle Engine.
 - **disposition** — one of a closed vocabulary (`enraged`, `cowardly`, `desperate`,
   `calm`, `fanatical`, ...). The engine translates disposition into stat mods
   and/or behavior defaults; explicit `stat_mods`/`behavior` override.
+- **behavior** - optional, one of the behaviors in data/vocab.json: aggressive_charge (default), keep_distance, hunt_target, hold_ground. A behavior the engine has no rule for acts as aggressive_charge.
 - **objectives / exit_triggers** — closed vocabulary of condition and action
   types. New types = schema version bump.
 - **objectives** — each objective requires `type` and only the fields listed below.

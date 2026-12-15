@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import skirmish from "../data/battles/test_skirmish.json";
 import { createBattleState, endPhase, selectUnit, type BattleState } from "../src/engine/core/battleState";
+import { moveUnit } from "../src/engine/core/movement";
 import { attackUnit } from "../src/engine/core/combat";
 import { nextEnemyAction } from "../src/engine/core/enemy";
 import { GRID, placeUnits } from "../src/engine/core/placeUnits";
@@ -45,6 +46,8 @@ test("rejects unfinished battles", () => {
 
 test("the skirmish ends with the Leader fleeing at 4 of 28 HP", () => {
   let state = setup({ line_of_sight: false });
+  // Draw the Leader into melee range of the Hero under the new target priorities.
+  state = moveUnit(selectUnit(state, "hero"), 4, 8);
   for (let i = 0; i < 4; i++) state = enemyPhase(state);
   for (let turn = 5; turn <= 7; turn++) {
     state = attackUnit(selectUnit(state, "hero"), "bandit_leader");
@@ -60,13 +63,13 @@ test("the skirmish ends with the Leader fleeing at 4 of 28 HP", () => {
 
 test("the failed objective precedes ally deaths in the idle skirmish", () => {
   let state = setup();
-  for (let i = 0; i < 10; i++) state = enemyPhase(state);
+  for (let i = 0; i < 11; i++) state = enemyPhase(state);
   const summary = checked(state);
   expect(summary.outcome).toBe("defeat");
   expect(summary.unit_fates.hero).toBe("dead");
   expect(summary.key_events).toEqual([
-    { tag: "objective_failed", unit_id: "hero", detail: "Hero was defeated by Bandit Leader on turn 10" },
-    { tag: "unit_killed", unit_id: "archer", detail: "defeated by Bandit 1 on turn 9" },
+    { tag: "objective_failed", unit_id: "hero", detail: "Hero was defeated by Bandit 1 on turn 11" },
+    { tag: "unit_killed", unit_id: "archer", detail: "defeated by Bandit Leader on turn 6" },
   ]);
 });
 

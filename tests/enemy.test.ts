@@ -47,7 +47,7 @@ test("moves through friendly units to the lowest row among equally short attacks
   expect(next.log[0]).toMatchObject({ targetId: "hero" });
 });
 
-test("shortest attack takes priority over row, column and a weaker distant target", () => {
+test("the key Hero wins over a weaker distant target", () => {
   const state = setup();
   Object.assign(unit(state, "hero"), { column: 3, row: 2 });
   Object.assign(unit(state, "archer"), { column: 0, row: 0 });
@@ -70,6 +70,10 @@ test.each([[30, "archer"], [20, "hero"]] as const)("chooses by HP then unit orde
   const state = setup();
   Object.assign(unit(state, "hero"), { column: 3, row: 1, hp });
   Object.assign(unit(state, "archer"), { column: 2, row: 0 });
+  expect(act(state).log[0]).toMatchObject({ targetId: "hero" });
+  // Isolate the HP and unit-order tie breakers by equalizing higher priorities.
+  state.objectives.lose = [];
+  unit(state, "archer").stats.defense = unit(state, "hero").stats.defense;
   expect(act(state).log[0]).toMatchObject({ targetId: id });
 });
 
