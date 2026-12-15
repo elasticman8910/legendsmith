@@ -12,14 +12,14 @@ function tile(column: number, row: number) {
   return { column, row };
 }
 
-function setup(behavior?: string, friendly_fire = true) {
+function setup(behavior?: string, friendly_fire = true, action_order: BattleState["rules"]["action_order"] = "free") {
   const units = skirmish.units.map(unit => unit.id === "grunt_1" ? { ...unit, behavior } : unit);
   const result = validateBattleConfig({ ...skirmish, units });
   if (!result.ok) throw new Error(result.errors.join(", "));
   const initial = createBattleState(result.config, {
     hero: tile(4, 5), archer: tile(5, 4), grunt_1: tile(4, 4),
     grunt_2: tile(9, 8), bandit_leader: tile(9, 9),
-  }, loadRegistries().roster, { friendly_fire });
+  }, loadRegistries().roster, { friendly_fire, action_order });
   const state = endPhase(initial);
   const [hero, archer, enemy, blocker] = state.units;
   expect(enemy.behavior).toBe(behavior);
@@ -31,7 +31,13 @@ function act(state: BattleState) {
   const result = nextEnemyAction(state);
   expect(nextEnemyAction(state)).toEqual(result);
   expect(state).toEqual(before);
-  expect(result.units[2].hasActed).toBe(true);
+  if (!result.units[2].hasActed) {
+    expect(result.units[2]).toMatchObject({ hasAttacked: true, hasMoved: false });
+    const final = nextEnemyAction(result);
+    expect(final.units[2]).toMatchObject({ hasActed: true, hasMoved: true });
+    expect(final.log).toEqual(result.log);
+    return final;
+  }
   return result;
 }
 
@@ -66,11 +72,11 @@ test("keep_distance retreats to the farthest clear tile, then minimizes steps", 
   Object.assign(archer, tile(9, 0));
   const result = act(state);
   expect(result.log[0]).toMatchObject({ targetId: hero.id });
-  expect(distance(result.units[2], hero)).toBe(3);
-  expect(result.units[2]).toMatchObject(tile(4, 2));
+  expect(distance(result.units[2], hero)).toBe(5);
+  expect(result.units[2]).toMatchObject(tile(4, 0));
   Object.assign(archer, tile(4, 1));
   const moved = act(state).units[2];
-  expect(Math.min(distance(moved, hero), distance(moved, archer))).toBe(3);
+  expect(Math.min(distance(moved, hero), distance(moved, archer))).toBe(5);
 });
 
 test("hunt_target takes a key hit over an easy defeat", () => {
@@ -121,7 +127,7 @@ test("hold_ground rechecks reach and injury each turn and can attack in place", 
   Object.assign(next.units[0], tile(9, 4));
   expect(act(next).log[0]).toMatchObject({ targetId: hero.id });
   enemy.hp--;
-  expect(act(state).units[2]).toMatchObject(tile(8, 4));
+  expect(act(state).units[2]).toMatchObject(tile(4, 0));
 });
 
 for (const behavior of ["aggressive_charge", "keep_distance", "hunt_target", "hold_ground"]) {
@@ -169,4 +175,116 @@ test.each(loadBattleIndex())("$title has a repeatable full enemy phase", ({ id }
   }
   expect(run()).toEqual(run());
   expect(state).toEqual(before);
+});
+
+test("approach ranks lethal damage, damage, remaining HP and unit order regardless of distance", () => {
+  const { state, hero, archer, enemy } = setup();
+  enemy.stats.move = 1;
+  Object.assign(hero, tile(4, 7));
+  Object.assign(archer, tile(9, 4));
+  hero.hp = 2;
+  expect(act(state).units[2]).toMatchObject(tile(5, 4));
+  hero.hp = 1;
+  expect(act(state).units[2]).toMatchObject(tile(4, 5));
+  hero.stats.defense = archer.stats.defense;
+  hero.hp = 21;
+  expect(act(state).units[2]).toMatchObject(tile(5, 4));
+  hero.hp = archer.hp;
+  expect(act(state).units[2]).toMatchObject(tile(4, 5));
+});
+
+test("hunters pursue the nearest key and break distance ties by unit order", () => {
+  const { state, hero, archer, enemy } = setup("hunt_target");
+  state.objectives.lose.push({ type: "unit_dies", target_id: archer.id });
+  enemy.stats.move = 1;
+  Object.assign(hero, tile(4, 8));
+  Object.assign(archer, tile(7, 4));
+  expect(act(state).units[2]).toMatchObject(tile(5, 4));
+  hero.row = 7;
+  expect(act(state).units[2]).toMatchObject(tile(4, 5));
+});
+
+test("shooting first gives more clearance than any firing position", () => {
+  const { state, enemy, archer } = setup("keep_distance");
+  enemy.stats.range = 3;
+  archer.fled = true;
+  const before = structuredClone(state);
+  const shot = nextEnemyAction(state);
+  expect(shot.units[2]).toMatchObject({ ...tile(4, 4), hasAttacked: true, hasActed: false });
+  expect(shot.log).toHaveLength(1);
+  const afterShot = structuredClone(shot);
+  const retreat = nextEnemyAction(shot);
+  expect(retreat.units[2]).toMatchObject({ ...tile(4, 0), hasMoved: true, hasActed: true });
+  expect(retreat.log).toEqual(shot.log);
+  expect(retreat.units.slice(3)).toEqual(state.units.slice(3));
+  expect(shot).toEqual(afterShot);
+  expect(state).toEqual(before);
+});
+
+test("a shooter stays in a corner with no farther tile and wins a clearance tie", () => {
+  const { state, enemy, archer, hero } = setup("keep_distance");
+  Object.assign(enemy, tile(0, 0));
+  Object.assign(hero, tile(1, 1));
+  enemy.stats.range = 3;
+  enemy.stats.move = 2;
+  archer.fled = true;
+  expect(nextEnemyAction(state).units[2]).toMatchObject({
+    ...tile(0, 0), hasAttacked: true, hasActed: true, hasMoved: false,
+  });
+});
+
+test.each([4, 5])("a shooter moves once for the preferred hit %i tiles to the right", gap => {
+  const { state, enemy, archer, hero } = setup("keep_distance");
+  enemy.stats.range = 3;
+  Object.assign(archer, tile(4 + gap, 4));
+  if (gap === 5) hero.fled = true;
+  const shot = nextEnemyAction(state);
+  expect(shot.log[0]).toMatchObject({ targetId: archer.id });
+  expect(shot.units[2]).toMatchObject({ hasMoved: true, hasAttacked: true, hasActed: true });
+  expect(nextEnemyAction(shot).units[2]).toEqual(shot.units[2]);
+});
+
+test.each(["keep_distance", "aggressive_charge"])("%s ends on a standing hit under move_then_attack", behavior => {
+  const { state, archer, enemy } = setup(behavior, true, "move_then_attack");
+  Object.assign(archer, tile(9, 7));
+  if (behavior === "keep_distance") {
+    enemy.stats.range = 3;
+    state.units[0].row = 7;
+  }
+  const hit = nextEnemyAction(state);
+  expect(hit.units[2]).toMatchObject({ ...tile(4, 4), hasActed: true, hasAttacked: true, hasMoved: false });
+});
+
+test.each(["defeated", "fled"] as const)("after its target is %s a charger pursues the survivor", exit => {
+  const { state, hero, archer } = setup();
+  Object.assign(hero, tile(4, 9));
+  archer.hp = exit === "defeated" ? 3 : 4;
+  state.exit_triggers = [{ ...state.exit_triggers[0], target_id: archer.id }];
+  const hit = nextEnemyAction(state);
+  expect(hit.units[1][exit]).toBe(true);
+  expect(hit.units[2].hasActed).toBe(false);
+  expect(nextEnemyAction(hit).units[2]).toMatchObject({ ...tile(4, 8), hasActed: true });
+  hero.fled = true;
+  const ended = nextEnemyAction(state);
+  expect(ended.outcome).toBe("defeat");
+  expect(nextEnemyAction(ended)).toBe(ended);
+});
+
+test("hold_ground checks alertness again after the only nearby ally falls", () => {
+  const { state, enemy, hero, archer } = setup("hold_ground");
+  Object.assign(hero, tile(0, 0));
+  archer.hp = 1;
+  expect(nextEnemyAction(state).units[2]).toMatchObject({ hasActed: true, hasMoved: false, hasAttacked: true });
+  enemy.hp--;
+  const hit = nextEnemyAction(state);
+  expect(hit.units[2].hasActed).toBe(false);
+  expect(nextEnemyAction(hit).units[2]).toMatchObject({ ...tile(4, 0), hasActed: true });
+});
+
+test("move_then_attack maximizes firing distance even when a standing shot exists", () => {
+  const { state, enemy, archer } = setup("keep_distance", true, "move_then_attack");
+  enemy.stats.range = 3;
+  archer.fled = true;
+  const shot = nextEnemyAction(state);
+  expect(shot.units[2]).toMatchObject({ ...tile(4, 2), hasAttacked: true, hasActed: true });
 });

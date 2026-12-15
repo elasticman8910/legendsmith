@@ -1,16 +1,13 @@
 import { isInBattle, type BattleState, type BattleUnit, type Tile } from "./battleState";
-import { attackOptions, attackUnitById, distance, previewAttack } from "./combat";
+import { attackOptions, attackUnitById, distance, hitResult } from "./combat";
 import { movementOptions, moveUnitById } from "./movement";
 
 type Position = Tile & { steps: number };
-type Candidate = {
+type Candidate = Hit & {
   tile: Position;
   aimedId: string;
   direct: boolean;
-  defeats: boolean;
   key: boolean;
-  damage: number;
-  hpAfter: number;
   clearance: number;
   hitOrder: number;
 };
@@ -23,10 +20,16 @@ function nearest(tile: Tile, targets: BattleUnit[]) {
   return Math.min(...targets.map(target => distance(tile, target)));
 }
 
-function rank(a: Candidate, b: Candidate) {
+type Hit = ReturnType<typeof hitResult>;
+
+function priority(a: Hit, b: Hit) {
   return Number(b.defeats) - Number(a.defeats)
     || b.damage - a.damage
-    || a.hpAfter - b.hpAfter
+    || a.targetHpAfter - b.targetHpAfter;
+}
+
+function rank(a: Candidate, b: Candidate) {
+  return priority(a, b)
     || b.clearance - a.clearance
     || a.tile.steps - b.tile.steps
     || boardOrder(a.tile, b.tile)
@@ -35,7 +38,7 @@ function rank(a: Candidate, b: Candidate) {
 }
 
 function candidates(state: BattleState, enemy: BattleUnit, positions: Position[],
-  allies: BattleUnit[], keys: BattleUnit[]) {
+  allies: BattleUnit[], keys: BattleUnit[], standingGap: number) {
   const attacks: Candidate[] = [];
   for (const tile of positions) {
     const gap = nearest(tile, allies);
@@ -46,11 +49,11 @@ function candidates(state: BattleState, enemy: BattleUnit, positions: Position[]
     const ready = { ...state, units };
     for (const { aimed, hit } of attackOptions(ready, enemy.id)) {
       if (hit.faction !== "ally") continue;
-      const preview = previewAttack(ready, enemy.id, aimed.id)!;
+      const endGap = tile.steps ? gap : standingGap;
       attacks.push({
         tile, aimedId: aimed.id, direct: aimed === hit, key: keys.includes(hit),
-        defeats: preview.defeats, damage: preview.damage, hpAfter: preview.targetHpAfter,
-        clearance: enemy.behavior === "keep_distance" ? gap : 0,
+        ...hitResult(enemy, hit),
+        clearance: enemy.behavior === "keep_distance" ? endGap : 0,
         hitOrder: allies.indexOf(hit),
       });
     }
@@ -58,11 +61,22 @@ function candidates(state: BattleState, enemy: BattleUnit, positions: Position[]
   return attacks.sort(rank);
 }
 
-function approach(origin: Position, moves: Position[], targets: BattleUnit[], hunting: boolean) {
-  const current = nearest(origin, targets);
-  const closer = moves.filter(tile => nearest(tile, targets) < current);
-  return closer.sort((a, b) => nearest(a, targets) - nearest(b, targets)
-    || (hunting ? a.steps - b.steps : 0) || boardOrder(a, b))[0] ?? origin;
+function preferredTarget(enemy: BattleUnit, allies: BattleUnit[], keys: BattleUnit[]) {
+  // Stable sorting preserves unit order when the scores tie.
+  if (enemy.behavior === "hunt_target" && keys.length) {
+    return keys.slice().sort((a, b) => distance(enemy, a) - distance(enemy, b))[0];
+  }
+  return allies.map(ally => hitResult(enemy, ally)).sort(priority)[0].hit;
+}
+
+function approach(origin: Position, moves: Position[], targets: BattleUnit[]) {
+  return [origin, ...moves].sort((a, b) => nearest(a, targets) - nearest(b, targets)
+    || a.steps - b.steps || boardOrder(a, b))[0];
+}
+
+function retreat(origin: Position, moves: Position[], allies: BattleUnit[]) {
+  return [origin, ...moves].sort((a, b) => nearest(b, allies) - nearest(a, allies)
+    || a.steps - b.steps || boardOrder(a, b))[0];
 }
 
 function chooseAction(state: BattleState, enemy: BattleUnit) {
@@ -71,17 +85,27 @@ function chooseAction(state: BattleState, enemy: BattleUnit) {
     "target_id" in goal && goal.target_id === ally.id
   ));
   const origin = { column: enemy.column, row: enemy.row, steps: 0 };
+  if (!allies.length) return { tile: origin };
   const alert = enemy.hp < enemy.maxHp || nearest(origin, allies) <= enemy.stats.move + enemy.stats.range;
   const moves = enemy.behavior === "hold_ground" && !alert ? [] : movementOptions(state, enemy.id);
-  const attacks = candidates(state, enemy, [origin, ...moves], allies, keys);
+  const canRetreat = enemy.behavior === "keep_distance" && state.rules.action_order === "free";
+  const fallback = canRetreat ? retreat(origin, moves, allies) : origin;
+  if (enemy.hasAttacked && canRetreat) return { tile: fallback };
+
+  const target = preferredTarget(enemy, allies, keys);
+  const advance = approach(origin, moves, [target]);
+  if (enemy.hasAttacked) return { tile: advance };
+
+  const attacks = candidates(state, enemy, [origin, ...moves], allies, keys, nearest(fallback, allies));
 
   if (enemy.behavior === "hunt_target" && keys.length > 0) {
     const keyAttack = attacks.find(attack => attack.key);
     if (keyAttack) return keyAttack;
-    const tile = approach(origin, moves, keys, true);
+    // Preserve the hunter's firing position rule when a non-key shot is available.
+    const tile = attacks.length ? approach(origin, moves, keys) : advance;
     return attacks.find(attack => attack.tile === tile) ?? { tile };
   }
-  return attacks[0] ?? { tile: approach(origin, moves, allies, false) };
+  return attacks[0] ?? { tile: advance };
 }
 
 export function nextEnemyAction(state: BattleState): BattleState {
@@ -93,10 +117,21 @@ export function nextEnemyAction(state: BattleState): BattleState {
 
   const action = chooseAction(state, enemy);
   const moved = action.tile.steps ? moveUnitById(state, enemy.id, action.tile) : state;
-  if ("aimedId" in action) return attackUnitById(moved, enemy.id, action.aimedId);
+  if (!("aimedId" in action)) return finishTurn(moved, enemy.id);
 
+  const result = attackUnitById(moved, enemy.id, action.aimedId);
+  const attacker = result.units.find(unit => unit.id === enemy.id)!;
+  if (attacker.hasActed) return result;
+  // Re-evaluate after exits and defeats. Only leave a second beat for a real move.
+  if (!result.outcome && isInBattle(attacker) && chooseAction(result, attacker).tile.steps) {
+    return result;
+  }
+  return finishTurn(result, enemy.id);
+}
+
+function finishTurn(moved: BattleState, id: string): BattleState {
   const units = moved.units.map(unit =>
-    unit.id === enemy.id ? { ...unit, hasActed: true, movedFrom: null } : unit
+    unit.id === id ? { ...unit, hasActed: true, movedFrom: null } : unit
   );
   return { ...moved, units };
 }
