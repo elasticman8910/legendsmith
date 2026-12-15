@@ -137,3 +137,92 @@ test("an enemy attack can trigger an ally's flight", () => {
   expect(next.log[1]).toEqual({ type: "fled", turn: 1, unitId: "hero", hpAfter: 5 });
   expect(next.outcome).toBeNull();
 });
+
+function finishEnemyPhase(state: BattleState) {
+  for (let beat = 0; beat < 6; beat++) {
+    const next = act(state);
+    if (next === state) return state;
+    state = next;
+  }
+  expect(act(state)).toBe(state);
+  return state;
+}
+
+test("idle Bandit 2 steps beside the Hero on turn 7 and hits on turns 7 and 8", () => {
+  let state = setup();
+  for (let turn = 1; turn <= 5; turn++) state = endPhase(endPhase(finishEnemyPhase(state)));
+  expect(unit(state, "grunt_2")).toMatchObject({ column: 6, row: 9 });
+  // Bandit 1 kills the Archer before Bandit 2 acts, so the route opens on turn 6.
+  state = finishEnemyPhase(state);
+  expect(unit(state, "archer").defeated).toBe(true);
+  expect(unit(state, "grunt_2")).toMatchObject({ column: 3, row: 8 });
+  for (const turn of [7, 8]) {
+    state = finishEnemyPhase(endPhase(endPhase(state)));
+    expect(unit(state, "grunt_2")).toMatchObject({ column: 3, row: 9 });
+    expect(state.log).toContainEqual(expect.objectContaining({
+      type: "attack", turn, attackerId: "grunt_2", targetId: "hero",
+    }));
+  }
+});
+
+test("from the original stalled turn 7 position, Bandit 2 detours and attacks on turn 8", () => {
+  const state = setup();
+  state.turn = 7;
+  unit(state, "archer").defeated = true;
+  Object.assign(unit(state, "grunt_1"), { column: 5, row: 9, hasActed: true });
+  Object.assign(unit(state, "bandit_leader"), { column: 4, row: 8 });
+  Object.assign(unit(state, "grunt_2"), { column: 6, row: 9 });
+  const moved = act(state);
+  expect(unit(moved, "grunt_2")).toMatchObject({ column: 3, row: 8, hasMoved: true });
+  const next = finishEnemyPhase(endPhase(endPhase(finishEnemyPhase(moved))));
+  expect(next.log).toContainEqual(expect.objectContaining({
+    type: "attack", turn: 8, attackerId: "grunt_2", targetId: "hero",
+  }));
+});
+
+test("a hunter takes a sideways step around a wall of allies", () => {
+  const state = setup();
+  const hunter = unit(state, "grunt_1");
+  Object.assign(hunter, { column: 2, row: 4, behavior: "hunt_target", hasAttacked: true });
+  hunter.stats.move = 1;
+  Object.assign(unit(state, "hero"), { column: 6, row: 4 });
+  const wall = unit(state, "archer");
+  Object.assign(wall, { column: 3, row: 4 });
+  state.units.push({ ...wall, id: "upper", row: 3 }, { ...wall, id: "lower", row: 5 });
+  expect(unit(act(state), hunter.id)).toMatchObject({ column: 2, row: 3 });
+});
+
+test("after shooting, stop at the first tile in range and stay if already there", () => {
+  const state = setup();
+  const shooter = unit(state, "grunt_1");
+  Object.assign(shooter, { column: 4, row: 3, hasAttacked: true });
+  shooter.stats.range = 3;
+  unit(state, "archer").fled = true;
+  Object.assign(unit(state, "grunt_2"), { column: 4, row: 5 });
+  expect(unit(act(state), shooter.id)).toMatchObject({ column: 4, row: 6 });
+  shooter.row = 6;
+  expect(unit(act(state), shooter.id)).toMatchObject({ column: 4, row: 6, hasMoved: false });
+});
+
+test("occupied attack tiles leave straight-line approach as the fallback", () => {
+  const state = setup();
+  unit(state, "archer").fled = true;
+  Object.assign(unit(state, "hero"), { column: 0, row: 9 });
+  Object.assign(unit(state, "grunt_2"), { column: 0, row: 8 });
+  Object.assign(unit(state, "bandit_leader"), { column: 1, row: 9 });
+  expect(unit(act(state), "grunt_1")).toMatchObject({ column: 0, row: 1 });
+});
+
+test("a full player wall cuts off even free attack tiles, so the enemy falls back to straight-line progress", () => {
+  const state = setup();
+  const enemy = unit(state, "grunt_1");
+  Object.assign(enemy, { column: 2, row: 2, hasAttacked: true });
+  Object.assign(unit(state, "hero"), { column: 8, row: 5 });
+  const wall = unit(state, "archer");
+  Object.assign(wall, { column: 4, row: 0 });
+  for (let row = 1; row < GRID.rows; row++) {
+    state.units.push({ ...wall, id: "wall_" + row, row });
+  }
+  unit(state, "hero").hp = 1;
+  expect(unit(act(state), enemy.id)).toMatchObject({ column: 3, row: 5 });
+});

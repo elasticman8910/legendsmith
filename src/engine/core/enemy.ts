@@ -1,3 +1,4 @@
+import { walkingDistances } from "./reachability";
 import { isInBattle, type BattleState, type BattleUnit, type Tile } from "./battleState";
 import { attackOptions, attackUnitById, distance, hitResult } from "./combat";
 import { movementOptions, moveUnitById } from "./movement";
@@ -69,8 +70,8 @@ function preferredTarget(enemy: BattleUnit, allies: BattleUnit[], keys: BattleUn
   return allies.map(ally => hitResult(enemy, ally)).sort(priority)[0].hit;
 }
 
-function approach(origin: Position, moves: Position[], targets: BattleUnit[]) {
-  return [origin, ...moves].sort((a, b) => nearest(a, targets) - nearest(b, targets)
+function approach(origin: Position, moves: Position[], remaining: (tile: Tile) => number) {
+  return [origin, ...moves].sort((a, b) => remaining(a) - remaining(b)
     || a.steps - b.steps || boardOrder(a, b))[0];
 }
 
@@ -92,20 +93,23 @@ function chooseAction(state: BattleState, enemy: BattleUnit) {
   const fallback = canRetreat ? retreat(origin, moves, allies) : origin;
   if (enemy.hasAttacked && canRetreat) return { tile: fallback };
 
-  const target = preferredTarget(enemy, allies, keys);
-  const advance = approach(origin, moves, [target]);
-  if (enemy.hasAttacked) return { tile: advance };
+  const attacks = enemy.hasAttacked ? [] :
+    candidates(state, enemy, [origin, ...moves], allies, keys, nearest(fallback, allies));
 
-  const attacks = candidates(state, enemy, [origin, ...moves], allies, keys, nearest(fallback, allies));
-
-  if (enemy.behavior === "hunt_target" && keys.length > 0) {
+  if (attacks.length && enemy.behavior === "hunt_target" && keys.length > 0) {
     const keyAttack = attacks.find(attack => attack.key);
     if (keyAttack) return keyAttack;
     // Preserve the hunter's firing position rule when a non-key shot is available.
-    const tile = attacks.length ? approach(origin, moves, keys) : advance;
+    const tile = approach(origin, moves, option => nearest(option, keys));
     return attacks.find(attack => attack.tile === tile) ?? { tile };
   }
-  return attacks[0] ?? { tile: advance };
+  if (attacks.length) return attacks[0];
+
+  const target = preferredTarget(enemy, allies, keys);
+  const walking = walkingDistances(state, enemy, tile => distance(tile, target) <= enemy.stats.range);
+  // Every legal move is connected to the origin, so either all have a route or none do.
+  const tile = approach(origin, moves, option => walking(option) ?? distance(option, target));
+  return { tile };
 }
 
 export function nextEnemyAction(state: BattleState): BattleState {
