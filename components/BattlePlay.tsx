@@ -7,9 +7,9 @@ import { useEffect, useState } from "react";
 import { nextEnemyAction } from "../src/engine/core/enemy";
 import type { UnitFocus } from "../src/engine/scene/battle";
 import { attackOptions, attackUnit, previewAttack } from "../src/engine/core/combat";
-import { moveUnit, reachableTiles, undoMove } from "../src/engine/core/movement";
+import { moveUnit, reachableTiles, undoableUnit, undoMove } from "../src/engine/core/movement";
 import {
-  type BattleState, type BattleUnit, canUndoMove, isInBattle, deselect, endPhase, selectUnit, waitUnit,
+  type BattleState, type BattleUnit, isInBattle, deselect, endPhase, selectUnit, waitUnit,
 } from "../src/engine/core/battleState";
 
 const BattleGrid = dynamic(() => import("./BattleGrid"), {
@@ -96,6 +96,10 @@ export default function BattlePlay({ title, initialState, messages }: Props) {
       if (preview && focused === unit) return apply(attackUnit(state, unit.id));
       return setFocus({ kind: "shortcut", id: unit.id });
     }
+    if (unit === selected && unit.hasMoved) {
+      if (aiming) return setFocus(null);
+      return apply(waitUnit(state));
+    }
     const next = selectUnit(state, unit.id);
     if (next !== state) return apply(next);
     setFocus({ kind: "inspect", id: unit.id });
@@ -164,7 +168,7 @@ export default function BattlePlay({ title, initialState, messages }: Props) {
                 <div className="actions">
                   <button disabled={!options.length} onClick={() => setFocus({ kind: "attack", id: null })}>Attack</button>
                   <button disabled={!selected} onClick={() => apply(waitUnit(state))}>Wait</button>
-                  <button disabled={!selected || !canUndoMove(selected)} onClick={() => apply(undoMove(state))}>Undo</button>
+                  <button disabled={!undoableUnit(state)} onClick={() => apply(undoMove(state))}>Undo</button>
                   <button disabled={state.phase !== "ally"} onClick={() => apply(endPhase(state))}>End turn</button>
                 </div>
               )}

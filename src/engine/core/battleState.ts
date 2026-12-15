@@ -58,6 +58,7 @@ export type BattleState = {
   turn: number;
   phase: "ally" | "enemy";
   selectedUnitId: string | null;
+  undoableUnitId: string | null;
   units: BattleUnit[];
 };
 
@@ -106,7 +107,7 @@ export function createBattleState(
       line_of_sight: rules.line_of_sight ?? true,
       friendly_fire: rules.friendly_fire ?? true,
     },
-    turn: 1, phase: "ally", selectedUnitId: null, units, log: [],
+    turn: 1, phase: "ally", selectedUnitId: null, undoableUnitId: null, units, log: [],
     objectives: config.objectives,
     exit_triggers: config.exit_triggers,
     outcome: null,
@@ -136,10 +137,12 @@ export function selectUnit(state: BattleState, unitId: string): BattleState {
 
 export function waitUnit(state: BattleState): BattleState {
   if (state.outcome || state.selectedUnitId === null) return state;
+  const selected = state.units.find(unit => unit.id === state.selectedUnitId)!;
+  const undoableUnitId = canUndoMove(selected) ? selected.id : null;
   const units = state.units.map(unit =>
-    unit.id === state.selectedUnitId ? { ...unit, hasActed: true, movedFrom: null } : unit
+    unit === selected ? { ...unit, hasActed: true } : unit
   );
-  return { ...state, selectedUnitId: null, units };
+  return { ...state, selectedUnitId: null, undoableUnitId, units };
 }
 
 export function finishBattle(state: BattleState, outcome: Outcome): BattleState {
@@ -147,6 +150,7 @@ export function finishBattle(state: BattleState, outcome: Outcome): BattleState 
     ...state,
     outcome,
     selectedUnitId: null,
+    undoableUnitId: null,
     log: [...state.log, { type: "outcome", turn: state.turn, outcome }],
   };
 }
@@ -169,6 +173,7 @@ export function endPhase(state: BattleState): BattleState {
     turn: phase === "ally" ? state.turn + 1 : state.turn,
     phase,
     selectedUnitId: null,
+    undoableUnitId: null,
     units,
   };
 }

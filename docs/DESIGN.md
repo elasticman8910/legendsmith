@@ -24,7 +24,7 @@ Built and playable. All rules are pure code in src/engine/core/.
 - Grid: 10 by 10. Allies start on the bottom rows, enemies on the top rows.
 - Turns: the player's side acts, then the enemy side. A turn ends when both have acted.
 - Units have HP, attack, defense, move and range. Battle configs may multiply these per unit.
-- Movement: up, down, left, right. Units pass through their own side, are blocked by the other side, and cannot stop on an occupied tile. A move can be undone until the unit attacks.
+- Movement: up, down, left, right. Units pass through their own side, are blocked by the other side, and cannot stop on an occupied tile. A move can be undone until the unit attacks or another unit acts.
 - Damage: attack minus defense, never less than 1.
 - Range: column distance plus row distance. Distance 1 is melee. Distance 2 or more is ranged.
 - Out of battle: a unit at 0 HP is defeated. A unit can also flee when a trigger says so, for example when its HP drops below a set share.
@@ -42,7 +42,7 @@ Rules that can differ from game to game live in one rules object, separate from 
 Players will be able to change these settings later. New rules that could differ between games are added here, not hard-coded.
 
 ### Controls
-Tapping an ally selects it. Tapping a highlighted tile moves. Tapping an enemy in reach shows the attack preview. Tapping any other unit inspects it. The button row is Attack, Wait, Undo and End turn. Attack opens attack mode, where every unit that can be aimed at is outlined, including allies, and the row becomes Confirm and Cancel.
+Tapping an ally selects it. Tapping a highlighted tile moves. Tapping an enemy in reach shows the attack preview. Tapping any other unit inspects it. The button row is Attack, Wait, Undo and End turn. Attack opens attack mode, where every unit that can be aimed at is outlined, including allies, and the row becomes Confirm and Cancel. A unit that has moved and cannot hit any enemy finishes automatically, and tapping a unit that has just moved makes it wait.
 
 ## Mechanic modules
 Planned for Phase 6. A module is an optional rule set that a battle can switch on, listed in data/mechanics_registry.json, so that different stories can fight differently. Nothing here is built yet. Candidates:
