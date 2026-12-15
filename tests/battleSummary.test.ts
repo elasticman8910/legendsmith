@@ -19,7 +19,7 @@ function setup(rules?: Partial<BattleState["rules"]>) {
 
 function enemyPhase(state: BattleState) {
   let current = endPhase(state);
-  for (let i = 0; i < state.units.length; i++) {
+  for (let i = 0; i < 2 * state.units.length; i++) {
     const next = nextEnemyAction(current);
     if (next === current) break;
     current = next;
@@ -47,29 +47,34 @@ test("rejects unfinished battles", () => {
 test("the skirmish ends with the Leader fleeing at 4 of 28 HP", () => {
   let state = setup({ line_of_sight: false });
   // Separate the allies so both can reach the Leader and survive through turn seven.
-  state = moveUnit(selectUnit(state, "hero"), 4, 5);
-  state = moveUnit(selectUnit(state, "archer"), 3, 9);
+  state = moveUnit(selectUnit(state, "hero"), 4, 7);
+  state = moveUnit(selectUnit(state, "archer"), 9, 9);
   for (let i = 0; i < 4; i++) state = enemyPhase(state);
   for (let turn = 5; turn <= 7; turn++) {
-    state = waitUnit(attackUnit(selectUnit(state, "hero"), "bandit_leader"));
+    state = selectUnit(state, "hero");
+    if (turn === 5) state = moveUnit(state, 8, 7);
+    state = waitUnit(attackUnit(state, "bandit_leader"));
     state = attackUnit(selectUnit(state, "archer"), "bandit_leader");
     if (turn < 7) state = enemyPhase(state);
   }
   expect(checked(state)).toEqual({
     schema_version: "1.0", outcome: "victory", turns: 7,
-    key_events: [{ tag: "fled", unit_id: "bandit_leader", detail: "escaped at 14% HP" }],
-    unit_fates: { hero: "alive", archer: "alive", grunt_1: "alive", grunt_2: "alive", bandit_leader: "fled" },
+    key_events: [
+      { tag: "near_death", unit_id: "archer", detail: "survived at 10% HP, turn 6" },
+      { tag: "fled", unit_id: "bandit_leader", detail: "escaped at 14% HP" },
+    ],
+    unit_fates: { hero: "alive", archer: "alive_critical", grunt_1: "alive", grunt_2: "alive", bandit_leader: "fled" },
   });
 });
 
 test("the failed objective precedes ally deaths in the idle skirmish", () => {
   let state = setup();
-  for (let i = 0; i < 10; i++) state = enemyPhase(state);
+  for (let i = 0; i < 12; i++) state = enemyPhase(state);
   const summary = checked(state);
   expect(summary.outcome).toBe("defeat");
   expect(summary.unit_fates.hero).toBe("dead");
   expect(summary.key_events).toEqual([
-    { tag: "objective_failed", unit_id: "hero", detail: "Hero was defeated by Bandit 1 on turn 10" },
+    { tag: "objective_failed", unit_id: "hero", detail: "Hero was defeated by Bandit 1 on turn 12" },
     { tag: "unit_killed", unit_id: "archer", detail: "defeated by Bandit 1 on turn 6" },
   ]);
 });

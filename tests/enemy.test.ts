@@ -32,7 +32,11 @@ test("attacks an adjacent Hero without moving", () => {
   const state = setup();
   Object.assign(unit(state, "hero"), { column: 3, row: 1 });
   const next = act(state);
-  expect(unit(next, "grunt_1")).toMatchObject({ column: 3, row: 0, hasMoved: false, hasActed: true });
+  expect(unit(next, "grunt_1")).toMatchObject({ column: 3, row: 0, hasMoved: false, hasActed: false });
+  const moved = act(next);
+  expect(unit(moved, "grunt_1")).toMatchObject({ column: 5, row: 2, hasMoved: true, hasActed: true });
+  expect(moved.log).toEqual(next.log);
+  expect(unit(moved, "grunt_2")).toEqual(unit(state, "grunt_2"));
   expect(next.log).toEqual([{
     type: "attack", turn: 1, attackerId: "grunt_1", targetId: "hero",
     damage: 1, targetHpAfter: 29, defeated: false,
@@ -92,14 +96,14 @@ test("advances one enemy per call in order, without stopping on occupied or off-
     }
     expect(tiles.size).toBe(5);
   }
-  expect(unit(state, "grunt_1")).toMatchObject({ column: 4, row: 3 });
+  expect(unit(state, "grunt_1")).toMatchObject({ column: 5, row: 2 });
   expect(act(state)).toBe(state);
 });
 
 test("stays and spends its action if all closer tiles are occupied", () => {
   const state = setup();
   unit(state, "grunt_1").stats.move = 1;
-  Object.assign(unit(state, "hero"), { column: 7, row: 0 });
+  Object.assign(unit(state, "archer"), { column: 7, row: 0 });
   expect(unit(act(state), "grunt_1")).toMatchObject({ column: 3, row: 0, hasActed: true });
 });
 

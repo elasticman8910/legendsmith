@@ -73,7 +73,10 @@ export function previewAttack(state: BattleState, attackerId: string, aimedId: s
   if (!attacker) return null;
   const option = attackOptions(state, attackerId).find(({ aimed }) => aimed.id === aimedId);
   if (!option) return null;
-  const target = option.hit;
+  return hitResult(attacker, option.hit);
+}
+
+export function hitResult(attacker: BattleUnit, target: BattleUnit) {
   const damage = Math.max(1, attacker.stats.attack - target.stats.defense);
   const targetHpAfter = Math.max(0, target.hp - damage);
   return {
@@ -93,7 +96,7 @@ export function attackUnitById(state: BattleState, attackerId: string, aimedId: 
     damage, targetHpAfter, defeated,
   };
   const attacker = state.units.find(unit => unit.id === attackerId)!;
-  const finished = attacker.faction === "enemy" || attacker.hasMoved ||
+  const finished = attacker.hasMoved ||
     state.rules.action_order === "move_then_attack";
   const units = state.units.map(unit => {
     if (unit === attacker) return { ...unit, hasAttacked: true, hasActed: finished, movedFrom: null };
@@ -103,7 +106,7 @@ export function attackUnitById(state: BattleState, attackerId: string, aimedId: 
   const selectedUnitId = finished ? null : state.selectedUnitId;
   const result = resolveBattle({ ...state, units, selectedUnitId, undoableUnitId: null, log: [...state.log, event] });
   // A defeat or flight can open a tile that was occupied before the attack.
-  if (!finished && !result.outcome && reachableTiles(result, attackerId).length === 0) {
+  if (attacker.faction === "ally" && !finished && !result.outcome && reachableTiles(result, attackerId).length === 0) {
     // The attack itself finished the unit, so there is no separate Wait to undo.
     return { ...waitUnit(result), undoableUnitId: null };
   }
