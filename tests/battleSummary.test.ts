@@ -8,12 +8,12 @@ import { validateBattleConfig } from "../src/translate/battleConfig";
 import { battleSummarySchema, summarizeBattle } from "../src/translate/battleSummary";
 import { loadRegistries } from "../src/translate/registries";
 
-function setup() {
+function setup(rules?: Partial<BattleState["rules"]>) {
   const result = validateBattleConfig(skirmish);
   if (!result.ok) throw new Error(result.errors.join(", "));
   const placement = placeUnits(result.config, GRID.columns, GRID.rows);
   if (!placement.ok) throw new Error(placement.error);
-  return createBattleState(result.config, placement.positions, loadRegistries().roster);
+  return createBattleState(result.config, placement.positions, loadRegistries().roster, rules);
 }
 
 function enemyPhase(state: BattleState) {
@@ -44,7 +44,7 @@ test("rejects unfinished battles", () => {
 });
 
 test("the skirmish ends with the Leader fleeing at 4 of 28 HP", () => {
-  let state = setup();
+  let state = setup({ line_of_sight: false });
   for (let i = 0; i < 4; i++) state = enemyPhase(state);
   for (let turn = 5; turn <= 7; turn++) {
     state = attackUnit(selectUnit(state, "hero"), "bandit_leader");

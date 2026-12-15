@@ -36,7 +36,7 @@ test("multipliers round, clamp and update both HP fields", () => {
 });
 
 test("melee and ranged targets use orthogonal distance, faction, phase and action status", () => {
-  const { state, hero, archer, bandit } = setup();
+  const { state, hero, archer, bandit } = setup({}, { line_of_sight: false });
   expect(attackTargets(state, hero.id)).toEqual([bandit]);
   expect(attackTargets(state, archer.id).map(unit => unit.id)).toEqual(["grunt_2", "bandit_leader"]);
   expect(attackTargets(endPhase(state), hero.id)).toEqual([]);
@@ -48,7 +48,7 @@ test("melee and ranged targets use orthogonal distance, faction, phase and actio
 });
 
 test("move then attack commits the move, spends the action and appends one event", () => {
-  const { state, hero, bandit } = setup({}, { action_order: "move_then_attack" });
+  const { state, hero, bandit } = setup({}, { action_order: "move_then_attack", line_of_sight: false });
   hero.row = 4;
   const moved = moveUnit(selectUnit(state, hero.id), 4, 1);
   expect(moved.units.find(unit => unit.id === hero.id)?.hasMoved).toBe(true);

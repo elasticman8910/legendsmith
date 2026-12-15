@@ -92,7 +92,7 @@ test("an attacker boxed into a corner still has to wait or end the turn", () => 
 });
 
 test("move_then_attack ends the turn even if the unit attacks in place", () => {
-  const rules: BattleRules = { action_order: "move_then_attack" };
+  const rules: BattleRules = { action_order: "move_then_attack", line_of_sight: true, friendly_fire: true };
   const hit = attackUnit(setup(rules), "grunt_2");
   expect(hit.rules).toEqual(rules);
   expect(unit(hit)).toMatchObject({ hasActed: true, hasAttacked: true, hasMoved: false });

@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 
-import { attackTargets } from "../core/combat";
+import { attackOptions } from "../core/combat";
 import { reachableTiles } from "../core/movement";
 import { GRID } from "../core/placeUnits";
 import { isInBattle, type BattleState, type BattleUnit } from "../core/battleState";
@@ -8,7 +8,10 @@ import { isInBattle, type BattleState, type BattleUnit } from "../core/battleSta
 const tileSize = 80;
 type TileHandler = (column: number, row: number) => void;
 
-export type UnitFocus = { kind: "inspect" | "pending"; id: string } | null;
+export type UnitFocus =
+  | { kind: "inspect" | "shortcut"; id: string }
+  | { kind: "attack"; id: string | null }
+  | null;
 
 class BattleScene extends Phaser.Scene {
   private markers = new Map<string, Phaser.GameObjects.Container>();
@@ -48,20 +51,32 @@ class BattleScene extends Phaser.Scene {
     this.bars.clear();
     this.highlights.clear();
     if (state?.selectedUnitId) {
-      this.highlights.fillStyle(0x52cfad, 0.65);
-      for (const { column, row } of reachableTiles(state, state.selectedUnitId)) {
-        this.highlights.fillRect(column * tileSize + 3, row * tileSize + 3, tileSize - 6, tileSize - 6);
+      const aiming = focus?.kind === "attack" || focus?.kind === "shortcut";
+      if (!aiming) {
+        this.highlights.fillStyle(0x52cfad, 0.65);
+        for (const { column, row } of reachableTiles(state, state.selectedUnitId)) {
+          this.highlights.fillRect(column * tileSize + 3, row * tileSize + 3, tileSize - 6, tileSize - 6);
+        }
       }
 
-      for (const target of attackTargets(state, state.selectedUnitId)) {
-        const pending = focus?.kind === "pending" && focus.id === target.id;
-        if (pending) {
-          this.highlights.fillStyle(0xe88d31).fillRect(target.column * tileSize, target.row * tileSize,
-            tileSize, tileSize);
+      const options = attackOptions(state, state.selectedUnitId);
+      const impact = aiming ? options.find(option => option.aimed.id === focus.id)?.hit : null;
+      for (const { aimed } of options) {
+        const friendly = aimed.faction === state.phase;
+        if (friendly && focus?.kind !== "attack" && aimed !== impact) continue;
+        const pending = aiming && focus.id === aimed.id;
+        const intercepted = aimed === impact && !pending;
+        const x = aimed.column * tileSize;
+        const y = aimed.row * tileSize;
+        if (pending || intercepted) {
+          this.highlights.fillStyle(pending ? 0xe88d31 : 0xbd2354).fillRect(x, y, tileSize, tileSize);
         }
-        this.highlights.lineStyle(pending ? 9 : 6, pending ? 0xfff3c2 : 0xff9852);
-        this.highlights.strokeRect(target.column * tileSize + 5, target.row * tileSize + 5,
-          tileSize - 10, tileSize - 10);
+        const outline = friendly ? 0x65e7ff : 0xff9852;
+        this.highlights.lineStyle(pending ? 9 : 6, pending ? 0xfff3c2 : outline);
+        this.highlights.strokeRect(x + 5, y + 5, tileSize - 10, tileSize - 10);
+        if (intercepted) {
+          this.bars.lineStyle(5, 0xff87b3).strokeCircle(x + 40, y + 34, 33);
+        }
       }
     }
     this.ring.setVisible(false);

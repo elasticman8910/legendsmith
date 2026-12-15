@@ -1,5 +1,5 @@
 import { isInBattle, type BattleState, type BattleUnit, type Tile } from "./battleState";
-import { attackTargets, attackUnitById, distance } from "./combat";
+import { attackOptions, attackUnitById, distance } from "./combat";
 import { movementOptions, moveUnitById } from "./movement";
 
 function boardOrder(a: Tile, b: Tile) {
@@ -14,15 +14,20 @@ function aggressiveCharge(state: BattleState, enemy: BattleUnit): BattleState {
 
   const moves = movementOptions(state, enemy.id);
   const origin = { column: enemy.column, row: enemy.row, steps: 0 };
-  const attackFrom = [origin, ...moves]
+  const positions = [origin, ...moves]
     .filter(tile => nearest(tile) <= enemy.stats.range)
-    .sort((a, b) => a.steps - b.steps || boardOrder(a, b))[0];
+    .sort((a, b) => a.steps - b.steps || boardOrder(a, b));
 
-  if (attackFrom) {
+  for (const attackFrom of positions) {
     const ready = attackFrom.steps === 0 ? state : moveUnitById(state, enemy.id, attackFrom);
-    // Stable sorting preserves the original unit order for equal HP.
-    const [target] = attackTargets(ready, enemy.id).sort((a, b) => a.hp - b.hp);
-    return attackUnitById(ready, enemy.id, target.id);
+    const options = attackOptions(ready, enemy.id).filter(option => option.hit.faction === "ally");
+    if (!options.length) continue;
+    // Rank actual hits in unit order, even if several aims lead to the same hit.
+    const [target] = allies.filter(ally => options.some(option => option.hit.id === ally.id))
+      .sort((a, b) => a.hp - b.hp);
+    const direct = options.find(option => option.aimed === option.hit && option.hit.id === target.id);
+    const choice = direct ?? options.find(option => option.hit.id === target.id)!;
+    return attackUnitById(ready, enemy.id, choice.aimed.id);
   }
 
   const currentDistance = nearest(origin);
