@@ -1,3 +1,4 @@
+import { roundedRect } from "./roundedRect";
 import Phaser from "phaser";
 import { attackOptions } from "../core/combat";
 import { reachableTiles } from "../core/movement";
@@ -36,7 +37,7 @@ function grass(ctx: Context) {
 
 function moveTile(ctx: Context) {
   ctx.beginPath();
-  ctx.roundRect(10, 10, 100, 100, 10);
+  roundedRect(ctx, 10, 10, 100, 100, 10);
   ctx.fillStyle = "rgba(64,146,236,.42)";
   ctx.fill();
   ctx.strokeStyle = "#aad6ff";

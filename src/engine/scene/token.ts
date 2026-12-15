@@ -1,3 +1,4 @@
+import { roundedRect } from "./roundedRect";
 import type { BattleUnit } from "../core/battleState";
 
 export function weaponIcon(rosterRef: string, range: number) {
@@ -24,7 +25,7 @@ const weapons = {
   sword: "M2 20L6 16 3 13 5 11 8 14 17 3 23 1 21 7 10 16 13 19 11 21 8 18 4 22Z",
   shield: "M3 4L12 1 21 4V11Q21 18 12 23Q3 18 3 11Z M12 5V19Q18 15 18 11V6Z",
   bow: "M4 1Q24 12 4 23L0 12Z M6 5L3 12 6 19Q16 12 6 5Z",
-  axe: "M2 20L12 8 9 5 13 1 17 5Q20 8 23 7Q24 14 17 18L14 12 5 23Z",
+  axe: "M14 1H18V3H21V9H18V24H14V9Q9 9 4 15Q0 8 4 1Q9 4 14 3Z",
   crown: "M2 6L8 11 12 2 16 11 22 6 20 17H4Z M4 19H20V22H4Z",
   club: "M2 20L9 12 12 5 17 1 22 3 23 8 18 13 12 15 5 23Z M14 10L20 5 18 4Z",
   pitchfork: "M3 1L6 4V10H10V3L12 0 14 3V10H18V4L21 1V11L17 14H14V24H10V14H7L3 11Z",
@@ -35,7 +36,7 @@ type Context = CanvasRenderingContext2D;
 function drawWeapon(ctx: Context, unit: BattleUnit, ally: boolean, finished: boolean) {
   const number = unitNumber(unit.name);
   const icon = weaponIcon(unit.rosterRef, unit.stats.range);
-  const size = number === null ? 67 : 54;
+  const size = number === null ? 67 : icon === "axe" ? 63 : 54;
   const x = number === null ? 60 : 39;
   const y = ally ? 42 : 51;
   ctx.save();
@@ -107,7 +108,7 @@ export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, ins
   ctx.globalAlpha = finished ? 0.7 : 1;
   drawWeapon(ctx, unit, ally, finished);
   ctx.beginPath();
-  ctx.roundRect(10, 96, 100, 18, 6);
+  roundedRect(ctx, 10, 96, 100, 18, 6);
   ctx.fillStyle = "#07080b";
   ctx.fill();
   const hp = unit.hp / unit.maxHp;
