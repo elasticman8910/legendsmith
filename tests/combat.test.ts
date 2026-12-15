@@ -1,13 +1,13 @@
 import { expect, test } from "vitest";
 import skirmish from "../data/battles/test_skirmish.json";
-import { createBattleState, endPhase, selectUnit } from "../src/engine/core/battleState";
+import { type BattleRules, createBattleState, endPhase, selectUnit } from "../src/engine/core/battleState";
 import { attackTargets, attackUnit } from "../src/engine/core/combat";
 import { moveUnit, reachableTiles } from "../src/engine/core/movement";
 import { GRID, placeUnits } from "../src/engine/core/placeUnits";
 import { validateBattleConfig } from "../src/translate/battleConfig";
 import { loadRegistries } from "../src/translate/registries";
 
-function setup(modifiers = {}) {
+function setup(modifiers = {}, rules: Partial<BattleRules> = {}) {
   const units = skirmish.units.map(unit =>
     unit.id === "hero" ? { ...unit, stat_mods: modifiers } : unit
   );
@@ -16,7 +16,7 @@ function setup(modifiers = {}) {
   const placement = placeUnits(result.config, GRID.columns, GRID.rows);
   if (!placement.ok) throw new Error(placement.error);
   const { roster } = loadRegistries();
-  const inputs = [result.config, placement.positions, roster] as const;
+  const inputs = [result.config, placement.positions, roster, rules] as const;
   const before = structuredClone(inputs);
   const state = createBattleState(...inputs);
   expect(inputs).toEqual(before);
@@ -48,7 +48,7 @@ test("melee and ranged targets use orthogonal distance, faction, phase and actio
 });
 
 test("move then attack commits the move, spends the action and appends one event", () => {
-  const { state, hero, bandit } = setup();
+  const { state, hero, bandit } = setup({}, { action_order: "move_then_attack" });
   hero.row = 4;
   const moved = moveUnit(selectUnit(state, hero.id), 4, 1);
   expect(moved.units.find(unit => unit.id === hero.id)?.hasMoved).toBe(true);
@@ -70,7 +70,7 @@ test("move then attack commits the move, spends the action and appends one event
 });
 
 test("high defense still takes one damage and attacking in place prevents movement", () => {
-  const { state, hero, bandit } = setup();
+  const { state, hero, bandit } = setup({}, { action_order: "move_then_attack" });
   bandit.stats.defense = 20;
   const after = attackUnit(selectUnit(state, hero.id), bandit.id);
   expect(after.log[0]).toMatchObject({ damage: 1, targetHpAfter: 17 });
