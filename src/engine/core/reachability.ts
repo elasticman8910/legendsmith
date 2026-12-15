@@ -1,4 +1,4 @@
-import { isInBattle, type BattleState, type Tile } from "./battleState";
+import { isInBattle, type BattleState, type BattleUnit, type Tile } from "./battleState";
 import { GRID } from "./placeUnits";
 
 function neighbors({ column, row }: Tile): Tile[] {
@@ -23,21 +23,44 @@ export function movementOptions(state: BattleState, unitId: string): MoveOption[
     return [];
   }
 
-  const stops: MoveOption[] = [];
-  const visited = new Set([unit.row * GRID.columns + unit.column]);
-  let frontier: Tile[] = [unit];
+  return walk(state, unit, [unit], unit.stats.move).filter(tile => tile.steps > 0);
+}
+
+// Walking backwards from every legal destination gives all starting tiles
+// their shortest distance in one search, even beyond this turn's move limit.
+export function walkingDistances(state: BattleState, unit: BattleUnit, inRange: (tile: Tile) => boolean) {
+  const destinations: Tile[] = [];
+  const occupied = new Set(state.units.filter(other => other.id !== unit.id && isInBattle(other)).map(index));
+  for (let row = 0; row < GRID.rows; row++) {
+    for (let column = 0; column < GRID.columns; column++) {
+      const tile = { column, row };
+      if (!occupied.has(index(tile)) && inRange(tile)) destinations.push(tile);
+    }
+  }
+  const distances = new Map(walk(state, unit, destinations, Infinity).map(tile => [index(tile), tile.steps]));
+  return (tile: Tile) => distances.get(index(tile));
+}
+
+function index(tile: Tile) {
+  return tile.row * GRID.columns + tile.column;
+}
+
+function walk(state: BattleState, unit: BattleUnit, starts: Tile[], limit: number): MoveOption[] {
+  const stops = starts.map(({ column, row }) => ({ column, row, steps: 0 }));
+  const visited = new Set(starts.map(index));
+  let frontier = starts;
 
   // Expanding one step at a time finds the shortest route around blockers.
-  for (let step = 0; step < unit.stats.move && frontier.length; step++) {
+  for (let step = 0; step < limit && frontier.length; step++) {
     const next: Tile[] = [];
     for (const tile of frontier.flatMap(neighbors)) {
       const { column, row } = tile;
       if (column < 0 || column >= GRID.columns || row < 0 || row >= GRID.rows) continue;
-      const key = row * GRID.columns + column;
+      const key = index(tile);
       if (visited.has(key)) continue;
       visited.add(key);
 
-      const occupant = state.units.find(other => isInBattle(other) && other.column === column && other.row === row);
+      const occupant = state.units.find(other => other.id !== unit.id && isInBattle(other) && index(other) === key);
       if (occupant && occupant.faction !== unit.faction) continue;
       next.push(tile);
       if (!occupant) stops.push({ ...tile, steps: step + 1 });

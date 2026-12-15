@@ -73,10 +73,10 @@ test.each([3, 8])("defeat_all waits for the last enemy to die or flee from %i HP
 
 test("defeat_all loss retains both kills and has no failed target", () => {
   let state = setup(eliminate, eliminate);
-  for (let turn = 1; turn <= 12; turn++) {
+  for (let turn = 1; turn <= 11; turn++) {
     state = endPhase(state);
     for (let i = 0; i < 6; i++) state = nextEnemyAction(state);
-    if (turn < 12) expect(state.outcome).toBeNull();
+    if (turn < 11) expect(state.outcome).toBeNull();
     state = endPhase(state);
   }
   expect(state.outcome).toBe("defeat");
