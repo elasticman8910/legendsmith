@@ -100,5 +100,5 @@ export function attackUnitById(state: BattleState, attackerId: string, aimedId: 
     return unit;
   });
   const selectedUnitId = finished ? null : state.selectedUnitId;
-  return resolveBattle({ ...state, units, selectedUnitId, log: [...state.log, event] });
+  return resolveBattle({ ...state, units, selectedUnitId, undoableUnitId: null, log: [...state.log, event] });
 }

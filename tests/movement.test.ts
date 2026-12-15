@@ -1,7 +1,8 @@
 import { expect, test } from "vitest";
 import skirmish from "../data/battles/test_skirmish.json";
-import { createBattleState, deselect, endPhase, selectUnit, waitUnit } from "../src/engine/core/battleState";
-import { moveUnit, reachableTiles, undoMove } from "../src/engine/core/movement";
+import { createBattleState, deselect, endPhase, finishBattle, selectUnit, waitUnit } from "../src/engine/core/battleState";
+import { attackOptions, attackUnit } from "../src/engine/core/combat";
+import { moveUnit, reachableTiles, undoableUnit, undoMove } from "../src/engine/core/movement";
 import { GRID, placeUnits } from "../src/engine/core/placeUnits";
 import { validateBattleConfig } from "../src/translate/battleConfig";
 import { loadRegistries } from "../src/translate/registries";
@@ -56,6 +57,7 @@ test("refuses occupied, out-of-range and off-board destinations or no selection"
 
 test("moving locks selection and undo restores the exact previous position and range", () => {
   const state = setup();
+  state.units.find(unit => unit.id === "grunt_2")!.row = 4;
   const moved = moveUnit(state, 4, 5);
   expect(moved.selectedUnitId).toBe("hero");
   expect(moved.units.find(unit => unit.id === "hero")).toMatchObject({
@@ -75,17 +77,31 @@ test("moving locks selection and undo restores the exact previous position and r
 
 test("Wait commits movement and prevents further moves even when waiting in place", () => {
   const state = setup();
-  expect(reachableTiles(waitUnit(state), "hero")).toEqual([]);
-  const waited = waitUnit(moveUnit(state, 4, 8));
+  state.units.find(unit => unit.id === "grunt_2")!.row = 7;
+  const stayed = waitUnit(state);
+  expect(reachableTiles(stayed, "hero")).toEqual([]);
+  expect(stayed.undoableUnitId).toBeNull();
+  expect(undoMove(stayed)).toBe(stayed);
+  const moved = moveUnit(state, 4, 8);
+  expect(moved.selectedUnitId).toBe("hero");
+  const before = structuredClone(moved);
+  const waited = waitUnit(moved);
+  expect(moved).toEqual(before);
+  expect(waited.selectedUnitId).toBeNull();
+  expect(waited.undoableUnitId).toBe("hero");
   expect(waited.units.find(unit => unit.id === "hero")).toMatchObject({
-    row: 8, movedFrom: null, hasActed: true,
+    row: 8, movedFrom: { column: 4, row: 9 }, hasActed: true,
   });
-  expect(undoMove(waited)).toBe(waited);
+  expect(reachableTiles(waited, "hero")).toEqual([]);
+  expect(undoMove(waited)).toEqual(state);
   expect(selectUnit(waited, "archer").selectedUnitId).toBe("archer");
 });
 
 test("ending without Wait keeps the destination and refreshes only the incoming side", () => {
-  const moved = moveUnit(setup(), 4, 8);
+  const state = setup();
+  state.units.find(unit => unit.id === "grunt_2")!.row = 7;
+  const moved = moveUnit(state, 4, 8);
+  expect(moved.selectedUnitId).toBe("hero");
   const enemy = moved.units.find(unit => unit.faction === "enemy")!;
   enemy.hasMoved = true;
   enemy.movedFrom = { column: 0, row: 0 };
@@ -111,4 +127,74 @@ test("movement and phase operations preserve their inputs", () => {
   endPhase(moved);
   expect(moved).toEqual(snapshot);
   expect(state).toEqual(original);
+});
+
+test("auto-wait ignores friendly targets and Undo restores the exact selected state", () => {
+  const state = setup();
+  expect(state.rules.friendly_fire).toBe(true);
+  const moved = moveUnit(state, 6, 9);
+  expect(moved.selectedUnitId).toBeNull();
+  expect(moved.undoableUnitId).toBe("hero");
+  expect(undoableUnit(moved)).toMatchObject({
+    id: "hero", column: 6, row: 9, hasMoved: true, hasActed: true, hasAttacked: false,
+  });
+  expect(selectUnit(moved, "hero")).toBe(moved);
+  const before = structuredClone(moved);
+  const other = selectUnit(moved, "archer");
+  expect(undoableUnit(other)).toBeNull();
+  expect(undoMove(other)).toBe(other);
+  expect(undoMove(deselect(other))).toEqual(state);
+  expect(undoMove(moved)).toEqual(state);
+  expect(moved).toEqual(before);
+});
+
+test("a shot blocked by an ally does not keep the Archer active", () => {
+  const state = setup();
+  Object.assign(state.units.find(unit => unit.id === "hero")!, { column: 5, row: 6 });
+  state.units.find(unit => unit.id === "bandit_leader")!.row = 4;
+  const archer = selectUnit(state, "archer");
+  const moved = moveUnit(archer, 5, 7);
+  expect(moved.selectedUnitId).toBeNull();
+  expect(moved.undoableUnitId).toBe("archer");
+  expect(undoMove(moved)).toEqual(archer);
+});
+
+test("another move replaces the last undo, and undoing it cannot revive the earlier one", () => {
+  const first = moveUnit(setup(), 4, 8);
+  const other = selectUnit(first, "archer");
+  const second = moveUnit(other, 5, 8);
+  expect(second.undoableUnitId).toBe("archer");
+  const restored = undoMove(second);
+  expect(restored).toEqual({ ...other, undoableUnitId: null });
+  const cleared = deselect(restored);
+  expect(undoMove(cleared)).toBe(cleared);
+});
+
+test("a move into attack range clears the previous finished unit's undo", () => {
+  const state = setup();
+  state.units.find(unit => unit.id === "bandit_leader")!.row = 3;
+  const first = moveUnit(state, 4, 8);
+  expect(first.undoableUnitId).toBe("hero");
+  const moved = moveUnit(selectUnit(first, "archer"), 5, 7);
+  expect(moved.selectedUnitId).toBe("archer");
+  expect(moved.undoableUnitId).toBeNull();
+  expect(undoableUnit(moved)?.id).toBe("archer");
+  expect(deselect(moved)).toBe(moved);
+});
+
+test("a later attack, Wait, phase change or outcome clears the finished move", () => {
+  const state = setup();
+  state.units.find(unit => unit.id === "bandit_leader")!.row = 5;
+  const first = moveUnit(state, 4, 8);
+  const other = selectUnit(first, "archer");
+  const before = structuredClone(other);
+  expect(other.undoableUnitId).toBe("hero");
+  expect(attackOptions(other, "archer").some(option => option.hit.id === "bandit_leader")).toBe(true);
+  const hit = attackUnit(other, "bandit_leader");
+  expect(hit.log).toHaveLength(1);
+  for (const next of [deselect(hit), waitUnit(other), endPhase(other), finishBattle(other, "defeat")]) {
+    expect(next.undoableUnitId).toBeNull();
+    expect(undoMove(next)).toBe(next);
+  }
+  expect(other).toEqual(before);
 });
