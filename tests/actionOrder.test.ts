@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import skirmish from "../data/battles/test_skirmish.json";
 import {
+  allAlliesFinished, finishBattle, waitUnitById,
   type BattleRules, type BattleState, createBattleState, deselect, endPhase, selectUnit, waitUnit,
 } from "../src/engine/core/battleState";
 import { attackTargets, attackUnit, previewAttack } from "../src/engine/core/combat";
@@ -42,9 +43,9 @@ test("free is the default and one attack leaves only movement or Wait", () => {
   const snapshot = structuredClone(hit);
   const moved = moveUnit(hit, 5, 3);
   expect(hit).toEqual(snapshot);
-  expect(unit(moved)).toMatchObject({ row: 3, hasMoved: true, hasActed: true, movedFrom: null });
+  expect(unit(moved)).toMatchObject({ row: 3, hasMoved: true, hasActed: true, movedFrom: { column: 5, row: 2 } });
   expect(moved.selectedUnitId).toBeNull();
-  expect(undoMove(moved)).toBe(moved);
+  expect(undoMove(moved)).toEqual(hit);
   expect(selectUnit(moved, "archer")).toBe(moved);
   expect(reachableTiles(moved, "archer")).toEqual([]);
 });
@@ -153,4 +154,74 @@ test("defeating a blocker leaves its tile available to the attacker", () => {
   expect(hit.selectedUnitId).toBe("archer");
   expect(unit(hit).hasActed).toBe(false);
   expect(reachableTiles(hit, "archer")).toContainEqual({ column: 1, row: 0 });
+});
+
+test("Wait by id spends an unselected or selected ally and Undo restores both actions", () => {
+  const selected = setup();
+  const state = deselect(selected);
+  const before = structuredClone(state);
+  const waited = waitUnitById(state, "archer");
+  expect(waited).toEqual(waitUnitById(selected, "archer"));
+  expect(waited.selectedUnitId).toBeNull();
+  expect(unit(waited).hasActed).toBe(true);
+  expect(waitUnitById(waited, "archer")).toBe(waited);
+  const restored = undoMove(waited);
+  expect(restored).toEqual(selected);
+  expect(reachableTiles(restored, "archer").length).toBeGreaterThan(0);
+  expect(attackTargets(restored, "archer").length).toBeGreaterThan(0);
+  expect(state).toEqual(before);
+});
+
+test("Wait by id respects commitment, faction, phase and outcome", () => {
+  const state = setup();
+  expect(waitUnitById(state, "grunt_2")).toBe(state);
+  for (const inactive of [endPhase(state), finishBattle(state, "victory")]) {
+    expect(waitUnitById(inactive, "archer")).toBe(inactive);
+  }
+  for (const locked of [moveUnit(state, 5, 3), attackUnit(state, "grunt_2")]) {
+    expect(waitUnitById(locked, "hero")).toBe(locked);
+    expect(unit(waitUnitById(locked, "archer")).hasActed).toBe(true);
+  }
+});
+
+test.each(["defeated", "fled"] as const)("a %s ally cannot wait and does not prevent the prompt", flag => {
+  const state = setup();
+  const waited = waitUnit(state);
+  expect(allAlliesFinished(waited)).toBe(false);
+  expect(allAlliesFinished(waitUnitById(waited, "hero"))).toBe(true);
+  const out = structuredClone(waited);
+  unit(out, "hero")[flag] = true;
+  expect(waitUnitById(out, "hero")).toBe(out);
+  expect(allAlliesFinished(out)).toBe(true);
+  expect(allAlliesFinished(undoMove(out))).toBe(false);
+});
+
+test("Undo after attacking then waiting or moving restores commitment and keeps the defeat", () => {
+  const state = setup();
+  unit(state, "grunt_2").hp = 1;
+  const hit = attackUnit(state, "grunt_2");
+  expect(unit(hit, "grunt_2").defeated).toBe(true);
+  expect(hit.log).toHaveLength(1);
+  for (const finished of [waitUnit(hit), moveUnit(hit, 5, 3)]) {
+    const before = structuredClone(finished);
+    const restored = undoMove(finished);
+    expect(restored).toEqual(hit);
+    expect(selectUnit(restored, "hero")).toBe(restored);
+    expect(attackTargets(restored, "archer")).toEqual([]);
+    expect(reachableTiles(restored, "archer")).toContainEqual({ column: 5, row: 3 });
+    expect(finished).toEqual(before);
+  }
+});
+
+test("an attack that finishes a stationary unit cannot be undone", () => {
+  const boxed = setup();
+  Object.assign(unit(boxed), { column: 0, row: 0 });
+  Object.assign(unit(boxed, "grunt_1"), { column: 1, row: 0 });
+  Object.assign(unit(boxed, "grunt_2"), { column: 0, row: 1 });
+  for (const state of [boxed, setup({ action_order: "move_then_attack" })]) {
+    const hit = attackUnit(state, "grunt_2");
+    expect(unit(hit)).toMatchObject({ hasAttacked: true, hasActed: true });
+    expect(hit.undoableUnitId).toBeNull();
+    expect(undoMove(hit)).toBe(hit);
+  }
 });

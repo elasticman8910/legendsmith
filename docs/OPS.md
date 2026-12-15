@@ -4,6 +4,7 @@ Platform changes made outside this repository, newest first.
 
 | Date | Platform | Change | By |
 |---|---|---|---|
+| 2026-12-15 | GitHub | PR #19 squash-merged | Platform operator |
 | 2026-12-15 | GitHub | PR #18 squash-merged | Platform operator |
 | 2026-12-14 | GitHub | PR #17 squash-merged | Platform operator |
 | 2026-12-14 | GitHub | PR #16 squash-merged | Platform operator |

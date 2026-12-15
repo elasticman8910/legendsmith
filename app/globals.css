@@ -222,3 +222,24 @@ header a, header a:hover, header a:focus-visible {
 .picker span {
   font: 0.9rem/1.4 system-ui;
 }
+
+.grid-frame {
+  position: relative;
+  flex: none;
+}
+
+.turn-prompt {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(80%, 15rem);
+  padding: 0.5rem;
+  border: 1px solid #ccab74;
+  border-radius: 0.35rem;
+  background: #122526;
+}
+
+.turn-prompt .actions {
+  margin-top: 0.35rem;
+}

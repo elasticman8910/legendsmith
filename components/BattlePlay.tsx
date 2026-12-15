@@ -3,13 +3,14 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import BattleSummary from "./BattleSummary";
-import { useEffect, useState } from "react";
+import { DOUBLE_TAP_MS, isDoubleTap, type GridTap } from "./gridTap";
+import { useEffect, useRef, useState } from "react";
 import { nextEnemyAction } from "../src/engine/core/enemy";
 import type { UnitFocus } from "../src/engine/scene/battle";
 import { attackOptions, attackUnit, previewAttack } from "../src/engine/core/combat";
 import { moveUnit, reachableTiles, undoableUnit, undoMove } from "../src/engine/core/movement";
 import {
-  type BattleState, type BattleUnit, isInBattle, deselect, endPhase, selectUnit, waitUnit,
+  allAlliesFinished, waitUnitById, type BattleState, type BattleUnit, isInBattle, deselect, endPhase, selectUnit, waitUnit,
 } from "../src/engine/core/battleState";
 
 const BattleGrid = dynamic(() => import("./BattleGrid"), {
@@ -59,6 +60,7 @@ type Props = {
 };
 
 export default function BattlePlay({ title, initialState, messages }: Props) {
+  const previousTap = useRef<GridTap | null>(null);
   const [state, setState] = useState(initialState);
   const selected = state?.units.find(unit => unit.id === state.selectedUnitId);
 
@@ -81,6 +83,17 @@ export default function BattlePlay({ title, initialState, messages }: Props) {
     const unit = state.units.find(unit =>
       isInBattle(unit) && unit.column === column && unit.row === row
     );
+    const tap = { column, row, time: performance.now() };
+    const double = isDoubleTap(previousTap.current, tap, DOUBLE_TAP_MS);
+    // A tap that cancels targeting must never start a wait gesture.
+    previousTap.current = aiming ? null : tap;
+    if (double && !aiming && unit?.faction === "ally") {
+      const waited = waitUnitById(state, unit.id);
+      if (waited !== state) {
+        previousTap.current = null;
+        return apply(waited);
+      }
+    }
     if (aiming && unit === selected) return setFocus(null);
     const canAim = unit && options.some(option => option.aimed === unit);
     if (focus?.kind === "attack") {
@@ -97,7 +110,7 @@ export default function BattlePlay({ title, initialState, messages }: Props) {
       if (preview && focused === unit) return apply(attackUnit(state, unit.id));
       return setFocus({ kind: "shortcut", id: unit.id });
     }
-    if (unit === selected && unit.hasMoved) return apply(waitUnit(state));
+    if (unit === selected && unit.hasMoved) return;
     const next = selectUnit(state, unit.id);
     if (next !== state) return apply(next);
     setFocus({ kind: "inspect", id: unit.id });
@@ -114,13 +127,25 @@ export default function BattlePlay({ title, initialState, messages }: Props) {
 
   return (
     <main className="battle" onClick={event => {
+      if ((event.target as Element).closest("button")) previousTap.current = null;
       if (!aiming && !(event.target as Element).closest(".grid, button:enabled")) setFocus(null);
     }}>
       <header>
         <Link href="/battle">Battles</Link>
         <h1>{title}</h1>
       </header>
-      <BattleGrid state={state} focus={focus} onTile={onTile} />
+      <div className="grid-frame">
+        <BattleGrid state={state} focus={focus} onTile={onTile} />
+        {state?.phase === "ally" && !state.outcome && allAlliesFinished(state) && (
+          <section className="turn-prompt" aria-label="End of turn">
+            <strong aria-live="polite">All units have acted</strong>
+            <div className="actions">
+              <button onClick={() => apply(endPhase(state))}>End turn</button>
+              <button disabled={!undoableUnit(state)} onClick={() => apply(undoMove(state))}>Undo last</button>
+            </div>
+          </section>
+        )}
+      </div>
       {state && (
         <section className="turn-panel">
           {state.outcome ? (
