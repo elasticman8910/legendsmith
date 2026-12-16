@@ -95,20 +95,22 @@ export function attackUnitById(state: BattleState, attackerId: string, aimedId: 
 export function dealDamage(state: BattleState, attackerId: string, aimedId: string,
   preview: ReturnType<typeof hitResult>, skill?: Skill): BattleState {
   const { damage, targetHpAfter, defeats, hit } = preview;
-  const downed = defeats && state.rules.defeat_rule === "downed";
+  const fall = defeats && state.rules.defeat_rule === "downed";
+  const downCount = fall ? hit.downCount - 1 : hit.downCount;
+  const downed = fall && downCount > 0;
   const defeated = defeats && !downed;
   const event: AttackEvent = {
     type: "attack", turn: state.turn, attackerId, targetId: hit.id,
     ...(aimedId === hit.id ? {} : { aimedId }),
     ...(skill && { skill: skill.name }),
-    ...(downed && { downed: true }),
+    ...(fall && { downCount }),
     damage, targetHpAfter, defeated,
   };
   const units = state.units.map(unit => unit !== hit ? unit : {
-    ...unit, hp: targetHpAfter, defeated, downed: downed ? 3 : 0,
+    ...unit, hp: targetHpAfter, defeated, downed, downCount,
   });
   const log = [...state.log, event];
-  if (defeated && state.rules.defeat_rule === "death") {
+  if (defeated && state.rules.defeat_rule !== "fainted") {
     log.push({ type: "died", unitId: hit.id, turn: state.turn });
   }
   return spendAction({ ...state, units, log }, attackerId, skill);

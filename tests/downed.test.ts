@@ -18,8 +18,8 @@ function unit(s: BattleState, id: string) {
   return s.units.find(u => u.id === id)!;
 }
 
-function down(s: BattleState, id: string, count = 3) {
-  Object.assign(unit(s, id), { hp: 0, downed: count });
+function down(s: BattleState, id: string, count = 2) {
+  Object.assign(unit(s, id), { hp: 0, downed: true, downCount: count });
 }
 
 function hitHero(s: BattleState) {
@@ -27,23 +27,27 @@ function hitHero(s: BattleState) {
   return useSkill(selectUnit(s, "knight"), "shield_bash", "hero");
 }
 
-test("only enemy phase ends count down and death beats survival on the same turn", () => {
+test("enemy turn 4 fall costs one immediately, then only ally phases tick to death on turn 6", () => {
   const start = setup();
-  start.objectives = { ...start.objectives, win: [{ type: "survive_turns", turns: 3 }] };
-  let s = hitHero(start);
-  expect(goals(s, "lose")).toBe("Hero dies");
-  expect(latestEvent(s)).toContain("struck down Hero");
-  for (const count of [3, 2, 1]) {
-    expect(s.outcome).toBeNull();
-    const before = structuredClone(s);
-    const enemy = endPhase(s);
-    expect(unit(enemy, "hero").downed).toBe(count);
-    const next = endPhase(enemy);
-    expect(unit(next, "hero").downed).toBe(count - 1);
-    expect(s).toEqual(before);
-    s = next;
-  }
-  expect(s).toMatchObject({ outcome: "defeat", turn: 3 });
+  expect(start.units.every(u => u.downCount === 3 && !u.downed)).toBe(true);
+  start.turn = 4;
+  unit(start, "hero").hp = 1;
+  Object.assign(unit(start, "grunt_1"), { column: 3, row: 8 });
+  const fallen = nextEnemyAction(endPhase(start));
+  expect(goals(fallen, "lose")).toBe("Hero dies");
+  expect(latestEvent(fallen)).toContain("struck down Hero (down count 2 of 3)");
+  const before = structuredClone(fallen);
+  const fifth = endPhase(fallen);
+  expect(unit(fifth, "hero")).toMatchObject({ downed: true, downCount: 2 });
+  const enemy = endPhase(fifth);
+  expect(unit(enemy, "hero").downCount).toBe(1);
+  const sixth = endPhase(enemy);
+  expect(unit(sixth, "hero").downCount).toBe(1);
+  expect(sixth.outcome).toBeNull();
+  const s = endPhase(sixth);
+  expect(fallen).toEqual(before);
+  expect(s).toMatchObject({ outcome: "defeat", turn: 6 });
+  expect(unit(s, "hero").downCount).toBe(0);
   expect(onBoard(unit(s, "hero"))).toBe(false);
   expect(latestEvent(s)).toBe("Hero died");
   expect(keyDeath(s)?.id).toBe("hero");
@@ -56,7 +60,7 @@ test.each(["fainted", "death"] as const)("%s resolves unit_dies immediately, onl
   const start = setup();
   const s = hitHero({ ...start, rules: { ...start.rules, defeat_rule: rule } });
   expect(s.outcome).toBe("defeat");
-  expect(unit(s, "hero")).toMatchObject({ defeated: true, downed: 0 });
+  expect(unit(s, "hero")).toMatchObject({ defeated: true, downed: false });
   expect(keyDeath(s)?.id).toBe(rule === "death" ? "hero" : undefined);
   expect(s.log.filter(e => e.type === "died")).toHaveLength(rule === "death" ? 1 : 0);
   expect(summarizeBattle(s)).toMatchObject({ ok: true, summary: {
@@ -75,10 +79,13 @@ test("a down counts for defeat_target, but unit_dies waits for death", () => {
     if (type === "defeat_target") expect(hit.outcome).toBe("victory");
     else {
       expect(hit.outcome).toBeNull();
-      expect(unit(hit, "grunt_1").downed).toBe(3);
-      let waiting = hit;
-      for (let i = 0; i < 3; i++) waiting = endPhase(endPhase(waiting));
-      expect(waiting.outcome).toBe("victory");
+      expect(unit(hit, "grunt_1")).toMatchObject({ downed: true, downCount: 2 });
+      const enemy = endPhase(hit);
+      expect(unit(enemy, "grunt_1").downCount).toBe(2);
+      const next = endPhase(enemy);
+      expect(unit(next, "grunt_1").downCount).toBe(1);
+      expect(endPhase(next).outcome).toBeNull();
+      expect(endPhase(endPhase(next)).outcome).toBe("victory");
     }
   }
 });
@@ -144,7 +151,7 @@ test("AI skips downed enemies and ignores a downed Hero beside it", () => {
   const next = nextEnemyAction(enemy);
   expect(enemy).toEqual(before);
   expect(next.log[0]).toMatchObject({ type: "attack", attackerId: "grunt_2", targetId: "archer" });
-  expect(unit(next, "hero").downed).toBe(3);
+  expect(unit(next, "hero").downCount).toBe(1);
 });
 
 test("a different loss while the Hero is down does not trigger the Hero death card", () => {
@@ -158,4 +165,36 @@ test("a different loss while the Hero is down does not trigger the Hero death ca
   expect(summarizeBattle(lost)).toMatchObject({ ok: true, summary: {
     key_events: expect.arrayContaining([expect.objectContaining({ tag: "objective_failed", unit_id: "archer" })]),
   } });
+});
+
+test("two revives keep the remaining count and a third fall kills immediately", () => {
+  const s = setup();
+  s.turn = 4;
+  unit(s, "hero").hp = 1;
+  Object.assign(unit(s, "grunt_1"), { column: 3, row: 8, stats: { ...unit(s, "grunt_1").stats, attack: 15 } });
+  Object.assign(unit(s, "archer"), { column: 2, row: 9 });
+  const fifth = endPhase(nextEnemyAction(endPhase(s)));
+  const first = useSkill(selectUnit(fifth, "knight"), "field_dressing", "hero");
+  expect(unit(first, "hero")).toMatchObject({ downed: false, downCount: 2, hp: 8 });
+  const secondFall = nextEnemyAction(endPhase(first));
+  expect(latestEvent(secondFall)).toContain("down count 1 of 3");
+  const second = useSkill(selectUnit(endPhase(secondFall), "archer"), "field_dressing", "hero");
+  expect(unit(second, "hero")).toMatchObject({ downed: false, downCount: 1, hp: 8 });
+  const death = nextEnemyAction(endPhase(second));
+  expect(unit(death, "hero")).toMatchObject({ downed: false, downCount: 0, defeated: true });
+  expect(death.outcome).toBe("defeat");
+  expect(latestEvent(death)).toBe("Hero died");
+  expect(summarizeBattle(death)).toMatchObject({ ok: true, summary: {
+    key_events: [{ tag: "objective_failed", unit_id: "hero" }],
+  } });
+});
+
+test("a down on the ally phase ticks when that phase ends, ahead of survival", () => {
+  const start = setup();
+  start.objectives = { ...start.objectives, win: [{ type: "survive_turns", turns: 2 }] };
+  const hit = hitHero(start);
+  expect(unit(hit, "hero").downCount).toBe(2);
+  const enemy = endPhase(hit);
+  expect(unit(enemy, "hero").downCount).toBe(1);
+  expect(endPhase(endPhase(enemy))).toMatchObject({ outcome: "defeat", turn: 2 });
 });

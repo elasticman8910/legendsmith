@@ -107,17 +107,19 @@ battle's rules object. The Rearguard uses `downed`. Omission selects `fainted`.
 | Rule | At zero HP | When `unit_dies` fires |
 |---|---|---|
 | `fainted` | Remove the defeated unit immediately, as in the original battles. | On defeat |
-| `downed` | Leave the unit on its tile with a count of three. | On death |
+| `downed` | Spend one down count immediately. At zero the unit dies outright. Otherwise it goes down on its tile. | On death |
 | `death` | The unit dies and leaves immediately. | On death |
 
-A downed unit counts as defeated for `defeat_target` and `defeat_all`. It
+Every unit starts a battle with a down count of three. In Downed, each fall
+and each phase end spent down on the unit's own side costs one. The count
+never recovers during a battle. A downed unit counts as defeated for `defeat_target` and `defeat_all`. It
 cannot act, receive attacks or healing, or intercept a shot. Either side can
 pass through its tile, but nobody can stop there. Enemies ignore downed units.
 
 After damage, resolve exits for standing units. If either side has nobody
 standing, all its downed units die immediately. Check losses before wins.
-At the end of every enemy phase, reduce every count by one, including new
-downs. Remove units whose count reaches zero and resolve goals before
+At ally phase end only downed allies lose a count. At enemy phase end only
+downed enemies lose a count. Remove units whose count reaches zero and resolve goals before
 awarding a survival victory. Victory saves allies still down. Other downed
 units left at battle end die. A death during this cleanup cannot cause a
 different goal to fire.
@@ -126,8 +128,15 @@ Each unit has one move and one action per turn. An attack or skill spends the
 action. Both follow `action_order` and `unit_commitment`. Undo can restore a
 later move or wait but cannot reverse a skill or reset its cooldown. Cooldowns
 decrease at the start of the user's own phase. A cooldown of two used on turn
-one is ready on turn three. Revived units keep their tile and finish this
-turn. They can act again next time their side starts. Revives have no limit.
+one is ready on turn three. A revived unit retains its tile, remaining down count
+and current skill cooldowns. It can move and spend an action immediately in
+its own phase, even if it had already acted before falling. Revives have no
+separate limit. Only downed units can be revived.
+
+The Skills sheet described in docs/ui/BATTLE_SCREEN.md sits over the action
+row. A heal with only a full-health target is unavailable and displays
+“Already at full HP”. Previews distinguish immediate death at count one
+from a down and show the count retained on revival.
 
 ## 2. Outbound: Battle Summary
 

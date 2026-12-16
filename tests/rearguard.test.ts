@@ -35,20 +35,21 @@ test("The Rearguard can be won after the Archer falls", () => {
   strike("hero", "grunt_3");
   strike("knight", "grunt_3", [2, 8]);
   endTurn();
-  expect(state.units.find(u => u.id === "archer")?.downed).toBe(2);
+  expect(state.units.find(u => u.id === "archer")).toMatchObject({ downed: true, downCount: 2 });
   strike("hero", "grunt_1");
   strike("knight", "grunt_1", [4, 8]);
   endTurn();
   strike("hero", "grunt_2");
   strike("knight", "grunt_2", [2, 8]);
   endTurn();
-  strike("hero", "grunt_5", [3, 7]);
+  strike("hero", "grunt_5");
   strike("knight", "grunt_5");
   endTurn();
-  strike("hero", "shooter_1", [3, 5]);
+  // Hold the line until both defenders can reach the shooter.
   endTurn();
-  strike("hero", "shooter_1", [3, 1]);
+  strike("hero", "shooter_1", [3, 7]);
+  strike("knight", "shooter_1", [2, 6]);
   endTurn();
-  strike("hero", "shooter_1", [6, 0]);
+  strike("hero", "shooter_1", [3, 3]);
   expect(state).toMatchObject({ turn: 10, outcome: "victory" });
 });

@@ -11,7 +11,7 @@ export function skillOptions(state: BattleState, userId: string, skillId: string
   if (skill.effect.type === "damage") return attackOptions(state, userId, skill.range);
   return state.units.filter(unit => {
     if (unit.faction !== user.faction || distance(user, unit) > skill.range) return false;
-    if (skill.effect.type === "revive") return unit.downed > 0;
+    if (skill.effect.type === "revive") return unit.downed;
     return isInBattle(unit) && unit.hp < unit.maxHp;
   }).map(unit => ({ aimed: unit, hit: unit }));
 }
@@ -20,7 +20,11 @@ export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) 
   const turns = user.cooldowns[skill.id];
   if (turns) return turns === 1 ? "1 turn left" : turns + " turns left";
   if (user.hasActed || user.hasAttacked) return "Already acted";
-  return skillOptions(state, user.id, skill.id).length ? "Ready" : "No target in range";
+  if (skillOptions(state, user.id, skill.id).length) return "Ready";
+  if (skill.effect.type === "heal" && isInBattle(user) && user.hp === user.maxHp) {
+    return "Already at full HP";
+  }
+  return "No target in range";
 }
 
 export function previewSkill(state: BattleState, skillId: string, aimedId: string) {
@@ -44,7 +48,10 @@ export function previewSkill(state: BattleState, skillId: string, aimedId: strin
     : Math.max(1, Math.round(hit.maxHp * effect.fraction));
   const type = effect.type;
   const units = state.units.map(unit => unit === hit ? {
-    ...unit, hp: targetHpAfter, downed: 0, hasActed: type === "revive" || unit.hasActed,
+    ...unit, hp: targetHpAfter,
+    ...(type === "revive" && {
+      downed: false, hasActed: false, hasMoved: false, hasAttacked: false, movedFrom: null,
+    }),
   } : unit);
   const event = { type, turn: state.turn, unitId: user.id, targetId: hit.id, hpAfter: targetHpAfter, skill: skill.name };
   const result = spendAction({ ...state, units, log: [...state.log, event] }, user.id, skill);

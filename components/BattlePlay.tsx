@@ -147,106 +147,114 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
           </div>
         )}
       </header>
-      <div className="grid-frame">
-        <BattleGrid state={state} focus={focus} onTile={onTile} />
-        {dead && <GameOver unit={dead} storyHref={storyHref} retry={() => apply(initialState)} />}
+      <div className="battle-stage">
+        <div className="grid-frame">
+          <BattleGrid state={state} focus={focus} onTile={onTile} />
+          {dead && <GameOver unit={dead} storyHref={storyHref} retry={() => apply(initialState)} />}
+          {finished && (
+            <section className="turn-prompt" aria-label="End of turn">
+              <h2 aria-live="polite"><Icon name="crest" />All units have acted</h2>
+              <div className="actions">
+                <button className="primary" onClick={() => apply(endPhase(state))}>
+                  <Icon name="flag" />End turn
+                </button>
+                <button disabled={!undoableUnit(state)} onClick={() => apply(undoMove(state))}>
+                  <Icon name="undo" />Undo last
+                </button>
+              </div>
+            </section>
+          )}
+        </div>
+        {state && (
+          <section className="turn-panel">
+            {state.outcome ? (
+              <h2 aria-live="polite">
+                {state.outcome === "victory" ? "Victory" : "Defeat"}
+              </h2>
+            ) : (
+              <>
+                {skillId && selected ? (
+                  <SkillPanel state={state} user={selected} skillId={skillId} preview={skillPreview} />
+                ) : shown?.downed && !aiming ? (
+                  <DownPanel unit={shown} turn={state.turn} />
+                ) : preview && selected && focused ? (
+                  <div className={preview.friendly ? "attack-preview warning" : "attack-preview"} aria-live="polite">
+                    {preview.friendly && <strong><Icon name="warning" />Warning: an ally will be hit! </strong>}
+                    <div>
+                      {preview.hit === focused
+                        ? `${selected.name} attacks ${focused.name}`
+                        : `${selected.name}'s shot at ${focused.name} will hit ${preview.hit.name} instead`}
+                      {`: ${preview.damage} damage`}
+                      {preview.defeats ? (state.rules.defeat_rule !== "downed" ? ", defeats it"
+                        : preview.hit.downCount === 1 ? ", kills immediately" : ", knocks it down") : ` (${preview.hit.hp} to ${preview.targetHpAfter} HP)`}
+                    </div>
+                    {!preview.friendly && (
+                      <div className="damage-bar" aria-hidden="true">
+                        <span style={{ width: preview.targetHpAfter / preview.hit.maxHp * 100 + "%" }} />
+                        <span style={{ width: (preview.hit.hp - preview.targetHpAfter) / preview.hit.maxHp * 100 + "%" }} />
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="unit-info" aria-live="polite">
+                    {aiming ? (
+                      <>Choose a marked target.<br />Red brackets: enemy · Amber dashes: ally</>
+                    ) : shown ? (
+                      <>
+                        <Badge unit={shown} />
+                        <div>
+                          <div>
+                            {inspecting && "Inspecting "}{shown.name} · HP {shown.hp}/{shown.maxHp}
+                            {!inspecting && shown.hasMoved && " · Moved"}
+                            {!inspecting && <strong> · {remainingActions(state, shown, options.length > 0)}</strong>}
+                          </div>
+                          {shown.downCount < 3 && <div>Down count {shown.downCount} of 3{shown.downCount === 1 && " · next fall is death"}</div>}
+                          <div className="stats">Atk {shown.stats.attack} · Def {shown.stats.defense} · Move {shown.stats.move} · Range {shown.stats.range}</div>
+                        </div>
+                      </>
+                    ) : finished ? "All units have acted." : state.phase === "ally" && "Tap an ally to select it or an enemy to inspect."}
+                  </div>
+                )}
+                {aiming ? (
+                  <div className="actions">
+                    <button className={preview?.friendly || skillPreview?.friendly ? "caution" : "primary"} disabled={!preview && !skillPreview}
+                      onClick={() => focused && apply(skillId ? useSkill(state, skillId, focused.id) : attackUnit(state, focused.id))}>
+                      <Icon name="confirm" />Confirm
+                    </button>
+                    <button onClick={() => setFocus(null)}>
+                      <Icon name="cancel" />Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <div className="actions battle-actions" inert={sheet}>
+                    <button className={!sheet && options.length ? "primary" : ""} disabled={!options.length} onClick={() => setFocus({ kind: "attack", id: null })}>
+                      <Icon name="attack" />Attack
+                    </button>
+                    <button disabled={!selected?.skills.length} onClick={() => setFocus({ kind: "skills", id: null })}>
+                      <Icon name="skills" />Skills
+                    </button>
+                    <button disabled={!selected} onClick={() => apply(waitUnit(state))}>
+                      <Icon name="wait" />Wait
+                    </button>
+                    <button disabled={!undoableUnit(state)} onClick={() => apply(undoMove(state))}>
+                      <Icon name="undo" />Undo
+                    </button>
+                    <button disabled={state.phase !== "ally"} onClick={() => apply(endPhase(state))}>
+                      <Icon name="flag" />End turn
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+        )}
         {sheet && state && selected && (
           <SkillList user={selected} state={state} cancel={() => setFocus(null)}
             choose={skillId => setFocus({ kind: "skill", id: null, skillId })} />
         )}
-        {finished && (
-          <section className="turn-prompt" aria-label="End of turn">
-            <h2 aria-live="polite"><Icon name="crest" />All units have acted</h2>
-            <div className="actions">
-              <button className="primary" onClick={() => apply(endPhase(state))}>
-                <Icon name="flag" />End turn
-              </button>
-              <button disabled={!undoableUnit(state)} onClick={() => apply(undoMove(state))}>
-                <Icon name="undo" />Undo last
-              </button>
-            </div>
-          </section>
-        )}
       </div>
       {state && (
         <section className="turn-panel">
-          {state.outcome ? (
-            <h2 aria-live="polite">
-              {state.outcome === "victory" ? "Victory" : "Defeat"}
-            </h2>
-          ) : (
-            <>
-              {skillId && selected ? (
-                <SkillPanel state={state} user={selected} skillId={skillId} preview={skillPreview} />
-              ) : shown?.downed && !aiming ? (
-                <DownPanel unit={shown} turn={state.turn} />
-              ) : preview && selected && focused ? (
-                <div className={preview.friendly ? "attack-preview warning" : "attack-preview"} aria-live="polite">
-                  {preview.friendly && <strong><Icon name="warning" />Warning: an ally will be hit! </strong>}
-                  <div>
-                    {preview.hit === focused
-                      ? `${selected.name} attacks ${focused.name}`
-                      : `${selected.name}'s shot at ${focused.name} will hit ${preview.hit.name} instead`}
-                    {`: ${preview.damage} damage`}
-                    {preview.defeats ? (state.rules.defeat_rule === "downed" ? ", knocks it down" : ", defeats it") : ` (${preview.hit.hp} to ${preview.targetHpAfter} HP)`}
-                  </div>
-                  {!preview.friendly && (
-                    <div className="damage-bar" aria-hidden="true">
-                      <span style={{ width: preview.targetHpAfter / preview.hit.maxHp * 100 + "%" }} />
-                      <span style={{ width: (preview.hit.hp - preview.targetHpAfter) / preview.hit.maxHp * 100 + "%" }} />
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="unit-info" aria-live="polite">
-                  {aiming ? (
-                    <>Choose a marked target.<br />Red brackets: enemy · Amber dashes: ally</>
-                  ) : shown ? (
-                    <>
-                      <Badge unit={shown} />
-                      <div>
-                        <div>
-                          {inspecting && "Inspecting "}{shown.name} · HP {shown.hp}/{shown.maxHp}
-                          {!inspecting && shown.hasMoved && " · Moved"}
-                          {!inspecting && <strong> · {remainingActions(state, shown, options.length > 0)}</strong>}
-                        </div>
-                        <div className="stats">Atk {shown.stats.attack} · Def {shown.stats.defense} · Move {shown.stats.move} · Range {shown.stats.range}</div>
-                      </div>
-                    </>
-                  ) : finished ? "All units have acted." : state.phase === "ally" && "Tap an ally to select it or an enemy to inspect."}
-                </div>
-              )}
-              {aiming ? (
-                <div className="actions">
-                  <button className={preview?.friendly || skillPreview?.friendly ? "caution" : "primary"} disabled={!preview && !skillPreview}
-                    onClick={() => focused && apply(skillId ? useSkill(state, skillId, focused.id) : attackUnit(state, focused.id))}>
-                    <Icon name="confirm" />Confirm
-                  </button>
-                  <button onClick={() => setFocus(null)}>
-                    <Icon name="cancel" />Cancel
-                  </button>
-                </div>
-              ) : (
-                <div className="actions battle-actions" inert={sheet}>
-                  <button className={!sheet && options.length ? "primary" : ""} disabled={!options.length} onClick={() => setFocus({ kind: "attack", id: null })}>
-                    <Icon name="attack" />Attack
-                  </button>
-                  <button disabled={!selected?.skills.length} onClick={() => setFocus({ kind: "skills", id: null })}>
-                    <Icon name="skills" />Skills
-                  </button>
-                  <button disabled={!selected} onClick={() => apply(waitUnit(state))}>
-                    <Icon name="wait" />Wait
-                  </button>
-                  <button disabled={!undoableUnit(state)} onClick={() => apply(undoMove(state))}>
-                    <Icon name="undo" />Undo
-                  </button>
-                  <button disabled={state.phase !== "ally"} onClick={() => apply(endPhase(state))}>
-                    <Icon name="flag" />End turn
-                  </button>
-                </div>
-              )}
-            </>
-          )}
           <section className="panel event" aria-label="Latest event" aria-live="polite">
             {actor && <Badge unit={actor} />}
             <div><h3>Latest</h3>{latestEvent(state) ?? "—"}</div>

@@ -19,7 +19,8 @@ export type BattleUnit = {
   stats: Roster["units"][number]["stats"];
   skills: Skill[];
   cooldowns: Record<string, number>;
-  downed: number;
+  downed: boolean;
+  downCount: number;
   saved: boolean;
   hp: number;
   maxHp: number;
@@ -38,7 +39,7 @@ export type AttackEvent = {
   targetId: string;
   aimedId?: string;
   skill?: string;
-  downed?: boolean;
+  downCount?: number;
   damage: number;
   targetHpAfter: number;
   defeated: boolean;
@@ -107,7 +108,8 @@ export function createBattleState(
       stats,
       skills: unit.faction === "ally" ? skills.map(id => structuredClone(skillsById.get(id)!)) : [],
       cooldowns: {},
-      downed: 0,
+      downed: false,
+      downCount: 3,
       saved: false,
       defeated: false,
       fled: false,
@@ -179,7 +181,7 @@ export function allAlliesFinished(state: BattleState) {
 
 export function endPhase(state: BattleState): BattleState {
   if (state.outcome) return state;
-  if (state.phase === "enemy" && state.rules.defeat_rule === "downed") {
+  if (state.rules.defeat_rule === "downed") {
     state = tickDowned(state);
     if (state.outcome) return state;
   }

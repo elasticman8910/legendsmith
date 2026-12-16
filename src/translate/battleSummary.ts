@@ -83,7 +83,7 @@ function keyEvents(state: BattleState) {
       }
       return;
     }
-    if (entry.type !== "attack" || entry.downed) return;
+    if (entry.type !== "attack" || entry.downCount !== undefined) return;
     const unit = units.get(entry.targetId)!;
     if (entry.defeated) {
       const attacker = units.get(entry.attackerId)!;

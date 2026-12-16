@@ -96,7 +96,7 @@ export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, ins
     for (let i = 0; i < 3; i++) {
       ctx.fillStyle = "#07080b";
       ctx.fillRect(9 + i * 35, 97, 33, 20);
-      ctx.fillStyle = i < unit.downed ? "#ff6b57" : "#25242d";
+      ctx.fillStyle = i < unit.downCount ? "#ff6b57" : "#25242d";
       ctx.fillRect(12 + i * 35, 100, 27, 14);
     }
     ctx.beginPath();
@@ -110,7 +110,7 @@ export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, ins
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#fff";
-    ctx.fillText(String(unit.downed), 89, 34);
+    ctx.fillText(String(unit.downCount), 89, 34);
     return;
   }
   tokenBody(ctx, unit, finished, inspected);

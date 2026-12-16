@@ -14,13 +14,13 @@ function settleDowned(state: BattleState, tick: boolean, outcome?: Outcome): Bat
   const log = [...state.log];
   const units = state.units.map(unit => {
     if (!unit.downed) return unit;
-    const downed = unit.downed - Number(tick);
-    if (!outcome && downed > 0 && standing.has(unit.faction)) return { ...unit, downed };
+    const downCount = tick && unit.faction === state.phase ? unit.downCount - 1 : unit.downCount;
+    if (!outcome && downCount > 0 && standing.has(unit.faction)) return { ...unit, downCount };
     if (outcome === "victory" && unit.faction === "ally") {
-      return { ...unit, downed: 0, saved: true };
+      return { ...unit, downed: false, saved: true };
     }
     log.push({ type: "died", unitId: unit.id, turn: state.turn });
-    return { ...unit, downed: 0, defeated: true };
+    return { ...unit, downed: false, downCount, defeated: true };
   });
   return { ...state, units, log };
 }

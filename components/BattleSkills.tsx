@@ -33,8 +33,9 @@ export function SkillPanel({ state, user, skillId, preview }: {
   const after = result.units.find(unit => unit.id === hit.id)!;
   let consequence = "";
   if (after.fled) consequence = " · flees";
-  if (after.downed) consequence = " · down";
+  if (after.downed) consequence = ` · down count ${after.downCount}`;
   if (after.defeated) consequence = state.rules.defeat_rule === "fainted" ? " · defeated" : " · dead";
+  if (after.defeated && hit.downCount === 1) consequence = " · dies immediately";
   const effect = damage
     ? `${damage} damage · ${targetHpAfter} HP${consequence}`
     : `${hit.name} ${skill.effect.type === "revive" ? "gets up" : "heals"} with ${targetHpAfter}/${hit.maxHp} HP.`;
@@ -44,17 +45,23 @@ export function SkillPanel({ state, user, skillId, preview }: {
       <b>{user.name} uses {skill.name} on {aimed.name}</b>
       <div>{hit !== aimed && `Hits ${hit.name} instead · `}{effect}</div>
       {result.outcome ? <div>{result.outcome === "victory" ? "Victory" : "Defeat"}</div> :
-        <div>{skill.effect.type === "revive" && "Acts next turn. "}Ready again in {skill.cooldown} turns.</div>}
+        <>
+          {skill.effect.type === "revive" && <div>Keeps down count {hit.downCount} of 3. Can act this turn.</div>}
+          <div>Ready again in {skill.cooldown} turns.</div>
+        </>}
     </div>
   );
 }
 
 export function DownPanel({ unit, turn }: { unit: BattleUnit; turn: number }) {
-  const count = unit.downed;
+  const count = unit.downCount;
+  const deadline = turn + count - 1;
   return (
     <div className="attack-preview fallen" aria-live="polite">
       <strong>{unit.name} · Down · {count} {count === 1 ? "turn" : "turns"} left</strong>
-      Dies at the end of enemy turn {turn + count - 1} unless revived{unit.faction === "ally" && " or you win first"}.
+      {unit.faction === "ally"
+        ? `Dies when your turn ${deadline} ends unless revived or you win first.`
+        : `Dies when the enemy's turn ${deadline} ends.`}
     </div>
   );
 }

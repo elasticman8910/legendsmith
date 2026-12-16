@@ -5,7 +5,7 @@ import { skillsSchema } from "../src/translate/skillRegistry";
 import {
   endPhase, selectUnit, deselect, waitUnit, type BattleRules, type BattleState,
 } from "../src/engine/core/battleState";
-import { previewSkill, useSkill, skillOptions } from "../src/engine/core/skills";
+import { previewSkill, useSkill, skillOptions, skillStatus } from "../src/engine/core/skills";
 import { attackUnit, attackOptions } from "../src/engine/core/combat";
 import { moveUnit, undoMove, reachableTiles } from "../src/engine/core/movement";
 import { latestEvent } from "../components/latestEvent";
@@ -89,6 +89,8 @@ test("damage skills use the actual interceptor, ordinary damage plus three and f
 test("self heal caps at max, obeys action order, and only the user's own phase reduces cooldown", () => {
   const s = setup("hero", { action_order: "move_then_attack" });
   expect(skillOptions(s, "hero", "second_wind")).toEqual([]);
+  const hero = unit(s, "hero");
+  expect(skillStatus(s, hero, hero.skills.find(skill => skill.id === "second_wind")!)).toBe("Already at full HP");
   unit(s, "hero").hp = 25;
   expect(previewSkill(s, "second_wind", "knight")).toBeNull();
   const healed = useSkill(s, "second_wind", "hero");
@@ -113,35 +115,40 @@ test("a skill permits switching when commitment is off, and an attack blocks ski
   expect(useSkill(hit, "shield_bash", "hero")).toBe(hit);
 });
 
-test("movement keeps a revive available and the revived ally waits until the next phase", () => {
+test("movement keeps a revive available and a revived ally has a fresh turn with existing cooldowns", () => {
   const s = setup("hero");
-  Object.assign(unit(s, "archer"), { hp: 0, downed: 1, row: 7 });
+  Object.assign(unit(s, "archer"), { hp: 0, downed: true, downCount: 1, row: 7,
+    hasActed: true, hasMoved: true, hasAttacked: true, cooldowns: { aimed_shot: 2 } });
   const moved = moveUnit(s, 4, 7);
   expect(moved.selectedUnitId).toBe("hero");
   const revived = useSkill(moved, "field_dressing", "archer");
-  expect(unit(revived, "archer")).toMatchObject({ hp: 5, downed: 0, hasActed: true, column: 5, row: 7 });
+  expect(unit(revived, "archer")).toMatchObject({ hp: 5, downed: false, downCount: 1, hasActed: false,
+    hasMoved: false, hasAttacked: false, cooldowns: { aimed_shot: 2 }, column: 5, row: 7 });
   expect(latestEvent(revived)).toContain("revived Archer");
-  expect(selectUnit(revived, "archer")).toBe(revived);
+  const selected = selectUnit(revived, "archer");
+  expect(selected.selectedUnitId).toBe("archer");
+  expect(reachableTiles(selected, "archer").length).toBeGreaterThan(0);
+  expect(attackOptions(selected, "archer").length).toBeGreaterThan(0);
   expect(selectUnit(endPhase(endPhase(revived)), "archer").selectedUnitId).toBe("archer");
 });
 
 test("revivals can repeat without a cap and always restore at least one HP", () => {
   let state = setup("knight");
   for (let i = 0; i < 6; i++) {
-    Object.assign(unit(state, "hero"), { hp: 0, downed: 2, maxHp: i === 0 ? 1 : 30 });
+    Object.assign(unit(state, "hero"), { hp: 0, downed: true, downCount: 2, maxHp: i === 0 ? 1 : 30 });
     const raised = useSkill(state, "field_dressing", "hero");
-    expect(unit(raised, "hero").hp).toBe(i === 0 ? 1 : 8);
-    expect(unit(state, "hero").downed).toBe(2);
+    expect(unit(raised, "hero")).toMatchObject({ hp: i === 0 ? 1 : 8, downCount: 2 });
+    expect(unit(state, "hero").downCount).toBe(2);
     state = selectUnit(endPhase(endPhase(endPhase(endPhase(raised)))), "knight");
   }
 });
 
 test("reviving below a flee threshold stands the ally up without triggering another attack resolution", () => {
   const s = setup("knight");
-  Object.assign(unit(s, "hero"), { downed: 1, hp: 0 });
+  Object.assign(unit(s, "hero"), { downed: true, downCount: 1, hp: 0 });
   s.exit_triggers = [{ target_id: "hero", condition: "hp_below_pct", threshold: 0.5, action: "flee_battle" }];
   const revived = useSkill(s, "field_dressing", "hero");
-  expect(unit(revived, "hero")).toMatchObject({ hp: 8, fled: false, downed: 0 });
+  expect(unit(revived, "hero")).toMatchObject({ hp: 8, fled: false, downed: false });
 });
 
 test("a lethal skill previews the last enemy's immediate death and victory without applying either", () => {
@@ -151,7 +158,7 @@ test("a lethal skill previews the last enemy's immediate death and victory witho
   const before = structuredClone(s);
   const preview = previewSkill(s, "shield_bash", "grunt_1")!;
   expect(preview.result.outcome).toBe("victory");
-  expect(unit(preview.result, "grunt_1")).toMatchObject({ defeated: true, downed: 0 });
+  expect(unit(preview.result, "grunt_1")).toMatchObject({ defeated: true, downed: false });
   expect(useSkill(s, "shield_bash", "grunt_1")).toEqual(preview.result);
   expect(s).toEqual(before);
 });

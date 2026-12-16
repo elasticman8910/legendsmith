@@ -127,3 +127,37 @@ exports[`idle slay-the-brute 1`] = `
   },
 }
 `;
+
+exports[`idle the-rearguard 1`] = `
+{
+  "ok": true,
+  "summary": {
+    "key_events": [
+      {
+        "detail": "Hero died on turn 10",
+        "tag": "objective_failed",
+        "unit_id": "hero",
+      },
+      {
+        "detail": "died on turn 6",
+        "tag": "unit_killed",
+        "unit_id": "archer",
+      },
+    ],
+    "outcome": "defeat",
+    "schema_version": "1.1",
+    "turns": 10,
+    "unit_fates": {
+      "archer": "dead",
+      "grunt_1": "standing",
+      "grunt_2": "standing",
+      "grunt_3": "standing",
+      "grunt_4": "standing",
+      "grunt_5": "standing",
+      "hero": "dead",
+      "knight": "standing",
+      "shooter_1": "standing",
+    },
+  },
+}
+`;
