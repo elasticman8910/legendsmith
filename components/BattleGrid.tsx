@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef } from "react";
-import { isInBattle, type BattleState } from "../src/engine/core/battleState";
+import { onBoard, type BattleState } from "../src/engine/core/battleState";
 import { GRID } from "../src/engine/core/placeUnits";
 import { createBattle, type UnitFocus } from "../src/engine/scene/battle";
 
@@ -27,7 +27,7 @@ export default function BattleGrid({ state, focus, onTile }: Props) {
     battle.current?.scene.syncState(state, focus);
   }, [state, focus]);
 
-  const description = state?.units.filter(isInBattle).map(unit => `${unit.faction} ${unit.name}`).join(", ");
+  const description = state?.units.filter(onBoard).map(unit => `${unit.faction} ${unit.name}${unit.downed ? " down" : ""}`).join(", ");
   return (
     <div className="grid" ref={host} role="img"
       aria-label={`${GRID.columns} by ${GRID.rows} battle grid: ${description || "empty"}`} />

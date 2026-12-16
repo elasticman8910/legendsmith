@@ -1,0 +1,129 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`idle bandit-ambush 1`] = `
+{
+  "ok": true,
+  "summary": {
+    "key_events": [
+      {
+        "detail": "Hero was defeated by Bandit 1 on turn 11",
+        "tag": "objective_failed",
+        "unit_id": "hero",
+      },
+      {
+        "detail": "defeated by Bandit 1 on turn 6",
+        "tag": "unit_killed",
+        "unit_id": "archer",
+      },
+    ],
+    "outcome": "defeat",
+    "schema_version": "1.0",
+    "turns": 11,
+    "unit_fates": {
+      "archer": "dead",
+      "bandit_leader": "alive",
+      "grunt_1": "alive",
+      "grunt_2": "alive",
+      "hero": "dead",
+    },
+  },
+}
+`;
+
+exports[`idle hold-the-pass 1`] = `
+{
+  "ok": true,
+  "summary": {
+    "key_events": [
+      {
+        "detail": "Hero was defeated by Bandit 1 on turn 7",
+        "tag": "objective_failed",
+        "unit_id": "hero",
+      },
+      {
+        "detail": "defeated by Bandit Archer 1 on turn 3",
+        "tag": "unit_killed",
+        "unit_id": "archer",
+      },
+    ],
+    "outcome": "defeat",
+    "schema_version": "1.0",
+    "turns": 7,
+    "unit_fates": {
+      "archer": "dead",
+      "grunt_1": "alive",
+      "grunt_2": "alive",
+      "grunt_3": "alive",
+      "grunt_4": "alive",
+      "hero": "dead",
+      "knight": "alive",
+      "shooter_1": "alive",
+      "shooter_2": "alive",
+    },
+  },
+}
+`;
+
+exports[`idle protect-the-villager 1`] = `
+{
+  "ok": true,
+  "summary": {
+    "key_events": [
+      {
+        "detail": "Villager was defeated by Bandit 3 on turn 3",
+        "tag": "objective_failed",
+        "unit_id": "villager",
+      },
+    ],
+    "outcome": "defeat",
+    "schema_version": "1.0",
+    "turns": 3,
+    "unit_fates": {
+      "brute": "alive",
+      "grunt_1": "alive",
+      "grunt_2": "alive",
+      "grunt_3": "alive",
+      "hero": "alive",
+      "knight": "alive",
+      "villager": "dead",
+    },
+  },
+}
+`;
+
+exports[`idle slay-the-brute 1`] = `
+{
+  "ok": true,
+  "summary": {
+    "key_events": [
+      {
+        "detail": "Hero was defeated by Bandit 3 on turn 8",
+        "tag": "objective_failed",
+        "unit_id": "hero",
+      },
+      {
+        "detail": "defeated by Bandit 1 on turn 5",
+        "tag": "unit_killed",
+        "unit_id": "archer_1",
+      },
+      {
+        "detail": "defeated by Bandit 2 on turn 5",
+        "tag": "unit_killed",
+        "unit_id": "archer_2",
+      },
+    ],
+    "outcome": "defeat",
+    "schema_version": "1.0",
+    "turns": 8,
+    "unit_fates": {
+      "archer_1": "dead",
+      "archer_2": "dead",
+      "brute": "alive",
+      "grunt_1": "alive",
+      "grunt_2": "alive",
+      "grunt_3": "alive",
+      "hero": "dead",
+    },
+  },
+}
+`;

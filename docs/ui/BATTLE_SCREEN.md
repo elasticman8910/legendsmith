@@ -38,10 +38,21 @@ Use the values in the mockup's :root block as named CSS variables: background, p
 - Any text drawn on the board is at least 12 CSS pixels tall on a 320-pixel-wide screen.
 - Motion is limited to a gentle pulse on the selected unit and the crosshair, and is switched off when the device asks for reduced motion.
 
+## Skills and Downed
+
+Use tabs A, B, D, E and F of docs/ui/reference/battle-actions-mockup.html. Keep the weapon tokens. Hide the preview tabs and Items.
+
+- The row reads Attack, Skills, Wait, Undo, End turn. Allow space for a future Items button after Skills. Keep all labels visible at 320px.
+- Skills opens a sheet over the lower grid. Show name, description and Ready or the turns left. Grey out unavailable rows and explain the cooldown, missing target or spent action. Cancel closes the sheet.
+- Mark skill targets with red enemy brackets and green ally brackets. Show the exact effect, any interception, friendly damage warning and cooldown before Confirm. Cancel spends nothing.
+- Turn a downed token sideways and dim its own color. Show three pips and a red count at least 12 CSS pixels high. Tapping it shows the enemy turn when it will die. Latest names downs, revives and deaths. Death goals read “Hero dies” with the relevant name.
+- A key death that causes game over shows gold Try again and plain Battles. In a story the plain option is Back to before the battle, which returns to Battle ahead without recording a result.
+- Use only existing motion and honor reduced motion.
+
 ## Rules that always hold
 - At 320 by 568 the whole grid and the whole button row are visible without scrolling, in every mode. It must also look right at 390 by 844.
 - Every button is at least 44px tall. No text under 12px.
-- Only one button in the row is emphasized at a time: Attack when the selected unit can attack, Confirm while choosing a target, End turn when every unit has finished.
+- Only one button in the row is emphasized at a time: Attack when the selected unit can attack, Confirm while choosing a target, End turn in the prompt when every unit has finished.
 - Friendly and enemy units are told apart by shape as well as color.
 
 ## Other screens

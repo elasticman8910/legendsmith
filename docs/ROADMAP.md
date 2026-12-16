@@ -8,7 +8,16 @@
 | 3 | Feel check: handwritten battles, inspect and preview, free action order, line of sight, friendly fire, attack mode | Done |
 | 4 | Story layer: storyteller, story state, editing | In progress |
 | 5 | Story to battle: the storyteller writes battle configs; validator loosened and hardened for AI input | Not started |
-| 6 | Full loop and mechanic modules | Not started |
+| 6 | Full loop and mechanic modules | In progress |
+
+## Work order
+
+1. Skills and Downed (brought forward from Phase 6)
+2. Items
+3. Levels
+4. Optional training battles
+5. Second chapter
+6. Storyteller
 
 ## Phase 4 progress
 The handwritten reader saves progress and supports branching choices. In The Pass at Dusk, choosing to hold the pass leads to a playable battle. Victory and defeat lead to different scenes. The reader now keeps editable notes, person histories and chapter recaps. The player and story can pin exact lines in Notes. Leaving an unfinished story battle asks for confirmation. The AI storyteller is still planned.

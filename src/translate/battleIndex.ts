@@ -10,6 +10,7 @@ const entry = z.strictObject({
   file: z.string().regex(/^[a-z0-9_]+\.json$/).refine(file => file !== "index.json"),
   title: line,
   description: line,
+  defeat_rule: z.enum(["fainted", "downed", "death"]).optional(),
 });
 
 export const battleIndexSchema = z.array(entry).min(1)
@@ -29,5 +30,5 @@ export function loadBattle(id: string) {
   // Only filenames from the validated index can reach the filesystem.
   const path = join(process.cwd(), "data", "battles", battle.file);
   const input: unknown = JSON.parse(readFileSync(path, "utf8"));
-  return { title: battle.title, result: validateBattleConfig(input) };
+  return { title: battle.title, defeat_rule: battle.defeat_rule, result: validateBattleConfig(input) };
 }

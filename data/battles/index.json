@@ -22,5 +22,12 @@
     "file": "slay_the_brute.json",
     "title": "Slay the Brute",
     "description": "Defeat the Brute before the Hero falls."
+  },
+  {
+    "id": "the-rearguard",
+    "file": "the_rearguard.json",
+    "title": "The Rearguard",
+    "description": "Defeat all six raiders and keep the Hero alive. Revive downed allies before time runs out.",
+    "defeat_rule": "downed"
   }
 ]

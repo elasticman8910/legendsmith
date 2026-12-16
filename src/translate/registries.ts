@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { skillRegistry, skillsById } from "./skillRegistry";
 import mechanics from "../../data/mechanics_registry.json";
 import roster from "../../data/unit_roster.json";
 import vocab from "../../data/vocab.json";
@@ -25,8 +26,12 @@ export const statsSchema = z.strictObject({
 });
 
 export const rosterSchema = z.strictObject({
-  schema_version: version,
-  units: z.array(z.strictObject({ id: label, name: label, role: label, stats: statsSchema })),
+  schema_version: z.literal("1.1"),
+  units: z.array(z.strictObject({
+    id: label, name: label, role: label, stats: statsSchema,
+    skills: z.array(label.refine(id => skillsById.has(id), "Unknown skill"))
+      .refine(ids => new Set(ids).size === ids.length, "Duplicate skill"),
+  })).refine(list => new Set(list.map(unit => unit.id)).size === list.length, "Duplicate roster id"),
 });
 
 export const vocabSchema = z.strictObject({
@@ -44,6 +49,7 @@ export const vocabSchema = z.strictObject({
 
 export function loadRegistries() {
   return {
+    skills: skillRegistry,
     mechanics: mechanicsSchema.parse(mechanics),
     roster: rosterSchema.parse(roster),
     vocab: vocabSchema.parse(vocab),

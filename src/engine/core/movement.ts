@@ -1,3 +1,4 @@
+import { skillOptions } from "./skills";
 import { attackTargets } from "./combat";
 import { canUndoMove, isInBattle, waitUnit } from "./battleState";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
@@ -27,7 +28,10 @@ export function moveUnitById(state: BattleState, unitId: string, { column, row }
   if (unit.faction !== "ally") return moved;
 
   const next = { ...moved, selectedUnitId: unit.id, undoableUnitId: null };
-  if (unit.hasAttacked || attackTargets(next, unit.id).length === 0) return waitUnit(next);
+  if (unit.hasAttacked) return waitUnit(next);
+  if (!attackTargets(next, unit.id).length && !unit.skills.some(skill =>
+    skillOptions(next, unit.id, skill.id).some(({ hit }) => skill.effect.type !== "damage" || hit.faction !== unit.faction)
+  )) return waitUnit(next);
   return next;
 }
 

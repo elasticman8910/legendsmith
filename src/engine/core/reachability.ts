@@ -1,4 +1,4 @@
-import { isInBattle, type BattleState, type BattleUnit, type Tile } from "./battleState";
+import { isInBattle, onBoard, type BattleState, type BattleUnit, type Tile } from "./battleState";
 import { GRID } from "./placeUnits";
 
 function neighbors({ column, row }: Tile): Tile[] {
@@ -30,7 +30,7 @@ export function movementOptions(state: BattleState, unitId: string): MoveOption[
 // their shortest distance in one search, even beyond this turn's move limit.
 export function walkingDistances(state: BattleState, unit: BattleUnit, inRange: (tile: Tile) => boolean) {
   const destinations: Tile[] = [];
-  const occupied = new Set(state.units.filter(other => other.id !== unit.id && isInBattle(other)).map(index));
+  const occupied = new Set(state.units.filter(other => other.id !== unit.id && onBoard(other)).map(index));
   for (let row = 0; row < GRID.rows; row++) {
     for (let column = 0; column < GRID.columns; column++) {
       const tile = { column, row };
@@ -60,8 +60,8 @@ function walk(state: BattleState, unit: BattleUnit, starts: Tile[], limit: numbe
       if (visited.has(key)) continue;
       visited.add(key);
 
-      const occupant = state.units.find(other => other.id !== unit.id && isInBattle(other) && index(other) === key);
-      if (occupant && occupant.faction !== unit.faction) continue;
+      const occupant = state.units.find(other => other.id !== unit.id && onBoard(other) && index(other) === key);
+      if (occupant && !occupant.downed && occupant.faction !== unit.faction) continue;
       next.push(tile);
       if (!occupant) stops.push({ ...tile, steps: step + 1 });
     }

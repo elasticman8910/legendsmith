@@ -84,6 +84,39 @@ function checkBadge(ctx: Context) {
 
 // The scene translates to the top left of a 120px tile before drawing.
 export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, inspected: boolean) {
+  if (unit.downed) {
+    ctx.save();
+    ctx.translate(50, 55);
+    ctx.rotate(-Math.PI / 2);
+    ctx.scale(.8, .8);
+    ctx.translate(-60, -49);
+    ctx.globalAlpha = .6;
+    tokenBody(ctx, unit, false, inspected);
+    ctx.restore();
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = "#07080b";
+      ctx.fillRect(9 + i * 35, 97, 33, 20);
+      ctx.fillStyle = i < unit.downed ? "#ff6b57" : "#25242d";
+      ctx.fillRect(12 + i * 35, 100, 27, 14);
+    }
+    ctx.beginPath();
+    ctx.arc(89, 31, 29, 0, Math.PI * 2);
+    ctx.fillStyle = "#b3261a";
+    ctx.fill();
+    ctx.strokeStyle = "#0b0c11";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.font = "800 52px Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#fff";
+    ctx.fillText(String(unit.downed), 89, 34);
+    return;
+  }
+  tokenBody(ctx, unit, finished, inspected);
+}
+
+function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected: boolean) {
   const ally = unit.faction === "ally";
   const shape = new Path2D(ally
     ? "M12 8H108V55L60 90 12 55Z"
@@ -105,8 +138,9 @@ export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, ins
   ctx.strokeStyle = ally ? (finished ? "#bcbec2" : "#d7ebff") : "#2a0a06";
   ctx.lineWidth = 5;
   ctx.stroke(shape);
-  ctx.globalAlpha = finished ? 0.7 : 1;
+  if (finished) ctx.globalAlpha = 0.7;
   drawWeapon(ctx, unit, ally, finished);
+  if (unit.downed) return;
   ctx.beginPath();
   roundedRect(ctx, 10, 96, 100, 18, 6);
   ctx.fillStyle = "#07080b";

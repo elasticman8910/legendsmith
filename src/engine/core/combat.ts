@@ -1,3 +1,4 @@
+import type { Skill } from "../../translate/skillRegistry";
 import { resolveBattle } from "./resolution";
 import { reachableTiles } from "./reachability";
 import { isInBattle, waitUnit } from "./battleState";
@@ -42,14 +43,14 @@ function hitUnit(state: BattleState, attacker: BattleUnit, aimed: BattleUnit) {
   return aimed;
 }
 
-export function attackOptions(state: BattleState, unitId: string) {
+export function attackOptions(state: BattleState, unitId: string, range?: number) {
   const attacker = state.units.find(unit => unit.id === unitId);
   if (state.outcome || !attacker || !isInBattle(attacker)) return [];
   if (attacker.hasAttacked || attacker.hasActed || attacker.faction !== state.phase) return [];
 
   const options: { aimed: BattleUnit; hit: BattleUnit }[] = [];
   for (const aimed of state.units) {
-    if (aimed === attacker || !isInBattle(aimed) || distance(attacker, aimed) > attacker.stats.range) continue;
+    if (aimed === attacker || !isInBattle(aimed) || distance(attacker, aimed) > (range ?? attacker.stats.range)) continue;
     if (!state.rules.friendly_fire && aimed.faction === attacker.faction) continue;
     const hit = hitUnit(state, attacker, aimed);
     if (!state.rules.friendly_fire && hit.faction === attacker.faction) continue;
@@ -88,26 +89,43 @@ export function hitResult(attacker: BattleUnit, target: BattleUnit) {
 export function attackUnitById(state: BattleState, attackerId: string, aimedId: string): BattleState {
   const preview = previewAttack(state, attackerId, aimedId);
   if (!preview) return state;
-  const { damage, targetHpAfter, defeats: defeated } = preview;
-  const targetId = preview.hit.id;
+  return dealDamage(state, attackerId, aimedId, preview);
+}
+
+export function dealDamage(state: BattleState, attackerId: string, aimedId: string,
+  preview: ReturnType<typeof hitResult>, skill?: Skill): BattleState {
+  const { damage, targetHpAfter, defeats, hit } = preview;
+  const downed = defeats && state.rules.defeat_rule === "downed";
+  const defeated = defeats && !downed;
   const event: AttackEvent = {
-    type: "attack", turn: state.turn, attackerId, targetId,
-    ...(aimedId === targetId ? {} : { aimedId }),
+    type: "attack", turn: state.turn, attackerId, targetId: hit.id,
+    ...(aimedId === hit.id ? {} : { aimedId }),
+    ...(skill && { skill: skill.name }),
+    ...(downed && { downed: true }),
     damage, targetHpAfter, defeated,
   };
-  const attacker = state.units.find(unit => unit.id === attackerId)!;
-  const finished = attacker.hasMoved ||
-    state.rules.action_order === "move_then_attack";
-  const units = state.units.map(unit => {
-    if (unit === attacker) return { ...unit, hasAttacked: true, hasActed: finished, movedFrom: null };
-    if (unit.id === targetId) return { ...unit, hp: targetHpAfter, defeated };
-    return unit;
+  const units = state.units.map(unit => unit !== hit ? unit : {
+    ...unit, hp: targetHpAfter, defeated, downed: downed ? 3 : 0,
   });
+  const log = [...state.log, event];
+  if (defeated && state.rules.defeat_rule === "death") {
+    log.push({ type: "died", unitId: hit.id, turn: state.turn });
+  }
+  return spendAction({ ...state, units, log }, attackerId, skill);
+}
+
+// Attacks and skills share the same action slot, commitment and movement rules.
+export function spendAction(state: BattleState, attackerId: string, skill?: Skill): BattleState {
+  const attacker = state.units.find(unit => unit.id === attackerId)!;
+  const finished = attacker.hasMoved || state.rules.action_order === "move_then_attack";
+  const cooldowns = skill ? { ...attacker.cooldowns, [skill.id]: skill.cooldown } : attacker.cooldowns;
+  const units = state.units.map(unit => unit === attacker
+    ? { ...unit, cooldowns, hasAttacked: true, hasActed: finished, movedFrom: null }
+    : unit);
   const selectedUnitId = finished ? null : state.selectedUnitId;
-  const result = resolveBattle({ ...state, units, selectedUnitId, undoableUnitId: null, log: [...state.log, event] });
-  // A defeat or flight can open a tile that was occupied before the attack.
+  const acted = { ...state, units, selectedUnitId, undoableUnitId: null };
+  const result = !skill || skill.effect.type === "damage" ? resolveBattle(acted) : acted;
   if (attacker.faction === "ally" && !finished && !result.outcome && reachableTiles(result, attackerId).length === 0) {
-    // The attack itself finished the unit, so there is no separate Wait to undo.
     return { ...waitUnit(result), undoableUnitId: null };
   }
   return result;

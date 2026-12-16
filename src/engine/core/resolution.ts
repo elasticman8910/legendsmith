@@ -1,4 +1,43 @@
-import { finishBattle, isInBattle, type BattleState, type Outcome } from "./battleState";
+import type { BattleState, BattleUnit, Outcome } from "./battleState";
+
+export function onBoard(unit: BattleUnit) {
+  return !unit.defeated && !unit.fled && !unit.saved;
+}
+
+export function isInBattle(unit: BattleUnit) {
+  return onBoard(unit) && !unit.downed;
+}
+
+function settleDowned(state: BattleState, tick: boolean, outcome?: Outcome): BattleState {
+  if (!state.units.some(unit => unit.downed)) return state;
+  const standing = new Set(state.units.filter(isInBattle).map(unit => unit.faction));
+  const log = [...state.log];
+  const units = state.units.map(unit => {
+    if (!unit.downed) return unit;
+    const downed = unit.downed - Number(tick);
+    if (!outcome && downed > 0 && standing.has(unit.faction)) return { ...unit, downed };
+    if (outcome === "victory" && unit.faction === "ally") {
+      return { ...unit, downed: 0, saved: true };
+    }
+    log.push({ type: "died", unitId: unit.id, turn: state.turn });
+    return { ...unit, downed: 0, defeated: true };
+  });
+  return { ...state, units, log };
+}
+
+export function finishBattle(state: BattleState, outcome: Outcome): BattleState {
+  // Record the cause before settling units left down when another goal ends the battle.
+  const key = outcome === "defeat" && state.rules.defeat_rule !== "fainted"
+    ? state.units.find(unit => unit.defeated && state.objectives.lose.some(
+        goal => goal.type === "unit_dies" && goal.target_id === unit.id
+      ))
+    : undefined;
+  const final = settleDowned(state, false, outcome);
+  return {
+    ...final, outcome, ...(key && { keyDeathId: key.id }), selectedUnitId: null, undoableUnitId: null,
+    log: [...final.log, { type: "outcome", turn: state.turn, outcome }],
+  };
+}
 
 function applyExitTriggers(state: BattleState): BattleState {
   let result = state;
@@ -41,7 +80,14 @@ function checkOutcome(state: BattleState): Outcome | null {
 
 export function resolveBattle(state: BattleState): BattleState {
   if (state.outcome) return state;
-  const afterExits = applyExitTriggers(state);
-  const outcome = checkOutcome(afterExits);
-  return outcome ? finishBattle(afterExits, outcome) : afterExits;
+  return decide(settleDowned(applyExitTriggers(state), false));
+}
+
+export function tickDowned(state: BattleState) {
+  return decide(settleDowned(state, true));
+}
+
+function decide(state: BattleState) {
+  const outcome = checkOutcome(state);
+  return outcome ? finishBattle(state, outcome) : state;
 }

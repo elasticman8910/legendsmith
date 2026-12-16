@@ -97,7 +97,7 @@ test.each([true, false])("a boxed-in attacker finishes with commitment %s", unit
 
 test("move_then_attack ends the turn even if the unit attacks in place", () => {
   const rules: BattleRules = {
-    action_order: "move_then_attack", line_of_sight: true, friendly_fire: true, unit_commitment: true,
+    defeat_rule: "fainted", action_order: "move_then_attack", line_of_sight: true, friendly_fire: true, unit_commitment: true,
   };
   const hit = attackUnit(setup(rules), "grunt_2");
   expect(hit.rules).toEqual(rules);

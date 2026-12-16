@@ -7,9 +7,14 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
   const name = (id: string) => state.units.find(unit => unit.id === id)!.name;
   if (event.type === "fled") return `${name(event.unitId)} fled the battle`;
 
+  if (event.type === "died") return `${name(event.unitId)} died`;
+  if (event.type === "revive") return `${name(event.unitId)} revived ${name(event.targetId)} with ${event.hpAfter} HP`;
+  if (event.type === "heal") return `${name(event.targetId)} healed to ${event.hpAfter} HP with ${event.skill}`;
+  if (event.type !== "attack") return null;
   const attacker = name(event.attackerId);
   const subject = event.aimedId ? `${attacker}'s shot at ${name(event.aimedId)}` : attacker;
   const target = name(event.targetId);
+  if (event.downed) return `${subject} struck down ${target} (3 turns to revive)`;
   if (event.defeated) return `${subject} defeated ${target}`;
   return `${subject} hit ${target} for ${event.damage} (${event.targetHpAfter} HP left)`;
 }
