@@ -25,7 +25,7 @@ Use the values in the mockup's :root block as named CSS variables: background, p
 - Tiles: plain, in the mockup's two grass tones, with thin dark gaps between tiles and the mockup's gold frame. No rock, forest or road tiles.
 - Your units: the mockup's shield shape (point down) with a light rim and the blue gradient. Enemy units: the mockup's horned shape with a dark rim and the red gradient.
 - Each token shows a weapon icon for its unit type, and a numbered unit ("Bandit 2") also shows its number. No names on the board; the name is in the info panel.
-- Icons by unit type: Hero sword; Knight shield; Archer and Bandit Archer bow; Bandit axe; Bandit Leader crown; Brute club; Villager pitchfork. Any other unit: bow if its range is 2 or more, otherwise sword.
+- Icons by unit type: Hero sword; Knight shield; Archer and Bandit Archer bow; Bandit axe; Bandit Leader crown; Brute club; Villager pitchfork; Mage and Bandit Mage staff. Any other unit: bow if its range is 2 or more, otherwise sword.
 - HP bar under each token in the mockup's style, switching to the low-HP color at 25% or less.
 - Selected unit: gold rim and glow on its tile.
 - Finished unit: token greyed, with the mockup's check badge at its top right corner.
@@ -52,6 +52,15 @@ Use tabs A through F of docs/ui/reference/battle-actions-mockup.html. Keep the w
 - A standing unit below three shows “Down count N of 3” and at one adds “next fall is death”. A lethal hit at one previews immediate death. The revive preview gives the count kept and says “Can act this turn”. Death goals read “Hero dies” with the relevant name.
 - A key death that causes game over shows gold Try again and plain Battles. In a story the plain option is Back to before the battle, which returns to Battle ahead without recording a result.
 - Use only existing motion and honor reduced motion.
+
+## Area skills and target taps
+
+Use tab A of docs/ui/reference/battle-mechanics-mockup.html with the existing weapon tokens and no preview tabs. Show the shape in the Skills description (cross or, for example, 2 tiles around).
+
+- Mark all possible centres. Tap a tile to preview an orange area with a white crosshair on its centre. Bracket enemies in red and affected allies in amber.
+- Show the caster, skill, count and damage per unit. Mark falls and deaths. Use amber and “(yours)” for friendly hits. Empty areas say “Hits no one” and allow Confirm.
+- Tap another valid tile or unit to re-aim. A second tap on the same centre confirms unless the area hits your side. In that case only the caution Confirm button casts. Single-target skills and items also accept a second tap on the previewed unit. These taps never start a wait or movement gesture. Self-use reads “on itself” or “on yourself” for You.
+- Briefly flash an enemy’s area before applying the visible result. Skip this for reduced motion. Latest names the cast and hit count.
 
 ## Rules that always hold
 - At 320 by 568 the whole grid and the whole button row are visible without scrolling, in every mode. It must also look right at 390 by 844.

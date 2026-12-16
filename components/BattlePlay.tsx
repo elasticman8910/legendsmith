@@ -11,9 +11,12 @@ import { attackText, label, lethalText, objectName } from "../src/translate/batt
 import { summarizeBattle, type BattleSummary as Summary } from "../src/translate/battleSummary";
 import BattleSummary from "./BattleSummary";
 import { DOUBLE_TAP_MS, isDoubleTap, type GridTap } from "./gridTap";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { attackDestination } from "../src/engine/core/boardReach";
-import { nextEnemyAction } from "../src/engine/core/enemy";
+import { useEnemyTurn } from "./useEnemyTurn";
+import { actionTap } from "./actionTap";
+import AreaPanel from "./AreaPanel";
+import { previewArea } from "../src/engine/core/area";
 import type { UnitFocus } from "../src/engine/scene/battle";
 import { attackOptions, attackUnit, previewAttack } from "../src/engine/core/combat";
 import { moveUnit, reachableTiles, undoableUnit, undoMove } from "../src/engine/core/movement";
@@ -51,6 +54,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   const previousTap = useRef<GridTap | null>(null);
   const [state, setState] = useState(initialState);
   const [paused, setPaused] = useState(false);
+  const flash = useEnemyTurn(state, paused, setState);
   const selected = state?.units.find(unit => unit.id === state.selectedUnitId);
 
   const [focus, setFocus] = useState<UnitFocus>(null);
@@ -58,6 +62,9 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   const inspecting = focus?.kind === "inspect";
   const shown = inspecting ? focused : selected;
   const sheet = focus?.kind === "skills" || focus?.kind === "items";
+  const area = focus?.kind === "area" && selected?.skills.find(skill => skill.id === focus.actionId);
+  const cast = state && selected && focus?.kind === "area" && focus.centre
+    ? previewArea(state, selected.id, focus.actionId, focus.centre) : null;
   const actionId = focus?.kind === "skill" || focus?.kind === "item" ? focus.actionId : null;
   const previewAction = focus?.kind === "item" ? previewItem : previewSkill;
   const actionPreview = state && actionId && focused ? previewAction(state, actionId, focused.id) : null;
@@ -65,14 +72,15 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   const result = state?.outcome ? summarizeBattle(state) : null;
   const dead = state && keyDeath(state);
   const options = state && selected ? attackOptions(state, selected.id) : [];
-  const aiming = !!actionId || focus?.kind === "attack" || focus?.kind === "shortcut";
+  const aiming = !!area || !!actionId || focus?.kind === "attack" || focus?.kind === "shortcut";
   const preview = state && selected && focused && aiming && !actionId
     ? previewAttack(state, selected.id, focused.id) : null;
 
   const finished = state?.phase === "ally" && !state.outcome && allAlliesFinished(state);
   const event = state?.log.at(state.outcome ? -2 : -1);
-  const actor = state?.units.find(unit => event?.type === "attack"
-    ? unit.id === event.attackerId : event?.type === "fled" && unit.id === event.unitId);
+  const actorId = event?.type === "cast" ? event.casterId : event?.type === "attack" ? event.attackerId
+    : event?.type === "fled" ? event.unitId : null;
+  const actor = state?.units.find(unit => unit.id === actorId);
 
   function apply(next: BattleState | null) {
     setFocus(null);
@@ -81,14 +89,13 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
 
   function onTile(column: number, row: number) {
     if (sheet || state?.phase !== "ally" || state.outcome) return;
-    const unit = state.units.find(unit =>
-      onBoard(unit) && unit.column === column && unit.row === row
-    );
-    if ((focus?.kind === "skill" || focus?.kind === "item") && selected) {
-      const targets = focus.kind === "item" ? itemOptions : skillOptions;
-      const valid = unit && targets(state, selected.id, focus.actionId).some(o => o.aimed === unit);
-      return setFocus({ ...focus, id: valid ? unit.id : null });
+    if (focus?.kind === "skill" || focus?.kind === "item" || focus?.kind === "area") {
+      const next = actionTap(state, focus, { column, row });
+      previousTap.current = next.previousTap;
+      setState(next.state);
+      return setFocus(next.focus);
     }
+    const unit = state.units.find(u => onBoard(u) && u.column === column && u.row === row);
     const tap = { column, row, time: performance.now() };
     const double = isDoubleTap(previousTap.current, tap, DOUBLE_TAP_MS);
     // A tap that cancels targeting must never start a wait gesture.
@@ -131,15 +138,6 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
     setFocus({ kind: "inspect", id: unit.id });
   }
 
-  useEffect(() => {
-    if (paused || state?.phase !== "enemy" || state.outcome) return;
-    const timer = window.setTimeout(() => {
-      const next = nextEnemyAction(state);
-      setState(next === state ? endPhase(state) : next);
-    }, 500);
-    return () => window.clearTimeout(timer);
-  }, [state, paused]);
-
   return (
     <main className="battle" onClick={event => {
       if ((event.target as Element).closest("button")) previousTap.current = null;
@@ -158,7 +156,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
       </header>
       <div className="battle-stage">
         <div className="grid-frame">
-          <BattleGrid state={state} focus={focus} onTile={onTile} />
+          <BattleGrid state={state} focus={flash ? { kind: "flash", id: null, event: flash } : focus} onTile={onTile} />
           {dead && <GameOver unit={dead} storyHref={storyHref} retry={() => apply(initialState)} />}
           {finished && (
             <section className="turn-prompt" aria-label="End of turn">
@@ -182,7 +180,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
               </h2>
             ) : (
               <>
-                {actionId && selected ? (
+                {area ? <AreaPanel skill={area} preview={cast} /> : actionId && selected ? (
                   <SkillPanel state={state} user={selected} item={focus?.kind === "item"} actionId={actionId} preview={actionPreview} />
                 ) : shown?.downed && !aiming ? (
                   <DownPanel unit={shown} turn={state.turn} />
@@ -225,8 +223,8 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                 )}
                 {aiming ? (
                   <div className="actions">
-                    <button className={preview?.friendly || actionPreview?.friendly ? "caution" : "primary"} disabled={!preview && !actionPreview}
-                      onClick={() => focused && apply(actionPreview?.result ?? attackUnit(state, focused.id))}>
+                    <button className={cast?.friendly || preview?.friendly || actionPreview?.friendly ? "caution" : "primary"} disabled={!cast && !preview && !actionPreview}
+                      onClick={() => apply(cast?.result ?? actionPreview?.result ?? attackUnit(state, focused!.id))}>
                       <Icon name="confirm" />Confirm
                     </button>
                     <button onClick={() => setFocus(null)}>
@@ -261,7 +259,12 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
         )}
         {sheet && state && selected && (
           <List user={selected} state={state} cancel={() => setFocus(null)}
-            choose={actionId => setFocus({ kind: focus.kind === "items" ? "item" : "skill", id: null, actionId })} />
+            choose={actionId => {
+              if (focus.kind === "skills" && selected.skills.find(s => s.id === actionId)?.area) {
+                return setFocus({ kind: "area", id: null, actionId, centre: null });
+              }
+              setFocus({ kind: focus.kind === "items" ? "item" : "skill", id: null, actionId });
+            }} />
         )}
       </div>
       {state && (

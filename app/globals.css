@@ -142,6 +142,10 @@ header h1 { margin-inline: 78px; }
   border-color: #5b6378;
   font-size: clamp(12px,3.35vw,14px);
 }
+.area-preview { max-height: 118px; overflow-y: auto; justify-content: flex-start; }
+.area-preview div { font: 12px/1.35 var(--sans); color: #f1e5cb; }
+.area-preview span { display: inline-block; margin-right: 9px; }
+.area-preview .own-hit { font-weight: bold; color: #ffcf6b; }
 .damage-bar {
   display: flex;
   height: 6px;

@@ -47,7 +47,19 @@ export type AttackEvent = {
 };
 
 export type Outcome = "victory" | "defeat";
+export type CastEvent = {
+  type: "cast";
+  turn: number;
+  casterId: string;
+  followUps: number;
+  skill: string;
+  origin: Tile;
+  centre: Tile;
+  tiles: Tile[];
+  hits: Pick<AttackEvent, "targetId" | "damage" | "targetHpAfter" | "defeated" | "downCount">[];
+};
 type BattleEvent =
+  | CastEvent
   | AttackEvent
   | { type: "item"; turn: number; unitId: string; targetId: string; hpAfter: number; itemId: string }
   | { type: "heal" | "revive"; turn: number; unitId: string; targetId: string; hpAfter: number; skill: string }
@@ -110,7 +122,7 @@ export function createBattleState(
       behavior: unit.behavior,
       ...positions[unit.id],
       stats,
-      skills: unit.faction === "ally" ? skills.map(id => structuredClone(skillsById.get(id)!)) : [],
+      skills: skills.map(id => structuredClone(skillsById.get(id)!)),
       cooldowns: {},
       downed: false,
       downCount: 3,

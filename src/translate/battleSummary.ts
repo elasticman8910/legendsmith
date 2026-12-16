@@ -68,7 +68,16 @@ function keyEvents(state: BattleState) {
   const candidates: Candidate[] = [];
   const lowest = new Map<string, { hp: number; turn: number; index: number }>();
 
-  state.log.forEach((entry, index) => {
+  // Reuse the summary's hit ordering without expanding the actual battle log.
+  const eventsForSummary = state.log.flatMap<BattleState["log"][number]>(entry => {
+    if (entry.type !== "cast") return [entry];
+    return entry.hits.map(hit => ({
+      ...hit, type: "attack" as const, turn: entry.turn, attackerId: entry.casterId,
+      // A final down count consumed by this hit is an immediate kill.
+      downCount: hit.defeated ? undefined : hit.downCount,
+    }));
+  });
+  eventsForSummary.forEach((entry, index) => {
     if (entry.type === "outcome") return;
     const { turn } = entry;
     if (entry.type === "fled") {

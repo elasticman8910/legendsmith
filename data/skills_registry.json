@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -20,6 +20,12 @@
       "id": "second_wind", "name": "Second Wind",
       "description": "Restore up to 8 HP to yourself",
       "range": 0, "effect": { "type": "heal", "amount": 8 }, "cooldown": 3
+    },
+    {
+      "id": "flame_cross", "name": "Flame Cross",
+      "description": "Deal 7 damage · range 4",
+      "range": 4, "effect": { "type": "damage", "amount": 7 },
+      "area": { "shape": "cross" }, "cooldown": 2
     }
   ]
 }

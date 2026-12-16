@@ -1,10 +1,11 @@
+import { areaHits, areaTiles, tilesWithin } from "../core/area";
 import { itemOptions, skillOptions } from "../core/skills";
 import { inspectionArea } from "../core/boardReach";
 import Phaser from "phaser";
 import { attackOptions } from "../core/combat";
 import { reachableTiles } from "../core/movement";
 import { GRID } from "../core/placeUnits";
-import { onBoard, type BattleState, type Tile } from "../core/battleState";
+import { onBoard, type BattleState, type CastEvent, type Tile } from "../core/battleState";
 import { drawToken } from "./token";
 
 const tileSize = 120;
@@ -17,6 +18,8 @@ export type UnitFocus =
   | { kind: "inspect" | "shortcut"; id: string }
   | { kind: "attack" | "skills" | "items"; id: string | null }
   | { kind: "skill" | "item"; actionId: string; id: string | null }
+  | { kind: "area"; actionId: string; centre: Tile | null; id: null }
+  | { kind: "flash"; event: CastEvent; id: null }
   | null;
 
 function atTile(ctx: Context, tile: Tile, draw: () => void) {
@@ -44,11 +47,17 @@ function tintTiles(ctx: Context, tiles: Tile[], color: string) {
   }
 }
 
-function markTarget(ctx: Context, friendly: boolean, skill: boolean) {
+function markTarget(ctx: Context, friendly: boolean, skill: boolean, area = false) {
   ctx.lineWidth = 8;
-  if (!friendly || skill) {
+  if (!friendly || skill || area) {
     const corners = new Path2D("M5 36V5H36 M84 5H115V36 M115 84V115H84 M36 115H5V84");
-    ctx.strokeStyle = friendly ? "#7bd389" : "#ff7a63";
+    if (area) {
+      ctx.strokeStyle = "#14100f";
+      ctx.lineWidth = 18;
+      ctx.stroke(corners);
+      ctx.lineWidth = 10;
+    }
+    ctx.strokeStyle = friendly ? (area ? "#ffcf6b" : "#7bd389") : "#ff7a63";
     ctx.stroke(corners);
     return;
   }
@@ -80,6 +89,25 @@ function shot(ctx: Context, from: Tile, to: Tile, color: string, dashed = false)
   ctx.lineTo((to.column + .5) * tileSize, (to.row + .5) * tileSize);
   ctx.stroke();
   ctx.restore();
+}
+
+function crosshair(pulse: Phaser.GameObjects.Graphics, hit: Tile) {
+  const x = (hit.column + .5) * tileSize;
+  const y = (hit.row + .5) * tileSize;
+  pulse.lineStyle(7, 0xffffff).strokeCircle(x, y, 48);
+  for (const sign of [-1, 1]) {
+    pulse.lineBetween(x + sign * 34, y, x + sign * 60, y);
+    pulse.lineBetween(x, y + sign * 34, x, y + sign * 60);
+  }
+}
+
+function highlightArea(ctx: Context, tiles: Tile[]) {
+  tintTiles(ctx, tiles, "rgba(255,157,60,.42)");
+  ctx.strokeStyle = "#ffb35c";
+  ctx.lineWidth = 7;
+  for (const tile of tiles) {
+    atTile(ctx, tile, () => ctx.strokeRect(5, 5, tileSize - 10, tileSize - 10));
+  }
 }
 
 class BattleScene extends Phaser.Scene {
@@ -120,7 +148,14 @@ class BattleScene extends Phaser.Scene {
 
     const selected = state.units.find(unit => unit.id === state.selectedUnitId);
     const skill = focus?.kind === "skill" || focus?.kind === "item";
-    const aiming = skill || focus?.kind === "attack" || focus?.kind === "shortcut";
+    const flash = focus?.kind === "flash" ? focus.event : null;
+    const spell = focus?.kind === "area" && selected?.skills.find(s => s.id === focus.actionId);
+    if (flash) highlightArea(ctx, flash.tiles);
+    if (spell && selected && focus?.kind === "area" && spell.area) {
+      tintTiles(ctx, tilesWithin(selected, spell.range), "rgba(255,206,118,.24)");
+      if (focus.centre) highlightArea(ctx, areaTiles(focus.centre, spell.area));
+    }
+    const aiming = !!spell || skill || focus?.kind === "attack" || focus?.kind === "shortcut";
     if (selected && !aiming) {
       tintTiles(ctx, reachableTiles(state, selected.id), "rgba(74,156,240,.35)");
     }
@@ -134,7 +169,7 @@ class BattleScene extends Phaser.Scene {
     for (const unit of state.units.filter(onBoard)) {
       const finished = unit.faction === state.phase && unit.hasActed;
       const inspected = focus?.kind === "inspect" && unit.id === focus.id;
-      atTile(ctx, unit, () => drawToken(ctx, unit, finished, inspected));
+      atTile(ctx, flash?.casterId === unit.id ? flash.origin : unit, () => drawToken(ctx, unit, finished, inspected));
     }
     if (selected) {
       atTile(ctx, selected, () => {
@@ -147,6 +182,16 @@ class BattleScene extends Phaser.Scene {
       this.pulse.lineStyle(8, 0xf4d48d).strokeRoundedRect(
         selected.column * tileSize + 5, selected.row * tileSize + 5, 110, 110, 7
       );
+      if (spell && focus?.kind === "area") {
+        if (focus.centre) {
+          for (const { hit, friendly } of areaHits(state, selected, spell, focus.centre)) {
+            atTile(ctx, hit, () => markTarget(ctx, friendly, false, true));
+          }
+          crosshair(this.pulse, focus.centre);
+        }
+        this.board.refresh();
+        return;
+      }
       const targets = focus?.kind === "item" ? itemOptions : skillOptions;
       const options = skill ? targets(state, selected.id, focus.actionId) : attackOptions(state, selected.id);
       const chosen = aiming && options.find(option => option.aimed.id === focus.id);
@@ -160,13 +205,7 @@ class BattleScene extends Phaser.Scene {
         const { aimed, hit } = chosen;
         if (!skill || (focus.kind === "skill" && selected.skills.find(s => s.id === focus.actionId)?.effect.type === "damage")) shot(ctx, selected, hit, hit.faction === selected.faction ? "#f5a524" : "#fff");
         if (hit !== aimed) shot(ctx, hit, aimed, "rgba(255,255,255,.75)", true);
-        const x = (hit.column + .5) * tileSize;
-        const y = (hit.row + .5) * tileSize;
-        this.pulse.lineStyle(7, 0xffffff).strokeCircle(x, y, 48);
-        for (const sign of [-1, 1]) {
-          this.pulse.lineBetween(x + sign * 34, y, x + sign * 60, y);
-          this.pulse.lineBetween(x, y + sign * 34, x, y + sign * 60);
-        }
+        crosshair(this.pulse, hit);
       }
     }
     this.board.refresh();

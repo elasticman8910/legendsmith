@@ -1,12 +1,12 @@
 import { itemsById, type Item } from "../../translate/itemRegistry";
 import { isInBattle, type BattleState, type BattleUnit } from "./battleState";
-import { attackOptions, dealDamage, distance, hitResult, spendAction } from "./combat";
+import { attackOptions, dealDamage, distance, skillImpact, spendAction } from "./combat";
 import type { Skill } from "../../translate/skillRegistry";
 
 export function skillOptions(state: BattleState, userId: string, skillId: string) {
   const user = state.units.find(unit => unit.id === userId);
   const skill = user?.skills.find(s => s.id === skillId);
-  if (!user || !skill || state.phase !== "ally" || user.faction !== "ally" || state.outcome ||
+  if (!user || !skill || skill.area || state.phase !== "ally" || user.faction !== "ally" || state.outcome ||
     !isInBattle(user) || user.hasActed || user.hasAttacked || user.cooldowns[skillId]) return [];
 
   if (skill.effect.type === "damage") return attackOptions(state, userId, skill.range);
@@ -25,7 +25,7 @@ export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) 
   const turns = user.cooldowns[skill.id];
   if (turns) return turns === 1 ? "1 turn left" : turns + " turns left";
   if (user.hasActed || user.hasAttacked) return "Already acted";
-  if (skillOptions(state, user.id, skill.id).length) return "Ready";
+  if (skill.area || skillOptions(state, user.id, skill.id).length) return "Ready";
   if (skill.effect.type === "heal" && isInBattle(user) && user.hp === user.maxHp) {
     return "Already at full HP";
   }
@@ -41,9 +41,7 @@ export function previewSkill(state: BattleState, skillId: string, aimedId: strin
   const { aimed, hit } = option;
   const effect = skill.effect;
   if (effect.type === "damage") {
-    const damage = "amount" in effect ? effect.amount : hitResult(user, hit).damage + effect.bonus;
-    const targetHpAfter = Math.max(0, hit.hp - damage);
-    const impact = { hit, damage, targetHpAfter, defeats: !targetHpAfter, friendly: hit.faction === user.faction };
+    const impact = skillImpact(user, hit, effect);
     // Include resolution so a last defender dying or a target fleeing is visible before Confirm.
     const result = dealDamage(state, user.id, aimedId, impact, skill);
     return { skill, user, aimed, ...impact, result };

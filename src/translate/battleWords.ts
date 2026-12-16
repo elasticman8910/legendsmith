@@ -37,7 +37,7 @@ export function skillsTitle(name: string) {
 }
 
 export function skillText(name: string, skill: string, target: string, self: boolean) {
-  const aim = self && name === "You" ? "yourself" : objectName(target);
+  const aim = self ? (name === "You" ? "yourself" : "itself") : objectName(target);
   return `${name} ${name === "You" ? "use" : "uses"} ${skill} on ${aim}`;
 }
 
@@ -54,4 +54,9 @@ export function deathText(name: string, story: boolean) {
 
 export function wasDefeated(name: string) {
   return name === "You" ? "You were defeated" : name + " was defeated";
+}
+
+export function castText(name: string, skill: string, count: number) {
+  const action = name === "You" ? "You cast" : label(name) + " casts";
+  return action + " " + skill + ": " + (count ? count + " hit" : "Hits no one");
 }

@@ -13,6 +13,8 @@ test.each([
   ["unit_bandit_archer", "bow"],
   ["unit_bandit_grunt", "axe"],
   ["unit_bandit_leader", "crown"],
+  ["unit_mage", "staff"],
+  ["unit_bandit_mage", "staff"],
   ["unit_brute", "club"],
   ["unit_villager", "pitchfork"],
 ])("%s has a %s regardless of range", (id, expected) => {

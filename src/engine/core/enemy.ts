@@ -1,3 +1,5 @@
+import { chooseCast } from "./enemyArea";
+import { castArea } from "./area";
 import { walkingDistances } from "./reachability";
 import { isInBattle, type BattleState, type BattleUnit, type Tile } from "./battleState";
 import { attackOptions, attackUnitById, distance, hitResult } from "./combat";
@@ -96,6 +98,8 @@ function chooseAction(state: BattleState, enemy: BattleUnit) {
   const attacks = enemy.hasAttacked ? [] :
     candidates(state, enemy, [origin, ...moves], allies, keys, nearest(fallback, allies));
 
+  const cast = chooseCast(state, enemy, [origin, ...moves], attacks);
+  if (cast) return cast;
   if (attacks.length && enemy.behavior === "hunt_target" && keys.length > 0) {
     const keyAttack = attacks.find(attack => attack.key);
     if (keyAttack) return keyAttack;
@@ -121,9 +125,10 @@ export function nextEnemyAction(state: BattleState): BattleState {
 
   const action = chooseAction(state, enemy);
   const moved = action.tile.steps ? moveUnitById(state, enemy.id, action.tile) : state;
-  if (!("aimedId" in action)) return finishTurn(moved, enemy.id);
+  if (!("aimedId" in action) && !("centre" in action)) return finishTurn(moved, enemy.id);
 
-  const result = attackUnitById(moved, enemy.id, action.aimedId);
+  const result = "centre" in action ? castArea(moved, enemy.id, action.skillId, action.centre)
+    : attackUnitById(moved, enemy.id, action.aimedId);
   const attacker = result.units.find(unit => unit.id === enemy.id)!;
   if (attacker.hasActed) return result;
   // Re-evaluate after exits and defeats. Only leave a second beat for a real move.

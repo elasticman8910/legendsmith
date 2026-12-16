@@ -12,12 +12,16 @@
 
 ## Work order
 
-1. Skills and Downed (done, brought forward from Phase 6)
-2. Items and the party bag (done)
-3. Levels
-4. Optional training battles
-5. Second chapter
-6. Storyteller
+Skills and Downed, items and the party bag are complete.
+
+1. Area skills (done)
+2. Channeling
+3. Formation
+4. Levels
+5. Speed-order mode
+6. Training battles
+7. Second chapter
+8. Storyteller
 
 ## Phase 4 progress
 The party bag carries through story battles and appears in Notes. The handwritten reader saves progress and supports branching choices. In The Pass at Dusk, choosing to hold the pass leads to a playable battle. Story battles use the cast’s names and record the turn count and who fell. Both victory and defeat can branch on those falls. The Pass at Dusk now has six endings, with falls recorded in person histories. The reader now keeps editable notes, person histories and chapter recaps. The player and story can pin exact lines in Notes. Leaving an unfinished story battle asks for confirmation. The AI storyteller is still planned.
