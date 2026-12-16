@@ -1,12 +1,35 @@
 import { label, objectName, skillsTitle, skillText, recovery, deathText } from "../src/translate/battleWords";
 import Link from "next/link";
 import type { BattleState, BattleUnit } from "../src/engine/core/battleState";
-import { previewSkill, skillStatus } from "../src/engine/core/skills";
+import { itemsById } from "../src/translate/itemRegistry";
+import { itemStatus, previewSkill, skillStatus } from "../src/engine/core/skills";
 import { Icon } from "./BattleIcon";
 
-export function SkillList({ state, user, choose, cancel }: {
+type ListProps = {
   state: BattleState; user: BattleUnit; choose: (id: string) => void; cancel: () => void;
-}) {
+};
+
+export function ItemList({ state, user, choose, cancel }: ListProps) {
+  return (
+    <section className="skill-list item-list" aria-label="Party bag">
+      <h2>Party bag <small>One action each turn</small></h2>
+      {state.bag.map(({ id, count }) => {
+        const item = itemsById.get(id)!;
+        const status = itemStatus(state, user, item);
+        return (
+          <button key={id} disabled={status !== "Ready"} onClick={() => choose(id)}>
+            <Icon name={item.effect.type === "revive" ? "revive" : id === "bandage" ? "heal" : "items"} />
+            <span><b>{item.name}</b><small>{item.description}</small></span>
+            <strong>x{count}{status !== "Ready" && <small>{status}</small>}</strong>
+          </button>
+        );
+      })}
+      <button className="close" onClick={cancel}><Icon name="cancel" />Cancel</button>
+    </section>
+  );
+}
+
+export function SkillList({ state, user, choose, cancel }: ListProps) {
   return (
     <section className="skill-list" aria-label="Skills">
       <h2><span>{skillsTitle(user.name)}</span> <small>One action each turn</small></h2>
@@ -25,10 +48,10 @@ export function SkillList({ state, user, choose, cancel }: {
   );
 }
 
-export function SkillPanel({ state, user, skillId, preview }: {
-  state: BattleState; user: BattleUnit; skillId: string; preview: ReturnType<typeof previewSkill>;
+export function SkillPanel({ state, user, actionId, item, preview }: {
+  state: BattleState; user: BattleUnit; actionId: string; item: boolean; preview: ReturnType<typeof previewSkill>;
 }) {
-  const skill = user.skills.find(s => s.id === skillId)!;
+  const skill = item ? itemsById.get(actionId)! : user.skills.find(s => s.id === actionId)!;
   if (!preview) return <div className="attack-preview help">{skill.name}<br />Choose a marked target.</div>;
   const { hit, aimed, friendly, damage, targetHpAfter, result } = preview;
   const after = result.units.find(unit => unit.id === hit.id)!;
@@ -48,7 +71,8 @@ export function SkillPanel({ state, user, skillId, preview }: {
       {result.outcome ? <div>{result.outcome === "victory" ? "Victory" : "Defeat"}</div> :
         <>
           {skill.effect.type === "revive" && <div>Keeps down count {hit.downCount} of 3. Can act this turn.</div>}
-          <div>Ready again in {skill.cooldown} turns.</div>
+          {"cooldown" in skill ? <div>Ready again in {skill.cooldown} turns.</div>
+            : <div>{result.bag.find(i => i.id === actionId)?.count ?? 0} left after use.</div>}
         </>}
     </div>
   );

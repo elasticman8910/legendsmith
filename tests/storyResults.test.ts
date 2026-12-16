@@ -110,12 +110,13 @@ test("a locked person's history gets exactly one entry, and deletion is respecte
 
 test.each(["1.2", "1.3"])("legacy %s record has no falls and retains the default route", async version => {
   const base = continueStory(story, card, { ...victory, unit_fates: {} }, now);
-  const { pins, attempted_pins, ...rest } = base;
-  const legacy = { ...(version === "1.2" ? rest : base), schema_version: version,
+  const { bag, ...old } = base;
+  const { pins, attempted_pins, ...rest } = old;
+  const legacy = { ...(version === "1.2" ? rest : old), schema_version: version,
     battles: [{ scene_id: "hold", outcome: "victory" }] };
   vi.stubGlobal("local" + "Storage", { getItem: () => JSON.stringify(legacy) });
   const loaded = await loadStory(story);
-  expect(loaded).toEqual({ ...base, pins: version === "1.2" ? [] : pins,
+  expect(loaded).toEqual({ ...base, bag: [], pins: version === "1.2" ? [] : pins,
     attempted_pins: version === "1.2" ? [] : attempted_pins,
     battles: [{ ...legacy.battles[0], turns: null, fallen: [] }] });
 });

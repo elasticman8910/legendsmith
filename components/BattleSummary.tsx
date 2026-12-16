@@ -1,6 +1,11 @@
+import { itemsById, type Bag } from "../src/translate/itemRegistry";
 import { label } from "../src/translate/battleWords";
 import type { BattleState } from "../src/engine/core/battleState";
 import type { summarizeBattle } from "../src/translate/battleSummary";
+
+function contents(bag: Bag) {
+  return bag.map(stack => itemsById.get(stack.id)!.name + " x" + stack.count).join(", ") || "None";
+}
 
 export default function BattleSummary({ state, result }: { state: BattleState; result: ReturnType<typeof summarizeBattle> }) {
   if (!result.ok) return <div role="alert">{result.error}</div>;
@@ -34,6 +39,11 @@ export default function BattleSummary({ state, result }: { state: BattleState; r
           </div>
         ))}
       </dl>
+      {summary.schema_version === "1.2" && <>
+        <h4>Party bag</h4>
+        <div>Used: {contents(summary.items_used)}</div>
+        <div>Left: {contents(summary.items_left)}</div>
+      </>}
       <details>
         <summary>Show raw summary</summary>
         <pre>{JSON.stringify(summary, null, 2)}</pre>

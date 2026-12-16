@@ -1,5 +1,6 @@
 "use client";
 
+import { itemsById } from "../../src/translate/itemRegistry";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -142,7 +143,21 @@ export default function Notes() {
               <button key={name} aria-pressed={i === tab} onClick={() => show({}, true, i)}>{name}</button>
             ))}
           </div>
-          <div className="list" data-tab={tabs[tab]} key={tab} inert={!!confirming}><List tab={tab} open={show} /></div>
+          <div className="list" data-tab={tabs[tab]} key={tab} inert={!!confirming}>
+            {tab === 3 && <>
+              <h2 className="sub">Bag</h2>
+              {!progress.bag.length && <p>The bag is empty.</p>}
+              {progress.bag.map(({ id, count }) => {
+                const item = itemsById.get(id)!;
+                return <section className="note" key={id}>
+                  <div className="heading">{item.name} x{count}</div>
+                  <div className="text">{item.description}</div>
+                </section>;
+              })}
+              <h2 className="sub">Item notes</h2>
+            </>}
+            <List tab={tab} open={show} />
+          </div>
           {confirming && note ? (
             <section className="confirm" role="alertdialog" aria-labelledby="delete-title">
               <h2 id="delete-title">{editor?.type === "history" ? "Delete this history line?" : `Delete "${note.name}"?`}</h2>

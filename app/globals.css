@@ -249,8 +249,9 @@ header h1 { margin-inline: 78px; }
   .unit-info { gap: 7px; font-size: 13px; }
 }
 
-.battle-actions { gap: 4px; }
-.battle-actions button { font-size: 12px; padding-inline: 0; white-space: nowrap; }
+.battle-actions { gap: 3px; }
+.battle-actions button:last-child { flex: 1.25; }
+.battle-actions button { min-width: 44px; letter-spacing: 0; font-size: 12px; padding-inline: 0; white-space: nowrap; }
 .skill-list {
   position: absolute;
   inset: auto 0 0;
@@ -292,6 +293,8 @@ header h1 { margin-inline: 78px; }
   cursor: pointer;
 }
 .skill-list button:not(.close) { min-height: 66px; }
+.item-list button:not(.close) { min-height: 48px; padding: 3px 6px; }
+.item-list small { line-height: 1.12; }
 .skill-list svg { width: 20px; height: 20px; flex: none; color: var(--gold-hi); }
 .skill-list span { flex: 1; }
 .skill-list strong { font-size: 12px; text-align: right; color: #a9c9b0; max-width: 72px; }

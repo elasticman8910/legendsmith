@@ -1,3 +1,4 @@
+import type { Bag } from "../../translate/itemRegistry";
 import type { BattleConfig } from "../../translate/battleConfig";
 import type { loadRegistries } from "../../translate/registries";
 import { skillsById, type Skill } from "../../translate/skillRegistry";
@@ -48,6 +49,7 @@ export type AttackEvent = {
 export type Outcome = "victory" | "defeat";
 type BattleEvent =
   | AttackEvent
+  | { type: "item"; turn: number; unitId: string; targetId: string; hpAfter: number; itemId: string }
   | { type: "heal" | "revive"; turn: number; unitId: string; targetId: string; hpAfter: number; skill: string }
   | { type: "died"; turn: number; unitId: string }
   | { type: "fled"; turn: number; unitId: string; hpAfter: number }
@@ -67,6 +69,7 @@ export type BattleState = {
   exit_triggers: BattleConfig["exit_triggers"];
   outcome: Outcome | null;
   keyDeathId?: string;
+  bag: Bag;
   log: BattleEvent[];
   turn: number;
   phase: "ally" | "enemy";
@@ -80,6 +83,7 @@ export function createBattleState(
   positions: Positions,
   roster: Roster,
   rules: Partial<BattleRules> = {},
+  bag: Bag = [],
 ): BattleState {
   const entries = new Map(roster.units.map(unit => [unit.id, unit]));
   const counts = new Map<string, number>();
@@ -129,7 +133,7 @@ export function createBattleState(
       line_of_sight: rules.line_of_sight ?? true,
       friendly_fire: rules.friendly_fire ?? true,
     },
-    turn: 1, phase: "ally", selectedUnitId: null, undoableUnitId: null, units, log: [],
+    bag, turn: 1, phase: "ally", selectedUnitId: null, undoableUnitId: null, units, log: [],
     objectives: config.objectives,
     exit_triggers: config.exit_triggers,
     outcome: null,

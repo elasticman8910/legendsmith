@@ -26,7 +26,7 @@ Built and playable. All rules are pure code in src/engine/core/.
 - Grid: 10 by 10. Allies start on the bottom rows, enemies on the top rows.
 - Turns: the player's side acts, then the enemy side. A turn ends when both have acted.
 - Units have HP, attack, defense, move and range. Battle configs may multiply these per unit.
-- Movement: up, down, left, right. Units pass through their own side, are blocked by the other side, and cannot stop on an occupied tile. The last move or wait can be undone until another unit acts; attacks and skills can never be undone.
+- Movement: up, down, left, right. Units pass through their own side, are blocked by the other side, and cannot stop on an occupied tile. The last move or wait can be undone until another unit acts; attacks, skills and item uses can never be undone.
 - Damage: attack minus defense, never less than 1.
 - Range: column distance plus row distance. Distance 1 is melee. Distance 2 or more is ranged.
 - At 0 HP the defeat rule determines whether the unit leaves or goes down. A unit can also flee when a trigger says so, for example when its HP drops below a set share.
@@ -40,14 +40,20 @@ Allies can use one skill in place of an attack. All have Field Dressing to reviv
 
 The protagonist falling in Fainted only loses the battle if a lose goal applies or the side has nobody left. A Fainted loss follows the usual story branch. In Downed or Death, a key character dying under a `unit_dies` lose goal means game over. Try again restarts the fight. Back to before the battle returns to Battle ahead without recording an outcome. Standalone battles offer Battles instead.
 
+### Items and the party bag
+
+All allies share one bag. Using an item spends the action in place of a skill or attack and consumes one copy without a cooldown. At range one, Bandage restores 4 HP and Healing Draught restores 10 HP, including on the user. Smelling Salts revives an adjacent ally at half health with the same down count and a fresh move and action. Enemies cannot use items.
+
+The Rearguard starts with two Healing Draughts and one Smelling Salts. The Pass at Dusk starts with two Bandages and one Healing Draught. A scene can give supplies on first entry. Only Continue story commits the remaining bag. Notes shows the bag separately from editable item notes.
+
 ### Rule settings
 Rules that can differ from game to game live in one rules object, separate from the battle config. Defaults:
 
 - defeat_rule defaults to Fainted, where defeated units leave immediately. Death kills immediately. In Downed each unit starts with a count of three for the whole battle. It spends one immediately on falling and one whenever its own side finishes a phase with it still down. At zero it dies immediately. The count never refills during a battle. Downed units count for defeat goals immediately, but only death triggers a death goal. If nobody stands on a side, all its downed units die. Victory saves allies still down.
-- action_order: "free". Each unit may move once and attack or use a skill once per turn, in either order. The other value, "move_then_attack", ends the unit's turn when it attacks or uses a skill.
+- action_order: "free". Each unit may move once and attack, use a skill or use an item once per turn, in either order. The other value, "move_then_attack", ends the unit's turn when it spends its action.
 - line_of_sight: on. A ranged attack hits the first unit standing in the straight line between attacker and target. Melee attacks are never blocked.
 - friendly_fire: on. A unit may aim at its own side, and a blocked shot can hit its own side. When off, own-side units cannot be aimed at and shots that would hit them are not offered.
-- unit_commitment: on. Once a unit has moved, attacked or used a skill, the player cannot switch to another unit until it finishes. When off, the player may switch away from a unit that has spent its action but not moved.
+- unit_commitment: on. Once a unit has moved or spent its action, the player cannot switch to another unit until it finishes. When off, the player may switch away from a unit that has spent its action but not moved.
 
 Players will be able to change these settings later. New rules that could differ between games are added here, not hard-coded.
 
@@ -59,7 +65,7 @@ This setting is planned. Today the player always starts and each side acts as a 
 - Speed order will give each unit one place per round in speed order. One turn covers a full round. Ties favor the player's unit, then a fixed unit order. A unit still down when its place comes up loses one count. A revived unit can act in the current round only if its place has yet to come.
 
 ### Controls
-Tapping an ally selects it. Tapping a highlighted tile moves. Tapping an enemy in reach shows the attack preview. Tapping any other unit inspects it. The button row is Attack, Skills, Wait, Undo and End turn. Attack opens attack mode, where every unit that can be aimed at is outlined, including allies, and the row becomes Confirm and Cancel. A unit that has moved and cannot hit an enemy or use a helpful skill finishes automatically. Double-tapping an ally makes it wait, and double-tapping a tile in reach moves the selected unit there and makes it wait. When every unit has finished, a prompt offers End turn or Undo last. While choosing an attack target, tapping the selected unit cancels targeting. The Skills list opens upward from the bottom of the action row. A heal with only a full-health target shows “Already at full HP”. For a skill, tap a marked target and press Confirm, or press Cancel. Tapping an enemy shows how far it can move, in light red, and how much farther it can attack, in stronger red. With a unit selected, double-tapping an enemy it cannot yet hit moves the unit to the farthest tile it can attack that enemy from and opens the attack preview.
+Tapping an ally selects it. Tapping a highlighted tile moves. Tapping an enemy in reach shows the attack preview. Tapping any other unit inspects it. The button row is Attack, Skills, Items, Wait, Undo and End turn. Attack opens attack mode, where every unit that can be aimed at is outlined, including allies, and the row becomes Confirm and Cancel. A unit that has moved and cannot hit an enemy or use a helpful skill or item finishes automatically. Double-tapping an ally makes it wait, and double-tapping a tile in reach moves the selected unit there and makes it wait. When every unit has finished, a prompt offers End turn or Undo last. While choosing an attack target, tapping the selected unit cancels targeting. The Skills list opens upward from the bottom of the action row. A heal with only a full-health target shows “Already at full HP”. For a skill, tap a marked target and press Confirm, or press Cancel. Tapping an enemy shows how far it can move, in light red, and how much farther it can attack, in stronger red. With a unit selected, double-tapping an enemy it cannot yet hit moves the unit to the farthest tile it can attack that enemy from and opens the attack preview.
 
 ## Mechanic modules
 Planned for Phase 6. A module is an optional rule set that a battle can switch on, listed in data/mechanics_registry.json, so that different stories can fight differently. Nothing here is built yet. Candidates:

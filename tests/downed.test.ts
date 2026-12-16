@@ -102,7 +102,7 @@ test("all enemies down die at once and victory saves allies still down", () => {
   expect(won.units.slice(3).every(u => u.defeated && !onBoard(u))).toBe(true);
   expect(won.log.filter(e => e.type === "died")).toHaveLength(6);
   expect(summarizeBattle(won)).toMatchObject({ ok: true, summary: {
-    schema_version: "1.1", unit_fates: { hero: "standing", knight: "standing", archer: "saved", grunt_1: "dead" },
+    schema_version: "1.2", items_left: won.bag, items_used: [], unit_fates: { hero: "standing", knight: "standing", archer: "saved", grunt_1: "dead" },
   } });
 });
 

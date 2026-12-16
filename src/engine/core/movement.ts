@@ -1,4 +1,4 @@
-import { skillOptions } from "./skills";
+import { itemOptions, skillOptions } from "./skills";
 import { attackTargets } from "./combat";
 import { canUndoMove, isInBattle, waitUnit } from "./battleState";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
@@ -31,7 +31,7 @@ export function moveUnitById(state: BattleState, unitId: string, { column, row }
   if (unit.hasAttacked) return waitUnit(next);
   if (!attackTargets(next, unit.id).length && !unit.skills.some(skill =>
     skillOptions(next, unit.id, skill.id).some(({ hit }) => skill.effect.type !== "damage" || hit.faction !== unit.faction)
-  )) return waitUnit(next);
+  ) && !next.bag.some(stack => itemOptions(next, unit.id, stack.id).length)) return waitUnit(next);
   return next;
 }
 

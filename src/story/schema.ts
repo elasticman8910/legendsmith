@@ -1,3 +1,4 @@
+import { bagSchema } from "../translate/itemRegistry";
 import { noteInput, recapInput, rememberEntry, validateNotes } from "./noteSchema";
 import { z } from "zod";
 import { loadBattle } from "../translate/battleIndex";
@@ -40,7 +41,8 @@ const scene = z.strictObject({
 });
 
 export const storySchema = z.strictObject({
-  schema_version: z.enum(["1.0", "1.1", "1.2", "1.3", "1.4"]),
+  schema_version: z.enum(["1.0", "1.1", "1.2", "1.3", "1.4", "1.5"]),
+  bag: bagSchema.optional(),
   notes: z.array(noteInput).optional(),
   id: text, title: text, description: text,
   characters: z.array(z.strictObject({ id: text, name: text })),
@@ -49,6 +51,8 @@ export const storySchema = z.strictObject({
   function report(message: string) {
     ctx.addIssue({ code: "custom", message });
   }
+  if (story.schema_version !== "1.5" && (story.bag || story.scenes.some(scene =>
+    scene.remember?.some(entry => entry.type === "give")))) report("Bags and gifts require version 1.5.");
   const speakers = new Set(story.characters.map(c => c.id));
   if (speakers.size !== story.characters.length) report("Duplicate character id.");
   const scenes = new Map(story.scenes.map(s => [s.id, s]));
@@ -58,7 +62,7 @@ export const storySchema = z.strictObject({
   const exits = new Map<string, string[]>();
   for (const { id, lines, next } of story.scenes) {
     for (const { speaker, pin } of lines) {
-      if (pin && !["1.3", "1.4"].includes(story.schema_version)) report("Pinned lines require story version 1.3.");
+      if (pin && !["1.3", "1.4", "1.5"].includes(story.schema_version)) report("Pinned lines require story version 1.3.");
       if (speaker && !speakers.has(speaker)) report(`Unknown speaker ${speaker} in ${id}.`);
     }
     const targets: string[] = [];
@@ -69,7 +73,7 @@ export const storySchema = z.strictObject({
       const allies = result?.ok ? result.config.units.filter(u => u.faction === "ally") : [];
       const cast = Object.entries(next.cast ?? {});
       if (cast.length && !next.chapter) report("A battle cast requires a chapter.");
-      if (story.schema_version !== "1.4" && (next.cast || next.chapter ||
+      if (!["1.4", "1.5"].includes(story.schema_version) && (next.cast || next.chapter ||
           Array.isArray(next.victory) || Array.isArray(next.defeat))) report("Battle casts and branches require 1.4.");
       for (const [unit, character] of cast) {
         if (!allies.some(a => a.id === unit)) report(`Cast unit ${unit} must be an ally in ${next.battle}.`);

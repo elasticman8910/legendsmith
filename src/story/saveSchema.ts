@@ -1,3 +1,4 @@
+import { bagSchema } from "../translate/itemRegistry";
 import { z } from "zod";
 import { memory } from "./noteSchema";
 import { pinFields } from "./pins";
@@ -14,7 +15,7 @@ const previousSave = z.strictObject({
   ...progress, schema_version: z.literal("1.2"), battles: z.array(battleRecord), ...memory,
 });
 const pinnedSave = previousSave.extend({ schema_version: z.literal("1.3"), ...pinFields });
-const currentSave = pinnedSave.extend({
+const castSave = pinnedSave.extend({
   schema_version: z.literal("1.4"),
   battles: z.array(battleRecord.extend({
     turns: z.int().positive().nullable(),
@@ -22,10 +23,12 @@ const currentSave = pinnedSave.extend({
   }).refine(record => record.turns !== null || !record.fallen.length)),
 });
 
+const currentSave = castSave.extend({ schema_version: z.literal("1.5"), bag: bagSchema });
+
 export const saveSchema = z.discriminatedUnion("schema_version", [
   z.strictObject({ ...progress, schema_version: z.literal("1.0") }),
   z.strictObject({ ...progress, schema_version: z.literal("1.1"), battles: z.array(battleRecord) }),
-  previousSave, pinnedSave, currentSave,
+  previousSave, pinnedSave, castSave, currentSave,
 ]);
 
 export type SavedStory = z.infer<typeof currentSave>;

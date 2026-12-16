@@ -40,6 +40,14 @@ export function enterScene(story: Story, save: SavedStory): SavedStory {
   if (!scene?.remember?.length || save.remembered.includes(scene.id)) return save;
   let next = { ...save, remembered: [...save.remembered, scene.id] };
   for (const entry of scene.remember) {
+    if (entry.type === "give") {
+      const { id, count } = entry;
+      const stack = next.bag.find(item => item.id === id);
+      const bag = stack
+        ? next.bag.map(item => item === stack ? { id, count: Math.min(99, stack.count + count) } : item)
+        : [...next.bag, { id, count }];
+      next = { ...next, bag };
+    }
     if (entry.type === "set") next = writeNote(next, entry.note);
     if (entry.type === "so_far") next = writeRecap(next, entry, false);
     if (entry.type === "history") {

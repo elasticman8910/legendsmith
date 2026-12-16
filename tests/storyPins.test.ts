@@ -60,6 +60,7 @@ test("the 20-line limit skips automatic pins permanently and rejects oversized s
 
 test("version 1.3 permits a pin on the first narration but 1.2 does not", () => {
   const draft = structuredClone(story);
+  delete draft.bag;
   draft.schema_version = "1.3";
   draft.scenes = draft.scenes.filter(s => !s.id.startsWith("hold_victory_"));
   draft.scenes[1].next = { type: "battle", battle: "hold-the-pass", victory: "hold_victory", defeat: "hold_defeat" };
@@ -70,10 +71,10 @@ test("version 1.3 permits a pin on the first narration but 1.2 does not", () => 
 });
 
 test("a 1.2 save keeps its notes and gains empty pin lists", async () => {
-  const { pins, attempted_pins, ...old } = start;
+  const { pins, attempted_pins, bag, ...old } = start;
   old.notes = old.notes.slice(1);
   vi.stubGlobal("local" + "Storage", { getItem: () => JSON.stringify({ ...old, schema_version: "1.2" }) });
-  expect(await loadStory(story)).toEqual({ ...old, pins: [], attempted_pins: [] });
+  expect(await loadStory(story)).toEqual({ ...old, bag: [], pins: [], attempted_pins: [] });
 });
 
 test.each([{ text: "Edited" }, { line_index: 0 }, { chapter: "Different" }, { speaker: null }, { scene_id: "gone" }])(

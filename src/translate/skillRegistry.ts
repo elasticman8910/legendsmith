@@ -3,6 +3,10 @@ import data from "../../data/skills_registry.json";
 
 const label = z.string().trim().min(1).regex(/^[^\r\n]+$/);
 const amount = z.int().positive();
+export const supportEffect = z.union([
+  z.strictObject({ type: z.literal("heal"), amount }),
+  z.strictObject({ type: z.literal("revive"), fraction: z.number().positive().max(1) }),
+]);
 const skill = z.strictObject({
   id: label, name: label, description: label,
   range: z.int().nonnegative(),
@@ -10,8 +14,7 @@ const skill = z.strictObject({
   effect: z.union([
     z.strictObject({ type: z.literal("damage"), amount }),
     z.strictObject({ type: z.literal("damage"), bonus: amount }),
-    z.strictObject({ type: z.literal("heal"), amount }),
-    z.strictObject({ type: z.literal("revive"), fraction: z.number().positive().max(1) }),
+    supportEffect,
   ]),
 }).refine(s => s.range > 0 || s.effect.type === "heal", "Only healing can have range zero");
 

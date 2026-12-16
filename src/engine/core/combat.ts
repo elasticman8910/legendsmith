@@ -1,3 +1,4 @@
+import type { Item } from "../../translate/itemRegistry";
 import type { Skill } from "../../translate/skillRegistry";
 import { resolveBattle } from "./resolution";
 import { reachableTiles } from "./reachability";
@@ -116,17 +117,18 @@ export function dealDamage(state: BattleState, attackerId: string, aimedId: stri
   return spendAction({ ...state, units, log }, attackerId, skill);
 }
 
-// Attacks and skills share the same action slot, commitment and movement rules.
-export function spendAction(state: BattleState, attackerId: string, skill?: Skill): BattleState {
+// Attacks, skills and items share the same action slot, commitment and movement rules.
+export function spendAction(state: BattleState, attackerId: string, action?: Skill | Item): BattleState {
   const attacker = state.units.find(unit => unit.id === attackerId)!;
   const finished = attacker.hasMoved || state.rules.action_order === "move_then_attack";
-  const cooldowns = skill ? { ...attacker.cooldowns, [skill.id]: skill.cooldown } : attacker.cooldowns;
+  const cooldowns = action && "cooldown" in action
+    ? { ...attacker.cooldowns, [action.id]: action.cooldown } : attacker.cooldowns;
   const units = state.units.map(unit => unit === attacker
     ? { ...unit, cooldowns, hasAttacked: true, hasActed: finished, movedFrom: null }
     : unit);
   const selectedUnitId = finished ? null : state.selectedUnitId;
   const acted = { ...state, units, selectedUnitId, undoableUnitId: null };
-  const result = !skill || skill.effect.type === "damage" ? resolveBattle(acted) : acted;
+  const result = !action || action.effect.type === "damage" ? resolveBattle(acted) : acted;
   if (attacker.faction === "ally" && !finished && !result.outcome && reachableTiles(result, attackerId).length === 0) {
     return { ...waitUnit(result), undoableUnitId: null };
   }

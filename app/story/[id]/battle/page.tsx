@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import BattlePlay from "../../../../components/BattlePlay";
 import { useStory } from "../../../../components/StorySession";
 import type { BattleSummary } from "../../../../src/translate/battleSummary";
-import { continueStory } from "../../../../src/story/reader";
+import { continueStory, startStoryFight } from "../../../../src/story/reader";
 
 export default function StoryBattle() {
   const { story, progress, update, battle, started, setStarted } = useStory();
@@ -24,6 +24,7 @@ export default function StoryBattle() {
 
   return (
     <BattlePlay {...battle}
+      initialState={battle.initialState && startStoryFight(battle.initialState, progress)}
       storyHref={reader}
       resultActions={(summary, restart) => (
         <>

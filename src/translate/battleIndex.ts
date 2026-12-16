@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { bagSchema } from "./itemRegistry";
 import { z } from "zod";
 import index from "../../data/battles/index.json";
 import { validateBattleConfig } from "./battleConfig";
@@ -9,6 +10,7 @@ const entry = z.strictObject({
   id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   file: z.string().regex(/^[a-z0-9_]+\.json$/).refine(file => file !== "index.json"),
   title: line,
+  bag: bagSchema.optional(),
   description: line,
   defeat_rule: z.enum(["fainted", "downed", "death"]).optional(),
 });
@@ -30,5 +32,5 @@ export function loadBattle(id: string) {
   // Only filenames from the validated index can reach the filesystem.
   const path = join(process.cwd(), "data", "battles", battle.file);
   const input: unknown = JSON.parse(readFileSync(path, "utf8"));
-  return { title: battle.title, defeat_rule: battle.defeat_rule, result: validateBattleConfig(input) };
+  return { bag: battle.bag, title: battle.title, defeat_rule: battle.defeat_rule, result: validateBattleConfig(input) };
 }

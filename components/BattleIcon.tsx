@@ -1,6 +1,9 @@
 import type { BattleUnit } from "../src/engine/core/battleState";
 
 const paths = {
+  items: "M8 3h8M10 3v6l-6 9q-1 3 2 3h12q3 0 2-3l-6-9V3M8 13h8",
+  heal: "M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z",
+  revive: "M12 21V4m-7 7 7-7 7 7M4 18h16",
   skills: "M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z",
   back: "M15 4 7 12l8 8",
   attack: "M3 21l6-6m-5-2 7 7M7 14 17 4l5-2-2 6-10 9",
