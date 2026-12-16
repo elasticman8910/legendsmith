@@ -13,8 +13,8 @@ export async function loadStory(story: Story): Promise<SavedStory | null> {
     const result = saveSchema.safeParse(JSON.parse(raw));
     if (!result.success) return null;
     const data = result.data;
-    const save: SavedStory = data.schema_version === "1.2" ? data : {
-      ...data, ...startingMemory(story), schema_version: "1.2",
+    const save: SavedStory = data.schema_version === "1.3" ? data : {
+      ...startingMemory(story), ...data, schema_version: "1.3", pins: [], attempted_pins: [],
       battles: data.schema_version === "1.0" ? [] : data.battles,
     };
     return fitsStory(story, save) ? save : null;

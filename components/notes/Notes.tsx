@@ -7,6 +7,8 @@ import { useStory } from "../StorySession";
 import { deleteNote, editHistory } from "../../src/story/notes";
 import type { Note } from "../../src/story/noteSchema";
 import type { SavedStory } from "../../src/story/schema";
+import { storyChapters } from "../../src/story/pins";
+import { PersonQuotes, Quotes } from "./Quotes";
 import NoteIcon from "./NoteIcon";
 import NoteEditor, { kinds, type Editor } from "./NoteEditor";
 
@@ -39,11 +41,15 @@ function Card({ title, text, locked, status, onClick }: {
 function List({ tab, open }: { tab: number; open: (params: Record<string, string>) => void }) {
   const { progress } = useStory();
   if (tab === 0) {
-    const recaps = [...progress.recaps].sort((a,b) => Number(b.finished) - Number(a.finished) || a.chapter - b.chapter);
-    return recaps.length ? recaps.map(r => (
-      <Card key={r.chapter} title={`Chapter ${r.chapter} - ${r.finished ? r.title : "so far"}`}
-        text={r.text} locked={r.locked} status={r.finished ? undefined : "now"}
-        onClick={() => open({ recap: String(r.chapter) })} />
+    const chapters = storyChapters(progress);
+    return chapters.length ? chapters.map(({ title, recap, lines }) => (
+      <section key={title} className={`note chapter ${recap?.locked ? "mine" : ""}`}>
+        {recap ? (
+          <Card title={title} text={recap.text} locked={recap.locked} status={recap.finished ? undefined : "now"}
+            onClick={() => open({ recap: String(recap.chapter) })} />
+        ) : <h2 className="heading">{title}</h2>}
+        <Quotes lines={lines} />
+      </section>
     )) : <p>Nothing here yet.</p>;
   }
   const notes = progress.notes.filter(n => n.kind === kinds[tab - 1]);
@@ -117,6 +123,7 @@ export default function Notes() {
         <>
           <div className="list">
             <Card title="Now" text={person.text} locked={person.locked} onClick={() => show({ edit: person.id }, true)} />
+            <PersonQuotes character={person.character_id} />
             <h2 className="sub">History</h2>
             {!person.history.length && <p>Nothing here yet.</p>}
             {person.history.map((line, i) => (
@@ -125,7 +132,7 @@ export default function Notes() {
               </button>
             ))}
           </div>
-          <p className="hint">Tap a line to correct it.</p>
+          <p className="hint">Tap a line to correct it, or to unpin a remembered line.</p>
           <button className="btn gold" onClick={() => show({ edit: person.id }, true)}><NoteIcon name="pen" />Edit note</button>
         </>
       ) : (

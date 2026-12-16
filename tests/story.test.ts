@@ -139,6 +139,9 @@ test("a jump enters the next scene without carrying over earlier lines", () => {
 
 test("1.0 stories still load but cannot declare a battle", () => {
   const legacy = structuredClone(story);
+  for (const scene of legacy.scenes) for (const line of scene.lines) delete line.pin;
+  legacy.schema_version = "1.2";
+  expect(storySchema.parse(legacy)).toEqual(legacy);
   delete legacy.notes;
   for (const scene of legacy.scenes) {
     delete scene.remember;

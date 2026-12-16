@@ -1,9 +1,15 @@
 import { enterScene, startingMemory, writeRecap } from "./notes";
 import type { SavedStory, Story, StoryLine } from "./schema";
 
+import { pinDisplayed, pinsFit } from "./pins";
+
+function enter(story: Story, save: SavedStory) {
+  return pinDisplayed(story, enterScene(story, save), true);
+}
+
 export function startStory(story: Story, now: string): SavedStory {
-  return enterScene(story, {
-    ...startingMemory(story), schema_version: "1.2", battles: [], story_id: story.id, scene_id: story.start,
+  return enter(story, {
+    ...startingMemory(story), schema_version: "1.3", pins: [], attempted_pins: [], battles: [], story_id: story.id, scene_id: story.start,
     line_index: 0, choices: [], finished: false, updated_at: now,
   });
 }
@@ -51,20 +57,20 @@ export function advance(story: Story, save: SavedStory, now: string): SavedStory
   if (save.line_index >= lines.length) return save;
   const index = save.line_index + 1;
   if (index === lines.length && next.type === "goto") {
-    return enterScene(story, { ...save, scene_id: next.scene, line_index: 0, updated_at: now });
+    return enter(story, { ...save, scene_id: next.scene, line_index: 0, updated_at: now });
   }
   const advanced = {
     ...save, line_index: index, updated_at: now,
     finished: index === lines.length && next.type === "end",
   };
   if (advanced.finished && next.type === "end" && next.recap) return writeRecap(advanced, next.recap, true);
-  return advanced;
+  return pinDisplayed(story, advanced, true);
 }
 
 export function choose(story: Story, save: SavedStory, id: string, now: string): SavedStory {
   const choice = visibleChoices(story, save).find(option => option.id === id);
   if (!choice) return save;
-  return enterScene(story, {
+  return enter(story, {
     ...save, scene_id: choice.goto, line_index: 0, updated_at: now,
     choices: [...save.choices, { scene_id: save.scene_id, choice_id: id }],
   });
@@ -86,7 +92,7 @@ export function continueStory(
 ): SavedStory {
   const battle = pendingBattle(story, save);
   if (!battle) return save;
-  return enterScene(story, {
+  return enter(story, {
     ...save, scene_id: battle[outcome], line_index: 0, updated_at: now,
     battles: [...save.battles, { scene_id: save.scene_id, outcome }],
   });
@@ -94,7 +100,7 @@ export function continueStory(
 
 // The scene determines which history to consume. Only jumps can loop without consuming a record.
 export function fitsStory(story: Story, save: SavedStory) {
-  if (save.story_id !== story.id) return false;
+  if (save.story_id !== story.id || !pinsFit(story, save)) return false;
   const scenes = new Map(story.scenes.map(scene => [scene.id, scene]));
   if (save.remembered.some(id => !scenes.has(id))) return false;
   for (const note of save.notes) {

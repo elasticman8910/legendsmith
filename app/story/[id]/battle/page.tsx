@@ -1,9 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { Icon } from "../../../../components/BattleIcon";
 import BattlePlay from "../../../../components/BattlePlay";
 import { useStory } from "../../../../components/StorySession";
 import { continueStory } from "../../../../src/story/reader";
@@ -25,7 +23,7 @@ export default function StoryBattle() {
 
   return (
     <BattlePlay {...battle}
-      back={<Link href={reader} replace><Icon name="back" />Story</Link>}
+      storyHref={reader}
       resultActions={(outcome, restart) => (
         <>
           {outcome === "defeat" && <button className="primary" onClick={restart}>Try again</button>}

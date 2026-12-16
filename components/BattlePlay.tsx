@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Link from "next/link";
+import BattleBack from "./BattleBack";
 import { Badge, Icon } from "./BattleIcon";
 import { goals } from "./battleGoals";
 import { latestEvent } from "./latestEvent";
@@ -35,13 +35,14 @@ type Props = {
   title: string;
   initialState: BattleState | null;
   messages: string[];
-  back?: React.ReactNode;
+  storyHref?: string;
   resultActions?: (outcome: "victory" | "defeat", restart: () => void) => React.ReactNode;
 };
 
-export default function BattlePlay({ title, initialState, messages, back, resultActions }: Props) {
+export default function BattlePlay({ title, initialState, messages, storyHref, resultActions }: Props) {
   const previousTap = useRef<GridTap | null>(null);
   const [state, setState] = useState(initialState);
+  const [paused, setPaused] = useState(false);
   const selected = state?.units.find(unit => unit.id === state.selectedUnitId);
 
   const [focus, setFocus] = useState<UnitFocus>(null);
@@ -111,13 +112,13 @@ export default function BattlePlay({ title, initialState, messages, back, result
   }
 
   useEffect(() => {
-    if (state?.phase !== "enemy" || state.outcome) return;
+    if (paused || state?.phase !== "enemy" || state.outcome) return;
     const timer = window.setTimeout(() => {
       const next = nextEnemyAction(state);
       setState(next === state ? endPhase(state) : next);
     }, 500);
     return () => window.clearTimeout(timer);
-  }, [state]);
+  }, [state, paused]);
 
   return (
     <main className="battle" onClick={event => {
@@ -125,7 +126,7 @@ export default function BattlePlay({ title, initialState, messages, back, result
       if (!aiming && !(event.target as Element).closest(".grid, button:enabled")) setFocus(null);
     }}>
       <header>
-        {back ?? <Link href="/battle"><Icon name="back" />Battles</Link>}
+        <BattleBack storyHref={storyHref} outcome={state?.outcome} pause={setPaused} />
         <h1>{title}</h1>
         {state && (
           <div className="turn" aria-live="polite">

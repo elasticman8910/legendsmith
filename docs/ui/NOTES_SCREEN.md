@@ -12,6 +12,12 @@ Use the [Notes mockup](reference/notes-screen-mockup.html) without its preview t
 - Mark locked notes and recaps with a lock icon and "Yours".
 - Back from a person or editor returns to the list. Back from the list returns to the same story line.
 
+## Remembered lines
+
+- Group remembered lines in the Story tab by chapter, newest pin first inside each card. Before a recap exists, show the chapter heading and its quotes alone. Show a pin icon, the exact words in italic serif with quotation marks, and the speaker's name after the quote for spoken lines.
+- Between Now and History on a person's page, show Remembered lines when that character has pins. Show their quotes newest first with the pin icon and chapter label. The hint reads "Tap a line to correct it, or to unpin a remembered line."
+- Quotes are read-only. Tapping one asks "Unpin this line?" in the delete confirmation style. Keep it cancels. Unpin removes it from both views and the dialogue pin.
+
 ## Editing
 
 Follow mockup tabs D, E and G. Keep the actions immediately below the form.

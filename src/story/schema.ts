@@ -1,13 +1,15 @@
+import { pinFields } from "./pins";
 import { memory, noteInput, recapInput, rememberEntry, validateNotes } from "./noteSchema";
 import { z } from "zod";
 import battles from "../../data/battles/index.json";
 import vocab from "../../data/vocab.json";
 
 const text = z.string().trim().min(1);
+const pin = z.literal(true).optional();
 const line = z.union([
-  z.strictObject({ speaker: z.null(), text }),
+  z.strictObject({ speaker: z.null(), text, pin }),
   z.strictObject({
-    speaker: text, text,
+    speaker: text, text, pin,
     expression: z.enum(vocab.expressions, { error: "A spoken line needs a known expression." }),
   }),
 ], { error: "Use narration without an expression or a speaker with a valid expression." });
@@ -29,7 +31,7 @@ const scene = z.strictObject({
 });
 
 export const storySchema = z.strictObject({
-  schema_version: z.enum(["1.0", "1.1", "1.2"]),
+  schema_version: z.enum(["1.0", "1.1", "1.2", "1.3"]),
   notes: z.array(noteInput).optional(),
   id: text, title: text, description: text,
   characters: z.array(z.strictObject({ id: text, name: text })),
@@ -46,7 +48,8 @@ export const storySchema = z.strictObject({
   const ids = new Set<string>();
   const exits = new Map<string, string[]>();
   for (const { id, lines, next } of story.scenes) {
-    for (const { speaker } of lines) {
+    for (const { speaker, pin } of lines) {
+      if (pin && story.schema_version !== "1.3") report("Pinned lines require story version 1.3.");
       if (speaker && !speakers.has(speaker)) report(`Unknown speaker ${speaker} in ${id}.`);
     }
     const targets: string[] = [];
@@ -68,7 +71,7 @@ export const storySchema = z.strictObject({
     }
     exits.set(id, targets);
   }
-  if (story.schema_version !== "1.2" && (story.notes || story.scenes.some(scene =>
+  if (["1.0", "1.1"].includes(story.schema_version) && (story.notes || story.scenes.some(scene =>
     scene.remember || (scene.next.type === "end" && scene.next.recap)))) {
     report("Story notes require version 1.2.");
   }
@@ -90,13 +93,14 @@ const progress = {
 };
 
 const battleRecord = z.strictObject({ scene_id: text, outcome: z.enum(["victory", "defeat"]) });
-const currentSave = z.strictObject({
+const previousSave = z.strictObject({
   ...progress, schema_version: z.literal("1.2"), battles: z.array(battleRecord), ...memory,
 });
+const currentSave = previousSave.extend({ schema_version: z.literal("1.3"), ...pinFields });
 export const saveSchema = z.discriminatedUnion("schema_version", [
   z.strictObject({ ...progress, schema_version: z.literal("1.0") }),
   z.strictObject({ ...progress, schema_version: z.literal("1.1"), battles: z.array(battleRecord) }),
-  currentSave,
+  previousSave, currentSave,
 ]);
 
 export type Story = z.infer<typeof storySchema>;
