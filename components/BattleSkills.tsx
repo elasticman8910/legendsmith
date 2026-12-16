@@ -1,3 +1,4 @@
+import { label, objectName, skillsTitle, skillText, recovery, deathText } from "../src/translate/battleWords";
 import Link from "next/link";
 import type { BattleState, BattleUnit } from "../src/engine/core/battleState";
 import { previewSkill, skillStatus } from "../src/engine/core/skills";
@@ -8,7 +9,7 @@ export function SkillList({ state, user, choose, cancel }: {
 }) {
   return (
     <section className="skill-list" aria-label="Skills">
-      <h2>{user.name}’s skills <small>One action each turn</small></h2>
+      <h2><span>{skillsTitle(user.name)}</span> <small>One action each turn</small></h2>
       {user.skills.map(skill => {
         const status = skillStatus(state, user, skill);
         return (
@@ -38,12 +39,12 @@ export function SkillPanel({ state, user, skillId, preview }: {
   if (after.defeated && hit.downCount === 1) consequence = " · dies immediately";
   const effect = damage
     ? `${damage} damage · ${targetHpAfter} HP${consequence}`
-    : `${hit.name} ${skill.effect.type === "revive" ? "gets up" : "heals"} with ${targetHpAfter}/${hit.maxHp} HP.`;
+    : `${recovery(label(hit.name), skill.effect.type === "revive")} with ${targetHpAfter}/${hit.maxHp} HP.`;
   return (
     <div className={`attack-preview skill-preview ${friendly ? "warning" : damage ? "" : "help"}`} aria-live="polite">
       {friendly && <strong>Warning: an ally will be hit!</strong>}
-      <b>{user.name} uses {skill.name} on {aimed.name}</b>
-      <div>{hit !== aimed && `Hits ${hit.name} instead · `}{effect}</div>
+      <b>{skillText(label(user.name), skill.name, label(aimed.name), user === aimed)}</b>
+      <div>{hit !== aimed && `Hits ${objectName(label(hit.name))} instead · `}{effect}</div>
       {result.outcome ? <div>{result.outcome === "victory" ? "Victory" : "Defeat"}</div> :
         <>
           {skill.effect.type === "revive" && <div>Keeps down count {hit.downCount} of 3. Can act this turn.</div>}
@@ -58,7 +59,7 @@ export function DownPanel({ unit, turn }: { unit: BattleUnit; turn: number }) {
   const deadline = turn + count - 1;
   return (
     <div className="attack-preview fallen" aria-live="polite">
-      <strong>{unit.name} · Down · {count} {count === 1 ? "turn" : "turns"} left</strong>
+      <strong>{label(unit.name)} · Down · {count} {count === 1 ? "turn" : "turns"} left</strong>
       {unit.faction === "ally"
         ? `Dies when your turn ${deadline} ends unless revived or you win first.`
         : `Dies when the enemy's turn ${deadline} ends.`}
@@ -76,7 +77,7 @@ export function GameOver({ unit, storyHref, retry }: {
   return <section className="game-over">
     <div className="panel">
       <h2>Game over</h2>
-      <p>{unit.name} has died. {storyHref && "The story cannot go on without them."}</p>
+      <p>{deathText(label(unit.name), !!storyHref)}</p>
       <div className="actions">
         <button className="primary" onClick={retry}>Try again</button>
         <Link href={storyHref ?? "/battle"} replace={!!storyHref}>{storyHref ? "Back to before the battle" : "Battles"}</Link>

@@ -25,7 +25,7 @@ export default function BattleBack({ storyHref, outcome, pause }: {
     }}><Icon name="back" />Story</Link>
     <dialog className="leave-fight panel" aria-labelledby="leave-question" ref={dialog}
       onClick={event => event.stopPropagation()} onClose={() => pause(false)}>
-      <p id="leave-question">Leave battle? This fight will be lost and you will return to the story.</p>
+      <p id="leave-question">Leave battle? Your progress in this fight will be lost and you will return to the story.</p>
       <div className="actions">
         <Link href={storyHref} replace>Leave</Link>
         <button className="primary" autoFocus onClick={() => dialog.current?.close()}>Stay</button>

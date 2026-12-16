@@ -26,13 +26,13 @@ test("starting notes, ordered updates, and the chapter so far", () => {
   expect(note(hold, "bell")).toMatchObject({ kind: "thread", status: "open" });
   expect(hold.recaps).toEqual([{ chapter: 1, title: "The Northern Road", locked: false, finished: false,
     text: "You chose to hold the northern pass against six raiders." }]);
-  expect(note(continueStory(story, battle, "victory", now), "bell")).toMatchObject({ status: "done" });
+  expect(note(continueStory(story, battle, { outcome: "victory", turns: 8, unit_fates: {} }, now), "bell")).toMatchObject({ status: "done" });
 });
 
 test.each(["hold_victory", "hold_defeat", "gate", "runner"])("%s shows the saved recap only at the end", id => {
   const scene = story.scenes.find(s => s.id === id)!;
   if (scene.next.type !== "end") throw new Error("Expected ending");
-  const entered = id.startsWith("hold") ? continueStory(story, battle, id === "hold_victory" ? "victory" : "defeat", now)
+  const entered = id.startsWith("hold") ? continueStory(story, battle, { outcome: id === "hold_victory" ? "victory" : "defeat", turns: 8, unit_fates: {} }, now)
     : choose(story, road, id === "gate" ? "fall_back" : "runner", now);
   expect(entered.scene_id).toBe(id);
   const last = { ...entered, line_index: scene.lines.length - 1 };
@@ -91,7 +91,7 @@ test("lock protects a person but allows history, unlocking permits later updates
 
 test("the ending gives a locked recap its chapter title without changing the player's text", () => {
   const draft = writeRecap(battle, { chapter: 1, title: "Draft", text: "In progress" }, false);
-  const last = { ...continueStory(story, draft, "defeat", now), line_index: 2 };
+  const last = { ...continueStory(story, draft, { outcome: "defeat", turns: 8, unit_fates: {} }, now), line_index: 2 };
   const locked = editRecap(last, 1, "My version");
   expect(writeRecap(locked, { chapter: 1, title: "Update", text: "Later" }, false)).toBe(locked);
   const end = advance(story, locked, now);
@@ -102,7 +102,7 @@ test("the ending gives a locked recap its chapter title without changing the pla
 });
 
 test("the ending replaces an unlocked recap", () => {
-  const last = { ...continueStory(story, battle, "defeat", now), line_index: 2 };
+  const last = { ...continueStory(story, battle, { outcome: "defeat", turns: 8, unit_fates: {} }, now), line_index: 2 };
   const locked = editRecap(last, 1, "My version");
   const unlocked = editRecap(locked, 1, "My version", false);
   expect(advance(story, unlocked, now).recaps[0]).toEqual({

@@ -1,0 +1,131 @@
+import { afterEach, expect, test, vi } from "vitest";
+import { stories } from "../src/story/catalog";
+import { deleteNote, editNote } from "../src/story/notes";
+import { advance, choose, continueStory, endingRecap, fitsStory, pendingBattle, startStory } from "../src/story/reader";
+import { storySchema, saveSchema, type SavedStory } from "../src/story/schema";
+import { loadStory } from "../src/story/storage";
+import { prepareStoryBattle } from "../src/story/storyBattle";
+import { prepareBattle } from "../src/translate/prepareBattle";
+import { summarizeBattle } from "../src/translate/battleSummary";
+import { endPhase } from "../src/engine/core/battleState";
+import { nextEnemyAction } from "../src/engine/core/enemy";
+import { goals } from "../components/battleGoals";
+
+const story = stories[0];
+const now = "2026-12-16T12:00:00.000Z";
+const hold = choose(story, { ...startStory(story, now), line_index: 8 }, "hold", now);
+const card = { ...hold, line_index: 4 };
+const instruction = pendingBattle(story, card)!;
+const victory = { outcome: "victory", turns: 8, unit_fates: { archer: "dead" } } as const;
+const fall = { chapter: 1, text: "Was struck down in the battle at Hold the Pass." };
+
+function history(save: SavedStory, character: string) {
+  const note = save.notes.find(n => n.kind === "person" && n.character_id === character);
+  return note?.kind === "person" ? note.history : undefined;
+}
+
+afterEach(() => { vi.unstubAllGlobals(); });
+
+test.each([
+  { cast: { grunt_1: "char_mira" } }, { cast: { missing: "char_mira" } },
+  { cast: { hero: "unknown" } }, { chapter: 0 }, { chapter: undefined },
+  { defeat: [] }, { defeat: [{ if_fallen: "char_player", goto: "hold_defeat" }] },
+  { defeat: [{ goto: "hold_defeat" }, { goto: "gate" }] },
+  { defeat: [{ if_fallen: "unknown", goto: "gate" }, { goto: "hold_defeat" }] },
+  { defeat: [{ if_fallen: "char_mira", goto: "unknown" }, { goto: "hold_defeat" }] },
+])("rejects invalid cast, chapter or route %j", change => {
+  const draft = structuredClone(story);
+  Object.assign(draft.scenes[1].next, change);
+  expect(storySchema.safeParse(draft).success).toBe(false);
+});
+
+test("cast names apply only to this story battle, including the player's name", () => {
+  const renamed = structuredClone(story);
+  renamed.characters[0].name = "Other";
+  const s = prepareStoryBattle(renamed, instruction).initialState;
+  expect(s.units.slice(0, 3).map(u => u.name)).toEqual(["You", "Ser Aldric", "Mira"]);
+  expect(goals(s, "lose")).toBe("you are defeated");
+  expect(s.rules.defeat_rule).toBe("fainted");
+  const standalone = prepareBattle("hold-the-pass")!.initialState!;
+  expect(standalone.units.slice(0, 3).map(u => u.name)).toEqual(["Hero", "Knight", "Archer"]);
+  expect(goals(standalone, "lose")).toBe("Hero is defeated");
+});
+
+test.each([
+  { knight: "alive", archer: "alive_critical", scene: "hold_victory", fallen: [] },
+  { knight: "dead", archer: "alive", scene: "hold_victory_aldric", fallen: ["char_aldric"] },
+  { knight: "alive", archer: "dead", scene: "hold_victory_mira", fallen: ["char_mira"] },
+  { knight: "dead", archer: "dead", scene: "hold_victory_aldric", fallen: ["char_aldric", "char_mira"] },
+] as const)("victory routes $fallen to $scene and replays it", ({ knight, archer, scene, fallen }) => {
+  const before = structuredClone(card);
+  const result = { ...victory, unit_fates: { knight, archer, hero: "alive", grunt_1: "dead" } as const };
+  const entered = continueStory(story, card, result, now);
+  expect(card).toEqual(before);
+  expect(entered).toMatchObject({ scene_id: scene, line_index: 0,
+    battles: [{ scene_id: "hold", outcome: "victory", turns: 8, fallen }] });
+  expect(fitsStory(story, entered)).toBe(true);
+  expect(fitsStory(story, { ...entered, scene_id: scene === "hold_victory" ? "hold_victory_mira" : "hold_victory" })).toBe(false);
+  for (const id of fallen) expect(history(entered, id)?.filter(h => h.text === fall.text)).toEqual([fall]);
+  expect(entered.notes.find(n => n.id === "bell")).toMatchObject({ status: "done" });
+  let end = entered;
+  for (let i = 0; i < 4 && !end.finished; i++) end = advance(story, end, now);
+  expect(end.finished).toBe(true);
+  expect(endingRecap(story, end)?.text).toContain("Nobody knows who sent them.");
+  expect(fitsStory(story, saveSchema.parse(end) as SavedStory)).toBe(true);
+});
+
+test("an actual idle defeat records turns and cast fates and can take a conditional defeat exit", () => {
+  const draft = structuredClone(story);
+  Object.assign(draft.scenes[1].next, { defeat: [
+    { if_fallen: "char_player", goto: "gate" }, { goto: "hold_defeat" },
+  ] });
+  const parsed = storySchema.parse(draft);
+  let s = prepareStoryBattle(parsed, instruction).initialState;
+  for (let i = 0; i < 140 && !s.outcome; i++) {
+    const next = nextEnemyAction(s);
+    s = next === s ? endPhase(s) : next;
+  }
+  const result = summarizeBattle(s);
+  if (!result.ok) throw new Error(result.error);
+  expect(result.summary.key_events[0].detail).toMatch(/^You were defeated by/);
+  const saved = continueStory(parsed, card, result.summary, now);
+  expect(saved.scene_id).toBe("gate");
+  expect(saved.battles[0]).toMatchObject({ outcome: "defeat", turns: 7, fallen: ["char_player", "char_mira"] });
+  expect(fitsStory(parsed, saved)).toBe(true);
+  expect(history(saved, "char_player")).toEqual([fall]);
+});
+
+test("a locked person's history gets exactly one entry, and deletion is respected", async () => {
+  const locked = editNote(card, "char_mira", { name: "Scout", text: "My words" });
+  const saved = continueStory(story, locked, victory, now);
+  expect(history(saved, "char_mira")).toEqual([fall]);
+  expect(saved.notes.find(n => n.id === "char_mira")).toMatchObject({ name: "Scout", text: "My words", locked: true });
+  expect(continueStory(story, saved, victory, now)).toBe(saved);
+  vi.stubGlobal("local" + "Storage", { getItem: () => JSON.stringify(saved) });
+  expect(await loadStory(story)).toEqual(saved);
+  const deleted = continueStory(story, deleteNote(card, "char_mira"), victory, now);
+  expect(history(deleted, "char_mira")).toBeUndefined();
+  expect(deleted.scene_id).toBe("hold_victory_mira");
+});
+
+test.each(["1.2", "1.3"])("legacy %s record has no falls and retains the default route", async version => {
+  const base = continueStory(story, card, { ...victory, unit_fates: {} }, now);
+  const { pins, attempted_pins, ...rest } = base;
+  const legacy = { ...(version === "1.2" ? rest : base), schema_version: version,
+    battles: [{ scene_id: "hold", outcome: "victory" }] };
+  vi.stubGlobal("local" + "Storage", { getItem: () => JSON.stringify(legacy) });
+  const loaded = await loadStory(story);
+  expect(loaded).toEqual({ ...base, pins: version === "1.2" ? [] : pins,
+    attempted_pins: version === "1.2" ? [] : attempted_pins,
+    battles: [{ ...legacy.battles[0], turns: null, fallen: [] }] });
+});
+
+test("rejects mismatched, duplicate or uncast falls and invalid turns", async () => {
+  const saved = continueStory(story, card, victory, now);
+  for (const change of [{ fallen: [] }, { fallen: ["char_mira", "char_mira"] },
+    { fallen: ["char_mira", "missing"] }, { turns: 0 }, { turns: 2.5 }]) {
+    const data = { ...saved, battles: [{ ...saved.battles[0], ...change }] };
+    vi.stubGlobal("local" + "Storage", { getItem: () => JSON.stringify(data) });
+    expect(await loadStory(story)).toBeNull();
+  }
+});

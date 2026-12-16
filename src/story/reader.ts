@@ -1,5 +1,7 @@
 import { enterScene, startingMemory, writeRecap } from "./notes";
-import type { SavedStory, Story, StoryLine } from "./schema";
+import type { BattleSummary } from "../translate/battleSummary";
+import battles from "../../data/battles/index.json";
+import type { BattleInstruction, SavedStory, Story, StoryLine } from "./schema";
 
 import { pinDisplayed, pinsFit } from "./pins";
 
@@ -9,7 +11,7 @@ function enter(story: Story, save: SavedStory) {
 
 export function startStory(story: Story, now: string): SavedStory {
   return enter(story, {
-    ...startingMemory(story), schema_version: "1.3", pins: [], attempted_pins: [], battles: [], story_id: story.id, scene_id: story.start,
+    ...startingMemory(story), schema_version: "1.4", pins: [], attempted_pins: [], battles: [], story_id: story.id, scene_id: story.start,
     line_index: 0, choices: [], finished: false, updated_at: now,
   });
 }
@@ -87,14 +89,29 @@ export function pendingBattle(story: Story, save: SavedStory) {
   return next.type === "battle" && save.line_index === lines.length && !save.finished ? next : null;
 }
 
+function destination(route: BattleInstruction["victory"], fallen: string[]) {
+  if (typeof route === "string") return route;
+  return route.find(entry => !entry.if_fallen || fallen.includes(entry.if_fallen))!.goto;
+}
+
 export function continueStory(
-  story: Story, save: SavedStory, outcome: "victory" | "defeat", now: string,
+  story: Story, save: SavedStory, summary: Pick<BattleSummary, "outcome" | "turns" | "unit_fates">, now: string,
 ): SavedStory {
   const battle = pendingBattle(story, save);
   if (!battle) return save;
+  const { outcome, turns, unit_fates } = summary;
+  const fallen = [...new Set(Object.entries(battle.cast ?? {})
+    .filter(([unit]) => unit_fates[unit] === "dead").map(([, character]) => character))];
+  const title = battles.find(entry => entry.id === battle.battle)!.title;
+  const chapter = battle.chapter;
+  const notes = save.notes.map(note => {
+    if (!chapter || note.kind !== "person" || !note.character_id || !fallen.includes(note.character_id)) return note;
+    const line = { chapter, text: `Was struck down in the battle at ${title}.` };
+    return { ...note, history: [line, ...note.history] };
+  });
   return enter(story, {
-    ...save, scene_id: battle[outcome], line_index: 0, updated_at: now,
-    battles: [...save.battles, { scene_id: save.scene_id, outcome }],
+    ...save, notes, scene_id: destination(battle[outcome], fallen), line_index: 0, updated_at: now,
+    battles: [...save.battles, { scene_id: save.scene_id, outcome, turns, fallen }],
   });
 }
 
@@ -125,7 +142,9 @@ export function fitsStory(story: Story, save: SavedStory) {
     if (next.type === "battle") {
       const record = save.battles[battles++];
       if (record?.scene_id !== id) return false;
-      id = next[record.outcome];
+      const cast = Object.values(next.cast ?? {});
+      if (record.fallen.some(character => !cast.includes(character))) return false;
+      id = destination(next[record.outcome], record.fallen);
     } else {
       const record = save.choices[choices++];
       if (record?.scene_id !== id) return false;

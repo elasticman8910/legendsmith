@@ -1,6 +1,6 @@
 # Story files and saved stories
 
-New stories and saves use `schema_version` "1.3". Readers also accept versions "1.0", "1.1" and "1.2". Unknown fields are rejected.
+New stories and saves use `schema_version` "1.4". Readers also accept versions "1.0" through "1.3". Unknown fields are rejected.
 
 ## Story file
 
@@ -13,10 +13,25 @@ Each entry in `data/stories/index.json` gives the story's `id`, JSON `file` name
 - When the type is `goto`, `scene` names the destination. All destinations must exist. When the type is `end`, `ending` supplies the last message. At least one scene must end the story.
 - Version 1.1 adds a fourth instruction, `battle`. Its `battle` field must match an id in `data/battles/index.json`. Both `victory` and `defeat` must name scenes in this story. Both destinations count when checking reachability. The battle supplies its own title and objectives.
 
-For example, the hold scene in The Pass at Dusk ends with this instruction.
+### Battle instructions in version 1.4
+
+An optional `cast` maps ally unit IDs in the indexed battle to existing character IDs. A nonempty cast requires a positive integer `chapter` for history. Unmapped units keep their roster names. The handwritten story uses Fainted.
+
+Each outcome accepts a scene ID or an ordered list. Each conditional entry names a cast character in `if_fallen` and a scene in `goto`. End with exactly one unconditional `goto`. Use the first matching entry, including when several characters fell. All destinations must exist and count toward reachability.
+
+The hold scene in The Pass at Dusk uses this instruction.
 
 ```json
-{ "type": "battle", "battle": "hold-the-pass", "victory": "hold_victory", "defeat": "hold_defeat" }
+{
+  "type": "battle", "battle": "hold-the-pass", "chapter": 1,
+  "cast": { "hero": "char_player", "knight": "char_aldric", "archer": "char_mira" },
+  "victory": [
+    { "if_fallen": "char_aldric", "goto": "hold_victory_aldric" },
+    { "if_fallen": "char_mira", "goto": "hold_victory_mira" },
+    { "goto": "hold_victory" }
+  ],
+  "defeat": "hold_defeat"
+}
 ```
 
 A complete 1.0 story can still use the original three instructions.
@@ -76,7 +91,11 @@ Versions 1.0 through 1.2 load with both arrays empty. Starting over clears both 
 
 One document per story keeps the `story_id`, current `scene_id` and zero-based `line_index`. An index equal to the line count means the reader is showing choices, a battle card or an ending. A jump goes directly to line zero of its destination. The ordered `choices` list records each decision as a pair of `scene_id` and `choice_id`. The chosen text appears as the player's first earlier line on entering that scene. Only an end card sets `finished` to true. The UTC timestamp `updated_at` records when progress last changed.
 
-Versions 1.1 and 1.2 require an ordered `battles` list. Each entry records the scene that started the battle and an `outcome` of `victory` or `defeat`. Continue story appends the result and opens line zero of the corresponding scene. Trying again leaves the list unchanged. Only the card position persists during play. Reloading discards the fight.
+Versions 1.1 and later require an ordered `battles` list. Each entry records the scene that started the battle and an `outcome` of `victory` or `defeat`. Continue story appends the result and opens line zero of the corresponding scene. Trying again leaves the list unchanged. Only the card position persists during play. Reloading discards the fight.
+
+Version 1.4 records positive integer `turns` and a unique list of `fallen` character IDs with each result. For example, `{"scene_id":"hold","outcome":"victory","turns":8,"fallen":["char_mira"]}` leads to `hold_victory_mira`. Only cast allies with the summary fate `dead` count as fallen under Fainted. Replay uses the same ordered exits. Reject records containing characters outside that scene's cast or leading to a different saved position.
+
+Continue story writes “Was struck down in the battle at <battle title>.” once per fallen character to each linked person history, even when locked. Skip deleted notes. Replay never writes history. Leaving, retrying and going back before the battle record nothing. Older records migrate with `fallen: []` and `turns: null` because their duration is unknown.
 
 Version 1.2 adds four arrays to the 1.1 example below.
 
@@ -87,7 +106,7 @@ Version 1.2 adds four arrays to the 1.1 example below.
 
 Story entries start unlocked. New player notes and edits to notes or recaps lock them unless explicitly unlocked. Locked content is protected. A “so far” update leaves a locked recap unchanged. An ending marks an unfinished recap as finished and supplies its title. It preserves locked text and the lock, or replaces unlocked text with the ending recap. Later story writes leave finished recaps untouched. The editor derives attribution from the lock and unsaved changes without storing a separate author field. History additions are independent of the person lock. Starting over resets all four arrays to their initial values.
 
-The reader gives a 1.0 save an empty battle list. Versions 1.0 and 1.1 receive starting notes and empty history, recap and tracking lists without replaying earlier updates. The next write uses 1.3 through `src/story/storage.ts` alone. Starting at the first scene, it follows jumps and consumes the next choice or battle record according to the scene type. All records must match the route and lead to the saved position. Saves pointing to removed scenes start fresh.
+The reader gives a 1.0 save an empty battle list. Versions 1.0 and 1.1 receive starting notes and empty history, recap and tracking lists without replaying earlier updates. The next write uses 1.4 through `src/story/storage.ts` alone. Starting at the first scene, it follows jumps and consumes the next choice or battle record according to the scene type. All records must match the route and lead to the saved position. Saves pointing to removed scenes start fresh.
 
 ```json
 {

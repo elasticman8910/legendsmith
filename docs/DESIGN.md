@@ -18,6 +18,8 @@ The storyteller never decides who wins a fight. The battle engine never writes s
 ## Story layer
 In progress (Phase 4). A story is a set of scenes. Each scene has a place and a list of lines, and ends in choices, a jump to another scene, or an ending. Every spoken line records its speaker and an expression from a fixed list, so that pictures can be added later without changing the story. The first stories are written by hand; the AI storyteller will later write scenes in the same shape. The storyteller runs only before and after battles, and all AI calls go through server routes, never from the browser. Progress is saved as one document per story through a single saving module, which starts in the browser and will move to a database with email sign-in.
 
+The handwritten story stays on Fainted. Story battles record who fell and how many turns they took. A story can branch on who fell.
+
 ## Battle engine
 Built and playable. All rules are pure code in src/engine/core/.
 

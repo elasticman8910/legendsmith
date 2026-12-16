@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import BattlePlay from "../../../../components/BattlePlay";
 import { useStory } from "../../../../components/StorySession";
+import type { BattleSummary } from "../../../../src/translate/battleSummary";
 import { continueStory } from "../../../../src/story/reader";
 
 export default function StoryBattle() {
@@ -15,8 +16,8 @@ export default function StoryBattle() {
   }, [battle, started, reader, router]);
 
   if (!battle || !started) return null;
-  function proceed(outcome: "victory" | "defeat") {
-    update(continueStory(story, progress, outcome, new Date().toISOString()));
+  function proceed(summary: BattleSummary) {
+    update(continueStory(story, progress, summary, new Date().toISOString()));
     setStarted(false);
     router.replace(reader);
   }
@@ -24,10 +25,10 @@ export default function StoryBattle() {
   return (
     <BattlePlay {...battle}
       storyHref={reader}
-      resultActions={(outcome, restart) => (
+      resultActions={(summary, restart) => (
         <>
-          {outcome === "defeat" && <button className="primary" onClick={restart}>Try again</button>}
-          <button className={outcome === "victory" ? "primary" : ""} onClick={() => proceed(outcome)}>
+          {summary.outcome === "defeat" && <button className="primary" onClick={restart}>Try again</button>}
+          <button className={summary.outcome === "victory" ? "primary" : ""} onClick={() => proceed(summary)}>
             Continue story
           </button>
         </>
