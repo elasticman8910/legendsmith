@@ -27,9 +27,11 @@ function writeNote(save: SavedStory, input: NoteInput) {
 export function writeRecap(save: SavedStory, input: Pick<Recap, "chapter" | "title" | "text">,
   finished: boolean): SavedStory {
   const before = save.recaps.find(r => r.chapter === input.chapter);
-  if (before?.locked || before?.finished) return save;
+  if (before?.finished || (before?.locked && !finished)) return save;
   const { chapter, title, text } = input;
-  const recap = { chapter, title, text, locked: false, finished };
+  const recap = before?.locked
+    ? { ...before, title, finished }
+    : { chapter, title, text, locked: false, finished };
   return { ...save, recaps: [...save.recaps.filter(r => r !== before), recap] };
 }
 

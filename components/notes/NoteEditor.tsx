@@ -47,6 +47,10 @@ export default function NoteEditor({ editor, cancel, commit, confirmDelete }: Pr
   const changed = (note && name !== note.name) || text !== (note ?? recap)?.text ||
     (note?.kind === "thread" && status !== note.status);
   const locked = override ?? (changed || Boolean((note ?? recap)?.locked));
+  const edited = locked || changed || locked !== (note ?? recap)?.locked;
+  let attribution = edited ? "Edited by you" : "Written by the story";
+  if (creating) attribution = "New notes are locked as yours";
+  if (editor.type === "history") attribution = "";
   const limit = recap ? 400 : 200;
   const needsName = creating || !!note;
 
@@ -79,7 +83,7 @@ export default function NoteEditor({ editor, cancel, commit, confirmDelete }: Pr
         <textarea id="note-text" className="field" maxLength={limit} required value={text}
           onChange={event => setText(event.target.value)} />
         <div className="meta">
-          <span>{creating ? "New notes are locked as yours" : "Edited by you"}</span>
+          <span>{attribution}</span>
           <span>{text.length} / {limit}</span>
         </div>
         {(note || recap) && (

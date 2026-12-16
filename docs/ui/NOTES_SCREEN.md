@@ -6,6 +6,7 @@ Use the [Notes mockup](reference/notes-screen-mockup.html) without its preview t
 
 - Open Story first. The other tabs are People, Places, Items and Threads, in that order. An empty list says "Nothing here yet."
 - Show finished recaps oldest first, then the unfinished recap with a Now tag. Tap a recap to edit its text.
+- At the ending, replace "so far" with the chapter title and remove "Now". A locked recap keeps "Yours" and the player's text. Show the same saved text under "Saved to your notes" on the end card.
 - Tap a person to see their Now card and History, newest line first. Tap a history line to correct it. Edit note opens the person's name and text.
 - Other notes open directly for editing. Put open threads before done threads.
 - Mark locked notes and recaps with a lock icon and "Yours".
@@ -17,6 +18,7 @@ Follow mockup tabs D, E and G. Keep the actions immediately below the form.
 
 - Add a person, place, item or thread. New notes start locked. Edit names up to 40 characters, notes and history lines up to 200, and recaps up to 400. Choose Open or Done for a thread.
 - Editing a note or recap turns on Locked. Switch it off to allow future story updates. A person can still receive new history while locked.
+- Beside the counter, show "Edited by you" for locked notes and recaps or unsaved changes, otherwise "Written by the story". Show "New notes are locked as yours" for new notes. Leave the left side blank for history lines.
 - Confirm before deleting a note or history line. Keep it cancels. Recaps cannot be deleted. Starting over clears the entire save, including notes.
 
 ## Phone layout

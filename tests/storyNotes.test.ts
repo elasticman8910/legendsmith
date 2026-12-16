@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 import { stories } from "../src/story/catalog";
 import { storySchema, saveSchema, type SavedStory } from "../src/story/schema";
 import { advance, choose, continueStory, endingRecap, startStory } from "../src/story/reader";
-import { addNote, deleteNote, editHistory, editNote, editRecap, enterScene } from "../src/story/notes";
+import { addNote, deleteNote, editHistory, editNote, editRecap, enterScene, writeRecap } from "../src/story/notes";
 import { loadStory, saveStory } from "../src/story/storage";
 
 const story = stories[0];
@@ -89,12 +89,33 @@ test("lock protects a person but allows history, unlocking permits later updates
   expect(note(locked, mira)).toMatchObject({ history: [] });
 });
 
-test("locked recaps stay intact through the ending, unlocked recaps finish", () => {
+test("the ending gives a locked recap its chapter title without changing the player's text", () => {
+  const draft = writeRecap(battle, { chapter: 1, title: "Draft", text: "In progress" }, false);
+  const last = { ...continueStory(story, draft, "defeat", now), line_index: 2 };
+  const locked = editRecap(last, 1, "My version");
+  expect(writeRecap(locked, { chapter: 1, title: "Update", text: "Later" }, false)).toBe(locked);
+  const end = advance(story, locked, now);
+  expect(endingRecap(story, end)).toEqual({
+    chapter: 1, title: "The Northern Road", text: "My version", finished: true, locked: true,
+  });
+  expect(locked.recaps[0]).toMatchObject({ title: "Draft", finished: false });
+});
+
+test("the ending replaces an unlocked recap", () => {
   const last = { ...continueStory(story, battle, "defeat", now), line_index: 2 };
   const locked = editRecap(last, 1, "My version");
-  expect(endingRecap(story, advance(story, locked, now))).toMatchObject({ locked: true, text: "My version" });
   const unlocked = editRecap(locked, 1, "My version", false);
-  expect(advance(story, unlocked, now).recaps[0]).toMatchObject({ locked: false, finished: true });
+  expect(advance(story, unlocked, now).recaps[0]).toEqual({
+    chapter: 1, title: "The Northern Road", locked: false, finished: true,
+    text: "You tried to hold the northern pass and the line broke. The three of you reached the garrison gate with the raiders close behind.",
+  });
+});
+
+test("a second ending leaves a finished recap untouched", () => {
+  const first = writeRecap(hold, { chapter: 1, title: "Original", text: "First" }, true);
+  for (const save of [first, editRecap(first, 1, "Mine")]) {
+    expect(writeRecap(save, { chapter: 1, title: "Changed", text: "Second" }, true)).toBe(save);
+  }
 });
 
 test("player changes are immutable, deletion persists until starting over", () => {

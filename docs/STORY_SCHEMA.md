@@ -74,7 +74,7 @@ Version 1.2 adds four arrays to the 1.1 example below.
 - `remembered` stores scene ids whose updates have run, so returning or reloading cannot repeat them.
 - `deleted` stores removed note ids so a later update cannot recreate a deleted note or its history.
 
-Story entries start unlocked. New player notes and edits to notes or recaps lock them unless explicitly unlocked. The story leaves locked entries intact, including an unfinished recap at the ending. History additions are independent of the person lock. Starting over resets all four arrays to their initial values.
+Story entries start unlocked. New player notes and edits to notes or recaps lock them unless explicitly unlocked. Locked content is protected. A “so far” update leaves a locked recap unchanged. An ending marks an unfinished recap as finished and supplies its title. It preserves locked text and the lock, or replaces unlocked text with the ending recap. Later story writes leave finished recaps untouched. The editor derives attribution from the lock and unsaved changes without storing a separate author field. History additions are independent of the person lock. Starting over resets all four arrays to their initial values.
 
 The reader gives a 1.0 save an empty battle list. Both older versions receive starting notes and empty history, recap and tracking lists without replaying earlier updates. The next write uses 1.2 through `src/story/storage.ts` alone. Starting at the first scene, it follows jumps and consumes the next choice or battle record according to the scene type. All records must match the route and lead to the saved position. Saves pointing to removed scenes start fresh.
 
