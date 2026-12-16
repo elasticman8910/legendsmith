@@ -1,0 +1,22 @@
+import { createBattleState } from "../engine/core/battleState";
+import { GRID, placeUnits } from "../engine/core/placeUnits";
+import { loadBattle } from "./battleIndex";
+import { loadRegistries } from "./registries";
+
+export function prepareBattle(id: string) {
+  const battle = loadBattle(id);
+  if (!battle) return null;
+  const { title, result } = battle;
+  if (!result.ok) return { title, initialState: null, messages: result.errors };
+
+  const placement = placeUnits(result.config, GRID.columns, GRID.rows);
+  if (!placement.ok) {
+    return { title, initialState: null, messages: [placement.error, ...result.warnings] };
+  }
+  const initialState = createBattleState(result.config, placement.positions, loadRegistries().roster);
+  const messages = result.warnings.length
+    ? [`Battle config OK: ${initialState.units.length} units`, ...result.warnings] : [];
+  return { title, initialState, messages };
+}
+
+export type PreparedBattle = NonNullable<ReturnType<typeof prepareBattle>>;

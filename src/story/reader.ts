@@ -2,7 +2,7 @@ import type { SavedStory, Story, StoryLine } from "./schema";
 
 export function startStory(story: Story, now: string): SavedStory {
   return {
-    schema_version: "1.0", story_id: story.id, scene_id: story.start,
+    schema_version: "1.1", battles: [], story_id: story.id, scene_id: story.start,
     line_index: 0, choices: [], finished: false, updated_at: now,
   };
 }
@@ -11,16 +11,16 @@ export function currentScene(story: Story, save: SavedStory) {
   return story.scenes.find(scene => scene.id === save.scene_id)!;
 }
 
-// One past the last line denotes a choice prompt or an end card.
+// One past the last line denotes a prompt, battle or end card.
 export function currentLine(story: Story, save: SavedStory): StoryLine | null {
-  if (save.finished) return null;
+  if (save.finished || pendingBattle(story, save)) return null;
   const { lines } = currentScene(story, save);
   return lines[save.line_index] ?? lines.at(-1)!;
 }
 
 export function earlierLines(story: Story, save: SavedStory): StoryLine[] {
   const { lines } = currentScene(story, save);
-  const count = save.finished ? lines.length : Math.min(save.line_index, lines.length - 1);
+  const count = save.finished || pendingBattle(story, save) ? lines.length : Math.min(save.line_index, lines.length - 1);
   const history = lines.slice(0, count);
   const last = save.choices.at(-1);
   if (last) {
@@ -67,31 +67,54 @@ export function choose(story: Story, save: SavedStory, id: string, now: string):
   };
 }
 
-// Replay only scene transitions. Bound automatic jumps in case a story contains a loop.
+export function pendingBattle(story: Story, save: SavedStory) {
+  const { lines, next } = currentScene(story, save);
+  return next.type === "battle" && save.line_index === lines.length && !save.finished ? next : null;
+}
+
+export function continueStory(
+  story: Story, save: SavedStory, outcome: "victory" | "defeat", now: string,
+): SavedStory {
+  const battle = pendingBattle(story, save);
+  if (!battle) return save;
+  return {
+    ...save, scene_id: battle[outcome], line_index: 0, updated_at: now,
+    battles: [...save.battles, { scene_id: save.scene_id, outcome }],
+  };
+}
+
+// The scene determines which history to consume. Only jumps can loop without consuming a record.
 export function fitsStory(story: Story, save: SavedStory) {
   if (save.story_id !== story.id) return false;
+  const scenes = new Map(story.scenes.map(scene => [scene.id, scene]));
   let id = story.start;
-  function followJumpsTo(target: string) {
-    const visited = new Set<string>();
-    while (id !== target) {
-      const next = story.scenes.find(scene => scene.id === id)?.next;
-      if (next?.type !== "goto" || visited.has(id)) return false;
-      visited.add(id);
+  let choices = 0;
+  let battles = 0;
+  const jumps = new Set<string>();
+  while (id !== save.scene_id || choices < save.choices.length || battles < save.battles.length) {
+    const next = scenes.get(id)?.next;
+    if (!next || next.type === "end") return false;
+    if (next.type === "goto") {
+      if (jumps.has(id)) return false;
+      jumps.add(id);
       id = next.scene;
+      continue;
     }
-    return true;
+    jumps.clear();
+    if (next.type === "battle") {
+      const record = save.battles[battles++];
+      if (record?.scene_id !== id) return false;
+      id = next[record.outcome];
+    } else {
+      const record = save.choices[choices++];
+      if (record?.scene_id !== id) return false;
+      const choice = next.choices.find(option => option.id === record.choice_id);
+      if (!choice) return false;
+      id = choice.goto;
+    }
   }
-  for (const selection of save.choices) {
-    if (!followJumpsTo(selection.scene_id)) return false;
-    const next = story.scenes.find(scene => scene.id === id)?.next;
-    if (next?.type !== "choices") return false;
-    const choice = next.choices.find(option => option.id === selection.choice_id);
-    if (!choice) return false;
-    id = choice.goto;
-  }
-  if (!followJumpsTo(save.scene_id)) return false;
   const { lines, next } = currentScene(story, save);
   if (save.line_index < lines.length) return !save.finished;
   if (save.line_index !== lines.length) return false;
-  return save.finished ? next.type === "end" : next.type === "choices";
+  return save.finished ? next.type === "end" : next.type === "choices" || next.type === "battle";
 }

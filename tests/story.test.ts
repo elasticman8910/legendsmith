@@ -1,9 +1,11 @@
 import { expect, test } from "vitest";
+import { prepareBattle } from "../src/translate/prepareBattle";
+import { goals } from "../components/battleGoals";
 import input from "../data/stories/the_pass_at_dusk.json";
 import { stories } from "../src/story/catalog";
 import { storySchema } from "../src/story/schema";
 import {
-  startStory, advance, currentLine, earlierLines, visibleChoices, choose, ending, fitsStory,
+  pendingBattle, continueStory, startStory, advance, currentLine, earlierLines, visibleChoices, choose, ending, fitsStory,
 } from "../src/story/reader";
 
 const story = stories[0];
@@ -41,8 +43,13 @@ test("character, scene and choice ids are unique in their respective lists", () 
   rejects(s => s.characters.push(s.characters[0]), /duplicate character/i);
   rejects(s => s.scenes.push(s.scenes[0]), /duplicate scene/i);
   rejects(s => {
-    const next = s.scenes[1].next;
-    if (next.type === "choices") next.choices[0].id = "hold";
+    s.scenes[1].next = {
+      type: "choices",
+      choices: [
+        { id: "hold", text: "Wait", goto: "hold_victory" },
+        { id: "retreat", text: "Run", goto: "hold_defeat" },
+      ],
+    };
   }, /duplicate choice/i);
 });
 
@@ -65,11 +72,11 @@ test.each([1, 5])("rejects %i choices", count => {
 });
 
 test.each([
-  { path: ["hold", "wait"], text: "The pass holds." },
-  { path: ["hold", "charge"], text: "The pass holds, barely." },
+  { path: ["hold"], outcome: "victory" as const, text: "The pass holds." },
+  { path: ["hold"], outcome: "defeat" as const, text: "The pass is lost. The gate still stands." },
   { path: ["fall_back"], text: "The gate holds. The pass is lost." },
   { path: ["runner"], text: "The garrison rides out." },
-])("reads $path to $text without modifying inputs", ({ path, text }) => {
+])("reads $path to $text without modifying inputs", ({ path, text, outcome }) => {
   const original = structuredClone(story);
   let save = startStory(story, now);
   let decisions = 0;
@@ -79,7 +86,15 @@ test.each([
     const previous = earlierLines(story, save);
     const options = visibleChoices(story, save);
     expect(ending(story, save)).toBeNull();
-    if (options.length) {
+    if (pendingBattle(story, save)) {
+      expect(line).toBeNull();
+      expect(outcome).toBeDefined();
+      const next = continueStory(story, save, outcome!, now);
+      expect(save).toEqual(before);
+      expect(next).toMatchObject({ scene_id: "hold_" + outcome, line_index: 0 });
+      expect(earlierLines(story, next)).toEqual([]);
+      save = next;
+    } else if (options.length) {
       const choice = options.find(c => c.id === path[decisions])!;
       decisions++;
       expect(advance(story, save, now)).toBe(save);
@@ -102,6 +117,7 @@ test.each([
     }
     expect(fitsStory(story, save)).toBe(true);
   }
+  expect(save.battles).toEqual(outcome ? [{ scene_id: "hold", outcome }] : []);
   expect(save.choices.map(c => c.choice_id)).toEqual(path);
   expect(ending(story, save)).toBe(text);
   expect(currentLine(story, save)).toBeNull();
@@ -114,9 +130,76 @@ test("a jump enters the next scene without carrying over earlier lines", () => {
   draft.scenes[2].next = { type: "goto", scene: "gate" };
   const save = { ...startStory(draft, now), line_index: 8 };
   const hold = choose(draft, save, "hold", now);
-  const wait = choose(draft, { ...hold, line_index: 4 }, "wait", now);
+  const wait = continueStory(draft, { ...hold, line_index: 4 }, "victory", now);
   const gate = advance(draft, { ...wait, line_index: 2 }, now);
   expect(gate).toMatchObject({ scene_id: "gate", line_index: 0 });
   expect(earlierLines(draft, gate)).toEqual([]);
   expect(fitsStory(draft, gate)).toBe(true);
+});
+
+test("1.0 stories still load but cannot declare a battle", () => {
+  const legacy = structuredClone(story);
+  legacy.schema_version = "1.0";
+  expect(() => storySchema.parse(legacy)).toThrow(/version 1.1/);
+  legacy.scenes[1].next = { type: "choices", choices: [
+    { id: "wait", goto: "hold_victory", text: "Wait" },
+    { id: "charge", goto: "hold_defeat", text: "Charge" },
+  ] };
+  expect(storySchema.parse(legacy)).toEqual(legacy);
+});
+
+test("requires an indexed battle and two real exits, both counted for reachability", () => {
+  const next = story.scenes[1].next;
+  if (next.type !== "battle") throw new Error("Expected Hold the Pass");
+  expect(storySchema.parse(story).scenes.filter(s => s.next.type === "end")).toHaveLength(4);
+  rejects(s => { s.scenes[1].next = { ...next, battle: "missing" }; }, /unknown battle/i);
+  for (const exit of ["victory", "defeat"]) {
+    rejects(s => { s.scenes[1].next = { ...next, [exit]: "missing" }; }, /unknown destination/i);
+    rejects(s => Reflect.deleteProperty(s.scenes[1].next, exit), new RegExp(exit));
+  }
+  rejects(s => { s.scenes[1].next = { ...next, victory: next.defeat }; }, /unreachable scene hold_victory/i);
+});
+
+function atBattle() {
+  const road = { ...startStory(story, now), line_index: 8 };
+  const hold = choose(story, road, "hold", now);
+  return { ...hold, line_index: 4 };
+}
+
+test("battle card replaces the last line only after it is read and cannot advance by tapping", () => {
+  const last = { ...atBattle(), line_index: 3 };
+  expect(currentLine(story, last)?.text).toBe("The first torch rounds the bend.");
+  expect(pendingBattle(story, last)).toBeNull();
+  expect(continueStory(story, last, "victory", now)).toBe(last);
+  const card = advance(story, last, now);
+  expect(pendingBattle(story, card)?.battle).toBe("hold-the-pass");
+  expect(earlierLines(story, card).at(-1)).toEqual(currentLine(story, last));
+  expect(currentLine(story, card)).toBeNull();
+  expect(visibleChoices(story, card)).toEqual([]);
+  expect(advance(story, card, now)).toBe(card);
+  expect(fitsStory(story, card)).toBe(true);
+});
+
+test("replay requires every battle record to match the route in order, including repeated battles", () => {
+  const draft = structuredClone(story);
+  draft.scenes[2].next = { type: "battle", battle: "hold-the-pass", victory: "runner", defeat: "gate" };
+  const first = continueStory(draft, atBattle(), "victory", now);
+  const second = continueStory(draft, { ...first, line_index: 3 }, "defeat", now);
+  expect(fitsStory(draft, second)).toBe(true);
+  expect(fitsStory(draft, { ...second, scene_id: "runner" })).toBe(false);
+  expect(fitsStory(draft, { ...second, battles: first.battles })).toBe(false);
+  expect(fitsStory(draft, { ...second, battles: [...second.battles].reverse() })).toBe(false);
+  expect(fitsStory(draft, { ...first, battles: second.battles })).toBe(false);
+  expect(fitsStory(draft, { ...first, choices: [] })).toBe(false);
+  expect(fitsStory(draft, { ...first, scene_id: "hold_defeat" })).toBe(false);
+});
+
+test("the story card uses the indexed battle title and the same prepared goals as standalone play", () => {
+  const battle = pendingBattle(story, atBattle())!;
+  const prepared = prepareBattle(battle.battle)!;
+  expect(prepared.title).toBe("Hold the Pass");
+  expect(prepared.messages).toEqual([]);
+  expect(goals(prepared.initialState!, "win")).toBe("survive until the end of turn 8");
+  expect(goals(prepared.initialState!, "lose")).toBe("Hero is defeated");
+  expect(prepareBattle("unknown")).toBeNull();
 });

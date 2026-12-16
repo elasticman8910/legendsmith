@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "id": "the-pass-at-dusk",
   "title": "The Pass at Dusk",
   "description": "Three travelers, one narrow road, and torches in the dark.",
@@ -40,33 +40,29 @@
         { "speaker": "char_mira", "expression": "neutral", "text": "Then I'll take the high rocks. Shout if they get past you." },
         { "speaker": null, "text": "The first torch rounds the bend." }
       ],
-      "next": { "type": "choices", "choices": [
-        { "id": "wait", "text": "Wait for them to come to you.", "goto": "hold_wait" },
-        { "id": "charge", "text": "Charge before they form up.", "goto": "hold_charge" }
-      ] }
+      "next": { "type": "battle", "battle": "hold-the-pass", "victory": "hold_victory", "defeat": "hold_defeat" }
     },
     {
-      "id": "hold_wait",
+      "id": "hold_victory",
       "chapter": "Chapter 1 - The Northern Road",
-      "place": "The Northern Pass - Night",
+      "place": "The Northern Pass - Dusk",
       "lines": [
-        { "speaker": null, "text": "They come in twos, because the road allows nothing else. Aldric's shield takes the first rush. Mira's arrows take the second." },
-        { "speaker": null, "text": "When the eighth bell rings, the gate booms shut behind you and the torches turn back down the mountain." },
-        { "speaker": "char_aldric", "expression": "happy", "text": "You chose the ground well." }
+        { "speaker": null, "text": "The eighth bell rolls down the mountain. Behind you, the gate grinds shut." },
+        { "speaker": "char_aldric", "expression": "happy", "text": "They will not try the pass again tonight." },
+        { "speaker": "char_mira", "expression": "happy", "text": "Six of them. I counted right." }
       ],
       "next": { "type": "end", "ending": "The pass holds." }
     },
     {
-      "id": "hold_charge",
+      "id": "hold_defeat",
       "chapter": "Chapter 1 - The Northern Road",
-      "place": "The Northern Pass - Night",
+      "place": "The Garrison Gate - Night",
       "lines": [
-        { "speaker": null, "text": "You run at them before they can spread out. For a moment it works." },
-        { "speaker": null, "text": "Then the archers find their range, and you are fighting downhill with no wall at your back." },
-        { "speaker": "char_mira", "expression": "angry", "text": "Back! Back to the narrows!" },
-        { "speaker": null, "text": "You make it, bloodied. The bell rings. The gate closes. It was nearer than it needed to be." }
+        { "speaker": null, "text": "The line breaks before the eighth bell." },
+        { "speaker": "char_mira", "expression": "afraid", "text": "Go. I'll bring him. Go!" },
+        { "speaker": null, "text": "You reach the gate with the torches close behind." }
       ],
-      "next": { "type": "end", "ending": "The pass holds, barely." }
+      "next": { "type": "end", "ending": "The pass is lost. The gate still stands." }
     },
     {
       "id": "gate",

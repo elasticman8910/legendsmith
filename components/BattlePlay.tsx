@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Badge, Icon } from "./BattleIcon";
+import { goals } from "./battleGoals";
 import { latestEvent } from "./latestEvent";
 import BattleSummary from "./BattleSummary";
 import { DOUBLE_TAP_MS, isDoubleTap, type GridTap } from "./gridTap";
@@ -30,25 +31,15 @@ function remainingActions(state: BattleState, unit: BattleUnit, canAttack: boole
   return unit.hasAttacked ? "Can move" : "Move + attack";
 }
 
-function goals(state: BattleState, side: "win" | "lose") {
-  return state.objectives[side].map(goal => {
-    if (goal.type === "survive_turns") return `survive until the end of turn ${goal.turns}`;
-    if (goal.type === "defeat_all") {
-      return side === "win" ? "defeat all enemies" : "all allies are out";
-    }
-    const name = state.units.find(unit => unit.id === goal.target_id)!.name;
-    if (goal.type === "unit_dies") return `${name} is defeated`;
-    return side === "win" ? `defeat ${name}` : `${name} is defeated or flees`;
-  }).join(" or ");
-}
-
 type Props = {
   title: string;
   initialState: BattleState | null;
   messages: string[];
+  back?: React.ReactNode;
+  resultActions?: (outcome: "victory" | "defeat", restart: () => void) => React.ReactNode;
 };
 
-export default function BattlePlay({ title, initialState, messages }: Props) {
+export default function BattlePlay({ title, initialState, messages, back, resultActions }: Props) {
   const previousTap = useRef<GridTap | null>(null);
   const [state, setState] = useState(initialState);
   const selected = state?.units.find(unit => unit.id === state.selectedUnitId);
@@ -134,7 +125,7 @@ export default function BattlePlay({ title, initialState, messages }: Props) {
       if (!aiming && !(event.target as Element).closest(".grid, button:enabled")) setFocus(null);
     }}>
       <header>
-        <Link href="/battle"><Icon name="back" />Battles</Link>
+        {back ?? <Link href="/battle"><Icon name="back" />Battles</Link>}
         <h1>{title}</h1>
         {state && (
           <div className="turn" aria-live="polite">
@@ -244,9 +235,11 @@ export default function BattlePlay({ title, initialState, messages }: Props) {
           )}
           {state.outcome && (
             <div className="actions">
-              <button onClick={() => apply(initialState)}>
-                <Icon name="restart" />Restart battle
-              </button>
+              {resultActions ? resultActions(state.outcome, () => apply(initialState)) : (
+                <button onClick={() => apply(initialState)}>
+                  <Icon name="restart" />Restart battle
+                </button>
+              )}
             </div>
           )}
           {state.outcome && <BattleSummary state={state} />}
