@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Legendsmith story screen mockup</title>
-<meta name="claude:search" content="A phone-sized mockup of the Legendsmith story screen, a visual-novel style reading view for a fantasy story game. A switch at the top flips between six states: text only, a choice, writing your own action, a character icon, a side portrait, and the hand-off to a battle. Dark slate panels with gold accents and serif headings. The story text is a sample.">
+<meta name="claude:search" content="A phone-sized mockup of the Legendsmith story screen, a visual-novel style reading view for a fantasy story game. A switch at the top flips between seven states: text only, a choice, writing your own action, a character icon, a side portrait, the hand-off to a battle, and the end of a chapter. Dark slate panels with gold accents and serif headings. The story text is a sample.">
 <style>
 :root{
   --bg:#11131a; --ink:#0b0c11; --panel:#1c202b; --panel-hi:#242a39; --line:#343b4f;
@@ -28,6 +28,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-notes" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11M9 8h6M9 11h4"/></g></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 4v2H6v-2l4-4z" fill="var(--pinfill,none)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 15v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-pen" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M13.5 6.5l4 4"/></g></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V3"/><path d="M5 4h13l-3 4.5 3 4.5H5"/></g></symbol>
   <symbol id="i-loss" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2l8 3v7c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V5z"/><path d="M12 2l-2 6 3 3-2 5 1 6"/></g></symbol>
@@ -54,6 +55,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <button data-go="D" aria-pressed="false"><b>D</b>Icon</button>
   <button data-go="E" aria-pressed="false"><b>E</b>Side</button>
   <button data-go="F" aria-pressed="false"><b>F</b>Battle</button>
+  <button data-go="G" aria-pressed="false"><b>G</b>Recap</button>
 </nav>
 
 <!-- ===== Header ===== -->
@@ -99,14 +101,19 @@ button{font:inherit;color:inherit;cursor:pointer}
     <p><b>Mira</b>Six of them. Two carry bows.</p>
     <p class="nar only-B only-F">Ser Aldric tightens the strap of his shield and says nothing.</p>
     <p class="only-F"><b>You</b>Hold the pass.</p>
+    <p class="nar only-G">The eighth bell rolls down the mountain. Behind you, the gate grinds shut.</p>
+    <p class="only-G"><b>Ser Aldric</b>They will not try the pass again tonight.</p>
+    <p class="only-G"><b>Mira</b>Six of them. I counted right.</p>
   </div>
 </section>
 
 <!-- ===== Dialogue box ===== -->
 <style>
-.only-B,.only-F{display:none}
+.only-B,.only-F,.only-G{display:none}
+[data-state="G"] .only-G{display:block}
 [data-state="B"] .only-B,[data-state="C"] .only-B,[data-state="F"] .only-B,[data-state="F"] .only-F{display:block}
-.say{position:relative;flex:none;margin-top:12px;border-radius:9px;padding:16px 12px 12px;min-height:124px;
+.saywrap{position:relative;flex:none;margin-top:12px}
+.say{position:relative;flex:none;border-radius:9px;padding:16px 12px 12px;min-height:124px;
   background:linear-gradient(#232838,#1a1e29);border:1px solid var(--gold-lo);
   box-shadow:0 0 0 2px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%}
 .name{position:absolute;left:10px;top:-12px;height:24px;padding:0 10px;border-radius:6px;display:flex;align-items:center;
@@ -119,7 +126,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   background:radial-gradient(90% 70% at 50% 25%,#34405c,#1a1f2c 75%);box-shadow:0 0 0 2px #0c0d12,0 0 0 3px var(--gold-lo),0 6px 14px rgba(0,0,0,.5)}
 .side svg{position:absolute;left:6%;bottom:0;width:88%;height:92%;color:#0f1320}
 [data-state="E"] .side{display:block}
-[data-state="E"] .say{margin-top:56px}
+[data-state="E"] .saywrap{margin-top:56px}
 [data-state="E"] .line::before{content:"";float:left;width:98px;height:44px}
 [data-state="E"] .name{left:106px}
 .line{flex:1;min-width:0;font-size:16px;line-height:1.45;color:var(--text)}
@@ -127,11 +134,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes bob{50%{transform:translateY(3px)}}
 @media (max-height:620px){.say{min-height:98px;padding:15px 12px 10px}}
 [data-state="B"] .next,[data-state="C"] .next{display:none}
-[data-state="F"] .say{display:none}
+[data-state="F"] .saywrap,[data-state="G"] .saywrap{display:none}
+.pin{position:absolute;right:0;top:-22px;width:44px;height:44px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;color:var(--gold)}
+.pin i{width:28px;height:28px;border-radius:50%;background:#1a1e29;border:1px solid var(--gold-lo);box-shadow:0 2px 0 #08090d;display:flex;align-items:center;justify-content:center}
+.pin svg{width:16px;height:16px}
+.pin[aria-pressed="true"] i{background:linear-gradient(#f4cd78,#c38f36);border-color:#f8dea3;color:#22180a;--pinfill:#22180a}
+.pinned{display:none;position:absolute;right:4px;top:-42px;box-shadow:0 2px 6px rgba(0,0,0,.6);height:24px;padding:0 9px;border-radius:99px;align-items:center;
+  background:#1a1e29;border:1px solid var(--gold-lo);color:var(--gold-hi);font:700 12px/1 var(--sans);letter-spacing:.04em}
+.pin[aria-pressed="true"] + .pinned{display:flex}
 .say .B{display:none}
 [data-state="B"] .say .A,[data-state="C"] .say .A{display:none}
 [data-state="B"] .say .B,[data-state="C"] .say .B{display:inline}
 </style>
+<div class="saywrap">
 <button class="say" aria-label="Continue">
   <span class="name"><span class="A">Ser Aldric</span><span class="B">Mira</span></span>
   <span class="side" aria-hidden="true"><svg viewBox="0 0 120 150"><use href="#i-bust"/></svg></span>
@@ -142,6 +157,9 @@ button{font:inherit;color:inherit;cursor:pointer}
   </span>
   <span class="next" aria-hidden="true"></span>
 </button>
+<button class="pin" aria-pressed="false" aria-label="Remember this line"><i><svg aria-hidden="true"><use href="#i-pin"/></svg></i></button>
+<span class="pinned" role="status">Remembered</span>
+</div>
 
 <!-- ===== Choices ===== -->
 <style>
@@ -206,6 +224,31 @@ button{font:inherit;color:inherit;cursor:pointer}
   <button class="go">Begin battle</button>
 </section>
 
+<!-- ===== Chapter complete ===== -->
+<style>
+.done{display:none;flex:none;border-radius:9px;padding:12px;background:linear-gradient(#2a3042,#1b1f2b);border:1px solid var(--gold-lo);
+  box-shadow:0 0 0 2px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07)}
+[data-state="G"] .done{display:block}
+.done h2{font:600 21px/1.15 var(--serif);color:#f6efdc;margin:4px 0 8px}
+.done .saved{font-size:12px;color:var(--muted);margin-bottom:3px}
+.done .recap{font-size:14px;line-height:1.4;color:#e4dcc8;margin-bottom:12px}
+.done .acts{display:flex;gap:6px}
+.done .acts .go{flex:1.3}
+.plain{flex:1;min-height:48px;border-radius:9px;font:700 15px/1.1 var(--sans);color:var(--text);
+  background:linear-gradient(#2c3346,#222838);border:1px solid #3a4157;display:flex;align-items:center;justify-content:center;gap:6px}
+.plain svg{width:17px;height:17px}
+</style>
+<section class="done" aria-label="Chapter complete">
+  <p class="kicker"><svg aria-hidden="true"><use href="#i-notes"/></svg>Chapter 1 complete</p>
+  <h2>The Northern Road</h2>
+  <p class="saved">Saved to your notes:</p>
+  <p class="recap">You, Ser Aldric and Mira held the northern pass against six raiders until the eighth bell. Nobody knows who sent them.</p>
+  <div class="acts">
+    <button class="plain"><svg aria-hidden="true"><use href="#i-pen"/></svg>Edit recap</button>
+    <button class="go">Next chapter</button>
+  </div>
+</section>
+
 </div>
 
 <script>
@@ -213,6 +256,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   var app=document.querySelector('.app'), go=document.querySelectorAll('[data-go]');
   function show(s){ app.setAttribute('data-state',s); go.forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-go')===s); }); }
   go.forEach(function(b){ b.addEventListener('click',function(){ show(b.getAttribute('data-go')); }); });
+  var pin=document.querySelector('.pin'); pin.addEventListener('click',function(){ pin.setAttribute('aria-pressed', pin.getAttribute('aria-pressed')!=='true'); });
   show('A');
 })();
 </script>
