@@ -12,13 +12,19 @@ The approved look is docs/ui/reference/story-screen-mockup.html, chosen by the D
 ## Presentation tiers
 The mockup shows how paid tiers will change this screen later. Only tier 1 is built now.
 - Tier 1, tab A: text only.
-- Tier 2, tab C: one fixed picture of the speaker inside the dialogue box.
+- Tier 2, tab D: one fixed picture of the speaker inside the dialogue box.
 - Tier 3, tab E: a side portrait on the top left corner of the dialogue box that changes with the line's expression.
 - Tier 4: the tier 3 portrait with a moving mouth and blinking.
-- Tab D, the large centered portrait, is not used.
 - Tab F shows the hand-off to a battle, which is a later task.
 - The "Notes" button in the mockup's header is a later task. Do not show it until it does something.
 The layout must not change between tiers: pictures fill reserved space.
+
+## Writing your own action
+Planned for the AI storyteller, not built yet. Handwritten stories offer fixed choices only.
+- Tab B: when a scene allows it, a "Write your own..." row appears under the choices, with a dashed outline.
+- Tab C: tapping it replaces the choices with a text box, a character counter with a 200-character limit, a "Choices" button that returns to the choices, and a gold "Send" button.
+- A scene that allows free typing offers at most three fixed choices.
+- What the player writes is checked against the content rules in docs/DESIGN.md before the storyteller sees it, and each written action is a story turn that costs credits.
 
 ## Rules that always hold
 - At 320 by 568 the header, scene panel, dialogue box and all choices are visible without scrolling. It must also look right at 390 by 844.
