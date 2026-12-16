@@ -1,3 +1,4 @@
+.reader header h1 { font-size: 17px; }
 .story-card { text-align: left; padding: 16px; }
 .story-card h2 { margin: 0; color: var(--gold); font: 600 21px/1.2 var(--serif); }
 .story-card p { margin: 5px 0 16px; }
@@ -19,6 +20,7 @@
   letter-spacing: .13em;
 }
 .reader .scene {
+  background: linear-gradient(#171a23,#13151c);
   width: min(100%, 480px);
   flex: 1;
   min-height: 64px;
@@ -41,7 +43,7 @@
   font: 14px/1.45 var(--sans);
 }
 .history > div { flex: none; }
-.history p { margin: 12px 0 0; }
+.history p { margin: 9px 0 0; }
 .history strong {
   display: block;
   color: var(--gold-hi);
@@ -91,6 +93,7 @@
 }
 .reader .choices { flex-direction: column; }
 .reader .choices button {
+  font-weight: 600;
   flex: none;
   align-items: flex-start;
   text-align: left;
@@ -106,3 +109,35 @@
   .reader .turn { margin-top: 7px; }
   .dialogue { min-height: 98px; padding: 17px 13px; }
 }
+
+.fight {
+  text-align: left;
+  border-radius: 9px;
+  padding: 12px;
+  background: linear-gradient(#2a3042,#1b1f2b);
+  border: 1px solid var(--gold-lo);
+  box-shadow: 0 0 0 2px rgba(0,0,0,.45), inset 0 1px rgba(255,255,255,.07);
+}
+.fight .kicker {
+  font-size: 12px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.kicker svg { width: 16px; height: 16px; }
+.fight h2 {
+  font: 600 21px/1.15 var(--serif);
+  color: #f6efdc;
+  margin: 4px 0 8px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.fight ul { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 5px; }
+.fight li { display: flex; gap: 8px; align-items: center; }
+.fight li svg { width: 18px; height: 18px; color: var(--hp); flex-shrink: 0; }
+.fight li:last-child svg { color: #ff8a75; }
+.fight .primary { font-size: 15px; }

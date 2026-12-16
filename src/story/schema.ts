@@ -1,4 +1,5 @@
 import { z } from "zod";
+import battles from "../../data/battles/index.json";
 import vocab from "../../data/vocab.json";
 
 const text = z.string().trim().min(1);
@@ -16,6 +17,7 @@ const next = z.discriminatedUnion("type", [
     type: z.literal("choices"),
     choices: z.array(choice).min(2, "Provide at least two choices.").max(4, "Provide at most four choices."),
   }),
+  z.strictObject({ type: z.literal("battle"), battle: text, victory: text, defeat: text }),
   z.strictObject({ type: z.literal("goto"), scene: text }),
   z.strictObject({ type: z.literal("end"), ending: text }),
 ]);
@@ -23,7 +25,7 @@ const next = z.discriminatedUnion("type", [
 const scene = z.strictObject({ id: text, chapter: text, place: text, lines: z.array(line).min(1), next });
 
 export const storySchema = z.strictObject({
-  schema_version: z.literal("1.0"),
+  schema_version: z.enum(["1.0", "1.1"]),
   id: text, title: text, description: text,
   characters: z.array(z.strictObject({ id: text, name: text })),
   start: text, scenes: z.array(scene).min(1),
@@ -43,6 +45,11 @@ export const storySchema = z.strictObject({
       if (speaker && !speakers.has(speaker)) report(`Unknown speaker ${speaker} in ${id}.`);
     }
     const targets: string[] = [];
+    if (next.type === "battle") {
+      if (story.schema_version === "1.0") report("Battle scenes require story version 1.1.");
+      if (!battles.some(entry => entry.id === next.battle)) report(`Unknown battle ${next.battle} in ${id}.`);
+      targets.push(next.victory, next.defeat);
+    }
     if (next.type === "goto") targets.push(next.scene);
     if (next.type === "choices") {
       for (const option of next.choices) {
@@ -66,12 +73,19 @@ export const storySchema = z.strictObject({
   if (!story.scenes.some(s => s.next.type === "end")) report("The story needs an ending.");
 });
 
-export const saveSchema = z.strictObject({
-  schema_version: z.literal("1.0"),
+const progress = {
   story_id: text, scene_id: text, line_index: z.int().nonnegative(),
   choices: z.array(z.strictObject({ scene_id: text, choice_id: text })),
   finished: z.boolean(), updated_at: z.iso.datetime(),
-});
+};
+
+const battleRecord = z.strictObject({ scene_id: text, outcome: z.enum(["victory", "defeat"]) });
+export const saveSchema = z.discriminatedUnion("schema_version", [
+  z.strictObject({ ...progress, schema_version: z.literal("1.0") }),
+  z.strictObject({ ...progress, schema_version: z.literal("1.1"), battles: z.array(battleRecord) }),
+]).transform(save => save.schema_version === "1.0"
+  ? { ...save, schema_version: "1.1" as const, battles: [] }
+  : save);
 
 export type Story = z.infer<typeof storySchema>;
 export type SavedStory = z.infer<typeof saveSchema>;

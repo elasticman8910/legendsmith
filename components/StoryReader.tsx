@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { goals } from "./battleGoals";
+import { useStory } from "./StorySession";
 import { Icon } from "./BattleIcon";
-import type { Story, SavedStory } from "../src/story/schema";
-import { loadStory, saveStory } from "../src/story/storage";
 import {
   advance, choose, currentLine, currentScene, earlierLines, ending, startStory, visibleChoices,
 } from "../src/story/reader";
@@ -13,29 +13,19 @@ function now() {
   return new Date().toISOString();
 }
 
-export default function StoryReader({ story }: { story: Story }) {
-  const [progress, setProgress] = useState<SavedStory | null>(null);
-  useEffect(() => {
-    let active = true;
-    loadStory(story).then(saved => {
-      if (!active) return;
-      const initial = saved ?? startStory(story, now());
-      setProgress(initial);
-      if (!saved) void saveStory(initial);
-    });
-    return () => { active = false; };
-  }, [story]);
+export default function StoryReader() {
+  const { story, progress, update, battle, setStarted } = useStory();
+  const router = useRouter();
 
-  function update(next: SavedStory) {
-    setProgress(next);
-    void saveStory(next);
+  function beginBattle() {
+    setStarted(true);
+    router.push(`/story/${story.id}/battle`);
   }
 
   function name(id: string) {
     return id === "char_player" ? "You" : story.characters.find(c => c.id === id)?.name;
   }
 
-  if (!progress) return <main className="reader" aria-busy="true" />;
   const scene = currentScene(story, progress);
   const history = earlierLines(story, progress);
   const line = currentLine(story, progress);
@@ -79,6 +69,24 @@ export default function StoryReader({ story }: { story: Story }) {
               </button>
             ))}
           </div>
+        )}
+        {battle?.initialState && (
+          <section className="fight" aria-label="Battle ahead">
+            <div className="kicker">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M4 4l11 11M4 4v4M4 4h4M13 17l4-4M16 19l3-3M18 21l3-3M20 4L9 15M20 4v4M20 4h-4M11 17l-4-4M8 19l-3-3" />
+              </svg>
+              Battle ahead
+            </div>
+            <h2>{battle.title}</h2>
+            <ul>
+              <li><Icon name="flag" />Win: {goals(battle.initialState, "win")}</li>
+              <li><Icon name="loss" />Lose: {goals(battle.initialState, "lose") || "all allies are out"}</li>
+            </ul>
+            <div className="actions">
+              <button className="primary" onClick={beginBattle}>Begin battle</button>
+            </div>
+          </section>
         )}
         {end && (
           <div className="panel ending">
