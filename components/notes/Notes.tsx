@@ -135,7 +135,7 @@ export default function Notes() {
               <button key={name} aria-pressed={i === tab} onClick={() => show({}, true, i)}>{name}</button>
             ))}
           </div>
-          <div className="list" key={tab} inert={!!confirming}><List tab={tab} open={show} /></div>
+          <div className="list" data-tab={tabs[tab]} key={tab} inert={!!confirming}><List tab={tab} open={show} /></div>
           {confirming && note ? (
             <section className="confirm" role="alertdialog" aria-labelledby="delete-title">
               <h2 id="delete-title">{editor?.type === "history" ? "Delete this history line?" : `Delete "${note.name}"?`}</h2>
