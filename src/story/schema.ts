@@ -1,3 +1,4 @@
+import { memory, noteInput, recapInput, rememberEntry, validateNotes } from "./noteSchema";
 import { z } from "zod";
 import battles from "../../data/battles/index.json";
 import vocab from "../../data/vocab.json";
@@ -19,13 +20,17 @@ const next = z.discriminatedUnion("type", [
   }),
   z.strictObject({ type: z.literal("battle"), battle: text, victory: text, defeat: text }),
   z.strictObject({ type: z.literal("goto"), scene: text }),
-  z.strictObject({ type: z.literal("end"), ending: text }),
+  z.strictObject({ type: z.literal("end"), ending: text, recap: recapInput.optional() }),
 ]);
 
-const scene = z.strictObject({ id: text, chapter: text, place: text, lines: z.array(line).min(1), next });
+const scene = z.strictObject({
+  remember: z.array(rememberEntry).optional(),
+  id: text, chapter: text, place: text, lines: z.array(line).min(1), next,
+});
 
 export const storySchema = z.strictObject({
-  schema_version: z.enum(["1.0", "1.1"]),
+  schema_version: z.enum(["1.0", "1.1", "1.2"]),
+  notes: z.array(noteInput).optional(),
   id: text, title: text, description: text,
   characters: z.array(z.strictObject({ id: text, name: text })),
   start: text, scenes: z.array(scene).min(1),
@@ -63,6 +68,11 @@ export const storySchema = z.strictObject({
     }
     exits.set(id, targets);
   }
+  if (story.schema_version !== "1.2" && (story.notes || story.scenes.some(scene =>
+    scene.remember || (scene.next.type === "end" && scene.next.recap)))) {
+    report("Story notes require version 1.2.");
+  }
+  validateNotes(story, speakers, exits, report);
   const reachable = new Set([story.start]);
   for (const id of reachable) {
     for (const target of exits.get(id) ?? []) reachable.add(target);
@@ -80,13 +90,15 @@ const progress = {
 };
 
 const battleRecord = z.strictObject({ scene_id: text, outcome: z.enum(["victory", "defeat"]) });
+const currentSave = z.strictObject({
+  ...progress, schema_version: z.literal("1.2"), battles: z.array(battleRecord), ...memory,
+});
 export const saveSchema = z.discriminatedUnion("schema_version", [
   z.strictObject({ ...progress, schema_version: z.literal("1.0") }),
   z.strictObject({ ...progress, schema_version: z.literal("1.1"), battles: z.array(battleRecord) }),
-]).transform(save => save.schema_version === "1.0"
-  ? { ...save, schema_version: "1.1" as const, battles: [] }
-  : save);
+  currentSave,
+]);
 
 export type Story = z.infer<typeof storySchema>;
-export type SavedStory = z.infer<typeof saveSchema>;
+export type SavedStory = z.infer<typeof currentSave>;
 export type StoryLine = z.infer<typeof line>;

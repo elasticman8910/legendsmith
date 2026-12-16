@@ -3,12 +3,12 @@
 The approved look is docs/ui/reference/story-screen-mockup.html, chosen by the Director on 2026-12-15. It uses the same colors, fonts, panels and buttons as the battle screen. Where this document and the mockup disagree, this document wins.
 
 ## Order of the screen, top to bottom
-1. Header: "Stories" back link on the left, story title centered, chapter line under it.
+1. Header: "Stories" back link on the left, story title centered, chapter line under it and Notes on the right.
 2. Scene panel: the place line in gold capitals, then the earlier lines of the current scene, newest at the bottom. When they do not fit, the oldest fade out at the top.
 3. Dialogue box: the current line. A spoken line shows the speaker's name on a gold tab on the box's top edge. Narration has no tab and is italic serif. A small gold arrow shows there is more. Tapping anywhere on the box moves on.
 4. Choices, when the scene offers them: one button per choice under the dialogue box, all with equal weight. The arrow is hidden.
 5. After the last line of a battle scene, the Battle ahead card replaces the dialogue box. It shows the battle title, win and lose objectives, and a gold "Begin battle" button.
-6. At the end of the story: an end card in place of the dialogue box, with "The end" in gold capitals, the ending text, and two buttons, "Start over" and "Stories".
+6. At the end of the story: an end card in place of the dialogue box, with "The end" in gold capitals, the ending text, the saved recap under "Saved to your notes" when available, and two buttons, "Start over" and "Stories".
 
 ## Presentation tiers
 The mockup shows how paid tiers will change this screen later. Only tier 1 is built now.
@@ -17,7 +17,7 @@ The mockup shows how paid tiers will change this screen later. Only tier 1 is bu
 - Tier 3, tab E: a side portrait on the top left corner of the dialogue box that changes with the line's expression.
 - Tier 4: the tier 3 portrait with a moving mouth and blinking.
 - Tab F is built. It shows the hand-off to a battle.
-- The "Notes" button in the mockup's header is a later task. Do not show it until it does something.
+- Notes opens [the story notes](NOTES_SCREEN.md) and preserves the current line.
 The layout must not change between tiers: pictures fill reserved space.
 
 ## Returning from a battle

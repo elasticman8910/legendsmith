@@ -56,7 +56,9 @@ Planned for Phase 6. A module is an optional rule set that a battle can switch o
 - A second battle engine with menu-based turn combat, using the same battle config and battle summary. The battle part of the game must stay replaceable.
 
 ## Editable story state
-Planned for Phase 4. The story's important facts (characters, places, relationships, inventory, open plot threads) are kept as structured data, not only as chat history, so the story does not drift. The player can view and edit this state at any time, and the storyteller must respect the edits.
+Each saved story keeps notes about people, places, items and open or completed threads, along with person histories and chapter recaps. Adding or editing a note or editing a recap locks it. The story cannot overwrite a locked entry unless the player unlocks it. It can still add history to a locked person.
+
+The storyteller will read the notes, recaps of finished chapters, a summary of the older part of the current chapter and the recent scenes in full. Older text will be compressed silently. The player sees no context meter.
 
 ## Presentation tiers
 Planned, not built. The same saved story plays at every tier; a tier only changes how a scene is shown. Tier 1: text only. Tier 2: one fixed picture of each character in the dialogue box. Tier 3: a side portrait that changes with the line's expression. Tier 4: the side portrait with a moving mouth and blinking, made by repainting only the mouth and eyes of each expression picture, with the mouth and eye areas found automatically and adjustable by hand. Character pictures are AI-generated from the player's own description of the character. Expression prompts are written by the game and cannot be edited by players. Players can reroll a picture and can report a bad one. A player's tier and credits are stored on the server, never in the browser. Credits meter usage: story turns and every picture generated, including rerolls.

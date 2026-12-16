@@ -1,3 +1,4 @@
+import { startingMemory } from "./notes";
 import { saveSchema, type SavedStory, type Story } from "./schema";
 import { fitsStory } from "./reader";
 
@@ -10,7 +11,13 @@ export async function loadStory(story: Story): Promise<SavedStory | null> {
     const raw = localStorage.getItem(key(story.id));
     if (!raw) return null;
     const result = saveSchema.safeParse(JSON.parse(raw));
-    return result.success && fitsStory(story, result.data) ? result.data : null;
+    if (!result.success) return null;
+    const data = result.data;
+    const save: SavedStory = data.schema_version === "1.2" ? data : {
+      ...data, ...startingMemory(story), schema_version: "1.2",
+      battles: data.schema_version === "1.0" ? [] : data.battles,
+    };
+    return fitsStory(story, save) ? save : null;
   } catch {
     return null;
   }

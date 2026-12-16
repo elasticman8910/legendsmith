@@ -141,3 +141,22 @@
 .fight li svg { width: 18px; height: 18px; color: var(--hp); flex-shrink: 0; }
 .fight li:last-child svg { color: #ff8a75; }
 .fight .primary { font-size: 15px; }
+
+.reader .notes-link {
+  inset: 1px -4px auto auto;
+  min-width: 44px;
+  padding: 0 6px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  font-size: 12px;
+}
+.notes-link svg { width: 20px; height: 20px; }
+.saved-recap {
+  text-align: left;
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.saved-recap strong { display: block; color: var(--gold); margin-bottom: 4px; }
+.saved-recap span { display: block; max-height: 31svh; overflow: auto; overflow-wrap: anywhere; }

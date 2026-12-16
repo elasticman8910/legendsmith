@@ -11,7 +11,7 @@
 | 6 | Full loop and mechanic modules | Not started |
 
 ## Phase 4 progress
-The handwritten reader saves progress and supports branching choices. In The Pass at Dusk, choosing to hold the pass leads to a playable battle. Victory and defeat lead to different scenes. The storyteller and editable story state are still planned.
+The handwritten reader saves progress and supports branching choices. In The Pass at Dusk, choosing to hold the pass leads to a playable battle. Victory and defeat lead to different scenes. The reader now keeps editable notes, person histories and chapter recaps. The AI storyteller is still planned.
 
 ## Phase 3 result
 On 2026-12-15 the Director played and won all four handwritten battles and judged the difficulty right: not easy, and winnable with good strategy. No balance changes were needed.
