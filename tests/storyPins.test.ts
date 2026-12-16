@@ -60,6 +60,9 @@ test("the 20-line limit skips automatic pins permanently and rejects oversized s
 
 test("version 1.3 permits a pin on the first narration but 1.2 does not", () => {
   const draft = structuredClone(story);
+  draft.schema_version = "1.3";
+  draft.scenes = draft.scenes.filter(s => !s.id.startsWith("hold_victory_"));
+  draft.scenes[1].next = { type: "battle", battle: "hold-the-pass", victory: "hold_victory", defeat: "hold_defeat" };
   draft.scenes[0].lines[0].pin = true;
   expect(startStory(storySchema.parse(draft), now).pins).toEqual(manual.pins);
   draft.schema_version = "1.2";

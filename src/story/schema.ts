@@ -1,7 +1,6 @@
-import { pinFields } from "./pins";
-import { memory, noteInput, recapInput, rememberEntry, validateNotes } from "./noteSchema";
+import { noteInput, recapInput, rememberEntry, validateNotes } from "./noteSchema";
 import { z } from "zod";
-import battles from "../../data/battles/index.json";
+import { loadBattle } from "../translate/battleIndex";
 import vocab from "../../data/vocab.json";
 
 const text = z.string().trim().min(1);
@@ -15,12 +14,22 @@ const line = z.union([
 ], { error: "Use narration without an expression or a speaker with a valid expression." });
 
 const choice = z.strictObject({ id: text, text, goto: text });
+const route = z.union([
+  text,
+  z.array(z.strictObject({ if_fallen: text.optional(), goto: text })).min(1)
+    .refine(entries => entries.every((entry, i) => !!entry.if_fallen === (i < entries.length - 1)),
+      "Only the last battle exit must be unconditional."),
+]);
+const battleInstruction = z.strictObject({
+  type: z.literal("battle"), battle: text, victory: route, defeat: route,
+  cast: z.record(text, text).optional(), chapter: z.int().positive().optional(),
+});
 const next = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal("choices"),
     choices: z.array(choice).min(2, "Provide at least two choices.").max(4, "Provide at most four choices."),
   }),
-  z.strictObject({ type: z.literal("battle"), battle: text, victory: text, defeat: text }),
+  battleInstruction,
   z.strictObject({ type: z.literal("goto"), scene: text }),
   z.strictObject({ type: z.literal("end"), ending: text, recap: recapInput.optional() }),
 ]);
@@ -31,7 +40,7 @@ const scene = z.strictObject({
 });
 
 export const storySchema = z.strictObject({
-  schema_version: z.enum(["1.0", "1.1", "1.2", "1.3"]),
+  schema_version: z.enum(["1.0", "1.1", "1.2", "1.3", "1.4"]),
   notes: z.array(noteInput).optional(),
   id: text, title: text, description: text,
   characters: z.array(z.strictObject({ id: text, name: text })),
@@ -49,14 +58,32 @@ export const storySchema = z.strictObject({
   const exits = new Map<string, string[]>();
   for (const { id, lines, next } of story.scenes) {
     for (const { speaker, pin } of lines) {
-      if (pin && story.schema_version !== "1.3") report("Pinned lines require story version 1.3.");
+      if (pin && !["1.3", "1.4"].includes(story.schema_version)) report("Pinned lines require story version 1.3.");
       if (speaker && !speakers.has(speaker)) report(`Unknown speaker ${speaker} in ${id}.`);
     }
     const targets: string[] = [];
     if (next.type === "battle") {
       if (story.schema_version === "1.0") report("Battle scenes require story version 1.1.");
-      if (!battles.some(entry => entry.id === next.battle)) report(`Unknown battle ${next.battle} in ${id}.`);
-      targets.push(next.victory, next.defeat);
+      const result = loadBattle(next.battle)?.result;
+      if (!result?.ok) report(`Unknown battle ${next.battle} in ${id}.`);
+      const allies = result?.ok ? result.config.units.filter(u => u.faction === "ally") : [];
+      const cast = Object.entries(next.cast ?? {});
+      if (cast.length && !next.chapter) report("A battle cast requires a chapter.");
+      if (story.schema_version !== "1.4" && (next.cast || next.chapter ||
+          Array.isArray(next.victory) || Array.isArray(next.defeat))) report("Battle casts and branches require 1.4.");
+      for (const [unit, character] of cast) {
+        if (!allies.some(a => a.id === unit)) report(`Cast unit ${unit} must be an ally in ${next.battle}.`);
+        if (!speakers.has(character)) report(`Unknown cast character ${character} in ${id}.`);
+      }
+      for (const exit of [next.victory, next.defeat]) {
+        if (typeof exit === "string") targets.push(exit);
+        else for (const entry of exit) {
+          if (entry.if_fallen && !cast.some(([, c]) => c === entry.if_fallen)) {
+            report(`Character ${entry.if_fallen} is outside the cast in ${id}.`);
+          }
+          targets.push(entry.goto);
+        }
+      }
     }
     if (next.type === "goto") targets.push(next.scene);
     if (next.type === "choices") {
@@ -86,23 +113,7 @@ export const storySchema = z.strictObject({
   if (!story.scenes.some(s => s.next.type === "end")) report("The story needs an ending.");
 });
 
-const progress = {
-  story_id: text, scene_id: text, line_index: z.int().nonnegative(),
-  choices: z.array(z.strictObject({ scene_id: text, choice_id: text })),
-  finished: z.boolean(), updated_at: z.iso.datetime(),
-};
-
-const battleRecord = z.strictObject({ scene_id: text, outcome: z.enum(["victory", "defeat"]) });
-const previousSave = z.strictObject({
-  ...progress, schema_version: z.literal("1.2"), battles: z.array(battleRecord), ...memory,
-});
-const currentSave = previousSave.extend({ schema_version: z.literal("1.3"), ...pinFields });
-export const saveSchema = z.discriminatedUnion("schema_version", [
-  z.strictObject({ ...progress, schema_version: z.literal("1.0") }),
-  z.strictObject({ ...progress, schema_version: z.literal("1.1"), battles: z.array(battleRecord) }),
-  previousSave, currentSave,
-]);
-
+export { saveSchema, type SavedStory } from "./saveSchema";
 export type Story = z.infer<typeof storySchema>;
-export type SavedStory = z.infer<typeof currentSave>;
 export type StoryLine = z.infer<typeof line>;
+export type BattleInstruction = z.infer<typeof battleInstruction>;

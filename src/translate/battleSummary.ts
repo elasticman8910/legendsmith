@@ -1,3 +1,4 @@
+import { objectName, wasDefeated } from "./battleWords";
 import { z } from "zod";
 import { isInBattle, type BattleState, type BattleUnit } from "../engine/core/battleState";
 import { loadRegistries } from "./registries";
@@ -87,11 +88,12 @@ function keyEvents(state: BattleState) {
     const unit = units.get(entry.targetId)!;
     if (entry.defeated) {
       const attacker = units.get(entry.attackerId)!;
-      const detail = `defeated by ${attacker.name} on turn ${turn}`;
+      const cause = `by ${objectName(attacker.name)} on turn ${turn}`;
+      const detail = unit.name === "You" ? `were defeated ${cause}` : `defeated ${cause}`;
       if (unit === failed) {
         candidates.push({
           priority: 0, turn, index,
-          event: { tag: "objective_failed", unit_id: unit.id, detail: `${unit.name} was ${detail}` },
+          event: { tag: "objective_failed", unit_id: unit.id, detail: `${wasDefeated(unit.name)} ${cause}` },
         });
         return;
       }
@@ -116,7 +118,7 @@ function keyEvents(state: BattleState) {
     .sort((a, b) => a.priority - b.priority || a.turn - b.turn || a.index - b.index)
     .map(candidate => candidate.event);
   if (failed && !events.some(event => event.tag === "objective_failed")) {
-    const detail = failed.defeated ? `${failed.name} was defeated` : `${failed.name} fled`;
+    const detail = failed.defeated ? wasDefeated(failed.name) : `${failed.name} fled`;
     events.unshift({ tag: "objective_failed", unit_id: failed.id, detail });
   }
   return events.slice(0, 6);

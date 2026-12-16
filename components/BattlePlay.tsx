@@ -7,6 +7,8 @@ import BattleBack from "./BattleBack";
 import { Badge, Icon } from "./BattleIcon";
 import { goals } from "./battleGoals";
 import { latestEvent } from "./latestEvent";
+import { attackText, label, lethalText, objectName } from "../src/translate/battleWords";
+import { summarizeBattle, type BattleSummary as Summary } from "../src/translate/battleSummary";
 import BattleSummary from "./BattleSummary";
 import { DOUBLE_TAP_MS, isDoubleTap, type GridTap } from "./gridTap";
 import { useEffect, useRef, useState } from "react";
@@ -39,7 +41,7 @@ type Props = {
   initialState: BattleState | null;
   messages: string[];
   storyHref?: string;
-  resultActions?: (outcome: "victory" | "defeat", restart: () => void) => React.ReactNode;
+  resultActions?: (summary: Summary, restart: () => void) => React.ReactNode;
 };
 
 export default function BattlePlay({ title, initialState, messages, storyHref, resultActions }: Props) {
@@ -55,6 +57,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   const sheet = focus?.kind === "skills";
   const skillId = focus?.kind === "skill" ? focus.skillId : null;
   const skillPreview = state && skillId && focused ? previewSkill(state, skillId, focused.id) : null;
+  const result = state?.outcome ? summarizeBattle(state) : null;
   const dead = state && keyDeath(state);
   const options = state && selected ? attackOptions(state, selected.id) : [];
   const aiming = !!skillId || focus?.kind === "attack" || focus?.kind === "shortcut";
@@ -181,12 +184,11 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                   <div className={preview.friendly ? "attack-preview warning" : "attack-preview"} aria-live="polite">
                     {preview.friendly && <strong><Icon name="warning" />Warning: an ally will be hit! </strong>}
                     <div>
-                      {preview.hit === focused
-                        ? `${selected.name} attacks ${focused.name}`
-                        : `${selected.name}'s shot at ${focused.name} will hit ${preview.hit.name} instead`}
+                      {attackText(label(selected.name), label(focused.name), label(preview.hit.name), preview.hit !== focused)}
                       {`: ${preview.damage} damage`}
-                      {preview.defeats ? (state.rules.defeat_rule !== "downed" ? ", defeats it"
-                        : preview.hit.downCount === 1 ? ", kills immediately" : ", knocks it down") : ` (${preview.hit.hp} to ${preview.targetHpAfter} HP)`}
+                      {preview.defeats
+                        ? ", " + lethalText(selected.name, preview.hit.name, state.rules.defeat_rule === "downed", preview.hit.downCount)
+                        : ` (${preview.hit.hp} to ${preview.targetHpAfter} HP)`}
                     </div>
                     {!preview.friendly && (
                       <div className="damage-bar" aria-hidden="true">
@@ -204,7 +206,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                         <Badge unit={shown} />
                         <div>
                           <div>
-                            {inspecting && "Inspecting "}{shown.name} · HP {shown.hp}/{shown.maxHp}
+                            {inspecting ? "Inspecting " + objectName(label(shown.name)) : label(shown.name)} · HP {shown.hp}/{shown.maxHp}
                             {!inspecting && shown.hasMoved && " · Moved"}
                             {!inspecting && <strong> · {remainingActions(state, shown, options.length > 0)}</strong>}
                           </div>
@@ -266,16 +268,16 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
               <div><Icon name="loss" />Lose: {goals(state, "lose") || "all allies are out"}</div>
             </section>
           )}
-          {state.outcome && !dead && (
+          {result && !dead && (
             <div className="actions">
-              {resultActions ? resultActions(state.outcome, () => apply(initialState)) : (
+              {resultActions ? result.ok && resultActions(result.summary, () => apply(initialState)) : (
                 <button onClick={() => apply(initialState)}>
                   <Icon name="restart" />Restart battle
                 </button>
               )}
             </div>
           )}
-          {state.outcome && <BattleSummary state={state} />}
+          {result && <BattleSummary state={state} result={result} />}
         </section>
       )}
       <div className="status" role="status">

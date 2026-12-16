@@ -1,12 +1,19 @@
+import { label } from "../src/translate/battleWords";
 import type { BattleState } from "../src/engine/core/battleState";
-import { summarizeBattle } from "../src/translate/battleSummary";
+import type { summarizeBattle } from "../src/translate/battleSummary";
 
-export default function BattleSummary({ state }: { state: BattleState }) {
-  const result = summarizeBattle(state);
+export default function BattleSummary({ state, result }: { state: BattleState; result: ReturnType<typeof summarizeBattle> }) {
   if (!result.ok) return <div role="alert">{result.error}</div>;
 
   const { summary } = result;
-  const names = new Map(state.units.map(unit => [unit.id, unit.name]));
+  const names = new Map(state.units.map(unit => [unit.id, label(unit.name)]));
+  function displayDetail(text: string) {
+    for (const unit of state.units) {
+      const short = names.get(unit.id)!;
+      if (short !== unit.name) text = text.replaceAll(unit.name, short);
+    }
+    return text;
+  }
   return (
     <section className="battle-summary">
       <h3>Battle summary</h3>
@@ -14,7 +21,7 @@ export default function BattleSummary({ state }: { state: BattleState }) {
       <ul>
         {summary.key_events.map(({ unit_id, tag, detail }) => (
           <li key={tag + unit_id}>
-            {tag === "objective_failed" ? detail : `${names.get(unit_id)} ${detail}`}
+            {tag === "objective_failed" ? displayDetail(detail) : `${names.get(unit_id)} ${displayDetail(detail)}`}
           </li>
         ))}
       </ul>

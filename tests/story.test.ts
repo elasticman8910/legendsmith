@@ -89,7 +89,7 @@ test.each([
     if (pendingBattle(story, save)) {
       expect(line).toBeNull();
       expect(outcome).toBeDefined();
-      const next = continueStory(story, save, outcome!, now);
+      const next = continueStory(story, save, { outcome: outcome!, turns: 8, unit_fates: {} }, now);
       expect(save).toEqual(before);
       expect(next).toMatchObject({ scene_id: "hold_" + outcome, line_index: 0 });
       expect(earlierLines(story, next)).toEqual([]);
@@ -117,7 +117,7 @@ test.each([
     }
     expect(fitsStory(story, save)).toBe(true);
   }
-  expect(save.battles).toEqual(outcome ? [{ scene_id: "hold", outcome }] : []);
+  expect(save.battles).toEqual(outcome ? [{ scene_id: "hold", outcome, turns: 8, fallen: [] }] : []);
   expect(save.choices.map(c => c.choice_id)).toEqual(path);
   expect(ending(story, save)).toBe(text);
   expect(currentLine(story, save)).toBeNull();
@@ -130,7 +130,7 @@ test("a jump enters the next scene without carrying over earlier lines", () => {
   draft.scenes[2].next = { type: "goto", scene: "gate" };
   const save = { ...startStory(draft, now), line_index: 8 };
   const hold = choose(draft, save, "hold", now);
-  const wait = continueStory(draft, { ...hold, line_index: 4 }, "victory", now);
+  const wait = continueStory(draft, { ...hold, line_index: 4 }, { outcome: "victory", turns: 8, unit_fates: {} }, now);
   const gate = advance(draft, { ...wait, line_index: 2 }, now);
   expect(gate).toMatchObject({ scene_id: "gate", line_index: 0 });
   expect(earlierLines(draft, gate)).toEqual([]);
@@ -139,6 +139,10 @@ test("a jump enters the next scene without carrying over earlier lines", () => {
 
 test("1.0 stories still load but cannot declare a battle", () => {
   const legacy = structuredClone(story);
+  legacy.scenes = legacy.scenes.filter(s => !s.id.startsWith("hold_victory_"));
+  legacy.scenes[1].next = { type: "battle", battle: "hold-the-pass", victory: "hold_victory", defeat: "hold_defeat" };
+  legacy.schema_version = "1.3";
+  expect(storySchema.parse(legacy)).toEqual(legacy);
   for (const scene of legacy.scenes) for (const line of scene.lines) delete line.pin;
   legacy.schema_version = "1.2";
   expect(storySchema.parse(legacy)).toEqual(legacy);
@@ -161,7 +165,7 @@ test("1.0 stories still load but cannot declare a battle", () => {
 test("requires an indexed battle and two real exits, both counted for reachability", () => {
   const next = story.scenes[1].next;
   if (next.type !== "battle") throw new Error("Expected Hold the Pass");
-  expect(storySchema.parse(story).scenes.filter(s => s.next.type === "end")).toHaveLength(4);
+  expect(storySchema.parse(story).scenes.filter(s => s.next.type === "end")).toHaveLength(6);
   rejects(s => { s.scenes[1].next = { ...next, battle: "missing" }; }, /unknown battle/i);
   for (const exit of ["victory", "defeat"]) {
     rejects(s => { s.scenes[1].next = { ...next, [exit]: "missing" }; }, /unknown destination/i);
@@ -180,7 +184,7 @@ test("battle card replaces the last line only after it is read and cannot advanc
   const last = { ...atBattle(), line_index: 3 };
   expect(currentLine(story, last)?.text).toBe("The first torch rounds the bend.");
   expect(pendingBattle(story, last)).toBeNull();
-  expect(continueStory(story, last, "victory", now)).toBe(last);
+  expect(continueStory(story, last, { outcome: "victory", turns: 8, unit_fates: {} }, now)).toBe(last);
   const card = advance(story, last, now);
   expect(pendingBattle(story, card)?.battle).toBe("hold-the-pass");
   expect(earlierLines(story, card).at(-1)).toEqual(currentLine(story, last));
@@ -193,8 +197,8 @@ test("battle card replaces the last line only after it is read and cannot advanc
 test("replay requires every battle record to match the route in order, including repeated battles", () => {
   const draft = structuredClone(story);
   draft.scenes[2].next = { type: "battle", battle: "hold-the-pass", victory: "runner", defeat: "gate" };
-  const first = continueStory(draft, atBattle(), "victory", now);
-  const second = continueStory(draft, { ...first, line_index: 3 }, "defeat", now);
+  const first = continueStory(draft, atBattle(), { outcome: "victory", turns: 8, unit_fates: {} }, now);
+  const second = continueStory(draft, { ...first, line_index: 3 }, { outcome: "defeat", turns: 8, unit_fates: {} }, now);
   expect(fitsStory(draft, second)).toBe(true);
   expect(fitsStory(draft, { ...second, scene_id: "runner" })).toBe(false);
   expect(fitsStory(draft, { ...second, battles: first.battles })).toBe(false);

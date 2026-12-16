@@ -1,0 +1,57 @@
+// Keep names intact in state and raw summaries. Limit only inline labels.
+export function label(name: string) {
+  const letters = Array.from(name);
+  // Wide capitals and full-width scripts need more space in a phone preview.
+  const limit = /[MW]{3}|[\u3000-\u9fff]/u.test(name) ? 8 : 15;
+  return letters.length > limit ? letters.slice(0, limit - 1).join("") + "…" : name;
+}
+
+export function objectName(name: string) {
+  return name === "You" ? "you" : name;
+}
+
+export function shot(name: string, target: string) {
+  return `${name === "You" ? "Your" : name + "'s"} shot at ${objectName(target)}`;
+}
+
+export function attackText(name: string, aimed: string, hit: string, intercepted: boolean) {
+  if (intercepted) return `${shot(name, aimed)} will hit ${objectName(hit)} instead`;
+  return `${name} ${name === "You" ? "attack" : "attacks"} ${objectName(aimed)}`;
+}
+
+export function lethalText(name: string, hit: string, downedRule: boolean, count: number) {
+  if (hit === "You") {
+    if (!downedRule) return "defeats you";
+    return count === 1 ? "kills you immediately" : "knocks you down";
+  }
+  if (name === "You") {
+    if (!downedRule) return "you defeat the target";
+    return count === 1 ? "you kill the target immediately" : "you knock the target down";
+  }
+  if (!downedRule) return "defeats it";
+  return count === 1 ? "kills immediately" : "knocks it down";
+}
+
+export function skillsTitle(name: string) {
+  return name === "You" ? "Your skills" : name + "’s skills";
+}
+
+export function skillText(name: string, skill: string, target: string, self: boolean) {
+  const aim = self && name === "You" ? "yourself" : objectName(target);
+  return `${name} ${name === "You" ? "use" : "uses"} ${skill} on ${aim}`;
+}
+
+export function recovery(name: string, revive: boolean) {
+  if (name === "You") return revive ? "You get up" : "You heal";
+  return name + (revive ? " gets up" : " heals");
+}
+
+export function deathText(name: string, story: boolean) {
+  const player = name === "You";
+  const sentence = player ? "You have died." : `${name} has died.`;
+  return story ? sentence + ` The story cannot go on without ${player ? "you" : "them"}.` : sentence;
+}
+
+export function wasDefeated(name: string) {
+  return name === "You" ? "You were defeated" : name + " was defeated";
+}

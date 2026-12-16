@@ -1,5 +1,6 @@
 import { startingMemory } from "./notes";
-import { saveSchema, type SavedStory, type Story } from "./schema";
+import { saveSchema, type SavedStory } from "./saveSchema";
+import type { Story } from "./schema";
 import { fitsStory } from "./reader";
 
 function key(id: string) {
@@ -13,9 +14,11 @@ export async function loadStory(story: Story): Promise<SavedStory | null> {
     const result = saveSchema.safeParse(JSON.parse(raw));
     if (!result.success) return null;
     const data = result.data;
-    const save: SavedStory = data.schema_version === "1.3" ? data : {
-      ...startingMemory(story), ...data, schema_version: "1.3", pins: [], attempted_pins: [],
-      battles: data.schema_version === "1.0" ? [] : data.battles,
+    const save: SavedStory = data.schema_version === "1.4" ? data : {
+      ...startingMemory(story), pins: [], attempted_pins: [], ...data, schema_version: "1.4",
+      battles: data.schema_version === "1.0" ? [] : data.battles.map(record => ({
+        ...record, turns: null, fallen: [],
+      })),
     };
     return fitsStory(story, save) ? save : null;
   } catch {

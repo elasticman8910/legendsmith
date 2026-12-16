@@ -50,7 +50,7 @@ export function StorySession({ story, battles, children }: {
 
   if (!progress) return <main className="reader" aria-busy="true" />;
   const pending = pendingBattle(story, progress);
-  const battle = battles.find(item => item.id === pending?.battle);
+  const battle = pending ? battles.find(item => item.id === progress.scene_id) : undefined;
   return (
     <Context.Provider value={{ story, progress, update, battle, started, setStarted }}>
       {children}

@@ -44,6 +44,12 @@
 }
 .history > div { flex: none; }
 .history p { margin: 9px 0 0; }
+.history strong, .dialogue strong {
+  max-width: calc(100% - 70px);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .history strong {
   display: block;
   color: var(--gold-hi);

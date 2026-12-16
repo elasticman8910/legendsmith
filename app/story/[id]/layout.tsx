@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { StorySession } from "../../../components/StorySession";
-import { prepareBattle } from "../../../src/translate/prepareBattle";
+import { prepareStoryBattle } from "../../../src/story/storyBattle";
 import { stories } from "../../../src/story/catalog";
 import "../story.css";
 
@@ -22,11 +22,9 @@ export default async function StoryLayout({ params, children }: {
       </main>
     );
   }
-  const battles = story.scenes.flatMap(({ next }) => {
+  const battles = story.scenes.flatMap(({ id, next }) => {
     if (next.type !== "battle") return [];
-    const battle = prepareBattle(next.battle);
-    if (!battle?.initialState) throw new Error(`Cannot prepare battle ${next.battle}`);
-    return [{ id: next.battle, ...battle }];
+    return [{ id, ...prepareStoryBattle(story, next) }];
   });
   return <StorySession key={id} story={story} battles={battles}>{children}</StorySession>;
 }

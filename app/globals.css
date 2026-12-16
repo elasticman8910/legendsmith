@@ -236,7 +236,8 @@ header h1 { margin-inline: 78px; }
 .battle-summary ul { padding-left: 20px; }
 .battle-summary dl { margin: 6px 0; }
 .battle-summary dl div { display: flex; justify-content: space-between; }
-.battle-summary dd { margin: 0; color: var(--muted); }
+.battle-summary dt { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.battle-summary dd { flex: none; margin: 0; color: var(--muted); }
 .battle-summary summary { line-height: 44px; cursor: pointer; }
 .battle-summary pre { white-space: pre-wrap; font-size: 13px; }
 
@@ -271,6 +272,8 @@ header h1 { margin-inline: 78px; }
   justify-content: space-between;
   align-items: baseline;
 }
+.skill-list h2 span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.skill-list h2 small { flex: none; margin-left: 4px; }
 .skill-list small { display: block; font: 12px/1.25 var(--sans); color: var(--muted); }
 .skill-list button {
   width: 100%;

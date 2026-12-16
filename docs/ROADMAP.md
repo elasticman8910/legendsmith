@@ -20,7 +20,7 @@
 6. Storyteller
 
 ## Phase 4 progress
-The handwritten reader saves progress and supports branching choices. In The Pass at Dusk, choosing to hold the pass leads to a playable battle. Victory and defeat lead to different scenes. The reader now keeps editable notes, person histories and chapter recaps. The player and story can pin exact lines in Notes. Leaving an unfinished story battle asks for confirmation. The AI storyteller is still planned.
+The handwritten reader saves progress and supports branching choices. In The Pass at Dusk, choosing to hold the pass leads to a playable battle. Story battles use the cast’s names and record the turn count and who fell. Both victory and defeat can branch on those falls. The Pass at Dusk now has six endings, with falls recorded in person histories. The reader now keeps editable notes, person histories and chapter recaps. The player and story can pin exact lines in Notes. Leaving an unfinished story battle asks for confirmation. The AI storyteller is still planned.
 
 ## Phase 3 result
 On 2026-12-15 the Director played and won all four handwritten battles and judged the difficulty right: not easy, and winnable with good strategy. No balance changes were needed.
