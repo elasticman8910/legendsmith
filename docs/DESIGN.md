@@ -58,6 +58,8 @@ Planned for Phase 6. A module is an optional rule set that a battle can switch o
 ## Editable story state
 Each saved story keeps notes about people, places, items and open or completed threads, along with person histories and chapter recaps. Adding or editing a note or editing a recap locks it. The story cannot overwrite a locked entry unless the player unlocks it. It can still add history to a locked person.
 
+Each story can remember up to 20 lines. The storyteller will read every remembered line word for word on every turn.
+
 The storyteller will read the notes, recaps of finished chapters, a summary of the older part of the current chapter and the recent scenes in full. Older text will be compressed silently. The player sees no context meter.
 
 ## Presentation tiers

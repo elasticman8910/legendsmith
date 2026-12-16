@@ -117,3 +117,28 @@ textarea.field{flex:none;height:112px;padding:9px 11px;line-height:1.4;resize:no
   .notes-screen .kinds button { font-size:12px; }
   .notes-screen .btn { padding-inline:8px; }
 }
+
+.notes-screen .chapter .note { background: none; padding: 0; border: 0; }
+.notes-screen .chapter > .heading { white-space: normal; }
+.notes-screen .entry.quote { border-left-color: var(--gold-lo); }
+.notes-screen .quote span:last-child { font: italic 15px/1.4 var(--serif); color: #e9e1cd; }
+.notes-screen .quote svg { width: 12px; height: 12px; vertical-align: -1px; margin-right: 4px; --pinfill: currentColor; }
+.notes-screen .quotation {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  text-align: left;
+  font: italic 14px/1.4 var(--serif);
+  color: #e9e1cd;
+  background: none;
+  border: 0;
+  border-top: 1px solid #2b3142;
+  padding: 7px 0 0;
+  margin-top: 7px;
+  min-height: 44px;
+  width: 100%;
+}
+.notes-screen .quotation svg { width: 13px; height: 13px; margin-top: 3px; color: var(--gold); --pinfill: currentColor; }
+.notes-screen .unpin { width: min(94%, 460px); margin: auto auto 12px; color: var(--text); }
+.notes-screen .unpin .row { margin-top: 12px; }
+.notes-screen .unpin::backdrop { background: #0008; }

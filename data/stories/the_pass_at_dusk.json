@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.2",
+  "schema_version": "1.3",
   "id": "the-pass-at-dusk",
   "title": "The Pass at Dusk",
   "description": "Three travelers, one narrow road, and torches in the dark.",
@@ -30,7 +30,7 @@
         { "speaker": null, "text": "The road narrows between two walls of rock. Far below, torches move in the dark." },
         { "speaker": null, "text": "Mira drops flat at the lip of the ridge and counts under her breath." },
         { "speaker": "char_mira", "expression": "afraid", "text": "Six of them. Two carry bows." },
-        { "speaker": "char_aldric", "expression": "neutral", "text": "They mean to take the pass before the garrison wakes. If we hold until the eighth bell, the gate closes behind us." },
+        { "speaker": "char_aldric", "expression": "neutral", "text": "They mean to take the pass before the garrison wakes. If we hold until the eighth bell, the gate closes behind us.", "pin": true },
         { "speaker": null, "text": "Ser Aldric tightens the strap of his shield and says nothing more." },
         { "speaker": "char_mira", "expression": "neutral", "text": "Your call. Do we hold here, or fall back to the gate?" }
       ],

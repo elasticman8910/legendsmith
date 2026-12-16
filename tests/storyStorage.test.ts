@@ -72,7 +72,7 @@ test("a compatible 1.0 save resumes with empty battle history, removed branches 
     choices: [{ scene_id: "road", choice_id: "hold" }], finished: false, updated_at: now,
   };
   vi.stubGlobal(storageName, { getItem: () => JSON.stringify(legacy) });
-  expect(await loadStory(story)).toEqual({ ...legacy, ...startingMemory(story), schema_version: "1.2", battles: [] });
+  expect(await loadStory(story)).toEqual({ ...legacy, ...startingMemory(story), schema_version: "1.3", pins: [], attempted_pins: [], battles: [] });
   legacy.scene_id = "hold_wait";
   legacy.line_index = 0;
   legacy.choices.push({ scene_id: "hold", choice_id: "wait" });
@@ -86,7 +86,7 @@ test("1.1 saves require valid battle records and matching exits", async () => {
     battles: [{ scene_id: "hold", outcome: "defeat" }],
   };
   vi.stubGlobal(storageName, { getItem: () => JSON.stringify(result) });
-  expect(await loadStory(story)).toEqual({ ...result, ...startingMemory(story), schema_version: "1.2" });
+  expect(await loadStory(story)).toEqual({ ...result, ...startingMemory(story), schema_version: "1.3", pins: [], attempted_pins: [] });
   for (const battles of [undefined, [], [{ scene_id: "hold", outcome: "draw" }], [{ scene_id: "hold", outcome: "victory" }]]) {
     vi.stubGlobal(storageName, { getItem: () => JSON.stringify({ ...result, battles }) });
     expect(await loadStory(story)).toBeNull();

@@ -10,6 +10,12 @@ The approved look is docs/ui/reference/story-screen-mockup.html, chosen by the D
 5. After the last line of a battle scene, the Battle ahead card replaces the dialogue box. It shows the battle title, win and lose objectives, and a gold "Begin battle" button.
 6. At the end of the story: an end card in place of the dialogue box, with "The end" in gold capitals, the ending text, the saved recap under "Saved to your notes" when available, and two buttons, "Start over" and "Stories".
 
+## Remembering a line
+
+A round pin sits over the top right edge of the dialogue box as in tabs A, D and E. Keep its 44 × 44 tap area separate from the dialogue button. Neither the pin nor its message changes the layout. Keep the pin beside the last line during choices. Hide it on battle and ending cards.
+
+Tapping the pin remembers the exact line and fills the pin gold. Tapping again forgets it. A story can also pin a line on first display. Announce "Remembered" above the pin for about two seconds. At capacity, keep existing lines and show "20 lines remembered. Unpin one in Notes." for a manual attempt. Unpinning remains available. Messages appear and disappear without motion.
+
 ## Presentation tiers
 The mockup shows how paid tiers will change this screen later. Only tier 1 is built now.
 - Tier 1, tab A: text only.
@@ -21,7 +27,7 @@ The mockup shows how paid tiers will change this screen later. Only tier 1 is bu
 The layout must not change between tiers: pictures fill reserved space.
 
 ## Returning from a battle
-Begin battle opens the battle within the story. The Story link or a reload returns to the card. After victory the summary offers a gold "Continue story" button. After defeat it offers a gold "Try again" button and a plain "Continue story" button. Only Continue story records the result.
+Begin battle opens the battle within the story. During a fight the Story link asks "Leave battle? This fight will be lost and you will return to the story." Pause play during the prompt. The gold Stay button resumes play. The plain Leave action discards the fight and returns to Battle ahead. After a result the Story link returns directly to the card. A reload still returns to the card. After victory the summary offers a gold "Continue story" button. After defeat it offers a gold "Try again" button and a plain "Continue story" button. Only Continue story records the result.
 
 ## Writing your own action
 Planned for the AI storyteller, not built yet. Handwritten stories offer fixed choices only.

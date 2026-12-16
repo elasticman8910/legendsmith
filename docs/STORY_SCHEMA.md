@@ -1,6 +1,6 @@
 # Story files and saved stories
 
-New stories and saves use `schema_version` "1.2". Readers also accept versions "1.0" and "1.1". Unknown fields are rejected.
+New stories and saves use `schema_version` "1.3". Readers also accept versions "1.0", "1.1" and "1.2". Unknown fields are rejected.
 
 ## Story file
 
@@ -61,6 +61,17 @@ A scene can supply an ordered `remember` list. The reader runs it once on first 
 - `so_far` writes the current chapter's unfinished recap. Chapter numbers are positive integers supplied explicitly. Recaps have a title and up to 400 characters of text.
 - An `end` instruction can include a `recap` object with the same chapter, title and text fields. Reading the last line saves it as finished. The end card displays the saved text.
 
+## Remembered lines in version 1.3
+
+A spoken or narrated line may include `"pin": true`. Omit the field for ordinary lines. A save adds two arrays, separate from the scene ids in `remembered`.
+
+- `pins` holds at most 20 unique lines, newest first. Each stores `scene_id`, zero-based `line_index`, the scene's full `chapter` string, `speaker` (character id or null) and exact `text`. The reader rejects a missing source line or any mismatch with its chapter, speaker or words. Choice prompts use the last real line index.
+- `attempted_pins` holds unique pairs of `scene_id` and `line_index` for story pins already attempted. Each must identify a line marked for automatic pinning. Record the first attempt even when full. Unpinning does not reset it. A player may pin the line manually again.
+
+Notes pairs a chapter label beginning with "Chapter N" with recap number N. Other chapter labels group by exact text. Person pages match the speaker to the note's character id.
+
+Versions 1.0 through 1.2 load with both arrays empty. Starting over clears both arrays and processes the new opening line.
+
 ## Saved story
 
 One document per story keeps the `story_id`, current `scene_id` and zero-based `line_index`. An index equal to the line count means the reader is showing choices, a battle card or an ending. A jump goes directly to line zero of its destination. The ordered `choices` list records each decision as a pair of `scene_id` and `choice_id`. The chosen text appears as the player's first earlier line on entering that scene. Only an end card sets `finished` to true. The UTC timestamp `updated_at` records when progress last changed.
@@ -76,7 +87,7 @@ Version 1.2 adds four arrays to the 1.1 example below.
 
 Story entries start unlocked. New player notes and edits to notes or recaps lock them unless explicitly unlocked. Locked content is protected. A “so far” update leaves a locked recap unchanged. An ending marks an unfinished recap as finished and supplies its title. It preserves locked text and the lock, or replaces unlocked text with the ending recap. Later story writes leave finished recaps untouched. The editor derives attribution from the lock and unsaved changes without storing a separate author field. History additions are independent of the person lock. Starting over resets all four arrays to their initial values.
 
-The reader gives a 1.0 save an empty battle list. Both older versions receive starting notes and empty history, recap and tracking lists without replaying earlier updates. The next write uses 1.2 through `src/story/storage.ts` alone. Starting at the first scene, it follows jumps and consumes the next choice or battle record according to the scene type. All records must match the route and lead to the saved position. Saves pointing to removed scenes start fresh.
+The reader gives a 1.0 save an empty battle list. Versions 1.0 and 1.1 receive starting notes and empty history, recap and tracking lists without replaying earlier updates. The next write uses 1.3 through `src/story/storage.ts` alone. Starting at the first scene, it follows jumps and consumes the next choice or battle record according to the scene type. All records must match the route and lead to the saved position. Saves pointing to removed scenes start fresh.
 
 ```json
 {

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { goals } from "./battleGoals";
 import { useStory } from "./StorySession";
 import NoteIcon from "./notes/NoteIcon";
+import LinePin from "./LinePin";
 import { Icon } from "./BattleIcon";
 import {
   advance, choose, currentLine, currentScene, earlierLines, ending, endingRecap, startStory, visibleChoices,
@@ -64,6 +65,7 @@ export default function StoryReader() {
             {!choices.length && <span className="more" aria-hidden="true" />}
           </button>
         )}
+        {line && <LinePin />}
         {choices.length > 0 && (
           <div className="actions choices">
             {choices.map(choice => (
