@@ -9,6 +9,8 @@ export function weaponIcon(rosterRef: string, range: number) {
     case "unit_bandit_archer": return "bow";
     case "unit_bandit_grunt": return "axe";
     case "unit_bandit_leader": return "crown";
+    case "unit_mage":
+    case "unit_bandit_mage": return "staff";
     case "unit_brute": return "club";
     case "unit_villager": return "pitchfork";
     default: return range >= 2 ? "bow" : "sword";
@@ -22,6 +24,7 @@ export function unitNumber(name: string) {
 
 // Original silhouettes on a 24-unit square, with negative space for small screens.
 const weapons = {
+  staff: "M12 0A6 6 0 1 1 11.99 0Z M12 3L9 6L12 9L15 6Z M7 12H17L14 15V24H10V15Z",
   sword: "M2 20L6 16 3 13 5 11 8 14 17 3 23 1 21 7 10 16 13 19 11 21 8 18 4 22Z",
   shield: "M3 4L12 1 21 4V11Q21 18 12 23Q3 18 3 11Z M12 5V19Q18 15 18 11V6Z",
   bow: "M4 1Q24 12 4 23L0 12Z M6 5L3 12 6 19Q16 12 6 5Z",

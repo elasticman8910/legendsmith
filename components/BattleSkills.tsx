@@ -38,7 +38,9 @@ export function SkillList({ state, user, choose, cancel }: ListProps) {
         return (
           <button key={skill.id} disabled={status !== "Ready"} onClick={() => choose(skill.id)}>
             <Icon name="skills" />
-            <span><b>{skill.name}</b><small>{skill.description}</small></span>
+            <span><b>{skill.name}</b><small>{skill.description}
+              {skill.area && (skill.area.shape === "cross" ? " · cross" : " · " + skill.area.size + " tiles around")}
+            </small></span>
             <strong>{status}</strong>
           </button>
         );

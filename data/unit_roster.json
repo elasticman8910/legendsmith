@@ -56,6 +56,16 @@
       "skills": [],
       "role": "melee",
       "stats": {"hp": 34, "attack": 9, "defense": 3, "move": 3, "range": 1}
+    },
+    {
+      "id": "unit_mage", "name": "Mage", "role": "caster",
+      "skills": ["flame_cross", "field_dressing"],
+      "stats": {"hp": 16, "attack": 3, "defense": 1, "move": 3, "range": 1}
+    },
+    {
+      "id": "unit_bandit_mage", "name": "Bandit Mage", "role": "caster",
+      "skills": ["flame_cross"],
+      "stats": {"hp": 14, "attack": 3, "defense": 1, "move": 3, "range": 1}
     }
   ]
 }

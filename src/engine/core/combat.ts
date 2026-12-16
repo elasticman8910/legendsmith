@@ -93,13 +93,25 @@ export function attackUnitById(state: BattleState, attackerId: string, aimedId: 
   return dealDamage(state, attackerId, aimedId, preview);
 }
 
-export function dealDamage(state: BattleState, attackerId: string, aimedId: string,
-  preview: ReturnType<typeof hitResult>, skill?: Skill): BattleState {
-  const { damage, targetHpAfter, defeats, hit } = preview;
-  const fall = defeats && state.rules.defeat_rule === "downed";
+export function damagedUnit(state: BattleState, hit: BattleUnit, hp: number): BattleUnit {
+  const fall = hp === 0 && state.rules.defeat_rule === "downed";
   const downCount = fall ? hit.downCount - 1 : hit.downCount;
   const downed = fall && downCount > 0;
-  const defeated = defeats && !downed;
+  return { ...hit, hp, downCount, downed, defeated: hp === 0 && !downed };
+}
+
+export function skillImpact(user: BattleUnit, hit: BattleUnit, effect: Extract<Skill["effect"], { type: "damage" }>) {
+  const damage = "amount" in effect ? effect.amount : hitResult(user, hit).damage + effect.bonus;
+  const targetHpAfter = Math.max(0, hit.hp - damage);
+  return { hit, damage, targetHpAfter, defeats: !targetHpAfter, friendly: hit.faction === user.faction };
+}
+
+export function dealDamage(state: BattleState, attackerId: string, aimedId: string,
+  preview: ReturnType<typeof hitResult>, skill?: Skill): BattleState {
+  const { damage, targetHpAfter, hit } = preview;
+  const updated = damagedUnit(state, hit, targetHpAfter);
+  const { defeated, downCount } = updated;
+  const fall = downCount !== hit.downCount;
   const event: AttackEvent = {
     type: "attack", turn: state.turn, attackerId, targetId: hit.id,
     ...(aimedId === hit.id ? {} : { aimedId }),
@@ -107,9 +119,7 @@ export function dealDamage(state: BattleState, attackerId: string, aimedId: stri
     ...(fall && { downCount }),
     damage, targetHpAfter, defeated,
   };
-  const units = state.units.map(unit => unit !== hit ? unit : {
-    ...unit, hp: targetHpAfter, defeated, downed, downCount,
-  });
+  const units = state.units.map(unit => unit !== hit ? unit : updated);
   const log = [...state.log, event];
   if (defeated && state.rules.defeat_rule !== "fainted") {
     log.push({ type: "died", unitId: hit.id, turn: state.turn });
@@ -129,6 +139,9 @@ export function spendAction(state: BattleState, attackerId: string, action?: Ski
   const selectedUnitId = finished ? null : state.selectedUnitId;
   const acted = { ...state, units, selectedUnitId, undoableUnitId: null };
   const result = !action || action.effect.type === "damage" ? resolveBattle(acted) : acted;
+  if (selectedUnitId && !isInBattle(result.units.find(unit => unit.id === selectedUnitId)!)) {
+    return { ...result, selectedUnitId: null };
+  }
   if (attacker.faction === "ally" && !finished && !result.outcome && reachableTiles(result, attackerId).length === 0) {
     return { ...waitUnit(result), undoableUnitId: null };
   }

@@ -30,5 +30,13 @@
     "description": "Defeat all six raiders and keep the Hero alive. Revive downed allies before time runs out.",
     "defeat_rule": "downed",
     "bag": [{ "id": "healing_draught", "count": 2 }, { "id": "smelling_salts", "count": 1 }]
+  },
+  {
+    "id": "the-burning-ford",
+    "file": "the_burning_ford.json",
+    "title": "The Burning Ford",
+    "description": "Spread out, defeat the raiders and keep the Hero alive.",
+    "defeat_rule": "downed",
+    "bag": [{ "id": "healing_draught", "count": 1 }]
   }
 ]

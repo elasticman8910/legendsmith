@@ -1,0 +1,35 @@
+import { areaHits, tilesWithin } from "./area";
+import type { BattleState, BattleUnit, Tile } from "./battleState";
+import type { hitResult } from "./combat";
+
+type Position = Tile & { steps: number };
+type Hit = ReturnType<typeof hitResult>;
+
+function value(hit: Hit) {
+  return hit.hit.hp - hit.targetHpAfter + (hit.defeats ? 20 : 0);
+}
+
+export function chooseCast(state: BattleState, enemy: BattleUnit, positions: Position[], attacks: Hit[]) {
+  const ready = enemy.skills.filter(s => s.area && !enemy.cooldowns[s.id]);
+  if (!ready.length || enemy.hasAttacked) return;
+  let score = Math.max(0, ...attacks.map(value));
+  let best: { tile: Position; centre: Tile; skillId: string } | undefined;
+  // Keep the first equal score: shortest move, board order, skill order, centre in board order.
+  const sorted = positions.slice().sort((a,b) => a.steps - b.steps || a.row - b.row || a.column - b.column);
+  for (const tile of sorted) {
+    const caster = { ...enemy, column: tile.column, row: tile.row };
+    const units = state.units.map(u => u === enemy ? caster : u);
+    for (const skill of ready) {
+      for (const centre of tilesWithin(tile, skill.range)) {
+        const hits = areaHits({ ...state, units }, caster, skill, centre);
+        if (hits.filter(h => h.friendly).length * 2 > hits.length) continue;
+        const net = hits.reduce((sum, h) => sum + (h.friendly ? -value(h) : value(h)), 0);
+        if (net > score) {
+          score = net;
+          best = { tile, centre, skillId: skill.id };
+        }
+      }
+    }
+  }
+  return best;
+}

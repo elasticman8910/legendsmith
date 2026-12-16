@@ -148,7 +148,7 @@ The inbound battle config stays at 1.1.
 
 All allies draw from the same bag. Enemies have no access. Each item uses
 the same heal or revive effect and targeting as a skill. Confirm spends an
-action and one item with no cooldown. Remove a stack at zero. Undo never
+action and one item with no cooldown. Tapping the previewed item target again also confirms. Remove a stack at zero. Undo never
 restores spent items. A move that leaves a usable item keeps the action available.
 
 ## 2. Outbound: Battle Summary
@@ -202,9 +202,9 @@ translator prompt is generated FROM these files — never hand-written separatel
 or they will drift apart.
 
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
-- `data/unit_roster.json` (1.1) — units, roles, stats and a unique list of known skill IDs per unit. Enemy lists are empty.
+- `data/unit_roster.json` (1.1) — units, roles, stats and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. Other current enemy lists are empty.
 - `data/items_registry.json` (1.0) — unique id, name, single-line description, range and heal or revive effect. All three starting items have range one. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.0) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and integer `cooldown` in own turns.
+- `data/skills_registry.json` (1.1) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and integer `cooldown` in own turns.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -214,7 +214,7 @@ automatically expands what the story layer can request.
 ### Skill effects
 
 Range and cooldown are nonnegative. Only healing allows zero range, for self.
-Damage follows attack range counting, interception and friendly fire. Apply
+Single-target damage follows attack range counting, interception and friendly fire. Apply
 the effect to the actual hit unit and resolve goals just as for attacks.
 
 | Effect | Value | Starting skill |
@@ -223,3 +223,16 @@ the effect to the actual hit unit and resolve goals just as for attacks.
 | `damage` | Positive integer `bonus` added after ordinary damage including its minimum | Archer's Aimed Shot adds 3 at range 5, cooldown 3 |
 | `heal` | Positive integer `amount` for an injured standing ally, capped at max HP | Hero's Second Wind heals self for 8, cooldown 3 |
 | `revive` | `fraction` above zero through one of a downed ally's max HP, rounded to nearest integer with halves up and a minimum of 1 | Every ally has Field Dressing at 25%, range 1, cooldown 2 |
+
+### Area damage in skills registry 1.1
+
+A damage skill may add one of these strict `area` objects alongside its `effect`.
+
+- `{"shape":"cross"}` covers the centre and the four orthogonal neighbours.
+- `{"shape":"radius","size":2}` covers tiles whose column and row distances sum to at most two (13 tiles away from edges, including the centre). Size is a positive integer.
+
+Clip to the board. Any tile within range can be the centre, including an empty tile or the caster’s tile. Ignore sight and interception. Apply the ordinary skill amount or bonus to every standing unit in the shape, including the caster. With friendly fire off, skip the caster’s whole side. Ignore downed units. Record one cast with hits ordered by row then column. Apply all HP changes together before resolving exits, deaths and objectives once. The summary uses the existing fate and key event fields. The cast spends the usual action and cooldown even when it hits nobody.
+
+Flame Cross deals 7 damage in a cross at range 4 with cooldown 2. Both Mages have it. The ally Mage also has Field Dressing.
+
+An enemy compares each ready area skill from each legal standing tile with the highest scoring ordinary attack. Count HP actually lost plus 20 per unit reduced to zero. Add for opponents and subtract for the enemy’s own side. Reject centres hitting more of the caster’s side than opponents. Cast only for a strict improvement above zero and any ordinary attack. Break cast ties by fewest steps, standing row then column, skill list order, then centre row and column. Normal action order applies after casting.

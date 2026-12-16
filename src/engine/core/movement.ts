@@ -30,6 +30,7 @@ export function moveUnitById(state: BattleState, unitId: string, { column, row }
   const next = { ...moved, selectedUnitId: unit.id, undoableUnitId: null };
   if (unit.hasAttacked) return waitUnit(next);
   if (!attackTargets(next, unit.id).length && !unit.skills.some(skill =>
+    (skill.area && !unit.cooldowns[skill.id]) ||
     skillOptions(next, unit.id, skill.id).some(({ hit }) => skill.effect.type !== "damage" || hit.faction !== unit.faction)
   ) && !next.bag.some(stack => itemOptions(next, unit.id, stack.id).length)) return waitUnit(next);
   return next;

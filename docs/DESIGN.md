@@ -31,7 +31,7 @@ Built and playable. All rules are pure code in src/engine/core/.
 - Range: column distance plus row distance. Distance 1 is melee. Distance 2 or more is ranged.
 - At 0 HP the defeat rule determines whether the unit leaves or goes down. A unit can also flee when a trigger says so, for example when its HP drops below a set share.
 - Goals: each battle lists ways to win and ways to lose: defeat a target, a unit dies, defeat all, survive a number of turns. Losing is checked before winning. If every ally is out, the battle is lost. If every enemy is out, it is won.
-- Enemy behavior: each enemy ranks the attacks it can make this turn: an attack that defeats a unit first, then the most damage, then the lowest HP left. It never hits its own side. A unit's behavior decides how it positions: aggressive_charge closes in by the shortest route, keep_distance shoots from as far away as it can, hunt_target goes for the unit whose loss ends the battle and prefers hitting it over anything else, and hold_ground waits until an ally comes within its reach or it is hurt. Enemies use the same action order as the player: one that attacks from where it stands then moves toward the unit it most wants to hit, and one with nothing to attack moves toward that unit. A keep_distance unit that shoots from where it stands then retreats as far as it can.
+- Enemy behavior: each enemy ranks the attacks it can make this turn: an attack that defeats a unit first, then the most damage, then the lowest HP left. Its ordinary attacks never hit its own side. A unit's behavior decides how it positions: aggressive_charge closes in by the shortest route, keep_distance shoots from as far away as it can, hunt_target goes for the unit whose loss ends the battle and prefers hitting it over anything else, and hold_ground waits until an ally comes within its reach or it is hurt. Enemies use the same action order as the player: one that attacks from where it stands then moves toward the unit it most wants to hit, and one with nothing to attack moves toward that unit. A keep_distance unit that shoots from where it stands then retreats as far as it can.
 - Before any attack the player sees a preview of the exact result. The real attack uses the same calculation.
 
 ### Skills and the protagonist
@@ -39,6 +39,10 @@ Built and playable. All rules are pure code in src/engine/core/.
 Allies can use one skill in place of an attack. All have Field Dressing to revive an adjacent ally at 25% of maximum HP. There is no separate limit on revives. A revived ally keeps its down count and cooldowns and gets a fresh move and action in the current phase. The Knight has Shield Bash, the Archer has Aimed Shot and the Hero has Second Wind. Each skill has its own cooldown in the user's turns.
 
 The protagonist falling in Fainted only loses the battle if a lose goal applies or the side has nobody left. A Fainted loss follows the usual story branch. In Downed or Death, a key character dying under a `unit_dies` lose goal means game over. Try again restarts the fight. Back to before the battle returns to Battle ahead without recording an outcome. Standalone battles offer Battles instead.
+
+### Area skills
+
+The Mage and Bandit Mage can cast Flame Cross on any tile within four steps. It hits the centre and its four neighbours for 7 damage, with a two-turn cooldown. A radius skill covers all tiles within its stated number of steps. Areas ignore interception and sight. Damage lands together on standing units, including the caster’s own side when friendly fire is on. The Bandit Mage weighs damage and falls on both sides and casts only when the result beats an ordinary attack without hitting more friends than opponents.
 
 ### Items and the party bag
 
@@ -65,13 +69,20 @@ This setting is planned. Today the player always starts and each side acts as a 
 - Speed order will give each unit one place per round in speed order. One turn covers a full round. Ties favor the player's unit, then a fixed unit order. A unit still down when its place comes up loses one count. A revived unit can act in the current round only if its place has yet to come.
 
 ### Controls
-Tapping an ally selects it. Tapping a highlighted tile moves. Tapping an enemy in reach shows the attack preview. Tapping any other unit inspects it. The button row is Attack, Skills, Items, Wait, Undo and End turn. Attack opens attack mode, where every unit that can be aimed at is outlined, including allies, and the row becomes Confirm and Cancel. A unit that has moved and cannot hit an enemy or use a helpful skill or item finishes automatically. Double-tapping an ally makes it wait, and double-tapping a tile in reach moves the selected unit there and makes it wait. When every unit has finished, a prompt offers End turn or Undo last. While choosing an attack target, tapping the selected unit cancels targeting. The Skills list opens upward from the bottom of the action row. A heal with only a full-health target shows “Already at full HP”. For a skill, tap a marked target and press Confirm, or press Cancel. Tapping an enemy shows how far it can move, in light red, and how much farther it can attack, in stronger red. With a unit selected, double-tapping an enemy it cannot yet hit moves the unit to the farthest tile it can attack that enemy from and opens the attack preview.
+Tapping an ally selects it. Tapping a highlighted tile moves. Tapping an enemy in reach shows the attack preview. Tapping any other unit inspects it. The button row is Attack, Skills, Items, Wait, Undo and End turn. Attack opens attack mode, where every unit that can be aimed at is outlined, including allies, and the row becomes Confirm and Cancel. A unit that has moved and cannot hit an enemy or use a helpful skill or item finishes automatically. A ready area skill still allows casting on empty ground. Double-tapping an ally makes it wait, and double-tapping a tile in reach moves the selected unit there and makes it wait. When every unit has finished, a prompt offers End turn or Undo last. While choosing an attack target, tapping the selected unit cancels targeting. The Skills list opens upward from the bottom of the action row. A heal with only a full-health target shows “Already at full HP”. Tap a marked target or area centre to preview. Confirm or tap the same target again to use a skill or item. An area that hits your side requires Confirm. Cancel spends nothing. Tapping an enemy shows how far it can move, in light red, and how much farther it can attack, in stronger red. With a unit selected, double-tapping an enemy it cannot yet hit moves the unit to the farthest tile it can attack that enemy from and opens the attack preview.
+
+### Planned battle features (not built)
+
+- Channeling targets a unit or area and resolves after a number of turns set by the skill. A spell follows its target unit and cannot miss unless the skill has a maximum range. The caster can move, takes 50% more damage while channeling and loses the spell only on going down. Enemies avoid marked areas and favour a channeling caster.
+- Formation lets the player place units in a starting zone before turn 1.
+- Ordinary attacks always hit. Only specific skills, situations and status effects can introduce a chance to hit or dodge. No stat grants it. Dice use a per-battle seed for exact replay.
+- Undo will cover moves, waits and starting a channel until the turn passes. Attacks, instant skills and items can never be undone.
+- Learning a skill may require specific stats.
 
 ## Mechanic modules
 Planned for Phase 6. A module is an optional rule set that a battle can switch on, listed in data/mechanics_registry.json, so that different stories can fight differently. Nothing here is built yet. Candidates:
 
 - Terrain: tiles that block shots, slow movement or give cover; height.
-- Spells and area attacks.
 - Delayed and channeled effects: a mage channels a spell onto a unit and it goes off later.
 - Elemental resistance and gear. Example the Director wants supported: a mage channels a fire spell onto an ally wearing fire armor, the ally walks into the enemy group, and the spell goes off around them.
 - More enemy behaviors and effects for unit dispositions.

@@ -1,5 +1,5 @@
 import { itemsById } from "../src/translate/itemRegistry";
-import { skillText, label, objectName, shot } from "../src/translate/battleWords";
+import { castText, skillText, label, objectName, shot } from "../src/translate/battleWords";
 import type { BattleState } from "../src/engine/core/battleState";
 
 export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: string; name: string }[] }) {
@@ -7,6 +7,14 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
   const event = state.log.at(state.log.at(-1)?.type === "outcome" ? -2 : -1);
   if (!event || event.type === "outcome") return null;
   const name = (id: string) => label(state.units.find(unit => unit.id === id)!.name);
+  // Keep the cast visible through the exits and deaths it resolved.
+  for (let i = state.log.length - 1; i >= 0; i--) {
+    const entry = state.log[i];
+    if (entry.type === "cast" && i + entry.followUps === state.log.length - 1) {
+      return castText(name(entry.casterId), entry.skill, entry.hits.length);
+    }
+    if (!["died", "fled", "outcome"].includes(entry.type)) break;
+  }
   if (event.type === "fled") return `${name(event.unitId)} fled the battle`;
 
   if (event.type === "item") {

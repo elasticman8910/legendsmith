@@ -26,7 +26,7 @@ test("unique index entries cover every battle file in picker order", () => {
   expect(index.map(entry => entry.file).sort()).toEqual(files.sort());
   expect(new Set(index.map(entry => entry.id)).size).toBe(index.length);
   expect(index.map(entry => entry.title)).toEqual([
-    "Bandit Ambush", "Hold the Pass", "Protect the Villager", "Slay the Brute", "The Rearguard",
+    "Bandit Ambush", "Hold the Pass", "Protect the Villager", "Slay the Brute", "The Rearguard", "The Burning Ford",
   ]);
   expect(battleIndexSchema.safeParse([...index, { ...index[0], file: "extra.json" }]).success).toBe(false);
   expect(loadBattle("unknown")).toBeNull();
