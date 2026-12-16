@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0",
+  "id": "the-pass-at-dusk",
+  "title": "The Pass at Dusk",
+  "description": "Three travelers, one narrow road, and torches in the dark.",
+  "characters": [
+    { "id": "char_player", "name": "You" },
+    { "id": "char_aldric", "name": "Ser Aldric" },
+    { "id": "char_mira", "name": "Mira" }
+  ],
+  "start": "road",
+  "scenes": [
+    {
+      "id": "road",
+      "chapter": "Chapter 1 - The Northern Road",
+      "place": "The Northern Pass - Dusk",
+      "lines": [
+        { "speaker": null, "text": "Two days north of Harrow's Ford, the garrison road climbs into the mountains." },
+        { "speaker": "char_aldric", "expression": "sad", "text": "The last caravan never reached the gate. Now we know why." },
+        { "speaker": null, "text": "The road narrows between two walls of rock. Far below, torches move in the dark." },
+        { "speaker": null, "text": "Mira drops flat at the lip of the ridge and counts under her breath." },
+        { "speaker": "char_mira", "expression": "afraid", "text": "Six of them. Two carry bows." },
+        { "speaker": "char_aldric", "expression": "neutral", "text": "They mean to take the pass before the garrison wakes. If we hold until the eighth bell, the gate closes behind us." },
+        { "speaker": null, "text": "Ser Aldric tightens the strap of his shield and says nothing more." },
+        { "speaker": "char_mira", "expression": "neutral", "text": "Your call. Do we hold here, or fall back to the gate?" }
+      ],
+      "next": { "type": "choices", "choices": [
+        { "id": "hold", "text": "Hold the pass.", "goto": "hold" },
+        { "id": "fall_back", "text": "Fall back and bar the gate.", "goto": "gate" },
+        { "id": "runner", "text": "Send Mira ahead to warn the garrison.", "goto": "runner" }
+      ] }
+    },
+    {
+      "id": "hold",
+      "chapter": "Chapter 1 - The Northern Road",
+      "place": "The Northern Pass - Dusk",
+      "lines": [
+        { "speaker": null, "text": "You plant your feet where the road is narrowest." },
+        { "speaker": "char_aldric", "expression": "happy", "text": "Good. One shield can stop a road this narrow." },
+        { "speaker": "char_mira", "expression": "neutral", "text": "Then I'll take the high rocks. Shout if they get past you." },
+        { "speaker": null, "text": "The first torch rounds the bend." }
+      ],
+      "next": { "type": "choices", "choices": [
+        { "id": "wait", "text": "Wait for them to come to you.", "goto": "hold_wait" },
+        { "id": "charge", "text": "Charge before they form up.", "goto": "hold_charge" }
+      ] }
+    },
+    {
+      "id": "hold_wait",
+      "chapter": "Chapter 1 - The Northern Road",
+      "place": "The Northern Pass - Night",
+      "lines": [
+        { "speaker": null, "text": "They come in twos, because the road allows nothing else. Aldric's shield takes the first rush. Mira's arrows take the second." },
+        { "speaker": null, "text": "When the eighth bell rings, the gate booms shut behind you and the torches turn back down the mountain." },
+        { "speaker": "char_aldric", "expression": "happy", "text": "You chose the ground well." }
+      ],
+      "next": { "type": "end", "ending": "The pass holds." }
+    },
+    {
+      "id": "hold_charge",
+      "chapter": "Chapter 1 - The Northern Road",
+      "place": "The Northern Pass - Night",
+      "lines": [
+        { "speaker": null, "text": "You run at them before they can spread out. For a moment it works." },
+        { "speaker": null, "text": "Then the archers find their range, and you are fighting downhill with no wall at your back." },
+        { "speaker": "char_mira", "expression": "angry", "text": "Back! Back to the narrows!" },
+        { "speaker": null, "text": "You make it, bloodied. The bell rings. The gate closes. It was nearer than it needed to be." }
+      ],
+      "next": { "type": "end", "ending": "The pass holds, barely." }
+    },
+    {
+      "id": "gate",
+      "chapter": "Chapter 1 - The Northern Road",
+      "place": "The Garrison Gate - Night",
+      "lines": [
+        { "speaker": null, "text": "You reach the gate with the torches close behind." },
+        { "speaker": null, "text": "It takes three of you to drop the bar. It lands as the first arrow strikes the wood." },
+        { "speaker": "char_aldric", "expression": "sad", "text": "The pass is theirs now. The road south is cut." },
+        { "speaker": "char_mira", "expression": "neutral", "text": "We're alive. The garrison's awake. That's something." }
+      ],
+      "next": { "type": "end", "ending": "The gate holds. The pass is lost." }
+    },
+    {
+      "id": "runner",
+      "chapter": "Chapter 1 - The Northern Road",
+      "place": "The Northern Pass - Night",
+      "lines": [
+        { "speaker": null, "text": "Mira is gone before you finish the sentence, running low along the ridge." },
+        { "speaker": "char_aldric", "expression": "neutral", "text": "Two of us, then. Stand close." },
+        { "speaker": null, "text": "You hold the narrows longer than you thought you could." },
+        { "speaker": null, "text": "A horn sounds from the gate. Mira has woken the garrison, and they are coming out to meet you." },
+        { "speaker": "char_mira", "expression": "happy", "text": "Told you I was fast." }
+      ],
+      "next": { "type": "end", "ending": "The garrison rides out." }
+    }
+  ]
+}

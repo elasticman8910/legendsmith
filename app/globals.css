@@ -37,7 +37,6 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .home { justify-content: center; padding: 16px; }
 .home h1 { margin: 0; font: 600 clamp(40px, 14vw, 76px)/1.1 var(--serif); }
 .home p { margin: 4px 0 30px; color: var(--muted); font-size: clamp(16px, 4.6vw, 21px); }
-.home .primary { width: min(100%, 220px); font-size: 16px; }
 
 .picker header { display: grid; place-items: center; }
 .picker nav { display: grid; width: min(100%, 480px); gap: 12px; }
@@ -164,7 +163,7 @@ header h1 { margin-inline: 78px; }
 
 .actions { display: flex; gap: 6px; }
 .actions button { flex: 1; }
-.actions button, a.primary {
+.actions button, .home a, .actions a {
   min-width: 0;
   min-height: 48px;
   padding: 4px 2px;
@@ -182,7 +181,8 @@ header h1 { margin-inline: 78px; }
   border: 1px solid #4a536b;
   box-shadow: inset 0 1px rgba(255,255,255,.09),0 2px #08090d;
 }
-.actions button:enabled:active, a.primary:active { transform: translateY(1px); }
+.home a { width: min(100%, 220px); font-size: 16px; }
+.actions button:enabled:active, .home a:active { transform: translateY(1px); }
 .actions .primary, a.primary { background: linear-gradient(#f4cd78,#c38f36); color: #22180a; border-color: #f8dea3; }
 .actions .caution { background: linear-gradient(#f8b64c,#d0801a); color: #211405; border-color: #ffd38a; }
 .actions button:disabled {

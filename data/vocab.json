@@ -7,6 +7,7 @@
   "actions": ["flee_battle"],
   "factions": ["ally", "enemy"],
   "environment_tags": ["narrow", "high_fall_risk", "low_visibility"],
+  "expressions": ["neutral", "happy", "sad", "angry", "afraid", "surprised"],
   "event_tags": [
     "critical_hit", "near_death", "fled", "unit_killed",
     "environment_kill", "objective_failed", "clutch_save", "flawless"
