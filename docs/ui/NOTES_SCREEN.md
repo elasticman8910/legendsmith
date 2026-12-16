@@ -8,6 +8,7 @@ Use the [Notes mockup](reference/notes-screen-mockup.html) without its preview t
 - Show finished recaps oldest first, then the unfinished recap with a Now tag. Tap a recap to edit its text.
 - At the ending, replace "so far" with the chapter title and remove "Now". A locked recap keeps "Yours" and the player's text. Show the same saved text under "Saved to your notes" on the end card.
 - Tap a person to see their Now card and History, newest line first. Tap a history line to correct it. Edit note opens the person's name and text.
+- Items shows a read-only Bag above Item notes. List each remaining item’s name, count and description. Show “The bag is empty.” when there are no supplies. Add a note and edits affect only the notes.
 - Other notes open directly for editing. Put open threads before done threads.
 - Mark locked notes and recaps with a lock icon and "Yours".
 - Back from a person or editor returns to the list. Back from the list returns to the same story line.

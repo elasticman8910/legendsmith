@@ -132,6 +132,17 @@ exports[`idle the-rearguard 1`] = `
 {
   "ok": true,
   "summary": {
+    "items_left": [
+      {
+        "count": 2,
+        "id": "healing_draught",
+      },
+      {
+        "count": 1,
+        "id": "smelling_salts",
+      },
+    ],
+    "items_used": [],
     "key_events": [
       {
         "detail": "Hero died on turn 10",
@@ -145,7 +156,7 @@ exports[`idle the-rearguard 1`] = `
       },
     ],
     "outcome": "defeat",
-    "schema_version": "1.1",
+    "schema_version": "1.2",
     "turns": 10,
     "unit_fates": {
       "archer": "dead",

@@ -1,3 +1,4 @@
+import { stackSchema } from "../translate/itemRegistry";
 import { z } from "zod";
 
 const id = z.string().trim().min(1);
@@ -29,6 +30,7 @@ const recap = recapInput.extend({ locked: z.boolean(), finished: z.boolean() });
 export const rememberEntry = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("set"), note: noteInput }),
   historyLine.extend({ type: z.literal("history"), person: id }),
+  stackSchema.extend({ type: z.literal("give") }),
   recapInput.extend({ type: z.literal("so_far") }),
 ]);
 

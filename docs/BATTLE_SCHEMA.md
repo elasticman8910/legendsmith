@@ -124,8 +124,8 @@ awarding a survival victory. Victory saves allies still down. Other downed
 units left at battle end die. A death during this cleanup cannot cause a
 different goal to fire.
 
-Each unit has one move and one action per turn. An attack or skill spends the
-action. Both follow `action_order` and `unit_commitment`. Undo can restore a
+Each unit has one move and one action per turn. An attack, skill or item spends the
+action. All three follow `action_order` and `unit_commitment`. Undo can restore a
 later move or wait but cannot reverse a skill or reset its cooldown. Cooldowns
 decrease at the start of the user's own phase. A cooldown of two used on turn
 one is ready on turn three. A revived unit retains its tile, remaining down count
@@ -137,6 +137,19 @@ The Skills sheet described in docs/ui/BATTLE_SCREEN.md sits over the action
 row. A heal with only a full-health target is unavailable and displays
 “Already at full HP”. Previews distinguish immediate death at count one
 from a down and show the count retained on revival.
+
+### Party bag
+
+A standalone entry in `data/battles/index.json` may include a `bag` such as
+`[{"id":"healing_draught","count":2},{"id":"smelling_salts","count":1}]`
+for The Rearguard. Each registered item appears once with an integer count
+from 1 to 99. Omission means empty. A story supplies its own bag instead.
+The inbound battle config stays at 1.1.
+
+All allies draw from the same bag. Enemies have no access. Each item uses
+the same heal or revive effect and targeting as a skill. Confirm spends an
+action and one item with no cooldown. Remove a stack at zero. Undo never
+restores spent items. A move that leaves a usable item keeps the action available.
 
 ## 2. Outbound: Battle Summary
 
@@ -163,6 +176,12 @@ Consumed by the Story Layer.
 
 ### Field rules
 
+- **Bag results** use version 1.2 whenever the battle began with supplies.
+  `items_used` gives total counts in order of first use. `items_left` gives the
+  remaining stacks in bag order. Both are required, even when empty. For example,
+  after one Bandage from a bag of two, both arrays are `[{"id":"bandage","count":1}]`.
+  Unit fates still follow the defeat rule. Battles starting empty retain the
+  original versions below.
 - **key_events** — max 6 entries, ordered by drama, not chronology. Event tags
   are a closed vocabulary: `critical_hit`, `near_death`, `fled`, `unit_killed`,
   `environment_kill`, `objective_failed`, `clutch_save`, `flawless`.
@@ -178,12 +197,13 @@ Consumed by the Story Layer.
 
 ## 3. Registries (single source of truth)
 
-Four data files define what the LLM is allowed to reference. The inbound
+Five data files define what the LLM is allowed to reference. The inbound
 translator prompt is generated FROM these files — never hand-written separately,
 or they will drift apart.
 
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` (1.1) — units, roles, stats and a unique list of known skill IDs per unit. Enemy lists are empty.
+- `data/items_registry.json` (1.0) — unique id, name, single-line description, range and heal or revive effect. All three starting items have range one. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
 - `data/skills_registry.json` (1.0) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and integer `cooldown` in own turns.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 

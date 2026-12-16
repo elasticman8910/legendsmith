@@ -1,4 +1,4 @@
-import { skillOptions } from "../core/skills";
+import { itemOptions, skillOptions } from "../core/skills";
 import { inspectionArea } from "../core/boardReach";
 import Phaser from "phaser";
 import { attackOptions } from "../core/combat";
@@ -15,8 +15,8 @@ type Context = CanvasRenderingContext2D;
 
 export type UnitFocus =
   | { kind: "inspect" | "shortcut"; id: string }
-  | { kind: "attack" | "skills"; id: string | null }
-  | { kind: "skill"; skillId: string; id: string | null }
+  | { kind: "attack" | "skills" | "items"; id: string | null }
+  | { kind: "skill" | "item"; actionId: string; id: string | null }
   | null;
 
 function atTile(ctx: Context, tile: Tile, draw: () => void) {
@@ -119,7 +119,7 @@ class BattleScene extends Phaser.Scene {
     if (!state) return;
 
     const selected = state.units.find(unit => unit.id === state.selectedUnitId);
-    const skill = focus?.kind === "skill";
+    const skill = focus?.kind === "skill" || focus?.kind === "item";
     const aiming = skill || focus?.kind === "attack" || focus?.kind === "shortcut";
     if (selected && !aiming) {
       tintTiles(ctx, reachableTiles(state, selected.id), "rgba(74,156,240,.35)");
@@ -147,7 +147,8 @@ class BattleScene extends Phaser.Scene {
       this.pulse.lineStyle(8, 0xf4d48d).strokeRoundedRect(
         selected.column * tileSize + 5, selected.row * tileSize + 5, 110, 110, 7
       );
-      const options = skill ? skillOptions(state, selected.id, focus.skillId) : attackOptions(state, selected.id);
+      const targets = focus?.kind === "item" ? itemOptions : skillOptions;
+      const options = skill ? targets(state, selected.id, focus.actionId) : attackOptions(state, selected.id);
       const chosen = aiming && options.find(option => option.aimed.id === focus.id);
       for (const { aimed } of options) {
         const friendly = aimed.faction === selected.faction;
@@ -157,7 +158,7 @@ class BattleScene extends Phaser.Scene {
       }
       if (chosen) {
         const { aimed, hit } = chosen;
-        if (!skill || selected.skills.find(s => s.id === focus.skillId)?.effect.type === "damage") shot(ctx, selected, hit, hit.faction === selected.faction ? "#f5a524" : "#fff");
+        if (!skill || (focus.kind === "skill" && selected.skills.find(s => s.id === focus.actionId)?.effect.type === "damage")) shot(ctx, selected, hit, hit.faction === selected.faction ? "#f5a524" : "#fff");
         if (hit !== aimed) shot(ctx, hit, aimed, "rgba(255,255,255,.75)", true);
         const x = (hit.column + .5) * tileSize;
         const y = (hit.row + .5) * tileSize;

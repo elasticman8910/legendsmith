@@ -1,4 +1,5 @@
-import { label, objectName, shot } from "../src/translate/battleWords";
+import { itemsById } from "../src/translate/itemRegistry";
+import { skillText, label, objectName, shot } from "../src/translate/battleWords";
 import type { BattleState } from "../src/engine/core/battleState";
 
 export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: string; name: string }[] }) {
@@ -8,6 +9,11 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
   const name = (id: string) => label(state.units.find(unit => unit.id === id)!.name);
   if (event.type === "fled") return `${name(event.unitId)} fled the battle`;
 
+  if (event.type === "item") {
+    const item = itemsById.get(event.itemId)!;
+    const action = skillText(name(event.unitId), item.name, name(event.targetId), event.unitId === event.targetId);
+    return action + " · " + event.hpAfter + " HP";
+  }
   if (event.type === "died") return `${name(event.unitId)} died`;
   if (event.type === "revive") return `${name(event.unitId)} revived ${objectName(name(event.targetId))} with ${event.hpAfter} HP`;
   if (event.type === "heal") return `${name(event.targetId)} healed to ${event.hpAfter} HP with ${event.skill}`;

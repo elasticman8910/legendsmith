@@ -1,3 +1,4 @@
+import { bagSchema, type Bag } from "./itemRegistry";
 import { objectName, wasDefeated } from "./battleWords";
 import { z } from "zod";
 import { isInBattle, type BattleState, type BattleUnit } from "../engine/core/battleState";
@@ -20,6 +21,9 @@ export const battleSummarySchema = z.discriminatedUnion("schema_version", [
   z.strictObject({ ...shared, schema_version: z.literal("1.0"), unit_fates: z.record(z.string().min(1), fate) }),
   z.strictObject({ ...shared, schema_version: z.literal("1.1"),
     unit_fates: z.record(z.string().min(1), z.enum(["standing", "saved", "dead", "fled"])) }),
+  z.strictObject({ ...shared, schema_version: z.literal("1.2"),
+    items_used: bagSchema, items_left: bagSchema,
+    unit_fates: z.record(z.string().min(1), z.union([fate, z.enum(["standing", "saved"])])) }),
 ]).refine(summary => summary.key_events.every(event =>
   Object.hasOwn(summary.unit_fates, event.unit_id)
 ), "Each event must refer to a unit with a fate");
@@ -133,8 +137,18 @@ export function summarizeBattle(state: BattleState): SummaryResult {
     "Every battle unit must have a fate",
   );
   const legacy = state.rules.defeat_rule === "fainted";
+  const used: Bag = [];
+  for (const event of state.log) {
+    if (event.type !== "item") continue;
+    const stack = used.find(s => s.id === event.itemId);
+    if (stack) stack.count++;
+    else used.push({ id: event.itemId, count: 1 });
+  }
+  const inventory = state.bag.length || used.length
+    ? { schema_version: "1.2", items_used: used, items_left: state.bag }
+    : { schema_version: legacy ? "1.0" : "1.1" };
   const result = schema.safeParse({
-    schema_version: legacy ? "1.0" : "1.1",
+    ...inventory,
     outcome: state.outcome,
     turns: state.turn,
     key_events: keyEvents(state),

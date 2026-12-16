@@ -141,6 +141,7 @@ test("1.0 stories still load but cannot declare a battle", () => {
   const legacy = structuredClone(story);
   legacy.scenes = legacy.scenes.filter(s => !s.id.startsWith("hold_victory_"));
   legacy.scenes[1].next = { type: "battle", battle: "hold-the-pass", victory: "hold_victory", defeat: "hold_defeat" };
+  delete legacy.bag;
   legacy.schema_version = "1.3";
   expect(storySchema.parse(legacy)).toEqual(legacy);
   for (const scene of legacy.scenes) for (const line of scene.lines) delete line.pin;

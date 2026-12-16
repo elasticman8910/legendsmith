@@ -1,3 +1,4 @@
+import { itemsById, type Item } from "../../translate/itemRegistry";
 import { isInBattle, type BattleState, type BattleUnit } from "./battleState";
 import { attackOptions, dealDamage, distance, hitResult, spendAction } from "./combat";
 import type { Skill } from "../../translate/skillRegistry";
@@ -9,6 +10,10 @@ export function skillOptions(state: BattleState, userId: string, skillId: string
     !isInBattle(user) || user.hasActed || user.hasAttacked || user.cooldowns[skillId]) return [];
 
   if (skill.effect.type === "damage") return attackOptions(state, userId, skill.range);
+  return supportOptions(state, user, skill);
+}
+
+function supportOptions(state: BattleState, user: BattleUnit, skill: Skill | Item) {
   return state.units.filter(unit => {
     if (unit.faction !== user.faction || distance(user, unit) > skill.range) return false;
     if (skill.effect.type === "revive") return unit.downed;
@@ -43,6 +48,10 @@ export function previewSkill(state: BattleState, skillId: string, aimedId: strin
     const result = dealDamage(state, user.id, aimedId, impact, skill);
     return { skill, user, aimed, ...impact, result };
   }
+  return previewSupport(state, user, hit, skill, effect);
+}
+
+function previewSupport(state: BattleState, user: BattleUnit, hit: BattleUnit, skill: Skill | Item, effect: Item["effect"]) {
   const targetHpAfter = effect.type === "heal"
     ? Math.min(hit.maxHp, hit.hp + effect.amount)
     : Math.max(1, Math.round(hit.maxHp * effect.fraction));
@@ -53,11 +62,49 @@ export function previewSkill(state: BattleState, skillId: string, aimedId: strin
       downed: false, hasActed: false, hasMoved: false, hasAttacked: false, movedFrom: null,
     }),
   } : unit);
-  const event = { type, turn: state.turn, unitId: user.id, targetId: hit.id, hpAfter: targetHpAfter, skill: skill.name };
-  const result = spendAction({ ...state, units, log: [...state.log, event] }, user.id, skill);
-  return { skill, user, aimed, hit, targetHpAfter, damage: 0, defeats: false, friendly: false, result };
+  const source = { turn: state.turn, unitId: user.id, targetId: hit.id, hpAfter: targetHpAfter };
+  const isSkill = "cooldown" in skill;
+  const event = isSkill ? { ...source, type, skill: skill.name }
+    : { ...source, type: "item" as const, itemId: skill.id };
+  const bag = isSkill ? state.bag : state.bag
+    .map(stack => stack.id === skill.id ? { ...stack, count: stack.count - 1 } : stack)
+    .filter(stack => stack.count > 0);
+  const result = spendAction({ ...state, bag, units, log: [...state.log, event] }, user.id, skill);
+  return { skill, user, aimed: hit, hit, targetHpAfter, damage: 0, defeats: false, friendly: false, result };
 }
 
 export function useSkill(state: BattleState, skillId: string, aimedId: string): BattleState {
   return previewSkill(state, skillId, aimedId)?.result ?? state;
+}
+
+export function itemOptions(state: BattleState, userId: string, itemId: string) {
+  const user = state.units.find(unit => unit.id === userId);
+  const item = itemsById.get(itemId);
+  if (!user || !item || !state.bag.some(stack => stack.id === itemId && stack.count > 0) ||
+    state.phase !== "ally" || user.faction !== "ally" || state.outcome ||
+    !isInBattle(user) || user.hasActed || user.hasAttacked) return [];
+  return supportOptions(state, user, item);
+}
+
+export function itemStatus(state: BattleState, user: BattleUnit, item: Item) {
+  if (user.hasActed || user.hasAttacked) return "Already acted";
+  if (itemOptions(state, user.id, item.id).length) return "Ready";
+  const allies = state.units.filter(unit => unit.faction === user.faction);
+  if (item.effect.type === "revive" && !allies.some(unit => unit.downed)) return "No one is down";
+  if (item.effect.type === "heal" && allies.filter(isInBattle).every(unit => unit.hp === unit.maxHp)) {
+    return "Already at full HP";
+  }
+  return "No target in range";
+}
+
+export function previewItem(state: BattleState, itemId: string, targetId: string) {
+  const user = state.units.find(unit => unit.id === state.selectedUnitId);
+  const item = itemsById.get(itemId);
+  if (!user || !item) return null;
+  const target = itemOptions(state, user.id, itemId).find(o => o.hit.id === targetId);
+  return target ? previewSupport(state, user, target.hit, item, item.effect) : null;
+}
+
+export function useItem(state: BattleState, itemId: string, targetId: string) {
+  return previewItem(state, itemId, targetId)?.result ?? state;
 }

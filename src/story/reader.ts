@@ -1,4 +1,5 @@
 import { enterScene, startingMemory, writeRecap } from "./notes";
+import type { BattleState } from "../engine/core/battleState";
 import type { BattleSummary } from "../translate/battleSummary";
 import battles from "../../data/battles/index.json";
 import type { BattleInstruction, SavedStory, Story, StoryLine } from "./schema";
@@ -11,7 +12,8 @@ function enter(story: Story, save: SavedStory) {
 
 export function startStory(story: Story, now: string): SavedStory {
   return enter(story, {
-    ...startingMemory(story), schema_version: "1.4", pins: [], attempted_pins: [], battles: [], story_id: story.id, scene_id: story.start,
+    ...startingMemory(story), schema_version: "1.5", bag: story.bag ?? [],
+    pins: [], attempted_pins: [], battles: [], story_id: story.id, scene_id: story.start,
     line_index: 0, choices: [], finished: false, updated_at: now,
   });
 }
@@ -89,13 +91,18 @@ export function pendingBattle(story: Story, save: SavedStory) {
   return next.type === "battle" && save.line_index === lines.length && !save.finished ? next : null;
 }
 
+// A retry or return to the card always starts from the unspent saved bag.
+export function startStoryFight(initial: BattleState, save: SavedStory): BattleState {
+  return { ...initial, bag: save.bag };
+}
+
 function destination(route: BattleInstruction["victory"], fallen: string[]) {
   if (typeof route === "string") return route;
   return route.find(entry => !entry.if_fallen || fallen.includes(entry.if_fallen))!.goto;
 }
 
 export function continueStory(
-  story: Story, save: SavedStory, summary: Pick<BattleSummary, "outcome" | "turns" | "unit_fates">, now: string,
+  story: Story, save: SavedStory, summary: Pick<BattleSummary, "outcome" | "turns" | "unit_fates"> & { items_left?: SavedStory["bag"] }, now: string,
 ): SavedStory {
   const battle = pendingBattle(story, save);
   if (!battle) return save;
@@ -110,7 +117,7 @@ export function continueStory(
     return { ...note, history: [line, ...note.history] };
   });
   return enter(story, {
-    ...save, notes, scene_id: destination(battle[outcome], fallen), line_index: 0, updated_at: now,
+    ...save, notes, bag: summary.items_left ?? save.bag, scene_id: destination(battle[outcome], fallen), line_index: 0, updated_at: now,
     battles: [...save.battles, { scene_id: save.scene_id, outcome, turns, fallen }],
   });
 }

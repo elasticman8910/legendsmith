@@ -28,6 +28,7 @@
     "file": "the_rearguard.json",
     "title": "The Rearguard",
     "description": "Defeat all six raiders and keep the Hero alive. Revive downed allies before time runs out.",
-    "defeat_rule": "downed"
+    "defeat_rule": "downed",
+    "bag": [{ "id": "healing_draught", "count": 2 }, { "id": "smelling_salts", "count": 1 }]
   }
 ]

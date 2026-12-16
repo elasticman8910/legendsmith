@@ -1,5 +1,6 @@
 {
-  "schema_version": "1.4",
+  "schema_version": "1.5",
+  "bag": [{ "id": "bandage", "count": 2 }, { "id": "healing_draught", "count": 1 }],
   "id": "the-pass-at-dusk",
   "title": "The Pass at Dusk",
   "description": "Three travelers, one narrow road, and torches in the dark.",

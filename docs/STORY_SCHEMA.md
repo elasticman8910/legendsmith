@@ -1,6 +1,6 @@
 # Story files and saved stories
 
-New stories and saves use `schema_version` "1.4". Readers also accept versions "1.0" through "1.3". Unknown fields are rejected.
+New stories and saves use `schema_version` "1.5". Readers also accept versions "1.0" through "1.4". Unknown fields are rejected.
 
 ## Story file
 
@@ -87,6 +87,22 @@ Notes pairs a chapter label beginning with "Chapter N" with recap number N. Othe
 
 Versions 1.0 through 1.2 load with both arrays empty. Starting over clears both arrays and processes the new opening line.
 
+## Party bag in version 1.5
+
+An optional starting `bag` contains one stack per item from `data/items_registry.json`.
+The Pass at Dusk starts with `[{"id":"bandage","count":2},{"id":"healing_draught","count":1}]`.
+The saved story requires a `bag` array. Older files and saves start with an empty bag,
+including an older save opened against a newer story.
+
+A scene can include `{"type":"give","id":"bandage","count":2}` in `remember`.
+Apply it once on first entry in list order. Increment an existing stack or append
+a new one. Counts must be integers from 1 to 99 and gifts fill a stack up to 99.
+
+Each battle attempt starts with the saved bag. Continue story commits the summary’s
+`items_left` before applying the next scene’s gifts. Leaving, retrying, reloading
+and returning to Battle ahead leave the saved bag untouched. Start over restores
+the story’s starting supplies. Editable item notes are independent of bag contents.
+
 ## Saved story
 
 One document per story keeps the `story_id`, current `scene_id` and zero-based `line_index`. An index equal to the line count means the reader is showing choices, a battle card or an ending. A jump goes directly to line zero of its destination. The ordered `choices` list records each decision as a pair of `scene_id` and `choice_id`. The chosen text appears as the player's first earlier line on entering that scene. Only an end card sets `finished` to true. The UTC timestamp `updated_at` records when progress last changed.
@@ -106,7 +122,7 @@ Version 1.2 adds four arrays to the 1.1 example below.
 
 Story entries start unlocked. New player notes and edits to notes or recaps lock them unless explicitly unlocked. Locked content is protected. A “so far” update leaves a locked recap unchanged. An ending marks an unfinished recap as finished and supplies its title. It preserves locked text and the lock, or replaces unlocked text with the ending recap. Later story writes leave finished recaps untouched. The editor derives attribution from the lock and unsaved changes without storing a separate author field. History additions are independent of the person lock. Starting over resets all four arrays to their initial values.
 
-The reader gives a 1.0 save an empty battle list. Versions 1.0 and 1.1 receive starting notes and empty history, recap and tracking lists without replaying earlier updates. The next write uses 1.4 through `src/story/storage.ts` alone. Starting at the first scene, it follows jumps and consumes the next choice or battle record according to the scene type. All records must match the route and lead to the saved position. Saves pointing to removed scenes start fresh.
+The reader gives a 1.0 save an empty battle list. Versions 1.0 and 1.1 receive starting notes and empty history, recap and tracking lists without replaying earlier updates. The next write uses 1.5 through `src/story/storage.ts` alone. Starting at the first scene, it follows jumps and consumes the next choice or battle record according to the scene type. All records must match the route and lead to the saved position. Saves pointing to removed scenes start fresh.
 
 ```json
 {
