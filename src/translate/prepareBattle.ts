@@ -13,7 +13,7 @@ export function prepareBattle(id: string) {
   if (!placement.ok) {
     return { title, initialState: null, messages: [placement.error, ...result.warnings] };
   }
-  const initialState = createBattleState(result.config, placement.positions, loadRegistries().roster);
+  const initialState = createBattleState(result.config, placement.positions, loadRegistries().roster, { defeat_rule: battle.defeat_rule });
   const messages = result.warnings.length
     ? [`Battle config OK: ${initialState.units.length} units`, ...result.warnings] : [];
   return { title, initialState, messages };

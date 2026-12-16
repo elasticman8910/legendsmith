@@ -38,10 +38,23 @@ Use the values in the mockup's :root block as named CSS variables: background, p
 - Any text drawn on the board is at least 12 CSS pixels tall on a 320-pixel-wide screen.
 - Motion is limited to a gentle pulse on the selected unit and the crosshair, and is switched off when the device asks for reduced motion.
 
+## Skills and Downed
+
+Use tabs A, B, D, E and F of docs/ui/reference/battle-actions-mockup.html. Keep the weapon tokens. Hide the preview tabs and Items.
+
+- The row reads Attack, Skills, Wait, Undo, End turn. Allow space for a future Items button after Skills. Keep all labels visible at 320px.
+- Skills opens the sheet from tab B upward from the bottom of the action row. Cover the row and unit panel, then only the lower grid needed (roughly one third with two skills at 320×568). Stop at the top of the grid and scroll inside for long lists. Show name, description and Ready or the turns left. Grey out unavailable rows and explain the cooldown, missing target or spent action. When the only heal target is at full health, show “Already at full HP”. Cancel closes the sheet.
+- Mark skill targets with red enemy brackets and green ally brackets. Show the exact effect, any interception, friendly damage warning and cooldown before Confirm. Cancel spends nothing.
+- Turn a downed token sideways and dim its own color. Light one pip per remaining count and show the remaining number in a red badge at least 12 CSS pixels high. Latest gives the count left on a fall and names revives and deaths.
+- Tapping a fallen unit shows “Name · Down · N turns left”. For allies use “Dies when your turn 6 ends unless revived or you win first.” For enemies use “Dies when the enemy’s turn 6 ends.” Use the current turn plus the remaining count minus one.
+- A standing unit below three shows “Down count N of 3” and at one adds “next fall is death”. A lethal hit at one previews immediate death. The revive preview gives the count kept and says “Can act this turn”. Death goals read “Hero dies” with the relevant name.
+- A key death that causes game over shows gold Try again and plain Battles. In a story the plain option is Back to before the battle, which returns to Battle ahead without recording a result.
+- Use only existing motion and honor reduced motion.
+
 ## Rules that always hold
 - At 320 by 568 the whole grid and the whole button row are visible without scrolling, in every mode. It must also look right at 390 by 844.
 - Every button is at least 44px tall. No text under 12px.
-- Only one button in the row is emphasized at a time: Attack when the selected unit can attack, Confirm while choosing a target, End turn when every unit has finished.
+- Only one button in the row is emphasized at a time: Attack when the selected unit can attack, Confirm while choosing a target, End turn in the prompt when every unit has finished.
 - Friendly and enemy units are told apart by shape as well as color.
 
 ## Other screens

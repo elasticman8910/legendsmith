@@ -24,26 +24,40 @@ Built and playable. All rules are pure code in src/engine/core/.
 - Grid: 10 by 10. Allies start on the bottom rows, enemies on the top rows.
 - Turns: the player's side acts, then the enemy side. A turn ends when both have acted.
 - Units have HP, attack, defense, move and range. Battle configs may multiply these per unit.
-- Movement: up, down, left, right. Units pass through their own side, are blocked by the other side, and cannot stop on an occupied tile. The last move or wait can be undone until another unit acts; an attack can never be undone.
+- Movement: up, down, left, right. Units pass through their own side, are blocked by the other side, and cannot stop on an occupied tile. The last move or wait can be undone until another unit acts; attacks and skills can never be undone.
 - Damage: attack minus defense, never less than 1.
 - Range: column distance plus row distance. Distance 1 is melee. Distance 2 or more is ranged.
-- Out of battle: a unit at 0 HP is defeated. A unit can also flee when a trigger says so, for example when its HP drops below a set share.
+- At 0 HP the defeat rule determines whether the unit leaves or goes down. A unit can also flee when a trigger says so, for example when its HP drops below a set share.
 - Goals: each battle lists ways to win and ways to lose: defeat a target, a unit dies, defeat all, survive a number of turns. Losing is checked before winning. If every ally is out, the battle is lost. If every enemy is out, it is won.
 - Enemy behavior: each enemy ranks the attacks it can make this turn: an attack that defeats a unit first, then the most damage, then the lowest HP left. It never hits its own side. A unit's behavior decides how it positions: aggressive_charge closes in by the shortest route, keep_distance shoots from as far away as it can, hunt_target goes for the unit whose loss ends the battle and prefers hitting it over anything else, and hold_ground waits until an ally comes within its reach or it is hurt. Enemies use the same action order as the player: one that attacks from where it stands then moves toward the unit it most wants to hit, and one with nothing to attack moves toward that unit. A keep_distance unit that shoots from where it stands then retreats as far as it can.
 - Before any attack the player sees a preview of the exact result. The real attack uses the same calculation.
 
+### Skills and the protagonist
+
+Allies can use one skill in place of an attack. All have Field Dressing to revive an adjacent ally at 25% of maximum HP. There is no separate limit on revives. A revived ally keeps its down count and cooldowns and gets a fresh move and action in the current phase. The Knight has Shield Bash, the Archer has Aimed Shot and the Hero has Second Wind. Each skill has its own cooldown in the user's turns.
+
+The protagonist falling in Fainted only loses the battle if a lose goal applies or the side has nobody left. A Fainted loss follows the usual story branch. In Downed or Death, a key character dying under a `unit_dies` lose goal means game over. Try again restarts the fight. Back to before the battle returns to Battle ahead without recording an outcome. Standalone battles offer Battles instead.
+
 ### Rule settings
 Rules that can differ from game to game live in one rules object, separate from the battle config. Defaults:
 
-- action_order: "free". Each unit may move once and attack once per turn, in either order. The other value, "move_then_attack", ends the unit's turn when it attacks.
+- defeat_rule defaults to Fainted, where defeated units leave immediately. Death kills immediately. In Downed each unit starts with a count of three for the whole battle. It spends one immediately on falling and one whenever its own side finishes a phase with it still down. At zero it dies immediately. The count never refills during a battle. Downed units count for defeat goals immediately, but only death triggers a death goal. If nobody stands on a side, all its downed units die. Victory saves allies still down.
+- action_order: "free". Each unit may move once and attack or use a skill once per turn, in either order. The other value, "move_then_attack", ends the unit's turn when it attacks or uses a skill.
 - line_of_sight: on. A ranged attack hits the first unit standing in the straight line between attacker and target. Melee attacks are never blocked.
 - friendly_fire: on. A unit may aim at its own side, and a blocked shot can hit its own side. When off, own-side units cannot be aimed at and shots that would hit them are not offered.
-- unit_commitment: on. Once a unit has moved or attacked, the player cannot switch to another unit until it finishes. When off, the player may switch away from a unit that has attacked but not moved.
+- unit_commitment: on. Once a unit has moved, attacked or used a skill, the player cannot switch to another unit until it finishes. When off, the player may switch away from a unit that has spent its action but not moved.
 
 Players will be able to change these settings later. New rules that could differ between games are added here, not hard-coded.
 
+### Planned turn order
+
+This setting is planned. Today the player always starts and each side acts as a team.
+
+- Team turns will keep the current grouping. One side acts with all its units, then the other side acts. The higher average speed will go first. The player wins ties.
+- Speed order will give each unit one place per round in speed order. One turn covers a full round. Ties favor the player's unit, then a fixed unit order. A unit still down when its place comes up loses one count. A revived unit can act in the current round only if its place has yet to come.
+
 ### Controls
-Tapping an ally selects it. Tapping a highlighted tile moves. Tapping an enemy in reach shows the attack preview. Tapping any other unit inspects it. The button row is Attack, Wait, Undo and End turn. Attack opens attack mode, where every unit that can be aimed at is outlined, including allies, and the row becomes Confirm and Cancel. A unit that has moved and cannot hit any enemy finishes automatically. Double-tapping an ally makes it wait, and double-tapping a tile in reach moves the selected unit there and makes it wait. When every unit has finished, a prompt offers End turn or Undo last. While choosing a target, tapping the selected unit cancels targeting. Tapping an enemy shows how far it can move, in light red, and how much farther it can attack, in stronger red. With a unit selected, double-tapping an enemy it cannot yet hit moves the unit to the farthest tile it can attack that enemy from and opens the attack preview.
+Tapping an ally selects it. Tapping a highlighted tile moves. Tapping an enemy in reach shows the attack preview. Tapping any other unit inspects it. The button row is Attack, Skills, Wait, Undo and End turn. Attack opens attack mode, where every unit that can be aimed at is outlined, including allies, and the row becomes Confirm and Cancel. A unit that has moved and cannot hit an enemy or use a helpful skill finishes automatically. Double-tapping an ally makes it wait, and double-tapping a tile in reach moves the selected unit there and makes it wait. When every unit has finished, a prompt offers End turn or Undo last. While choosing an attack target, tapping the selected unit cancels targeting. The Skills list opens upward from the bottom of the action row. A heal with only a full-health target shows “Already at full HP”. For a skill, tap a marked target and press Confirm, or press Cancel. Tapping an enemy shows how far it can move, in light red, and how much farther it can attack, in stronger red. With a unit selected, double-tapping an enemy it cannot yet hit moves the unit to the farthest tile it can attack that enemy from and opens the attack preview.
 
 ## Mechanic modules
 Planned for Phase 6. A module is an optional rule set that a battle can switch on, listed in data/mechanics_registry.json, so that different stories can fight differently. Nothing here is built yet. Candidates:

@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "skills": [
+    {
+      "id": "field_dressing", "name": "Field Dressing",
+      "description": "Revive an adjacent ally at 25% HP",
+      "range": 1, "effect": { "type": "revive", "fraction": 0.25 }, "cooldown": 2
+    },
+    {
+      "id": "shield_bash", "name": "Shield Bash",
+      "description": "Deal 5 damage · range 1",
+      "range": 1, "effect": { "type": "damage", "amount": 5 }, "cooldown": 2
+    },
+    {
+      "id": "aimed_shot", "name": "Aimed Shot",
+      "description": "Attack damage + 3 · range 5",
+      "range": 5, "effect": { "type": "damage", "bonus": 3 }, "cooldown": 3
+    },
+    {
+      "id": "second_wind", "name": "Second Wind",
+      "description": "Restore up to 8 HP to yourself",
+      "range": 0, "effect": { "type": "heal", "amount": 8 }, "cooldown": 3
+    }
+  ]
+}

@@ -7,7 +7,7 @@ export function goals(state: BattleState, side: "win" | "lose") {
       return side === "win" ? "defeat all enemies" : "all allies are out";
     }
     const name = state.units.find(unit => unit.id === goal.target_id)!.name;
-    if (goal.type === "unit_dies") return `${name} is defeated`;
+    if (goal.type === "unit_dies") return state.rules.defeat_rule === "fainted" ? `${name} is defeated` : `${name} dies`;
     return side === "win" ? `defeat ${name}` : `${name} is defeated or flees`;
   }).join(" or ");
 }

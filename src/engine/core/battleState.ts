@@ -1,5 +1,8 @@
 import type { BattleConfig } from "../../translate/battleConfig";
 import type { loadRegistries } from "../../translate/registries";
+import { skillsById, type Skill } from "../../translate/skillRegistry";
+import { tickDowned, finishBattle, isInBattle } from "./resolution";
+export { finishBattle, isInBattle, onBoard } from "./resolution";
 import type { Positions } from "./placeUnits";
 
 export type Tile = { column: number; row: number };
@@ -14,6 +17,11 @@ export type BattleUnit = {
   column: number;
   row: number;
   stats: Roster["units"][number]["stats"];
+  skills: Skill[];
+  cooldowns: Record<string, number>;
+  downed: boolean;
+  downCount: number;
+  saved: boolean;
   hp: number;
   maxHp: number;
   defeated: boolean;
@@ -30,22 +38,23 @@ export type AttackEvent = {
   attackerId: string;
   targetId: string;
   aimedId?: string;
+  skill?: string;
+  downCount?: number;
   damage: number;
   targetHpAfter: number;
   defeated: boolean;
 };
 
-export function isInBattle(unit: BattleUnit) {
-  return !unit.defeated && !unit.fled;
-}
-
 export type Outcome = "victory" | "defeat";
 type BattleEvent =
   | AttackEvent
+  | { type: "heal" | "revive"; turn: number; unitId: string; targetId: string; hpAfter: number; skill: string }
+  | { type: "died"; turn: number; unitId: string }
   | { type: "fled"; turn: number; unitId: string; hpAfter: number }
   | { type: "outcome"; turn: number; outcome: Outcome };
 
 export type BattleRules = {
+  readonly defeat_rule: "fainted" | "downed" | "death";
   readonly unit_commitment: boolean;
   readonly line_of_sight: boolean;
   readonly friendly_fire: boolean;
@@ -57,6 +66,7 @@ export type BattleState = {
   objectives: BattleConfig["objectives"];
   exit_triggers: BattleConfig["exit_triggers"];
   outcome: Outcome | null;
+  keyDeathId?: string;
   log: BattleEvent[];
   turn: number;
   phase: "ally" | "enemy";
@@ -80,7 +90,7 @@ export function createBattleState(
 
   const seen = new Map<string, number>();
   const units = config.units.map(unit => {
-    const { name, stats: base } = entries.get(unit.roster_ref)!;
+    const { name, stats: base, skills } = entries.get(unit.roster_ref)!;
     const number = (seen.get(name) ?? 0) + 1;
     seen.set(name, number);
     const stats = { ...base };
@@ -96,6 +106,11 @@ export function createBattleState(
       behavior: unit.behavior,
       ...positions[unit.id],
       stats,
+      skills: unit.faction === "ally" ? skills.map(id => structuredClone(skillsById.get(id)!)) : [],
+      cooldowns: {},
+      downed: false,
+      downCount: 3,
+      saved: false,
       defeated: false,
       fled: false,
       hp: stats.hp,
@@ -108,6 +123,7 @@ export function createBattleState(
   });
   return {
     rules: {
+      defeat_rule: rules.defeat_rule ?? "fainted",
       action_order: rules.action_order ?? "free",
       unit_commitment: rules.unit_commitment ?? true,
       line_of_sight: rules.line_of_sight ?? true,
@@ -163,29 +179,26 @@ export function allAlliesFinished(state: BattleState) {
   return allies.length > 0 && allies.every(unit => unit.hasActed);
 }
 
-export function finishBattle(state: BattleState, outcome: Outcome): BattleState {
-  return {
-    ...state,
-    outcome,
-    selectedUnitId: null,
-    undoableUnitId: null,
-    log: [...state.log, { type: "outcome", turn: state.turn, outcome }],
-  };
-}
-
 export function endPhase(state: BattleState): BattleState {
   if (state.outcome) return state;
+  if (state.rules.defeat_rule === "downed") {
+    state = tickDowned(state);
+    if (state.outcome) return state;
+  }
   if (state.phase === "enemy" && state.objectives.win.some(
     goal => goal.type === "survive_turns" && state.turn >= goal.turns
   )) {
     return finishBattle(state, "victory");
   }
   const phase = state.phase === "ally" ? "enemy" : "ally";
-  const units = state.units.map(unit =>
-    unit.faction === phase
-      ? { ...unit, hasActed: false, hasMoved: false, hasAttacked: false, movedFrom: null }
-      : unit
-  );
+  const units = state.units.map(unit => {
+    if (unit.faction !== phase) return unit;
+    const cooldowns: Record<string, number> = {};
+    for (const [id, turns] of Object.entries(unit.cooldowns)) {
+      if (turns > 1) cooldowns[id] = turns - 1;
+    }
+    return { ...unit, cooldowns, hasActed: false, hasMoved: false, hasAttacked: false, movedFrom: null };
+  });
   return {
     ...state,
     turn: phase === "ally" ? state.turn + 1 : state.turn,

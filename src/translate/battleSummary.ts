@@ -10,13 +10,16 @@ const keyEvent = z.strictObject({
   detail: z.string().min(1),
 });
 
-export const battleSummarySchema = z.strictObject({
-  schema_version: z.literal("1.0"),
+const shared = {
   outcome: z.enum(["victory", "defeat"]),
   turns: z.int().positive(),
   key_events: z.array(keyEvent).max(6),
-  unit_fates: z.record(z.string().min(1), fate),
-}).refine(summary => summary.key_events.every(event =>
+};
+export const battleSummarySchema = z.discriminatedUnion("schema_version", [
+  z.strictObject({ ...shared, schema_version: z.literal("1.0"), unit_fates: z.record(z.string().min(1), fate) }),
+  z.strictObject({ ...shared, schema_version: z.literal("1.1"),
+    unit_fates: z.record(z.string().min(1), z.enum(["standing", "saved", "dead", "fled"])) }),
+]).refine(summary => summary.key_events.every(event =>
   Object.hasOwn(summary.unit_fates, event.unit_id)
 ), "Each event must refer to a unit with a fate");
 
@@ -29,9 +32,11 @@ type Candidate = {
   event: z.infer<typeof keyEvent>;
 };
 
-function unitFate(unit: BattleUnit) {
+function unitFate(unit: BattleUnit, legacy: boolean) {
+  if (unit.saved) return "saved";
   if (unit.defeated) return "dead";
   if (unit.fled) return "fled";
+  if (!legacy) return "standing";
   return unit.hp <= unit.maxHp / 4 ? "alive_critical" : "alive";
 }
 
@@ -43,6 +48,8 @@ function failedObjective(state: BattleState) {
   if (state.outcome !== "defeat") return;
   for (const objective of state.objectives.lose) {
     if (!("target_id" in objective)) continue;
+    if (objective.type === "unit_dies" && state.rules.defeat_rule !== "fainted" &&
+        state.keyDeathId !== objective.target_id) continue;
     const unit = state.units.find(unit => unit.id === objective.target_id);
     if (unit && (unit.defeated || (objective.type === "defeat_target" && unit.fled))) {
       return unit;
@@ -66,6 +73,17 @@ function keyEvents(state: BattleState) {
       return;
     }
 
+    if (entry.type === "died") {
+      const unit = units.get(entry.unitId)!;
+      if (state.rules.defeat_rule === "downed") {
+        const detail = `died on turn ${turn}`;
+        candidates.push(unit === failed
+          ? { priority: 0, turn, index, event: { tag: "objective_failed", unit_id: unit.id, detail: `${unit.name} ${detail}` } }
+          : { priority: unit.faction === "ally" ? 1 : 4, turn, index, event: { tag: "unit_killed", unit_id: unit.id, detail } });
+      }
+      return;
+    }
+    if (entry.type !== "attack" || entry.downCount !== undefined) return;
     const unit = units.get(entry.targetId)!;
     if (entry.defeated) {
       const attacker = units.get(entry.attackerId)!;
@@ -112,12 +130,13 @@ export function summarizeBattle(state: BattleState): SummaryResult {
     state.units.every(unit => Object.hasOwn(summary.unit_fates, unit.id)),
     "Every battle unit must have a fate",
   );
+  const legacy = state.rules.defeat_rule === "fainted";
   const result = schema.safeParse({
-    schema_version: "1.0",
+    schema_version: legacy ? "1.0" : "1.1",
     outcome: state.outcome,
     turns: state.turn,
     key_events: keyEvents(state),
-    unit_fates: Object.fromEntries(state.units.map(unit => [unit.id, unitFate(unit)])),
+    unit_fates: Object.fromEntries(state.units.map(unit => [unit.id, unitFate(unit, legacy)])),
   });
   if (!result.success) return { ok: false, error: result.error.message };
   return { ok: true, summary: result.data };

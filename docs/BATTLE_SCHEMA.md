@@ -78,7 +78,7 @@ Consumed by the Battle Engine.
 - **objectives** — each objective requires `type` and only the fields listed below.
   Any matching objective on a list is sufficient. Defeat takes priority over victory.
   - `defeat_target` requires `target_id`. The named unit must be defeated or have fled.
-  - `unit_dies` requires `target_id`. Only the named unit's death counts.
+  - `unit_dies` requires `target_id`. The named unit must die. In Fainted, defeat counts as death for this goal.
   - `defeat_all` takes no additional fields. In `win`, every enemy must be defeated
     or have fled. In `lose`, the same applies to every ally.
   - `survive_turns` is allowed only in `win` and requires a positive integer `turns`.
@@ -98,6 +98,45 @@ Every inbound config passes through a code validator before the engine sees it:
 The engine itself must **never** receive an unvalidated config.
 
 ---
+
+### Actions and defeat rules
+
+The inbound config stays at 1.1. The battle index can set `defeat_rule` on the
+battle's rules object. The Rearguard uses `downed`. Omission selects `fainted`.
+
+| Rule | At zero HP | When `unit_dies` fires |
+|---|---|---|
+| `fainted` | Remove the defeated unit immediately, as in the original battles. | On defeat |
+| `downed` | Spend one down count immediately. At zero the unit dies outright. Otherwise it goes down on its tile. | On death |
+| `death` | The unit dies and leaves immediately. | On death |
+
+Every unit starts a battle with a down count of three. In Downed, each fall
+and each phase end spent down on the unit's own side costs one. The count
+never recovers during a battle. A downed unit counts as defeated for `defeat_target` and `defeat_all`. It
+cannot act, receive attacks or healing, or intercept a shot. Either side can
+pass through its tile, but nobody can stop there. Enemies ignore downed units.
+
+After damage, resolve exits for standing units. If either side has nobody
+standing, all its downed units die immediately. Check losses before wins.
+At ally phase end only downed allies lose a count. At enemy phase end only
+downed enemies lose a count. Remove units whose count reaches zero and resolve goals before
+awarding a survival victory. Victory saves allies still down. Other downed
+units left at battle end die. A death during this cleanup cannot cause a
+different goal to fire.
+
+Each unit has one move and one action per turn. An attack or skill spends the
+action. Both follow `action_order` and `unit_commitment`. Undo can restore a
+later move or wait but cannot reverse a skill or reset its cooldown. Cooldowns
+decrease at the start of the user's own phase. A cooldown of two used on turn
+one is ready on turn three. A revived unit retains its tile, remaining down count
+and current skill cooldowns. It can move and spend an action immediately in
+its own phase, even if it had already acted before falling. Revives have no
+separate limit. Only downed units can be revived.
+
+The Skills sheet described in docs/ui/BATTLE_SCREEN.md sits over the action
+row. A heal with only a full-health target is unavailable and displays
+“Already at full HP”. Previews distinguish immediate death at count one
+from a down and show the count retained on revival.
 
 ## 2. Outbound: Battle Summary
 
@@ -127,9 +166,11 @@ Consumed by the Story Layer.
 - **key_events** — max 6 entries, ordered by drama, not chronology. Event tags
   are a closed vocabulary: `critical_hit`, `near_death`, `fled`, `unit_killed`,
   `environment_kill`, `objective_failed`, `clutch_save`, `flawless`.
-- **unit_fates** — every named unit gets a fate: `alive`, `alive_critical`,
-  `dead`, `fled`, `captured`. The story layer uses this to keep continuity
-  (dead characters stay dead).
+- **unit_fates** includes every unit. Fainted retains version 1.0 and the
+  existing `alive`, `alive_critical`, `dead`, `fled` and `captured` vocabulary.
+  Downed and Death use version 1.1. A survivor is `standing`, a downed ally
+  rescued by victory is `saved`, and a death is `dead`. An exit trigger still
+  gives `fled`. A temporary down creates no kill event.
 - No raw telemetry, coordinates, damage numbers, or turn-by-turn logs ever
   reach the story layer.
 
@@ -137,14 +178,28 @@ Consumed by the Story Layer.
 
 ## 3. Registries (single source of truth)
 
-Three data files define what the LLM is allowed to reference. The inbound
+Four data files define what the LLM is allowed to reference. The inbound
 translator prompt is generated FROM these files — never hand-written separately,
 or they will drift apart.
 
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
-- `data/unit_roster.json` — available units + roles
+- `data/unit_roster.json` (1.1) — units, roles, stats and a unique list of known skill IDs per unit. Enemy lists are empty.
+- `data/skills_registry.json` (1.0) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and integer `cooldown` in own turns.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
 strips it.** Adding content to the game = adding registry entries, which
 automatically expands what the story layer can request.
+
+### Skill effects
+
+Range and cooldown are nonnegative. Only healing allows zero range, for self.
+Damage follows attack range counting, interception and friendly fire. Apply
+the effect to the actual hit unit and resolve goals just as for attacks.
+
+| Effect | Value | Starting skill |
+|---|---|---|
+| `damage` | Positive integer `amount` independent of defense | Knight's Shield Bash deals 5 at range 1, cooldown 2 |
+| `damage` | Positive integer `bonus` added after ordinary damage including its minimum | Archer's Aimed Shot adds 3 at range 5, cooldown 3 |
+| `heal` | Positive integer `amount` for an injured standing ally, capped at max HP | Hero's Second Wind heals self for 8, cooldown 3 |
+| `revive` | `fraction` above zero through one of a downed ally's max HP, rounded to nearest integer with halves up and a minimum of 1 | Every ally has Field Dressing at 25%, range 1, cooldown 2 |

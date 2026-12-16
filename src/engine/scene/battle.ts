@@ -1,9 +1,10 @@
+import { skillOptions } from "../core/skills";
 import { inspectionArea } from "../core/boardReach";
 import Phaser from "phaser";
 import { attackOptions } from "../core/combat";
 import { reachableTiles } from "../core/movement";
 import { GRID } from "../core/placeUnits";
-import { isInBattle, type BattleState, type Tile } from "../core/battleState";
+import { onBoard, type BattleState, type Tile } from "../core/battleState";
 import { drawToken } from "./token";
 
 const tileSize = 120;
@@ -14,7 +15,8 @@ type Context = CanvasRenderingContext2D;
 
 export type UnitFocus =
   | { kind: "inspect" | "shortcut"; id: string }
-  | { kind: "attack"; id: string | null }
+  | { kind: "attack" | "skills"; id: string | null }
+  | { kind: "skill"; skillId: string; id: string | null }
   | null;
 
 function atTile(ctx: Context, tile: Tile, draw: () => void) {
@@ -42,11 +44,11 @@ function tintTiles(ctx: Context, tiles: Tile[], color: string) {
   }
 }
 
-function markTarget(ctx: Context, friendly: boolean) {
+function markTarget(ctx: Context, friendly: boolean, skill: boolean) {
   ctx.lineWidth = 8;
-  if (!friendly) {
+  if (!friendly || skill) {
     const corners = new Path2D("M5 36V5H36 M84 5H115V36 M115 84V115H84 M36 115H5V84");
-    ctx.strokeStyle = "#ff7a63";
+    ctx.strokeStyle = friendly ? "#7bd389" : "#ff7a63";
     ctx.stroke(corners);
     return;
   }
@@ -117,7 +119,8 @@ class BattleScene extends Phaser.Scene {
     if (!state) return;
 
     const selected = state.units.find(unit => unit.id === state.selectedUnitId);
-    const aiming = focus?.kind === "attack" || focus?.kind === "shortcut";
+    const skill = focus?.kind === "skill";
+    const aiming = skill || focus?.kind === "attack" || focus?.kind === "shortcut";
     if (selected && !aiming) {
       tintTiles(ctx, reachableTiles(state, selected.id), "rgba(74,156,240,.35)");
     }
@@ -128,7 +131,7 @@ class BattleScene extends Phaser.Scene {
         tintTiles(ctx, area.attack, "rgba(217,85,58,.50)");
       }
     }
-    for (const unit of state.units.filter(isInBattle)) {
+    for (const unit of state.units.filter(onBoard)) {
       const finished = unit.faction === state.phase && unit.hasActed;
       const inspected = focus?.kind === "inspect" && unit.id === focus.id;
       atTile(ctx, unit, () => drawToken(ctx, unit, finished, inspected));
@@ -144,17 +147,17 @@ class BattleScene extends Phaser.Scene {
       this.pulse.lineStyle(8, 0xf4d48d).strokeRoundedRect(
         selected.column * tileSize + 5, selected.row * tileSize + 5, 110, 110, 7
       );
-      const options = attackOptions(state, selected.id);
+      const options = skill ? skillOptions(state, selected.id, focus.skillId) : attackOptions(state, selected.id);
       const chosen = aiming && options.find(option => option.aimed.id === focus.id);
       for (const { aimed } of options) {
         const friendly = aimed.faction === selected.faction;
-        if (friendly && focus?.kind !== "attack") continue;
-        if (chosen && chosen.hit === aimed) continue;
-        atTile(ctx, aimed, () => markTarget(ctx, friendly));
+        if (friendly && !skill && focus?.kind !== "attack") continue;
+        if (!skill && chosen && chosen.hit === aimed) continue;
+        atTile(ctx, aimed, () => markTarget(ctx, friendly, skill));
       }
       if (chosen) {
         const { aimed, hit } = chosen;
-        shot(ctx, selected, hit, hit.faction === selected.faction ? "#f5a524" : "#fff");
+        if (!skill || selected.skills.find(s => s.id === focus.skillId)?.effect.type === "damage") shot(ctx, selected, hit, hit.faction === selected.faction ? "#f5a524" : "#fff");
         if (hit !== aimed) shot(ctx, hit, aimed, "rgba(255,255,255,.75)", true);
         const x = (hit.column + .5) * tileSize;
         const y = (hit.row + .5) * tileSize;
