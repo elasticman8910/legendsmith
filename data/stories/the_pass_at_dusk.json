@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "id": "the-pass-at-dusk",
   "title": "The Pass at Dusk",
   "description": "Three travelers, one narrow road, and torches in the dark.",
@@ -7,6 +7,16 @@
     { "id": "char_player", "name": "You" },
     { "id": "char_aldric", "name": "Ser Aldric" },
     { "id": "char_mira", "name": "Mira" }
+  ],
+  "notes": [
+    { "kind": "person", "id": "char_player", "character_id": "char_player", "name": "You", "text": "Leader of three travelers on the northern road." },
+    { "kind": "person", "id": "char_aldric", "character_id": "char_aldric", "name": "Ser Aldric", "text": "Garrison knight who carries the shield. Steady and speaks little." },
+    { "kind": "person", "id": "char_mira", "character_id": "char_mira", "name": "Mira", "text": "Scout and archer. Counts everything twice." },
+    { "kind": "place", "id": "pass", "name": "The Northern Pass", "text": "A road between two walls of rock, two days north of Harrow's Ford." },
+    { "kind": "place", "id": "gate", "name": "The Garrison Gate", "text": "Closes at the eighth bell." },
+    { "kind": "item", "id": "shield", "name": "Aldric's shield", "text": "Wide enough to block the road at its narrowest." },
+    { "kind": "thread", "id": "caravan", "status": "open", "name": "The missing caravan", "text": "The last caravan never reached the gate." },
+    { "kind": "thread", "id": "raiders", "status": "open", "name": "Who sent the raiders?", "text": "Six men with torches. Two carry bows." }
   ],
   "start": "road",
   "scenes": [
@@ -34,6 +44,11 @@
       "id": "hold",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Northern Pass - Dusk",
+      "remember": [
+        {"type": "set", "note": {"kind": "person", "id": "char_player", "name": "You", "text": "Leader of the three. Chose to hold the pass."}},
+        {"type": "set", "note": {"kind": "thread", "id": "bell", "status": "open", "name": "Hold until the eighth bell", "text": "If you hold until the eighth bell, the gate closes behind you."}},
+        {"type": "so_far", "chapter": 1, "title": "The Northern Road", "text": "You chose to hold the northern pass against six raiders."}
+      ],
       "lines": [
         { "speaker": null, "text": "You plant your feet where the road is narrowest." },
         { "speaker": "char_aldric", "expression": "happy", "text": "Good. One shield can stop a road this narrow." },
@@ -46,40 +61,57 @@
       "id": "hold_victory",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Northern Pass - Dusk",
+      "remember": [
+        {"type": "set", "note": {"kind": "thread", "id": "bell", "status": "done", "name": "Hold until the eighth bell", "text": "The gate closed behind you. The pass held."}},
+        {"type": "history", "person": "char_aldric", "chapter": 1, "text": "Stopped the road with his shield at the northern pass."},
+        {"type": "history", "person": "char_mira", "chapter": 1, "text": "Held the high rocks at the northern pass. Counted six raiders."}
+      ],
       "lines": [
         { "speaker": null, "text": "The eighth bell rolls down the mountain. Behind you, the gate grinds shut." },
         { "speaker": "char_aldric", "expression": "happy", "text": "They will not try the pass again tonight." },
         { "speaker": "char_mira", "expression": "happy", "text": "Six of them. I counted right." }
       ],
-      "next": { "type": "end", "ending": "The pass holds." }
+      "next": { "type": "end", "ending": "The pass holds.", "recap": {"chapter": 1, "title": "The Northern Road", "text": "You, Ser Aldric and Mira held the northern pass against six raiders until the eighth bell. Nobody knows who sent them."} }
     },
     {
       "id": "hold_defeat",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Garrison Gate - Night",
+      "remember": [
+        {"type": "set", "note": {"kind": "thread", "id": "bell", "status": "done", "name": "Hold until the eighth bell", "text": "The line broke before the eighth bell."}},
+        {"type": "history", "person": "char_mira", "chapter": 1, "text": "Stayed behind to bring Ser Aldric back to the gate."}
+      ],
       "lines": [
         { "speaker": null, "text": "The line breaks before the eighth bell." },
         { "speaker": "char_mira", "expression": "afraid", "text": "Go. I'll bring him. Go!" },
         { "speaker": null, "text": "You reach the gate with the torches close behind." }
       ],
-      "next": { "type": "end", "ending": "The pass is lost. The gate still stands." }
+      "next": { "type": "end", "ending": "The pass is lost. The gate still stands.", "recap": {"chapter": 1, "title": "The Northern Road", "text": "You tried to hold the northern pass and the line broke. The three of you reached the garrison gate with the raiders close behind."} }
     },
     {
       "id": "gate",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Garrison Gate - Night",
+      "remember": [
+        {"type": "set", "note": {"kind": "person", "id": "char_player", "name": "You", "text": "Leader of the three. Chose to fall back and bar the gate."}},
+        {"type": "history", "person": "char_aldric", "chapter": 1, "text": "Helped drop the bar on the garrison gate."}
+      ],
       "lines": [
         { "speaker": null, "text": "You reach the gate with the torches close behind." },
         { "speaker": null, "text": "It takes three of you to drop the bar. It lands as the first arrow strikes the wood." },
         { "speaker": "char_aldric", "expression": "sad", "text": "The pass is theirs now. The road south is cut." },
         { "speaker": "char_mira", "expression": "neutral", "text": "We're alive. The garrison's awake. That's something." }
       ],
-      "next": { "type": "end", "ending": "The gate holds. The pass is lost." }
+      "next": { "type": "end", "ending": "The gate holds. The pass is lost.", "recap": {"chapter": 1, "title": "The Northern Road", "text": "You fell back and barred the garrison gate. The gate held, but the raiders took the pass."} }
     },
     {
       "id": "runner",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Northern Pass - Night",
+      "remember": [
+        {"type": "set", "note": {"kind": "person", "id": "char_player", "name": "You", "text": "Leader of the three. Sent Mira to warn the garrison."}},
+        {"type": "history", "person": "char_mira", "chapter": 1, "text": "Ran the ridge alone and woke the garrison."}
+      ],
       "lines": [
         { "speaker": null, "text": "Mira is gone before you finish the sentence, running low along the ridge." },
         { "speaker": "char_aldric", "expression": "neutral", "text": "Two of us, then. Stand close." },
@@ -87,7 +119,7 @@
         { "speaker": null, "text": "A horn sounds from the gate. Mira has woken the garrison, and they are coming out to meet you." },
         { "speaker": "char_mira", "expression": "happy", "text": "Told you I was fast." }
       ],
-      "next": { "type": "end", "ending": "The garrison rides out." }
+      "next": { "type": "end", "ending": "The garrison rides out.", "recap": {"chapter": 1, "title": "The Northern Road", "text": "You sent Mira ahead to warn the garrison and held the narrows with Ser Aldric until the garrison rode out."} }
     }
   ]
 }

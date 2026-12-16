@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { goals } from "./battleGoals";
 import { useStory } from "./StorySession";
+import NoteIcon from "./notes/NoteIcon";
 import { Icon } from "./BattleIcon";
 import {
-  advance, choose, currentLine, currentScene, earlierLines, ending, startStory, visibleChoices,
+  advance, choose, currentLine, currentScene, earlierLines, ending, endingRecap, startStory, visibleChoices,
 } from "../src/story/reader";
 
 function now() {
@@ -31,11 +32,13 @@ export default function StoryReader() {
   const line = currentLine(story, progress);
   const choices = visibleChoices(story, progress);
   const end = ending(story, progress);
+  const recap = endingRecap(story, progress);
 
   return (
     <main className="reader">
       <header>
         <Link href="/story"><Icon name="back" />Stories</Link>
+        <Link className="notes-link" href={`/story/${story.id}/notes`}><NoteIcon name="notes" />Notes</Link>
         <h1>{story.title}</h1>
         <div className="turn">{scene.chapter}</div>
       </header>
@@ -92,6 +95,10 @@ export default function StoryReader() {
           <div className="panel ending">
             <h2>The end</h2>
             <p>{end}</p>
+            {recap && <div className="saved-recap">
+              <strong>Saved to your notes</strong>
+              <span>{recap.text}</span>
+            </div>}
             <div className="actions">
               <button className="primary" onClick={() => update(startStory(story, now()))}>Start over</button>
               <Link href="/story">Stories</Link>

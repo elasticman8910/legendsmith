@@ -1,8 +1,9 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
+import { startingMemory, deleteNote, editRecap } from "../src/story/notes";
 import { stories } from "../src/story/catalog";
-import { advance, startStory } from "../src/story/reader";
+import { advance, startStory, choose } from "../src/story/reader";
 import { clearStory, loadStory, saveStory } from "../src/story/storage";
 
 const story = stories[0];
@@ -71,7 +72,7 @@ test("a compatible 1.0 save resumes with empty battle history, removed branches 
     choices: [{ scene_id: "road", choice_id: "hold" }], finished: false, updated_at: now,
   };
   vi.stubGlobal(storageName, { getItem: () => JSON.stringify(legacy) });
-  expect(await loadStory(story)).toEqual({ ...legacy, schema_version: "1.1", battles: [] });
+  expect(await loadStory(story)).toEqual({ ...legacy, ...startingMemory(story), schema_version: "1.2", battles: [] });
   legacy.scene_id = "hold_wait";
   legacy.line_index = 0;
   legacy.choices.push({ scene_id: "hold", choice_id: "wait" });
@@ -80,13 +81,34 @@ test("a compatible 1.0 save resumes with empty battle history, removed branches 
 
 test("1.1 saves require valid battle records and matching exits", async () => {
   const result = {
-    ...save, scene_id: "hold_defeat", choices: [{ scene_id: "road", choice_id: "hold" }],
+    schema_version: "1.1", story_id: story.id, line_index: 1, finished: false, updated_at: now,
+    scene_id: "hold_defeat", choices: [{ scene_id: "road", choice_id: "hold" }],
     battles: [{ scene_id: "hold", outcome: "defeat" }],
   };
   vi.stubGlobal(storageName, { getItem: () => JSON.stringify(result) });
-  expect(await loadStory(story)).toEqual(result);
+  expect(await loadStory(story)).toEqual({ ...result, ...startingMemory(story), schema_version: "1.2" });
   for (const battles of [undefined, [], [{ scene_id: "hold", outcome: "draw" }], [{ scene_id: "hold", outcome: "victory" }]]) {
     vi.stubGlobal(storageName, { getItem: () => JSON.stringify({ ...result, battles }) });
     expect(await loadStory(story)).toBeNull();
   }
+});
+
+test("starting over clears saved edits, deleted notes, chapter memory and histories", async () => {
+  const data = new Map<string, string>();
+  vi.stubGlobal(storageName, {
+    getItem: (key: string) => data.get(key),
+    setItem: (key: string, value: string) => data.set(key, value),
+  });
+  const fresh = startStory(story, now);
+  const runner = choose(story, { ...fresh, line_index: 8 }, "runner", now);
+  const end = advance(story, { ...runner, line_index: 4 }, now);
+  const changed = deleteNote(editRecap(end, 1, "My recap"), "shield");
+  await saveStory(changed);
+  expect(await loadStory(story)).toEqual(changed);
+  await saveStory(startStory(story, now));
+  const restarted = await loadStory(story);
+  expect(restarted).toEqual(fresh);
+  expect(restarted?.notes.find(n => n.id === "char_mira")).toMatchObject({ history: [] });
+  expect(restarted?.notes.some(n => n.id === "shield")).toBe(true);
+  expect(restarted?.recaps).toEqual([]);
 });

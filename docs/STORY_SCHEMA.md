@@ -1,6 +1,6 @@
 # Story files and saved stories
 
-New stories and saves use `schema_version` "1.1". Readers also accept version "1.0". Unknown fields are rejected.
+New stories and saves use `schema_version` "1.2". Readers also accept versions "1.0" and "1.1". Unknown fields are rejected.
 
 ## Story file
 
@@ -42,13 +42,41 @@ A complete 1.0 story can still use the original three instructions.
 }
 ```
 
+## Notes in version 1.2
+
+A story can supply a starting `notes` array. Each note has a permanent nonempty `id`, a `kind` of person, place, item or thread, a `name` of up to 40 characters and `text` of up to 200. Names and text must contain non-space characters. Starting ids are unique. Only a person can have an optional `character_id`, which must name a character in this story. Threads require `status` of open or done.
+
+A scene can supply an ordered `remember` list. The reader runs it once on first entry, including the starting scene. For example:
+
+```json
+[
+  {"type":"set","note":{"id":"guide","kind":"person","name":"Guide","text":"Knows the way."}},
+  {"type":"history","person":"guide","chapter":1,"text":"Opened the gate."},
+  {"type":"so_far","chapter":1,"title":"Home","text":"The gate is open."}
+]
+```
+
+- `set` creates a note or updates its name, text and thread status by id. Its kind and existing character link stay fixed.
+- `history` adds a line of up to 200 characters to a person who must already exist on every incoming path or be created earlier in the same list.
+- `so_far` writes the current chapter's unfinished recap. Chapter numbers are positive integers supplied explicitly. Recaps have a title and up to 400 characters of text.
+- An `end` instruction can include a `recap` object with the same chapter, title and text fields. Reading the last line saves it as finished. The end card displays the saved text.
+
 ## Saved story
 
 One document per story keeps the `story_id`, current `scene_id` and zero-based `line_index`. An index equal to the line count means the reader is showing choices, a battle card or an ending. A jump goes directly to line zero of its destination. The ordered `choices` list records each decision as a pair of `scene_id` and `choice_id`. The chosen text appears as the player's first earlier line on entering that scene. Only an end card sets `finished` to true. The UTC timestamp `updated_at` records when progress last changed.
 
-Version 1.1 saves require an ordered `battles` list. Each entry records the scene that started the battle and an `outcome` of `victory` or `defeat`. Continue story appends the result and opens line zero of the corresponding scene. Trying again leaves the list unchanged. Only the card position persists during play. Reloading discards the fight.
+Versions 1.1 and 1.2 require an ordered `battles` list. Each entry records the scene that started the battle and an `outcome` of `victory` or `defeat`. Continue story appends the result and opens line zero of the corresponding scene. Trying again leaves the list unchanged. Only the card position persists during play. Reloading discards the fight.
 
-The reader treats a 1.0 save as having an empty battle list and writes 1.1 on the next update. Starting at the first scene, it follows jumps and consumes the next choice or battle record according to the scene type. All records must match the route and lead to the saved position. Saves pointing to removed scenes start fresh.
+Version 1.2 adds four arrays to the 1.1 example below.
+
+- `notes` stores notes with a boolean `locked` flag. Each person also has a newest-first `history` of chapter and text pairs.
+- `recaps` stores one entry per chapter with chapter, title, text and boolean `locked` and `finished` flags.
+- `remembered` stores scene ids whose updates have run, so returning or reloading cannot repeat them.
+- `deleted` stores removed note ids so a later update cannot recreate a deleted note or its history.
+
+Story entries start unlocked. New player notes and edits to notes or recaps lock them unless explicitly unlocked. Locked content is protected. A “so far” update leaves a locked recap unchanged. An ending marks an unfinished recap as finished and supplies its title. It preserves locked text and the lock, or replaces unlocked text with the ending recap. Later story writes leave finished recaps untouched. The editor derives attribution from the lock and unsaved changes without storing a separate author field. History additions are independent of the person lock. Starting over resets all four arrays to their initial values.
+
+The reader gives a 1.0 save an empty battle list. Both older versions receive starting notes and empty history, recap and tracking lists without replaying earlier updates. The next write uses 1.2 through `src/story/storage.ts` alone. Starting at the first scene, it follows jumps and consumes the next choice or battle record according to the scene type. All records must match the route and lead to the saved position. Saves pointing to removed scenes start fresh.
 
 ```json
 {

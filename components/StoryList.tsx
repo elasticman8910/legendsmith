@@ -29,7 +29,7 @@ function StoryCard({ story }: { story: Story }) {
       <p>{story.description}</p>
       {confirming ? (
         <>
-          <p role="alert">Start over and erase your saved progress?</p>
+          <p role="alert">Start over and erase your saved progress and all your notes?</p>
           <div className="actions">
             <button onClick={() => setConfirming(false)}>Cancel</button>
             <button onClick={() => open(true)}>Start over</button>
