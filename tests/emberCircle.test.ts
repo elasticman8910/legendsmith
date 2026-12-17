@@ -49,9 +49,9 @@ test("sorcerer follows Archer deterministically. Silence breaks it and expires a
   expect(unit(result,"archer").cooldowns.silencing_shot).toBe(3);
   const enemy = endPhase(result);
   expect(unit(enemy,foe).cooldowns.firestorm).toBe(2);
-  expect(unit(enemy,foe).silencedUntil).toBe(3);
+  expect(unit(enemy,foe).silencePhases).toBe(1);
   expect(beginChannel(enemy,foe,"firestorm",{ kind:"unit",unitId:"hero" })).toBe(enemy);
-  expect(unit(endPhase(enemy),foe).silencedUntil).toBeUndefined();
+  expect(unit(endPhase(enemy),foe).silencePhases).toBeUndefined();
 });
 
 function alone(id: string) {
@@ -101,9 +101,9 @@ test("Bandit Archer moves to silence, never silences a non-caster, and prefers a
   expect(next.log[1]).toMatchObject({skill:"Silencing Shot",targetId:"mage"});
   expect(unit(next,"shooter").hasMoved).toBe(true);
   const ally = endPhase(next);
-  expect(unit(ally,"mage").silencedUntil).toBe(2);
+  expect(unit(ally,"mage").silencePhases).toBe(1);
   expect(unit(ally,"mage").cooldowns.firestorm).toBe(2);
-  expect(unit(endPhase(ally),"mage").silencedUntil).toBeUndefined();
+  expect(unit(endPhase(ally),"mage").silencePhases).toBeUndefined();
   unit(s,"archer").hp = 1;
   expect(nextEnemyAction(s).log[1]).toMatchObject({ type:"attack",targetId:"archer",downCount:2 });
   const normal = alone("shooter");

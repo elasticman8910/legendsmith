@@ -18,7 +18,7 @@ Skills and Downed, items and the party bag are complete.
 2. Channeling and Silencing Shot (done)
 3. Formation before battle, including hidden ambushes (done)
 4. Stats and damage (done)
-5. First mover by Speed
+5. First mover by Speed (done, introduced in The Night Riders)
 6. Party and Prepare screen
 7. Levels to 40 with three growth modes
 8. Skill trees

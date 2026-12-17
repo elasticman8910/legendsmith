@@ -162,7 +162,8 @@ test.each(loadBattleIndex())("$title has a repeatable full enemy phase", ({ id }
   expect(warnings).toEqual([]);
   const placed = placeUnits(config, GRID.columns, GRID.rows);
   if (!placed.ok) throw new Error(placed.error);
-  const state = endPhase(createBattleState(config, placed.positions, loadRegistries().roster));
+  const initial = createBattleState(config, placed.positions, loadRegistries().roster);
+  const state = initial.phase === "enemy" ? initial : endPhase(initial);
   const before = structuredClone(state);
   function run() {
     let current = state;

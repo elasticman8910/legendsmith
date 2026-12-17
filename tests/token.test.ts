@@ -11,6 +11,7 @@ test.each([
   ["unit_knight", "shield"],
   ["unit_militia_archer", "bow"],
   ["unit_bandit_archer", "bow"],
+  ["unit_bandit_scout", "dagger"],
   ["unit_bandit_grunt", "axe"],
   ["unit_bandit_leader", "crown"],
   ["unit_mage", "staff"],

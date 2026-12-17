@@ -23,7 +23,7 @@ export function UnitDetails({ unit, inspecting, phase, actions }: Props) {
         Spd <b>{speed}</b> · Move <b>{move}</b> · Range <b>{range}</b>
       </div>
       {actions && <div className="remaining">{actions}{unit.hasMoved && " · Moved"}</div>}
-      {unit.silencedUntil && <div>Silenced: no skills {phase === unit.faction ? "this" : "next"} turn</div>}
+      {unit.silencePhases && <div>Silenced: no skills {phase === unit.faction ? "this" : "next"} turn</div>}
       {unit.downCount < 3 && <div>Down count {unit.downCount} of 3{unit.downCount === 1 && " · next fall is death"}</div>}
     </div>
   </>;

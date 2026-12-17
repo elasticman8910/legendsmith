@@ -60,7 +60,7 @@ function applyExitTriggers(state: BattleState): BattleState {
 function checkOutcome(state: BattleState): Outcome | null {
   function met(objective: BattleState["objectives"]["win"][number]) {
     // The unconditional side elimination checks below also cover defeat_all.
-    // Survival is checked only when the enemy phase ends.
+    // Survival is checked only after both phases end.
     if (!("target_id" in objective)) return false;
     const target = state.units.find(unit => unit.id === objective.target_id);
     if (!target) return false;

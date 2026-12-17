@@ -31,7 +31,7 @@ test("magic and resistance allow zero, speed starts at one and all must be integ
   }
 });
 
-test("stat multipliers respect the new minima and faster enemies still act second", () => {
+test("stat multipliers respect the new minima and faster enemies act first", () => {
   const units = ambush.units.map(u => ({ ...u,
     stat_mods: { magic: 1.5, resistance: 0.1, speed: u.faction === "ally" ? 0.01 : 10 },
   }));
@@ -42,8 +42,8 @@ test("stat multipliers respect the new minima and faster enemies still act secon
   const state = createBattleState(result.config, placement.positions, loadRegistries().roster);
   expect(unit(state, "hero").stats).toMatchObject({ magic: 3, resistance: 0, speed: 1 });
   expect(unit(state, "grunt_1").stats).toMatchObject({ magic: 0, speed: 40 });
-  expect(state).toMatchObject({ turn: 1, phase: "ally" });
-  expect(endPhase(state)).toMatchObject({ turn: 1, phase: "enemy" });
+  expect(state).toMatchObject({ turn: 1, phase: "enemy" });
+  expect(endPhase(state)).toMatchObject({ turn: 1, phase: "ally" });
 });
 
 test("damage forms are mutually exclusive and magic needs nonnegative integer power", () => {

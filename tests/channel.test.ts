@@ -124,7 +124,7 @@ test("down and revival cannot restore a channel or silence", () => {
     const revived = useSkill(selectUnit(round(fallen),"archer"), "field_dressing", "mage");
     expect(unit(revived, "mage").hp).toBe(4);
     expect(unit(revived, "mage").channel).toBeUndefined();
-    expect(unit(revived, "mage").silencedUntil).toBeUndefined();
+    expect(unit(revived, "mage").silencePhases).toBeUndefined();
   }
 });
 
@@ -135,8 +135,8 @@ test("shot can only aim at enemies, silences the interceptor and respects friend
   expect(previewSkill(s, shot.id, "knight")).toBeNull();
   const preview = previewSkill(s, shot.id, "grunt_1")!;
   expect(preview.damage).toBe(1);
-  expect(unit(preview.result,"knight").silencedUntil).toBe(2);
-  expect(unit(preview.result,"grunt_1").silencedUntil).toBeUndefined();
+  expect(unit(preview.result,"knight").silencePhases).toBe(2);
+  expect(unit(preview.result,"grunt_1").silencePhases).toBeUndefined();
   expect(undoMove(preview.result)).toBe(preview.result);
   const blocked = { ...s, rules: { ...s.rules, friendly_fire: false } };
   expect(previewSkill(blocked,shot.id,"grunt_1")).toBeNull();

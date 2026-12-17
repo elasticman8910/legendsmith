@@ -191,7 +191,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                 ) : mark && !aiming && !shown ? (
                   <ChannelInfo mark={mark} state={state} />
                 ) : shown?.downed && !aiming ? (
-                  <DownPanel unit={shown} turn={state.turn} />
+                  <DownPanel unit={shown} state={state} />
                 ) : preview && selected && focused ? (
                   <div className={preview.friendly ? "attack-preview warning" : "attack-preview"} aria-live="polite">
                     {preview.friendly && <strong><Icon name="warning" />Warning: an ally will be hit! </strong>}
@@ -252,7 +252,8 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
         <section className="turn-panel">
           <section className="panel event" aria-label="Latest event" aria-live="polite">
             {actor && <Badge unit={actor} />}
-            <div><h3>Latest</h3>{latestEvent(state) ?? "—"}</div>
+            <div><h3>Latest</h3>{state === initialState && state.phase === "enemy"
+              ? "The enemy is faster and moves first." : latestEvent(state) ?? "—"}</div>
           </section>
           {!state.outcome && (
             <section className="panel goals" aria-label="Goals">

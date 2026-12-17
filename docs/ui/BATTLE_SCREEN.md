@@ -27,8 +27,13 @@ Use tab E of docs/ui/reference/battle-mechanics-mockup.html without the preview 
 
 - Show “Place your units” and “Tap a unit, then a gold tile. Tap another unit to swap places.” Select an ally to see its stats and gold ring. Tap a free gold tile to move the ally or another ally to swap places. Tap the same ally or outside the zone to cancel. Each action clears the selection. After placement the instructions return, and tapping an ally starts a fresh selection.
 - Tap a visible enemy for stats and the usual red movement and attack areas. An ambush shows “Ambush! Place your units” and “You cannot see the enemy yet. Tap a unit, then a gold tile.” No enemy positions reach the scene, page markup or accessible grid description before starting. Enemy names may appear in goals.
-- Only plain Reset and gold Start battle appear. Reset restores the default. Start reveals enemies and opens the ally phase of turn 1 with no selection. Back leaves immediately, returning to Battle ahead in a story.
+- Under the placement instructions show “You move first.” or “The enemy moves first.” Use gold for the enemy opening. Omit both lines in an ambush.
+- Only plain Reset and gold Start battle appear. Reset restores the default. Start reveals enemies and opens turn 1 with the faster side and no selection. Back leaves immediately, returning to Battle ahead in a story.
 - Try again reopens the last arrangement for a normal fight. In an ambush it immediately starts with that arrangement. Leaving and returning always opens a fresh formation. No formation is saved.
+
+When the enemy opens, show “Turn 1 - Enemy phase” and “The enemy is faster and moves first.” in Latest until its first action. This message adds no log event. Keep player actions disabled and use the normal enemy pace, including on retries and after ambush reveals.
+
+Spell release labels count upcoming starts of the caster’s phase. Downed deadlines count upcoming ends of the fallen unit’s phase. Both account for which side has already acted this turn.
 
 ## Unit panel
 
@@ -45,7 +50,7 @@ Keep silence and reduced down count visible together, with all six actions above
 - Tiles: plain, in the mockup's two grass tones, with thin dark gaps between tiles and the mockup's gold frame. No rock, forest or road tiles.
 - Your units: the mockup's shield shape (point down) with a light rim and the blue gradient. Enemy units: the mockup's horned shape with a dark rim and the red gradient.
 - Each token shows a weapon icon for its unit type, and a numbered unit ("Bandit 2") also shows its number. No names on the board; the name is in the info panel.
-- Icons by unit type: Hero sword; Knight shield; Archer and Bandit Archer bow; Bandit axe; Bandit Leader crown; Brute club; Villager pitchfork; Mage and Bandit Mage staff. Any other unit: bow if its range is 2 or more, otherwise sword.
+- Icons by unit type: Hero sword; Knight shield; Archer and Bandit Archer bow; Bandit axe; Bandit Scout dagger; Bandit Leader crown; Brute club; Villager pitchfork; Mage and Bandit Mage staff. Any other unit: bow if its range is 2 or more, otherwise sword.
 - HP bar under each token in the mockup's style, switching to the low-HP color at 25% or less.
 - Selected unit: gold rim and glow on its tile.
 - Finished unit: token greyed, with the mockup's check badge at its top right corner.

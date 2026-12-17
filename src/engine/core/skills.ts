@@ -6,7 +6,7 @@ import type { Skill } from "../../translate/skillRegistry";
 export function skillOptions(state: BattleState, userId: string, skillId: string) {
   const user = state.units.find(unit => unit.id === userId);
   const skill = user?.skills.find(s => s.id === skillId);
-  if (!user || !skill || skill.area || state.phase !== user.faction || user.channel || user.silencedUntil || state.outcome ||
+  if (!user || !skill || skill.area || state.phase !== user.faction || user.channel || user.silencePhases || state.outcome ||
     !isInBattle(user) || user.hasActed || user.hasAttacked || user.cooldowns[skillId]) return [];
 
   if (skill.effect.type === "damage") return attackOptions(state, userId, skill.range)
@@ -23,7 +23,7 @@ function supportOptions(state: BattleState, user: BattleUnit, skill: Skill | Ite
 }
 
 export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) {
-  if (user.silencedUntil) return "Silenced";
+  if (user.silencePhases) return "Silenced";
   if (user.channel) return "Channeling";
   const turns = user.cooldowns[skill.id];
   if (turns) return turns === 1 ? "1 turn left" : turns + " turns left";

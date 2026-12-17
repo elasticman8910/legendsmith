@@ -23,7 +23,7 @@ function fromTile(state: BattleState, enemy: BattleUnit, tile: Position) {
 }
 
 export function spellAction(state: BattleState, enemy: BattleUnit, positions: Position[]) {
-  if (enemy.silencedUntil || enemy.hasAttacked || enemy.channel) return;
+  if (enemy.silencePhases || enemy.hasAttacked || enemy.channel) return;
   const skills = enemy.skills.filter(s => !enemy.cooldowns[s.id]);
   const shot = skills.find(s => s.silence);
   const spells = skills.filter(s => s.channel);

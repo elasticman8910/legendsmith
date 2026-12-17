@@ -22,7 +22,7 @@ export type BattleUnit = {
   stats: Roster["units"][number]["stats"];
   skills: Skill[];
   channel?: Channel;
-  silencedUntil?: number;
+  silencePhases?: number;
   cooldowns: Record<string, number>;
   downed: boolean;
   downCount: number;
@@ -90,11 +90,20 @@ export type BattleState = {
   bag: Bag;
   log: BattleEvent[];
   turn: number;
+  readonly firstMover: "ally" | "enemy";
   phase: "ally" | "enemy";
   selectedUnitId: string | null;
   undoableUnitId: string | null;
   units: BattleUnit[];
 };
+
+export function openingSide(units: BattleUnit[]) {
+  function average(side: BattleState["phase"]) {
+    const team = units.filter(unit => unit.faction === side);
+    return team.reduce((total, unit) => total + unit.stats.speed, 0) / team.length;
+  }
+  return average("enemy") > average("ally") ? "enemy" : "ally";
+}
 
 export function createBattleState(
   config: BattleConfig,
@@ -144,6 +153,7 @@ export function createBattleState(
       hasActed: false,
     };
   });
+  const firstMover = openingSide(units);
   return {
     rules: {
       defeat_rule: rules.defeat_rule ?? "fainted",
@@ -152,7 +162,7 @@ export function createBattleState(
       line_of_sight: rules.line_of_sight ?? true,
       friendly_fire: rules.friendly_fire ?? true,
     },
-    bag, turn: 1, phase: "ally", selectedUnitId: null, undoableUnitId: null, units, log: [],
+    bag, turn: 1, firstMover, phase: firstMover, selectedUnitId: null, undoableUnitId: null, units, log: [],
     objectives: config.objectives,
     exit_triggers: config.exit_triggers,
     outcome: null,
@@ -209,7 +219,8 @@ export function endPhase(state: BattleState): BattleState {
     state = tickDowned(state);
     if (state.outcome) return state;
   }
-  if (state.phase === "enemy" && state.objectives.win.some(
+  const turnComplete = state.phase !== state.firstMover;
+  if (turnComplete && state.objectives.win.some(
     goal => goal.type === "survive_turns" && state.turn >= goal.turns
   )) {
     return finishBattle(state, "victory");
@@ -225,7 +236,7 @@ export function endPhase(state: BattleState): BattleState {
   });
   return advanceChannels({
     ...state,
-    turn: phase === "ally" ? state.turn + 1 : state.turn,
+    turn: turnComplete ? state.turn + 1 : state.turn,
     phase,
     selectedUnitId: null,
     undoableUnitId: null,

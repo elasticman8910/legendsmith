@@ -24,8 +24,8 @@ The handwritten story stays on Fainted. Story battles record who fell and how ma
 Built and playable. All rules are pure code in src/engine/core/.
 
 - Grid: 10 by 10. Enemies start on the top rows. By default the player arranges allies on the bottom rows.
-- Turns: the player's side acts, then the enemy side. A turn ends when both have acted.
-- Units have HP, Attack, Defense, Magic, Resistance, Speed, Move and Range. Battle configs may multiply these per unit. Speed is displayed only. Allies still act first.
+- Turns: The side with the higher average Speed after stat modifiers opens every turn. The player wins ties. The opening order is fixed at battle start, even if units later fall. A turn ends after both sides have acted. Survival goals count complete turns.
+- Units have HP, Attack, Defense, Magic, Resistance, Speed, Move and Range. Battle configs may multiply these per unit. Speed determines which side opens, with no effect on individual actions or accuracy.
 - Movement: up, down, left, right. Units pass through their own side, are blocked by the other side, and cannot stop on an occupied tile. The last move or wait can be undone until another unit acts; attacks, instant skills and item uses can never be undone.
 - Physical damage uses Attack plus any skill bonus (at least 1) against Defense. Magical damage uses Magic plus spell power against Resistance. Subtract the defending value from the attacking value, with a minimum of one quarter of the attacking value rounded up and at least 1 damage. Flat skills like Shield Bash deal their stated amount. Apply channeling vulnerability last.
 - Range: column distance plus row distance. Distance 1 is melee. Distance 2 or more is ranged.
@@ -65,11 +65,11 @@ Rules that can differ from game to game live in one rules object, separate from 
 
 Players will be able to change these settings later. New rules that could differ between games are added here, not hard-coded.
 
-### Planned turn order
+### Turn order
 
-This setting is planned. Today the player always starts and each side acts as a team.
+Team turns are built. Choosing between modes is planned.
 
-- Team turns will keep the current grouping. One side acts with all its units, then the other side acts. The higher average speed will go first. The player wins ties.
+- Team turns group each side’s units into one phase. Formation shows who moves first unless the battle is an ambush. An ambush hides the order until the reveal and uses the same Speed rule. Cooldowns and channels tick at the start of the unit’s own phase. Down counts drop at the end of that side’s phase.
 - Speed order will give each unit one place per round in speed order. One turn covers a full round. Ties favor the player's unit, then a fixed unit order. A unit still down when its place comes up loses one count. A revived unit can act in the current round only if its place has yet to come.
 
 ### Controls
@@ -81,7 +81,7 @@ Firestorm takes one turn to cast. The Mage and Bandit Sorcerer choose a fixed ar
 
 Starting a channel spends the action and starts the cooldown. Undo can reverse the start until the phase ends, including the cooldown. Undo a subsequent move first. While channeling, the caster can move or wait and takes 50% more damage, rounded up. Falling or being silenced breaks the spell without a refund.
 
-Both Archers can use Silencing Shot. It subtracts 3 from Attack before applying Defense, the damage floor and any channeling penalty. The unit it hits loses access to skills through its next phase. Movement, attacks, items and Wait still work. Silence cannot stack and going down clears it.
+Both Archers can use Silencing Shot. It subtracts 3 from Attack before applying Defense, the damage floor and any channeling penalty. The unit it hits loses access to skills through its next phase. Movement, attacks, items and Wait still work. A friendly interception during the unit’s own phase also silences it for the rest of that phase. Silence cannot stack and going down clears it.
 
 Enemies avoid opposing marks and give priority to bringing a unit down. Otherwise ranged enemies favour channeling casters and Bandit Archers try to silence them. The Sorcerer looks for groups of at least two opponents. The Ember Circle lets the player step out of danger, interrupt a spell or shield the Mage from a shot.
 
@@ -98,10 +98,10 @@ Enemies avoid opposing marks and give priority to bringing a unit down. Otherwis
 
 ## Progression plan
 
-These eight tasks describe the planned scope. Task 1 is this change. Tasks 2–8 are planned and not built.
+Tasks 1 and 2 are built. Tasks 3–8 are planned and not built.
 
-1. Stats and damage
-2. First mover by Speed
+1. Stats and damage (built)
+2. First mover by Speed (built)
 3. Party and Prepare screen
 4. Levels to 40 with three growth modes
 5. Skill trees

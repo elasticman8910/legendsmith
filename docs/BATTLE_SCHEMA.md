@@ -83,7 +83,7 @@ Consumed by the Battle Engine.
   - `defeat_all` takes no additional fields. In `win`, every enemy must be defeated
     or have fled. In `lose`, the same applies to every ally.
   - `survive_turns` is allowed only in `win` and requires a positive integer `turns`.
-    Victory occurs at the end of that turn's enemy phase if the battle is still
+    Victory occurs after both phases of that turn if the battle is still
     undecided. The turn count does not advance.
 
 ### Deployment in version 1.2
@@ -93,6 +93,14 @@ Version 1.1 still loads without `deployment`. In 1.2 the entire object is option
 The default zone spans columns 2–7 and rows 8–9. With more than 12 allies it widens to columns 0–9 on those rows. Keep ordinary ally placement whenever it fits. Otherwise centre each row from the bottom of the rectangle in config order, rounding left. A custom zone never widens automatically.
 
 Start requires exactly one distinct zone tile per ally. Only allied coordinates change. Enemy positions, turn-one resources, the empty log and the summary contract are unchanged. Formation spends no turns. The player sees enemies before starting unless `ambush` is true.
+
+### Team turns
+
+Use each side’s mean effective Speed across its starting units. Compare the unrounded averages. The faster side becomes `firstMover`, with ties going to the player. Ambushes conceal the order until the roster is revealed. They use the same calculation.
+
+Turn 1 opens with that side’s phase. Keep the order through casualties and revivals. The second phase ends the turn. Check down counts and immediate outcomes before survival, then advance the turn number only if another turn begins. The summary retains the turn of the outcome, even when the battle ends in the opening phase.
+
+The unit’s own phase starts count cooldowns and channels. Its own phase ends count downed time and silence. If silence lands during the target’s own phase, it covers the rest of that phase and the entire next one. Otherwise it expires after one phase of the target’s side. Undo of a channel start closes at the end of the casting phase.
 
 ### Validation policy
 
@@ -211,7 +219,7 @@ translator prompt is generated FROM these files — never hand-written separatel
 or they will drift apart.
 
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
-- `data/unit_roster.json` (1.2) — units, roles, stats and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
+- `data/unit_roster.json` (1.3) — units, roles, stats and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.0) — unique id, name, single-line description, range and heal or revive effect. All three starting items have range one. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
 - `data/skills_registry.json` (1.3) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and integer `cooldown` in own turns.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
@@ -222,7 +230,7 @@ automatically expands what the story layer can request.
 
 ### Stats and damage
 
-Each roster unit requires all eight integer stats listed under `stat_mods`, with the same minima. Speed is stored and displayed only. Allies still act first.
+Each roster unit requires all eight integer stats listed under `stat_mods`, with the same minima. Speed determines the opening side for Team turns. The Bandit Scout is a melee unit with Speed 9 and no skills.
 
 An ordinary attack uses Attack as X. A physical skill uses `max(1, Attack + bonus)`. Both use Defense as D. A magical skill uses Magic + power as X and Resistance as D. For each hit, deal `max(1, X - D, ceil(X / 4))`. Flat damage uses its amount directly, ignoring both defenses and the floor. For all forms, multiply the result by 1.5 and round up if the hit unit is channeling. Previews, enemy decisions and actual hits use this calculation for each target.
 

@@ -43,7 +43,7 @@ export function beginChannel(state: BattleState, casterId: string, skillId: stri
   const skill = user?.skills.find(s => s.id === skillId);
   if (!user || !skill?.channel || !skill.area || state.outcome || !isInBattle(user) ||
       user.faction !== state.phase || user.hasActed || user.hasAttacked || user.channel ||
-      user.silencedUntil || user.cooldowns[skillId] ||
+      user.silencePhases || user.cooldowns[skillId] ||
       (user.faction === "ally" && state.selectedUnitId !== casterId)) return state;
   if (target.kind === "unit" && !state.units.some(u => u.id === target.unitId && isInBattle(u))) return state;
   const centre = channelCentre(state, target);
