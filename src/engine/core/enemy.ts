@@ -1,8 +1,10 @@
+import { safePositions, spellAction } from "./enemyChannel";
+import { beginChannel } from "./channel";
 import { chooseCast } from "./enemyArea";
 import { castArea } from "./area";
 import { walkingDistances } from "./reachability";
 import { isInBattle, type BattleState, type BattleUnit, type Tile } from "./battleState";
-import { attackOptions, attackUnitById, distance, hitResult } from "./combat";
+import { attackOptions, attackUnitById, distance, hitResult, skillImpact, dealDamage } from "./combat";
 import { movementOptions, moveUnitById } from "./movement";
 
 type Position = Tile & { steps: number };
@@ -90,21 +92,32 @@ function chooseAction(state: BattleState, enemy: BattleUnit) {
   const origin = { column: enemy.column, row: enemy.row, steps: 0 };
   if (!allies.length) return { tile: origin };
   const alert = enemy.hp < enemy.maxHp || nearest(origin, allies) <= enemy.stats.move + enemy.stats.range;
-  const moves = enemy.behavior === "hold_ground" && !alert ? [] : movementOptions(state, enemy.id);
+  const reachable = enemy.behavior === "hold_ground" && !alert ? [] : movementOptions(state, enemy.id);
+  const positions = safePositions(state, enemy, [origin, ...reachable]);
+  const moves = positions.filter(tile => tile.steps > 0);
+  const start = positions[0];
   const canRetreat = enemy.behavior === "keep_distance" && state.rules.action_order === "free";
-  const fallback = canRetreat ? retreat(origin, moves, allies) : origin;
+  const fallback = canRetreat ? retreat(start, moves, allies) : start;
   if (enemy.hasAttacked && canRetreat) return { tile: fallback };
 
   const attacks = enemy.hasAttacked ? [] :
-    candidates(state, enemy, [origin, ...moves], allies, keys, nearest(fallback, allies));
+    candidates(state, enemy, positions, allies, keys, nearest(fallback, allies));
 
-  const cast = chooseCast(state, enemy, [origin, ...moves], attacks);
+  if (!attacks.some(a => a.defeats)) {
+    const special = spellAction(state, enemy, positions);
+    if (special) return special;
+    if (enemy.stats.range >= 2) {
+      const caster = attacks.find(a => a.hit.channel);
+      if (caster) return caster;
+    }
+  }
+  const cast = chooseCast(state, enemy, positions, attacks);
   if (cast) return cast;
   if (attacks.length && enemy.behavior === "hunt_target" && keys.length > 0) {
     const keyAttack = attacks.find(attack => attack.key);
     if (keyAttack) return keyAttack;
     // Preserve the hunter's firing position rule when a non-key shot is available.
-    const tile = approach(origin, moves, option => nearest(option, keys));
+    const tile = approach(start, moves, option => nearest(option, keys));
     return attacks.find(attack => attack.tile === tile) ?? { tile };
   }
   if (attacks.length) return attacks[0];
@@ -112,7 +125,7 @@ function chooseAction(state: BattleState, enemy: BattleUnit) {
   const target = preferredTarget(enemy, allies, keys);
   const walking = walkingDistances(state, enemy, tile => distance(tile, target) <= enemy.stats.range);
   // Every legal move is connected to the origin, so either all have a route or none do.
-  const tile = approach(origin, moves, option => walking(option) ?? distance(option, target));
+  const tile = approach(start, moves, option => walking(option) ?? distance(option, target));
   return { tile };
 }
 
@@ -125,10 +138,17 @@ export function nextEnemyAction(state: BattleState): BattleState {
 
   const action = chooseAction(state, enemy);
   const moved = action.tile.steps ? moveUnitById(state, enemy.id, action.tile) : state;
-  if (!("aimedId" in action) && !("centre" in action)) return finishTurn(moved, enemy.id);
-
-  const result = "centre" in action ? castArea(moved, enemy.id, action.skillId, action.centre)
-    : attackUnitById(moved, enemy.id, action.aimedId);
+  let result: BattleState;
+  if ("shot" in action && action.shot && action.shot.effect.type === "damage") {
+    const target = moved.units.find(u => u.id === action.targetId)!;
+    result = dealDamage(moved, enemy.id, target.id, skillImpact(enemy, target, action.shot.effect), action.shot);
+  } else if ("target" in action && action.target) {
+    result = beginChannel(moved, enemy.id, action.skillId, action.target);
+  } else if ("centre" in action) {
+    result = castArea(moved, enemy.id, action.skillId, action.centre);
+  } else if ("aimedId" in action) {
+    result = attackUnitById(moved, enemy.id, action.aimedId);
+  } else return finishTurn(moved, enemy.id);
   const attacker = result.units.find(unit => unit.id === enemy.id)!;
   if (attacker.hasActed) return result;
   // Re-evaluate after exits and defeats. Only leave a second beat for a real move.

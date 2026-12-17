@@ -33,7 +33,7 @@ test.each(["skill", "item"] as const)("%s previews, re-aims and executes on the 
   expect(done.state.log).toMatchObject([{ targetId: "knight" }]);
 });
 
-test("a second tap casts an empty area or a safe hit, but never confirms friendly damage", () => {
+test("a second tap casts only a nonempty safe hit, but never confirms friendly damage", () => {
   const s = setup("mage");
   const first = tap(s, area, own);
   const blocked = tap(s, first.focus!, own);
@@ -42,11 +42,11 @@ test("a second tap casts an empty area or a safe hit, but never confirms friendl
   const changed = tap(s, blocked.focus!, clear);
   expect(changed.state).toBe(s);
   expect(changed.focus).toMatchObject({ centre: clear });
-  expect(tap(s, changed.focus!, clear).state.log).toMatchObject([{ type: "cast", hits: [] }]);
+  expect(tap(s, changed.focus!, clear).state).toBe(s);
   Object.assign(s.units[4], clear);
   expect(tap(s, changed.focus!, clear).state.log).toMatchObject([{ type: "cast", hits: [{ targetId: "grunt_1" }] }]);
   const safe = { ...s, rules: { ...s.rules, friendly_fire: false } };
-  expect(tap(safe, first.focus!, own).state.log).toMatchObject([{ type: "cast", hits: [] }]);
+  expect(tap(safe, first.focus!, own).state).toBe(safe);
 });
 
 test("tapping a new area centre never casts, even on a different tile in the same cross", () => {

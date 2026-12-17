@@ -10,6 +10,7 @@ export function weaponIcon(rosterRef: string, range: number) {
     case "unit_bandit_grunt": return "axe";
     case "unit_bandit_leader": return "crown";
     case "unit_mage":
+    case "unit_bandit_sorcerer":
     case "unit_bandit_mage": return "staff";
     case "unit_brute": return "club";
     case "unit_villager": return "pitchfork";

@@ -15,7 +15,7 @@
 Skills and Downed, items and the party bag are complete.
 
 1. Area skills (done)
-2. Channeling
+2. Channeling and Silencing Shot (done)
 3. Formation
 4. Levels
 5. Speed-order mode

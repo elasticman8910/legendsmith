@@ -1,0 +1,51 @@
+import { endPhase, waitUnit, type BattleUnit, type BattleState } from "../src/engine/core/battleState";
+import { reachableTiles, undoableUnit, undoMove } from "../src/engine/core/movement";
+import { itemOptions, skillOptions } from "../src/engine/core/skills";
+import type { UnitFocus } from "../src/engine/scene/battle";
+import { Icon } from "./BattleIcon";
+
+export function remainingActions(state: BattleState, unit: BattleUnit, canAttack: boolean) {
+  if (!canAttack && state.bag.some(i => itemOptions(state, unit.id, i.id).length)) {
+    return unit.hasMoved || !reachableTiles(state, unit.id).length ? "Can use item" : "Move + act";
+  }
+  if (unit.hasMoved) {
+    return canAttack ? "Can act" : "Can use skill";
+  }
+  if (!reachableTiles(state, unit.id).length) {
+    if (canAttack) return "Can attack";
+    return unit.skills.some(s => skillOptions(state, unit.id, s.id).length) ? "Can use skill" : "Can wait";
+  }
+  return unit.hasAttacked ? "Can move" : "Move + act";
+}
+
+export function BattleActions({ state, selected, sheet, canAttack, setFocus, apply }: {
+  state: BattleState;
+  selected?: BattleUnit;
+  sheet: boolean;
+  canAttack: boolean;
+  setFocus: (next: UnitFocus) => void;
+  apply: (next: BattleState) => void;
+}) {
+  return (
+    <div className="actions battle-actions" inert={sheet}>
+      <button className={!sheet && canAttack ? "primary" : ""} disabled={!canAttack} onClick={() => setFocus({ kind: "attack", id: null })}>
+        <Icon name="attack" />Attack
+      </button>
+      <button disabled={!selected?.skills.length || !!selected.silencedUntil || !!selected.channel} onClick={() => setFocus({ kind: "skills", id: null })}>
+        <Icon name="skills" />Skills
+      </button>
+      <button disabled={!selected || !!selected.channel || !state.bag.length} onClick={() => setFocus({ kind: "items", id: null })}>
+        <Icon name="items" />Items
+      </button>
+      <button disabled={!selected} onClick={() => apply(waitUnit(state))}>
+        <Icon name="wait" />Wait
+      </button>
+      <button disabled={!undoableUnit(state)} onClick={() => apply(undoMove(state))}>
+        <Icon name="undo" />Undo
+      </button>
+      <button disabled={state.phase !== "ally"} onClick={() => apply(endPhase(state))}>
+        <Icon name="flag" />End turn
+      </button>
+    </div>
+  );
+}

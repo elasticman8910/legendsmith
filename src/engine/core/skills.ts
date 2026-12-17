@@ -6,10 +6,11 @@ import type { Skill } from "../../translate/skillRegistry";
 export function skillOptions(state: BattleState, userId: string, skillId: string) {
   const user = state.units.find(unit => unit.id === userId);
   const skill = user?.skills.find(s => s.id === skillId);
-  if (!user || !skill || skill.area || state.phase !== "ally" || user.faction !== "ally" || state.outcome ||
+  if (!user || !skill || skill.area || state.phase !== user.faction || user.channel || user.silencedUntil || state.outcome ||
     !isInBattle(user) || user.hasActed || user.hasAttacked || user.cooldowns[skillId]) return [];
 
-  if (skill.effect.type === "damage") return attackOptions(state, userId, skill.range);
+  if (skill.effect.type === "damage") return attackOptions(state, userId, skill.range)
+    .filter(o => !skill.silence || o.aimed.faction !== user.faction);
   return supportOptions(state, user, skill);
 }
 
@@ -22,6 +23,8 @@ function supportOptions(state: BattleState, user: BattleUnit, skill: Skill | Ite
 }
 
 export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) {
+  if (user.silencedUntil) return "Silenced";
+  if (user.channel) return "Channeling";
   const turns = user.cooldowns[skill.id];
   if (turns) return turns === 1 ? "1 turn left" : turns + " turns left";
   if (user.hasActed || user.hasAttacked) return "Already acted";
@@ -78,14 +81,14 @@ export function useSkill(state: BattleState, skillId: string, aimedId: string): 
 export function itemOptions(state: BattleState, userId: string, itemId: string) {
   const user = state.units.find(unit => unit.id === userId);
   const item = itemsById.get(itemId);
-  if (!user || !item || !state.bag.some(stack => stack.id === itemId && stack.count > 0) ||
+  if (!user || user.channel || !item || !state.bag.some(stack => stack.id === itemId && stack.count > 0) ||
     state.phase !== "ally" || user.faction !== "ally" || state.outcome ||
     !isInBattle(user) || user.hasActed || user.hasAttacked) return [];
   return supportOptions(state, user, item);
 }
 
 export function itemStatus(state: BattleState, user: BattleUnit, item: Item) {
-  if (user.hasActed || user.hasAttacked) return "Already acted";
+  if (user.channel || user.hasActed || user.hasAttacked) return "Already acted";
   if (itemOptions(state, user.id, item.id).length) return "Ready";
   const allies = state.units.filter(unit => unit.faction === user.faction);
   if (item.effect.type === "revive" && !allies.some(unit => unit.downed)) return "No one is down";

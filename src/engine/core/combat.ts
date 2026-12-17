@@ -1,3 +1,4 @@
+import { silence, clearOnFall } from "./status";
 import type { Item } from "../../translate/itemRegistry";
 import type { Skill } from "../../translate/skillRegistry";
 import { resolveBattle } from "./resolution";
@@ -47,7 +48,7 @@ function hitUnit(state: BattleState, attacker: BattleUnit, aimed: BattleUnit) {
 export function attackOptions(state: BattleState, unitId: string, range?: number) {
   const attacker = state.units.find(unit => unit.id === unitId);
   if (state.outcome || !attacker || !isInBattle(attacker)) return [];
-  if (attacker.hasAttacked || attacker.hasActed || attacker.faction !== state.phase) return [];
+  if (attacker.channel || attacker.hasAttacked || attacker.hasActed || attacker.faction !== state.phase) return [];
 
   const options: { aimed: BattleUnit; hit: BattleUnit }[] = [];
   for (const aimed of state.units) {
@@ -78,8 +79,12 @@ export function previewAttack(state: BattleState, attackerId: string, aimedId: s
   return hitResult(attacker, option.hit);
 }
 
+function adjustedDamage(raw: number, target: BattleUnit) {
+  return Math.ceil(Math.max(1, raw) * (target.channel ? 1.5 : 1));
+}
+
 export function hitResult(attacker: BattleUnit, target: BattleUnit) {
-  const damage = Math.max(1, attacker.stats.attack - target.stats.defense);
+  const damage = adjustedDamage(attacker.stats.attack - target.stats.defense, target);
   const targetHpAfter = Math.max(0, target.hp - damage);
   return {
     hit: target, friendly: target.faction === attacker.faction,
@@ -101,7 +106,8 @@ export function damagedUnit(state: BattleState, hit: BattleUnit, hp: number): Ba
 }
 
 export function skillImpact(user: BattleUnit, hit: BattleUnit, effect: Extract<Skill["effect"], { type: "damage" }>) {
-  const damage = "amount" in effect ? effect.amount : hitResult(user, hit).damage + effect.bonus;
+  const base = Math.max(1, user.stats.attack - hit.stats.defense);
+  const damage = adjustedDamage("amount" in effect ? effect.amount : base + effect.bonus, hit);
   const targetHpAfter = Math.max(0, hit.hp - damage);
   return { hit, damage, targetHpAfter, defeats: !targetHpAfter, friendly: hit.faction === user.faction };
 }
@@ -124,11 +130,13 @@ export function dealDamage(state: BattleState, attackerId: string, aimedId: stri
   if (defeated && state.rules.defeat_rule !== "fainted") {
     log.push({ type: "died", unitId: hit.id, turn: state.turn });
   }
-  return spendAction({ ...state, units, log }, attackerId, skill);
+  let damaged = clearOnFall({ ...state, units, log });
+  if (skill?.silence) damaged = silence(damaged, attackerId, hit.id);
+  return spendAction(damaged, attackerId, skill);
 }
 
 // Attacks, skills and items share the same action slot, commitment and movement rules.
-export function spendAction(state: BattleState, attackerId: string, action?: Skill | Item): BattleState {
+export function spendAction(state: BattleState, attackerId: string, action?: Skill | Item, resolve = true): BattleState {
   const attacker = state.units.find(unit => unit.id === attackerId)!;
   const finished = attacker.hasMoved || state.rules.action_order === "move_then_attack";
   const cooldowns = action && "cooldown" in action
@@ -138,7 +146,7 @@ export function spendAction(state: BattleState, attackerId: string, action?: Ski
     : unit);
   const selectedUnitId = finished ? null : state.selectedUnitId;
   const acted = { ...state, units, selectedUnitId, undoableUnitId: null };
-  const result = !action || action.effect.type === "damage" ? resolveBattle(acted) : acted;
+  const result = resolve && (!action || action.effect.type === "damage") ? resolveBattle(acted) : acted;
   if (selectedUnitId && !isInBattle(result.units.find(unit => unit.id === selectedUnitId)!)) {
     return { ...result, selectedUnitId: null };
   }

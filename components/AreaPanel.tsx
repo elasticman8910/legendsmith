@@ -1,12 +1,19 @@
 import type { Skill } from "../src/translate/skillRegistry";
 import type { previewArea } from "../src/engine/core/area";
-import { castText, label } from "../src/translate/battleWords";
+import { channelText, castText, label } from "../src/translate/battleWords";
 
 export default function AreaPanel({ skill, preview }: {
   skill: Skill; preview: ReturnType<typeof previewArea>;
 }) {
   if (!preview) return <div className="attack-preview">{skill.name}<br />Choose a marked tile.</div>;
   const { user, hits, result } = preview;
+  if (skill.channel) {
+    const target = "follow" in preview && result.units.find(u => u.id === preview.follow);
+    return <div className="attack-preview area-preview channel-info" aria-live="polite">
+      <b>{channelText(user.name, skill.name, target ? label(target.name) : undefined, target && target.id === user.id)}</b>
+      <div>In the area now: {hits.map(h => label(h.hit.name)).join(", ") || "no one"}</div>
+    </div>;
+  }
   return <div className="attack-preview area-preview" aria-live="polite">
     <b>{castText(user.name, skill.name, hits.length)}</b>
     <div>{hits.map(({ hit, friendly, damage }) => {

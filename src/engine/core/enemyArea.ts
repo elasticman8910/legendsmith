@@ -10,8 +10,8 @@ function value(hit: Hit) {
 }
 
 export function chooseCast(state: BattleState, enemy: BattleUnit, positions: Position[], attacks: Hit[]) {
-  const ready = enemy.skills.filter(s => s.area && !enemy.cooldowns[s.id]);
-  if (!ready.length || enemy.hasAttacked) return;
+  const ready = enemy.skills.filter(s => s.area && !s.channel && !enemy.cooldowns[s.id]);
+  if (!ready.length || enemy.channel || enemy.silencedUntil || enemy.hasAttacked) return;
   let score = Math.max(0, ...attacks.map(value));
   let best: { tile: Position; centre: Tile; skillId: string } | undefined;
   // Keep the first equal score: shortest move, board order, skill order, centre in board order.

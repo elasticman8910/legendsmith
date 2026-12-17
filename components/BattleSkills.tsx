@@ -62,6 +62,14 @@ export function SkillPanel({ state, user, actionId, item, preview }: {
   if (after.downed) consequence = ` · down count ${after.downCount}`;
   if (after.defeated) consequence = state.rules.defeat_rule === "fainted" ? " · defeated" : " · dead";
   if (after.defeated && hit.downCount === 1) consequence = " · dies immediately";
+  if ("silence" in skill && skill.silence) {
+    const broken = hit.skills.find(s => s.id === hit.channel?.skillId);
+    return <div className={friendly ? "attack-preview warning" : "attack-preview"} aria-live="polite">
+      <b>{skillText(label(user.name), skill.name, label(aimed.name), false)}: −{damage}</b>
+      <div>{hit !== aimed && "Hits " + objectName(label(hit.name)) + " instead · "}
+        {consequence ? consequence.slice(3) : "Silenced next turn"}{broken && " · Breaks " + broken.name}</div>
+    </div>;
+  }
   const effect = damage
     ? `${damage} damage · ${targetHpAfter} HP${consequence}`
     : `${recovery(label(hit.name), skill.effect.type === "revive")} with ${targetHpAfter}/${hit.maxHp} HP.`;

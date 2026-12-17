@@ -1,0 +1,115 @@
+import type { BattleState, BattleUnit, Tile } from "./battleState";
+import { areaTiles, resolveArea } from "./area";
+import { distance, spendAction } from "./combat";
+import { GRID } from "./placeUnits";
+import { isInBattle, onBoard } from "./resolution";
+
+export type ChannelTarget = { kind: "area"; centre: Tile } | { kind: "unit"; unitId: string };
+export type Channel = {
+  skillId: string;
+  target: ChannelTarget;
+  remaining: number;
+  started: number;
+  order: number;
+  priorMove: Tile | null;
+};
+type Reason = "resolved" | "fizzled" | "caster_down" | "interrupted" | "undone";
+type Source = { casterId: string; skill: string; turn: number };
+export type ChannelEvent = Source & (
+  | { type: "channel_began"; target: ChannelTarget; tiles: Tile[]; turns: number }
+  | { type: "channel_lost" | "interrupted" | "fizzled" }
+);
+
+export function channelCentre(state: BattleState, target: ChannelTarget): Tile {
+  // Fallen units retain their last position even after leaving the board.
+  if (target.kind === "area") return target.centre;
+  const { column, row } = state.units.find(u => u.id === target.unitId)!;
+  return { column, row };
+}
+
+export function channelMarks(state: BattleState) {
+  return state.units.flatMap(caster => {
+    const channel = caster.channel;
+    if (!channel) return [];
+    const skill = caster.skills.find(s => s.id === channel.skillId)!;
+    const centre = channelCentre(state, channel.target);
+    const followed = channel.target.kind === "unit" ? channel.target.unitId : null;
+    return [{ caster, skill, centre, followed, turns: channel.remaining, tiles: areaTiles(centre, skill.area!) }];
+  });
+}
+
+export function beginChannel(state: BattleState, casterId: string, skillId: string, target: ChannelTarget): BattleState {
+  const user = state.units.find(u => u.id === casterId);
+  const skill = user?.skills.find(s => s.id === skillId);
+  if (!user || !skill?.channel || !skill.area || state.outcome || !isInBattle(user) ||
+      user.faction !== state.phase || user.hasActed || user.hasAttacked || user.channel ||
+      user.silencedUntil || user.cooldowns[skillId] ||
+      (user.faction === "ally" && state.selectedUnitId !== casterId)) return state;
+  if (target.kind === "unit" && !state.units.some(u => u.id === target.unitId && isInBattle(u))) return state;
+  const centre = channelCentre(state, target);
+  const { column, row } = centre;
+  if (!Number.isInteger(column) || !Number.isInteger(row) || column < 0 || column >= GRID.columns ||
+    row < 0 || row >= GRID.rows || distance(user, centre) > skill.range) return state;
+
+  const turns = skill.channel.turns;
+  const event: ChannelEvent = { type: "channel_began", casterId, skill: skill.name, turn: state.turn,
+    target, tiles: areaTiles(centre, skill.area), turns };
+  const channel = { skillId, target, remaining: turns, started: state.turn,
+    order: state.log.length, priorMove: user.movedFrom };
+  const units = state.units.map(u => u === user ? { ...user, channel } : u);
+  return spendAction({ ...state, units, log: [...state.log, event] }, casterId, skill, false);
+}
+
+export function canUndoChannel(state: BattleState, unit: BattleUnit) {
+  return !state.outcome && state.phase === "ally" && unit.faction === "ally" &&
+    unit.channel?.started === state.turn;
+}
+
+export function endChannel(state: BattleState, casterId: string, reason: Reason): BattleState {
+  const caster = state.units.find(u => u.id === casterId);
+  if (!caster?.channel) return state;
+  const { channel, ...released } = caster;
+  const skill = caster.skills.find(s => s.id === channel.skillId)!;
+  const units = state.units.map(u => u === caster ? released : u);
+  if (reason === "resolved") return { ...state, units };
+  if (reason === "undone") {
+    if (!canUndoChannel(state, caster)) return state;
+    const cooldowns = { ...released.cooldowns };
+    delete cooldowns[skill.id];
+    // Another ally may have occupied the original tile while the spell was pending.
+    const origin = channel.priorMove;
+    const occupied = origin && units.some(u => onBoard(u) && distance(u, origin) === 0);
+    const ready = { ...released, cooldowns, hasAttacked: false, hasActed: false, movedFrom: occupied ? null : origin };
+    const log = state.log.filter(e => !(e.type === "channel_began" && e.casterId === casterId && e.turn === state.turn));
+    return { ...state, selectedUnitId: casterId, undoableUnitId: null, log,
+      units: units.map(u => u === released ? ready : u) };
+  }
+  const event: ChannelEvent = { type: reason === "caster_down" ? "channel_lost" : reason,
+    casterId, turn: state.turn, skill: skill.name };
+  return { ...state, units, log: [...state.log, event] };
+}
+
+export function advanceChannels(state: BattleState): BattleState {
+  const due = state.units.filter(u => u.channel && u.faction === state.phase)
+    .sort((a,b) => a.channel!.order - b.channel!.order);
+  for (const { id } of due) {
+    if (state.outcome) break;
+    const user = state.units.find(u => u.id === id)!;
+    const channel = user.channel;
+    if (!channel) continue; // An earlier spell may have downed this caster.
+    if (channel.remaining > 1) {
+      const next = { ...channel, remaining: channel.remaining - 1 };
+      state = { ...state, units: state.units.map(u => u === user ? { ...u, channel: next } : u) };
+      continue;
+    }
+    const skill = user.skills.find(s => s.id === channel.skillId)!;
+    const centre = channelCentre(state, channel.target);
+    if (channel.target.kind === "unit" && skill.max_range !== undefined && distance(user, centre) > skill.max_range) {
+      state = endChannel(state, id, "fizzled");
+      continue;
+    }
+    state = endChannel(state, id, "resolved");
+    state = resolveArea(state, state.units.find(u => u.id === id)!, skill, centre, true).result;
+  }
+  return state;
+}

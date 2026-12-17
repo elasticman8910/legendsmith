@@ -15,18 +15,24 @@ const skill = z.strictObject({
   id: label, name: label, description: label,
   range: z.int().nonnegative(),
   area: area.optional(),
+  channel: z.strictObject({ turns: z.int().positive() }).optional(),
+  max_range: z.int().nonnegative().optional(),
+  silence: z.literal(true).optional(),
   cooldown: z.int().nonnegative(),
   effect: z.union([
     z.strictObject({ type: z.literal("damage"), amount }),
-    z.strictObject({ type: z.literal("damage"), bonus: amount }),
+    z.strictObject({ type: z.literal("damage"), bonus: z.int() }),
     supportEffect,
   ]),
 }).refine(s => !s.area || s.effect.type === "damage", "Only damage skills can have an area")
+  .refine(s => !s.channel || !!s.area, "Channeling needs an area")
+  .refine(s => s.max_range === undefined || !!s.channel, "Maximum range requires a channel")
+  .refine(s => !s.silence || (!s.area && s.effect.type === "damage"), "Silence requires single-target damage")
   .refine(s => s.range > 0 || s.effect.type === "heal", "Only healing can have range zero");
 
 export type Skill = z.infer<typeof skill>;
 export const skillsSchema = z.strictObject({
-  schema_version: z.literal("1.1"),
+  schema_version: z.literal("1.2"),
   skills: z.array(skill).min(1).refine(list => new Set(list.map(s => s.id)).size === list.length,
     "Skill ids must be unique"),
 });

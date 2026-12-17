@@ -1,3 +1,5 @@
+import { advanceChannels, type Channel, type ChannelEvent } from "./channel";
+import { expireSilences, type StatusEvent } from "./status";
 import type { Bag } from "../../translate/itemRegistry";
 import type { BattleConfig } from "../../translate/battleConfig";
 import type { loadRegistries } from "../../translate/registries";
@@ -19,6 +21,8 @@ export type BattleUnit = {
   row: number;
   stats: Roster["units"][number]["stats"];
   skills: Skill[];
+  channel?: Channel;
+  silencedUntil?: number;
   cooldowns: Record<string, number>;
   downed: boolean;
   downCount: number;
@@ -49,6 +53,7 @@ export type AttackEvent = {
 export type Outcome = "victory" | "defeat";
 export type CastEvent = {
   type: "cast";
+  released?: true;
   turn: number;
   casterId: string;
   followUps: number;
@@ -59,6 +64,7 @@ export type CastEvent = {
   hits: Pick<AttackEvent, "targetId" | "damage" | "targetHpAfter" | "defeated" | "downCount">[];
 };
 type BattleEvent =
+  | ChannelEvent | StatusEvent
   | CastEvent
   | AttackEvent
   | { type: "item"; turn: number; unitId: string; targetId: string; hpAfter: number; itemId: string }
@@ -197,6 +203,7 @@ export function allAlliesFinished(state: BattleState) {
 
 export function endPhase(state: BattleState): BattleState {
   if (state.outcome) return state;
+  state = expireSilences(state);
   if (state.rules.defeat_rule === "downed") {
     state = tickDowned(state);
     if (state.outcome) return state;
@@ -215,12 +222,12 @@ export function endPhase(state: BattleState): BattleState {
     }
     return { ...unit, cooldowns, hasActed: false, hasMoved: false, hasAttacked: false, movedFrom: null };
   });
-  return {
+  return advanceChannels({
     ...state,
     turn: phase === "ally" ? state.turn + 1 : state.turn,
     phase,
     selectedUnitId: null,
     undoableUnitId: null,
     units,
-  };
+  });
 }

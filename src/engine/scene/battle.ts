@@ -6,6 +6,8 @@ import { attackOptions } from "../core/combat";
 import { reachableTiles } from "../core/movement";
 import { GRID } from "../core/placeUnits";
 import { onBoard, type BattleState, type CastEvent, type Tile } from "../core/battleState";
+import { channelMarks } from "../core/channel";
+import { hatch, clock, badge, origin } from "./channelArt";
 import { drawToken } from "./token";
 
 const tileSize = 120;
@@ -14,11 +16,16 @@ const height = GRID.rows * tileSize;
 type TileHandler = (column: number, row: number) => void;
 type Context = CanvasRenderingContext2D;
 
+export type ActionFocus =
+  | { kind: "area"; actionId: string; centre: Tile | null; ask?: string; follow?: string; id: null }
+  | { kind: "skill" | "item"; actionId: string; id: string | null };
+
 export type UnitFocus =
   | { kind: "inspect" | "shortcut"; id: string }
   | { kind: "attack" | "skills" | "items"; id: string | null }
-  | { kind: "skill" | "item"; actionId: string; id: string | null }
-  | { kind: "area"; actionId: string; centre: Tile | null; id: null }
+  | ActionFocus
+  | { kind: "approach"; id: string }
+  | { kind: "mark"; id: string }
   | { kind: "flash"; event: CastEvent; id: null }
   | null;
 
@@ -155,7 +162,7 @@ class BattleScene extends Phaser.Scene {
       tintTiles(ctx, tilesWithin(selected, spell.range), "rgba(255,206,118,.24)");
       if (focus.centre) highlightArea(ctx, areaTiles(focus.centre, spell.area));
     }
-    const aiming = !!spell || skill || focus?.kind === "attack" || focus?.kind === "shortcut";
+    const aiming = !!spell || skill || focus?.kind === "attack" || focus?.kind === "shortcut" || focus?.kind === "approach";
     if (selected && !aiming) {
       tintTiles(ctx, reachableTiles(state, selected.id), "rgba(74,156,240,.35)");
     }
@@ -166,10 +173,22 @@ class BattleScene extends Phaser.Scene {
         tintTiles(ctx, area.attack, "rgba(217,85,58,.50)");
       }
     }
+    const marks = channelMarks(state);
+    for (const mark of marks) {
+      for (const tile of mark.tiles) atTile(ctx, tile, () => hatch(ctx, mark.caster.faction === "enemy"));
+    }
+    if (focus?.kind === "approach" && selected?.movedFrom) atTile(ctx, selected.movedFrom, () => origin(ctx));
     for (const unit of state.units.filter(onBoard)) {
       const finished = unit.faction === state.phase && unit.hasActed;
       const inspected = focus?.kind === "inspect" && unit.id === focus.id;
       atTile(ctx, flash?.casterId === unit.id ? flash.origin : unit, () => drawToken(ctx, unit, finished, inspected));
+    }
+    for (const mark of marks) {
+      const occupied = state.units.some(u => onBoard(u) && u.column === mark.centre.column && u.row === mark.centre.row);
+      atTile(ctx, mark.centre, () => clock(ctx, mark, occupied));
+    }
+    for (const unit of state.units) {
+      if (unit.channel || unit.silencedUntil) atTile(ctx, unit, () => badge(ctx, unit));
     }
     if (selected) {
       atTile(ctx, selected, () => {

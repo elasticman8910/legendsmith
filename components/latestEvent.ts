@@ -1,5 +1,5 @@
 import { itemsById } from "../src/translate/itemRegistry";
-import { castText, skillText, label, objectName, shot } from "../src/translate/battleWords";
+import { channelText, silenceText, castText, skillText, label, objectName, shot } from "../src/translate/battleWords";
 import type { BattleState } from "../src/engine/core/battleState";
 
 export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: string; name: string }[] }) {
@@ -11,10 +11,20 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
   for (let i = state.log.length - 1; i >= 0; i--) {
     const entry = state.log[i];
     if (entry.type === "cast" && i + entry.followUps === state.log.length - 1) {
+      if (entry.released) return entry.skill + " goes off: " + (entry.hits.length ? entry.hits.length + " hit" : "Hits no one");
       return castText(name(entry.casterId), entry.skill, entry.hits.length);
     }
     if (!["died", "fled", "outcome"].includes(entry.type)) break;
   }
+  if (event.type === "channel_began") {
+    const id = event.target.kind === "unit" ? event.target.unitId : undefined;
+    return channelText(name(event.casterId), event.skill, id && name(id), id === event.casterId);
+  }
+  if (event.type === "channel_lost") return event.skill + " is lost";
+  if (event.type === "fizzled") return event.skill + " fizzles";
+  if (event.type === "interrupted") return event.skill + " is interrupted";
+  if (event.type === "silenced") return silenceText(name(event.sourceId), name(event.unitId), event.broken);
+  if (event.type === "silence_ended") return "Silence ended for " + objectName(name(event.unitId));
   if (event.type === "fled") return `${name(event.unitId)} fled the battle`;
 
   if (event.type === "item") {
