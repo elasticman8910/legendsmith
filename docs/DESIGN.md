@@ -36,7 +36,7 @@ Built and playable. All rules are pure code in src/engine/core/.
 
 ### Formation
 
-Before turn 1, the player can move and swap the battle’s allies within the gold zone, inspect visible enemies, reset the layout or start. Bandit Ambush hides enemies until the fight starts. Formation spends no actions or turns. A retry normally reopens the last formation. An ambush retry starts immediately with the same arrangement. Leaving discards the arrangement.
+Before turn 1, the player can move and swap the battle’s allies within the gold zone, inspect visible enemies, reset the layout or start. Moving to an empty gold tile or swapping with another ally clears the selection. Tap an ally to start a new placement. Bandit Ambush hides enemies until the fight starts. Formation spends no actions or turns. A retry normally reopens the last formation. An ambush retry starts immediately with the same arrangement. Leaving discards the arrangement.
 
 ### Skills and the protagonist
 

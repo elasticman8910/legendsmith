@@ -59,7 +59,7 @@ export function formationTap(formation: Formation, tile: Tile): Formation {
     if (u === target) return { ...u, row: selected.row, column: selected.column };
     return u;
   });
-  return update(target ? null : selected.id, null, units);
+  return update(null, null, units);
 }
 
 // Only ally coordinates cross into the pristine turn-one state.
