@@ -70,14 +70,14 @@ test("move then skill finishes immediately and cannot be undone", () => {
   expect(undoMove(hit)).toBe(hit);
 });
 
-test("damage skills use the actual interceptor, ordinary damage plus three and friendly fire", () => {
+test("damage skills use the actual interceptor, attack plus three before defense and friendly fire", () => {
   const s = setup("archer");
   Object.assign(unit(s, "grunt_1"), { column: 0, row: 9 });
   const preview = previewSkill(s, "aimed_shot", "grunt_1");
-  expect(preview).toMatchObject({ friendly: true, hit: { id: "knight" }, damage: 4, targetHpAfter: 32 });
+  expect(preview).toMatchObject({ friendly: true, hit: { id: "knight" }, damage: 3, targetHpAfter: 33 });
   const hit = useSkill(s, "aimed_shot", "grunt_1");
-  expect(hit.log[0]).toMatchObject({ aimedId: "grunt_1", targetId: "knight", damage: 4 });
-  expect(unit(hit, "knight").hp).toBe(32);
+  expect(hit.log[0]).toMatchObject({ aimedId: "grunt_1", targetId: "knight", damage: 3 });
+  expect(unit(hit, "knight").hp).toBe(33);
   const safe = { ...s, rules: { ...s.rules, friendly_fire: false } };
   expect(useSkill(safe, "aimed_shot", "grunt_1")).toBe(safe);
   expect(previewSkill(safe, "aimed_shot", "hero")).toBeNull();

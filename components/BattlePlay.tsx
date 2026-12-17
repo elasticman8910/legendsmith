@@ -8,7 +8,7 @@ import BattleBack from "./BattleBack";
 import { Badge, Icon } from "./BattleIcon";
 import { goals } from "./battleGoals";
 import { latestEvent } from "./latestEvent";
-import { attackText, label, lethalText, objectName } from "../src/translate/battleWords";
+import { attackText, label, lethalText } from "../src/translate/battleWords";
 import { summarizeBattle, type BattleSummary as Summary } from "../src/translate/battleSummary";
 import BattleSummary from "./BattleSummary";
 import { DOUBLE_TAP_MS, isDoubleTap, type GridTap } from "./gridTap";
@@ -18,6 +18,7 @@ import { useEnemyTurn } from "./useEnemyTurn";
 import { actionTap } from "./actionTap";
 import { ApproachBox, ChannelInfo, TargetBox } from "./ChannelPanels";
 import { channelMarks } from "../src/engine/core/channel";
+import { UnitDetails } from "./UnitDetails";
 import AreaPanel from "./AreaPanel";
 import { previewArea } from "../src/engine/core/area";
 import type { UnitFocus } from "../src/engine/scene/battle";
@@ -187,8 +188,8 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                     attack={() => apply(attackUnit(state, focused.id))} back={() => apply(beforeApproach.current)} />
                 ) : area ? <AreaPanel skill={area} preview={cast} /> : actionId && selected ? (
                   <SkillPanel state={state} user={selected} item={focus?.kind === "item"} actionId={actionId} preview={actionPreview} />
-                ) : mark && !aiming ? (
-                  <ChannelInfo mark={mark} state={state} shown={shown} />
+                ) : mark && !aiming && !shown ? (
+                  <ChannelInfo mark={mark} state={state} />
                 ) : shown?.downed && !aiming ? (
                   <DownPanel unit={shown} turn={state.turn} />
                 ) : preview && selected && focused ? (
@@ -213,19 +214,8 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                     {aiming ? (
                       <>Choose a marked target.<br />Red brackets: enemy · Amber dashes: ally</>
                     ) : shown ? (
-                      <>
-                        <Badge unit={shown} />
-                        <div>
-                          <div>
-                            {inspecting ? "Inspecting " + objectName(label(shown.name)) : label(shown.name)} · HP {shown.hp}/{shown.maxHp}
-                            {!inspecting && shown.hasMoved && " · Moved"}
-                            {!inspecting && <strong> · {remainingActions(state, shown, options.length > 0)}</strong>}
-                          </div>
-                          {shown.silencedUntil && <strong>Silenced: no skills {state.phase === shown.faction ? "this" : "next"} turn</strong>}
-                          {shown.downCount < 3 && <div>Down count {shown.downCount} of 3{shown.downCount === 1 && " · next fall is death"}</div>}
-                          <div className="stats">Atk {shown.stats.attack} · Def {shown.stats.defense} · Move {shown.stats.move} · Range {shown.stats.range}</div>
-                        </div>
-                      </>
+                      <UnitDetails unit={shown} phase={state.phase} inspecting={inspecting}
+                        actions={inspecting ? undefined : remainingActions(state, shown, options.length > 0)} />
                     ) : finished ? "All units have acted." : state.phase === "ally" && "Tap an ally to select it or an enemy to inspect."}
                   </div>
                 )}
@@ -243,6 +233,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                   <BattleActions state={state} selected={selected} sheet={sheet}
                     canAttack={!!options.length} setFocus={setFocus} apply={apply} />
                 )}
+                {mark && !aiming && shown && <ChannelInfo mark={mark} state={state} />}
               </>
             )}
           </section>

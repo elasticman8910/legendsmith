@@ -30,7 +30,7 @@ function setup(modifiers = {}, rules: Partial<BattleRules> = {}) {
 
 test("multipliers round, clamp and update both HP fields", () => {
   const { hero, state } = setup({ hp: 1.25, attack: 0.01, defense: 0.5, move: 1.5, range: 2 });
-  expect(hero.stats).toEqual({ hp: 38, attack: 1, defense: 2, move: 6, range: 2 });
+  expect(hero.stats).toEqual({ hp: 38, attack: 1, defense: 2, move: 6, range: 2, magic: 2, resistance: 3, speed: 6 });
   expect(hero).toMatchObject({ hp: 38, maxHp: 38, defeated: false });
   expect(state.log).toEqual([]);
 });
@@ -69,11 +69,11 @@ test("move then attack commits the move, spends the action and appends one event
   }]);
 });
 
-test("high defense still takes one damage and attacking in place prevents movement", () => {
+test("high defense still takes the damage floor and attacking in place prevents movement", () => {
   const { state, hero, bandit } = setup({}, { action_order: "move_then_attack" });
   bandit.stats.defense = 20;
   const after = attackUnit(selectUnit(state, hero.id), bandit.id);
-  expect(after.log[0]).toMatchObject({ damage: 1, targetHpAfter: 17 });
+  expect(after.log[0]).toMatchObject({ damage: 2, targetHpAfter: 16 });
   expect(reachableTiles(after, hero.id)).toEqual([]);
   expect(moveUnit(selectUnit(after, hero.id), 4, 2)).toBe(after);
 });

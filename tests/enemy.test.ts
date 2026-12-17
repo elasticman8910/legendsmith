@@ -39,7 +39,7 @@ test("attacks an adjacent Hero without moving", () => {
   expect(unit(moved, "grunt_2")).toEqual(unit(state, "grunt_2"));
   expect(next.log).toEqual([{
     type: "attack", turn: 1, attackerId: "grunt_1", targetId: "hero",
-    damage: 1, targetHpAfter: 29, defeated: false,
+    damage: 2, targetHpAfter: 28, defeated: false,
   }]);
 });
 
@@ -134,7 +134,7 @@ test("an enemy attack can trigger an ally's flight", () => {
   state.exit_triggers = [{ ...state.exit_triggers[0], target_id: "hero" }];
   const next = act(state);
   expect(unit(next, "hero").fled).toBe(true);
-  expect(next.log[1]).toEqual({ type: "fled", turn: 1, unitId: "hero", hpAfter: 5 });
+  expect(next.log[1]).toEqual({ type: "fled", turn: 1, unitId: "hero", hpAfter: 4 });
   expect(next.outcome).toBeNull();
 });
 

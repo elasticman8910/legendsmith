@@ -30,6 +30,17 @@ Use tab E of docs/ui/reference/battle-mechanics-mockup.html without the preview 
 - Only plain Reset and gold Start battle appear. Reset restores the default. Start reveals enemies and opens the ally phase of turn 1 with no selection. Back leaves immediately, returning to Battle ahead in a story.
 - Try again reopens the last arrangement for a normal fight. In an ambush it immediately starts with that arrangement. Leaving and returning always opens a fresh formation. No formation is saved.
 
+## Unit panel
+
+Use tab E of `reference/party-progression-mockup.html` in battle and formation. Keep the weapon tokens and omit levels.
+
+1. Name · HP current/max, with “Inspecting” before the name when inspecting.
+2. Atk · Def · Mag · Res
+3. Spd · Move · Range
+4. For the selected ally in battle only, show remaining actions in gold and include “Moved” when applicable.
+
+Keep silence and reduced down count visible together, with all six actions above the fold at 320×568. When showing stats and a channel together, place the spell details below the actions. Attack and skill previews show damage to the actual hit unit. Area previews show each unit's damage separately. Channel previews use current positions and stats.
+
 ## The board
 - Tiles: plain, in the mockup's two grass tones, with thin dark gaps between tiles and the mockup's gold frame. No rock, forest or road tiles.
 - Your units: the mockup's shield shape (point down) with a light rim and the blue gradient. Enemy units: the mockup's horned shape with a dark rim and the red gradient.

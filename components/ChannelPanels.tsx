@@ -41,7 +41,7 @@ export function ApproachBox({ user, target, preview, attack, back }: {
   </section>;
 }
 
-export function ChannelInfo({ state, mark, shown }: { state: BattleState; shown?: BattleUnit; mark: ReturnType<typeof channelMarks>[number] }) {
+export function ChannelInfo({ state, mark }: { state: BattleState; mark: ReturnType<typeof channelMarks>[number] }) {
   const { caster, skill, turns, followed } = mark;
   const enemy = caster.faction === "enemy";
   const target = state.units.find(u => u.id === followed);
@@ -49,8 +49,6 @@ export function ChannelInfo({ state, mark, shown }: { state: BattleState; shown?
   const turn = state.turn + turns - Number(enemy && state.phase === "ally");
   return <div className={"attack-preview channel-info" + (enemy ? " danger" : "")} aria-live="polite">
     <b>{name} {name === "You" ? "are" : "is"} channeling {skill.name} on {target ? objectName(label(target.name)) : "this area"}</b>
-    {shown && shown !== caster && <div>{label(shown.name)} · HP {shown.hp}/{shown.maxHp}</div>}
-    {shown?.silencedUntil && <div>Silenced: no skills {state.phase === shown.faction ? "this" : "next"} turn</div>}
     <div>Goes off at the start of {enemy ? "enemy" : "your"} turn {turn}.</div>
     <div>{enemy ? "Bring it down or silence it to stop the spell." :
       "Caster takes 50% more damage. Spell lost if downed or silenced."}</div>

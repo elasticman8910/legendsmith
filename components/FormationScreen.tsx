@@ -8,9 +8,9 @@ import type { BattleState } from "../src/engine/core/battleState";
 import type { ScreenBattle } from "./screenBattle";
 import BattlePlay from "./BattlePlay";
 import BattleBack from "./BattleBack";
-import { Badge, Icon } from "./BattleIcon";
+import { Icon } from "./BattleIcon";
 import { goals } from "./battleGoals";
-import { label } from "../src/translate/battleWords";
+import { UnitDetails } from "./UnitDetails";
 import type { BattleSummary } from "../src/translate/battleSummary";
 
 const BattleGrid = dynamic(() => import("./BattleGrid"), { ssr: false });
@@ -23,13 +23,7 @@ type Props = ScreenBattle & {
 function Instructions({ formation }: { formation: Formation }) {
   const { board, inspected, ambush } = formation;
   const unit = board.units.find(u => u.id === (inspected ?? board.selectedUnitId));
-  if (unit) return <>
-    <Badge unit={unit} />
-    <div>
-      <strong>{inspected && "Inspecting "}{label(unit.name)} · HP {unit.hp}/{unit.maxHp}</strong>
-      <div className="stats">Atk {unit.stats.attack} · Def {unit.stats.defense} · Move {unit.stats.move} · Range {unit.stats.range}</div>
-    </div>
-  </>;
+  if (unit) return <UnitDetails unit={unit} inspecting={inspected !== null} />;
   return <div>
     <strong>{ambush && "Ambush! "}Place your units</strong>
     <div className="stats">{ambush ? "You cannot see the enemy yet. Tap a unit, then a gold tile."

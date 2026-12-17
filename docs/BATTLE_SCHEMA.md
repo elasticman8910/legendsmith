@@ -69,6 +69,7 @@ Consumed by the Battle Engine.
   entries are dropped by the validator, never passed through.
 - **roster_ref** — must exist in the unit roster library. The LLM picks from a
   provided list; it never invents units.
+- **stat_mods** — optional positive multipliers for `hp`, `attack`, `defense`, `magic`, `resistance`, `speed`, `move` or `range`. Round each product to the nearest integer, with halves rounded up. The minimum is zero for Magic and Resistance and one for every other stat.
 - **disposition** — one of a closed vocabulary (`enraged`, `cowardly`, `desperate`,
   `calm`, `fanatical`, ...). The engine translates disposition into stat mods
   and/or behavior defaults; explicit `stat_mods`/`behavior` override.
@@ -210,16 +211,24 @@ translator prompt is generated FROM these files — never hand-written separatel
 or they will drift apart.
 
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
-- `data/unit_roster.json` (1.1) — units, roles, stats and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
+- `data/unit_roster.json` (1.2) — units, roles, stats and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.0) — unique id, name, single-line description, range and heal or revive effect. All three starting items have range one. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.2) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and integer `cooldown` in own turns.
+- `data/skills_registry.json` (1.3) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and integer `cooldown` in own turns.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
 strips it.** Adding content to the game = adding registry entries, which
 automatically expands what the story layer can request.
 
+### Stats and damage
+
+Each roster unit requires all eight integer stats listed under `stat_mods`, with the same minima. Speed is stored and displayed only. Allies still act first.
+
+An ordinary attack uses Attack as X. A physical skill uses `max(1, Attack + bonus)`. Both use Defense as D. A magical skill uses Magic + power as X and Resistance as D. For each hit, deal `max(1, X - D, ceil(X / 4))`. Flat damage uses its amount directly, ignoring both defenses and the floor. For all forms, multiply the result by 1.5 and round up if the hit unit is channeling. Previews, enemy decisions and actual hits use this calculation for each target.
+
 ### Skill effects
+
+Damage effects require exactly one of the three field combinations below. Extra fields and mixed forms are invalid.
 
 Range and cooldown are nonnegative. Only healing allows zero range, for self.
 Single-target damage follows attack range counting, interception and friendly fire. Apply
@@ -227,8 +236,9 @@ the effect to the actual hit unit and resolve goals just as for attacks.
 
 | Effect | Value | Starting skill |
 |---|---|---|
-| `damage` | Positive integer `amount` independent of defense | Knight's Shield Bash deals 5 at range 1, cooldown 2 |
-| `damage` | Signed integer `bonus` added to ordinary damage, then floored at 1 | Archer's Aimed Shot adds 3 at range 5, cooldown 3 |
+| `damage` | Flat positive integer `amount` | Knight's Shield Bash deals 5 at range 1, cooldown 2 |
+| `damage` | Physical signed integer `bonus` added to Attack | Archer's Aimed Shot adds 3 at range 5, cooldown 3 |
+| `damage` | Magical `magic: true` with integer `power` of zero or more | Flame Cross has power 0 and Firestorm has power 2 |
 | `heal` | Positive integer `amount` for an injured standing ally, capped at max HP | Hero's Second Wind heals self for 8, cooldown 3 |
 | `revive` | `fraction` above zero through one of a downed ally's max HP, rounded to nearest integer with halves up and a minimum of 1 | Every ally has Field Dressing at 25%, range 1, cooldown 2 |
 
@@ -241,15 +251,15 @@ A damage skill may add one of these strict `area` objects alongside its `effect`
 
 Clip to the board. Any tile within range can be the centre, including an empty tile or the caster’s tile. Ignore sight and interception. Apply the ordinary skill amount or bonus to every standing unit in the shape, including the caster. With friendly fire off, skip the caster’s whole side. Ignore downed units. Record one cast with hits ordered by row then column. Apply all HP changes together before resolving exits, deaths and objectives once. The summary uses the existing fate and key event fields. The cast spends the usual action and cooldown even when it hits nobody.
 
-Flame Cross deals 7 damage in a cross at range 4 with cooldown 2. Both Mages have it. The ally Mage also has Field Dressing.
+Flame Cross deals magical damage with power 0 in a cross at range 4 with cooldown 2. Both Mages have it. The ally Mage also has Field Dressing.
 
 An enemy compares each ready instant area skill from each legal standing tile with the highest scoring ordinary attack. Count HP actually lost plus 20 per unit reduced to zero. Add for opponents and subtract for the enemy’s own side. Reject centres hitting more of the caster’s side than opponents. Cast only for a strict improvement above zero and any ordinary attack. Break cast ties by fewest steps, standing row then column, skill list order, then centre row and column. Normal action order applies after casting.
 
-### Channels and silence (skills registry 1.2)
+### Channels and silence (skills registry 1.3)
 
 A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a positive integer. Only a channel may specify a nonnegative integer `max_range`. Only single-target damage accepts `"silence": true`. The battle config and outbound summary shapes stay unchanged.
 
-- Firestorm has range 4, radius 2, fixed damage 9, one channel turn and cooldown 3. Flame Cross remains instant. Choose a centre in range or any standing unit in range, including an ally or the caster. Area casts ignore sight.
+- Firestorm has range 4, radius 2, magical power 2, one channel turn and cooldown 3. Flame Cross remains instant. Choose a centre in range or any standing unit in range, including an ally or the caster. Area casts ignore sight.
 - Starting spends the action immediately. The caster can move and wait but cannot attack or use skills or items. During that phase Undo can return the action and remove the cooldown and marks. Undo a move after the start separately first.
 - At the start of each caster-side phase, before actions, reduce remaining turns and resolve due spells in start order. Fixed centres stay put. A unit centre tracks its position or fall tile. Only a followed unit beyond the optional maximum range causes a fizzle. Release ends the channel and uses simultaneous area damage, including friendly fire when enabled. Ignore downed units.
 - Multiply incoming damage to a channeling unit by 1.5 after bonuses and the minimum, rounding up. A fall or silence breaks the channel without a refund. All exits use `endChannel`. A revival never restores a spell.

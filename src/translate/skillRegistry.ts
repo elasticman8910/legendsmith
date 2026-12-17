@@ -22,6 +22,7 @@ const skill = z.strictObject({
   effect: z.union([
     z.strictObject({ type: z.literal("damage"), amount }),
     z.strictObject({ type: z.literal("damage"), bonus: z.int() }),
+    z.strictObject({ type: z.literal("damage"), magic: z.literal(true), power: z.int().nonnegative() }),
     supportEffect,
   ]),
 }).refine(s => !s.area || s.effect.type === "damage", "Only damage skills can have an area")
@@ -32,7 +33,7 @@ const skill = z.strictObject({
 
 export type Skill = z.infer<typeof skill>;
 export const skillsSchema = z.strictObject({
-  schema_version: z.literal("1.2"),
+  schema_version: z.literal("1.3"),
   skills: z.array(skill).min(1).refine(list => new Set(list.map(s => s.id)).size === list.length,
     "Skill ids must be unique"),
 });

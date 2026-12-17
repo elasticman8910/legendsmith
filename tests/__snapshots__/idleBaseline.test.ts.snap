@@ -6,7 +6,7 @@ exports[`idle bandit-ambush 1`] = `
   "summary": {
     "key_events": [
       {
-        "detail": "Hero was defeated by Bandit 1 on turn 11",
+        "detail": "Hero was defeated by Bandit Leader on turn 9",
         "tag": "objective_failed",
         "unit_id": "hero",
       },
@@ -18,7 +18,7 @@ exports[`idle bandit-ambush 1`] = `
     ],
     "outcome": "defeat",
     "schema_version": "1.0",
-    "turns": 11,
+    "turns": 9,
     "unit_fates": {
       "archer": "dead",
       "bandit_leader": "alive",

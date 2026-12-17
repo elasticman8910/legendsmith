@@ -11,7 +11,9 @@ export default function AreaPanel({ skill, preview }: {
     const target = "follow" in preview && result.units.find(u => u.id === preview.follow);
     return <div className="attack-preview area-preview channel-info" aria-live="polite">
       <b>{channelText(user.name, skill.name, target ? label(target.name) : undefined, target && target.id === user.id)}</b>
-      <div>In the area now: {hits.map(h => label(h.hit.name)).join(", ") || "no one"}</div>
+      <div>In the area now: {hits.length ? hits.map(({hit, damage, friendly}) =>
+        <span key={hit.id} className={friendly ? "own-hit" : ""}>{label(hit.name)} −{damage}</span>
+      ) : "no one"}</div>
     </div>;
   }
   return <div className="attack-preview area-preview" aria-live="polite">

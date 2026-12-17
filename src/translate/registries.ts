@@ -21,12 +21,15 @@ export const statsSchema = z.strictObject({
   hp: stat,
   attack: stat,
   defense: stat,
+  magic: z.int().nonnegative(),
+  resistance: z.int().nonnegative(),
+  speed: stat,
   move: stat,
   range: stat,
 });
 
 export const rosterSchema = z.strictObject({
-  schema_version: z.literal("1.1"),
+  schema_version: z.literal("1.2"),
   units: z.array(z.strictObject({
     id: label, name: label, role: label, stats: statsSchema,
     skills: z.array(label.refine(id => skillsById.has(id), "Unknown skill"))

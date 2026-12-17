@@ -5,7 +5,7 @@ import { endPhase } from "../src/engine/core/battleState";
 import { openFormation, startBattle } from "../src/engine/core/formation";
 import { nextEnemyAction } from "../src/engine/core/enemy";
 
-// Hash every ordered log event, including the outcome, from main 3093596.
+// Hash every ordered log event, including the outcome, after the stats and damage update.
 test.each(["bandit-ambush","hold-the-pass","protect-the-villager","slay-the-brute","the-rearguard","the-burning-ford","the-ember-circle"])(
   "full idle log %s", id => {
     const { initialState, deployment } = prepareBattle(id)!;
@@ -16,7 +16,7 @@ test.each(["bandit-ambush","hold-the-pass","protect-the-villager","slay-the-brut
       const next = nextEnemyAction(state);
       state = next === state ? endPhase(state) : next;
     }
-    expect(state.outcome).toBeTruthy();
+    expect(state.outcome).toBe("defeat");
     expect([state.outcome, state.turn, createHash("sha256").update(JSON.stringify(state.log)).digest("hex")]).toMatchSnapshot();
   },
 );
