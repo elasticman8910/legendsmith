@@ -1,3 +1,4 @@
+import { changeParty } from "./party";
 import { noteInput, savedNote, recapInput, type Note, type NoteInput, type Recap } from "./noteSchema";
 import type { SavedStory, Story } from "./schema";
 
@@ -38,7 +39,7 @@ export function writeRecap(save: SavedStory, input: Pick<Recap, "chapter" | "tit
 export function enterScene(story: Story, save: SavedStory): SavedStory {
   const scene = story.scenes.find(s => s.id === save.scene_id);
   if (!scene?.remember?.length || save.remembered.includes(scene.id)) return save;
-  let next = { ...save, remembered: [...save.remembered, scene.id] };
+  let next = { ...save, party: changeParty(save.party, scene.remember), remembered: [...save.remembered, scene.id] };
   for (const entry of scene.remember) {
     if (entry.type === "give") {
       const { id, count } = entry;

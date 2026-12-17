@@ -12,7 +12,7 @@ import { useItem } from "../src/engine/core/skills";
 const story = stories[0];
 const now = "2026-12-16T21:00:00.000Z";
 const start = startStory(story, now);
-const hold = { ...choose(story, { ...start, line_index: 8 }, "hold", now), line_index: 4 };
+const hold = { ...choose(story, { ...start, line_index: 8 }, "hold", now), line_index: 6 };
 const stock = [{ id: "bandage", count: 2 }, { id: "healing_draught", count: 1 }];
 function storage(initial?: unknown) {
   let raw = JSON.stringify(initial);
@@ -76,12 +76,19 @@ test("an empty story bag replaces any standalone stock, even after the last use"
 });
 
 test("1.4 stories and saves start empty and preserve prior turns and falls", async () => {
-  const { bag, ...legacy } = story;
+  const { bag, party, ...legacy } = structuredClone(story);
+  legacy.scenes[1].remember = legacy.scenes[1].remember?.filter(e => e.type !== "recruit");
+  const next = legacy.scenes[1].next;
+  if (next.type !== "battle") throw Error("Expected battle");
+  delete next.required;
+  delete next.lineup;
+  next.cast = { hero: "char_player", knight: "char_aldric", archer: "char_mira" };
   const parsed = storySchema.parse({ ...legacy, schema_version: "1.4" });
   expect(startStory(parsed, now).bag).toEqual([]);
   expect(storySchema.safeParse({ ...story, schema_version: "1.4" }).success).toBe(false);
-  const saved = continueStory(story, hold, { outcome: "victory", turns: 8, unit_fates: { archer: "dead" } }, now);
-  const { bag: oldBag, ...previous } = saved;
-  storage({ ...previous, schema_version: "1.4" });
+  const saved = continueStory(story, hold, { outcome: "victory", turns: 8, unit_fates: { char_mira: "dead" } }, now, party!.map(m => m.character));
+  const { bag: oldBag, party: oldParty, battles, ...previous } = saved;
+  const { lineup, ...record } = battles[0];
+  storage({ ...previous, battles: [record], schema_version: "1.4" });
   expect(await loadStory(story)).toEqual({ ...saved, bag: [] });
 });

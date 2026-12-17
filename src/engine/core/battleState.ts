@@ -105,13 +105,7 @@ export function openingSide(units: BattleUnit[]) {
   return average("enemy") > average("ally") ? "enemy" : "ally";
 }
 
-export function createBattleState(
-  config: BattleConfig,
-  positions: Positions,
-  roster: Roster,
-  rules: Partial<BattleRules> = {},
-  bag: Bag = [],
-): BattleState {
+export function createUnits(config: Pick<BattleConfig, "units">, positions: Positions, roster: Roster): BattleUnit[] {
   const entries = new Map(roster.units.map(unit => [unit.id, unit]));
   const counts = new Map<string, number>();
   for (const unit of config.units) {
@@ -120,7 +114,7 @@ export function createBattleState(
   }
 
   const seen = new Map<string, number>();
-  const units = config.units.map(unit => {
+  return config.units.map(unit => {
     const { name, stats: base, skills } = entries.get(unit.roster_ref)!;
     const number = (seen.get(name) ?? 0) + 1;
     seen.set(name, number);
@@ -153,6 +147,16 @@ export function createBattleState(
       hasActed: false,
     };
   });
+}
+
+export function createBattleState(
+  config: BattleConfig,
+  positions: Positions,
+  roster: Roster,
+  rules: Partial<BattleRules> = {},
+  bag: Bag = [],
+): BattleState {
+  const units = createUnits(config, positions, roster);
   const firstMover = openingSide(units);
   return {
     rules: {

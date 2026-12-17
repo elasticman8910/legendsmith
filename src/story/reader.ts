@@ -1,3 +1,4 @@
+import { changeParty, defaultLineup, mandatory, survivors, unitId, validLineup } from "./party";
 import { enterScene, startingMemory, writeRecap } from "./notes";
 import type { BattleState } from "../engine/core/battleState";
 import type { BattleSummary } from "../translate/battleSummary";
@@ -12,7 +13,7 @@ function enter(story: Story, save: SavedStory) {
 
 export function startStory(story: Story, now: string): SavedStory {
   return enter(story, {
-    ...startingMemory(story), schema_version: "1.5", bag: story.bag ?? [],
+    ...startingMemory(story), schema_version: "1.6", party: story.party ?? [], bag: story.bag ?? [],
     pins: [], attempted_pins: [], battles: [], story_id: story.id, scene_id: story.start,
     line_index: 0, choices: [], finished: false, updated_at: now,
   });
@@ -103,12 +104,18 @@ function destination(route: BattleInstruction["victory"], fallen: string[]) {
 
 export function continueStory(
   story: Story, save: SavedStory, summary: Pick<BattleSummary, "outcome" | "turns" | "unit_fates"> & { items_left?: SavedStory["bag"] }, now: string,
+  chosen?: string[],
 ): SavedStory {
   const battle = pendingBattle(story, save);
   if (!battle) return save;
   const { outcome, turns, unit_fates } = summary;
-  const fallen = [...new Set(Object.entries(battle.cast ?? {})
-    .filter(([unit]) => unit_fates[unit] === "dead").map(([, character]) => character))];
+  const lineup = chosen ?? defaultLineup(save.party, battle);
+  if (story.party && !validLineup(save.party, battle, lineup)) return save;
+  const fallen = story.party
+    ? save.party.filter(m => lineup.includes(m.character) && unit_fates[unitId(m)] === "dead").map(m => m.character)
+    : Object.entries(battle.cast ?? {}).filter(([id]) => unit_fates[id] === "dead").map(([, c]) => c);
+  const party = survivors(save.party, battle, fallen);
+  if (story.party && !party.some(m => m.protagonist)) return save;
   const title = battles.find(entry => entry.id === battle.battle)!.title;
   const chapter = battle.chapter;
   const notes = save.notes.map(note => {
@@ -117,30 +124,57 @@ export function continueStory(
     return { ...note, history: [line, ...note.history] };
   });
   return enter(story, {
-    ...save, notes, bag: summary.items_left ?? save.bag, scene_id: destination(battle[outcome], fallen), line_index: 0, updated_at: now,
-    battles: [...save.battles, { scene_id: save.scene_id, outcome, turns, fallen }],
+    ...save, party, notes, bag: summary.items_left ?? save.bag, scene_id: destination(battle[outcome], fallen), line_index: 0, updated_at: now,
+    battles: [...save.battles, { scene_id: save.scene_id, outcome, turns, fallen, lineup }],
   });
 }
 
 // The scene determines which history to consume. Only jumps can loop without consuming a record.
 export function fitsStory(story: Story, save: SavedStory) {
   if (save.story_id !== story.id || !pinsFit(story, save)) return false;
-  const scenes = new Map(story.scenes.map(scene => [scene.id, scene]));
-  if (save.remembered.some(id => !scenes.has(id))) return false;
+  if (save.remembered.some(id => !story.scenes.some(s => s.id === id))) return false;
   for (const note of save.notes) {
     if (save.deleted.includes(note.id)) return false;
     if (note.kind === "person" && note.character_id &&
         !story.characters.some(c => c.id === note.character_id)) return false;
   }
+  const route = replayParty(story, save);
+  if (!route || (story.party && !route.party.some(m => m.protagonist))) return false;
+  for (const scene of story.scenes) {
+    if (!scene.remember?.some(e => e.type === "recruit" || e.type === "leave")) continue;
+    if (route.applied.has(scene.id) !== save.remembered.includes(scene.id)) return false;
+  }
+  if (route.party.length !== save.party.length || route.party.some((m, i) => {
+    const saved = save.party[i];
+    return saved.character !== m.character || saved.unit !== m.unit || saved.protagonist !== m.protagonist;
+  })) return false;
+  const { lines, next } = currentScene(story, save);
+  if (save.line_index < lines.length) return !save.finished;
+  if (save.line_index !== lines.length) return false;
+  return save.finished ? next.type === "end" : next.type === "choices" || next.type === "battle";
+}
+
+export function replayParty(story: Story, save: SavedStory, legacy = false) {
+  const scenes = new Map(story.scenes.map(scene => [scene.id, scene]));
   let id = story.start;
   let choices = 0;
   let battles = 0;
   const jumps = new Set<string>();
-  while (id !== save.scene_id || choices < save.choices.length || battles < save.battles.length) {
-    const next = scenes.get(id)?.next;
-    if (!next || next.type === "end") return false;
+  let party = story.party ?? [];
+  const applied = new Set<string>();
+  const records: SavedStory["battles"] = [];
+  while (true) {
+    const scene = scenes.get(id);
+    if (!scene) return null;
+    if (!applied.has(id) && scene.remember?.some(e => e.type === "recruit" || e.type === "leave")) {
+      party = changeParty(party, scene.remember);
+      applied.add(id);
+    }
+    if (id === save.scene_id && choices === save.choices.length && battles === save.battles.length) break;
+    const next = scene.next;
+    if (!next || next.type === "end") return null;
     if (next.type === "goto") {
-      if (jumps.has(id)) return false;
+      if (jumps.has(id)) return null;
       jumps.add(id);
       id = next.scene;
       continue;
@@ -148,20 +182,24 @@ export function fitsStory(story: Story, save: SavedStory) {
     jumps.clear();
     if (next.type === "battle") {
       const record = save.battles[battles++];
-      if (record?.scene_id !== id) return false;
-      const cast = Object.values(next.cast ?? {});
-      if (record.fallen.some(character => !cast.includes(character))) return false;
+      if (record?.scene_id !== id) return null;
+      // A new optional recruit need not have fought in a battle saved before 1.6.
+      const lineup = legacy ? defaultLineup(party, next).filter(id =>
+        story.party?.some(m => m.character === id) || record.fallen.includes(id) ||
+        party.some(m => m.character === id && mandatory(m, next))) : record.lineup;
+      if (story.party && !validLineup(party, next, lineup)) return null;
+      const cast = story.party ? lineup : Object.values(next.cast ?? {});
+      if (record.fallen.some(character => !cast.includes(character))) return null;
+      party = survivors(party, next, record.fallen);
+      records.push({ ...record, lineup });
       id = destination(next[record.outcome], record.fallen);
     } else {
       const record = save.choices[choices++];
-      if (record?.scene_id !== id) return false;
+      if (record?.scene_id !== id) return null;
       const choice = next.choices.find(option => option.id === record.choice_id);
-      if (!choice) return false;
+      if (!choice) return null;
       id = choice.goto;
     }
   }
-  const { lines, next } = currentScene(story, save);
-  if (save.line_index < lines.length) return !save.finished;
-  if (save.line_index !== lines.length) return false;
-  return save.finished ? next.type === "end" : next.type === "choices" || next.type === "battle";
+  return { party, battles: records, applied };
 }

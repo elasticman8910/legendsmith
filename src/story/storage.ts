@@ -1,7 +1,7 @@
 import { startingMemory } from "./notes";
 import { saveSchema, type SavedStory } from "./saveSchema";
 import type { Story } from "./schema";
-import { fitsStory } from "./reader";
+import { fitsStory, replayParty } from "./reader";
 
 function key(id: string) {
   return `legendsmith:story:${id}`;
@@ -14,15 +14,29 @@ export async function loadStory(story: Story): Promise<SavedStory | null> {
     const result = saveSchema.safeParse(JSON.parse(raw));
     if (!result.success) return null;
     const data = result.data;
-    let save: SavedStory;
-    if (data.schema_version === "1.5") save = data;
-    else if (data.schema_version === "1.4") save = { ...data, schema_version: "1.5", bag: [] };
-    else {
-      const battles = data.schema_version === "1.0" ? [] : data.battles;
-      save = {
-        ...startingMemory(story), pins: [], attempted_pins: [], ...data, schema_version: "1.5", bag: [],
-        battles: battles.map(record => ({ ...record, turns: null, fallen: [] })),
-      };
+    if (data.schema_version === "1.6") return fitsStory(story, data) ? data : null;
+    const records = data.schema_version === "1.0" ? [] : data.battles;
+    const save: SavedStory = {
+      ...startingMemory(story), pins: [], attempted_pins: [], bag: [], ...data,
+      schema_version: "1.6", party: [],
+      battles: records.map(record => ({ turns: null, fallen: [], ...record, lineup: [] })),
+    };
+    const route = replayParty(story, save, true);
+    if (!route) return null;
+    save.party = route.party;
+    save.battles = route.battles;
+    save.remembered = [...new Set([...save.remembered, ...route.applied])];
+    // Restore newly introduced recruit notes without replaying gifts or overwriting edits.
+    for (const id of route.applied) {
+      const entries = story.scenes.find(scene => scene.id === id)!.remember!;
+      for (const entry of entries) {
+        if (entry.type !== "set" || entry.note.kind !== "person") continue;
+        const note = entry.note;
+        if (!entries.some(e => e.type === "recruit" && e.character === note.character_id)) continue;
+        if (!save.deleted.includes(note.id) && !save.notes.some(n => n.id === note.id)) {
+          save.notes.push({ ...note, history: [], locked: false });
+        }
+      }
     }
     return fitsStory(story, save) ? save : null;
   } catch {

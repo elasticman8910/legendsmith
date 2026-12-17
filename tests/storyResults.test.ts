@@ -14,9 +14,9 @@ import { goals } from "../components/battleGoals";
 const story = stories[0];
 const now = "2026-12-16T12:00:00.000Z";
 const hold = choose(story, { ...startStory(story, now), line_index: 8 }, "hold", now);
-const card = { ...hold, line_index: 4 };
+const card = { ...hold, line_index: 6 };
 const instruction = pendingBattle(story, card)!;
-const victory = { outcome: "victory", turns: 8, unit_fates: { archer: "dead" } } as const;
+const victory = { outcome: "victory", turns: 8, unit_fates: { char_mira: "dead" } } as const;
 const fall = { chapter: 1, text: "Was struck down in the battle at Hold the Pass." };
 
 function history(save: SavedStory, character: string) {
@@ -58,7 +58,7 @@ test.each([
   { knight: "dead", archer: "dead", scene: "hold_victory_aldric", fallen: ["char_aldric", "char_mira"] },
 ] as const)("victory routes $fallen to $scene and replays it", ({ knight, archer, scene, fallen }) => {
   const before = structuredClone(card);
-  const result = { ...victory, unit_fates: { knight, archer, hero: "alive", grunt_1: "dead" } as const };
+  const result = { ...victory, unit_fates: { char_aldric: knight, char_mira: archer, hero: "alive", grunt_1: "dead" } as const };
   const entered = continueStory(story, card, result, now);
   expect(card).toEqual(before);
   expect(entered).toMatchObject({ scene_id: scene, line_index: 0,
@@ -110,7 +110,7 @@ test("a locked person's history gets exactly one entry, and deletion is respecte
 
 test.each(["1.2", "1.3"])("legacy %s record has no falls and retains the default route", async version => {
   const base = continueStory(story, card, { ...victory, unit_fates: {} }, now);
-  const { bag, ...old } = base;
+  const { bag, party, ...old } = base;
   const { pins, attempted_pins, ...rest } = old;
   const legacy = { ...(version === "1.2" ? rest : old), schema_version: version,
     battles: [{ scene_id: "hold", outcome: "victory" }] };
@@ -118,7 +118,7 @@ test.each(["1.2", "1.3"])("legacy %s record has no falls and retains the default
   const loaded = await loadStory(story);
   expect(loaded).toEqual({ ...base, bag: [], pins: version === "1.2" ? [] : pins,
     attempted_pins: version === "1.2" ? [] : attempted_pins,
-    battles: [{ ...legacy.battles[0], turns: null, fallen: [] }] });
+    battles: [{ ...legacy.battles[0], turns: null, fallen: [], lineup: story.party!.map(m => m.character) }] });
 });
 
 test("rejects mismatched, duplicate or uncast falls and invalid turns", async () => {
