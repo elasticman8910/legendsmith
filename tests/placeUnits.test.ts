@@ -17,6 +17,11 @@ function withSideSize(faction: string, count: number) {
   for (let i = side.length; i < count; i++) {
     units.push({ ...side[0], id: `${faction}_${i}` });
   }
+  // Exercise the placement safeguard even when validation catches overflow first.
+  if (count === 21 && faction === "ally") {
+    expect(validateBattleConfig({ ...config, units }).ok).toBe(false);
+    return { ...config, units };
+  }
   return validated({ ...config, units });
 }
 

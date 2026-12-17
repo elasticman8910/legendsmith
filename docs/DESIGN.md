@@ -23,7 +23,7 @@ The handwritten story stays on Fainted. Story battles record who fell and how ma
 ## Battle engine
 Built and playable. All rules are pure code in src/engine/core/.
 
-- Grid: 10 by 10. Allies start on the bottom rows, enemies on the top rows.
+- Grid: 10 by 10. Enemies start on the top rows. By default the player arranges allies on the bottom rows.
 - Turns: the player's side acts, then the enemy side. A turn ends when both have acted.
 - Units have HP, attack, defense, move and range. Battle configs may multiply these per unit.
 - Movement: up, down, left, right. Units pass through their own side, are blocked by the other side, and cannot stop on an occupied tile. The last move or wait can be undone until another unit acts; attacks, instant skills and item uses can never be undone.
@@ -33,6 +33,10 @@ Built and playable. All rules are pure code in src/engine/core/.
 - Goals: each battle lists ways to win and ways to lose: defeat a target, a unit dies, defeat all, survive a number of turns. Losing is checked before winning. If every ally is out, the battle is lost. If every enemy is out, it is won.
 - Enemy behavior: each enemy ranks the attacks it can make this turn: an attack that defeats a unit first, then the most damage, then the lowest HP left. Its ordinary attacks never hit its own side. A unit's behavior decides how it positions: aggressive_charge closes in by the shortest route, keep_distance shoots from as far away as it can, hunt_target goes for the unit whose loss ends the battle and prefers hitting it over anything else, and hold_ground waits until an ally comes within its reach or it is hurt. Enemies use the same action order as the player: one that attacks from where it stands then moves toward the unit it most wants to hit, and one with nothing to attack moves toward that unit. A keep_distance unit that shoots from where it stands then retreats as far as it can.
 - Before any attack the player sees a preview of the exact result. The real attack uses the same calculation.
+
+### Formation
+
+Before turn 1, the player can move and swap the battle’s allies within the gold zone, inspect visible enemies, reset the layout or start. Bandit Ambush hides enemies until the fight starts. Formation spends no actions or turns. A retry normally reopens the last formation. An ambush retry starts immediately with the same arrangement. Leaving discards the arrangement.
 
 ### Skills and the protagonist
 
@@ -85,7 +89,10 @@ Enemies avoid opposing marks and give priority to bringing a unit down. Otherwis
 
 - Further status effects will live in `status.ts` and may end or block a channel through `endChannel`.
 - In Speed order, channel duration counts the caster’s own turns. Silence lasts through the unit’s own next turn. The End turn / Undo last card appears when a unit’s turn ended on a move or wait.
-- Formation lets the player place units in a starting zone before turn 1.
+- Choosing WHICH units to bring from a larger party arrives with levels and the party. The player chooses freely each time they reach the formation screen; the lineup is never locked.
+- In every story battle the protagonist must be in the lineup and cannot be left out. Training battles have no such requirement.
+- In an ambush the player picks their lineup and formation without seeing the enemy.
+- The storyteller will be able to set a battle's zone or mark it an ambush.
 - Ordinary attacks always hit. Only specific skills, situations and status effects can introduce a chance to hit or dodge. No stat grants it. Dice use a per-battle seed for exact replay.
 - Learning a skill may require specific stats.
 

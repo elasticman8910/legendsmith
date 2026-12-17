@@ -16,7 +16,7 @@ export function prepareBattle(id: string) {
   const initialState = createBattleState(result.config, placement.positions, loadRegistries().roster, { defeat_rule: battle.defeat_rule }, battle.bag);
   const messages = result.warnings.length
     ? [`Battle config OK: ${initialState.units.length} units`, ...result.warnings] : [];
-  return { title, initialState, messages };
+  return { title, initialState, messages, deployment: result.config.deployment };
 }
 
 export type PreparedBattle = NonNullable<ReturnType<typeof prepareBattle>>;

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import BattlePlay from "../../../../components/BattlePlay";
+import FormationScreen from "../../../../components/FormationScreen";
 import { useStory } from "../../../../components/StorySession";
 import type { BattleSummary } from "../../../../src/translate/battleSummary";
 import { continueStory, startStoryFight } from "../../../../src/story/reader";
@@ -23,7 +23,7 @@ export default function StoryBattle() {
   }
 
   return (
-    <BattlePlay {...battle}
+    <FormationScreen {...battle}
       initialState={battle.initialState && startStoryFight(battle.initialState, progress)}
       storyHref={reader}
       resultActions={(summary, restart) => (

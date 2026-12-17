@@ -85,8 +85,8 @@ export default function StoryReader() {
             </div>
             <h2>{battle.title}</h2>
             <ul>
-              <li><Icon name="flag" />Win: {goals(battle.initialState, "win")}</li>
-              <li><Icon name="loss" />Lose: {goals(battle.initialState, "lose") || "all allies are out"}</li>
+              <li><Icon name="flag" />Win: {battle.goalText?.win ?? goals(battle.initialState, "win")}</li>
+              <li><Icon name="loss" />Lose: {(battle.goalText?.lose ?? goals(battle.initialState, "lose")) || "all allies are out"}</li>
             </ul>
             <div className="actions">
               <button className="primary" onClick={beginBattle}>Begin battle</button>

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import BattlePlay from "../../../components/BattlePlay";
+import FormationScreen from "../../../components/FormationScreen";
+import { screenBattle } from "../../../components/screenBattle";
 import { loadBattleIndex } from "../../../src/translate/battleIndex";
 import { prepareBattle } from "../../../src/translate/prepareBattle";
 
@@ -19,5 +20,5 @@ export default async function BattlePage({ params }: { params: Promise<{ id: str
     );
   }
 
-  return <BattlePlay key={id} {...battle} />;
+  return <FormationScreen key={id} {...screenBattle(id, battle)} />;
 }

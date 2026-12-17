@@ -16,7 +16,7 @@ Skills and Downed, items and the party bag are complete.
 
 1. Area skills (done)
 2. Channeling and Silencing Shot (done)
-3. Formation
+3. Formation before battle, including hidden ambushes (done)
 4. Levels
 5. Speed-order mode
 6. Training battles
