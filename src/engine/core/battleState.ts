@@ -118,7 +118,8 @@ export function createBattleState(
     const stats = { ...base };
     for (const key of Object.keys(base) as (keyof typeof base)[]) {
       const multiplier = unit.stat_mods?.[key] ?? 1;
-      stats[key] = Math.max(1, Math.round(base[key] * multiplier));
+      const minimum = key === "magic" || key === "resistance" ? 0 : 1;
+      stats[key] = Math.max(minimum, Math.round(base[key] * multiplier));
     }
     return {
       id: unit.id,

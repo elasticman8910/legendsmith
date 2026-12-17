@@ -25,9 +25,9 @@ Built and playable. All rules are pure code in src/engine/core/.
 
 - Grid: 10 by 10. Enemies start on the top rows. By default the player arranges allies on the bottom rows.
 - Turns: the player's side acts, then the enemy side. A turn ends when both have acted.
-- Units have HP, attack, defense, move and range. Battle configs may multiply these per unit.
+- Units have HP, Attack, Defense, Magic, Resistance, Speed, Move and Range. Battle configs may multiply these per unit. Speed is displayed only. Allies still act first.
 - Movement: up, down, left, right. Units pass through their own side, are blocked by the other side, and cannot stop on an occupied tile. The last move or wait can be undone until another unit acts; attacks, instant skills and item uses can never be undone.
-- Damage: attack minus defense, never less than 1.
+- Physical damage uses Attack plus any skill bonus (at least 1) against Defense. Magical damage uses Magic plus spell power against Resistance. Subtract the defending value from the attacking value, with a minimum of one quarter of the attacking value rounded up and at least 1 damage. Flat skills like Shield Bash deal their stated amount. Apply channeling vulnerability last.
 - Range: column distance plus row distance. Distance 1 is melee. Distance 2 or more is ranged.
 - At 0 HP the defeat rule determines whether the unit leaves or goes down. A unit can also flee when a trigger says so, for example when its HP drops below a set share.
 - Goals: each battle lists ways to win and ways to lose: defeat a target, a unit dies, defeat all, survive a number of turns. Losing is checked before winning. If every ally is out, the battle is lost. If every enemy is out, it is won.
@@ -46,7 +46,7 @@ The protagonist falling in Fainted only loses the battle if a lose goal applies 
 
 ### Area skills
 
-The Mage and Bandit Mage can cast Flame Cross on any tile within four steps. It hits the centre and its four neighbours for 7 damage, with a two-turn cooldown. A radius skill covers all tiles within its stated number of steps. Areas ignore interception and sight. Damage lands together on standing units, including the caster’s own side when friendly fire is on. The Bandit Mage weighs damage and falls on both sides and casts only when the result beats an ordinary attack without hitting more friends than opponents.
+The Mage and Bandit Mage can cast Flame Cross on any tile within four steps. It hits the centre and its four neighbours with magical power 0, with a two-turn cooldown. A radius skill covers all tiles within its stated number of steps. Areas ignore interception and sight. Damage lands together on standing units, including the caster’s own side when friendly fire is on. The Bandit Mage weighs damage and falls on both sides and casts only when the result beats an ordinary attack without hitting more friends than opponents.
 
 ### Items and the party bag
 
@@ -77,11 +77,11 @@ Tapping an ally selects it. Tapping a highlighted tile moves. Tapping an enemy i
 
 ### Channeling and silence
 
-Firestorm takes one turn to cast. The Mage and Bandit Sorcerer choose a fixed area or follow a standing unit. At the start of the caster’s next phase it deals 9 damage within two steps of the centre. Following continues to the tile where a unit fell. A skill may set a maximum range for a followed target.
+Firestorm takes one turn to cast. The Mage and Bandit Sorcerer choose a fixed area or follow a standing unit. At the start of the caster’s next phase it deals magical damage with power 2 within two steps of the centre. Following continues to the tile where a unit fell. A skill may set a maximum range for a followed target.
 
 Starting a channel spends the action and starts the cooldown. Undo can reverse the start until the phase ends, including the cooldown. Undo a subsequent move first. While channeling, the caster can move or wait and takes 50% more damage, rounded up. Falling or being silenced breaks the spell without a refund.
 
-Both Archers can use Silencing Shot. It deals ordinary damage minus 3, at least 1, before the channeling penalty. The unit it hits loses access to skills through its next phase. Movement, attacks, items and Wait still work. Silence cannot stack and going down clears it.
+Both Archers can use Silencing Shot. It subtracts 3 from Attack before applying Defense, the damage floor and any channeling penalty. The unit it hits loses access to skills through its next phase. Movement, attacks, items and Wait still work. Silence cannot stack and going down clears it.
 
 Enemies avoid opposing marks and give priority to bringing a unit down. Otherwise ranged enemies favour channeling casters and Bandit Archers try to silence them. The Sorcerer looks for groups of at least two opponents. The Ember Circle lets the player step out of danger, interrupt a spell or shield the Mage from a shot.
 
@@ -95,6 +95,19 @@ Enemies avoid opposing marks and give priority to bringing a unit down. Otherwis
 - The storyteller will be able to set a battle's zone or mark it an ambush.
 - Ordinary attacks always hit. Only specific skills, situations and status effects can introduce a chance to hit or dodge. No stat grants it. Dice use a per-battle seed for exact replay.
 - Learning a skill may require specific stats.
+
+## Progression plan
+
+These eight tasks describe the planned scope. Task 1 is this change. Tasks 2–8 are planned and not built.
+
+1. Stats and damage
+2. First mover by Speed
+3. Party and Prepare screen
+4. Levels to 40 with three growth modes
+5. Skill trees
+6. Equipment in four slots
+7. Gold and shops
+8. Bag choice
 
 ## Mechanic modules
 Planned for Phase 6. A module is an optional rule set that a battle can switch on, listed in data/mechanics_registry.json, so that different stories can fight differently. Nothing here is built yet. Candidates:

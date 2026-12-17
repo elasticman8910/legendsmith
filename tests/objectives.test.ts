@@ -24,12 +24,12 @@ function setup(win: unknown, lose?: unknown) {
   return createBattleState(result.config, placement.positions, loadRegistries().roster);
 }
 
-test("inbound config 1.2 rejects 1.0 and the skill-bearing roster remains 1.1", () => {
+test("inbound config 1.2 rejects 1.0 and the skill-bearing roster uses 1.2", () => {
   expect(validateBattleConfig({ ...skirmish, schema_version: "1.0" }).ok).toBe(false);
   expect(validateBattleConfig(skirmish).ok).toBe(true);
   const { roster, skills, ...others } = loadRegistries();
-  expect(skills.schema_version).toBe("1.2");
-  expect(roster.schema_version).toBe("1.1");
+  expect(skills.schema_version).toBe("1.3");
+  expect(roster.schema_version).toBe("1.2");
   for (const registry of Object.values(others)) expect(registry.schema_version).toBe("1.0");
 });
 
@@ -76,10 +76,10 @@ test.each([3, 8])("defeat_all waits for the last enemy to die or flee from %i HP
 
 test("defeat_all loss retains both kills and has no failed target", () => {
   let state = setup(eliminate, eliminate);
-  for (let turn = 1; turn <= 11; turn++) {
+  for (let turn = 1; turn <= 9; turn++) {
     state = endPhase(state);
     for (let i = 0; i < 6; i++) state = nextEnemyAction(state);
-    if (turn < 11) expect(state.outcome).toBeNull();
+    if (turn < 9) expect(state.outcome).toBeNull();
     state = endPhase(state);
   }
   expect(state.outcome).toBe("defeat");

@@ -69,12 +69,12 @@ test("the skirmish ends with the Leader fleeing at 4 of 28 HP", () => {
 
 test("the failed objective precedes ally deaths in the idle skirmish", () => {
   let state = setup();
-  for (let i = 0; i < 11; i++) state = enemyPhase(state);
+  for (let i = 0; i < 9; i++) state = enemyPhase(state);
   const summary = checked(state);
   expect(summary.outcome).toBe("defeat");
   expect(summary.unit_fates.hero).toBe("dead");
   expect(summary.key_events).toEqual([
-    { tag: "objective_failed", unit_id: "hero", detail: "Hero was defeated by Bandit 1 on turn 11" },
+    { tag: "objective_failed", unit_id: "hero", detail: "Hero was defeated by Bandit Leader on turn 9" },
     { tag: "unit_killed", unit_id: "archer", detail: "defeated by Bandit 1 on turn 6" },
   ]);
 });

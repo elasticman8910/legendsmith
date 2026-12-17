@@ -1,0 +1,30 @@
+import type { BattleState, BattleUnit } from "../src/engine/core/battleState";
+import { label, objectName } from "../src/translate/battleWords";
+import { Badge } from "./BattleIcon";
+
+type Props = {
+  unit: BattleUnit;
+  inspecting: boolean;
+  phase?: BattleState["phase"];
+  actions?: string;
+};
+
+export function UnitDetails({ unit, inspecting, phase, actions }: Props) {
+  const { attack, defense, magic, resistance, speed, move, range } = unit.stats;
+  const name = label(unit.name);
+  return <>
+    <Badge unit={unit} />
+    <div className="unit-details">
+      <div className="unit-heading">
+        <span>{inspecting ? "Inspecting " + objectName(name) : name}</span> · HP {unit.hp}/{unit.maxHp}
+      </div>
+      <div className="unit-stats">
+        Atk <b>{attack}</b> · Def <b>{defense}</b> · Mag <b>{magic}</b> · Res <b>{resistance}</b><br />
+        Spd <b>{speed}</b> · Move <b>{move}</b> · Range <b>{range}</b>
+      </div>
+      {actions && <div className="remaining">{actions}{unit.hasMoved && " · Moved"}</div>}
+      {unit.silencedUntil && <div>Silenced: no skills {phase === unit.faction ? "this" : "next"} turn</div>}
+      {unit.downCount < 3 && <div>Down count {unit.downCount} of 3{unit.downCount === 1 && " · next fall is death"}</div>}
+    </div>
+  </>;
+}

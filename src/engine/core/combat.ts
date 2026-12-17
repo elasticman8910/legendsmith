@@ -79,17 +79,25 @@ export function previewAttack(state: BattleState, attackerId: string, aimedId: s
   return hitResult(attacker, option.hit);
 }
 
-function adjustedDamage(raw: number, target: BattleUnit) {
-  return Math.ceil(Math.max(1, raw) * (target.channel ? 1.5 : 1));
+type DamageEffect = Extract<Skill["effect"], { type: "damage" }>;
+
+function damageBeforeChannel(user: BattleUnit, target: BattleUnit, effect: DamageEffect) {
+  if ("amount" in effect) return effect.amount;
+  const magical = "magic" in effect;
+  const value = magical ? user.stats.magic + effect.power : Math.max(1, user.stats.attack + effect.bonus);
+  const defense = magical ? target.stats.resistance : target.stats.defense;
+  return Math.max(1, value - defense, Math.ceil(value / 4));
+}
+
+export function skillImpact(user: BattleUnit, hit: BattleUnit, effect: DamageEffect) {
+  const base = damageBeforeChannel(user, hit, effect);
+  const damage = hit.channel ? Math.ceil(base * 1.5) : base;
+  const targetHpAfter = Math.max(0, hit.hp - damage);
+  return { hit, damage, targetHpAfter, defeats: !targetHpAfter, friendly: hit.faction === user.faction };
 }
 
 export function hitResult(attacker: BattleUnit, target: BattleUnit) {
-  const damage = adjustedDamage(attacker.stats.attack - target.stats.defense, target);
-  const targetHpAfter = Math.max(0, target.hp - damage);
-  return {
-    hit: target, friendly: target.faction === attacker.faction,
-    damage, targetHpAfter, defeats: targetHpAfter === 0,
-  };
+  return skillImpact(attacker, target, { type: "damage", bonus: 0 });
 }
 
 export function attackUnitById(state: BattleState, attackerId: string, aimedId: string): BattleState {
@@ -103,13 +111,6 @@ export function damagedUnit(state: BattleState, hit: BattleUnit, hp: number): Ba
   const downCount = fall ? hit.downCount - 1 : hit.downCount;
   const downed = fall && downCount > 0;
   return { ...hit, hp, downCount, downed, defeated: hp === 0 && !downed };
-}
-
-export function skillImpact(user: BattleUnit, hit: BattleUnit, effect: Extract<Skill["effect"], { type: "damage" }>) {
-  const base = Math.max(1, user.stats.attack - hit.stats.defense);
-  const damage = adjustedDamage("amount" in effect ? effect.amount : base + effect.bonus, hit);
-  const targetHpAfter = Math.max(0, hit.hp - damage);
-  return { hit, damage, targetHpAfter, defeats: !targetHpAfter, friendly: hit.faction === user.faction };
 }
 
 export function dealDamage(state: BattleState, attackerId: string, aimedId: string,

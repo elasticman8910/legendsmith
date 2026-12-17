@@ -1,76 +1,76 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "units": [
     {
       "id": "unit_hero_swordsman",
       "name": "Hero",
       "skills": ["second_wind", "field_dressing"],
       "role": "melee",
-      "stats": { "hp": 30, "attack": 8, "defense": 4, "move": 4, "range": 1 }
+      "stats": { "hp": 30, "attack": 8, "defense": 4, "move": 4, "range": 1, "magic": 2, "resistance": 3, "speed": 6 }
     },
     {
       "id": "unit_militia_archer",
       "name": "Archer",
       "skills": ["aimed_shot", "field_dressing", "silencing_shot"],
       "role": "ranged",
-      "stats": { "hp": 20, "attack": 6, "defense": 2, "move": 4, "range": 4 }
+      "stats": { "hp": 20, "attack": 6, "defense": 2, "move": 4, "range": 4, "magic": 1, "resistance": 3, "speed": 7 }
     },
     {
       "id": "unit_bandit_grunt",
       "name": "Bandit",
       "skills": [],
       "role": "melee",
-      "stats": { "hp": 18, "attack": 5, "defense": 2, "move": 4, "range": 1 }
+      "stats": { "hp": 18, "attack": 5, "defense": 2, "move": 4, "range": 1, "magic": 0, "resistance": 1, "speed": 4 }
     },
     {
       "id": "unit_bandit_leader",
       "name": "Bandit Leader",
       "skills": [],
       "role": "melee",
-      "stats": { "hp": 28, "attack": 7, "defense": 3, "move": 3, "range": 1 }
+      "stats": { "hp": 28, "attack": 7, "defense": 3, "move": 3, "range": 1, "magic": 0, "resistance": 2, "speed": 4 }
     },
     {
       "id": "unit_knight",
       "name": "Knight",
       "skills": ["shield_bash", "field_dressing"],
       "role": "melee",
-      "stats": {"hp": 36, "attack": 7, "defense": 6, "move": 3, "range": 1}
+      "stats": {"hp": 36, "attack": 7, "defense": 6, "move": 3, "range": 1, "magic": 0, "resistance": 2, "speed": 3}
     },
     {
       "id": "unit_villager",
       "name": "Villager",
       "skills": ["field_dressing"],
       "role": "melee",
-      "stats": {"hp": 14, "attack": 2, "defense": 1, "move": 3, "range": 1}
+      "stats": {"hp": 14, "attack": 2, "defense": 1, "move": 3, "range": 1, "magic": 0, "resistance": 1, "speed": 3}
     },
     {
       "id": "unit_bandit_archer",
       "name": "Bandit Archer",
       "skills": ["silencing_shot"],
       "role": "ranged",
-      "stats": {"hp": 16, "attack": 6, "defense": 1, "move": 4, "range": 3}
+      "stats": {"hp": 16, "attack": 6, "defense": 1, "move": 4, "range": 3, "magic": 0, "resistance": 2, "speed": 6}
     },
     {
       "id": "unit_brute",
       "name": "Brute",
       "skills": [],
       "role": "melee",
-      "stats": {"hp": 34, "attack": 9, "defense": 3, "move": 3, "range": 1}
+      "stats": {"hp": 34, "attack": 9, "defense": 3, "move": 3, "range": 1, "magic": 0, "resistance": 1, "speed": 2}
     },
     {
       "id": "unit_mage", "name": "Mage", "role": "caster",
       "skills": ["flame_cross", "field_dressing", "firestorm"],
-      "stats": {"hp": 16, "attack": 3, "defense": 1, "move": 3, "range": 1}
+      "stats": {"hp": 16, "attack": 3, "defense": 1, "move": 3, "range": 1, "magic": 8, "resistance": 5, "speed": 5}
     },
     {
       "id": "unit_bandit_mage", "name": "Bandit Mage", "role": "caster",
       "skills": ["flame_cross"],
-      "stats": {"hp": 14, "attack": 3, "defense": 1, "move": 3, "range": 1}
+      "stats": {"hp": 14, "attack": 3, "defense": 1, "move": 3, "range": 1, "magic": 8, "resistance": 4, "speed": 4}
     },
     {
       "id": "unit_bandit_sorcerer", "name": "Bandit Sorcerer", "role": "caster",
       "skills": ["firestorm"],
-      "stats": {"hp": 14, "attack": 3, "defense": 1, "move": 3, "range": 1}
+      "stats": {"hp": 14, "attack": 3, "defense": 1, "move": 3, "range": 1, "magic": 8, "resistance": 4, "speed": 4}
     }
   ]
 }

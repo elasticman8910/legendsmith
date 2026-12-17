@@ -25,7 +25,7 @@ function start(s = setup(), target = area) {
 }
 
 test("skill registry allows a negative bonus and optional leash but rejects malformed combinations", () => {
-  const valid = (skill: unknown) => skillsSchema.safeParse({ schema_version: "1.2", skills: [skill] }).success;
+  const valid = (skill: unknown) => skillsSchema.safeParse({ schema_version: "1.3", skills: [skill] }).success;
   expect(valid(shot)).toBe(true);
   expect(valid({ ...fire, max_range: 3 })).toBe(true);
   for (const bad of [{ ...shot, max_range: 2 }, { ...fire, area: undefined }, { ...fire, silence: true },
@@ -68,9 +68,9 @@ test("an ally can be followed and the caster can move with its own mark", () => 
   const s = start(setup(), follow("archer"));
   const moved = moveUnit(selectUnit(waitUnit(s), "archer"), 5, 6);
   expect(channelMarks(moved)[0].centre).toEqual({ column: 5, row: 6 });
-  expect(unit(round(moved), "archer").hp).toBe(11);
+  expect(unit(round(moved), "archer").hp).toBe(13);
   const self = moveUnit(start(setup(), follow("mage")), 8, 9);
-  expect(unit(round(self), "mage")).toMatchObject({ hp: 7, column: 8 });
+  expect(unit(round(self), "mage")).toMatchObject({ hp: 11, column: 8 });
 });
 
 test.each(["downed","defeated"])("release stays at the %s target's fall", status => {
@@ -78,7 +78,7 @@ test.each(["downed","defeated"])("release stays at the %s target's fall", status
   Object.assign(unit(s,"archer"), { [status]: true, hp: 0, row: 8, downCount: 2 });
   const next = round(s);
   expect(next.log.at(-1)).toMatchObject({ centre: { column: 5, row: 8 } });
-  expect(unit(next, "knight").hp).toBe(27);
+  expect(unit(next, "knight").hp).toBe(28);
   expect(unit(next, "archer").hp).toBe(0);
 });
 
@@ -112,7 +112,7 @@ test("50% vulnerability applies once after attack, fixed, area and reduced damag
   expect(skillImpact(shooter, mage, { type: "damage", amount: 5 }).damage).toBe(8);
   expect(skillImpact(shooter, mage, { type: "damage", bonus: -3 }).damage).toBe(3);
   Object.assign(unit(s, "bandit_sorcerer"), { row: 6, skills: [skillsById.get("flame_cross")] });
-  expect(previewArea(s,"bandit_sorcerer","flame_cross",mage)?.hits.find(h => h.hit === mage)?.damage).toBe(11);
+  expect(previewArea(s,"bandit_sorcerer","flame_cross",mage)?.hits.find(h => h.hit === mage)?.damage).toBe(5);
 });
 
 test("down and revival cannot restore a channel or silence", () => {
@@ -202,7 +202,7 @@ test("a released area hits every current occupant and respects friendly fire", (
   Object.assign(unit(s,"hero"), {column:5,row:5});
   const result = round(start(s));
   expect(unit(result,"grunt_1").hp).toBe(9);
-  expect(unit(result,"hero").hp).toBe(21);
+  expect(unit(result,"hero").hp).toBe(23);
   expect(latestEvent(result)).toBe("Firestorm goes off: 2 hit");
   const safe = round(start({ ...s, rules:{ ...s.rules, friendly_fire:false } }));
   expect(unit(safe,"hero").hp).toBe(30);

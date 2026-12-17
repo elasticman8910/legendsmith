@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.2",
+  "schema_version": "1.3",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -23,14 +23,14 @@
     },
     {
       "id": "flame_cross", "name": "Flame Cross",
-      "description": "Deal 7 damage · range 4",
-      "range": 4, "effect": { "type": "damage", "amount": 7 },
+      "description": "Magic damage · range 4",
+      "range": 4, "effect": { "type": "damage", "magic": true, "power": 0 },
       "area": { "shape": "cross" }, "cooldown": 2
     },
     {
       "id": "firestorm", "name": "Firestorm",
-      "description": "Deal 9 damage · range 4 · channeled",
-      "range": 4, "effect": { "type": "damage", "amount": 9 },
+      "description": "Magic damage + 2 · range 4 · channeled",
+      "range": 4, "effect": { "type": "damage", "magic": true, "power": 2 },
       "area": { "shape": "radius", "size": 2 }, "channel": { "turns": 1 }, "cooldown": 3
     },
     {

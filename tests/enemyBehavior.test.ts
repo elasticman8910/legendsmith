@@ -48,9 +48,9 @@ test.each(["aggressive_charge", "keep_distance"])("%s ranks defeat, damage and r
   archer.hp = 20;
   expect(act(state).log[0]).toMatchObject({ targetId: archer.id, damage: 3 });
   hero.hp = 1;
-  expect(act(state).log[0]).toMatchObject({ targetId: hero.id, damage: 1, defeated: true });
+  expect(act(state).log[0]).toMatchObject({ targetId: hero.id, damage: 2, defeated: true });
   state.objectives.lose = [{ type: "defeat_all" }];
-  hero.hp = 2;
+  hero.hp = 3;
   expect(act(state).log[0]).toMatchObject({ targetId: archer.id, damage: 3 });
 });
 
@@ -182,7 +182,7 @@ test("approach ranks lethal damage, damage, remaining HP and unit order regardle
   enemy.stats.move = 1;
   Object.assign(hero, tile(4, 7));
   Object.assign(archer, tile(9, 4));
-  hero.hp = 2;
+  hero.hp = 3;
   expect(act(state).units[2]).toMatchObject(tile(5, 4));
   hero.hp = 1;
   expect(act(state).units[2]).toMatchObject(tile(4, 5));

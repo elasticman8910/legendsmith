@@ -26,7 +26,7 @@ test("bunching up lets the Bandit Mage strike two allies on turn two", () => {
   expect(first).toEqual(before);
   expect(result.log.find(e => e.type === "cast")).toMatchObject({
     casterId: "bandit_mage", centre: { column: 6, row: 9 },
-    hits: [{ targetId: "archer", damage: 7 }, { targetId: "mage", damage: 7 }],
+    hits: [{ targetId: "archer", damage: 5 }, { targetId: "mage", damage: 3 }],
   });
   let idle = result;
   while (!idle.outcome && idle.turn <= 20) idle = nextTurn(idle);
@@ -59,18 +59,19 @@ test("Flame Cross catches four raiders at the ford and a tactical run wins", () 
   act("knight", [5, 7]);
   s = nextTurn(s);
   act("hero", undefined, "grunt_4");
+  act("knight", [6, 7], "mage", "field_dressing");
   act("mage", [6, 9]);
-  act("knight", [6, 6], "grunt_2");
   act("archer", undefined, "grunt_3");
   s = nextTurn(s);
-  act("hero", [6, 7], "grunt_1");
-  act("knight", undefined, "grunt_2");
-  act("archer", undefined, "grunt_2");
+  act("hero", [5, 8], "grunt_1");
+  act("knight", undefined, "grunt_1");
+  act("archer", undefined, "bandit_mage");
   s = nextTurn(s);
-  act("hero", [6, 8], "grunt_1");
   act("archer", [9, 5], "shooter", "aimed_shot");
-  act("knight", [6, 3]);
+  act("hero", [7, 7], "grunt_2");
+  act("knight", [7, 5], "grunt_2");
   s = nextTurn(s);
+  act("knight", [8, 5], "archer", "field_dressing");
   act("archer", [9, 4], "shooter");
   expect(s).toMatchObject({ outcome: "victory", turn: 6 });
 });

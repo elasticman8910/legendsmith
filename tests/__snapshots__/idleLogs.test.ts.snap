@@ -3,8 +3,8 @@
 exports[`full idle log bandit-ambush 1`] = `
 [
   "defeat",
-  11,
-  "591627036882731d5e0c97b647c785de12313b6e4da41461e8d9a0560dff81f6",
+  9,
+  "02becc845fbb11bfd745e2a5d7634409215e9a1e9cc885634dc9cbecb171a8fa",
 ]
 `;
 
@@ -12,7 +12,7 @@ exports[`full idle log hold-the-pass 1`] = `
 [
   "defeat",
   7,
-  "fd6e458211fafb797af325a41cef0fcdbec1c1306f30362a621b695fb566ee68",
+  "27122d6444d0dc597d0f5235714fbf04225fa68213ebbfc9d5f22571762e10a3",
 ]
 `;
 
@@ -35,16 +35,16 @@ exports[`full idle log slay-the-brute 1`] = `
 exports[`full idle log the-burning-ford 1`] = `
 [
   "defeat",
-  12,
-  "34bb503abf4ce4059146ee3c6b0b82851f4e812ac68cafa6daca3d9d76aae2e6",
+  10,
+  "9429de927dc40e04a9354bbdb90733fdc04790fb129f96c3d59335cd5f70125b",
 ]
 `;
 
 exports[`full idle log the-ember-circle 1`] = `
 [
   "defeat",
-  10,
-  "34411fceb51142145b5afbca5122a1f875444f579936a66cf29d002f4387f9f5",
+  9,
+  "9235e62e0450620f8ab8137a7d97f7fda4be553cfc5aae6040c6d2e0739b458f",
 ]
 `;
 
@@ -52,6 +52,6 @@ exports[`full idle log the-rearguard 1`] = `
 [
   "defeat",
   10,
-  "8636ef64e6dc77055f41e15aa53e2ee3f071e4004c80c487e30568efe3911eba",
+  "fc58a186b3de126fc4f0c5c098d8222da9a0ee45e7cb096f2cb08915ac439cc1",
 ]
 `;

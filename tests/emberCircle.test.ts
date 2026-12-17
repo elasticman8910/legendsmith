@@ -25,10 +25,10 @@ function nextTurn(s: BattleState) {
   throw new Error("Enemy phase did not finish");
 }
 
-test("Ember Circle is lost on idle turn 10 and the result still summarizes", () => {
+test("Ember Circle is lost on idle turn 9 and the result still summarizes", () => {
   let s = setup();
   while (!s.outcome && s.turn < 12) s = nextTurn(s);
-  expect(s).toMatchObject({ turn: 10, outcome: "defeat" });
+  expect(s).toMatchObject({ turn: 9, outcome: "defeat" });
   expect(summarizeBattle(s).ok).toBe(true);
 });
 
@@ -160,12 +160,13 @@ test("Flame Cross, an interruption and focused attacks win on turn six", () => {
   act("hero",undefined,"grunt_2");
   act("knight",[5,4],"grunt_2");
   s = nextTurn(s);
-  act("archer",undefined,"shooter");
+  act("archer",undefined,foe);
   act("hero",undefined,"grunt_1");
   act("knight",undefined,"grunt_1");
   s = nextTurn(s);
   act("hero",undefined,"grunt_3");
-  act("archer",[3,6],"grunt_3","aimed_shot");
+  act("knight",[5,6],"grunt_3");
+  act("archer",undefined,"shooter","aimed_shot");
   expect(s).toMatchObject({turn:6,outcome:"victory"});
   expect(summarizeBattle(s).ok).toBe(true);
 });
