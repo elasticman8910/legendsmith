@@ -88,9 +88,10 @@ export function SkillPanel({ state, user, actionId, item, preview }: {
   );
 }
 
-export function DownPanel({ unit, turn }: { unit: BattleUnit; turn: number }) {
+export function DownPanel({ unit, state }: { unit: BattleUnit; state: BattleState }) {
   const count = unit.downCount;
-  const deadline = turn + count - 1;
+  const phasePassed = unit.faction === state.firstMover && state.phase !== state.firstMover;
+  const deadline = state.turn + count - 1 + Number(phasePassed);
   return (
     <div className="attack-preview fallen" aria-live="polite">
       <strong>{label(unit.name)} · Down · {count} {count === 1 ? "turn" : "turns"} left</strong>

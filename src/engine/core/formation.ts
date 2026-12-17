@@ -1,4 +1,4 @@
-import type { BattleState, Tile } from "./battleState";
+import { openingSide, type BattleState, type Tile } from "./battleState";
 import type { BattleConfig } from "../../translate/battleConfig";
 import { GRID } from "./placeUnits";
 
@@ -41,7 +41,10 @@ export function openFormation(initial: BattleState, deployment?: Deployment): Fo
     return { ...u, column: zone[0].column + Math.floor((width - size) / 2) + index % width,
       row: zone.at(-1)!.row - line };
   });
-  return { board: { ...initial, units, selectedUnitId: null }, zone, inspected: null, ambush };
+  // The redacted board crosses the server boundary. Hide the order until reveal.
+  const board = { ...initial, units, selectedUnitId: null };
+  return { board: ambush ? { ...board, phase: "ally", firstMover: "ally" } : board,
+    zone, inspected: null, ambush };
 }
 
 export function formationTap(formation: Formation, tile: Tile): Formation {
@@ -80,7 +83,8 @@ export function startBattle(initial: BattleState, formation: Formation, deployme
     const { column, row } = positions.find(p => p.id === u.id)!;
     return { ...u, column, row };
   });
-  return { ...initial, units, selectedUnitId: null };
+  const firstMover = formation.ambush ? openingSide(units) : initial.firstMover;
+  return { ...initial, units, firstMover, phase: firstMover, selectedUnitId: null };
 }
 
 export function retryBattle(start: BattleState, deployment?: Deployment) {

@@ -31,7 +31,7 @@ export function BattleActions({ state, selected, sheet, canAttack, setFocus, app
       <button className={!sheet && canAttack ? "primary" : ""} disabled={!canAttack} onClick={() => setFocus({ kind: "attack", id: null })}>
         <Icon name="attack" />Attack
       </button>
-      <button disabled={!selected?.skills.length || !!selected.silencedUntil || !!selected.channel} onClick={() => setFocus({ kind: "skills", id: null })}>
+      <button disabled={!selected?.skills.length || !!selected.silencePhases || !!selected.channel} onClick={() => setFocus({ kind: "skills", id: null })}>
         <Icon name="skills" />Skills
       </button>
       <button disabled={!selected || !!selected.channel || !state.bag.length} onClick={() => setFocus({ kind: "items", id: null })}>

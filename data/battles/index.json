@@ -46,5 +46,13 @@
     "description": "Escape Firestorm, silence the Sorcerer and keep the Hero alive.",
     "defeat_rule": "downed",
     "bag": [{ "id": "healing_draught", "count": 1 }]
+  },
+  {
+    "id": "the-night-riders",
+    "file": "the_night_riders.json",
+    "title": "The Night Riders",
+    "description": "Protect the Archer, defeat the riders and keep the Hero alive.",
+    "defeat_rule": "downed",
+    "bag": [{ "id": "bandage", "count": 2 }]
   }
 ]

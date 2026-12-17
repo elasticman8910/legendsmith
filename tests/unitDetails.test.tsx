@@ -18,7 +18,7 @@ test.each([
 });
 
 test("status and moved text remain alongside the new stats", () => {
-  const mage = { ...unit("mage"), silencedUntil: 1, downCount: 1, hasMoved: true };
+  const mage = { ...unit("mage"), silencePhases: 1, downCount: 1, hasMoved: true };
   const html = renderToStaticMarkup(<UnitDetails unit={mage} inspecting={false} phase="ally" actions="Can attack" />);
   for (const label of ["Moved", "Silenced: no skills this turn", "Down count 1 of 3", "next fall is death"]) {
     expect(html).toContain(label);

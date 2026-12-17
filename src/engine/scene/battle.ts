@@ -196,7 +196,7 @@ class BattleScene extends Phaser.Scene {
       atTile(ctx, mark.centre, () => clock(ctx, mark, occupied));
     }
     for (const unit of state.units) {
-      if (unit.channel || unit.silencedUntil) atTile(ctx, unit, () => badge(ctx, unit));
+      if (unit.channel || unit.silencePhases) atTile(ctx, unit, () => badge(ctx, unit));
     }
     if (selected) {
       atTile(ctx, selected, () => {

@@ -46,7 +46,8 @@ export function ChannelInfo({ state, mark }: { state: BattleState; mark: ReturnT
   const enemy = caster.faction === "enemy";
   const target = state.units.find(u => u.id === followed);
   const name = label(caster.name);
-  const turn = state.turn + turns - Number(enemy && state.phase === "ally");
+  const startsThisTurn = state.phase === state.firstMover && caster.faction !== state.phase;
+  const turn = state.turn + turns - Number(startsThisTurn);
   return <div className={"attack-preview channel-info" + (enemy ? " danger" : "")} aria-live="polite">
     <b>{name} {name === "You" ? "are" : "is"} channeling {skill.name} on {target ? objectName(label(target.name)) : "this area"}</b>
     <div>Goes off at the start of {enemy ? "enemy" : "your"} turn {turn}.</div>

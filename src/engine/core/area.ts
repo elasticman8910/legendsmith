@@ -37,7 +37,7 @@ export function previewArea(state: BattleState, casterId: string, skillId: strin
   const user = state.units.find(unit => unit.id === casterId);
   const skill = user?.skills.find(s => s.id === skillId);
   if (!user || !skill?.area || state.outcome || !isInBattle(user) || user.faction !== state.phase ||
-      user.channel || user.silencedUntil || user.hasActed || user.hasAttacked || user.cooldowns[skillId] ||
+      user.channel || user.silencePhases || user.hasActed || user.hasAttacked || user.cooldowns[skillId] ||
       (user.faction === "ally" && user.id !== state.selectedUnitId)) return null;
   const { column, row } = centre;
   if (!Number.isInteger(column) || !Number.isInteger(row) || column < 0 || column >= GRID.columns ||

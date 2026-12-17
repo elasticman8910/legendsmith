@@ -7,6 +7,7 @@ export function weaponIcon(rosterRef: string, range: number) {
     case "unit_knight": return "shield";
     case "unit_militia_archer":
     case "unit_bandit_archer": return "bow";
+    case "unit_bandit_scout": return "dagger";
     case "unit_bandit_grunt": return "axe";
     case "unit_bandit_leader": return "crown";
     case "unit_mage":
@@ -29,6 +30,7 @@ const weapons = {
   sword: "M2 20L6 16 3 13 5 11 8 14 17 3 23 1 21 7 10 16 13 19 11 21 8 18 4 22Z",
   shield: "M3 4L12 1 21 4V11Q21 18 12 23Q3 18 3 11Z M12 5V19Q18 15 18 11V6Z",
   bow: "M4 1Q24 12 4 23L0 12Z M6 5L3 12 6 19Q16 12 6 5Z",
+  dagger: "M12 0L17 8L15 14H21V17H14V21H15V24H9V21H10V17H3V14H9L7 8Z",
   axe: "M14 1H18V3H21V9H18V24H14V9Q9 9 4 15Q0 8 4 1Q9 4 14 3Z",
   crown: "M2 6L8 11 12 2 16 11 22 6 20 17H4Z M4 19H20V22H4Z",
   club: "M2 20L9 12 12 5 17 1 22 3 23 8 18 13 12 15 5 23Z M14 10L20 5 18 4Z",

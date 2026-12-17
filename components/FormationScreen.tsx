@@ -20,7 +20,7 @@ type Props = ScreenBattle & {
   resultActions?: (summary: BattleSummary, restart: () => void) => React.ReactNode;
 };
 
-function Instructions({ formation }: { formation: Formation }) {
+export function Instructions({ formation }: { formation: Formation }) {
   const { board, inspected, ambush } = formation;
   const unit = board.units.find(u => u.id === (inspected ?? board.selectedUnitId));
   if (unit) return <UnitDetails unit={unit} inspecting={inspected !== null} />;
@@ -28,6 +28,9 @@ function Instructions({ formation }: { formation: Formation }) {
     <strong>{ambush && "Ambush! "}Place your units</strong>
     <div className="stats">{ambush ? "You cannot see the enemy yet. Tap a unit, then a gold tile."
       : "Tap a unit, then a gold tile. Tap another unit to swap places."}</div>
+    {!ambush && <div className="first-mover">
+      {board.firstMover === "enemy" ? <strong>The enemy moves first.</strong> : "You move first."}
+    </div>}
   </div>;
 }
 

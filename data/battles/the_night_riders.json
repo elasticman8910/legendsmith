@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.2",
+  "narrative_context": "Scouts rush the camp before dawn, closing on the Archer before the defenders can react.",
+  "environment": { "tags": [] },
+  "mechanics": [],
+  "units": [
+    {"id": "hero", "roster_ref": "unit_hero_swordsman", "faction": "ally", "disposition": "calm"},
+    {"id": "knight", "roster_ref": "unit_knight", "faction": "ally", "disposition": "calm"},
+    {"id": "archer", "roster_ref": "unit_militia_archer", "faction": "ally", "disposition": "calm"},
+    {"id": "scout_1", "roster_ref": "unit_bandit_scout", "faction": "enemy", "disposition": "calm"},
+    {"id": "scout_2", "roster_ref": "unit_bandit_scout", "faction": "enemy", "disposition": "calm"},
+    {"id": "scout_3", "roster_ref": "unit_bandit_scout", "faction": "enemy", "disposition": "calm"},
+    {"id": "scout_4", "roster_ref": "unit_bandit_scout", "faction": "enemy", "disposition": "calm"},
+    {"id": "shooter_1", "roster_ref": "unit_bandit_archer", "faction": "enemy", "disposition": "calm", "behavior": "keep_distance"}
+  ],
+  "objectives": {
+    "win": [{"type": "defeat_all"}],
+    "lose": [{"type": "unit_dies", "target_id": "hero"}]
+  },
+  "exit_triggers": []
+}
