@@ -60,3 +60,15 @@ export function castText(name: string, skill: string, count: number) {
   const action = name === "You" ? "You cast" : label(name) + " casts";
   return action + " " + skill + ": " + (count ? count + " hit" : "Hits no one");
 }
+
+export function channelText(name: string, skill: string, followed?: string, self = false) {
+  const action = name === "You" ? "You begin" : label(name) + " begins";
+  const target = self ? (name === "You" ? "yourself" : "itself") : objectName(followed ?? "");
+  return action + " channeling " + skill + (followed ? " on " + target : "");
+}
+
+export function silenceText(name: string, target: string, broken?: string) {
+  const player = name === "You";
+  return name + (player ? " silence " : " silences ") + objectName(target) +
+    (broken ? (player ? " and break " : " and breaks ") + broken : "");
+}

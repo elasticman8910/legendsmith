@@ -38,5 +38,13 @@
     "description": "Spread out, defeat the raiders and keep the Hero alive.",
     "defeat_rule": "downed",
     "bag": [{ "id": "healing_draught", "count": 1 }]
+  },
+  {
+    "id": "the-ember-circle",
+    "file": "the_ember_circle.json",
+    "title": "The Ember Circle",
+    "description": "Escape Firestorm, silence the Sorcerer and keep the Hero alive.",
+    "defeat_rule": "downed",
+    "bag": [{ "id": "healing_draught", "count": 1 }]
   }
 ]

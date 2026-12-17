@@ -59,8 +59,17 @@ Use tab A of docs/ui/reference/battle-mechanics-mockup.html with the existing we
 
 - Mark all possible centres. Tap a tile to preview an orange area with a white crosshair on its centre. Bracket enemies in red and affected allies in amber.
 - Show the caster, skill, count and damage per unit. Mark falls and deaths. Use amber and “(yours)” for friendly hits. Empty areas say “Hits no one” and allow Confirm.
-- Tap another valid tile or unit to re-aim. A second tap on the same centre confirms unless the area hits your side. In that case only the caution Confirm button casts. Single-target skills and items also accept a second tap on the previewed unit. These taps never start a wait or movement gesture. Self-use reads “on itself” or “on yourself” for You.
+- Tap another valid tile or unit to re-aim. A second tap on the same centre confirms an instant area only when it hits at least one enemy and no ally. Empty casts require Confirm. Friendly hits require the caution Confirm button. Single-target skills and items also accept a second tap on the previewed unit. These taps never start a wait or movement gesture. Self-use reads “on itself” or “on yourself” for You.
 - Briefly flash an enemy’s area before applying the visible result. Skip this for reduced motion. Latest names the cast and hit count.
+
+## Channeling, silence and approach
+
+Use tabs B, C, D, F and G of docs/ui/reference/battle-mechanics-mockup.html. Keep the weapon tokens and omit the tab strip.
+
+- Skills shows “· channeled” and the normal cooldown. Mark centres in range. An empty tile opens the preview. A standing unit opens “Aim Firestorm at…” with equal plain Follow and This area buttons, explanatory lines and Cancel. Keep the board visible. Show who is in the area now. A second tap on a safe empty centre starts the spell. Use caution Confirm for friendly hits and following an ally.
+- Hatch friendly areas in amber and hostile areas in red. Put turns remaining on the centre, a dashed ring around a followed unit and a matching hourglass on the caster. Update the area as its target moves. Inspect the caster, target or marked ground to see the spell, target, release phase and risk or counter.
+- Preview Silencing Shot with the actual damage, interception, silence and any channel broken. A crossed speech bubble replaces the hourglass while silenced. Show the affected turn in the panel and disable Skills. Latest reports starts, releases and hit counts, loss, interruption, silence, expiry and fizzles.
+- Only a double-tap approach opens “Attack from this position?” Mark the starting square with dashes. Show the damage, gold Attack and plain Go back. Go back restores the starting tile, move and selection.
 
 ## Rules that always hold
 - At 320 by 568 the whole grid and the whole button row are visible without scrolling, in every mode. It must also look right at 390 by 844.

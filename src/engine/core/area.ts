@@ -1,3 +1,6 @@
+import { beginChannel } from "./channel";
+import { clearOnFall } from "./status";
+import { resolveBattle } from "./resolution";
 import type { Skill } from "../../translate/skillRegistry";
 import { isInBattle, type BattleState, type BattleUnit, type CastEvent, type Tile } from "./battleState";
 import { damagedUnit, distance, skillImpact, spendAction } from "./combat";
@@ -30,22 +33,36 @@ export function areaHits(state: BattleState, user: BattleUnit, skill: Skill, cen
     .map(unit => skillImpact(user, unit, effect));
 }
 
-export function previewArea(state: BattleState, casterId: string, skillId: string, centre: Tile) {
+export function previewArea(state: BattleState, casterId: string, skillId: string, centre: Tile, follow?: string) {
   const user = state.units.find(unit => unit.id === casterId);
   const skill = user?.skills.find(s => s.id === skillId);
   if (!user || !skill?.area || state.outcome || !isInBattle(user) || user.faction !== state.phase ||
-      user.hasActed || user.hasAttacked || user.cooldowns[skillId] ||
+      user.channel || user.silencedUntil || user.hasActed || user.hasAttacked || user.cooldowns[skillId] ||
       (user.faction === "ally" && user.id !== state.selectedUnitId)) return null;
   const { column, row } = centre;
   if (!Number.isInteger(column) || !Number.isInteger(row) || column < 0 || column >= GRID.columns ||
       row < 0 || row >= GRID.rows || distance(user, centre) > skill.range) return null;
 
+  if (skill.channel) {
+    const target = follow ? { kind: "unit" as const, unitId: follow } : { kind: "area" as const, centre };
+    const result = beginChannel(state, casterId, skillId, target);
+    if (result === state) return null;
+    const hits = areaHits(state, user, skill, centre);
+    const friendly = hits.some(h => h.friendly) || state.units.some(u => u.id === follow && u.faction === user.faction);
+    return { user, skill, hits, friendly, result, follow };
+  }
+  return resolveArea(state, user, skill, centre, false);
+}
+
+export function resolveArea(state: BattleState, user: BattleUnit, skill: Skill, centre: Tile, released: boolean) {
+  const { column, row } = centre;
+  const casterId = user.id;
   const hits = areaHits(state, user, skill, centre);
   const updates = new Map<string, BattleUnit>();
   const event: CastEvent = {
-    type: "cast", casterId, followUps: 0, turn: state.turn, skill: skill.name,
+    type: "cast", ...(released && { released: true as const }), casterId, followUps: 0, turn: state.turn, skill: skill.name,
     origin: { column: user.column, row: user.row },
-    centre: { column, row }, tiles: areaTiles(centre, skill.area),
+    centre: { column, row }, tiles: areaTiles(centre, skill.area!),
     hits: hits.map(({ hit, damage, targetHpAfter }) => {
       const next = damagedUnit(state, hit, targetHpAfter);
       updates.set(hit.id, next);
@@ -55,7 +72,8 @@ export function previewArea(state: BattleState, casterId: string, skillId: strin
   };
   // Resolve side elimination and goals only after every hit has landed.
   const units = state.units.map(unit => updates.get(unit.id) ?? unit);
-  const result = spendAction({ ...state, units, log: [...state.log, event] }, casterId, skill);
+  const damaged = clearOnFall({ ...state, units, log: [...state.log, event] });
+  const result = released ? resolveBattle(damaged) : spendAction(damaged, casterId, skill);
   event.followUps = result.log.length - state.log.length - 1;
   return { user, skill, hits, event, friendly: hits.some(h => h.friendly), result };
 }

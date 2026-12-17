@@ -126,7 +126,7 @@ different goal to fire.
 
 Each unit has one move and one action per turn. An attack, skill or item spends the
 action. All three follow `action_order` and `unit_commitment`. Undo can restore a
-later move or wait but cannot reverse a skill or reset its cooldown. Cooldowns
+later move or wait but cannot reverse an instant skill or reset its cooldown. Cooldowns
 decrease at the start of the user's own phase. A cooldown of two used on turn
 one is ready on turn three. A revived unit retains its tile, remaining down count
 and current skill cooldowns. It can move and spend an action immediately in
@@ -202,9 +202,9 @@ translator prompt is generated FROM these files — never hand-written separatel
 or they will drift apart.
 
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
-- `data/unit_roster.json` (1.1) — units, roles, stats and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. Other current enemy lists are empty.
+- `data/unit_roster.json` (1.1) — units, roles, stats and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.0) — unique id, name, single-line description, range and heal or revive effect. All three starting items have range one. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.1) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and integer `cooldown` in own turns.
+- `data/skills_registry.json` (1.2) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and integer `cooldown` in own turns.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -220,11 +220,11 @@ the effect to the actual hit unit and resolve goals just as for attacks.
 | Effect | Value | Starting skill |
 |---|---|---|
 | `damage` | Positive integer `amount` independent of defense | Knight's Shield Bash deals 5 at range 1, cooldown 2 |
-| `damage` | Positive integer `bonus` added after ordinary damage including its minimum | Archer's Aimed Shot adds 3 at range 5, cooldown 3 |
+| `damage` | Signed integer `bonus` added to ordinary damage, then floored at 1 | Archer's Aimed Shot adds 3 at range 5, cooldown 3 |
 | `heal` | Positive integer `amount` for an injured standing ally, capped at max HP | Hero's Second Wind heals self for 8, cooldown 3 |
 | `revive` | `fraction` above zero through one of a downed ally's max HP, rounded to nearest integer with halves up and a minimum of 1 | Every ally has Field Dressing at 25%, range 1, cooldown 2 |
 
-### Area damage in skills registry 1.1
+### Area damage
 
 A damage skill may add one of these strict `area` objects alongside its `effect`.
 
@@ -235,4 +235,16 @@ Clip to the board. Any tile within range can be the centre, including an empty t
 
 Flame Cross deals 7 damage in a cross at range 4 with cooldown 2. Both Mages have it. The ally Mage also has Field Dressing.
 
-An enemy compares each ready area skill from each legal standing tile with the highest scoring ordinary attack. Count HP actually lost plus 20 per unit reduced to zero. Add for opponents and subtract for the enemy’s own side. Reject centres hitting more of the caster’s side than opponents. Cast only for a strict improvement above zero and any ordinary attack. Break cast ties by fewest steps, standing row then column, skill list order, then centre row and column. Normal action order applies after casting.
+An enemy compares each ready instant area skill from each legal standing tile with the highest scoring ordinary attack. Count HP actually lost plus 20 per unit reduced to zero. Add for opponents and subtract for the enemy’s own side. Reject centres hitting more of the caster’s side than opponents. Cast only for a strict improvement above zero and any ordinary attack. Break cast ties by fewest steps, standing row then column, skill list order, then centre row and column. Normal action order applies after casting.
+
+### Channels and silence (skills registry 1.2)
+
+A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a positive integer. Only a channel may specify a nonnegative integer `max_range`. Only single-target damage accepts `"silence": true`. The battle config and outbound summary shapes stay unchanged.
+
+- Firestorm has range 4, radius 2, fixed damage 9, one channel turn and cooldown 3. Flame Cross remains instant. Choose a centre in range or any standing unit in range, including an ally or the caster. Area casts ignore sight.
+- Starting spends the action immediately. The caster can move and wait but cannot attack or use skills or items. During that phase Undo can return the action and remove the cooldown and marks. Undo a move after the start separately first.
+- At the start of each caster-side phase, before actions, reduce remaining turns and resolve due spells in start order. Fixed centres stay put. A unit centre tracks its position or fall tile. Only a followed unit beyond the optional maximum range causes a fizzle. Release ends the channel and uses simultaneous area damage, including friendly fire when enabled. Ignore downed units.
+- Multiply incoming damage to a channeling unit by 1.5 after bonuses and the minimum, rounding up. A fall or silence breaks the channel without a refund. All exits use `endChannel`. A revival never restores a spell.
+- Silencing Shot has range 5, bonus −3 and cooldown 3. Aim at a standing opponent. Ordinary interception and friendly fire apply. Silence the surviving hit unit through the end of its side’s next phase. Reapplication does not extend it. A fall clears it. Only skills are blocked and cooldowns still tick.
+- Log the start with target, tiles and duration, then a released cast, loss, interruption or fizzle. Silence and its expiry have their own events. Undo removes the start. Only actual damage contributes hits to the summary.
+- Enemies avoid opposing marks when a safe option exists, ignoring the mark following themselves. Lethal ordinary attacks take precedence. Otherwise ready archers interrupt the caster threatening the most teammates, breaking ties in board order. Ranged units favour exposed casters. The Sorcerer maximizes opponents hit now, requiring at least two and no more allies than opponents. Prefer following an opponent on ties, then use the instant area ordering.

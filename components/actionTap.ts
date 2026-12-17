@@ -1,10 +1,9 @@
-import { onBoard, type BattleState, type Tile } from "../src/engine/core/battleState";
+import { isInBattle, onBoard, type BattleState, type Tile } from "../src/engine/core/battleState";
 import { previewArea } from "../src/engine/core/area";
 import { previewItem, previewSkill } from "../src/engine/core/skills";
 
-export type ActionFocus =
-  | { kind: "area"; actionId: string; centre: Tile | null; id: null }
-  | { kind: "skill" | "item"; actionId: string; id: string | null };
+import type { ActionFocus } from "../src/engine/scene/battle";
+export type { ActionFocus };
 
 // Target taps never participate in the timed move/wait gesture.
 export function actionTap(state: BattleState, focus: ActionFocus, tile: Tile) {
@@ -13,10 +12,15 @@ export function actionTap(state: BattleState, focus: ActionFocus, tile: Tile) {
   if (focus.kind === "area") {
     const preview = previewArea(state, user, focus.actionId, tile);
     const same = focus.centre?.column === tile.column && focus.centre.row === tile.row;
-    if (preview && same && !preview.friendly) {
+    const standing = preview?.skill.channel && state.units.find(u =>
+      isInBattle(u) && u.column === tile.column && u.row === tile.row);
+    if (standing) {
+      return { state, focus: { ...focus, centre: tile, ask: standing.id, follow: undefined }, previousTap: null };
+    }
+    if (preview && same && !preview.friendly && (preview.skill.channel || preview.hits.length)) {
       return { state: preview.result, focus: null, previousTap: null };
     }
-    return { state, focus: { ...focus, centre: preview ? tile : null }, previousTap: null };
+    return { state, focus: { ...focus, follow: undefined, ask: undefined, centre: preview ? tile : null }, previousTap: null };
   }
 
   const target = state.units.find(u => onBoard(u) &&

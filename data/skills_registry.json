@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -26,6 +26,17 @@
       "description": "Deal 7 damage · range 4",
       "range": 4, "effect": { "type": "damage", "amount": 7 },
       "area": { "shape": "cross" }, "cooldown": 2
+    },
+    {
+      "id": "firestorm", "name": "Firestorm",
+      "description": "Deal 9 damage · range 4 · channeled",
+      "range": 4, "effect": { "type": "damage", "amount": 9 },
+      "area": { "shape": "radius", "size": 2 }, "channel": { "turns": 1 }, "cooldown": 3
+    },
+    {
+      "id": "silencing_shot", "name": "Silencing Shot",
+      "description": "Attack damage − 3 · silences · range 5",
+      "range": 5, "effect": { "type": "damage", "bonus": -3 }, "silence": true, "cooldown": 3
     }
   ]
 }

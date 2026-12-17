@@ -1,3 +1,5 @@
+@import "./channel.css";
+
 :root{
   --bg:#11131a; --ink:#0b0c11; --panel:#1c202b; --panel-hi:#242a39; --line:#343b4f;
   --text:#efe8d6; --muted:#bdb5a1;
