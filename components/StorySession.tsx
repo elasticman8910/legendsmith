@@ -4,13 +4,13 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { pendingBattle, startStory } from "../src/story/reader";
 import type { SavedStory, Story } from "../src/story/schema";
 import { loadStory, saveStory } from "../src/story/storage";
-import type { PreparedBattle } from "../src/translate/prepareBattle";
+import type { ScreenBattle } from "./screenBattle";
 
 type Session = {
   story: Story;
   progress: SavedStory;
   update: (next: SavedStory) => void;
-  battle?: PreparedBattle;
+  battle?: ScreenBattle;
   started: boolean;
   setStarted: (started: boolean) => void;
 };
@@ -27,7 +27,7 @@ export function useStory() {
 // Only the story position persists through a full reload.
 export function StorySession({ story, battles, children }: {
   story: Story;
-  battles: (PreparedBattle & { id: string })[];
+  battles: (ScreenBattle & { id: string })[];
   children: React.ReactNode;
 }) {
   const [progress, setProgress] = useState<SavedStory | null>(null);

@@ -1,3 +1,4 @@
+import { GRID, placeUnits } from "../engine/core/placeUnits";
 import { z } from "zod";
 import { loadRegistries, statsSchema } from "./registries";
 
@@ -41,8 +42,20 @@ const trigger = z.strictObject({
   action: known(vocab.actions, "action"),
 });
 
+function bounds(size: number) {
+  const coordinate = z.int().min(0).lt(size);
+  return z.tuple([coordinate, coordinate]).refine(([a,b]) => a <= b, "Zone bounds must be in ascending order");
+}
+
+const deployment = z.strictObject({
+  columns: bounds(GRID.columns).optional(),
+  rows: bounds(GRID.rows).optional(),
+  ambush: z.boolean().optional(),
+}).refine(d => !!d.columns === !!d.rows, "Supply both columns and rows for the deployment zone");
+
 const battleConfigSchema = z.strictObject({
-  schema_version: z.literal("1.1"),
+  schema_version: z.enum(["1.1", "1.2"]),
+  deployment: deployment.optional(),
   narrative_context: z.string(),
   environment: z.strictObject({
     tags: z.array(z.string()),
@@ -60,6 +73,27 @@ const battleConfigSchema = z.strictObject({
     if (!config.units.some(unit => unit.faction === faction)) {
       ctx.addIssue({ code: "custom", message: `At least one ${faction} unit is required.` });
     }
+  }
+
+  const zone = config.deployment;
+  if (zone && config.schema_version === "1.1") {
+    ctx.addIssue({ code: "custom", message: "deployment requires schema_version 1.2" });
+  }
+  const allies = config.units.filter(u => u.faction === "ally");
+  if (!zone?.columns && allies.length > GRID.columns * 2) {
+    ctx.addIssue({ code: "custom", message: "The widened deployment zone holds at most two rows of allies." });
+  }
+  if (zone?.columns && zone.rows) {
+    const [left, right] = zone.columns;
+    const [top, bottom] = zone.rows;
+    if ((right - left + 1) * (bottom - top + 1) < allies.length) {
+      ctx.addIssue({ code: "custom", message: "The deployment zone is too small for the allies." });
+    }
+    const placement = placeUnits(config, GRID.columns, GRID.rows);
+    if (placement.ok && config.units.some(u => {
+      const { column, row } = placement.positions[u.id];
+      return u.faction === "enemy" && column >= left && column <= right && row >= top && row <= bottom;
+    })) ctx.addIssue({ code: "custom", message: "The deployment zone overlaps an enemy starting tile." });
   }
 
   const ids = new Set<string>();

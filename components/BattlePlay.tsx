@@ -33,13 +33,14 @@ const BattleGrid = dynamic(() => import("./BattleGrid"), {
 
 type Props = {
   title: string;
+  retry: () => void;
   initialState: BattleState | null;
   messages: string[];
   storyHref?: string;
   resultActions?: (summary: Summary, restart: () => void) => React.ReactNode;
 };
 
-export default function BattlePlay({ title, initialState, messages, storyHref, resultActions }: Props) {
+export default function BattlePlay({ title, initialState, messages, storyHref, resultActions, retry }: Props) {
   const previousTap = useRef<GridTap | null>(null);
   const beforeApproach = useRef<BattleState | null>(null);
   const [state, setState] = useState(initialState);
@@ -156,7 +157,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
       <div className="battle-stage">
         <div className="grid-frame">
           <BattleGrid state={state} focus={flash ? { kind: "flash", id: null, event: flash } : focus} onTile={onTile} />
-          {dead && <GameOver unit={dead} storyHref={storyHref} retry={() => apply(initialState)} />}
+          {dead && <GameOver unit={dead} storyHref={storyHref} retry={retry} />}
           {finished && (
             <section className="turn-prompt" aria-label="End of turn">
               <h2 aria-live="polite"><Icon name="crest" />All units have acted</h2>
@@ -271,9 +272,9 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
           )}
           {result && !dead && (
             <div className="actions">
-              {resultActions ? result.ok && resultActions(result.summary, () => apply(initialState)) : (
-                <button onClick={() => apply(initialState)}>
-                  <Icon name="restart" />Restart battle
+              {resultActions ? result.ok && resultActions(result.summary, retry) : (
+                <button onClick={retry}>
+                  <Icon name="restart" />{state.outcome === "defeat" ? "Try again" : "Restart battle"}
                 </button>
               )}
             </div>

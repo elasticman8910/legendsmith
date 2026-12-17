@@ -21,6 +21,7 @@ export type ActionFocus =
   | { kind: "skill" | "item"; actionId: string; id: string | null };
 
 export type UnitFocus =
+  | { kind: "formation"; id: string | null; zone: Tile[] }
   | { kind: "inspect" | "shortcut"; id: string }
   | { kind: "attack" | "skills" | "items"; id: string | null }
   | ActionFocus
@@ -163,10 +164,17 @@ class BattleScene extends Phaser.Scene {
       if (focus.centre) highlightArea(ctx, areaTiles(focus.centre, spell.area));
     }
     const aiming = !!spell || skill || focus?.kind === "attack" || focus?.kind === "shortcut" || focus?.kind === "approach";
-    if (selected && !aiming) {
+    const forming = focus?.kind === "formation";
+    if (forming) {
+      tintTiles(ctx, focus.zone, "rgba(230,184,92,.22)");
+      ctx.strokeStyle = "rgba(230,184,92,.85)";
+      ctx.lineWidth = 7;
+      for (const tile of focus.zone) atTile(ctx, tile, () => ctx.strokeRect(5, 5, 110, 110));
+    }
+    if (selected && !aiming && !forming) {
       tintTiles(ctx, reachableTiles(state, selected.id), "rgba(74,156,240,.35)");
     }
-    if (focus?.kind === "inspect" && state.units.some(unit => unit.id === focus.id && unit.faction === "enemy")) {
+    if ((focus?.kind === "inspect" || forming) && focus.id !== null && state.units.some(unit => unit.id === focus.id && unit.faction === "enemy")) {
       const area = inspectionArea(state, focus.id);
       if (area) {
         tintTiles(ctx, area.move, "rgba(217,85,58,.22)");
@@ -180,7 +188,7 @@ class BattleScene extends Phaser.Scene {
     if (focus?.kind === "approach" && selected?.movedFrom) atTile(ctx, selected.movedFrom, () => origin(ctx));
     for (const unit of state.units.filter(onBoard)) {
       const finished = unit.faction === state.phase && unit.hasActed;
-      const inspected = focus?.kind === "inspect" && unit.id === focus.id;
+      const inspected = (focus?.kind === "inspect" || forming) && unit.id === focus.id;
       atTile(ctx, flash?.casterId === unit.id ? flash.origin : unit, () => drawToken(ctx, unit, finished, inspected));
     }
     for (const mark of marks) {
@@ -201,6 +209,14 @@ class BattleScene extends Phaser.Scene {
       this.pulse.lineStyle(8, 0xf4d48d).strokeRoundedRect(
         selected.column * tileSize + 5, selected.row * tileSize + 5, 110, 110, 7
       );
+      if (forming) {
+        // Keep the selection distinct from the gold zone underneath it.
+        this.pulse.lineStyle(6, 0xffeb94).strokeCircle(
+          (selected.column + .5) * tileSize, (selected.row + .5) * tileSize, 51
+        );
+        this.board.refresh();
+        return;
+      }
       if (spell && focus?.kind === "area") {
         if (focus.centre) {
           for (const { hit, friendly } of areaHits(state, selected, spell, focus.centre)) {

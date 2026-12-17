@@ -5,7 +5,7 @@ export const GRID = { columns: 10, rows: 10 } as const;
 export type Positions = Record<string, { column: number; row: number }>;
 type Placement = { ok: true; positions: Positions } | { ok: false; error: string };
 
-export function placeUnits(config: BattleConfig, columns: number, rows: number): Placement {
+export function placeUnits(config: Pick<BattleConfig, "units">, columns: number, rows: number): Placement {
   const allies = config.units.filter(unit => unit.faction === "ally");
   const enemies = config.units.filter(unit => unit.faction === "enemy");
 

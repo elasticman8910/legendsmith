@@ -24,7 +24,7 @@ function setup(win: unknown, lose?: unknown) {
   return createBattleState(result.config, placement.positions, loadRegistries().roster);
 }
 
-test("inbound configs and the skill-bearing roster require 1.1", () => {
+test("inbound config 1.2 rejects 1.0 and the skill-bearing roster remains 1.1", () => {
   expect(validateBattleConfig({ ...skirmish, schema_version: "1.0" }).ok).toBe(false);
   expect(validateBattleConfig(skirmish).ok).toBe(true);
   const { roster, skills, ...others } = loadRegistries();

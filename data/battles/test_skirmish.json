@@ -1,5 +1,6 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
+  "deployment": { "ambush": true },
   "narrative_context": "The hero and an archer confront a bandit leader and two guards in a narrow pass.",
   "environment": { "tags": ["narrow"] },
   "mechanics": [],

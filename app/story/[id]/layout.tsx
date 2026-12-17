@@ -1,3 +1,4 @@
+import { screenBattle } from "../../../components/screenBattle";
 import Link from "next/link";
 import { StorySession } from "../../../components/StorySession";
 import { prepareStoryBattle } from "../../../src/story/storyBattle";
@@ -24,7 +25,7 @@ export default async function StoryLayout({ params, children }: {
   }
   const battles = story.scenes.flatMap(({ id, next }) => {
     if (next.type !== "battle") return [];
-    return [{ id, ...prepareStoryBattle(story, next) }];
+    return [{ id, ...screenBattle(next.battle, prepareStoryBattle(story, next)) }];
   });
   return <StorySession key={id} story={story} battles={battles}>{children}</StorySession>;
 }

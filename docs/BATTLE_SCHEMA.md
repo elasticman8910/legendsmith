@@ -1,8 +1,7 @@
 # BATTLE_SCHEMA.md
 
 The contract between the Story Layer (LLM) and the Battle Engine.
-**This is the seam that makes the battle engine detachable.** Nothing engine-specific
-(grid coordinates, sprite names, pathfinding details) may appear in this schema.
+**This is the seam that makes the battle engine detachable.** Only the optional deployment rectangle uses grid coordinates. Sprite names and pathfinding details stay out of this schema.
 The translator describes *intent*; each engine interprets it.
 
 Version this file. Any change to the schema is a versioned change to the whole game.
@@ -16,7 +15,8 @@ Consumed by the Battle Engine.
 
 ```json
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
+  "deployment": { "columns": [2, 7], "rows": [8, 9], "ambush": false },
   "narrative_context": "One-sentence human-readable summary, for debugging only",
 
   "environment": {
@@ -85,6 +85,14 @@ Consumed by the Battle Engine.
     Victory occurs at the end of that turn's enemy phase if the battle is still
     undecided. The turn count does not advance.
 
+### Deployment in version 1.2
+
+Version 1.1 still loads without `deployment`. In 1.2 the entire object is optional. Its optional `ambush` flag defaults to false. Provide both `columns` and `rows` or neither. Each pair gives inclusive, ascending integer bounds on the zero-based grid, starting at the top left. Reject out-of-bounds rectangles, insufficient space and any overlap with an enemy start, even in an ambush.
+
+The default zone spans columns 2–7 and rows 8–9. With more than 12 allies it widens to columns 0–9 on those rows. Keep ordinary ally placement whenever it fits. Otherwise centre each row from the bottom of the rectangle in config order, rounding left. A custom zone never widens automatically.
+
+Start requires exactly one distinct zone tile per ally. Only allied coordinates change. Enemy positions, turn-one resources, the empty log and the summary contract are unchanged. Formation spends no turns. The player sees enemies before starting unless `ambush` is true.
+
 ### Validation policy
 
 Every inbound config passes through a code validator before the engine sees it:
@@ -101,7 +109,7 @@ The engine itself must **never** receive an unvalidated config.
 
 ### Actions and defeat rules
 
-The inbound config stays at 1.1. The battle index can set `defeat_rule` on the
+The battle index can set `defeat_rule` on the
 battle's rules object. The Rearguard uses `downed`. Omission selects `fainted`.
 
 | Rule | At zero HP | When `unit_dies` fires |
@@ -144,7 +152,7 @@ A standalone entry in `data/battles/index.json` may include a `bag` such as
 `[{"id":"healing_draught","count":2},{"id":"smelling_salts","count":1}]`
 for The Rearguard. Each registered item appears once with an integer count
 from 1 to 99. Omission means empty. A story supplies its own bag instead.
-The inbound battle config stays at 1.1.
+The bag is separate from deployment.
 
 All allies draw from the same bag. Enemies have no access. Each item uses
 the same heal or revive effect and targeting as a skill. Confirm spends an

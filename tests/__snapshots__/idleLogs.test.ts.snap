@@ -40,6 +40,14 @@ exports[`full idle log the-burning-ford 1`] = `
 ]
 `;
 
+exports[`full idle log the-ember-circle 1`] = `
+[
+  "defeat",
+  10,
+  "34411fceb51142145b5afbca5122a1f875444f579936a66cf29d002f4387f9f5",
+]
+`;
+
 exports[`full idle log the-rearguard 1`] = `
 [
   "defeat",
