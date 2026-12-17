@@ -25,7 +25,7 @@ Use the values in the mockup's :root block as named CSS variables: background, p
 
 Use tab E of docs/ui/reference/battle-mechanics-mockup.html without the preview strip. Keep the weapon tokens. Show “Place your units” under the title. Mark the zone with translucent gold and a thin gold inset edge on every tile. Keep the goals visible.
 
-- Show “Place your units” and “Tap a unit, then a gold tile. Tap another unit to swap places.” Select an ally to see its stats and gold ring. A free gold tile moves it and keeps it selected. Another ally swaps with it and clears selection. Tapping it again or tapping outside clears selection. Every tap acts independently.
+- Show “Place your units” and “Tap a unit, then a gold tile. Tap another unit to swap places.” Select an ally to see its stats and gold ring. Tap a free gold tile to move the ally or another ally to swap places. Tap the same ally or outside the zone to cancel. Each action clears the selection. After placement the instructions return, and tapping an ally starts a fresh selection.
 - Tap a visible enemy for stats and the usual red movement and attack areas. An ambush shows “Ambush! Place your units” and “You cannot see the enemy yet. Tap a unit, then a gold tile.” No enemy positions reach the scene, page markup or accessible grid description before starting. Enemy names may appear in goals.
 - Only plain Reset and gold Start battle appear. Reset restores the default. Start reveals enemies and opens the ally phase of turn 1 with no selection. Back leaves immediately, returning to Battle ahead in a story.
 - Try again reopens the last arrangement for a normal fight. In an ambush it immediately starts with that arrangement. Leaving and returning always opens a fresh formation. No formation is saved.

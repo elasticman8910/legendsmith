@@ -65,14 +65,28 @@ test("reset, empty placement, swap, repeat tap and outside taps never mutate the
   expect(formationTap(selected,hero)).toEqual(fresh);
   expect(formationTap(selected,tile(2,7))).toEqual(fresh);
   const moved = formationTap(selected,empty);
-  expect(moved.board.selectedUnitId).toBe("hero");
+  expect(moved.board.selectedUnitId).toBeNull();
   expect(moved.board.units[0]).toMatchObject(empty);
-  const swapped = formationTap(moved,knight);
+  const swapped = formationTap(formationTap(moved, empty), knight);
   expect(swapped.board.selectedUnitId).toBeNull();
   expect(swapped.board.units[0]).toMatchObject(knight);
   expect(swapped.board.units[1]).toMatchObject(empty);
   expect(openFormation(normal)).toEqual(snapshot);
   expect(fresh).toEqual(snapshot);
+});
+
+test("a second empty tile after placement leaves every unit in place and nothing selected", () => {
+  const moved = formationTap(formationTap(openFormation(normal), hero), empty);
+  const next = formationTap(moved, tile(3, 8));
+  expect(next.board.selectedUnitId).toBeNull();
+  expect(next.board.units).toEqual(moved.board.units);
+});
+
+test("tapping another ally after placement selects it without swapping", () => {
+  const moved = formationTap(formationTap(openFormation(normal), hero), empty);
+  const next = formationTap(moved, knight);
+  expect(next.board.selectedUnitId).toBe("knight");
+  expect(next.board.units).toEqual(moved.board.units);
 });
 
 test("an occupied enemy tile inspects the enemy without moving either side", () => {
