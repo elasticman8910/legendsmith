@@ -1,3 +1,6 @@
+import { ids, partySchema, type Party } from "./party";
+import { validateEncounter, validateParties } from "./partyValidation";
+import type { BattleConfig } from "../translate/battleConfig";
 import { bagSchema } from "../translate/itemRegistry";
 import { noteInput, recapInput, rememberEntry, validateNotes } from "./noteSchema";
 import { z } from "zod";
@@ -23,6 +26,8 @@ const route = z.union([
 ]);
 const battleInstruction = z.strictObject({
   type: z.literal("battle"), battle: text, victory: route, defeat: route,
+  lineup: z.strictObject({ max: z.int().min(1).max(8) }).optional(),
+  guests: ids.optional(), required: ids.optional(),
   cast: z.record(text, text).optional(), chapter: z.int().positive().optional(),
 });
 const next = z.discriminatedUnion("type", [
@@ -41,7 +46,8 @@ const scene = z.strictObject({
 });
 
 export const storySchema = z.strictObject({
-  schema_version: z.enum(["1.0", "1.1", "1.2", "1.3", "1.4", "1.5"]),
+  schema_version: z.enum(["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6"]),
+  party: partySchema.optional(),
   bag: bagSchema.optional(),
   notes: z.array(noteInput).optional(),
   id: text, title: text, description: text,
@@ -51,7 +57,11 @@ export const storySchema = z.strictObject({
   function report(message: string) {
     ctx.addIssue({ code: "custom", message });
   }
-  if (story.schema_version !== "1.5" && (story.bag || story.scenes.some(scene =>
+  const modern = story.schema_version === "1.6";
+  const encounters = new Map<string, BattleConfig>();
+  if (!modern && (story.party || story.scenes.some(s => s.remember?.some(e =>
+    e.type === "leave" || e.type === "recruit")))) report("Party changes require version 1.6.");
+  if (!modern && story.schema_version !== "1.5" && (story.bag || story.scenes.some(scene =>
     scene.remember?.some(entry => entry.type === "give")))) report("Bags and gifts require version 1.5.");
   const speakers = new Set(story.characters.map(c => c.id));
   if (speakers.size !== story.characters.length) report("Duplicate character id.");
@@ -62,7 +72,7 @@ export const storySchema = z.strictObject({
   const exits = new Map<string, string[]>();
   for (const { id, lines, next } of story.scenes) {
     for (const { speaker, pin } of lines) {
-      if (pin && !["1.3", "1.4", "1.5"].includes(story.schema_version)) report("Pinned lines require story version 1.3.");
+      if (pin && !["1.3", "1.4", "1.5", "1.6"].includes(story.schema_version)) report("Pinned lines require story version 1.3.");
       if (speaker && !speakers.has(speaker)) report(`Unknown speaker ${speaker} in ${id}.`);
     }
     const targets: string[] = [];
@@ -70,10 +80,18 @@ export const storySchema = z.strictObject({
       if (story.schema_version === "1.0") report("Battle scenes require story version 1.1.");
       const result = loadBattle(next.battle)?.result;
       if (!result?.ok) report(`Unknown battle ${next.battle} in ${id}.`);
+      if (modern) {
+        if (next.cast) report("Replace cast with a party in version 1.6.");
+        if (!next.chapter) report("A party battle requires a chapter.");
+        if (result?.ok) {
+          encounters.set(id, result.config);
+          validateEncounter(next, result.config, speakers, report);
+        }
+      } else if (next.lineup || next.required || next.guests) report("Lineups require version 1.6.");
       const allies = result?.ok ? result.config.units.filter(u => u.faction === "ally") : [];
       const cast = Object.entries(next.cast ?? {});
       if (cast.length && !next.chapter) report("A battle cast requires a chapter.");
-      if (!["1.4", "1.5"].includes(story.schema_version) && (next.cast || next.chapter ||
+      if (!["1.4", "1.5", "1.6"].includes(story.schema_version) && (next.cast || next.chapter ||
           Array.isArray(next.victory) || Array.isArray(next.defeat))) report("Battle casts and branches require 1.4.");
       for (const [unit, character] of cast) {
         if (!allies.some(a => a.id === unit)) report(`Cast unit ${unit} must be an ally in ${next.battle}.`);
@@ -82,8 +100,8 @@ export const storySchema = z.strictObject({
       for (const exit of [next.victory, next.defeat]) {
         if (typeof exit === "string") targets.push(exit);
         else for (const entry of exit) {
-          if (entry.if_fallen && !cast.some(([, c]) => c === entry.if_fallen)) {
-            report(`Character ${entry.if_fallen} is outside the cast in ${id}.`);
+          if (entry.if_fallen && !(modern ? speakers.has(entry.if_fallen) : cast.some(([, c]) => c === entry.if_fallen))) {
+            report(`Unknown battle character ${entry.if_fallen} in ${id}.`);
           }
           targets.push(entry.goto);
         }
@@ -106,6 +124,7 @@ export const storySchema = z.strictObject({
     scene.remember || (scene.next.type === "end" && scene.next.recap)))) {
     report("Story notes require version 1.2.");
   }
+  if (modern) validateParties(story, speakers, exits, encounters, report);
   validateNotes(story, speakers, exits, report);
   const reachable = new Set([story.start]);
   for (const id of reachable) {
@@ -115,6 +134,29 @@ export const storySchema = z.strictObject({
     if (!reachable.has(id)) report(`Unreachable scene ${id}.`);
   }
   if (!story.scenes.some(s => s.next.type === "end")) report("The story needs an ending.");
+}).transform((story, ctx) => {
+  if (story.party) return story;
+  const party: Party = [];
+  for (const scene of story.scenes) {
+    const next = scene.next;
+    if (next.type !== "battle" || !next.cast?.hero) continue;
+    const result = loadBattle(next.battle)?.result;
+    if (!result?.ok) continue;
+    next.required = Object.values(next.cast);
+    next.lineup = { max: Math.max(4, next.required.length) };
+    for (const [id, character] of Object.entries(next.cast)) {
+      if (party.some(m => m.character === character)) continue;
+      const unit = result.config.units.find(u => u.id === id)!.roster_ref;
+      party.push({ character, unit, ...(id === "hero" && { protagonist: true as const }) });
+    }
+    delete next.cast;
+  }
+  if (party.length) {
+    if (!partySchema.safeParse(party).success) ctx.addIssue({ code: "custom", message: "Invalid legacy party." });
+    story.party = party;
+    story.schema_version = "1.6";
+  }
+  return story;
 });
 
 export { saveSchema, type SavedStory } from "./saveSchema";

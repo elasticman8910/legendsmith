@@ -27,7 +27,7 @@ export function Icon({ name }: { name: keyof typeof paths }) {
   );
 }
 
-export function Badge({ unit }: { unit: BattleUnit }) {
+export function Badge({ unit }: { unit: Pick<BattleUnit, "name" | "faction"> }) {
   const words = unit.name.split(" ");
   const initials = words.length === 1 ? unit.name.slice(0, 2) : words.slice(0, 3).map(word => word[0]).join("");
   return <span aria-hidden="true" className={`mini ${unit.faction}`}><b>{initials.toUpperCase()}</b></span>;

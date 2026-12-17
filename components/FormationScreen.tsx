@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { revealAmbush } from "../app/battle/reveal";
+import { revealBattle, revealAmbush } from "../app/battle/reveal";
 import { formationTap, openFormation, retryBattle, startBattle, type Formation } from "../src/engine/core/formation";
 import type { BattleState } from "../src/engine/core/battleState";
 import type { ScreenBattle } from "./screenBattle";
@@ -56,11 +56,12 @@ export default function FormationScreen(props: Props) {
     setPending(true);
     try {
       let initial = initialState;
-      if (props.ambushId) {
-        const roster = await revealAmbush(props.ambushId);
-        // Keep local story cast names and the current bag.
-        const units = roster.map(u => initialState.units.find(ally => ally.id === u.id) ?? u);
-        initial = { ...initialState, units };
+      if (props.ambushId && !storyHref) {
+        initial = { ...initialState, units: await revealAmbush(props.ambushId) };
+      } else if (props.ambushId) {
+        const revealed = await revealBattle(props.ambushId);
+        const enemies = revealed.units.filter(u => u.faction === "enemy");
+        initial = { ...initialState, ...revealed, units: [...initialState.units, ...enemies] };
       }
       const first = startBattle(initial, formation, deployment);
       if (!first) return setError("Place every ally on a different gold tile.");

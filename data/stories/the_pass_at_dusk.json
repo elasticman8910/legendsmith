@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.5",
+  "schema_version": "1.6",
   "bag": [{ "id": "bandage", "count": 2 }, { "id": "healing_draught", "count": 1 }],
   "id": "the-pass-at-dusk",
   "title": "The Pass at Dusk",
@@ -7,7 +7,13 @@
   "characters": [
     { "id": "char_player", "name": "You" },
     { "id": "char_aldric", "name": "Ser Aldric" },
-    { "id": "char_mira", "name": "Mira" }
+    { "id": "char_mira", "name": "Mira" },
+    { "id": "char_tobin", "name": "Tobin" }
+  ],
+  "party": [
+    { "character": "char_player", "unit": "unit_hero_swordsman", "protagonist": true },
+    { "character": "char_aldric", "unit": "unit_knight" },
+    { "character": "char_mira", "unit": "unit_militia_archer" }
   ],
   "notes": [
     { "kind": "person", "id": "char_player", "character_id": "char_player", "name": "You", "text": "Leader of three travelers on the northern road." },
@@ -48,16 +54,20 @@
       "remember": [
         {"type": "set", "note": {"kind": "person", "id": "char_player", "name": "You", "text": "Leader of the three. Chose to hold the pass."}},
         {"type": "set", "note": {"kind": "thread", "id": "bell", "status": "open", "name": "Hold until the eighth bell", "text": "If you hold until the eighth bell, the gate closes behind you."}},
-        {"type": "so_far", "chapter": 1, "title": "The Northern Road", "text": "You chose to hold the northern pass against six raiders."}
+        {"type": "so_far", "chapter": 1, "title": "The Northern Road", "text": "You chose to hold the northern pass against six raiders."},
+        {"type": "set", "note": {"kind": "person", "id": "char_tobin", "character_id": "char_tobin", "name": "Tobin", "text": "A hedge-mage met at the pass. Offered to fight."}},
+        {"type": "recruit", "character": "char_tobin", "unit": "unit_mage"}
       ],
       "lines": [
         { "speaker": null, "text": "You plant your feet where the road is narrowest." },
         { "speaker": "char_aldric", "expression": "happy", "text": "Good. One shield can stop a road this narrow." },
         { "speaker": "char_mira", "expression": "neutral", "text": "Then I'll take the high rocks. Shout if they get past you." },
-        { "speaker": null, "text": "The first torch rounds the bend." }
+        { "speaker": null, "text": "The first torch rounds the bend." },
+        { "speaker": null, "text": "A hedge-mage sheltering among the rocks has heard every word." },
+        { "speaker": "char_tobin", "expression": "neutral", "text": "Three against that many? Make it four. I can burn a path." }
       ],
       "next": { "type": "battle", "battle": "hold-the-pass", "chapter": 1,
-        "cast": { "hero": "char_player", "knight": "char_aldric", "archer": "char_mira" },
+        "lineup": { "max": 4 }, "required": ["char_aldric", "char_mira"],
         "victory": [
           { "if_fallen": "char_aldric", "goto": "hold_victory_aldric" },
           { "if_fallen": "char_mira", "goto": "hold_victory_mira" },

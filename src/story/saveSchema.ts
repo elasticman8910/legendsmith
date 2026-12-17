@@ -1,3 +1,4 @@
+import { ids, partySchema } from "./party";
 import { bagSchema } from "../translate/itemRegistry";
 import { z } from "zod";
 import { memory } from "./noteSchema";
@@ -15,20 +16,22 @@ const previousSave = z.strictObject({
   ...progress, schema_version: z.literal("1.2"), battles: z.array(battleRecord), ...memory,
 });
 const pinnedSave = previousSave.extend({ schema_version: z.literal("1.3"), ...pinFields });
-const castSave = pinnedSave.extend({
-  schema_version: z.literal("1.4"),
-  battles: z.array(battleRecord.extend({
-    turns: z.int().positive().nullable(),
-    fallen: z.array(text).refine(ids => new Set(ids).size === ids.length),
-  }).refine(record => record.turns !== null || !record.fallen.length)),
+const result = battleRecord.extend({
+  turns: z.int().positive().nullable(), fallen: ids,
+}).refine(record => record.turns !== null || !record.fallen.length);
+const castSave = pinnedSave.extend({ schema_version: z.literal("1.4"), battles: z.array(result) });
+const bagSave = castSave.extend({ schema_version: z.literal("1.5"), bag: bagSchema });
+const currentSave = bagSave.extend({
+  schema_version: z.literal("1.6"),
+  // Only a legacy story without a cast may replay with an empty party.
+  party: z.union([partySchema, z.tuple([])]),
+  battles: z.array(result.safeExtend({ lineup: ids.max(8) })),
 });
-
-const currentSave = castSave.extend({ schema_version: z.literal("1.5"), bag: bagSchema });
 
 export const saveSchema = z.discriminatedUnion("schema_version", [
   z.strictObject({ ...progress, schema_version: z.literal("1.0") }),
   z.strictObject({ ...progress, schema_version: z.literal("1.1"), battles: z.array(battleRecord) }),
-  previousSave, pinnedSave, castSave, currentSave,
+  previousSave, pinnedSave, castSave, bagSave, currentSave,
 ]);
 
 export type SavedStory = z.infer<typeof currentSave>;

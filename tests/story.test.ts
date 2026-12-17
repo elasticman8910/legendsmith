@@ -117,7 +117,7 @@ test.each([
     }
     expect(fitsStory(story, save)).toBe(true);
   }
-  expect(save.battles).toEqual(outcome ? [{ scene_id: "hold", outcome, turns: 8, fallen: [] }] : []);
+  expect(save.battles).toEqual(outcome ? [{ scene_id: "hold", outcome, turns: 8, fallen: [], lineup: save.party.map(m => m.character) }] : []);
   expect(save.choices.map(c => c.choice_id)).toEqual(path);
   expect(ending(story, save)).toBe(text);
   expect(currentLine(story, save)).toBeNull();
@@ -130,7 +130,7 @@ test("a jump enters the next scene without carrying over earlier lines", () => {
   draft.scenes[2].next = { type: "goto", scene: "gate" };
   const save = { ...startStory(draft, now), line_index: 8 };
   const hold = choose(draft, save, "hold", now);
-  const wait = continueStory(draft, { ...hold, line_index: 4 }, { outcome: "victory", turns: 8, unit_fates: {} }, now);
+  const wait = continueStory(draft, { ...hold, line_index: 6 }, { outcome: "victory", turns: 8, unit_fates: {} }, now);
   const gate = advance(draft, { ...wait, line_index: 2 }, now);
   expect(gate).toMatchObject({ scene_id: "gate", line_index: 0 });
   expect(earlierLines(draft, gate)).toEqual([]);
@@ -142,6 +142,8 @@ test("1.0 stories still load but cannot declare a battle", () => {
   legacy.scenes = legacy.scenes.filter(s => !s.id.startsWith("hold_victory_"));
   legacy.scenes[1].next = { type: "battle", battle: "hold-the-pass", victory: "hold_victory", defeat: "hold_defeat" };
   delete legacy.bag;
+  delete legacy.party;
+  legacy.scenes[1].remember = legacy.scenes[1].remember?.filter(e => e.type !== "recruit");
   legacy.schema_version = "1.3";
   expect(storySchema.parse(legacy)).toEqual(legacy);
   for (const scene of legacy.scenes) for (const line of scene.lines) delete line.pin;
@@ -178,12 +180,13 @@ test("requires an indexed battle and two real exits, both counted for reachabili
 function atBattle() {
   const road = { ...startStory(story, now), line_index: 8 };
   const hold = choose(story, road, "hold", now);
-  return { ...hold, line_index: 4 };
+  return { ...hold, line_index: 6 };
 }
 
 test("battle card replaces the last line only after it is read and cannot advance by tapping", () => {
-  const last = { ...atBattle(), line_index: 3 };
-  expect(currentLine(story, last)?.text).toBe("The first torch rounds the bend.");
+  const last = { ...atBattle(), line_index: 5 };
+  expect(currentLine(story, { ...last, line_index: 3 })?.text).toBe("The first torch rounds the bend.");
+  expect(currentLine(story, last)?.text).toBe("Three against that many? Make it four. I can burn a path.");
   expect(pendingBattle(story, last)).toBeNull();
   expect(continueStory(story, last, { outcome: "victory", turns: 8, unit_fates: {} }, now)).toBe(last);
   const card = advance(story, last, now);

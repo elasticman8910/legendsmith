@@ -20,6 +20,12 @@ In progress (Phase 4). A story is a set of scenes. Each scene has a place and a 
 
 The handwritten story stays on Fainted. Story battles record who fell and how many turns they took. A story can branch on who fell.
 
+### Party and Prepare
+
+A story starts with an ordered party of up to twelve characters. Recruit and leave instructions run once on scene entry. The protagonist cannot leave. Before a story battle, choose a lineup on Prepare and inspect each member’s stats and skills. The protagonist and any required members still present must come. Guests join outside the limit. The lineup and guests determine placement and the team’s average Speed.
+
+An ambush hides the enemies and opening order through Prepare and formation. Trying again keeps the lineup. Returning to Battle ahead allows another choice. Continue story records the participants and removes permanent deaths. Fainted and saved members stay in the party. Standalone battles keep their fixed allies and open directly in formation.
+
 ## Battle engine
 Built and playable. All rules are pure code in src/engine/core/.
 
@@ -89,20 +95,18 @@ Enemies avoid opposing marks and give priority to bringing a unit down. Otherwis
 
 - Further status effects will live in `status.ts` and may end or block a channel through `endChannel`.
 - In Speed order, channel duration counts the caster’s own turns. Silence lasts through the unit’s own next turn. The End turn / Undo last card appears when a unit’s turn ended on a move or wait.
-- Choosing WHICH units to bring from a larger party arrives with levels and the party. The player chooses freely each time they reach the formation screen; the lineup is never locked.
-- In every story battle the protagonist must be in the lineup and cannot be left out. Training battles have no such requirement.
-- In an ambush the player picks their lineup and formation without seeing the enemy.
+- Training battles will allow a lineup without the protagonist.
 - The storyteller will be able to set a battle's zone or mark it an ambush.
 - Ordinary attacks always hit. Only specific skills, situations and status effects can introduce a chance to hit or dodge. No stat grants it. Dice use a per-battle seed for exact replay.
 - Learning a skill may require specific stats.
 
 ## Progression plan
 
-Tasks 1 and 2 are built. Tasks 3–8 are planned and not built.
+Tasks 1–3 are built. Tasks 4–8 are planned and not built.
 
 1. Stats and damage (built)
 2. First mover by Speed (built)
-3. Party and Prepare screen
+3. Party and Prepare screen (built)
 4. Levels to 40 with three growth modes
 5. Skill trees
 6. Equipment in four slots

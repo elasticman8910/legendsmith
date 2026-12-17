@@ -10,7 +10,7 @@ const now = "2026-12-15T12:00:00.000Z";
 const initial = startStory(story, now);
 const road = { ...initial, line_index: 8 };
 const hold = choose(story, road, "hold", now);
-const battle = { ...hold, line_index: 4 };
+const battle = { ...hold, line_index: 6 };
 const mira = "char_mira";
 const player = "char_player";
 
@@ -61,7 +61,7 @@ test("ordered creation and history on first entry only, including reload and re-
     expect(loaded).toEqual(saved);
     expect(enterScene(draft, loaded)).toBe(loaded);
     draft.scenes[1].next = { type: "goto", scene: "road" };
-    const again = advance(draft, { ...loaded, scene_id: "hold", line_index: 3 }, now);
+    const again = advance(draft, { ...loaded, scene_id: "hold", line_index: 5 }, now);
     expect(again.scene_id).toBe("road");
     expect(again.notes).toEqual(saved.notes);
   } finally {
