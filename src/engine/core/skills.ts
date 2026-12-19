@@ -7,7 +7,7 @@ export function skillOptions(state: BattleState, userId: string, skillId: string
   const user = state.units.find(unit => unit.id === userId);
   const skill = user?.skills.find(s => s.id === skillId);
   if (!user || !skill || skill.area || state.phase !== user.faction || user.channel || user.silencePhases || state.outcome ||
-    !isInBattle(user) || user.hasActed || user.hasAttacked || user.cooldowns[skillId]) return [];
+    !isInBattle(user) || user.hasActed || user.hasAttacked || Object.hasOwn(user.cooldowns, skillId)) return [];
 
   if (skill.effect.type === "damage") return attackOptions(state, userId, skill.range)
     .filter(o => !skill.silence || o.aimed.faction !== user.faction);
@@ -25,8 +25,10 @@ function supportOptions(state: BattleState, user: BattleUnit, skill: Skill | Ite
 export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) {
   if (user.silencePhases) return "Silenced";
   if (user.channel) return "Channeling";
-  const turns = user.cooldowns[skill.id];
-  if (turns) return turns === 1 ? "1 turn left" : turns + " turns left";
+  if (Object.hasOwn(user.cooldowns, skill.id)) {
+    const turns = user.cooldowns[skill.id];
+    return turns === 0 ? "Ready next turn" : `Ready in ${turns + 1} turns`;
+  }
   if (user.hasActed || user.hasAttacked) return "Already acted";
   if (skill.area || skillOptions(state, user.id, skill.id).length) return "Ready";
   if (skill.effect.type === "heal" && isInBattle(user) && user.hp === user.maxHp) {

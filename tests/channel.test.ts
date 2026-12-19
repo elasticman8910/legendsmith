@@ -25,7 +25,7 @@ function start(s = setup(), target = area) {
 }
 
 test("skill registry allows a negative bonus and optional leash but rejects malformed combinations", () => {
-  const valid = (skill: unknown) => skillsSchema.safeParse({ schema_version: "1.3", skills: [skill] }).success;
+  const valid = (skill: unknown) => skillsSchema.safeParse({ schema_version: "1.4", skills: [skill] }).success;
   expect(valid(shot)).toBe(true);
   expect(valid({ ...fire, max_range: 3 })).toBe(true);
   for (const bad of [{ ...shot, max_range: 2 }, { ...fire, area: undefined }, { ...fire, silence: true },
@@ -93,7 +93,7 @@ test("a unit leaving max_range fizzles, an area does not", () => {
 
 test("undo removes move then spell, restores action and cooldown, never crosses a phase", () => {
   const s = start();
-  expect(unit(s, "mage").cooldowns.firestorm).toBe(3);
+  expect(unit(s, "mage").cooldowns.firestorm).toBe(2);
   const back = undoMove(moveUnit(s, 7, 9));
   expect(back).toEqual(s);
   expect(undoMove(back)).toEqual(selectUnit(setup(), "mage"));

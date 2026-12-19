@@ -111,7 +111,7 @@ test("self down clears selection and simultaneous elimination favors defeat", ()
 test("empty cast spends action and cooldown, commits the Mage and cannot be undone", () => {
   const s = setup();
   const result = castArea(s, "mage", spell, { column: 1, row: 8 });
-  expect(result.units[3]).toMatchObject({ hasAttacked: true, cooldowns: { flame_cross: 2 } });
+  expect(result.units[3]).toMatchObject({ hasAttacked: true, cooldowns: { flame_cross: 1 } });
   expect(undoMove(result)).toBe(result);
   expect(deselect(result)).toBe(result);
   expect(selectUnit(result, "hero")).toBe(result);

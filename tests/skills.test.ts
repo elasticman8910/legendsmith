@@ -94,16 +94,16 @@ test("self heal caps at max, obeys action order, and only the user's own phase r
   unit(s, "hero").hp = 25;
   expect(previewSkill(s, "second_wind", "knight")).toBeNull();
   const healed = useSkill(s, "second_wind", "hero");
-  expect(unit(healed, "hero")).toMatchObject({ hp: 30, hasActed: true, cooldowns: { second_wind: 3 } });
+  expect(unit(healed, "hero")).toMatchObject({ hp: 30, hasActed: true, cooldowns: { second_wind: 2 } });
   expect(reachableTiles(healed, "hero")).toEqual([]);
   expect(undoMove(healed)).toBe(healed);
   unit(healed, "hero").hp = 10;
   let state = healed;
-  for (const turns of [3, 2, 1]) {
+  for (const turns of [2, 1, 0]) {
     const enemy = endPhase(state);
     expect(unit(enemy, "hero").cooldowns.second_wind).toBe(turns);
     state = selectUnit(endPhase(enemy), "hero");
-    if (turns > 1) expect(useSkill(state, "second_wind", "hero")).toBe(state);
+    if (turns > 0) expect(useSkill(state, "second_wind", "hero")).toBe(state);
   }
   expect(unit(useSkill(state, "second_wind", "hero"), "hero").hp).toBe(18);
 });
@@ -118,12 +118,12 @@ test("a skill permits switching when commitment is off, and an attack blocks ski
 test("movement keeps a revive available and a revived ally has a fresh turn with existing cooldowns", () => {
   const s = setup("hero");
   Object.assign(unit(s, "archer"), { hp: 0, downed: true, downCount: 1, row: 7,
-    hasActed: true, hasMoved: true, hasAttacked: true, cooldowns: { aimed_shot: 2 } });
+    hasActed: true, hasMoved: true, hasAttacked: true, cooldowns: { aimed_shot: 1 } });
   const moved = moveUnit(s, 4, 7);
   expect(moved.selectedUnitId).toBe("hero");
   const revived = useSkill(moved, "field_dressing", "archer");
   expect(unit(revived, "archer")).toMatchObject({ hp: 5, downed: false, downCount: 1, hasActed: false,
-    hasMoved: false, hasAttacked: false, cooldowns: { aimed_shot: 2 }, column: 5, row: 7 });
+    hasMoved: false, hasAttacked: false, cooldowns: { aimed_shot: 1 }, column: 5, row: 7 });
   expect(latestEvent(revived)).toContain("revived Archer");
   const selected = selectUnit(revived, "archer");
   expect(selected.selectedUnitId).toBe("archer");

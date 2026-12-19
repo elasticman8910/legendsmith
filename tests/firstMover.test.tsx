@@ -130,12 +130,12 @@ for (const first of ["ally", "enemy"] as const) {
       expect(unit(endPhase(endPhase(away)), fallen).defeated).toBe(true);
 
       const used = phase(first, side);
-      unit(used, caster).cooldowns.firestorm = 2;
+      unit(used, caster).cooldowns.firestorm = 1;
       const other = endPhase(used);
-      expect(unit(other, caster).cooldowns.firestorm).toBe(2);
+      expect(unit(other, caster).cooldowns.firestorm).toBe(1);
       const second = endPhase(other);
       expect(second.turn).toBe(2);
-      expect(unit(second, caster).cooldowns.firestorm).toBe(1);
+      expect(unit(second, caster).cooldowns.firestorm).toBe(0);
       const third = endPhase(endPhase(second));
       expect(third.turn).toBe(3);
       expect(unit(third, caster).cooldowns.firestorm).toBeUndefined();
