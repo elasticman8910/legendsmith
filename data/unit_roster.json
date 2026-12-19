@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.3",
+  "schema_version": "1.4",
   "units": [
     {
       "id": "unit_hero_swordsman",
@@ -78,6 +78,36 @@
       "role": "melee",
       "skills": [],
       "stats": {"hp": 14, "attack": 5, "defense": 1, "move": 5, "range": 1, "magic": 0, "resistance": 1, "speed": 9}
+    },
+    {
+      "id": "unit_fighter", "name": "Fighter", "role": "melee",
+      "attack_type": "physical", "skills": [],
+      "stats": {"hp": 60, "attack": 22, "defense": 6, "move": 4, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
+    },
+    {
+      "id": "unit_guard", "name": "Guard", "role": "melee",
+      "attack_type": "physical", "skills": [],
+      "stats": {"hp": 60, "attack": 16, "defense": 12, "move": 3, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
+    },
+    {
+      "id": "unit_scout", "name": "Scout", "role": "melee",
+      "attack_type": "physical", "skills": [],
+      "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 5, "range": 1, "magic": 16, "resistance": 6, "speed": 12}
+    },
+    {
+      "id": "unit_class_mage", "name": "Mage", "role": "caster",
+      "attack_type": "magic", "skills": ["flame_cross"],
+      "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 3, "range": 3, "magic": 22, "resistance": 6, "speed": 6}
+    },
+    {
+      "id": "unit_acolyte", "name": "Acolyte", "role": "caster",
+      "attack_type": "magic", "skills": [],
+      "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 3, "range": 3, "magic": 16, "resistance": 12, "speed": 6}
+    },
+    {
+      "id": "unit_monk", "name": "Monk", "role": "melee",
+      "attack_type": "physical", "skills": [],
+      "stats": {"hp": 120, "attack": 16, "defense": 6, "move": 3, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
     }
   ]
 }

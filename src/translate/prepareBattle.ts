@@ -3,7 +3,7 @@ import { GRID, placeUnits } from "../engine/core/placeUnits";
 import { loadBattle } from "./battleIndex";
 import { loadRegistries } from "./registries";
 
-export function prepareBattle(id: string) {
+export function prepareBattle(id: string, mode: "standalone" | "story" = "standalone") {
   const battle = loadBattle(id);
   if (!battle) return null;
   const { title, result } = battle;
@@ -13,7 +13,9 @@ export function prepareBattle(id: string) {
   if (!placement.ok) {
     return { title, initialState: null, messages: [placement.error, ...result.warnings] };
   }
-  const initialState = createBattleState(result.config, placement.positions, loadRegistries().roster, { defeat_rule: battle.defeat_rule }, battle.bag);
+  const initialState = createBattleState(result.config, placement.positions, loadRegistries().roster, {
+    defeat_rule: battle.defeat_rule, second_hit: mode === "standalone" && battle.second_hit,
+  }, battle.bag);
   const messages = result.warnings.length
     ? [`Battle config OK: ${initialState.units.length} units`, ...result.warnings] : [];
   return { title, initialState, messages, deployment: result.config.deployment };

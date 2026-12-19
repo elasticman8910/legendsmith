@@ -5,7 +5,7 @@ import { prepareBattle } from "../translate/prepareBattle";
 import type { BattleInstruction, Story } from "./schema";
 
 export function prepareStoryBattle(story: Story, instruction: BattleInstruction) {
-  const battle = prepareBattle(instruction.battle);
+  const battle = prepareBattle(instruction.battle, "story");
   if (!battle?.initialState) throw new Error(`Cannot prepare battle ${instruction.battle}`);
   if (story.party) {
     const ids = defaultLineup(story.party, instruction);

@@ -8,7 +8,7 @@ import BattleBack from "./BattleBack";
 import { Badge, Icon } from "./BattleIcon";
 import { goals } from "./battleGoals";
 import { latestEvent } from "./latestEvent";
-import { attackText, label, lethalText } from "../src/translate/battleWords";
+import { attackDamageText, attackText, label, lethalText } from "../src/translate/battleWords";
 import { summarizeBattle, type BattleSummary as Summary } from "../src/translate/battleSummary";
 import BattleSummary from "./BattleSummary";
 import { DOUBLE_TAP_MS, isDoubleTap, type GridTap } from "./gridTap";
@@ -197,7 +197,8 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                     {preview.friendly && <strong><Icon name="warning" />Warning: an ally will be hit! </strong>}
                     <div>
                       {attackText(label(selected.name), label(focused.name), label(preview.hit.name), preview.hit !== focused)}
-                      {`: ${preview.damage} damage`}
+                      {`: ${attackDamageText(preview)}`}
+                      {preview.secondDamage && preview.defeats ? " (0 HP left)" : null}
                       {preview.defeats
                         ? ", " + lethalText(selected.name, preview.hit.name, state.rules.defeat_rule === "downed", preview.hit.downCount)
                         : ` (${preview.hit.hp} to ${preview.targetHpAfter} HP)`}

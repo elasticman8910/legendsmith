@@ -48,6 +48,22 @@ exports[`full idle log the-ember-circle 1`] = `
 ]
 `;
 
+exports[`full idle log the-night-riders 1`] = `
+[
+  "defeat",
+  9,
+  "8f75b5d4df60038d518fb3dbdc33748d6665f220e8275b8a09d670a4c17d4324",
+]
+`;
+
+exports[`full idle log the-proving-ground 1`] = `
+[
+  "defeat",
+  6,
+  "f863ec884a36ffa0dac4acc8a0b968e6bb16be5ebc28c8bb27549faf56f3a7ff",
+]
+`;
+
 exports[`full idle log the-rearguard 1`] = `
 [
   "defeat",

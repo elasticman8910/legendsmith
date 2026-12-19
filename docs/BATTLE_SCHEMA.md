@@ -222,7 +222,7 @@ translator prompt is generated FROM these files — never hand-written separatel
 or they will drift apart.
 
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
-- `data/unit_roster.json` (1.3) — units, roles, stats and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
+- `data/unit_roster.json` (1.4) — units, roles, stats and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.0) — unique id, name, single-line description, range and heal or revive effect. All three starting items have range one. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
 - `data/skills_registry.json` (1.4) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
@@ -235,7 +235,17 @@ automatically expands what the story layer can request.
 
 Each roster unit requires all eight integer stats listed under `stat_mods`, with the same minima. Speed determines the opening side for Team turns. The Bandit Scout is a melee unit with Speed 9 and no skills.
 
-An ordinary attack uses Attack as X. A physical skill uses `max(1, Attack + bonus)`. Both use Defense as D. A magical skill uses Magic + power as X and Resistance as D. For each hit, deal `max(1, X - D, ceil(X / 4))`. Flat damage uses its amount directly, ignoring both defenses and the floor. For all forms, multiply the result by 1.5 and round up if the hit unit is channeling. Previews, enemy decisions and actual hits use this calculation for each target.
+Roster version 1.4 adds optional `attack_type`. An ordinary attack uses Attack against Defense for `"physical"` (the default) or Magic against Resistance for `"magic"`. Range, interception, friendly fire and the damage floor apply to both types.
+
+A physical skill uses `max(1, Attack + bonus)`. It uses Defense as D. A magical skill uses Magic + power as X and Resistance as D. For ordinary attacks X and D are the corresponding attacking and defending stats. For each hit, deal `max(1, X - D, ceil(X / 4))`. Flat damage uses its amount directly, ignoring both defenses and the floor. For all forms, multiply the result by 1.5 and round up if the hit unit is channeling. Previews, enemy decisions and actual hits use this calculation for each target.
+
+### Second hit
+
+The battle index accepts an optional boolean `second_hit`, default false. It is always off in story battles. The six new classes and the second hit apply only in battles with this rule on. The Proving Ground is the only such entry. It fields Fighter, Guard, Scout and Mage against the same four and a Monk. It uses Fainted, `defeat_all` to win and no named lose objective. The new Mage is `unit_class_mage`. The original `unit_mage` is unchanged. Both the new Mage and the Acolyte use magic basic attacks.
+
+Only an ordinary physical melee or ranged attack can hit twice. Use the actual hit unit after interception. If it survives the first hit, clamp `attacker Speed / target Speed - 1` to 0–1. Multiply that strength by `Attack - Defense` and round to the nearest integer, halves up. There is no floor on this second amount. Skip it if the result is nonpositive. Apply channeling vulnerability to each hit separately after rounding.
+
+Spend one action and record one internal attack event with `damage` for the first hit and optional `secondDamage` for the second. Enemy comparisons and final HP account for both hits. Resolve falls, exits and objectives once. The outbound summary uses the resulting HP and fate with no extra fields.
 
 ### Skill effects
 
@@ -251,7 +261,7 @@ the effect to the actual hit unit and resolve goals just as for attacks.
 | `damage` | Physical signed integer `bonus` added to Attack | Archer's Aimed Shot adds 3 at range 5, cooldown 2 |
 | `damage` | Magical `magic: true` with integer `power` of zero or more | Flame Cross has power 0 and Firestorm has power 2 |
 | `heal` | Positive integer `amount` for an injured standing ally, capped at max HP | Hero's Second Wind heals self for 8, cooldown 2 |
-| `revive` | `fraction` above zero through one of a downed ally's max HP, rounded to nearest integer with halves up and a minimum of 1 | Every ally has Field Dressing at 25%, range 1, cooldown 1 |
+| `revive` | `fraction` above zero through one of a downed ally's max HP, rounded to nearest integer with halves up and a minimum of 1 | Every original ally has Field Dressing at 25%, range 1, cooldown 1 |
 
 ### Area damage
 
@@ -262,7 +272,7 @@ A damage skill may add one of these strict `area` objects alongside its `effect`
 
 Clip to the board. Any tile within range can be the centre, including an empty tile or the caster’s tile. Ignore sight and interception. Apply the ordinary skill amount or bonus to every standing unit in the shape, including the caster. With friendly fire off, skip the caster’s whole side. Ignore downed units. Record one cast with hits ordered by row then column. Apply all HP changes together before resolving exits, deaths and objectives once. The summary uses the existing fate and key event fields. The cast spends the usual action and cooldown even when it hits nobody.
 
-Flame Cross deals magical damage with power 0 in a cross at range 4 with cooldown 1. Both Mages have it. The ally Mage also has Field Dressing.
+Flame Cross deals magical damage with power 0 in a cross at range 4 with cooldown 1. The original Mage, Bandit Mage and new class Mage have it. Only the original Mage also has Field Dressing.
 
 An enemy compares each ready instant area skill from each legal standing tile with the highest scoring ordinary attack. Count HP actually lost plus 20 per unit reduced to zero. Add for opponents and subtract for the enemy’s own side. Reject centres hitting more of the caster’s side than opponents. Cast only for a strict improvement above zero and any ordinary attack. Break cast ties by fewest steps, standing row then column, skill list order, then centre row and column. Normal action order applies after casting.
 

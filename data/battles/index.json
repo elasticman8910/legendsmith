@@ -54,5 +54,12 @@
     "description": "Protect the Archer, defeat the riders and keep the Hero alive.",
     "defeat_rule": "downed",
     "bag": [{ "id": "bandage", "count": 2 }]
+  },
+  {
+    "id": "the-proving-ground",
+    "file": "the_proving_ground.json",
+    "title": "The Proving Ground",
+    "description": "An even fight with the new classes. They bring one more than you.",
+    "second_hit": true
   }
 ]

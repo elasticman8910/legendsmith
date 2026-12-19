@@ -12,6 +12,7 @@ const entry = z.strictObject({
   title: line,
   bag: bagSchema.optional(),
   description: line,
+  second_hit: z.boolean().optional(),
   defeat_rule: z.enum(["fainted", "downed", "death"]).optional(),
 });
 
@@ -32,5 +33,6 @@ export function loadBattle(id: string) {
   // Only filenames from the validated index can reach the filesystem.
   const path = join(process.cwd(), "data", "battles", battle.file);
   const input: unknown = JSON.parse(readFileSync(path, "utf8"));
-  return { bag: battle.bag, title: battle.title, defeat_rule: battle.defeat_rule, result: validateBattleConfig(input) };
+  return { bag: battle.bag, title: battle.title, second_hit: battle.second_hit,
+    defeat_rule: battle.defeat_rule, result: validateBattleConfig(input) };
 }

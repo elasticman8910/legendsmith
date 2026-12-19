@@ -13,6 +13,7 @@ type Roster = ReturnType<typeof loadRegistries>["roster"];
 
 export type BattleUnit = {
   id: string;
+  readonly attackType: "physical" | "magic";
   readonly rosterRef: string;
   name: string;
   faction: string;
@@ -47,6 +48,7 @@ export type AttackEvent = {
   skill?: string;
   downCount?: number;
   damage: number;
+  secondDamage?: number;
   targetHpAfter: number;
   defeated: boolean;
 };
@@ -75,6 +77,7 @@ type BattleEvent =
   | { type: "outcome"; turn: number; outcome: Outcome };
 
 export type BattleRules = {
+  readonly second_hit: boolean;
   readonly defeat_rule: "fainted" | "downed" | "death";
   readonly unit_commitment: boolean;
   readonly line_of_sight: boolean;
@@ -116,7 +119,7 @@ export function createUnits(config: Pick<BattleConfig, "units">, positions: Posi
 
   const seen = new Map<string, number>();
   return config.units.map(unit => {
-    const { name, stats: base, skills } = entries.get(unit.roster_ref)!;
+    const { name, stats: base, skills, attack_type } = entries.get(unit.roster_ref)!;
     const number = (seen.get(name) ?? 0) + 1;
     seen.set(name, number);
     const stats = { ...base };
@@ -127,6 +130,7 @@ export function createUnits(config: Pick<BattleConfig, "units">, positions: Posi
     }
     return {
       id: unit.id,
+      attackType: attack_type ?? "physical",
       rosterRef: unit.roster_ref,
       name: counts.get(name)! > 1 ? `${name} ${number}` : name,
       faction: unit.faction,
@@ -161,6 +165,7 @@ export function createBattleState(
   const firstMover = openingSide(units);
   return {
     rules: {
+      second_hit: rules.second_hit ?? false,
       defeat_rule: rules.defeat_rule ?? "fainted",
       action_order: rules.action_order ?? "free",
       unit_commitment: rules.unit_commitment ?? true,

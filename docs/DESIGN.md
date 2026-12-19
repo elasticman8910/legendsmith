@@ -46,13 +46,13 @@ Before turn 1, the player can move and swap the battle’s allies within the gol
 
 ### Skills and the protagonist
 
-Allies can use one skill in place of an attack. All have Field Dressing to revive an adjacent ally at 25% of maximum HP. There is no separate limit on revives. A revived ally keeps its down count and cooldowns and gets a fresh move and action in the current phase. The Knight has Shield Bash, the Archer has Aimed Shot and the Hero has Second Wind. A skill’s cooldown counts how many of the user’s own turns it is unavailable after the turn of use. A skill used on turn one with cooldown zero is ready next turn. With cooldown one it is ready on turn three, and with cooldown two on turn four.
+Allies can use one skill in place of an attack. The original allies have Field Dressing to revive an adjacent ally at 25% of maximum HP. There is no separate limit on revives. A revived ally keeps its down count and cooldowns and gets a fresh move and action in the current phase. The Knight has Shield Bash, the Archer has Aimed Shot and the Hero has Second Wind. A skill’s cooldown counts how many of the user’s own turns it is unavailable after the turn of use. A skill used on turn one with cooldown zero is ready next turn. With cooldown one it is ready on turn three, and with cooldown two on turn four.
 
 The protagonist falling in Fainted only loses the battle if a lose goal applies or the side has nobody left. A Fainted loss follows the usual story branch. In Downed or Death, a key character dying under a `unit_dies` lose goal means game over. Try again restarts the fight. Back to before the battle returns to Battle ahead without recording an outcome. Standalone battles offer Battles instead.
 
 ### Area skills
 
-The Mage and Bandit Mage can cast Flame Cross on any tile within four steps. It hits the centre and its four neighbours with magical power 0 and a one-turn cooldown. A radius skill covers all tiles within its stated number of steps. Areas ignore interception and sight. Damage lands together on standing units, including the caster’s own side when friendly fire is on. The Bandit Mage weighs damage and falls on both sides and casts only when the result beats an ordinary attack without hitting more friends than opponents.
+Both ally Mages and the Bandit Mage can cast Flame Cross on any tile within four steps. It hits the centre and its four neighbours with magical power 0 and a one-turn cooldown. A radius skill covers all tiles within its stated number of steps. Areas ignore interception and sight. Damage lands together on standing units, including the caster’s own side when friendly fire is on. The Bandit Mage weighs damage and falls on both sides and casts only when the result beats an ordinary attack without hitting more friends than opponents.
 
 ### Items and the party bag
 
@@ -63,6 +63,7 @@ The Rearguard starts with two Healing Draughts and one Smelling Salts. The Pass 
 ### Rule settings
 Rules that can differ from game to game live in one rules object, separate from the battle config. Defaults:
 
+- second_hit defaults to off and stays off in story battles. The six new classes and the second hit apply only where this rule is on.
 - defeat_rule defaults to Fainted, where defeated units leave immediately. Death kills immediately. In Downed each unit starts with a count of three for the whole battle. It spends one immediately on falling and one whenever its own side finishes a phase with it still down. At zero it dies immediately. The count never refills during a battle. Downed units count for defeat goals immediately, but only death triggers a death goal. If nobody stands on a side, all its downed units die. Victory saves allies still down.
 - action_order: "free". Each unit may move once and attack, use a skill or use an item once per turn, in either order. The other value, "move_then_attack", ends the unit's turn when it spends its action.
 - line_of_sight: on. A ranged attack hits the first unit standing in the straight line between attacker and target. Melee attacks are never blocked.
@@ -70,6 +71,14 @@ Rules that can differ from game to game live in one rules object, separate from 
 - unit_commitment: on. Once a unit has moved or spent its action, the player cannot switch to another unit until it finishes. When off, the player may switch away from a unit that has spent its action but not moved.
 
 Players will be able to change these settings later. New rules that could differ between games are added here, not hard-coded.
+
+### The Proving Ground
+
+This standalone battle opens in formation. The player brings a Fighter, Guard, Scout and Mage. The enemy brings the same four plus a Monk. Defeat all opponents to win. Losing everyone is the only loss condition. The sixth class, Acolyte, is in the roster. The new Mage uses `unit_class_mage` so the existing Mage keeps its stats and skills.
+
+The roster’s `attack_type` defaults to physical. The new Mage and Acolyte use magic basic attacks, comparing Magic against Resistance with the usual damage floor and shot rules.
+
+With `second_hit` on, a faster unit can strike twice with an ordinary physical attack at any range. If the target survives the first hit, the second deals a share of Attack minus Defense equal to the attacker’s Speed divided by the actual target’s Speed minus one, limited to 0–100%. Round halves up and skip nonpositive damage. Apply the channeling penalty separately to each hit. The two hits spend one action. The preview and Latest show both amounts. Enemies consider the combined damage. Magic attacks, skills and items never earn a second hit.
 
 ### Turn order
 

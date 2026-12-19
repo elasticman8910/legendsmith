@@ -19,6 +19,10 @@ export function attackText(name: string, aimed: string, hit: string, intercepted
   return `${name} ${name === "You" ? "attack" : "attacks"} ${objectName(aimed)}`;
 }
 
+export function attackDamageText({ damage, secondDamage }: { damage: number; secondDamage?: number }) {
+  return secondDamage ? `${damage} + ${secondDamage} damage` : `${damage} damage`;
+}
+
 export function lethalText(name: string, hit: string, downedRule: boolean, count: number) {
   if (hit === "You") {
     if (!downedRule) return "defeats you";
