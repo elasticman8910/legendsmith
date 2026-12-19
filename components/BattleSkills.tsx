@@ -50,6 +50,11 @@ export function SkillList({ state, user, choose, cancel }: ListProps) {
   );
 }
 
+function cooldownText(turns: number) {
+  if (turns === 0) return "Ready again next turn.";
+  return `Unavailable for ${turns} ${turns === 1 ? "turn" : "turns"} after this.`;
+}
+
 export function SkillPanel({ state, user, actionId, item, preview }: {
   state: BattleState; user: BattleUnit; actionId: string; item: boolean; preview: ReturnType<typeof previewSkill>;
 }) {
@@ -81,7 +86,7 @@ export function SkillPanel({ state, user, actionId, item, preview }: {
       {result.outcome ? <div>{result.outcome === "victory" ? "Victory" : "Defeat"}</div> :
         <>
           {skill.effect.type === "revive" && <div>Keeps down count {hit.downCount} of 3. Can act this turn.</div>}
-          {"cooldown" in skill ? <div>Ready again in {skill.cooldown} turns.</div>
+          {"cooldown" in skill ? <div>{cooldownText(skill.cooldown)}</div>
             : <div>{result.bag.find(i => i.id === actionId)?.count ?? 0} left after use.</div>}
         </>}
     </div>

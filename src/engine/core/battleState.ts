@@ -23,6 +23,7 @@ export type BattleUnit = {
   skills: Skill[];
   channel?: Channel;
   silencePhases?: number;
+  // An entry blocks this phase. Its value counts additional unavailable own turns.
   cooldowns: Record<string, number>;
   downed: boolean;
   downCount: number;
@@ -234,7 +235,7 @@ export function endPhase(state: BattleState): BattleState {
     if (unit.faction !== phase) return unit;
     const cooldowns: Record<string, number> = {};
     for (const [id, turns] of Object.entries(unit.cooldowns)) {
-      if (turns > 1) cooldowns[id] = turns - 1;
+      if (turns > 0) cooldowns[id] = turns - 1;
     }
     return { ...unit, cooldowns, hasActed: false, hasMoved: false, hasAttacked: false, movedFrom: null };
   });

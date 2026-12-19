@@ -96,11 +96,11 @@ test("moving into item range keeps the user selected and spending finishes the t
 test("salts preserve the down count and cooldown, restoring a half-health ally's full turn", () => {
   const s = setup();
   Object.assign(s.units[1], { downed: true, downCount: 1, hp: 0, hasActed: true, hasMoved: true,
-    hasAttacked: true, cooldowns: { shield_bash: 1 } });
+    hasAttacked: true, cooldowns: { shield_bash: 0 } });
   expect(useItem(s, potion, "knight")).toBe(s);
   const next = useItem(s, salts, "knight");
   expect(next.units[1]).toMatchObject({ hp: 18, downed: false, downCount: 1, hasMoved: false,
-    hasActed: false, hasAttacked: false, cooldowns: { shield_bash: 1 } });
+    hasActed: false, hasAttacked: false, cooldowns: { shield_bash: 0 } });
   expect(selectUnit(waitUnit(next), "knight").selectedUnitId).toBe("knight");
   expect(next.bag).toEqual([{ id: potion, count: 2 }]);
 });

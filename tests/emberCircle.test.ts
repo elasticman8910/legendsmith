@@ -45,10 +45,10 @@ test("sorcerer follows Archer deterministically. Silence breaks it and expires a
   expect(preview.damage).toBe(3);
   expect(result.log.slice(-2).map(e => e.type)).toEqual(["interrupted","silenced"]);
   expect(latestEvent(result)).toBe("Archer silences Bandit Sorcerer and breaks Firestorm");
-  expect(unit(result,foe).cooldowns.firestorm).toBe(3);
-  expect(unit(result,"archer").cooldowns.silencing_shot).toBe(3);
+  expect(unit(result,foe).cooldowns.firestorm).toBe(2);
+  expect(unit(result,"archer").cooldowns.silencing_shot).toBe(2);
   const enemy = endPhase(result);
-  expect(unit(enemy,foe).cooldowns.firestorm).toBe(2);
+  expect(unit(enemy,foe).cooldowns.firestorm).toBe(1);
   expect(unit(enemy,foe).silencePhases).toBe(1);
   expect(beginChannel(enemy,foe,"firestorm",{ kind:"unit",unitId:"hero" })).toBe(enemy);
   expect(unit(endPhase(enemy),foe).silencePhases).toBeUndefined();
@@ -102,7 +102,7 @@ test("Bandit Archer moves to silence, never silences a non-caster, and prefers a
   expect(unit(next,"shooter").hasMoved).toBe(true);
   const ally = endPhase(next);
   expect(unit(ally,"mage").silencePhases).toBe(1);
-  expect(unit(ally,"mage").cooldowns.firestorm).toBe(2);
+  expect(unit(ally,"mage").cooldowns.firestorm).toBe(1);
   expect(unit(endPhase(ally),"mage").silencePhases).toBeUndefined();
   unit(s,"archer").hp = 1;
   expect(nextEnemyAction(s).log[1]).toMatchObject({ type:"attack",targetId:"archer",downCount:2 });

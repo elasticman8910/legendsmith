@@ -46,13 +46,13 @@ Before turn 1, the player can move and swap the battle’s allies within the gol
 
 ### Skills and the protagonist
 
-Allies can use one skill in place of an attack. All have Field Dressing to revive an adjacent ally at 25% of maximum HP. There is no separate limit on revives. A revived ally keeps its down count and cooldowns and gets a fresh move and action in the current phase. The Knight has Shield Bash, the Archer has Aimed Shot and the Hero has Second Wind. Each skill has its own cooldown in the user's turns.
+Allies can use one skill in place of an attack. All have Field Dressing to revive an adjacent ally at 25% of maximum HP. There is no separate limit on revives. A revived ally keeps its down count and cooldowns and gets a fresh move and action in the current phase. The Knight has Shield Bash, the Archer has Aimed Shot and the Hero has Second Wind. A skill’s cooldown counts how many of the user’s own turns it is unavailable after the turn of use. A skill used on turn one with cooldown zero is ready next turn. With cooldown one it is ready on turn three, and with cooldown two on turn four.
 
 The protagonist falling in Fainted only loses the battle if a lose goal applies or the side has nobody left. A Fainted loss follows the usual story branch. In Downed or Death, a key character dying under a `unit_dies` lose goal means game over. Try again restarts the fight. Back to before the battle returns to Battle ahead without recording an outcome. Standalone battles offer Battles instead.
 
 ### Area skills
 
-The Mage and Bandit Mage can cast Flame Cross on any tile within four steps. It hits the centre and its four neighbours with magical power 0, with a two-turn cooldown. A radius skill covers all tiles within its stated number of steps. Areas ignore interception and sight. Damage lands together on standing units, including the caster’s own side when friendly fire is on. The Bandit Mage weighs damage and falls on both sides and casts only when the result beats an ordinary attack without hitting more friends than opponents.
+The Mage and Bandit Mage can cast Flame Cross on any tile within four steps. It hits the centre and its four neighbours with magical power 0 and a one-turn cooldown. A radius skill covers all tiles within its stated number of steps. Areas ignore interception and sight. Damage lands together on standing units, including the caster’s own side when friendly fire is on. The Bandit Mage weighs damage and falls on both sides and casts only when the result beats an ordinary attack without hitting more friends than opponents.
 
 ### Items and the party bag
 

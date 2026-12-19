@@ -33,7 +33,7 @@ const skill = z.strictObject({
 
 export type Skill = z.infer<typeof skill>;
 export const skillsSchema = z.strictObject({
-  schema_version: z.literal("1.3"),
+  schema_version: z.literal("1.4"),
   skills: z.array(skill).min(1).refine(list => new Set(list.map(s => s.id)).size === list.length,
     "Skill ids must be unique"),
 });
