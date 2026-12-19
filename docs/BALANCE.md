@@ -1,0 +1,207 @@
+# Balance, classes and growth (draft)
+
+**Status: draft design, not yet built.** This file records decisions agreed between the Director and the Lead on 17 to 19 December 2026. It describes where the game is going. `docs/DESIGN.md` and `docs/BATTLE_SCHEMA.md` still describe the game as it is built today.
+
+**For coding agents:** do not implement anything from this file unless a task brief names the section to build. Where this file and `docs/DESIGN.md` disagree, the task brief decides. Items marked open, proposed or "Lead's reading" are not settled.
+
+It replaces the earlier growth plan (class growth tables, a training point every fourth level, a 4-turn pace).
+
+## Core numbers
+
+- **Growth:** every stat gains one fifteenth of its level 1 value per level, worked out from the level 1 value (no compounding). Level 20 is about 2.3 times level 1, level 40 is 3.6 times. Move and Range never grow.
+- **Baseline:** two equal, untrained units defeat each other in 6 turns.
+- **Shared body at level 1:** 60 HP, 16 Attack, 16 Magic, 6 Defense, 6 Resistance, 6 Speed. The gap (Attack minus Defense) is 10.
+- **Damage:** Attack minus Defense, or Magic minus Resistance, with a floor of a quarter of the attacking stat.
+- **Balance math ignores who moves first.**
+
+## The point budget (corrected)
+
+The balance was built for one allocation of 6 points (60% of the gap). That is the whole budget for a unit at level 1. Giving 6 class points plus 6 training points would double it and break the mirrors.
+
+- **Class:** 3 points in the main stat. They are part of the level 1 stat line and grow with the unit.
+- **Training (focus):** 3 points at level 1, then one more every five levels (5, 10, 15 and so on), for 11 at level 40.
+- **Specialist:** training in the class's own main stat, 6 in one stat. This is the "full" build the mirrors were made for.
+- **Hybrid:** training in another stat, 3 and 3. These are the "half and half" builds from the tests.
+- Full HP investment (all 6 points) doubles HP. Half adds 50%.
+- Focus can be changed at any time. Only points earned afterwards follow the new focus.
+- Three modes, chosen at story start and locked: Automatic, Hybrid, Full allocation. All give the same points. Full allocation has no cap and carries a warning that it can unbalance the game and allows the most inventive builds.
+
+## Speed
+
+- Second hit on basic attacks, melee and ranged. Strength is the Speed ratio minus 1: none at equal Speed, full at twice the target's Speed. Scaling is even.
+- A unit only gets the full second hit against an ordinary target when fully specialized in Speed (12 Speed at level 1). A Scout that trains something else has 9 Speed and a 50% second hit.
+- The second hit has no damage floor, so Defense blocks it.
+- Spells get no second hit. For casters, Speed means cast speed.
+- Cast speed (designed earlier, needs restating for the ratio rule): a channel lands after a set number of the other side's unit moves, fewer with a Speed advantage over the average of enemies still standing, down to 1, and to 0 only with a large extra advantage. Each spell lists its normal and fastest count.
+
+## The mirrors between full builds
+
+| Matchup | Result |
+|---|---|
+| Attack vs Defense, Magic vs Resistance | Even |
+| Speed vs HP | Even |
+| Speed over Attack | 1.25 |
+| Defense over Speed | 1.25 |
+| HP over Attack or Magic | 1.25 |
+| Defense over HP (physical), Resistance over HP (magic) | 1.25 |
+
+These hold for units with the standard 60 HP. The Scout line now has 50 HP by the Director's choice, which lowers its duel results (about even with a Fighter, behind a Monk and a Guard). Stealth is what makes up for it.
+
+Defense does nothing against magic and Resistance does nothing against physical. HP is the best all-round defense.
+
+## The six starter classes
+
+Each is the shared body with 3 class points in its main stat. **One starting weapon per class.**
+
+| Starter | Main stat at level 1 | With matching training | HP | Move | Weapon |
+|---|---|---|---|---|---|
+| Fighter | 19 Attack | 22 | 60 | 4 | Sword |
+| Mage | 19 Magic | 22 | 50 | 3 | Ranged magic (basic attack 3, spells 4) |
+| Guard | 9 Defense | 12 | 60 | 3 | Melee |
+| Acolyte | 9 Resistance | 12 | 50 | 3 | Ranged magic |
+| Scout | 9 Speed | 12 | 50 | 5 | Daggers |
+| Monk | 90 HP | 120 | 90 | 3 | Melee only |
+
+- Names: Acolyte and Monk are agreed. Fighter, Guard and Scout are placeholders.
+- **The Hero is not a class.** The player chooses the protagonist's class at the start of a story, with a first focus and the growth mode.
+- **The Speed line is high risk, high reward:** 50 HP. This also brings the HP and Speed hybrid (a Scout who trains HP) down to 75 HP.
+- The percentages stay as they are. Hybrids are the more efficient stat lines. Specialists get unique roles instead of a numbers fix.
+
+## Cooldowns
+
+- **Convention:** the number is how many turns the skill is unavailable after use. Cooldown 0 means usable again next turn. Cooldown 1 means unavailable for 1 turn, so usable every other turn.
+- A cooldown only locks that skill. The unit still takes its turn.
+- The engine as built stores the number one higher (a stored 2 rests one turn). The engine and data are to change so the stored number matches the convention. This is the first task to be built from this file.
+- Existing skills in the new wording: Flame Cross 1, Firestorm 2, Silencing Shot 2.
+- No fixed-number skills. Everything is a fraction of a stat, because of percentage growth.
+
+## Stacking (agreed 18 December)
+
+- **The same ability from two units does not stack.** An ally covered by both gets the higher value. (Director's rule.)
+- Different abilities combine, because they cover different things. (Lead's extension of the rule, not objected to.)
+- **Open:** the order in which a Defense bonus (the Bulwark's ability) and a Defense cut (the Slayer's axe strike) apply when both are on one unit.
+
+## Facing (new, for every unit)
+
+There is no facing menu for ordinary actions. Facing follows what the unit does.
+
+| Situation | Facing |
+|---|---|
+| Start of battle | Toward the enemy side |
+| After moving | The direction of the last step. The player can choose the route to control it. |
+| After an attack or targeted skill, target further along one axis | Along that axis, toward the target |
+| After an attack or targeted skill, target exactly diagonal | Keeps its current axis (vertical or horizontal), turned toward the target |
+| Does nothing | Unchanged |
+| Raise Shield, Hold the Line or Confront | **The player picks the direction.** Tap the button, then one of four arrows around the unit. The current facing is highlighted as the default. |
+
+- A unit has a front (the square ahead and the two front diagonals), two sides, and a rear (the square behind and the two rear diagonals).
+- The direction of an attack is the last square it passes through before reaching the target. A shot travels square by square, as the game already traces it, and units in the path take the hit first.
+- The Guard line are the only units that choose a facing directly. The chosen direction stays as the unit's facing until it next moves or attacks.
+- Route choice on a phone needs a mockup. The Lead's suggestion: the game picks the shortest route and shows an arrow for the resulting facing, and the player can tap the square they want to arrive from.
+
+## End-of-turn choices (agreed 18 December)
+
+Some classes get an extra button beside Wait. These are not abilities and have no cooldown. A unit that attacked this turn cannot use them. Each one asks for a direction.
+
+| Choice | Who | Effect | What the direction sets |
+|---|---|---|---|
+| Wait | Everyone | Nothing | – |
+| Raise Shield | Guard, Bulwark, and any unit that started as a Guard | Physical attacks arriving through the front three squares do half damage, melee or ranged. Magic is not reduced. The unit cannot be pushed or displaced. Lasts until its next turn. | The shielded front |
+| Hold the Line | Bulwark | Everything Raise Shield does. Also, enemy movement ends on the square in front of the Bulwark and the two squares directly beside it. Enemies can land there but cannot carry on past. Attacks from the sides are not reduced. | The shielded front and the held squares |
+| Confront | The HP and Defense hybrid | Enemy movement ends on any of the four squares next to the unit. No damage reduction. It stops stealthed units too. | Facing only (where its rear is). All four squares are held whichever way it faces. |
+
+- Hold the Line is a separate choice and does not replace Raise Shield, so a Bulwark can guard its front and still let enemies slip past when that suits the plan.
+- Using an ability that takes the action but is not an attack still allows one of these to end the turn.
+- "Next to" means the four squares that share an edge, since movement is four-directional.
+- Lead's readings, put to the Director twice and not objected to: Hold the Line stops stealthed units as Confront does. Confront is chosen at the end of the turn in place of Wait and is unavailable after attacking, like the others.
+
+## Starting skills (all agreed)
+
+| Class | Skill | What it does | Cooldown |
+|---|---|---|---|
+| Fighter | Sweep | Hits the 3 squares across the Fighter's front for 75% of a normal hit each, worked out after armor. Allies in the line are hit too. | 1 |
+| Mage | Flame Cross | Instant fire on a cross of five squares (already in the game). | 1 |
+| Guard | Shield Bash | Hits an adjacent enemy for half a normal hit (worked out after armor) and pushes it 1 square directly away. If a unit or the map edge is behind the target, it takes the damage and stays put. Units with Raise Shield or Hold the Line up cannot be pushed. It is an attack, so the Guard cannot raise its shield that turn. | 1 |
+| Acolyte | Mend | Heals one ally at range 1 for the Acolyte's Magic. | 1 |
+| Scout | Stealth | Entering uses the action. While stealthed the Scout cannot be targeted, but area attacks still hit it. It lasts one turn. On its next turn the Scout can move through units (stopping only on an empty square) and its next attack deals 50% extra damage on each hit. Shown as a translucent unit with a stealth status icon. | Stance |
+| Monk | Recovery | A stance. Entering uses the action and does nothing that turn. Heals a share of maximum HP at the start of each later turn spent in it, and the share halves each turn: 20%, then 10%, then 5% (18, 9, 5 for a 90 HP Monk; 24, 12, 6 at 120 HP). The full 20% returns only after a turn spent out of the stance. Attacking or using an ability or item ends it. Moving does not. Choosing Recovery again while in it does not reset the heal. The heal comes at the start of the turn, so the unit can attack that same turn and re-enter on the next. | Stance |
+
+- The Guard also has Raise Shield as an end-of-turn choice (above).
+- Monk identity: leave it alone and it recovers, so don't leave it alone. It has level Attack and Magic. The fading heal was the Director's fix for a stall: at a flat 20% one ordinary attacker (10 a turn) could never kill a Monk sitting in the stance. Played well, Recovery now averages about 10% of maximum HP a turn.
+- Sweep at 75% beats a normal attack against two targets. The Lead flagged it as something to watch.
+
+## Promotion
+
+- **First promotion at level 10** (about 11 battles). The stat that received the most training decides: the class's own stat gives the specialist, another stat gives the hybrid of the two, and a tie lets the player choose.
+- A later mastery tier around level 25 is the Lead's suggestion. The Director said to start with level 10 and go from there.
+- **Hybrids cross over.** A pair of stats gives the same promoted class whichever starter the unit began as (15 possible pairs). A unit keeps the skills from its starter tree and gains the promoted class's tree. Hybrids are balanced classes with modest abilities.
+- The Director wants to design all of the promoted classes.
+
+### The six specialists
+
+| From | Becomes | Gains | Status |
+|---|---|---|---|
+| Fighter | Slayer | Can equip a sword or an axe. Abilities follow the weapon. Sword: Sweep. Axe: **Sunder**, a strike that cuts the target's Defense by 50% until the start of the Slayer's next turn, cooldown 1. The cut helps allies who attack after the Slayer and not the Slayer's own next hit, which keeps Attack against Defense even in a duel. | Agreed |
+| Guard | Bulwark | (1) **Hold the Line** as a third end-of-turn choice (above). (2) An ability, not yet named: takes the Bulwark's action. For the whole turn the Bulwark and its adjacent allies gain Defense equal to 50% of the Bulwark's current Defense. It adds to each unit's own Defense. Magic is unaffected. Cooldown 1. The Bulwark can still end the turn with Raise Shield or Hold the Line. Two Bulwarks do not stack. | Agreed |
+| Scout | Assassin | **Backstab**, a passive: an attack arriving through one of the target's three rear squares deals 50% extra damage. It adds to the stealth bonus and does not multiply, so a stealth strike from behind is +100%. | Agreed |
+| Mage | Archmage | **Firestorm**: takes the action and marks an area with a countdown. Lands after 4 enemy unit moves (2 at the fastest, with a large Speed lead over the enemies still standing). Hits every square within 2 of the centre (13 squares) for 150% of a normal magic hit, worked out after Resistance. Can be aimed at a square or at a unit, and one aimed at a unit follows it. Friendly fire applies. Cooldown 2. Silence interrupts it. Strong early in a fight, weak once four or fewer enemies remain. | Agreed |
+| Acolyte | Priest | **Sanctuary**, the mirror of the Bulwark's ability: takes the Priest's action. For the whole turn the Priest and its adjacent allies gain Resistance equal to 50% of the Priest's current Resistance. Physical attacks are unaffected. Cooldown 1. No silence immunity. Casting it means not casting Mend that turn. | Agreed |
+| Monk | Juggernaut | **Body Slam**: an adjacent physical attack whose strength is 20% of the Juggernaut's current HP, reduced by the target's Defense like any other hit. Cooldown 1. At full health (120 HP, value 24) it deals 18 to a 6-Defense unit and 12 to a 12-Defense Bulwark. Below 80 HP it is weaker than a normal attack. Iron stance was dropped as too passive. | Agreed |
+
+Numbers at level 1 values:
+
+- **Bulwark's ability** (12 Defense, bonus +6): an ordinary 16-Attack unit deals 4 to a protected 6-Defense ally in place of 10. A 22-Attack Fighter deals 10 in place of 16.
+- **Axe strike** against a Bulwark with 12 Defense (cut to 6): a 22-Attack Slayer's hit goes from 10 to 16, and a Speed-trained Scout's two hits go from 8 to 20. Against an ordinary 6-Defense unit: 16 to 19, and 20 to 26.
+- The Lead's reading, not confirmed: the axe strike itself deals a normal hit, and the cut applies to hits that come after it.
+
+Rejected along the way: a push on the axe (it moved to Shield Bash), and two earlier Bulwark abilities (redirecting hits to the Bulwark, then lending its Defense in place of the ally's own).
+
+### Hybrids designed so far
+
+| Pair | Name | Gains | Status |
+|---|---|---|---|
+| HP + Defense | Not named (Warden or Sentinel suggested) | **Confront** (above). About 90 HP and 9 Defense at level 1 values. A Guard who trained HP arrives with Raise Shield and Shield Bash. A Monk who trained Defense arrives with Recovery. | Confront agreed |
+
+## Weapons and accessories
+
+- **A unit never forgets a weapon it could use.** Skills and weapons are gained at promotion, never lost.
+- Equipment is restricted by class.
+- **Bow with Volley** (range 3, arcs over units, 50% damage in a cross, cooldown 1): a later Fighter-line weapon. Which promoted class learns it is open. The Lead suggests the Attack and Speed hybrid.
+- **Slingshot:** an accessory a Scout can equip, which grants the slingshot ability. Range 3, half the damage of a normal attack (worked out after armor), no second hit.
+- **Bow, general:** range 4, full damage, arrows can double hit. Costs while equipped: minus 1 Move and lower HP.
+- **No bows on a Speed-line class with HP in it.** The HP and Speed hybrid is a melee shape.
+- Range is worth one free volley, paid for in HP. Mage and Acolyte have 50 HP.
+- A melee unit reaches an archer that shot from range 4 in 3 steps. With equal Move the exchange is even. An archer with 1 more Move than its chaser gets about two shots per hit taken.
+- **Standoffs** are solved through class abilities, not battle rules: the Monk's Recovery, the Guard's Raise Shield, and the Scout's Stealth.
+
+## Healing
+
+- The Acolyte line are the healers. The core heals sit in the Acolyte's starter skill tree.
+- Healing strength is tied to Magic, not Resistance. An Acolyte who trains Magic is the strongest healer.
+- Resistance stays purely defensive.
+
+## Battle length
+
+- Target: 5 to 8 minutes for an ordinary battle, 10 to 15 for a set piece.
+- Ordinary enemies are weaker than a player unit (about half the HP). The 6-turn baseline describes fights between equals, such as bosses and rival parties.
+
+## Still open
+
+1. Final names for Fighter, Guard and Scout.
+2. Names for the Bulwark's Defense ability and the HP and Defense hybrid.
+4. The other fourteen hybrid promotions: names, abilities, weapons learned.
+5. How a Defense bonus and a Defense cut combine on one unit.
+6. Whether the HP and Speed hybrid differs by road (Scout: 75 HP, Move 5. Monk: 90 HP, Move 3).
+7. Enemy stat lines and a rebalance of the eight existing battles on the new scale.
+8. Cast speed numbers under the ratio rule.
+9. Equipment and skill tree bonuses as percentages.
+10. Speed order mode.
+11. Rewriting `docs/DESIGN.md`, the party and progression mockup, and the task briefs as each part is built. Mockups needed: class choice, facing and route choice, stealth and stance markers, the end-of-turn buttons with direction arrows and a preview of the squares each affects.
+
+## New engine work these decisions imply
+
+Percentage growth and the new stat lines, the second hit, cooldown storage, facing for every unit and route choice, attack direction, stances, end-of-turn choices beside Wait with a direction pick, stealth (untargetable state, moving through units, a bonus on the next attack), healing, pushing (Shield Bash), movement-stopping squares (Hold the Line and Confront), temporary stat bonuses and cuts with the no-stacking rule, class choice at story start, focus and promotion, weapons by class, and enemy behaviour that respects facing.
+
+## Evidence and limits
+
+The figures come from one-on-one arithmetic and from the Lead's own simplified simulators (no skills, items or obstacles, simple unit behaviour). Results swung widely with how the simulated units behaved. Directions are reliable. Exact win rates are not. Nothing here has been tested in the real engine.
