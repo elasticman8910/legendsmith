@@ -8,6 +8,7 @@ import { GRID } from "../core/placeUnits";
 import { onBoard, type BattleState, type CastEvent, type Tile } from "../core/battleState";
 import { channelMarks } from "../core/channel";
 import { hatch, clock, badge, origin } from "./channelArt";
+import { doubleBadge, doubleTargets, feedbackSince, markPush, showFeedback } from "./feedback";
 import { drawToken } from "./token";
 
 const tileSize = 120;
@@ -146,6 +147,9 @@ class BattleScene extends Phaser.Scene {
 
   syncState(state: BattleState | null, focus: UnitFocus) {
     // React may supply the initial state before Phaser has created the texture.
+    if (this.board && state && this.state && state.log.length > this.state.log.length) {
+      showFeedback(this, state, feedbackSince(this.state, state), this.reducedMotion.matches);
+    }
     this.state = state;
     this.focus = focus;
     if (!this.board || !this.pulse) return;
@@ -180,6 +184,12 @@ class BattleScene extends Phaser.Scene {
         tintTiles(ctx, area.move, "rgba(217,85,58,.22)");
         tintTiles(ctx, area.attack, "rgba(217,85,58,.50)");
       }
+    }
+    const action = focus?.kind === "skill" ? selected?.skills.find(s => s.id === focus.actionId) : undefined;
+    const mend = action && "scale" in action.effect;
+    if (selected && mend) {
+      const allies = skillOptions(state, selected.id, action.id).map(o => o.hit);
+      tintTiles(ctx, allies, "rgba(90,200,120,.28)");
     }
     const marks = channelMarks(state);
     for (const mark of marks) {
@@ -233,14 +243,29 @@ class BattleScene extends Phaser.Scene {
       for (const { aimed } of options) {
         const friendly = aimed.faction === selected.faction;
         if (friendly && !skill && focus?.kind !== "attack") continue;
+        if (mend) {
+          atTile(ctx, aimed, () => {
+            ctx.strokeStyle = "#6fd08a";
+            ctx.lineWidth = 7;
+            ctx.strokeRect(5, 5, 110, 110);
+          });
+          continue;
+        }
         if (!skill && chosen && chosen.hit === aimed) continue;
         atTile(ctx, aimed, () => markTarget(ctx, friendly, skill));
       }
       if (chosen) {
         const { aimed, hit } = chosen;
-        if (!skill || (focus.kind === "skill" && selected.skills.find(s => s.id === focus.actionId)?.effect.type === "damage")) shot(ctx, selected, hit, hit.faction === selected.faction ? "#f5a524" : "#fff");
+        if (action?.push) markPush(ctx, state, selected, hit, action);
+        else if (!skill || action?.effect.type === "damage") shot(ctx, selected, hit, hit.faction === selected.faction ? "#f5a524" : "#fff");
         if (hit !== aimed) shot(ctx, hit, aimed, "rgba(255,255,255,.75)", true);
         crosshair(this.pulse, hit);
+      }
+      if (!skill && focus?.kind !== "skills" && focus?.kind !== "items") {
+        const hits = options.filter(o => o.aimed.faction !== selected.faction || focus?.kind === "attack");
+        for (const unit of doubleTargets(state, selected, hits.map(o => o.hit))) {
+          atTile(ctx, unit, () => doubleBadge(ctx, unit));
+        }
       }
     }
     this.board.refresh();

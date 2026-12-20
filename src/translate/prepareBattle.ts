@@ -19,6 +19,10 @@ export function prepareBattle(id: string, mode: "standalone" | "story" = "standa
   const messages = result.warnings.length
     ? [`Battle config OK: ${initialState.units.length} units`, ...result.warnings] : [];
   const party = mode === "standalone" ? battle.party : undefined;
+  if (party) {
+    initialState.units = initialState.units.map(unit => unit.faction === "enemy" && !unit.name.startsWith("Enemy ")
+      ? { ...unit, name: "Enemy " + unit.name } : unit);
+  }
   return { title, initialState, messages, deployment: result.config.deployment, party };
 }
 

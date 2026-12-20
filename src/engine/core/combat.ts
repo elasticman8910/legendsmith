@@ -1,7 +1,8 @@
 import { silence, clearOnFall } from "./status";
 import type { Item } from "../../translate/itemRegistry";
 import type { Skill } from "../../translate/skillRegistry";
-import { resolveBattle } from "./resolution";
+import { GRID } from "./placeUnits";
+import { onBoard, resolveBattle } from "./resolution";
 import { reachableTiles } from "./reachability";
 import { isInBattle, waitUnit } from "./battleState";
 import type { AttackEvent, BattleState, BattleUnit, Tile } from "./battleState";
@@ -81,8 +82,12 @@ export function previewAttack(state: BattleState, attackerId: string, aimedId: s
 
 type DamageEffect = Extract<Skill["effect"], { type: "damage" }>;
 
-function damageBeforeChannel(user: BattleUnit, target: BattleUnit, effect: DamageEffect) {
+function damageBeforeChannel(user: BattleUnit, target: BattleUnit, effect: DamageEffect): number {
   if ("amount" in effect) return effect.amount;
+  if ("fraction" in effect) {
+    const physical = damageBeforeChannel(user, target, { type: "damage", bonus: 0 });
+    return Math.max(1, Math.round(physical * effect.fraction));
+  }
   const magical = "magic" in effect;
   const value = magical ? user.stats.magic + effect.power : Math.max(1, user.stats.attack + effect.bonus);
   const defense = magical ? target.stats.resistance : target.stats.defense;
@@ -133,16 +138,28 @@ export function damagedUnit(state: BattleState, hit: BattleUnit, hp: number): Ba
   return { ...hit, hp, downCount, downed, defeated: hp === 0 && !downed };
 }
 
+export function pushPlan(state: BattleState, user: Tile, hit: Tile) {
+  const column = hit.column + Math.sign(hit.column - user.column);
+  const row = hit.row + Math.sign(hit.row - user.row);
+  const offBoard = column < 0 || row < 0 || column >= GRID.columns || row >= GRID.rows;
+  const blocked = offBoard || state.units.some(u => onBoard(u) && u.column === column && u.row === row);
+  return { tile: { column, row }, blocked, offBoard };
+}
+
 export function dealDamage(state: BattleState, attackerId: string, aimedId: string,
   preview: ReturnType<typeof hitResult>, skill?: Skill): BattleState {
   const { damage, targetHpAfter, hit } = preview;
   const updated = damagedUnit(state, hit, targetHpAfter);
+  const push = skill?.push && targetHpAfter > 0
+    ? pushPlan(state, state.units.find(u => u.id === attackerId)!, hit) : null;
+  if (push && !push.blocked) Object.assign(updated, push.tile);
   const { defeated, downCount } = updated;
   const fall = downCount !== hit.downCount;
   const event: AttackEvent = {
     type: "attack", turn: state.turn, attackerId, targetId: hit.id,
     ...(aimedId === hit.id ? {} : { aimedId }),
     ...(skill && { skill: skill.name }),
+    ...(skill?.push && { pushed: !!push && !push.blocked }),
     ...(preview.secondDamage && { secondDamage: preview.secondDamage }),
     ...(fall && { downCount }),
     damage, targetHpAfter, defeated,

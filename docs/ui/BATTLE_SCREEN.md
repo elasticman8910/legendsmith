@@ -44,7 +44,7 @@ Use tab E of `reference/party-progression-mockup.html` in battle and formation. 
 3. Spd · Move · Range
 4. For the selected ally in battle only, show remaining actions in gold and include “Moved” when applicable.
 
-Number duplicate names separately per side in config order. Use no number for a name that occurs once on that side. If both sides share a name, prefix only the enemy with “Enemy ” everywhere, including inspection, previews, Attack from this position, Latest, log and summary. For example, Scout attacks Enemy Mage. A name unique to the enemy side, such as Monk, stays plain.
+Number duplicate names separately per side in config order. Use no number for a name that occurs once on that side. If both sides share a name, prefix only the enemy with “Enemy ” everywhere, including inspection, previews, Attack from this position, Latest, log and summary. For example, Scout attacks Enemy Mage. In standalone battles with a selectable party, prefix every enemy, including Enemy Monk, even when its class is absent from the lineup. This includes the Facing line on Prepare.
 
 Keep silence and reduced down count visible together, with all six actions above the fold at 320×568. When showing stats and a channel together, place the spell details below the actions. Attack and skill previews show damage to the actual hit unit. Area previews show each unit's damage separately. Channel previews use current positions and stats.
 
@@ -52,7 +52,7 @@ Keep silence and reduced down count visible together, with all six actions above
 - Tiles: plain, in the mockup's two grass tones, with thin dark gaps between tiles and the mockup's gold frame. No rock, forest or road tiles.
 - Your units: the mockup's shield shape (point down) with a light rim and the blue gradient. Enemy units: the mockup's horned shape with a dark rim and the red gradient.
 - The six base classes use letters in place of the weapon icon. Fighter (`unit_fighter`) shows FI, Guard (`unit_guard`) GU, Scout (`unit_scout`) SC, Mage (`unit_class_mage`) MA, Acolyte (`unit_acolyte`) AC and Monk (`unit_monk`) MO. Append any number directly, for example SC2. Both sides use the same letters and keep their side shapes, colors, HP bars and state markers.
-- Variants add a lower-case suffix. Speed Fighter shows FIs, HP Guard GUh, Attack Scout SCa, Speed Mage MAs, Magic Acolyte ACm and Defense Monk MOd. Any number follows the suffix, as in FIs2. Fit the whole label inside the token at 320px.
+- Variants add a lower-case suffix. Speed Fighter shows FIs, HP Guard GUh, Attack Scout SCa, Speed Mage MAs, Magic Acolyte ACm and Defense Monk MOd. Any number follows the suffix, as in FIs2. Fit the whole label inside the token at 320px. The unit panel, Latest and Prepare badges use the same class labels as the board.
 - All other units keep their original weapon icons and any number. The original Mage (`unit_mage`) keeps its staff. Full display names appear in the info panel.
 - Icons by unit type: Hero sword; Knight shield; Archer and Bandit Archer bow; Bandit axe; Bandit Scout dagger; Bandit Leader crown; Brute club; Villager pitchfork; Mage and Bandit Mage staff. Any other unit: bow if its range is 2 or more, otherwise sword.
 - HP bar under each token in the mockup's style, switching to the low-HP color at 25% or less.
@@ -65,7 +65,16 @@ Keep silence and reduced down count visible together, with all six actions above
 - Shot line, only while a target is chosen: a solid line from the attacker to the unit that will be hit, white for a normal hit and amber when an ally will be hit; when intercepted, a dashed white line continues from the hit unit to the unit aimed at.
 - Inspected unit: a thin light outline around its token.
 - Any text drawn on the board is at least 12 CSS pixels tall on a 320-pixel-wide screen.
-- Motion is limited to a gentle pulse on the selected unit and the crosshair, and is switched off when the device asks for reduced motion.
+- The selected unit and crosshair pulse gently. Honor reduced motion for pulses, hit numbers and area flashes.
+
+## Hit feedback and class skills
+
+Use tabs A, B, C and F of `docs/ui/reference/battle-classes-mockup.html` as the visual reference.
+
+- A. While aiming an ordinary attack, mark each unit that would take two hits with a gold ×2. Keep the existing preview, approach box and HP bar.
+- B. For either side, each hit shows a rising, fading damage number. Start the second number about 250 ms later. Show HP restored in green with a plus sign. Keep numbers on the board and clear of class letters. With reduced motion, hold the numbers still for about a second. Never delay input, the enemy phase or the result.
+- C. Tint every valid Mend tile green. Show “Acolyte casts Mend on Fighter”, “Heals 16” and HP before and after. Latest names both units and gives the actual amount restored.
+- F. For the Guard’s Shield Bash, draw a gold arrow on the landing tile. Outline an occupied landing tile with grey dashes. At the board edge outline the target tile instead. A fall has no landing mark. Preview and Latest name the user and target and give the result, such as “5 damage, pushed back 1 square” or “5 damage, cannot be pushed”.
 
 ## Skills, items and Downed
 

@@ -1,10 +1,11 @@
+import { skillOptions } from "./skills";
 import { safePositions, spellAction } from "./enemyChannel";
 import { beginChannel } from "./channel";
 import { chooseCast } from "./enemyArea";
 import { castArea } from "./area";
 import { walkingDistances } from "./reachability";
 import { isInBattle, type BattleState, type BattleUnit, type Tile } from "./battleState";
-import { attackOptions, attackUnitById, distance, hitResult, skillImpact, dealDamage } from "./combat";
+import { attackOptions, attackUnitById, distance, hitResult, pushPlan, skillImpact, dealDamage } from "./combat";
 import { movementOptions, moveUnitById } from "./movement";
 
 type Position = Tile & { steps: number };
@@ -133,6 +134,21 @@ function chooseAction(state: BattleState, enemy: BattleUnit) {
   return { tile };
 }
 
+// Preserve the ordinary choice of target and standing tile. Decide after movement.
+function guardAttack(state: BattleState, id: string, attack: Candidate) {
+  const user = state.units.find(u => u.id === id)!;
+  const bash = user.skills.find(s => s.id === "guard_bash");
+  const target = attack.hit;
+  if (bash?.effect.type === "damage" &&
+    state.units.some(u => u !== user && u.faction === user.faction && u.role === "caster" &&
+      isInBattle(u) && distance(u, target) === 1) &&
+    skillOptions(state, id, bash.id).some(o => o.aimed === target) &&
+    !pushPlan(state, user, target).blocked) {
+    return dealDamage(state, id, target.id, skillImpact(user, target, bash.effect), bash);
+  }
+  return attackUnitById(state, id, attack.aimedId);
+}
+
 export function nextEnemyAction(state: BattleState): BattleState {
   if (state.phase !== "enemy" || state.outcome) return state;
   const enemy = state.units.find(unit =>
@@ -151,7 +167,7 @@ export function nextEnemyAction(state: BattleState): BattleState {
   } else if ("centre" in action) {
     result = castArea(moved, enemy.id, action.skillId, action.centre);
   } else if ("aimedId" in action) {
-    result = attackUnitById(moved, enemy.id, action.aimedId);
+    result = guardAttack(moved, enemy.id, action);
   } else return finishTurn(moved, enemy.id);
   const attacker = result.units.find(unit => unit.id === enemy.id)!;
   if (attacker.hasActed) return result;

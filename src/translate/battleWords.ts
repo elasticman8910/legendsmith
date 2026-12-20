@@ -45,6 +45,14 @@ export function skillText(name: string, skill: string, target: string, self: boo
   return `${name} ${name === "You" ? "use" : "uses"} ${skill} on ${aim}`;
 }
 
+export function mendText(name: string, skill: string, target: string) {
+  return `${name} ${name === "You" ? "cast" : "casts"} ${skill} on ${objectName(target)}`;
+}
+
+export function pushText(damage: number, pushed: boolean) {
+  return `${damage} damage, ${pushed ? "pushed back 1 square" : "cannot be pushed"}`;
+}
+
 export function recovery(name: string, revive: boolean) {
   if (name === "You") return revive ? "You get up" : "You heal";
   return name + (revive ? " gets up" : " heals");

@@ -1,9 +1,9 @@
-import { label, objectName, skillsTitle, skillText, recovery, deathText } from "../src/translate/battleWords";
+import { mendText, pushText, label, objectName, skillsTitle, skillText, recovery, deathText } from "../src/translate/battleWords";
 import Link from "next/link";
 import type { BattleState, BattleUnit } from "../src/engine/core/battleState";
 import { itemsById } from "../src/translate/itemRegistry";
 import { itemStatus, previewSkill, skillStatus } from "../src/engine/core/skills";
-import { Icon } from "./BattleIcon";
+import { Badge, Icon } from "./BattleIcon";
 
 type ListProps = {
   state: BattleState; user: BattleUnit; choose: (id: string) => void; cancel: () => void;
@@ -73,6 +73,20 @@ export function SkillPanel({ state, user, actionId, item, preview }: {
       <b>{skillText(label(user.name), skill.name, label(aimed.name), false)}: −{damage}</b>
       <div>{hit !== aimed && "Hits " + objectName(label(hit.name)) + " instead · "}
         {consequence ? consequence.slice(3) : "Silenced next turn"}{broken && " · Breaks " + broken.name}</div>
+    </div>;
+  }
+  if ("cooldown" in skill && (skill.push || "scale" in skill.effect)) {
+    const moved = after.column !== hit.column || after.row !== hit.row;
+    const title = skill.push ? skillText(label(user.name), skill.name, label(aimed.name), false)
+      : mendText(label(user.name), skill.name, label(hit.name));
+    const detail = skill.push ? pushText(damage, moved) : `Heals ${targetHpAfter - hit.hp}`;
+    return <div className={friendly ? "unit-info warning" : "unit-info"} aria-live="polite">
+      <Badge unit={user} />
+      <div>
+        <b>{title}</b>
+        <div>{friendly && "Warning: an ally will be hit! "}{detail}{consequence}</div>
+        <div className="stats">{label(hit.name)} {hit.hp} to {targetHpAfter} HP. {cooldownText(skill.cooldown)}</div>
+      </div>
     </div>;
   }
   const effect = damage

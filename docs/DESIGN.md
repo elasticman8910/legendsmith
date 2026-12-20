@@ -33,7 +33,7 @@ Built and playable. All rules are pure code in src/engine/core/.
 - Turns: The side with the higher average Speed after stat modifiers opens every turn. The player wins ties. The opening order is fixed at battle start, even if units later fall. A turn ends after both sides have acted. Survival goals count complete turns.
 - Units have HP, Attack, Defense, Magic, Resistance, Speed, Move and Range. Battle configs may multiply these per unit. Speed determines which side opens, with no effect on individual actions or accuracy.
 - Movement: up, down, left, right. Units pass through their own side, are blocked by the other side, and cannot stop on an occupied tile. The last move or wait can be undone until another unit acts; attacks, instant skills and item uses can never be undone.
-- Physical damage uses Attack plus any skill bonus (at least 1) against Defense. Magical damage uses Magic plus spell power against Resistance. Subtract the defending value from the attacking value, with a minimum of one quarter of the attacking value rounded up and at least 1 damage. Flat skills like Shield Bash deal their stated amount. Apply channeling vulnerability last.
+- Physical damage uses Attack plus any skill bonus (at least 1) against Defense. Magical damage uses Magic plus spell power against Resistance. Subtract the defending value from the attacking value, with a minimum of one quarter of the attacking value rounded up and at least 1 damage. Flat skills like the Knight’s Shield Bash deal their stated amount. Apply channeling vulnerability last.
 - Range: column distance plus row distance. Distance 1 is melee. Distance 2 or more is ranged.
 - At 0 HP the defeat rule determines whether the unit leaves or goes down. A unit can also flee when a trigger says so, for example when its HP drops below a set share.
 - Goals: each battle lists ways to win and ways to lose: defeat a target, a unit dies, defeat all, survive a number of turns. Losing is checked before winning. If every ally is out, the battle is lost. If every enemy is out, it is won.
@@ -76,11 +76,15 @@ Players will be able to change these settings later. New rules that could differ
 
 This standalone battle opens Prepare. Choose one to four of twelve units, with no required members. Fighter, Guard, Scout and Mage are selected by default. Acolyte, Monk and one fixed variant of each of the six classes are also available. The browser remembers the last lineup that started this battle, separately from story progress. Formation uses the chosen units’ average Speed.
 
-The enemy always brings a Fighter, Guard, Scout, Mage and Monk. Defeat all opponents to win. Losing everyone is the only loss condition. The new Mage uses `unit_class_mage` so the existing Mage keeps its stats and skills.
+The enemy always brings a Fighter, Guard, Scout, Mage and Monk. Every enemy in a standalone battle with a selectable party carries the Enemy prefix regardless of the lineup. Defeat all opponents to win. Losing everyone is the only loss condition. The new Mage uses `unit_class_mage` so the existing Mage keeps its stats and skills.
+
+Acolyte and Magic Acolyte can cast Mend on another adjacent, injured, standing ally. It restores the caster’s Magic in HP up to the target’s maximum. Enemies do not use Mend.
+
+Guard and HP Guard have their own Shield Bash. Halve one physical hit including its minimum, round halves up, keep at least 1 damage, then apply channeling vulnerability. Push a surviving target one tile directly away if the tile is on the board and free of standing and downed units. The push costs the target nothing and preserves channels, including spells following the target. Check exits and goals after the push. An enemy Guard uses a ready bash instead of its chosen attack only when the target stands beside another standing caster on the Guard’s side and the push has room. Both new skills have a one-turn cooldown.
 
 The roster’s `attack_type` defaults to physical. The new Mage and Acolyte use magic basic attacks, comparing Magic against Resistance with the usual damage floor and shot rules.
 
-With `second_hit` on, a faster unit can strike twice with an ordinary physical attack at any range. If the target survives the first hit, the second deals a share of Attack minus Defense equal to the attacker’s Speed divided by the actual target’s Speed minus one, limited to 0–100%. Round halves up and skip nonpositive damage. Apply the channeling penalty separately to each hit. The two hits spend one action. The preview and Latest show both amounts. Enemies consider the combined damage. Magic attacks, skills and items never earn a second hit.
+With `second_hit` on, a faster unit can strike twice with an ordinary physical attack at any range. If the target survives the first hit, the second deals a share of Attack minus Defense equal to the attacker’s Speed divided by the actual target’s Speed minus one, limited to 0–100%. Round halves up and skip nonpositive damage. Apply the channeling penalty separately to each hit. The two hits spend one action. The preview and Latest show both amounts. A gold ×2 marks double hits while aiming. Each hit and heal shows its own number without delaying play. Enemies consider the combined damage. Magic attacks, skills and items never earn a second hit.
 
 ### Turn order
 
