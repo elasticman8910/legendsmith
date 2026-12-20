@@ -69,7 +69,7 @@ Consumed by the Battle Engine.
   entries are dropped by the validator, never passed through.
 - **roster_ref** — must exist in the unit roster library. The LLM picks from a
   provided list; it never invents units.
-- **stat_mods** — optional positive multipliers for `hp`, `attack`, `defense`, `magic`, `resistance`, `speed`, `move` or `range`. Round each product to the nearest integer, with halves rounded up. The minimum is zero for Magic and Resistance and one for every other stat.
+- **stat_mods** — optional positive multipliers for `hp`, `attack`, `defense`, `magic`, `resistance`, `speed`, `move` or `range`. Apply each multiplier after level growth has been rounded. Round each product to the nearest integer, with halves rounded up. The minimum is zero for Magic and Resistance and one for every other stat.
 - **disposition** — one of a closed vocabulary (`enraged`, `cowardly`, `desperate`,
   `calm`, `fanatical`, ...). The engine translates disposition into stat mods
   and/or behavior defaults; explicit `stat_mods`/`behavior` override.
@@ -171,7 +171,9 @@ from a down and show the count retained on revival.
 
 A standalone entry in `data/battles/index.json` may include `"party": { "max": 4 }`. Its only field is an integer from 1 to 12. This enables Prepare with one to `max` picks from `data/test_party.json` (1.0), whose `units` array lists twelve distinct, known roster IDs in order. The Proving Ground is the only entry with this option. Story lineups are independent.
 
-The battle file supplies the default allies. At Start battle the browser remembers the selected roster IDs under `legendsmith:lineup:<battle-id>`. Read the preference only in the browser. Missing, invalid or inaccessible data restores the defaults. Place the selection in party order, recompute opening Speed, and keep the enemies, objectives, bag, deployment and rules.
+The battle file supplies the default allies. A standalone battle with a party uses one level for both sides, chosen from 1, 5, 10, 20, 30 and 40. Place the selection in party order, compute opening Speed from the effective stats and keep the enemies, objectives, bag, deployment and rules. A retry keeps the lineup and level.
+
+At Start battle the browser stores `{ "lineup": ["unit_fighter"], "level": 20 }` for a solo level 20 Fighter under `legendsmith:lineup:<battle-id>`. Read this preference only in the browser. Validate each field independently. Invalid picks restore the default allies. A missing level or a value outside the six choices restores level 1. Older arrays of roster IDs still load at level 1.
 
 ### Party bag
 
@@ -253,6 +255,10 @@ Count each roster name separately on each side in battle config order. Only dupl
 The default lineup in The Proving Ground has Scout and Enemy Scout, with no numbers. In a standalone battle with a `party` entry, prefix every enemy even if its class is absent from the lineup. The Monk is always Enemy Monk. Bandit Ambush still has Bandit 1 and Bandit 2. The six classes use two-letter board labels with a lower-case suffix for variants, followed by any number, as specified in `docs/ui/BATTLE_SCREEN.md`.
 
 ### Stats and damage
+
+Every battle unit carries a runtime `level`, a whole number from 1 to 40. Reject any other level. All story battles and standalone battles without a party use level 1. The setup config, roster files and summary require no level field.
+
+For HP, Attack, Magic, Defense, Resistance and Speed, multiply the roster value by `1 + (level - 1) / 15` and round to the nearest integer, halves up. Always start from the level 1 value. Move and Range skip growth. Apply any `stat_mods` next. Units start at full effective HP. Combat, healing and Recovery use these effective stats.
 
 Each roster unit requires all eight integer stats listed under `stat_mods`, with the same minima. Speed determines the opening side for Team turns. The Bandit Scout is a melee unit with Speed 9 and no skills.
 

@@ -70,9 +70,9 @@ export function loadStandaloneLineup(id: string): unknown {
   }
 }
 
-export function saveStandaloneLineup(id: string, chosen: string[]) {
+export function saveStandaloneLineup(id: string, chosen: string[], level = 1) {
   try {
-    localStorage.setItem(`legendsmith:lineup:${id}`, JSON.stringify(chosen));
+    localStorage.setItem(`legendsmith:lineup:${id}`, JSON.stringify({ lineup: chosen, level }));
   } catch {
     // Storage is optional. Start the battle with the in-memory selection.
   }

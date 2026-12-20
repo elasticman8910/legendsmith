@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { statsAtLevel, type BattleUnit } from "../src/engine/core/battleState";
+import { levelChoices } from "../src/translate/standaloneParty";
 import type { BattleInstruction, SavedStory, Story } from "../src/story/schema";
 import { defaultLineup, mandatory, toggleMember } from "../src/story/party";
 import { classes, facing, memberName } from "../src/story/lineupBattle";
@@ -17,15 +19,20 @@ type Row = {
   locked?: boolean; protagonist?: boolean; character?: string;
 };
 
-function UnitSheet({ member, back }: { member: Row; back: () => void }) {
+export function UnitSheet({ member, level, mods, back }: {
+  member: Row; level?: number; mods?: BattleUnit["statMods"]; back: () => void;
+}) {
   const { name } = member;
   const role = classes.get(member.unit)!;
-  const { hp, attack, defense, magic, resistance, speed, move, range } = role.stats;
+  const { hp, attack, defense, magic, resistance, speed, move, range } = statsAtLevel(role.stats, level ?? 1, mods);
   const stats = { HP: hp, Attack: attack, Defense: defense, Magic: magic, Resist: resistance, Speed: speed };
   return <main className="prepare">
     <header>
       <button onClick={back}><Icon name="back" />Prepare</button>
-      <h1>{name}</h1>{member.character && <div className="turn">{role.name}</div>}
+      <h1 className={level ? "sheet-level" : undefined}>
+        {name}{level && <small> Level {level}</small>}
+      </h1>
+      {member.character && <div className="turn">{role.name}</div>}
     </header>
     <section>
       <h2>Stats</h2>
@@ -67,14 +74,18 @@ export default function Prepare({ story, save, screen, battle, start }: Props) {
 }
 
 type ViewProps = {
+  levelChoice?: { level: number; setLevel: (level: number) => void };
   screen: ScreenBattle; storyHref?: string; rows: Row[]; bag: SavedStory["bag"];
   guests?: string[]; chosen: string[]; max: number; toggle: (id: string) => void; start: () => void;
 };
 
-export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max, toggle, start }: ViewProps) {
+export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max, toggle, start, levelChoice }: ViewProps) {
   const [sheet, setSheet] = useState<Row | null>(null);
   const state = screen.initialState!;
-  if (sheet) return <UnitSheet member={sheet} back={() => setSheet(null)} />;
+  if (sheet) {
+    const original = levelChoice && state.units.find(u => u.faction === "ally" && u.rosterRef === sheet.unit);
+    return <UnitSheet member={sheet} level={levelChoice?.level} mods={original?.statMods} back={() => setSheet(null)} />;
+  }
   const opponents = facing(state);
   const facingText = storyHref ? opponents : opponents.split(", ").map(group => "Enemy " + group).join(", ");
   return <main className="prepare">
@@ -91,6 +102,11 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
         <span>Lose: {(screen.goalText?.lose ?? goals(state, "lose")) || "all allies are out"}</span>
       </div>
       <p>{screen.ambushId ? "You cannot see the enemy." : "Facing: " + facingText}</p>
+      {levelChoice && <div className="level-choice" role="group" aria-label="Level">
+        <h2>Level</h2>
+        {levelChoices.map(n => <button key={n} aria-pressed={n === levelChoice.level}
+          onClick={() => levelChoice.setLevel(n)}>{n}</button>)}
+      </div>}
     </section>
     <section>
       <h2>Who comes <small aria-live="polite">{chosen.length} chosen · up to {max}</small></h2>

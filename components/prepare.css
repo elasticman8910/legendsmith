@@ -27,7 +27,7 @@
   display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 1px 0 1px 8px;
   border-radius: 9px; background: #181b24; border: 1px solid #2c3244; margin-top: 5px;
 }
-.party-row.chosen { border-color: var(--gold-lo); background: linear-gradient(90deg,#e6b85c29,#e6b85c08); }
+.level-choice button[aria-pressed="true"], .party-row.chosen { border-color: var(--gold-lo); background: linear-gradient(90deg,#e6b85c29,#e6b85c08); }
 .party-row button:first-child { flex: 1; min-width: 0; gap: 9px; }
 .party-row .mini { flex-basis: 34px; height: 36px; }
 .party-row .member-name { min-width: 0; }
@@ -43,6 +43,20 @@
 .chosen button[role] span { background: var(--gold); border-color: var(--gold-hi); }
 .chosen button[role]:disabled span { background: #6b5a2c; border-color: #8a7436; }
 .party-row button:disabled { cursor: default; }
+.level-choice {
+  display: grid; grid-template-columns: repeat(6, minmax(44px, 1fr)); gap: 3px; margin-top: 9px;
+}
+.level-choice h2 { grid-column: 1 / -1; margin-bottom: 0; }
+.level-choice button {
+  min-height: 44px; border-radius: 9px; border: 1px solid var(--line); background: #181b24;
+  color: var(--text); font: 600 15px var(--sans); cursor: pointer;
+}
+.level-choice button[aria-pressed="true"] { color: var(--gold-hi); }
+.prepare header .sheet-level {
+  margin: 0 82px; min-height: 36px; display: flex; gap: 8px; align-items: center;
+  justify-content: safe center; overflow: visible;
+}
+.sheet-level small { color: var(--gold-hi); font-weight: 600; }
 .prepare .actions button { flex-direction: row; gap: 7px; }
 .prepare dl { display: grid; grid-template-columns: repeat(3,1fr); gap: 5px; margin: 0; text-align: center; }
 .prepare dt { color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
