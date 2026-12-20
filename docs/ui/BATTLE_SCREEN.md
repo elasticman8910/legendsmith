@@ -51,7 +51,8 @@ Keep silence and reduced down count visible together, with all six actions above
 ## The board
 - Tiles: plain, in the mockup's two grass tones, with thin dark gaps between tiles and the mockup's gold frame. No rock, forest or road tiles.
 - Your units: the mockup's shield shape (point down) with a light rim and the blue gradient. Enemy units: the mockup's horned shape with a dark rim and the red gradient.
-- Six roster IDs use letters in place of the weapon icon. Fighter (`unit_fighter`) shows FI, Guard (`unit_guard`) GU, Scout (`unit_scout`) SC, Mage (`unit_class_mage`) MA, Acolyte (`unit_acolyte`) AC and Monk (`unit_monk`) MO. Append any number directly, for example SC2. Both sides use the same letters and keep their side shapes, colors, HP bars and state markers.
+- The six base classes use letters in place of the weapon icon. Fighter (`unit_fighter`) shows FI, Guard (`unit_guard`) GU, Scout (`unit_scout`) SC, Mage (`unit_class_mage`) MA, Acolyte (`unit_acolyte`) AC and Monk (`unit_monk`) MO. Append any number directly, for example SC2. Both sides use the same letters and keep their side shapes, colors, HP bars and state markers.
+- Variants add a lower-case suffix. Speed Fighter shows FIs, HP Guard GUh, Attack Scout SCa, Speed Mage MAs, Magic Acolyte ACm and Defense Monk MOd. Any number follows the suffix, as in FIs2. Fit the whole label inside the token at 320px.
 - All other units keep their original weapon icons and any number. The original Mage (`unit_mage`) keeps its staff. Full display names appear in the info panel.
 - Icons by unit type: Hero sword; Knight shield; Archer and Bandit Archer bow; Bandit axe; Bandit Scout dagger; Bandit Leader crown; Brute club; Villager pitchfork; Mage and Bandit Mage staff. Any other unit: bow if its range is 2 or more, otherwise sword.
 - HP bar under each token in the mockup's style, switching to the low-HP color at 25% or less.

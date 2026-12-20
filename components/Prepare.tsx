@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { BattleInstruction, SavedStory, Story } from "../src/story/schema";
-import { defaultLineup, mandatory, toggleMember, type Member } from "../src/story/party";
+import { defaultLineup, mandatory, toggleMember } from "../src/story/party";
 import { classes, facing, memberName } from "../src/story/lineupBattle";
 import { skillsById } from "../src/translate/skillRegistry";
 import { itemsById } from "../src/translate/itemRegistry";
@@ -12,14 +12,20 @@ import { goals } from "./battleGoals";
 import type { ScreenBattle } from "./screenBattle";
 import "./prepare.css";
 
-function UnitSheet({ name, member, back }: { name: string; member: Member; back: () => void }) {
+type Row = {
+  id: string; name: string; unit: string; detail: string;
+  locked?: boolean; protagonist?: boolean; character?: string;
+};
+
+function UnitSheet({ member, back }: { member: Row; back: () => void }) {
+  const { name } = member;
   const role = classes.get(member.unit)!;
   const { hp, attack, defense, magic, resistance, speed, move, range } = role.stats;
   const stats = { HP: hp, Attack: attack, Defense: defense, Magic: magic, Resist: resistance, Speed: speed };
   return <main className="prepare">
     <header>
       <button onClick={back}><Icon name="back" />Prepare</button>
-      <h1>{name}</h1><div className="turn">{role.name}</div>
+      <h1>{name}</h1>{member.character && <div className="turn">{role.name}</div>}
     </header>
     <section>
       <h2>Stats</h2>
@@ -48,13 +54,31 @@ type Props = {
 export default function Prepare({ story, save, screen, battle, start }: Props) {
   const { party, bag } = save;
   const [chosen, setChosen] = useState(() => defaultLineup(party, battle));
-  const [sheet, setSheet] = useState<Member | null>(null);
-  const max = battle.lineup?.max ?? 4;
+  const rows = party.map(member => {
+    const locked = mandatory(member, battle);
+    const suffix = member.protagonist ? " · always comes" : locked ? " · must come" : "";
+    return { ...member, id: member.character, name: memberName(story, member), locked,
+      detail: classes.get(member.unit)!.name + suffix };
+  });
+  return <PrepareView screen={screen} storyHref={`/story/${story.id}`} rows={rows} bag={bag}
+    guests={battle.guests} chosen={chosen} max={battle.lineup?.max ?? 4}
+    toggle={id => setChosen(toggleMember(party, battle, chosen, id))} start={() => start(chosen)} />;
+}
+
+type ViewProps = {
+  screen: ScreenBattle; storyHref?: string; rows: Row[]; bag: SavedStory["bag"];
+  guests?: string[]; chosen: string[]; max: number; toggle: (id: string) => void; start: () => void;
+};
+
+export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max, toggle, start }: ViewProps) {
+  const [sheet, setSheet] = useState<Row | null>(null);
   const state = screen.initialState!;
-  if (sheet) return <UnitSheet member={sheet} name={memberName(story, sheet)} back={() => setSheet(null)} />;
+  if (sheet) return <UnitSheet member={sheet} back={() => setSheet(null)} />;
   return <main className="prepare">
     <header>
-      <Link href={`/story/${story.id}`} replace><Icon name="back" />Story</Link>
+      <Link href={storyHref ?? "/battle"} replace={!!storyHref}>
+        <Icon name="back" />{storyHref ? "Story" : "Battles"}
+      </Link>
       <h1>{screen.title}</h1><div className="turn">Prepare</div>
     </header>
     <section>
@@ -67,32 +91,30 @@ export default function Prepare({ story, save, screen, battle, start }: Props) {
     </section>
     <section>
       <h2>Who comes <small aria-live="polite">{chosen.length} chosen · up to {max}</small></h2>
-      {party.map(member => {
-        const id = member.character;
-        const name = memberName(story, member);
+      {rows.map(member => {
+        const { id, name, locked } = member;
         const role = classes.get(member.unit)!;
         const checked = chosen.includes(id);
-        const locked = mandatory(member, battle);
         return <div key={id} className={checked ? "party-row chosen" : "party-row"}>
           <button onClick={() => { setSheet(member); window.scrollTo(0, 0); }}>
             <Badge unit={{ name: member.protagonist ? "You" : role.name, faction: "ally" }} />
-            <span className="member-name"><b>{name}</b><small>{role.name}{member.protagonist ? " · always comes" : locked ? " · must come" : ""}</small></span>
+            <span className="member-name"><b>{name}</b><small>{member.detail}</small></span>
           </button>
           <button role="checkbox" aria-label={name} aria-checked={checked}
             disabled={locked || (checked ? chosen.length === 1 : chosen.length >= max)}
-            onClick={() => setChosen(toggleMember(party, battle, chosen, id))}>
+            onClick={() => toggle(id)}>
             <span aria-hidden="true">{checked && "✓"}</span>
           </button>
         </div>;
       })}
-      {state.units.filter(u => battle.guests?.includes(u.id)).map(u => <p key={u.id}>Joining you: {u.name}</p>)}
+      {state.units.filter(u => guests?.includes(u.id)).map(u => <p key={u.id}>Joining you: {u.name}</p>)}
       <p className="party-hint">Tap a name to open that unit. Tap the box to bring them or leave them.</p>
     </section>
     <section>
       <h2>Party bag</h2>
       <div className="supplies"><Icon name="items" />{bag.map(i => itemsById.get(i.id)!.name + " x" + i.count).join(", ") || "Empty"}</div>
     </section>
-    <div className="actions"><button className="primary" onClick={() => { window.scrollTo(0, 0); start(chosen); }}>
+    <div className="actions"><button className="primary" onClick={() => { window.scrollTo(0, 0); start(); }}>
       <Icon name="flag" />To formation
     </button></div>
   </main>;

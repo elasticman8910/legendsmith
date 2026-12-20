@@ -24,7 +24,7 @@ The handwritten story stays on Fainted. Story battles record who fell and how ma
 
 A story starts with an ordered party of up to twelve characters. Recruit and leave instructions run once on scene entry. The protagonist cannot leave. Before a story battle, choose a lineup on Prepare and inspect each member’s stats and skills. The protagonist and any required members still present must come. Guests join outside the limit. The lineup and guests determine placement and the team’s average Speed.
 
-An ambush hides the enemies and opening order through Prepare and formation. Trying again keeps the lineup. Returning to Battle ahead allows another choice. Continue story records the participants and removes permanent deaths. Fainted and saved members stay in the party. Standalone battles keep their fixed allies and open directly in formation.
+An ambush hides the enemies and opening order through Prepare and formation. Trying again keeps the lineup. Returning to Battle ahead allows another choice. Continue story records the participants and removes permanent deaths. Fainted and saved members stay in the party. Standalone battles open directly in formation unless their index entry offers a party.
 
 ## Battle engine
 Built and playable. All rules are pure code in src/engine/core/.
@@ -74,7 +74,9 @@ Players will be able to change these settings later. New rules that could differ
 
 ### The Proving Ground
 
-This standalone battle opens in formation. The player brings a Fighter, Guard, Scout and Mage. The enemy brings the same four plus a Monk. Defeat all opponents to win. Losing everyone is the only loss condition. The sixth class, Acolyte, is in the roster. The new Mage uses `unit_class_mage` so the existing Mage keeps its stats and skills.
+This standalone battle opens Prepare. Choose one to four of twelve units, with no required members. Fighter, Guard, Scout and Mage are selected by default. Acolyte, Monk and one fixed variant of each of the six classes are also available. The browser remembers the last lineup that started this battle, separately from story progress. Formation uses the chosen units’ average Speed.
+
+The enemy always brings a Fighter, Guard, Scout, Mage and Monk. Defeat all opponents to win. Losing everyone is the only loss condition. The new Mage uses `unit_class_mage` so the existing Mage keeps its stats and skills.
 
 The roster’s `attack_type` defaults to physical. The new Mage and Acolyte use magic basic attacks, comparing Magic against Resistance with the usual damage floor and shot rules.
 

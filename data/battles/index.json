@@ -60,6 +60,7 @@
     "file": "the_proving_ground.json",
     "title": "The Proving Ground",
     "description": "An even fight with the new classes. They bring one more than you.",
+    "party": { "max": 4 },
     "second_hit": true
   }
 ]

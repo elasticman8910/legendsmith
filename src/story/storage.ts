@@ -59,3 +59,21 @@ export async function clearStory(id: string) {
     // Restarting in memory must still work.
   }
 }
+
+// Standalone preferences never share a key or a document with story progress.
+export function loadStandaloneLineup(id: string): unknown {
+  try {
+    const raw = localStorage.getItem(`legendsmith:lineup:${id}`);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveStandaloneLineup(id: string, chosen: string[]) {
+  try {
+    localStorage.setItem(`legendsmith:lineup:${id}`, JSON.stringify(chosen));
+  } catch {
+    // Storage is optional. Start the battle with the in-memory selection.
+  }
+}

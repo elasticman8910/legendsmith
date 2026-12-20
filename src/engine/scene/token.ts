@@ -26,6 +26,8 @@ export function unitNumber(name: string) {
 
 const classCodes = new Map([
   ["unit_fighter", "FI"], ["unit_guard", "GU"], ["unit_scout", "SC"],
+  ["unit_fighter_speed", "FIs"], ["unit_guard_hp", "GUh"], ["unit_scout_attack", "SCa"],
+  ["unit_mage_speed", "MAs"], ["unit_acolyte_magic", "ACm"], ["unit_monk_defense", "MOd"],
   ["unit_class_mage", "MA"], ["unit_acolyte", "AC"], ["unit_monk", "MO"],
 ]);
 
@@ -156,16 +158,19 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
   ctx.stroke(shape);
   if (finished) ctx.globalAlpha = 0.7;
   const letters = classLabel(unit.rosterRef, unit.name);
+  const variant = classCodes.get(unit.rosterRef)?.length === 3;
   if (letters) {
-    const baseline = finished ? 59 : ally ? 43 : 54;
-    ctx.font = "bold 56px Arial, sans-serif";
+    // Keep longer labels above the shield point, with room for the check.
+    const baseline = variant ? (finished ? 47 : 37) : (finished ? 59 : ally ? 43 : 54);
+    const width = variant && finished ? 72 : 88;
+    ctx.font = variant ? "bold 50px Arial, sans-serif" : "bold 56px Arial, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.strokeStyle = "#101522";
     ctx.lineWidth = 7;
     ctx.fillStyle = "#fff";
-    ctx.strokeText(letters, 60, baseline, 88);
-    ctx.fillText(letters, 60, baseline, 88);
+    ctx.strokeText(letters, 60, baseline, width);
+    ctx.fillText(letters, 60, baseline, width);
   } else {
     drawWeapon(ctx, unit, ally, finished);
   }
@@ -178,5 +183,13 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
   ctx.fillStyle = hp <= 0.25 ? "#f0b24a" : "#7bd389";
   ctx.fillRect(13, 99, hp * 94, 12);
   ctx.globalAlpha = 1;
-  if (finished) checkBadge(ctx);
+  if (finished) {
+    ctx.save();
+    if (variant) {
+      ctx.translate(32, 0);
+      ctx.scale(.72, .72);
+    }
+    checkBadge(ctx);
+    ctx.restore();
+  }
 }
