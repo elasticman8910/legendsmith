@@ -1,3 +1,4 @@
+import { faceOpponents, type Facing } from "./facing";
 import { advanceChannels, type Channel, type ChannelEvent } from "./channel";
 import { startStatuses, endStatuses, type StatusEvent } from "./status";
 import type { Bag } from "../../translate/itemRegistry";
@@ -38,6 +39,9 @@ export type BattleUnit = {
   fled: boolean;
   hasMoved: boolean;
   hasAttacked: boolean;
+  facing: Facing;
+  facingBeforeMove?: Facing;
+  autoWaited?: true;
   movedFrom: Tile | null;
   hasActed: boolean;
 };
@@ -157,6 +161,7 @@ export function createUnits(config: Pick<BattleConfig, "units">, positions: Posi
       maxHp: stats.hp,
       hasMoved: false,
       hasAttacked: false,
+      facing: unit.faction === "ally" ? "up" : "down",
       movedFrom: null,
       hasActed: false,
     };
@@ -170,7 +175,7 @@ export function createBattleState(
   rules: Partial<BattleRules> = {},
   bag: Bag = [],
 ): BattleState {
-  const units = createUnits(config, positions, roster);
+  const units = faceOpponents(createUnits(config, positions, roster));
   const firstMover = openingSide(units);
   return {
     rules: {
@@ -217,12 +222,12 @@ export function waitUnit(state: BattleState): BattleState {
   return state.selectedUnitId === null ? state : waitUnitById(state, state.selectedUnitId);
 }
 
-export function waitUnitById(state: BattleState, id: string): BattleState {
+export function waitUnitById(state: BattleState, id: string, autoWaited?: true): BattleState {
   if (state.outcome || state.phase !== "ally") return state;
   if (state.selectedUnitId !== id && selectionLocked(state)) return state;
   const ally = state.units.find(unit => unit.id === id);
   if (!ally || ally.faction !== "ally" || !isInBattle(ally) || ally.hasActed) return state;
-  const units = state.units.map(unit => unit === ally ? { ...unit, hasActed: true } : unit);
+  const units = state.units.map(unit => unit === ally ? { ...unit, hasActed: true, autoWaited } : unit);
   return { ...state, selectedUnitId: null, undoableUnitId: id, units };
 }
 
@@ -251,7 +256,8 @@ export function endPhase(state: BattleState): BattleState {
     for (const [id, turns] of Object.entries(unit.cooldowns)) {
       if (turns > 0) cooldowns[id] = turns - 1;
     }
-    return { ...unit, cooldowns, hasActed: false, hasMoved: false, hasAttacked: false, movedFrom: null };
+    return { ...unit, cooldowns, hasActed: false, hasMoved: false, hasAttacked: false, movedFrom: null,
+      facingBeforeMove: undefined, autoWaited: undefined };
   });
   return advanceChannels(startStatuses({
     ...state,

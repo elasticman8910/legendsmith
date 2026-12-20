@@ -73,7 +73,7 @@ export function resolveArea(state: BattleState, user: BattleUnit, skill: Skill, 
   // Resolve side elimination and goals only after every hit has landed.
   const units = state.units.map(unit => updates.get(unit.id) ?? unit);
   const damaged = clearOnFall({ ...state, units, log: [...state.log, event] });
-  const result = released ? resolveBattle(damaged) : spendAction(damaged, casterId, skill);
+  const result = released ? resolveBattle(damaged) : spendAction(damaged, casterId, centre, skill);
   event.followUps = result.log.length - state.log.length - 1;
   return { user, skill, hits, event, friendly: hits.some(h => h.friendly), result };
 }

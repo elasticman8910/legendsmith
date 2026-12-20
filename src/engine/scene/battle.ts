@@ -1,3 +1,4 @@
+import { atTile, drawNotch, drawRoute, tileSize, type RouteFocus } from "./tileArt";
 import { areaHits, areaTiles, tilesWithin } from "../core/area";
 import { itemOptions, skillOptions } from "../core/skills";
 import { inspectionArea } from "../core/boardReach";
@@ -11,7 +12,6 @@ import { hatch, clock, badge, origin } from "./channelArt";
 import { doubleBadge, doubleTargets, feedbackSince, markPush, showFeedback } from "./feedback";
 import { drawToken } from "./token";
 
-const tileSize = 120;
 const width = GRID.columns * tileSize;
 const height = GRID.rows * tileSize;
 type TileHandler = (column: number, row: number) => void;
@@ -22,6 +22,7 @@ export type ActionFocus =
   | { kind: "skill" | "item"; actionId: string; id: string | null };
 
 export type UnitFocus =
+  | RouteFocus
   | { kind: "formation"; id: string | null; zone: Tile[] }
   | { kind: "inspect" | "shortcut"; id: string }
   | { kind: "attack" | "skills" | "items"; id: string | null }
@@ -30,13 +31,6 @@ export type UnitFocus =
   | { kind: "mark"; id: string }
   | { kind: "flash"; event: CastEvent; id: null }
   | null;
-
-function atTile(ctx: Context, tile: Tile, draw: () => void) {
-  ctx.save();
-  ctx.translate(tile.column * tileSize, tile.row * tileSize);
-  draw();
-  ctx.restore();
-}
 
 function grass(ctx: Context) {
   ctx.fillStyle = "#0d0f14";
@@ -121,6 +115,7 @@ function highlightArea(ctx: Context, tiles: Tile[]) {
 
 class BattleScene extends Phaser.Scene {
   private board?: Phaser.Textures.CanvasTexture;
+  private notches?: Phaser.GameObjects.Graphics;
   private pulse?: Phaser.GameObjects.Graphics;
   private reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   private focus: UnitFocus = null;
@@ -134,6 +129,7 @@ class BattleScene extends Phaser.Scene {
     this.board = this.textures.createCanvas("board", width, height)!;
     this.add.image(0, 0, this.board).setOrigin(0);
     this.pulse = this.add.graphics();
+    this.notches = this.add.graphics();
     this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
       this.onTile(Math.floor(pointer.x / tileSize), Math.floor(pointer.y / tileSize));
     });
@@ -152,9 +148,10 @@ class BattleScene extends Phaser.Scene {
     }
     this.state = state;
     this.focus = focus;
-    if (!this.board || !this.pulse) return;
+    if (!this.board || !this.pulse || !this.notches) return;
     const ctx = this.board.getContext();
     this.pulse.clear();
+    this.notches.clear();
     grass(ctx);
     if (!state) return;
 
@@ -178,8 +175,10 @@ class BattleScene extends Phaser.Scene {
     if (selected && !aiming && !forming) {
       tintTiles(ctx, reachableTiles(state, selected.id), "rgba(74,156,240,.35)");
     }
-    if ((focus?.kind === "inspect" || forming) && focus.id !== null && state.units.some(unit => unit.id === focus.id && unit.faction === "enemy")) {
-      const area = inspectionArea(state, focus.id);
+    const inspection = focus?.kind === "inspect" || forming ? focus.id
+      : focus?.kind === "route" ? focus.inspected : null;
+    if (inspection && state.units.some(unit => unit.id === inspection && unit.faction === "enemy")) {
+      const area = inspectionArea(state, inspection);
       if (area) {
         tintTiles(ctx, area.move, "rgba(217,85,58,.22)");
         tintTiles(ctx, area.attack, "rgba(217,85,58,.50)");
@@ -195,11 +194,15 @@ class BattleScene extends Phaser.Scene {
     for (const mark of marks) {
       for (const tile of mark.tiles) atTile(ctx, tile, () => hatch(ctx, mark.caster.faction === "enemy"));
     }
+    if (focus?.kind === "route") drawRoute(ctx, focus);
     if (focus?.kind === "approach" && selected?.movedFrom) atTile(ctx, selected.movedFrom, () => origin(ctx));
     for (const unit of state.units.filter(onBoard)) {
       const finished = unit.faction === state.phase && unit.hasActed;
-      const inspected = (focus?.kind === "inspect" || forming) && unit.id === focus.id;
-      atTile(ctx, flash?.casterId === unit.id ? flash.origin : unit, () => drawToken(ctx, unit, finished, inspected));
+      const inspected = unit.id === inspection;
+      const tile = flash?.casterId === unit.id ? flash.origin : unit;
+      atTile(ctx, tile, () => drawToken(ctx, unit, finished, inspected));
+      const clockHere = marks.some(m => m.centre.column === tile.column && m.centre.row === tile.row);
+      drawNotch(this.notches, unit, tile, clockHere);
     }
     for (const mark of marks) {
       const occupied = state.units.some(u => onBoard(u) && u.column === mark.centre.column && u.row === mark.centre.row);

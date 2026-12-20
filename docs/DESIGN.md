@@ -44,6 +44,11 @@ Built and playable. All rules are pure code in src/engine/core/.
 
 Before turn 1, the player can move and swap the battle’s allies within the gold zone, inspect visible enemies, reset the layout or start. Moving to an empty gold tile or swapping with another ally clears the selection. Tap an ally to start a new placement. Bandit Ambush hides enemies until the fight starts. Formation spends no actions or turns. A retry normally reopens the last formation. An ambush retry starts immediately with the same arrangement. Leaving discards the arrangement.
 
+### Facing and route choice
+Every unit starts facing its nearest standing opponent and turns with its last step or toward its aim. A shortest route favours a final step on the longer axis, vertically on a tie. For diagonal aims the unit keeps its current axis. Facing has no effect on combat.
+
+After a regular ally move, the player can change the final step for free while the move is undoable and the action is unspent. This works after automatic Wait too. Each alternative uses an empty neighbouring tile and fits within Move. Undo restores the original position and facing. Enemies and double-tap approaches take the default route. See tabs A and B of `docs/ui/reference/battle-facing-mockup.html`.
+
 ### Skills and the protagonist
 
 Allies can use one skill in place of an attack. The original allies have Field Dressing to revive an adjacent ally at 25% of maximum HP. There is no separate limit on revives. A revived ally keeps its down count and cooldowns and gets a fresh move and action in the current phase. The Knight has Shield Bash, the Archer has Aimed Shot and the Hero has Second Wind. A skill’s cooldown counts how many of the user’s own turns it is unavailable after the turn of use. A skill used on turn one with cooldown zero is ready next turn. With cooldown one it is ready on turn three, and with cooldown two on turn four.

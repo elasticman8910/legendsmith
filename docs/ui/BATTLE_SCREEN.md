@@ -43,6 +43,7 @@ Use tab E of `reference/party-progression-mockup.html` in battle and formation. 
 2. Atk · Def · Mag · Res
 3. Spd · Move · Range
 4. For the selected ally in battle only, show remaining actions in gold and include “Moved” when applicable.
+5. Facing up, Facing down, Facing left or Facing right.
 
 Number duplicate names separately per side in config order. Use no number for a name that occurs once on that side. If both sides share a name, prefix only the enemy with “Enemy ” everywhere, including inspection, previews, Attack from this position, Latest, log and summary. For example, Scout attacks Enemy Mage. In standalone battles with a selectable party, prefix every enemy, including Enemy Monk, even when its class is absent from the lineup. This includes the Facing line on Prepare.
 
@@ -66,6 +67,14 @@ Keep silence and reduced down count visible together, with all six actions above
 - Inspected unit: a thin light outline around its token.
 - Any text drawn on the board is at least 12 CSS pixels tall on a 320-pixel-wide screen.
 - The selected unit and crosshair pulse gently. Honor reduced motion for pulses, hit numbers and area flashes.
+
+## Facing and route choice
+
+Use tabs A and B of `docs/ui/reference/battle-facing-mockup.html`. A gold notch on each token shows its facing in formation and battle. Keep the notch clear of letters, weapons, numbers, HP and badges. In ambush formation allies face up until the reveal.
+
+After a regular ally move, show a dashed start square and dots along the route. Outline each other available arrival tile in gold with an arrow pointing at the unit. While arrows show, add “Tap a gold-edged square to arrive from that side.” Tapping an arrow redraws the route and notch without spending an action, changing selection, triggering the turn prompt or counting toward a double tap.
+
+Keep route choices after automatic Wait and keep the end-of-turn card clear of them. Hide the route and arrows on an action, opening Attack, Skills or Items, Undo or phase end. The double-tap approach uses its own confirmation box without route choices.
 
 ## Hit feedback and class skills
 

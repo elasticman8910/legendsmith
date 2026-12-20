@@ -13,6 +13,7 @@ export type Channel = {
   started: number;
   order: number;
   priorMove: Tile | null;
+  priorFacing: BattleUnit["facing"];
 };
 type Reason = "resolved" | "fizzled" | "caster_down" | "interrupted" | "undone";
 type Source = { casterId: string; skill: string; turn: number };
@@ -56,9 +57,9 @@ export function beginChannel(state: BattleState, casterId: string, skillId: stri
   const event: ChannelEvent = { type: "channel_began", casterId, skill: skill.name, turn: state.turn,
     target, tiles: areaTiles(centre, skill.area), turns };
   const channel = { skillId, target, remaining: turns, started: state.turn,
-    order: state.log.length, priorMove: user.movedFrom };
+    order: state.log.length, priorMove: user.movedFrom, priorFacing: user.facing };
   const units = state.units.map(u => u === user ? { ...user, channel } : u);
-  return spendAction({ ...state, units, log: [...state.log, event] }, casterId, skill, false);
+  return spendAction({ ...state, units, log: [...state.log, event] }, casterId, centre, skill, false);
 }
 
 export function canUndoChannel(state: BattleState, unit: BattleUnit) {
@@ -80,7 +81,7 @@ export function endChannel(state: BattleState, casterId: string, reason: Reason)
     // Another ally may have occupied the original tile while the spell was pending.
     const origin = channel.priorMove;
     const occupied = origin && units.some(u => onBoard(u) && distance(u, origin) === 0);
-    const ready = { ...released, cooldowns, hasAttacked: false, hasActed: false, movedFrom: occupied ? null : origin };
+    const ready = { ...released, facing: channel.priorFacing, cooldowns, hasAttacked: false, hasActed: false, movedFrom: occupied ? null : origin };
     const log = state.log.filter(e => !(e.type === "channel_began" && e.casterId === casterId && e.turn === state.turn));
     return { ...state, selectedUnitId: casterId, undoableUnitId: null, log,
       units: units.map(u => u === released ? ready : u) };
