@@ -146,7 +146,7 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
   const first = { hit: target, damage, targetHpAfter: hp, defeats: !hp, friendly: attacker.faction === target.faction };
   if (magic || !secondHit || first.defeats) return first;
 
-  const strength = secondHitStrength(attacker.stats.speed, target.stats.speed);
+  const strength = secondHitStrength(attacker.exactSpeed, target.exactSpeed);
   const base = Math.round(strength * (attacker.stats.attack - target.stats.defense));
   if (base <= 0) return first;
   const secondDamage = strike(base);

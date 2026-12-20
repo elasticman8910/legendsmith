@@ -69,7 +69,7 @@ Consumed by the Battle Engine.
   entries are dropped by the validator, never passed through.
 - **roster_ref** — must exist in the unit roster library. The LLM picks from a
   provided list; it never invents units.
-- **stat_mods** — optional positive multipliers for `hp`, `attack`, `defense`, `magic`, `resistance`, `speed`, `move` or `range`. Apply each multiplier after level growth has been rounded. Round each product to the nearest integer, with halves rounded up. The minimum is zero for Magic and Resistance and one for every other stat.
+- **stat_mods** — optional positive multipliers for `hp`, `attack`, `defense`, `magic`, `resistance`, `speed`, `move` or `range`. Apply each multiplier after rounding growth and training together. Round each product to the nearest integer, with halves rounded up. The minimum is zero for Magic and Resistance and one for every other stat.
 - **disposition** — one of a closed vocabulary (`enraged`, `cowardly`, `desperate`,
   `calm`, `fanatical`, ...). The engine translates disposition into stat mods
   and/or behavior defaults; explicit `stat_mods`/`behavior` override.
@@ -105,7 +105,7 @@ Each unit has a runtime `facing` of `up` (toward row 0), `down`, `left` or `righ
 
 ### Team turns
 
-Use each side’s mean effective Speed across its starting units. Compare the unrounded averages. The faster side becomes `firstMover`, with ties going to the player. Ambushes conceal the order until the roster is revealed. They use the same calculation.
+Use each side’s mean displayed Speed across its starting units, including any modifiers. Compare the unrounded averages. The faster side becomes `firstMover`, with ties going to the player. Ambushes conceal the order until the roster is revealed. They use the same calculation.
 
 Turn 1 opens with that side’s phase. Keep the order through casualties and revivals. The second phase ends the turn. Check down counts and immediate outcomes before survival, then advance the turn number only if another turn begins. The summary retains the turn of the outcome, even when the battle ends in the opening phase.
 
@@ -239,7 +239,7 @@ translator prompt is generated FROM these files — never hand-written separatel
 or they will drift apart.
 
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
-- `data/unit_roster.json` (1.8) — units, roles, stats and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
+- `data/unit_roster.json` (1.9) — units, roles, class stats, optional training and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.0) — unique id, name, single-line description, range and heal or revive effect. All three starting items have range one. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
 - `data/skills_registry.json` (1.7) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
@@ -258,7 +258,11 @@ The default lineup in The Proving Ground has Scout and Enemy Scout, with no numb
 
 Every battle unit carries a runtime `level`, a whole number from 1 to 40. Reject any other level. All story battles and standalone battles without a party use level 1. The setup config, roster files and summary require no level field.
 
-For HP, Attack, Magic, Defense, Resistance and Speed, multiply the roster value by `1 + (level - 1) / 15` and round to the nearest integer, halves up. Always start from the level 1 value. Move and Range skip growth. Apply any `stat_mods` next. Units start at full effective HP. Combat, healing and Recovery use these effective stats.
+Roster 1.9 allows a fixed `training` stat and a nonnegative whole `body_hp`. Supply both fields or neither. The twelve Proving Ground party units have presets. Valid training stats are `hp`, `attack`, `magic`, `defense`, `resistance` and `speed`.
+
+Multiply each of these six class stats by `1 + (level - 1) / 15`. For the trained stat only, add `3 + floor(level / 5)` points. Each point adds 1, except that HP gains `body_hp / 6` per point. Units without a preset receive no points. Move and Range skip both steps.
+
+Keep the unrounded Speed as `exactSpeed` for the second hit. For displayed stats, round the combined value once, halves up, then apply any `stat_mods` as above. Units start at full effective HP. Damage amounts, healing and Recovery use the rounded, modified stats.
 
 Each roster unit requires all eight integer stats listed under `stat_mods`, with the same minima. Speed determines the opening side for Team turns. The Bandit Scout is a melee unit with Speed 9 and no skills.
 
@@ -270,7 +274,7 @@ A physical skill uses `max(1, Attack + bonus)`. It uses Defense as D. A magical 
 
 The battle index accepts an optional boolean `second_hit`, default false. It is always off in story battles. The six new classes and the second hit apply only in battles with this rule on. The Proving Ground is the only such entry. It defaults to Fighter, Guard, Scout and Mage against the same four and a Monk. It uses Fainted, `defeat_all` to win and no named lose objective. The new Mage is `unit_class_mage`. The original `unit_mage` is unchanged. Both the new Mage and the Acolyte use magic basic attacks.
 
-Only an ordinary physical melee or ranged attack can hit twice. Use the actual hit unit after interception. If it survives the first hit, clamp `attacker Speed / target Speed - 1` to 0–1. Multiply that strength by `Attack - Defense` and round to the nearest integer, halves up. There is no floor on this second amount. Skip it if the result is nonpositive. Apply channeling vulnerability to each hit separately after rounding.
+Only an ordinary physical melee or ranged attack can hit twice. Use the actual hit unit after interception. If it survives the first hit, clamp `attacker.exactSpeed / target.exactSpeed - 1` to 0–1. Both speeds come from growth and training before rounding. Multiply that strength by `Attack - Defense` and round to the nearest integer, halves up. There is no floor on this second amount. Skip it if the result is nonpositive. Apply channeling vulnerability to each hit separately after rounding.
 
 Spend one action and record one internal attack event with `damage` for the first hit and optional `secondDamage` for the second. Enemy comparisons and final HP account for both hits. Resolve falls, exits and objectives once. The outbound summary uses the resulting HP and fate with no extra fields.
 

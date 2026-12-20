@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { statsAtLevel, type BattleUnit } from "../src/engine/core/battleState";
+import { statsAtLevel, trainingPoints, type BattleUnit } from "../src/engine/core/battleState";
 import { levelChoices } from "../src/translate/standaloneParty";
 import type { BattleInstruction, SavedStory, Story } from "../src/story/schema";
 import { defaultLineup, mandatory, toggleMember } from "../src/story/party";
@@ -24,7 +24,8 @@ export function UnitSheet({ member, level, mods, back }: {
 }) {
   const { name } = member;
   const role = classes.get(member.unit)!;
-  const { hp, attack, defense, magic, resistance, speed, move, range } = statsAtLevel(role.stats, level ?? 1, mods);
+  const { hp, attack, defense, magic, resistance, speed, move, range } = statsAtLevel(role, level ?? 1, mods).stats;
+  const training = role.training === "hp" ? "HP" : role.training;
   const stats = { HP: hp, Attack: attack, Defense: defense, Magic: magic, Resist: resistance, Speed: speed };
   return <main className="prepare">
     <header>
@@ -39,6 +40,7 @@ export function UnitSheet({ member, level, mods, back }: {
       <dl>{Object.entries(stats).map(([key, value]) =>
         <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
       <p>Move <b>{move}</b> · Range <b>{range}</b></p>
+      {training && <p>Training: {training[0].toUpperCase() + training.slice(1)} · {trainingPoints(level ?? 1)} points</p>}
     </section>
     <section>
       <h2>Skills</h2>

@@ -23,6 +23,7 @@ export type BattleUnit = {
   column: number;
   row: number;
   readonly level: number;
+  readonly exactSpeed: number;
   readonly statMods?: BattleConfig["units"][number]["stat_mods"];
   stats: Roster["units"][number]["stats"];
   skills: Skill[];
@@ -120,18 +121,32 @@ export function openingSide(units: BattleUnit[]) {
   return average("enemy") > average("ally") ? "enemy" : "ally";
 }
 
-export function statsAtLevel(base: BattleUnit["stats"], level: number, mods?: BattleUnit["statMods"]) {
+export function trainingPoints(level: number) {
+  return 3 + Math.floor(level / 5);
+}
+
+type ClassLine = Pick<Roster["units"][number], "stats" | "training" | "body_hp">;
+
+export function statsAtLevel(entry: ClassLine, level: number, mods?: BattleUnit["statMods"]) {
   if (!Number.isInteger(level) || level < 1 || level > 40) {
     throw new RangeError("Level must be a whole number from 1 to 40.");
   }
-  const stats = { ...base };
-  for (const key of Object.keys(base) as (keyof typeof base)[]) {
-    const fixed = key === "move" || key === "range";
-    const grown = fixed ? base[key] : Math.round(base[key] * (1 + (level - 1) / 15));
+  const exact = { ...entry.stats };
+  for (const key of Object.keys(exact) as (keyof typeof exact)[]) {
+    if (key === "move" || key === "range") continue;
+    exact[key] = exact[key] * (level + 14) / 15;
+    if (key === entry.training) {
+      const points = trainingPoints(level);
+      exact[key] += key === "hp" ? points * entry.body_hp! / 6 : points;
+    }
+  }
+  const stats = { ...exact };
+  for (const key of Object.keys(stats) as (keyof typeof stats)[]) {
     const minimum = key === "magic" || key === "resistance" ? 0 : 1;
+    const grown = Math.round(exact[key]);
     stats[key] = Math.max(minimum, Math.round(grown * (mods?.[key] ?? 1)));
   }
-  return stats;
+  return { stats, exactSpeed: exact.speed };
 }
 
 export function createUnits(config: Pick<BattleConfig, "units">, positions: Positions, roster: Roster, level = 1): BattleUnit[] {
@@ -145,19 +160,20 @@ export function createUnits(config: Pick<BattleConfig, "units">, positions: Posi
 
   const seen = new Map<string, number>();
   return config.units.map(unit => {
-    const { name, role, stats: base, skills, attack_type } = entries.get(unit.roster_ref)!;
+    const entry = entries.get(unit.roster_ref)!;
+    const { name, role, skills, attack_type } = entry;
     const key = `${unit.faction}:${name}`;
     const number = (seen.get(key) ?? 0) + 1;
     seen.set(key, number);
     const prefix = unit.faction === "enemy" && counts.has(`ally:${name}`) ? "Enemy " : "";
     const suffix = counts.get(key)! > 1 ? ` ${number}` : "";
-    const stats = statsAtLevel(base, level, unit.stat_mods);
+    const { stats, exactSpeed } = statsAtLevel(entry, level, unit.stat_mods);
     return {
       id: unit.id,
       attackType: attack_type ?? "physical",
       role,
       rosterRef: unit.roster_ref,
-      level,
+      level, exactSpeed,
       statMods: unit.stat_mods,
       name: prefix + name + suffix,
       faction: unit.faction,

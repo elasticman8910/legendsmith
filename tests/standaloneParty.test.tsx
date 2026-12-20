@@ -22,15 +22,15 @@ const { roster } = loadRegistries();
 afterEach(() => vi.unstubAllGlobals());
 
 test.each([
-  ["unit_fighter_speed", "Speed Fighter", "FIs", 60, 19, 16, 6, 6, 9, 4, 1],
-  ["unit_guard_hp", "HP Guard", "GUh", 90, 16, 16, 9, 6, 6, 3, 1],
-  ["unit_scout_attack", "Attack Scout", "SCa", 50, 19, 16, 6, 6, 9, 5, 1],
-  ["unit_mage_speed", "Speed Mage", "MAs", 50, 16, 19, 6, 6, 9, 3, 3],
-  ["unit_acolyte_magic", "Magic Acolyte", "ACm", 50, 16, 19, 6, 9, 6, 3, 3],
-  ["unit_monk_defense", "Defense Monk", "MOd", 90, 16, 16, 9, 6, 6, 3, 1],
-] as const)("roster and board label for %s", (id, name, code, hp, attack, magic, defense, resistance, speed, move, range) => {
+  ["unit_fighter_speed", "Speed Fighter", "FIs", "speed", 60, 60, 19, 16, 6, 6, 6, 4, 1],
+  ["unit_guard_hp", "HP Guard", "GUh", "hp", 60, 60, 16, 16, 9, 6, 6, 3, 1],
+  ["unit_scout_attack", "Attack Scout", "SCa", "attack", 50, 50, 16, 16, 6, 6, 9, 5, 1],
+  ["unit_mage_speed", "Speed Mage", "MAs", "speed", 50, 50, 16, 19, 6, 6, 6, 3, 3],
+  ["unit_acolyte_magic", "Magic Acolyte", "ACm", "magic", 50, 50, 16, 16, 6, 9, 6, 3, 3],
+  ["unit_monk_defense", "Defense Monk", "MOd", "defense", 60, 90, 16, 16, 6, 6, 6, 3, 1],
+] as const)("roster and board label for %s", (id, name, code, training, body_hp, hp, attack, magic, defense, resistance, speed, move, range) => {
   expect(roster.units.find(u => u.id === id)).toEqual({
-    id, name, role: range === 3 ? "caster" : "melee", attack_type: range === 3 ? "magic" : "physical",
+    id, name, training, body_hp, role: range === 3 ? "caster" : "melee", attack_type: range === 3 ? "magic" : "physical",
     skills: {
       unit_fighter_speed: ["sweep"], unit_guard_hp: ["guard_bash", "raise_shield"], unit_scout_attack: ["stealth"],
       unit_mage_speed: ["flame_cross"], unit_acolyte_magic: ["mend"], unit_monk_defense: ["recovery"],
@@ -41,7 +41,7 @@ test.each([
   expect(classLabel(id, name + " 2")).toBe(code + "2");
 });
 
-test("party 1.0 requires twelve different members of roster 1.8 in file order", () => {
+test("party 1.0 requires twelve different members of roster 1.9 in file order", () => {
   expect(rosterSchema.safeParse({ ...roster, schema_version: "1.4" }).success).toBe(false);
   expect(candidates).toEqual(["unit_fighter", "unit_fighter_speed", "unit_guard", "unit_guard_hp",
     "unit_scout", "unit_scout_attack", "unit_class_mage", "unit_mage_speed",

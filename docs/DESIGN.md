@@ -83,9 +83,11 @@ Players will be able to change these settings later. New rules that could differ
 
 ### The Proving Ground
 
-This standalone battle opens Prepare. Choose one to four of twelve units, with no required members. Fighter, Guard, Scout and Mage are selected by default. Acolyte, Monk and one fixed variant of each of the six classes are also available. Choose one level for both sides on Prepare from 1, 5, 10, 20, 30 and 40. The browser remembers the lineup and level when the battle starts, separately from story progress. Trying again keeps both. Formation uses the chosen units’ average Speed after growth.
+This standalone battle opens Prepare. Choose one to four of twelve units, with no required members. Fighter, Guard, Scout and Mage are selected by default. Acolyte, Monk and one fixed variant of each of the six classes are also available. Choose one level for both sides on Prepare from 1, 5, 10, 20, 30 and 40. The browser remembers the lineup and level when the battle starts, separately from story progress. Trying again keeps both. Formation uses the average of the displayed Speed values.
 
-Levels are whole numbers from 1 to 40. HP, Attack, Magic, Defense, Resistance and Speed each gain one fifteenth of their base value per level above 1. Round once to the nearest integer, halves up, before applying battle modifiers. Move and Range do not grow. Everyone starts at full HP. Story battles and standalone battles without a party remain at level 1.
+Levels are whole numbers from 1 to 40. HP, Attack, Magic, Defense, Resistance and Speed each gain one fifteenth of their class value per level above 1. Each of the twelve party units has fixed training in one stat. Training starts at 3 points and gains a point at levels 5, 10 and every fifth level through 40. Each point adds 1 to the trained stat, or one sixth of body HP for HP training. Units without training keep their original growth.
+
+Add training to class growth before rounding. Round once to the nearest integer, halves up, before applying battle modifiers. Move and Range do not grow. Everyone starts at full HP. Story battles and standalone battles without a party remain at level 1.
 
 The enemy always brings a Fighter, Guard, Scout, Mage and Monk. Every enemy in a standalone battle with a selectable party carries the Enemy prefix regardless of the lineup. Defeat all opponents to win. Losing everyone is the only loss condition. The new Mage uses `unit_class_mage` so the existing Mage keeps its stats and skills.
 
@@ -101,7 +103,7 @@ When no attack is available, an enemy Scout hides after moving if ready. An enem
 
 The roster’s `attack_type` defaults to physical. The new Mage and Acolyte use magic basic attacks, comparing Magic against Resistance with the usual damage floor and shot rules.
 
-With `second_hit` on, a faster unit can strike twice with an ordinary physical attack at any range. If the target survives the first hit, the second deals a share of Attack minus Defense equal to the attacker’s Speed divided by the actual target’s Speed minus one, limited to 0–100%. Round halves up and skip nonpositive damage. Apply the channeling penalty separately to each hit. The two hits spend one action. The preview and Latest show both amounts. A gold ×2 marks double hits while aiming. Each hit and heal shows its own number without delaying play. Enemies consider the combined damage. Magic attacks, skills and items never earn a second hit.
+With `second_hit` on, a faster unit can strike twice with an ordinary physical attack at any range. If the target survives the first hit, the second deals a share of Attack minus Defense equal to the attacker’s exact Speed divided by the actual target’s exact Speed minus one, limited to 0–100%. Use both unrounded speeds after training. Round halves up and skip nonpositive damage. Apply the channeling penalty separately to each hit. The two hits spend one action. The preview and Latest show both amounts. A gold ×2 marks double hits while aiming. Each hit and heal shows its own number without delaying play. Enemies consider the combined damage. Magic attacks, skills and items never earn a second hit.
 
 ### Turn order
 

@@ -25,14 +25,15 @@ test.each([
   [9, 20, 32], [19, 43, 68], [50, 113, 180], [90, 204, 324], [120, 272, 432],
 ])("growth from base %i at levels 1, 20 and 40", (hp, mid, high) => {
   const stats = { ...fighter.stats, hp };
-  expect([1, 20, 40].map(n => statsAtLevel(stats, n).hp)).toEqual([hp, mid, high]);
+  expect([1, 20, 40].map(n => statsAtLevel({ stats }, n).stats.hp)).toEqual([hp, mid, high]);
 });
 
 test("the whole roster keeps its level 1 stats and never gains Move or Range", () => {
-  for (const { stats } of roster.units) {
+  for (const entry of roster.units) {
+    const { stats } = entry;
     const baseStats = { ...stats };
-    expect(statsAtLevel(stats, 1)).toEqual(baseStats);
-    expect(statsAtLevel(stats, 40)).toMatchObject({ move: baseStats.move, range: baseStats.range });
+    expect(statsAtLevel({ stats }, 1).stats).toEqual(baseStats);
+    expect(statsAtLevel(entry, 40).stats).toMatchObject({ move: baseStats.move, range: baseStats.range });
     expect(stats).toEqual(baseStats);
   }
   for (const entry of loadBattleIndex()) {
@@ -41,7 +42,7 @@ test("the whole roster keeps its level 1 stats and never gains Move or Range", (
 });
 
 test.each([0, -1, 41, 1.5, NaN, Infinity])("rejects level %s", level => {
-  expect(() => statsAtLevel(fighter.stats, level)).toThrow(RangeError);
+  expect(() => statsAtLevel(fighter, level)).toThrow(RangeError);
 });
 
 test("unit modifiers multiply the rounded grown stat, including when preparing a lineup", () => {
@@ -58,7 +59,7 @@ test("unit modifiers multiply the rounded grown stat, including when preparing a
 test("both sides start at full grown HP and retry keeps the chosen level and lineup", () => {
   const lineup = fieldLineup(base, 4, ["unit_monk_defense", "unit_scout"], 40);
   const playing = startBattle(lineup, openFormation(lineup))!;
-  expect(playing.units.map(u => u.maxHp)).toEqual([180, 324, 216, 216, 180, 180, 432]);
+  expect(playing.units.map(u => u.maxHp)).toEqual([180, 324, 216, 216, 180, 180, 434]);
   for (const unit of playing.units) {
     expect(unit).toMatchObject({ level: 40, hp: unit.stats.hp, maxHp: unit.stats.hp });
   }
@@ -123,7 +124,7 @@ test.each([
   ["unit_fighter", "unit_guard", [6, 6, 6]],
   ["unit_guard", "unit_fighter", [6, 7, 6]],
   ["unit_class_mage", "unit_acolyte", [5, 5, 5]],
-  ["unit_scout", "unit_monk", [12, 13, 12]],
+  ["unit_scout", "unit_monk", [12, 13, 13]],
 ] as const)("ordinary hits from %s to %s stay within one hit", (from, to, expected) => {
   const hits = [1, 20, 40].map(level => {
     const units = fieldLineup(base, 4, [from, to], level).units;
