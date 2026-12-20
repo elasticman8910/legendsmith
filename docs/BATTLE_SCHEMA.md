@@ -158,6 +158,12 @@ row. A heal with only a full-health target is unavailable and displays
 “Already at full HP”. Previews distinguish immediate death at count one
 from a down and show the count retained on revival.
 
+### Standalone lineup
+
+A standalone entry in `data/battles/index.json` may include `"party": { "max": 4 }`. Its only field is an integer from 1 to 12. This enables Prepare with one to `max` picks from `data/test_party.json` (1.0), whose `units` array lists twelve distinct, known roster IDs in order. The Proving Ground is the only entry with this option. Story lineups are independent.
+
+The battle file supplies the default allies. At Start battle the browser remembers the selected roster IDs under `legendsmith:lineup:<battle-id>`. Read the preference only in the browser. Missing, invalid or inaccessible data restores the defaults. Place the selection in party order, recompute shared names and opening Speed, and keep the enemies, objectives, bag, deployment and rules.
+
 ### Party bag
 
 A standalone entry in `data/battles/index.json` may include a `bag` such as
@@ -222,7 +228,7 @@ translator prompt is generated FROM these files — never hand-written separatel
 or they will drift apart.
 
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
-- `data/unit_roster.json` (1.4) — units, roles, stats and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
+- `data/unit_roster.json` (1.5) — units, roles, stats and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.0) — unique id, name, single-line description, range and heal or revive effect. All three starting items have range one. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
 - `data/skills_registry.json` (1.4) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
@@ -235,7 +241,7 @@ automatically expands what the story layer can request.
 
 Count each roster name separately on each side in battle config order. Only duplicates on that side get numbers starting at 1. When a base name occurs on both sides, prefix the enemy’s display name with “Enemy ” before any numbering. Keep those names throughout the battle, including the log and summary. Unit IDs stay unchanged.
 
-The Proving Ground has Scout and Enemy Scout, with no numbers. Its Monk is simply Monk. Bandit Ambush still has Bandit 1 and Bandit 2. The six new classes use two-letter board labels followed by any number, as specified in `docs/ui/BATTLE_SCREEN.md`.
+The default lineup in The Proving Ground has Scout and Enemy Scout, with no numbers. Its Monk is simply Monk. Bandit Ambush still has Bandit 1 and Bandit 2. The six classes use two-letter board labels with a lower-case suffix for variants, followed by any number, as specified in `docs/ui/BATTLE_SCREEN.md`.
 
 ### Stats and damage
 
@@ -247,7 +253,7 @@ A physical skill uses `max(1, Attack + bonus)`. It uses Defense as D. A magical 
 
 ### Second hit
 
-The battle index accepts an optional boolean `second_hit`, default false. It is always off in story battles. The six new classes and the second hit apply only in battles with this rule on. The Proving Ground is the only such entry. It fields Fighter, Guard, Scout and Mage against the same four and a Monk. It uses Fainted, `defeat_all` to win and no named lose objective. The new Mage is `unit_class_mage`. The original `unit_mage` is unchanged. Both the new Mage and the Acolyte use magic basic attacks.
+The battle index accepts an optional boolean `second_hit`, default false. It is always off in story battles. The six new classes and the second hit apply only in battles with this rule on. The Proving Ground is the only such entry. It defaults to Fighter, Guard, Scout and Mage against the same four and a Monk. It uses Fainted, `defeat_all` to win and no named lose objective. The new Mage is `unit_class_mage`. The original `unit_mage` is unchanged. Both the new Mage and the Acolyte use magic basic attacks.
 
 Only an ordinary physical melee or ranged attack can hit twice. Use the actual hit unit after interception. If it survives the first hit, clamp `attacker Speed / target Speed - 1` to 0–1. Multiply that strength by `Attack - Defense` and round to the nearest integer, halves up. There is no floor on this second amount. Skip it if the result is nonpositive. Apply channeling vulnerability to each hit separately after rounding.
 

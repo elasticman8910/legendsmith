@@ -18,7 +18,8 @@ export function prepareBattle(id: string, mode: "standalone" | "story" = "standa
   }, battle.bag);
   const messages = result.warnings.length
     ? [`Battle config OK: ${initialState.units.length} units`, ...result.warnings] : [];
-  return { title, initialState, messages, deployment: result.config.deployment };
+  const party = mode === "standalone" ? battle.party : undefined;
+  return { title, initialState, messages, deployment: result.config.deployment, party };
 }
 
 export type PreparedBattle = NonNullable<ReturnType<typeof prepareBattle>>;

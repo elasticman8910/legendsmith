@@ -1,4 +1,5 @@
 import Link from "next/link";
+import StandalonePrepare from "../../../components/StandalonePrepare";
 import FormationScreen from "../../../components/FormationScreen";
 import { screenBattle } from "../../../components/screenBattle";
 import { loadBattleIndex } from "../../../src/translate/battleIndex";
@@ -20,5 +21,9 @@ export default async function BattlePage({ params }: { params: Promise<{ id: str
     );
   }
 
-  return <FormationScreen key={id} {...screenBattle(id, battle)} />;
+  const screen = screenBattle(id, battle);
+  if (battle.party && screen.initialState) {
+    return <StandalonePrepare key={id} id={id} screen={screen} max={battle.party.max} />;
+  }
+  return <FormationScreen key={id} {...screen} />;
 }

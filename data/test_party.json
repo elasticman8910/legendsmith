@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "units": [
+    "unit_fighter",
+    "unit_fighter_speed",
+    "unit_guard",
+    "unit_guard_hp",
+    "unit_scout",
+    "unit_scout_attack",
+    "unit_class_mage",
+    "unit_mage_speed",
+    "unit_acolyte",
+    "unit_acolyte_magic",
+    "unit_monk",
+    "unit_monk_defense"
+  ]
+}

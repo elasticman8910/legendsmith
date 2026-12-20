@@ -17,6 +17,8 @@ const BattleGrid = dynamic(() => import("./BattleGrid"), { ssr: false });
 
 type Props = ScreenBattle & {
   storyHref?: string;
+  onStart?: () => void;
+  afterReveal?: (state: BattleState) => BattleState;
   resultActions?: (summary: BattleSummary, restart: () => void) => React.ReactNode;
 };
 
@@ -58,6 +60,7 @@ export default function FormationScreen(props: Props) {
       let initial = initialState;
       if (props.ambushId && !storyHref) {
         initial = { ...initialState, units: await revealAmbush(props.ambushId) };
+        if (props.afterReveal) initial = props.afterReveal(initial);
       } else if (props.ambushId) {
         const revealed = await revealBattle(props.ambushId);
         const enemies = revealed.units.filter(u => u.faction === "enemy");
@@ -65,6 +68,7 @@ export default function FormationScreen(props: Props) {
       }
       const first = startBattle(initial, formation, deployment);
       if (!first) return setError("Place every ally on a different gold tile.");
+      props.onStart?.();
       setPlaying(first);
       setFormation(null);
     } catch {
