@@ -27,6 +27,7 @@ export type BattleUnit = {
   channel?: Channel;
   silencePhases?: number;
   recovery?: number;
+  shield?: { fraction: number; priorFacing: Facing };
   stealth?: { hidden: boolean; bonus: number };
   // An entry blocks this phase. Its value counts additional unavailable own turns.
   cooldowns: Record<string, number>;
@@ -68,6 +69,7 @@ export type CastEvent = {
   turn: number;
   casterId: string;
   followUps: number;
+  facing?: Facing;
   skill: string;
   origin: Tile;
   centre: Tile;

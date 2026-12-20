@@ -59,8 +59,8 @@ exports[`full idle log the-night-riders 1`] = `
 exports[`full idle log the-proving-ground 1`] = `
 [
   "defeat",
-  6,
-  "b72cf15b42d2a86397eeb97f83cd2db277ea4921ebf3a1c37556f49ed231da28",
+  5,
+  "676d38352f411623f8bcea4e31664e41448715fbadae20adb2d568b80dfa8745",
 ]
 `;
 

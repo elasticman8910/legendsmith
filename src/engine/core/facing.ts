@@ -14,18 +14,23 @@ export function faceToward(from: Tile, target: Tile, current: Facing = "up"): Fa
   return dx < 0 ? "left" : "right";
 }
 
+export function nearestFacing(unit: BattleUnit, units: BattleUnit[]): Facing {
+  let nearest = Infinity;
+  let facing: Facing = unit.faction === "ally" ? "up" : "down";
+  for (const other of units) {
+    if (unit.faction === other.faction || !isInBattle(other)) continue;
+    const distance = Math.abs(other.column - unit.column) + Math.abs(other.row - unit.row);
+    if (distance >= nearest) continue;
+    nearest = distance;
+    facing = faceToward(unit, other);
+  }
+  return facing;
+}
+
 // Use only visible units, so formation in an ambush cannot give away a position.
 export function faceOpponents(units: BattleUnit[]): BattleUnit[] {
   return units.map(unit => {
-    let nearest = Infinity;
-    let facing: Facing = unit.faction === "ally" ? "up" : "down";
-    for (const other of units) {
-      if (unit.faction === other.faction || !isInBattle(other)) continue;
-      const distance = Math.abs(other.column - unit.column) + Math.abs(other.row - unit.row);
-      if (distance >= nearest) continue;
-      nearest = distance;
-      facing = faceToward(unit, other);
-    }
+    const facing = nearestFacing(unit, units);
     return facing === unit.facing ? unit : { ...unit, facing };
   });
 }

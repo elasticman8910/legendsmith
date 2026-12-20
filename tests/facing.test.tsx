@@ -111,6 +111,7 @@ test("a wall forces a different last step, and revealed Stealth permits passing 
 
 test("auto-wait keeps the route editable without selecting or spending anything", () => {
   const s = selectUnit(setup(), "fighter");
+  unit(s, "fighter").cooldowns.sweep = 0; // No ready area skill to prevent auto-wait.
   const moved = moveUnit(s, 2, 8);
   expect(moved.selectedUnitId).toBeNull();
   const changed = changeArrival(moved, tile(3,8));

@@ -1,3 +1,4 @@
+import { faceToward, frontTiles } from "./facing";
 import { beginChannel } from "./channel";
 import { clearOnFall } from "./status";
 import { resolveBattle } from "./resolution";
@@ -8,7 +9,16 @@ import { GRID } from "./placeUnits";
 
 export type Area = NonNullable<Skill["area"]>;
 
-export function areaTiles(centre: Tile, area: Area) {
+export function areaCentres(user: Tile, skill: Skill) {
+  const tiles = tilesWithin(user, skill.range);
+  return skill.area?.shape === "front" ? tiles.filter(t => distance(t, user) === 1) : tiles;
+}
+
+export function areaTiles(centre: Tile, area: Area, user?: Tile) {
+  if (area.shape === "front") {
+    if (!user || distance(user, centre) !== 1) return [];
+    return frontTiles({ column: user.column, row: user.row, facing: faceToward(user, centre) });
+  }
   return tilesWithin(centre, area.shape === "cross" ? 1 : area.size);
 }
 
@@ -26,8 +36,8 @@ export function tilesWithin(centre: Tile, range: number) {
 export function areaHits(state: BattleState, user: BattleUnit, skill: Skill, centre: Tile) {
   const { area, effect } = skill;
   if (!area || effect.type !== "damage") return [];
-  const radius = area.shape === "cross" ? 1 : area.size;
-  return state.units.filter(unit => isInBattle(unit) && distance(unit, centre) <= radius &&
+  const tiles = areaTiles(centre, area, user);
+  return state.units.filter(unit => isInBattle(unit) && tiles.some(t => distance(unit, t) === 0) &&
       (state.rules.friendly_fire || unit.faction !== user.faction))
     .sort((a, b) => a.row - b.row || a.column - b.column)
     .map(unit => skillImpact(user, unit, effect));
@@ -41,7 +51,8 @@ export function previewArea(state: BattleState, casterId: string, skillId: strin
       (user.faction === "ally" && user.id !== state.selectedUnitId)) return null;
   const { column, row } = centre;
   if (!Number.isInteger(column) || !Number.isInteger(row) || column < 0 || column >= GRID.columns ||
-      row < 0 || row >= GRID.rows || distance(user, centre) > skill.range) return null;
+      row < 0 || row >= GRID.rows || distance(user, centre) > skill.range ||
+      (skill.area.shape === "front" && distance(user, centre) !== 1)) return null;
 
   if (skill.channel) {
     const target = follow ? { kind: "unit" as const, unitId: follow } : { kind: "area" as const, centre };
@@ -61,8 +72,9 @@ export function resolveArea(state: BattleState, user: BattleUnit, skill: Skill, 
   const updates = new Map<string, BattleUnit>();
   const event: CastEvent = {
     type: "cast", ...(released && { released: true as const }), casterId, followUps: 0, turn: state.turn, skill: skill.name,
+    ...(skill.area?.shape === "front" && { facing: faceToward(user, centre) }),
     origin: { column: user.column, row: user.row },
-    centre: { column, row }, tiles: areaTiles(centre, skill.area!),
+    centre: { column, row }, tiles: areaTiles(centre, skill.area!, user),
     hits: hits.map(({ hit, damage, targetHpAfter }) => {
       const next = damagedUnit(state, hit, targetHpAfter);
       updates.set(hit.id, next);

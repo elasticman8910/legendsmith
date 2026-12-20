@@ -8,7 +8,10 @@ import BattleBack from "./BattleBack";
 import { Badge, Icon } from "./BattleIcon";
 import { goals } from "./battleGoals";
 import { latestEvent } from "./latestEvent";
-import { attackDamageText, attackText, label, lethalText } from "../src/translate/battleWords";
+import { AttackPanel } from "./AttackPanel";
+import { ShieldAim, ShieldChoice } from "./Shield";
+import { raiseShield } from "../src/engine/core/shield";
+import { faceToward } from "../src/engine/core/facing";
 import { summarizeBattle, type BattleSummary as Summary } from "../src/translate/battleSummary";
 import BattleSummary from "./BattleSummary";
 import { DOUBLE_TAP_MS, isDoubleTap, type GridTap } from "./gridTap";
@@ -25,7 +28,7 @@ import type { UnitFocus } from "../src/engine/scene/battle";
 import { attackOptions, attackUnit, previewAttack } from "../src/engine/core/combat";
 import { arrivalRoutes, changeArrival, moveUnit, undoableUnit, undoMove } from "../src/engine/core/movement";
 import {
-  allAlliesFinished, waitUnitById, type BattleState, onBoard, deselect, endPhase, selectUnit,
+  allAlliesFinished, waitUnit, waitUnitById, type BattleState, onBoard, deselect, endPhase, selectUnit,
 } from "../src/engine/core/battleState";
 
 const BattleGrid = dynamic(() => import("./BattleGrid"), { ssr: false });
@@ -70,7 +73,8 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   const result = state?.outcome ? summarizeBattle(state) : null;
   const dead = state && keyDeath(state);
   const options = state && selected ? attackOptions(state, selected.id) : [];
-  const aiming = approach || !!area || !!actionId || focus?.kind === "attack" || focus?.kind === "shortcut";
+  const direction = focus?.kind === "shield" ? focus.facing : null;
+  const aiming = !!direction || approach || !!area || !!actionId || focus?.kind === "attack" || focus?.kind === "shortcut";
   const preview = state && selected && focused && aiming && !actionId
     ? previewAttack(state, selected.id, focused.id) : null;
 
@@ -87,6 +91,13 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   }
   function onTile(column: number, row: number) {
     if (sheet || ask || approach || state?.phase !== "ally" || state.outcome) return;
+    if (focus?.kind === "wait") return setFocus(null);
+    if (direction && selected) {
+      previousTap.current = null;
+      if (Math.abs(column - selected.column) + Math.abs(row - selected.row) === 1)
+        setFocus({ kind: "shield", id: selected.id, facing: faceToward(selected, { column, row }) });
+      return;
+    }
     if (routing) {
       const changed = changeArrival(state, { column, row });
       if (changed !== state) {
@@ -193,7 +204,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
               </h2>
             ) : (
               <>
-                {ask && area && focus?.kind === "area" ? (
+                {direction && selected ? <ShieldAim unit={selected} facing={direction} /> : ask && area && focus?.kind === "area" ? (
                   <TargetBox focus={focus} skill={area} unit={ask} choose={setFocus} />
                 ) : approach && selected && focused && preview ? (
                   <ApproachBox user={selected} target={focused} preview={preview}
@@ -205,23 +216,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                 ) : shown?.downed && !aiming ? (
                   <DownPanel unit={shown} state={state} />
                 ) : preview && selected && focused ? (
-                  <div className={preview.friendly ? "attack-preview warning" : "attack-preview"} aria-live="polite">
-                    {preview.friendly && <strong><Icon name="warning" />Warning: an ally will be hit! </strong>}
-                    <div>
-                      {attackText(label(selected.name), label(focused.name), label(preview.hit.name), preview.hit !== focused)}
-                      {`: ${attackDamageText(preview)}`}
-                      {preview.secondDamage && preview.defeats ? " (0 HP left)" : null}
-                      {preview.defeats
-                        ? ", " + lethalText(selected.name, preview.hit.name, state.rules.defeat_rule === "downed", preview.hit.downCount)
-                        : ` (${preview.hit.hp} to ${preview.targetHpAfter} HP)`}
-                    </div>
-                    {!preview.friendly && (
-                      <div className="damage-bar" aria-hidden="true">
-                        <span style={{ width: preview.targetHpAfter / preview.hit.maxHp * 100 + "%" }} />
-                        <span style={{ width: (preview.hit.hp - preview.targetHpAfter) / preview.hit.maxHp * 100 + "%" }} />
-                      </div>
-                    )}
-                  </div>
+                  <AttackPanel selected={selected} focused={focused} preview={preview} downed={state.rules.defeat_rule === "downed"} />
                 ) : (
                   <div className="unit-info" aria-live="polite">
                     {aiming ? (
@@ -235,8 +230,8 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                 )}
                 {approach || ask ? null : aiming ? (
                   <div className="actions">
-                    <button className={cast?.friendly || preview?.friendly || actionPreview?.friendly ? "caution" : "primary"} disabled={!cast && !preview && !actionPreview}
-                      onClick={() => apply(cast?.result ?? actionPreview?.result ?? attackUnit(state, focused!.id))}>
+                    <button className={cast?.friendly || preview?.friendly || actionPreview?.friendly ? "caution" : "primary"} disabled={!direction && !cast && !preview && !actionPreview}
+                      onClick={() => apply(direction ? raiseShield(state, direction) : cast?.result ?? actionPreview?.result ?? attackUnit(state, focused!.id))}>
                       <Icon name="confirm" />Confirm
                     </button>
                     <button onClick={() => setFocus(null)}>
@@ -244,13 +239,17 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                     </button>
                   </div>
                 ) : (
-                  <BattleActions state={state} selected={selected} sheet={sheet}
+                  <BattleActions state={state} selected={selected} sheet={sheet || focus?.kind === "wait"}
                     canAttack={!!options.length} setFocus={setFocus} apply={apply} />
                 )}
                 {mark && !aiming && shown && <ChannelInfo mark={mark} state={state} />}
               </>
             )}
           </section>
+        )}
+        {focus?.kind === "wait" && selected && state && (
+          <ShieldChoice unit={selected} wait={() => apply(waitUnit(state))} cancel={() => setFocus(null)}
+            aim={() => setFocus({ kind: "shield", id: selected.id, facing: selected.facing })} />
         )}
         {sheet && state && selected && (
           <List user={selected} state={state} cancel={() => setFocus(null)}

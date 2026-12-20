@@ -40,7 +40,7 @@ test("Shield Bash rests on turn two, including at zero, then returns on turn thr
 test("a zero cooldown is stored on use and clears at the next own phase", () => {
   const { state, user, bash } = setup();
   const [skill] = skillsSchema.parse({
-    schema_version: "1.6", skills: [{ ...bash, id: "test_bash", cooldown: 0 }],
+    schema_version: "1.7", skills: [{ ...bash, id: "test_bash", cooldown: 0 }],
   }).skills;
   user.skills = [skill];
   const used = useSkill(state, skill.id, "grunt_1");

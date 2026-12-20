@@ -24,7 +24,7 @@ const panel = (state: BattleState, id: string) =>
   renderToStaticMarkup(<UnitDetails unit={unit(state, id)} inspecting phase={state.phase} />);
 
 test("the two new skills are self-only and have strict effect shapes", () => {
-  const accepts = (s: unknown) => skillsSchema.safeParse({ schema_version: "1.6", skills: [s] }).success;
+  const accepts = (s: unknown) => skillsSchema.safeParse({ schema_version: "1.7", skills: [s] }).success;
   for (const s of [skill("stealth"), skill("recovery")]) {
     expect(accepts(s)).toBe(true);
     expect(accepts({ ...s, range: 1 })).toBe(false);

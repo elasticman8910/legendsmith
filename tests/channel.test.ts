@@ -25,7 +25,7 @@ function start(s = setup(), target = area) {
 }
 
 test("skill registry allows a negative bonus and optional leash but rejects malformed combinations", () => {
-  const valid = (skill: unknown) => skillsSchema.safeParse({ schema_version: "1.6", skills: [skill] }).success;
+  const valid = (skill: unknown) => skillsSchema.safeParse({ schema_version: "1.7", skills: [skill] }).success;
   expect(valid(shot)).toBe(true);
   expect(valid({ ...fire, max_range: 3 })).toBe(true);
   for (const bad of [{ ...shot, max_range: 2 }, { ...fire, area: undefined }, { ...fire, silence: true },

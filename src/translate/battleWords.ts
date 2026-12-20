@@ -68,9 +68,13 @@ export function wasDefeated(name: string) {
   return name === "You" ? "You were defeated" : name + " was defeated";
 }
 
-export function castText(name: string, skill: string, count: number) {
-  const action = name === "You" ? "You cast" : label(name) + " casts";
-  return action + " " + skill + ": " + (count ? count + " hit" : "Hits no one");
+export function useText(name: string, skill: string) {
+  return label(name) + (name === "You" ? " use " : " uses ") + skill;
+}
+
+export function castText(name: string, skill: string, count: number, front = false) {
+  const action = front ? useText(name, skill) : (name === "You" ? "You cast " : label(name) + " casts ") + skill;
+  return action + ": " + (count ? count + " hit" : "Hits no one");
 }
 
 export function channelText(name: string, skill: string, followed?: string, self = false) {

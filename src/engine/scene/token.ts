@@ -102,7 +102,7 @@ function checkBadge(ctx: Context) {
 }
 
 // The scene translates to the top left of a 120px tile before drawing.
-export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, inspected: boolean) {
+export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, inspected: boolean, shieldPreview = false) {
   if (unit.downed) {
     ctx.save();
     ctx.translate(50, 55);
@@ -142,7 +142,7 @@ export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, ins
     ctx.stroke();
     ctx.setLineDash([]);
   }
-  if (unit.recovery || unit.stealth?.bonus) stanceBadge(ctx, unit);
+  if (unit.recovery || unit.stealth?.bonus || unit.shield || shieldPreview) stanceBadge(ctx, unit);
 }
 
 function stanceBadge(ctx: Context, unit: BattleUnit) {
@@ -150,7 +150,7 @@ function stanceBadge(ctx: Context, unit: BattleUnit) {
   ctx.translate(unit.column === 9 ? 92 : 107, unit.row === 0 ? 26 : 4);
   ctx.beginPath();
   ctx.arc(0, 0, 24, 0, 2 * Math.PI);
-  ctx.fillStyle = unit.recovery ? "#6fd08a" : "#c9c2ff";
+  ctx.fillStyle = unit.recovery ? "#6fd08a" : unit.stealth?.bonus ? "#c9c2ff" : "#cfd6e6";
   ctx.strokeStyle = "#0b0c11";
   ctx.lineWidth = 5;
   ctx.fill();
@@ -159,6 +159,9 @@ function stanceBadge(ctx: Context, unit: BattleUnit) {
   if (unit.recovery) {
     ctx.lineWidth = 8;
     ctx.stroke(new Path2D("M-12 0H12 M0 -12V12"));
+  } else if (!unit.stealth?.bonus) {
+    ctx.fillStyle = "#1a2233";
+    ctx.fill(new Path2D("M0 -17L14 -12V-2Q14 10 0 18Q-14 10 -14 -2V-12Z"));
   } else {
     ctx.stroke(new Path2D("M-16 0Q0 -19 16 0Q0 19 -16 0Z M-11 14L11 -14"));
   }
@@ -220,7 +223,7 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
   ctx.globalAlpha = 1;
   if (finished) {
     ctx.save();
-    if (unit.recovery || unit.stealth?.bonus) ctx.translate(-73, 0);
+    if (unit.recovery || unit.stealth?.bonus || unit.shield) ctx.translate(-73, 0);
     if (variant) {
       ctx.translate(32, 0);
       ctx.scale(.72, .72);

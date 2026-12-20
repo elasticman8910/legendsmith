@@ -96,12 +96,12 @@ Start requires exactly one distinct zone tile per ally. Only allied coordinates 
 
 ### Facing and routes
 
-Each unit has a runtime `facing` of `up` (toward row 0), `down`, `left` or `right`. The config, event log and summary stay unchanged. The front tiles are the tile ahead and its two lateral neighbours. The rear tiles mirror them behind the unit. Both sets omit off-board tiles.
+Each unit has a runtime `facing` of `up` (toward row 0), `down`, `left` or `right`. Sweep records its facing on the internal cast event. The config and summary stay unchanged. The front tiles are the tile ahead and its two lateral neighbours. The rear tiles mirror them behind the unit. Both sets omit off-board tiles.
 
 - At battle start, after any reveal, face the nearest standing opponent by column plus row distance. Break ties in unit order. Turn along the larger axis, vertically on a tie. With no opponent, allies face up and enemies down.
 - Both sides take a shortest legal route and face the last step. Prefer a final step along the larger displacement axis, vertically for equal distances. Undo restores the previous facing.
 - An ally with an undoable move and no action spent can change its arrival side, including after automatic Wait. The last step must come from an empty adjacent tile reachable from the original start with one step to spare. Use a shortest route through that tile, including normal pass-through and Stealth rules. Changing sides costs nothing. Double-tap approaches and enemy moves use only the default route.
-- Attacks, skills and items face the aimed unit or tile at use time, even on interception. Use the larger axis and keep the current axis on exact diagonals. Self-use, waiting, taking a hit, being pushed or receiving an effect preserve facing. Facing has no effect on damage, targeting or enemy decisions.
+- Attacks, skills and items face the aimed unit or tile at use time, even on interception. Use the larger axis and keep the current axis on exact diagonals. Self-use, waiting, taking a hit, being pushed or receiving an effect preserve facing. Sweep uses the front tiles for its arc. Raise Shield protects against physical hits arriving through those tiles.
 
 ### Team turns
 
@@ -237,9 +237,9 @@ translator prompt is generated FROM these files — never hand-written separatel
 or they will drift apart.
 
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
-- `data/unit_roster.json` (1.7) — units, roles, stats and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
+- `data/unit_roster.json` (1.8) — units, roles, stats and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.0) — unique id, name, single-line description, range and heal or revive effect. All three starting items have range one. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.6) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use.
+- `data/skills_registry.json` (1.7) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -272,7 +272,7 @@ Spend one action and record one internal attack event with `damage` for the firs
 
 Damage effects require exactly one of the four field combinations below. Extra fields and mixed forms are invalid.
 
-Range and cooldown are nonnegative. Recovery and Stealth require zero range. Healing may also use zero range for self.
+Range and cooldown are nonnegative. Recovery, Stealth and Raise Shield require zero range. Healing may also use zero range for self.
 Single-target damage follows attack range counting, interception and friendly fire. Apply
 the effect to the actual hit unit and resolve goals just as for attacks.
 
@@ -284,15 +284,24 @@ the effect to the actual hit unit and resolve goals just as for attacks.
 | `damage` | Physical `fraction` above zero through one | Guard and HP Guard use `guard_bash` at half damage, range 1, cooldown 1 |
 | `heal` | `scale: "magic"` heals another injured standing ally by the caster’s Magic, capped at max HP | Acolyte and Magic Acolyte use `mend` at range 1, cooldown 1 |
 | `heal` | Positive integer `amount` for an injured standing ally, capped at max HP | Hero's Second Wind heals self for 8, cooldown 2 |
+| `shield` | Damage multiplier `fraction` above zero through one, with `"end_turn": true` on the skill | Guard and HP Guard use `raise_shield` with 0.5, cooldown 0 |
 | `recovery` | `fraction` above zero through one of maximum HP | Monk and Defense Monk use `recovery` with 0.2, cooldown 0 |
 | `stealth` | Positive `bonus` applied to each ordinary hit | Scout and Attack Scout use `stealth` with 0.5, cooldown 1 |
 | `revive` | `fraction` above zero through one of a downed ally's max HP, rounded to nearest integer with halves up and a minimum of 1 | Every original ally has Field Dressing at 25%, range 1, cooldown 1 |
 
 For fractional damage, calculate one ordinary physical hit including its minimum. Multiply by the fraction, round halves up, and keep at least 1. Apply channeling vulnerability last. Skills never earn a second hit.
 
-Only a single-target damage skill may add `"push": 1` beside its effect. After damage, move a standing target one tile directly away from the user unless the destination is off the board or occupied by a standing or downed unit. Preserve the target’s move, action, cooldowns and channel. A spell following the target moves with it. Resolve exits and goals once after the push. The internal attack event records whether the push succeeded. A scaled heal records the actual HP restored.
+Only a single-target damage skill may add `"push": 1` beside its effect. After damage, move a standing target one tile directly away from the user unless the target has its shield raised or the destination is off the board or occupied by a standing or downed unit. Preserve the target’s move, action, cooldowns and channel. A spell following the target moves with it. Resolve exits and goals once after the push. The internal attack event records whether the push succeeded. A scaled heal records the actual HP restored.
 
 An enemy Guard substitutes Shield Bash for its chosen attack only if ready, the target is adjacent to another standing caster on the Guard’s side and the landing tile is free. Enemies do not use Mend.
+
+### Raise Shield
+
+Only a shield skill carries `end_turn`. A Guard with an unused action and the skill available can choose a facing and raise its shield instead of waiting. This finishes the unit and uses the normal Wait undo window. Undo lowers the shield and restores the previous facing, including the starting tile and facing if the Guard moved. A fall or the start of its next own phase removes the shield.
+
+An adjacent attacker, including a diagonal one, strikes from its tile. For longer shots use the last tile on the shot path before the actual hit, including interceptions. If that tile is in the defender’s front three, halve each physical hit separately after skill or Stealth adjustments and before channeling vulnerability. Round halves up with a minimum of 1. This includes Sweep and both Shield Bash skills. Magic attacks and spells bypass the shield. A raised shield prevents pushes from any direction.
+
+Enemies compare actual damage from each candidate attack tile. An enemy Guard ending its turn with the skill available and its action unused raises the shield toward the nearest standing opponent.
 
 ### Recovery and Stealth
 
@@ -307,16 +316,17 @@ Both skills target the user and spend its action. At each own phase start apply 
 
 A damage skill may add one of these strict `area` objects alongside its `effect`.
 
+- `{"shape":"front"}` requires an instant skill at range 1. Aim at an on-board orthogonal neighbour. Turn toward it and hit the three front tiles, including hidden units. Fighter and Speed Fighter use `sweep` with physical fraction 0.75 and cooldown 1.
 - `{"shape":"cross"}` covers the centre and the four orthogonal neighbours.
 - `{"shape":"radius","size":2}` covers tiles whose column and row distances sum to at most two (13 tiles away from edges, including the centre). Size is a positive integer.
 
-Clip to the board. Any tile within range can be the centre, including an empty tile or the caster’s tile. Ignore sight and interception. Apply the ordinary skill amount or bonus to every standing unit in the shape, including the caster. With friendly fire off, skip the caster’s whole side. Ignore downed units. Record one cast with hits ordered by row then column. Apply all HP changes together before resolving exits, deaths and objectives once. The summary uses the existing fate and key event fields. The cast spends the usual action and cooldown even when it hits nobody.
+Clip to the board. For a cross or radius, any tile within range can be the centre, including an empty tile or the caster’s tile. Ignore sight and interception. Apply the skill’s damage effect to every standing unit in the shape, including the caster. With friendly fire off, skip the caster’s whole side. Ignore downed units. Record one cast with hits ordered by row then column. Apply all HP changes together before resolving exits, deaths and objectives once. The summary uses the existing fate and key event fields. The cast spends the usual action and cooldown even when it hits nobody.
 
 Flame Cross deals magical damage with power 0 in a cross at range 4 with cooldown 1. The original Mage, Bandit Mage and new class Mage have it. Only the original Mage also has Field Dressing.
 
 An enemy compares each ready instant area skill from each legal standing tile with the highest scoring ordinary attack. Count HP actually lost plus 20 per unit reduced to zero. Add for opponents and subtract for the enemy’s own side. Reject centres hitting more of the caster’s side than opponents. Cast only for a strict improvement above zero and any ordinary attack. Break cast ties by fewest steps, standing row then column, skill list order, then centre row and column. Normal action order applies after casting.
 
-### Channels and silence (skills registry 1.6)
+### Channels and silence (skills registry 1.7)
 
 A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a positive integer. Only a channel may specify a nonnegative integer `max_range`. Only single-target damage accepts `"silence": true`. The battle config and outbound summary shapes stay unchanged.
 

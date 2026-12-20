@@ -37,6 +37,7 @@ function UnitSheet({ member, back }: { member: Row; back: () => void }) {
       <h2>Skills</h2>
       {role.skills.map(id => {
         const skill = skillsById.get(id)!;
+        if (skill.end_turn) return null;
         return <div className="sheet-skill" key={id}><Icon name="skills" />
           <span><b>{skill.name}</b><small>{skill.description}</small></span>
         </div>;

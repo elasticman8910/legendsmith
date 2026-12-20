@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.7",
+  "schema_version": "1.8",
   "units": [
     {
       "id": "unit_hero_swordsman",
@@ -81,12 +81,12 @@
     },
     {
       "id": "unit_fighter", "name": "Fighter", "role": "melee",
-      "attack_type": "physical", "skills": [],
+      "attack_type": "physical", "skills": ["sweep"],
       "stats": {"hp": 60, "attack": 22, "defense": 6, "move": 4, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
     },
     {
       "id": "unit_guard", "name": "Guard", "role": "melee",
-      "attack_type": "physical", "skills": ["guard_bash"],
+      "attack_type": "physical", "skills": ["guard_bash", "raise_shield"],
       "stats": {"hp": 60, "attack": 16, "defense": 12, "move": 3, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
     },
     {
@@ -111,12 +111,12 @@
     },
     {
       "id": "unit_fighter_speed", "name": "Speed Fighter", "role": "melee",
-      "attack_type": "physical", "skills": [],
+      "attack_type": "physical", "skills": ["sweep"],
       "stats": {"hp": 60, "attack": 19, "defense": 6, "move": 4, "range": 1, "magic": 16, "resistance": 6, "speed": 9}
     },
     {
       "id": "unit_guard_hp", "name": "HP Guard", "role": "melee",
-      "attack_type": "physical", "skills": ["guard_bash"],
+      "attack_type": "physical", "skills": ["guard_bash", "raise_shield"],
       "stats": {"hp": 90, "attack": 16, "defense": 9, "move": 3, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
     },
     {
