@@ -19,13 +19,22 @@ Under Facing in The battle, show “Level” and six buttons in one row, 1, 5, 1
 
 Show all twelve members in file order. Each row has the bold roster name and “Move N · Range N”. Show “N chosen · up to 4”. No member is required. Disable the last remaining tick and disable unticked boxes at four. The first visit selects Fighter, Guard, Scout and Mage. The unit sheet shows “Level N” beside the roster name and stats for that level, including for unticked members.
 
-**To formation** is the only gold action. The chosen lineup determines who moves first. Start battle remembers the picks and level together on this browser for this battle. Trying again keeps both. Returning through Battles opens Prepare with the last lineup and level played. Invalid picks restore the original four. A missing or invalid level defaults to 1 and preserves valid picks from earlier visits.
+**To formation** is the only gold action. The chosen lineup determines who moves first. Start battle remembers the picks, level and all twelve training allocations together on this browser for this battle. Trying again keeps them. Returning through Battles restores them on Prepare. A missing or invalid allocation restores the preset for that unit only. Invalid picks restore the original four. A missing or invalid level defaults to 1 and preserves valid picks from earlier visits.
 
 In formation and battle, keep the original level 1 heading. At higher levels show “Fighter · Lv 20 · HP 136/136” on one line. Move “Inspecting” beside the facing on inspected units at these levels to leave room for the full name.
 
 ## Unit sheet
 
-Tap anywhere on a row outside its checkbox to open the sheet, even for an unselected or required member. Show the character name and class in the header. The Stats panel has two rows of three values, HP, Attack, Defense, Magic, Resist and Speed. Move and Range follow. For units with a training preset, add one read-only line below Move and Range, for example “Training: Attack · 11 points”. Use the full stat name with an initial capital, except for “HP”. Show the points at the chosen level and include their effect in the displayed stats. Omit the line for units without training. Show every skill name and description in a read-only Skills panel. Prepare returns to the same selection.
+Tap anywhere on a row outside its checkbox to open the sheet, even for an unselected or required member. Show the character name and class in the header. The Stats panel has two rows of three values, HP, Attack, Defense, Magic, Resist and Speed. Move and Range follow. Show every skill name and description in a read-only Skills panel. Prepare returns to the same selection.
+
+## Training picker
+
+Use tabs A, B and C of `reference/training-picker-mockup.html` for preset, split and unspent points. Only trained members of a standalone party get this section between Stats and Skills. Unticked units can also be edited. Story sheets stay read-only.
+
+- Show “Training” and “N points at level L”. List HP, Attack, Magic, Defense, Resist and Speed in that order. Show “+1 each” except for HP, where one point adds body HP divided by six. Show fractional worth to one decimal place, for example “+8.3 each”.
+- Each row has a minus, a point count and a plus. Disable minus at zero and all plus buttons when the budget is spent. Highlight allocated rows in gold. Update stats on every tap, with a gold edge and “+N trained” for each stat with points. N counts points, including for HP.
+- Show “N left to place” and Reset. Reset restores this unit’s current-level preset. Unspent points turn the count amber and add “· N points unspent” in amber after Move and Range on Prepare. The player can still go to formation.
+- When the level changes, presets follow the new budget. Keep custom counts and leave any extra points unspent. If over budget, remove one point at a time from the largest count, using the earlier row for ties.
 
 ## Phone layout
 
