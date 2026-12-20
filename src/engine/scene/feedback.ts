@@ -9,7 +9,7 @@ type Context = CanvasRenderingContext2D;
 
 export function doubleTargets(state: BattleState, user: BattleUnit, hits: BattleUnit[]) {
   if (!state.rules.second_hit) return [];
-  return [...new Set(hits)].filter(hit => hitResult(user, hit, true).secondDamage);
+  return [...new Set(hits)].filter(hit => !hit.stealth?.hidden && hitResult(user, hit, true).secondDamage);
 }
 
 export function doubleBadge(ctx: Context, unit: BattleUnit) {
@@ -69,6 +69,9 @@ export function feedbackSince(previous: BattleState, state: BattleState) {
           pops.push({ unit, amount: -hit.secondDamage, delay: 250 });
         }
       }
+    } else if (event.type === "recovered") {
+      const unit = state.units.find(u => u.id === event.unitId)!;
+      pops.push({ unit, amount: event.healed, delay: 0 });
     } else if (event.type === "heal" || event.type === "item" || event.type === "revive") {
       const unit = state.units.find(u => u.id === event.targetId)!;
       const before = previous.units.find(u => u.id === unit.id)!;

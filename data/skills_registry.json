@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.5",
+  "schema_version": "1.6",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -47,6 +47,16 @@
       "id": "guard_bash", "name": "Shield Bash",
       "description": "Half damage and push back 1 · range 1",
       "range": 1, "effect": { "type": "damage", "fraction": 0.5 }, "push": 1, "cooldown": 1
+    },
+    {
+      "id": "recovery", "name": "Recovery",
+      "description": "Enter a stance that heals you each turn",
+      "range": 0, "effect": { "type": "recovery", "fraction": 0.2 }, "cooldown": 0
+    },
+    {
+      "id": "stealth", "name": "Stealth",
+      "description": "Hide until your next turn, then strike harder",
+      "range": 0, "effect": { "type": "stealth", "bonus": 0.5 }, "cooldown": 1
     }
   ]
 }

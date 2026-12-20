@@ -228,9 +228,9 @@ translator prompt is generated FROM these files — never hand-written separatel
 or they will drift apart.
 
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
-- `data/unit_roster.json` (1.6) — units, roles, stats and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
+- `data/unit_roster.json` (1.7) — units, roles, stats and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.0) — unique id, name, single-line description, range and heal or revive effect. All three starting items have range one. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.5) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use.
+- `data/skills_registry.json` (1.6) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -263,7 +263,7 @@ Spend one action and record one internal attack event with `damage` for the firs
 
 Damage effects require exactly one of the four field combinations below. Extra fields and mixed forms are invalid.
 
-Range and cooldown are nonnegative. Only healing allows zero range, for self.
+Range and cooldown are nonnegative. Recovery and Stealth require zero range. Healing may also use zero range for self.
 Single-target damage follows attack range counting, interception and friendly fire. Apply
 the effect to the actual hit unit and resolve goals just as for attacks.
 
@@ -275,6 +275,8 @@ the effect to the actual hit unit and resolve goals just as for attacks.
 | `damage` | Physical `fraction` above zero through one | Guard and HP Guard use `guard_bash` at half damage, range 1, cooldown 1 |
 | `heal` | `scale: "magic"` heals another injured standing ally by the caster’s Magic, capped at max HP | Acolyte and Magic Acolyte use `mend` at range 1, cooldown 1 |
 | `heal` | Positive integer `amount` for an injured standing ally, capped at max HP | Hero's Second Wind heals self for 8, cooldown 2 |
+| `recovery` | `fraction` above zero through one of maximum HP | Monk and Defense Monk use `recovery` with 0.2, cooldown 0 |
+| `stealth` | Positive `bonus` applied to each ordinary hit | Scout and Attack Scout use `stealth` with 0.5, cooldown 1 |
 | `revive` | `fraction` above zero through one of a downed ally's max HP, rounded to nearest integer with halves up and a minimum of 1 | Every original ally has Field Dressing at 25%, range 1, cooldown 1 |
 
 For fractional damage, calculate one ordinary physical hit including its minimum. Multiply by the fraction, round halves up, and keep at least 1. Apply channeling vulnerability last. Skills never earn a second hit.
@@ -282,6 +284,15 @@ For fractional damage, calculate one ordinary physical hit including its minimum
 Only a single-target damage skill may add `"push": 1` beside its effect. After damage, move a standing target one tile directly away from the user unless the destination is off the board or occupied by a standing or downed unit. Preserve the target’s move, action, cooldowns and channel. A spell following the target moves with it. Resolve exits and goals once after the push. The internal attack event records whether the push succeeded. A scaled heal records the actual HP restored.
 
 An enemy Guard substitutes Shield Bash for its chosen attack only if ready, the target is adjacent to another standing caster on the Guard’s side and the landing tile is free. Enemies do not use Mend.
+
+### Recovery and Stealth
+
+Both skills target the user and spend its action. At each own phase start apply these status changes before releasing channels.
+
+- Recovery starts without a heal. On subsequent starts restore the current share of maximum HP, rounded to the nearest integer with halves up, at least 1 and capped at missing HP. Halve the share itself after each tick, including at full HP. Log the HP actually gained when positive. Moving, waiting, surviving damage and silence keep the stance. An attack, any other skill, an item or a fall ends it. Recovery cannot restart while active. Re-entry resets the share.
+- Stealth hides the unit until its next own phase. Opponents cannot choose it for an attack, single-target skill or following channel. Its own side may still choose it under the ordinary targeting rules. Shots pass over it. It occupies its tile normally and takes area damage. Surviving damage preserves hiding.
+- On reveal the unit may pass through opponents for this phase, even after attacking. All stopping tiles must be empty. Increase each hit of its first ordinary attack by the bonus, rounding halves up before channeling vulnerability. Check survival after the boosted first hit and use the usual second-hit rule. Skills get no bonus. Unused benefits expire at phase end.
+- Enemies pursue visible opponents. When all standing opponents are hidden, approach the nearest by grid distance, breaking ties in unit order, and wait. Otherwise an enemy without an attack moves as usual and uses ready Stealth, or ready Recovery at half HP or less. An available ordinary attack takes priority over either skill.
 
 ### Area damage
 
@@ -296,11 +307,11 @@ Flame Cross deals magical damage with power 0 in a cross at range 4 with cooldow
 
 An enemy compares each ready instant area skill from each legal standing tile with the highest scoring ordinary attack. Count HP actually lost plus 20 per unit reduced to zero. Add for opponents and subtract for the enemy’s own side. Reject centres hitting more of the caster’s side than opponents. Cast only for a strict improvement above zero and any ordinary attack. Break cast ties by fewest steps, standing row then column, skill list order, then centre row and column. Normal action order applies after casting.
 
-### Channels and silence (skills registry 1.5)
+### Channels and silence (skills registry 1.6)
 
 A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a positive integer. Only a channel may specify a nonnegative integer `max_range`. Only single-target damage accepts `"silence": true`. The battle config and outbound summary shapes stay unchanged.
 
-- Firestorm has range 4, radius 2, magical power 2, one channel turn and cooldown 2. Flame Cross remains instant. Choose a centre in range or any standing unit in range, including an ally or the caster. Area casts ignore sight.
+- Firestorm has range 4, radius 2, magical power 2, one channel turn and cooldown 2. Flame Cross remains instant. Choose a centre in range or a targetable standing unit in range, including an ally or the caster. Area casts ignore sight.
 - Starting spends the action immediately. The caster can move and wait but cannot attack or use skills or items. During that phase Undo can return the action and remove the cooldown and marks. Undo a move after the start separately first.
 - At the start of each caster-side phase, before actions, reduce remaining turns and resolve due spells in start order. Fixed centres stay put. A unit centre tracks its position or fall tile. Only a followed unit beyond the optional maximum range causes a fizzle. Release ends the channel and uses simultaneous area damage, including friendly fire when enabled. Ignore downed units.
 - Multiply incoming damage to a channeling unit by 1.5 after bonuses and the minimum, rounding up. A fall or silence breaks the channel without a refund. All exits use `endChannel`. A revival never restores a spell.

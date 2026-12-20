@@ -4,13 +4,14 @@ import { endPhase, selectUnit, waitUnit } from "../src/engine/core/battleState";
 import { attackUnit } from "../src/engine/core/combat";
 import { nextEnemyAction } from "../src/engine/core/enemy";
 import { formationTap, openFormation, startBattle } from "../src/engine/core/formation";
+import { useSkill } from "../src/engine/core/skills";
 import { moveUnit } from "../src/engine/core/movement";
 import { prepareBattle } from "../src/translate/prepareBattle";
 
-test("The Proving Ground can be won on turn 13 from a left-side formation", () => {
+test("The Proving Ground can be won on turn 15 with a Stealth opener", () => {
   const initial = prepareBattle("the-proving-ground")!.initialState!;
   let formation = openFormation(initial);
-  for (const [column, to, row] of [[3,2,8], [4,3,8], [5,2,9], [6,4,9]]) {
+  for (const [column, to, row] of [[3,5,8], [4,4,8], [6,2,9]]) {
     formation = formationTap(formationTap(formation, { column, row: 9 }), { column: to, row });
   }
   let state = startBattle(initial, formation)!;
@@ -45,35 +46,36 @@ test("The Proving Ground can be won on turn 13 from a left-side formation", () =
     state = waitUnit(after);
   }
 
+  state = useSkill(selectUnit(state, "scout"), "stealth", "scout");
+  expect(state.log.at(-1)).toMatchObject({ type: "stealth", unitId: "scout" });
+  state = waitUnit(state);
   nextTurn();
-  act("mage", [5,5], [4,7]);
-  act("guard", "scout", [4,6]);
-  act("fighter", "scout", [3,5]);
+  act("scout", "mage", [5,4]);
+  act("mage", [2,3], [2,7]);
   nextTurn();
-  act("guard", "scout", [5,5]);
-  act("fighter", "mage", [3,3]);
+  act("mage", "scout", [1,6]);
+  act("fighter", "scout", [2,7]);
+  act("guard", "scout", [3,6]);
+  act("scout", "mage");
+  nextTurn();
+  act("mage", [2,5], [1,8]);
+  act("guard", "fighter", [1,6]);
+  act("fighter", "fighter", [0,5]);
+  nextTurn();
+  act("guard", "fighter");
   act("mage", "guard", [2,6]);
-  act("scout", "fighter", [3,5]);
+  act("fighter", "guard");
   nextTurn();
-  act("guard", "monk", [4,4]);
-  act("mage", [2,4], [4,6]);
-  act("scout", "mage", [1,4]);
+  act("guard", "guard", [2,4]);
+  act("fighter", "monk");
   nextTurn();
-  act("mage", "guard", [2,7]);
-  act("guard", "monk", [3,4]);
-  nextTurn();
-  act("mage", [2,7], [1,9]);
-  act("guard", "fighter", [3,6]);
-  nextTurn();
-  act("guard", "monk", [1,7]);
-  act("mage", "monk", [0,9]);
-  nextTurn();
-  act("guard", "monk", [1,8]);
-  for (let turn = 9; turn <= 12; turn++) {
+  act("guard", "monk", [1,4]);
+  act("fighter", "monk", [0,3]);
+  for (let turn = 8; turn <= 14; turn++) {
     nextTurn();
     act("guard", "monk");
   }
   nextTurn();
-  act("guard", "monk", [0,7]);
-  expect(state).toMatchObject({ turn: 13, outcome: "victory" });
+  act("guard", "monk", [0,5]);
+  expect(state).toMatchObject({ turn: 15, outcome: "victory" });
 });

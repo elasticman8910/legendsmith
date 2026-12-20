@@ -77,7 +77,8 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   const finished = state?.phase === "ally" && !state.outcome && allAlliesFinished(state);
   const event = state?.log.at(state.outcome ? -2 : -1);
   const actorId = event?.type === "cast" ? event.casterId : event?.type === "attack" ? event.attackerId
-    : event?.type === "fled" || (event?.type === "heal" && event.healed !== undefined) ? event.unitId : null;
+    : event?.type === "stealth" || event?.type === "recovery" || event?.type === "recovered"
+    || event?.type === "fled" || (event?.type === "heal" && event.healed !== undefined) ? event.unitId : null;
   const actor = state?.units.find(unit => unit.id === actorId);
 
   function apply(next: BattleState | null) {
@@ -242,7 +243,11 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
         {sheet && state && selected && (
           <List user={selected} state={state} cancel={() => setFocus(null)}
             choose={actionId => {
-              if (focus.kind === "skills" && selected.skills.find(s => s.id === actionId)?.area) {
+              const skill = focus.kind === "skills" ? selected.skills.find(s => s.id === actionId) : undefined;
+              if (skill?.effect.type === "recovery" || skill?.effect.type === "stealth") {
+                return setFocus({ kind: "skill", id: selected.id, actionId });
+              }
+              if (skill?.area) {
                 return setFocus({ kind: "area", id: null, actionId, centre: null });
               }
               setFocus({ kind: focus.kind === "items" ? "item" : "skill", id: null, actionId });

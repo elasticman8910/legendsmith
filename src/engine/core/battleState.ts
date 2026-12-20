@@ -1,5 +1,5 @@
 import { advanceChannels, type Channel, type ChannelEvent } from "./channel";
-import { expireSilences, type StatusEvent } from "./status";
+import { startStatuses, endStatuses, type StatusEvent } from "./status";
 import type { Bag } from "../../translate/itemRegistry";
 import type { BattleConfig } from "../../translate/battleConfig";
 import type { loadRegistries } from "../../translate/registries";
@@ -25,6 +25,8 @@ export type BattleUnit = {
   skills: Skill[];
   channel?: Channel;
   silencePhases?: number;
+  recovery?: number;
+  stealth?: { hidden: boolean; bonus: number };
   // An entry blocks this phase. Its value counts additional unavailable own turns.
   cooldowns: Record<string, number>;
   downed: boolean;
@@ -231,7 +233,7 @@ export function allAlliesFinished(state: BattleState) {
 
 export function endPhase(state: BattleState): BattleState {
   if (state.outcome) return state;
-  state = expireSilences(state);
+  state = endStatuses(state);
   if (state.rules.defeat_rule === "downed") {
     state = tickDowned(state);
     if (state.outcome) return state;
@@ -251,12 +253,12 @@ export function endPhase(state: BattleState): BattleState {
     }
     return { ...unit, cooldowns, hasActed: false, hasMoved: false, hasAttacked: false, movedFrom: null };
   });
-  return advanceChannels({
+  return advanceChannels(startStatuses({
     ...state,
     turn: turnComplete ? state.turn + 1 : state.turn,
     phase,
     selectedUnitId: null,
     undoableUnitId: null,
     units,
-  });
+  }));
 }

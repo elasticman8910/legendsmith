@@ -32,7 +32,7 @@ Built and playable. All rules are pure code in src/engine/core/.
 - Grid: 10 by 10. Enemies start on the top rows. By default the player arranges allies on the bottom rows.
 - Turns: The side with the higher average Speed after stat modifiers opens every turn. The player wins ties. The opening order is fixed at battle start, even if units later fall. A turn ends after both sides have acted. Survival goals count complete turns.
 - Units have HP, Attack, Defense, Magic, Resistance, Speed, Move and Range. Battle configs may multiply these per unit. Speed determines which side opens, with no effect on individual actions or accuracy.
-- Movement: up, down, left, right. Units pass through their own side, are blocked by the other side, and cannot stop on an occupied tile. The last move or wait can be undone until another unit acts; attacks, instant skills and item uses can never be undone.
+- Movement: up, down, left, right. Units pass through their own side, are blocked by the other side except on the turn after hiding, and cannot stop on an occupied tile. The last move or wait can be undone until another unit acts; attacks, instant skills and item uses can never be undone.
 - Physical damage uses Attack plus any skill bonus (at least 1) against Defense. Magical damage uses Magic plus spell power against Resistance. Subtract the defending value from the attacking value, with a minimum of one quarter of the attacking value rounded up and at least 1 damage. Flat skills like the Knight’s Shield Bash deal their stated amount. Apply channeling vulnerability last.
 - Range: column distance plus row distance. Distance 1 is melee. Distance 2 or more is ranged.
 - At 0 HP the defeat rule determines whether the unit leaves or goes down. A unit can also flee when a trigger says so, for example when its HP drops below a set share.
@@ -66,7 +66,7 @@ Rules that can differ from game to game live in one rules object, separate from 
 - second_hit defaults to off and stays off in story battles. The six new classes and the second hit apply only where this rule is on.
 - defeat_rule defaults to Fainted, where defeated units leave immediately. Death kills immediately. In Downed each unit starts with a count of three for the whole battle. It spends one immediately on falling and one whenever its own side finishes a phase with it still down. At zero it dies immediately. The count never refills during a battle. Downed units count for defeat goals immediately, but only death triggers a death goal. If nobody stands on a side, all its downed units die. Victory saves allies still down.
 - action_order: "free". Each unit may move once and attack, use a skill or use an item once per turn, in either order. The other value, "move_then_attack", ends the unit's turn when it spends its action.
-- line_of_sight: on. A ranged attack hits the first unit standing in the straight line between attacker and target. Melee attacks are never blocked.
+- line_of_sight: on. A ranged attack hits the first visible unit standing in the straight line between attacker and target. Melee attacks are never blocked.
 - friendly_fire: on. A unit may aim at its own side, and a blocked shot can hit its own side. When off, own-side units cannot be aimed at and shots that would hit them are not offered.
 - unit_commitment: on. Once a unit has moved or spent its action, the player cannot switch to another unit until it finishes. When off, the player may switch away from a unit that has spent its action but not moved.
 
@@ -81,6 +81,12 @@ The enemy always brings a Fighter, Guard, Scout, Mage and Monk. Every enemy in a
 Acolyte and Magic Acolyte can cast Mend on another adjacent, injured, standing ally. It restores the caster’s Magic in HP up to the target’s maximum. Enemies do not use Mend.
 
 Guard and HP Guard have their own Shield Bash. Halve one physical hit including its minimum, round halves up, keep at least 1 damage, then apply channeling vulnerability. Push a surviving target one tile directly away if the tile is on the board and free of standing and downed units. The push costs the target nothing and preserves channels, including spells following the target. Check exits and goals after the push. An enemy Guard uses a ready bash instead of its chosen attack only when the target stands beside another standing caster on the Guard’s side and the push has room. Both new skills have a one-turn cooldown.
+
+Monk and Defense Monk can spend an action on Recovery. Starting the stance heals nothing. At the start of each later phase of their side they heal 20% of maximum HP, then 10%, then 5%, continuing to halve the share. Round halves up, with a minimum of 1 and a cap at full HP. Moving, waiting and silence preserve Recovery. Attacking, using another skill or item, or falling ends it. Recovery has cooldown zero and can only restart after the stance ends.
+
+Scout and Attack Scout can spend an action on Stealth, with a one-turn cooldown. Until their next phase they still occupy their tiles but opponents cannot pick them as targets. Friendly targeting remains available. Shots pass over hidden units and area damage still hits them without revealing survivors. In their next phase they can move through opponents and must stop on an empty tile. Each hit of their first ordinary attack deals 50% more, rounded halves up. The movement benefit lasts the entire phase. Skills gain no damage and unused benefits expire.
+
+When no attack is available, an enemy Scout hides after moving if ready. An enemy Monk starts Recovery under the same conditions at half HP or less. If all standing opponents are hidden, enemies approach the nearest one and wait.
 
 The roster’s `attack_type` defaults to physical. The new Mage and Acolyte use magic basic attacks, comparing Magic against Resistance with the usual damage floor and shot rules.
 

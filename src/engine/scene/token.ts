@@ -132,6 +132,36 @@ export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, ins
     return;
   }
   tokenBody(ctx, unit, finished, inspected);
+  if (unit.stealth?.hidden) {
+    ctx.strokeStyle = "#c9c2ff";
+    ctx.lineWidth = 5;
+    ctx.setLineDash([12, 8]);
+    ctx.beginPath();
+    roundedRect(ctx, 7, 4, 106, 86, 20);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  if (unit.recovery || unit.stealth?.bonus) stanceBadge(ctx, unit);
+}
+
+function stanceBadge(ctx: Context, unit: BattleUnit) {
+  ctx.save();
+  ctx.translate(unit.column === 9 ? 92 : 107, unit.row === 0 ? 26 : 4);
+  ctx.beginPath();
+  ctx.arc(0, 0, 24, 0, 2 * Math.PI);
+  ctx.fillStyle = unit.recovery ? "#6fd08a" : "#c9c2ff";
+  ctx.strokeStyle = "#0b0c11";
+  ctx.lineWidth = 5;
+  ctx.fill();
+  ctx.stroke();
+  ctx.lineCap = "round";
+  if (unit.recovery) {
+    ctx.lineWidth = 8;
+    ctx.stroke(new Path2D("M-12 0H12 M0 -12V12"));
+  } else {
+    ctx.stroke(new Path2D("M-16 0Q0 -19 16 0Q0 19 -16 0Z M-11 14L11 -14"));
+  }
+  ctx.restore();
 }
 
 function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected: boolean) {
@@ -151,12 +181,14 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
     ctx.lineWidth = 10;
     ctx.stroke(shape);
   }
+  if (unit.stealth?.hidden) ctx.globalAlpha = .38;
   ctx.fillStyle = gradient;
   ctx.fill(shape);
   ctx.strokeStyle = ally ? (finished ? "#bcbec2" : "#d7ebff") : "#2a0a06";
   ctx.lineWidth = 5;
   ctx.stroke(shape);
-  if (finished) ctx.globalAlpha = 0.7;
+  if (unit.stealth?.hidden) ctx.globalAlpha = .9;
+  else if (finished) ctx.globalAlpha = 0.7;
   const letters = classLabel(unit.rosterRef, unit.name);
   const variant = classCodes.get(unit.rosterRef)?.length === 3;
   if (letters) {
@@ -176,6 +208,7 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
   }
   if (unit.downed) return;
   ctx.beginPath();
+  if (unit.stealth?.hidden) ctx.globalAlpha = .55;
   roundedRect(ctx, 10, 96, 100, 18, 6);
   ctx.fillStyle = "#07080b";
   ctx.fill();
@@ -185,6 +218,7 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
   ctx.globalAlpha = 1;
   if (finished) {
     ctx.save();
+    if (unit.recovery || unit.stealth?.bonus) ctx.translate(-73, 0);
     if (variant) {
       ctx.translate(32, 0);
       ctx.scale(.72, .72);

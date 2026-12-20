@@ -1,4 +1,5 @@
 import { mendText, pushText, label, objectName, skillsTitle, skillText, recovery, deathText } from "../src/translate/battleWords";
+import { recoveryAmount } from "../src/engine/core/status";
 import Link from "next/link";
 import type { BattleState, BattleUnit } from "../src/engine/core/battleState";
 import { itemsById } from "../src/translate/itemRegistry";
@@ -61,6 +62,15 @@ export function SkillPanel({ state, user, actionId, item, preview }: {
   const skill = item ? itemsById.get(actionId)! : user.skills.find(s => s.id === actionId)!;
   if (!preview) return <div className="attack-preview help">{skill.name}<br />Choose a marked target.</div>;
   const { hit, aimed, friendly, damage, targetHpAfter, result } = preview;
+  if ("cooldown" in skill && (skill.effect.type === "recovery" || skill.effect.type === "stealth")) {
+    return <div className="attack-preview" aria-live="polite">
+      <b>{skill.name}</b>
+      <div>{skill.effect.type === "recovery"
+        ? `Heal ${recoveryAmount(user.maxHp, skill.effect.fraction)} HP next turn, then half as much each turn.`
+        : `Hide until next turn, then move through enemies and deal ${skill.effect.bonus * 100}% more on each ordinary hit.`}</div>
+      <div>{cooldownText(skill.cooldown)}</div>
+    </div>;
+  }
   const after = result.units.find(unit => unit.id === hit.id)!;
   let consequence = "";
   if (after.fled) consequence = " · flees";

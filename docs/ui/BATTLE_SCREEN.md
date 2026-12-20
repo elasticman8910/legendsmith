@@ -69,11 +69,13 @@ Keep silence and reduced down count visible together, with all six actions above
 
 ## Hit feedback and class skills
 
-Use tabs A, B, C and F of `docs/ui/reference/battle-classes-mockup.html` as the visual reference.
+Use tabs A, B, C, D, E and F of `docs/ui/reference/battle-classes-mockup.html` as the visual reference.
 
 - A. While aiming an ordinary attack, mark each unit that would take two hits with a gold ×2. Keep the existing preview, approach box and HP bar.
 - B. For either side, each hit shows a rising, fading damage number. Start the second number about 250 ms later. Show HP restored in green with a plus sign. Keep numbers on the board and clear of class letters. With reduced motion, hold the numbers still for about a second. Never delay input, the enemy phase or the result.
 - C. Tint every valid Mend tile green. Show “Acolyte casts Mend on Fighter”, “Heals 16” and HP before and after. Latest names both units and gives the actual amount restored.
+- D. Recovery uses the green plus badge on either side. Choosing the skill previews it on the user. Confirm enters the stance. The list then shows “In Recovery”. The panel gives the uncapped next heal, for example “In Recovery: heals 24 at the start of its next turn”. Show the actual gain as a green number and in Latest, for example “Monk recovers 24 HP”.
+- E. Stealth also previews on the user. Latest reads “Scout slips into stealth”. Fade either side’s hidden token and add a dashed outline and violet crossed-eye badge. Skip all target markers on hidden units. Inspection shows “In stealth until its next turn” and “It cannot be targeted. Area attacks still hit it.” On reveal restore the token and keep the violet badge until the ordinary attack or phase end. Preview both boosted hits when applicable.
 - F. For the Guard’s Shield Bash, draw a gold arrow on the landing tile. Outline an occupied landing tile with grey dashes. At the board edge outline the target tile instead. A fall has no landing mark. Preview and Latest name the user and target and give the result, such as “5 damage, pushed back 1 square” or “5 damage, cannot be pushed”.
 
 ## Skills, items and Downed
@@ -104,7 +106,7 @@ Use tab A of docs/ui/reference/battle-mechanics-mockup.html with the existing un
 
 Use tabs B, C, D, F and G of docs/ui/reference/battle-mechanics-mockup.html. Keep the unit tokens and omit the tab strip.
 
-- Skills shows “· channeled” and the normal cooldown. Mark centres in range. An empty tile opens the preview. A standing unit opens “Aim Firestorm at…” with equal plain Follow and This area buttons, explanatory lines and Cancel. Keep the board visible. Show who is in the area now. A second tap on a safe empty centre starts the spell. Use caution Confirm for friendly hits and following an ally.
+- Skills shows “· channeled” and the normal cooldown. Mark centres in range. An empty tile opens the preview. A targetable standing unit opens “Aim Firestorm at…” with equal plain Follow and This area buttons, explanatory lines and Cancel. Keep the board visible. Show who is in the area now. A second tap on a safe empty centre starts the spell. Use caution Confirm for friendly hits and following an ally.
 - Hatch friendly areas in amber and hostile areas in red. Put turns remaining on the centre, a dashed ring around a followed unit and a matching hourglass on the caster. Update the area as its target moves. Inspect the caster, target or marked ground to see the spell, target, release phase and risk or counter.
 - Preview Silencing Shot with the actual damage, interception, silence and any channel broken. A crossed speech bubble replaces the hourglass while silenced. Show the affected turn in the panel and disable Skills. Latest reports starts, releases and hit counts, loss, interruption, silence, expiry and fizzles.
 - Only a double-tap approach opens “Attack from this position?” Mark the starting square with dashes. Show the damage, gold Attack and plain Go back. Go back restores the starting tile, move and selection.

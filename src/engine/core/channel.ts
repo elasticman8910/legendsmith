@@ -1,5 +1,6 @@
 import type { BattleState, BattleUnit, Tile } from "./battleState";
 import { areaTiles, resolveArea } from "./area";
+import { canTarget } from "./status";
 import { distance, spendAction } from "./combat";
 import { GRID } from "./placeUnits";
 import { isInBattle, onBoard } from "./resolution";
@@ -45,7 +46,7 @@ export function beginChannel(state: BattleState, casterId: string, skillId: stri
       user.faction !== state.phase || user.hasActed || user.hasAttacked || user.channel ||
       user.silencePhases || Object.hasOwn(user.cooldowns, skillId) ||
       (user.faction === "ally" && state.selectedUnitId !== casterId)) return state;
-  if (target.kind === "unit" && !state.units.some(u => u.id === target.unitId && isInBattle(u))) return state;
+  if (target.kind === "unit" && !state.units.some(u => u.id === target.unitId && canTarget(user, u))) return state;
   const centre = channelCentre(state, target);
   const { column, row } = centre;
   if (!Number.isInteger(column) || !Number.isInteger(row) || column < 0 || column >= GRID.columns ||

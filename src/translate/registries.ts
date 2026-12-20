@@ -29,7 +29,7 @@ export const statsSchema = z.strictObject({
 });
 
 export const rosterSchema = z.strictObject({
-  schema_version: z.literal("1.6"),
+  schema_version: z.literal("1.7"),
   units: z.array(z.strictObject({
     id: label, name: label, role: label, stats: statsSchema,
     attack_type: z.enum(["physical", "magic"]).optional(),

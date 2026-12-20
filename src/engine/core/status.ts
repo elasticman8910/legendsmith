@@ -1,7 +1,10 @@
-import type { BattleState } from "./battleState";
+import { isInBattle } from "./resolution";
+import type { BattleState, BattleUnit } from "./battleState";
 import { endChannel } from "./channel";
 
 export type StatusEvent =
+  | { type: "recovery" | "stealth"; turn: number; unitId: string }
+  | { type: "recovered"; turn: number; unitId: string; healed: number }
   | { type: "silenced"; turn: number; unitId: string; sourceId: string; broken?: string }
   | { type: "silence_ended"; turn: number; unitId: string };
 
@@ -25,7 +28,7 @@ function clearSilence(state: BattleState, unitId: string): BattleState {
   return { ...state, units, log: [...state.log, { type: "silence_ended", unitId, turn: state.turn }] };
 }
 
-export function expireSilences(state: BattleState) {
+function expireSilences(state: BattleState) {
   for (const unit of state.units) {
     const remaining = unit.silencePhases;
     if (!remaining || unit.faction !== state.phase) continue;
@@ -39,8 +42,38 @@ export function expireSilences(state: BattleState) {
 export function clearOnFall(state: BattleState) {
   for (const unit of state.units) {
     if (!unit.downed && !unit.defeated) continue;
+    if (unit.recovery || unit.stealth) {
+      state = { ...state, units: state.units.map(u => u === unit ? { ...u, recovery: undefined, stealth: undefined } : u) };
+    }
     if (unit.channel) state = endChannel(state, unit.id, "caster_down");
     if (unit.silencePhases) state = clearSilence(state, unit.id);
   }
   return state;
+}
+
+export function canTarget(user: BattleUnit, target: BattleUnit) {
+  return isInBattle(target) && (user.faction === target.faction || !target.stealth?.hidden);
+}
+
+export function recoveryAmount(maxHp: number, fraction: number) {
+  return Math.max(1, Math.round(maxHp * fraction));
+}
+
+export function startStatuses(state: BattleState): BattleState {
+  const log = [...state.log];
+  const units = state.units.map(unit => {
+    if (unit.faction !== state.phase || !isInBattle(unit)) return unit;
+    if (unit.stealth?.hidden) return { ...unit, stealth: { ...unit.stealth, hidden: false } };
+    if (!unit.recovery) return unit;
+    const healed = Math.min(unit.maxHp - unit.hp, recoveryAmount(unit.maxHp, unit.recovery));
+    if (healed) log.push({ type: "recovered", turn: state.turn, unitId: unit.id, healed });
+    return { ...unit, hp: unit.hp + healed, recovery: unit.recovery / 2 };
+  });
+  return { ...state, units, log };
+}
+
+export function endStatuses(state: BattleState): BattleState {
+  const units = state.units.map(unit => unit.faction === state.phase && unit.stealth && !unit.stealth.hidden
+    ? { ...unit, stealth: undefined } : unit);
+  return expireSilences({ ...state, units });
 }
