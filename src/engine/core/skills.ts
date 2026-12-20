@@ -81,7 +81,7 @@ function previewSupport(state: BattleState, user: BattleUnit, hit: BattleUnit, s
     ...unit, hp: targetHpAfter,
     ...(type === "revive" && {
       downed: false, hasActed: false, hasMoved: false, hasAttacked: false, movedFrom: null,
-      facingBeforeMove: undefined, autoWaited: undefined,
+      facingBeforeMove: undefined,
     }),
   } : unit);
   const source = { turn: state.turn, unitId: user.id, targetId: hit.id, hpAfter: targetHpAfter };

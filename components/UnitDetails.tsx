@@ -8,10 +8,9 @@ type Props = {
   inspecting: boolean;
   phase?: BattleState["phase"];
   actions?: string;
-  routeHint?: boolean;
 };
 
-export function UnitDetails({ unit, inspecting, phase, actions, routeHint }: Props) {
+export function UnitDetails({ unit, inspecting, phase, actions }: Props) {
   const { attack, defense, magic, resistance, speed, move, range } = unit.stats;
   const name = label(unit.name);
   return <>
@@ -34,7 +33,6 @@ export function UnitDetails({ unit, inspecting, phase, actions, routeHint }: Pro
       </>}
       {unit.silencePhases && <div>Silenced: no skills {phase === unit.faction ? "this" : "next"} turn</div>}
       {unit.downCount < 3 && <div>Down count {unit.downCount} of 3{unit.downCount === 1 && " · next fall is death"}</div>}
-      {routeHint && <div className="route-hint">Tap a gold-edged square to arrive from that side.</div>}
     </div>
   </>;
 }

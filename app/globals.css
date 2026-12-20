@@ -58,6 +58,7 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .picker > a { display: grid; place-items: center; min-height: 44px; }
 
 .grid {
+  position: relative;
   width: min(100vw - 16px, 100svh - 250px, 480px);
   min-height: 0;
   flex: none;
@@ -67,7 +68,9 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   box-shadow: 0 0 0 2px #0c0d12, 0 0 0 3px var(--gold-lo), 0 10px 26px #0009;
 }
 
-.grid canvas { display: block; }
+.grid canvas { display: block; pointer-events: none; }
+/* The browser decides whether to scroll at pointer-down, before any move event. */
+.drag-origin { position: absolute; touch-action: none; user-select: none; }
 
 header, .turn-panel, .status { width: min(100%, 480px); }
 header { position: relative; padding: 5px 0; min-height: 46px; }
@@ -258,6 +261,18 @@ header h1 { margin-inline: 78px; }
 }
 
 .battle-actions { gap: 3px; }
+.battle-actions button[aria-haspopup="dialog"] { position: relative; }
+.battle-actions button[aria-haspopup="dialog"]::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  top: 5px;
+  width: 6px;
+  height: 6px;
+  border: solid var(--gold-hi);
+  border-width: 2px 2px 0 0;
+  transform: rotate(-45deg);
+}
 .battle-actions button:last-child { flex: 1.25; }
 .battle-actions button { min-width: 44px; letter-spacing: 0; font-size: 12px; padding-inline: 0; white-space: nowrap; }
 .skill-list {

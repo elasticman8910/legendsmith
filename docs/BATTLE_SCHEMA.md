@@ -99,8 +99,8 @@ Start requires exactly one distinct zone tile per ally. Only allied coordinates 
 Each unit has a runtime `facing` of `up` (toward row 0), `down`, `left` or `right`. Sweep records its facing on the internal cast event. The config and summary stay unchanged. The front tiles are the tile ahead and its two lateral neighbours. The rear tiles mirror them behind the unit. Both sets omit off-board tiles.
 
 - At battle start, after any reveal, face the nearest standing opponent by column plus row distance. Break ties in unit order. Turn along the larger axis, vertically on a tie. With no opponent, allies face up and enemies down.
-- Both sides take a shortest legal route and face the last step. Prefer a final step along the larger displacement axis, vertically for equal distances. Undo restores the previous facing.
-- An ally with an undoable move and no action spent can change its arrival side, including after automatic Wait. The last step must come from an empty adjacent tile reachable from the original start with one step to spare. Use a shortest route through that tile, including normal pass-through and Stealth rules. Changing sides costs nothing. Double-tap approaches and enemy moves use only the default route.
+- Taps, double taps, approaches and enemy moves take a shortest legal route. From the destination, count each standing opponent in one direction along the larger axis, vertically on a tie. Face the largest group. Break ties by the nearest member’s column plus row distance, then by up, down, left, right. With no standing opponents, face along the last step.
+- An ally can instead follow a drawn route of up to Move orthogonal steps. Use normal passage rules, including allies, downed units and passing through opponents after Stealth. Revisiting a tile trims the route to that point. A valid release on the final empty tile moves the unit and faces it along the final step. Both ways of moving use the same action, automatic Wait and Undo rules. Undo restores position and facing.
 - Attacks, skills and items face the aimed unit or tile at use time, even on interception. Use the larger axis and keep the current axis on exact diagonals. Self-use, waiting, taking a hit, being pushed or receiving an effect preserve facing. Sweep uses the front tiles for its arc. Raise Shield protects against physical hits arriving through those tiles.
 
 ### Team turns
@@ -297,7 +297,7 @@ An enemy Guard substitutes Shield Bash for its chosen attack only if ready, the 
 
 ### Raise Shield
 
-Only a shield skill carries `end_turn`. A Guard with an unused action and the skill available can choose a facing and raise its shield instead of waiting. This finishes the unit and uses the normal Wait undo window. Undo lowers the shield and restores the previous facing, including the starting tile and facing if the Guard moved. A fall or the start of its next own phase removes the shield.
+Only a shield skill carries `end_turn`. A Guard with an unused action and the skill available can choose a facing and raise its shield instead of waiting. This finishes the unit and uses the normal Wait undo window. Undo lowers the shield and restores the previous facing, including the starting tile and facing if the Guard moved. A fall or the start of its next own phase removes the shield. Recovery healing and Stealth reveal still run at that phase start.
 
 An adjacent attacker, including a diagonal one, strikes from its tile. For longer shots use the last tile on the shot path before the actual hit, including interceptions. If that tile is in the defender’s front three, halve each physical hit separately after skill or Stealth adjustments and before channeling vulnerability. Round halves up with a minimum of 1. This includes Sweep and both Shield Bash skills. Magic attacks and spells bypass the shield. A raised shield prevents pushes from any direction.
 

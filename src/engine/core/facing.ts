@@ -14,6 +14,22 @@ export function faceToward(from: Tile, target: Tile, current: Facing = "up"): Fa
   return dx < 0 ? "left" : "right";
 }
 
+// Starting and shield facings still use the nearest opponent alone.
+export function facingAfterMove(unit: BattleUnit, to: Tile, units: BattleUnit[]) {
+  const directions: Facing[] = ["up", "down", "left", "right"];
+  const groups = directions.map(facing => ({ facing, count: 0, nearest: Infinity }));
+  for (const other of units) {
+    if (unit.faction === other.faction || !isInBattle(other)) continue;
+    const direction = faceToward(to, other);
+    const group = groups[directions.indexOf(direction)];
+    group.count++;
+    group.nearest = Math.min(group.nearest, Math.abs(other.column - to.column) + Math.abs(other.row - to.row));
+  }
+  // Stable sorting preserves the direction order on a full tie.
+  const [best] = groups.sort((a, b) => b.count - a.count || a.nearest - b.nearest);
+  return best.count ? best.facing : null;
+}
+
 export function nearestFacing(unit: BattleUnit, units: BattleUnit[]): Facing {
   let nearest = Infinity;
   let facing: Facing = unit.faction === "ally" ? "up" : "down";

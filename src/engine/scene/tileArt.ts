@@ -1,8 +1,8 @@
 import { frontTiles, faceToward, type Facing } from "../core/facing";
 import { tilesWithin } from "../core/area";
 import type Phaser from "phaser";
-import type { BattleUnit, Tile } from "../core/battleState";
-import { origin } from "./channelArt";
+import type { BattleUnit, BattleState, Tile } from "../core/battleState";
+import { stepAccess } from "../core/reachability";
 
 type Context = CanvasRenderingContext2D;
 
@@ -15,47 +15,34 @@ export function atTile(ctx: Context, tile: Tile, draw: () => void) {
   ctx.restore();
 }
 
-export type RouteFocus = { kind: "route"; id: string; inspected?: string; route: Tile[]; alternatives: Tile[] };
-
-export function drawRoute(ctx: Context, { route, alternatives }: RouteFocus) {
+export function drawRoute(ctx: Context, layer: Phaser.GameObjects.Graphics, state: BattleState,
+  unit: BattleUnit, route: Tile[]) {
   const destination = route.at(-1)!;
-  atTile(ctx, route[0], () => origin(ctx));
-  for (const tile of route.slice(1, -1)) {
+  for (const tile of route.slice(1)) {
+    const empty = stepAccess(state, unit, tile) === "stop";
     atTile(ctx, tile, () => {
       ctx.fillStyle = "rgba(246,212,141,.85)";
       ctx.strokeStyle = "#0b0c11";
       ctx.lineWidth = 4;
       ctx.beginPath();
-      const arrow = alternatives.some(t => t.column === tile.column && t.row === tile.row);
-      if (arrow) ctx.arc(24, 24, 11, 0, Math.PI * 2);
-      else ctx.arc(60, 60, 14, 0, Math.PI * 2);
+      // Keep the dot clear of any unit the route passes through.
+      if (empty) ctx.arc(60, 60, 14, 0, Math.PI * 2);
+      else ctx.arc(16, 16, 11, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+      if (tile === destination) {
+        ctx.strokeStyle = empty ? "#e6b85c" : "#a4aaba";
+        ctx.lineWidth = 8;
+        ctx.strokeRect(5, 5, 110, 110);
+      }
     });
   }
-  for (const tile of alternatives) {
-    atTile(ctx, tile, () => {
-      ctx.fillStyle = "rgba(230,184,92,.16)";
-      ctx.fillRect(2, 2, 116, 116);
-      ctx.strokeStyle = "#e6b85c";
-      ctx.lineWidth = 8;
-      ctx.strokeRect(6, 6, 108, 108);
-      ctx.translate(60, 60);
-      ctx.rotate(Math.atan2(destination.row - tile.row, destination.column - tile.column));
-      const arrow = new Path2D("M-23 0H23M4 -19L23 0 4 19");
-      ctx.lineJoin = ctx.lineCap = "round";
-      ctx.lineWidth = 18;
-      ctx.strokeStyle = "#21180a";
-      ctx.stroke(arrow);
-      ctx.lineWidth = 10;
-      ctx.strokeStyle = "#f4d48d";
-      ctx.stroke(arrow);
-    });
-  }
+  const facing = faceToward(route.at(-2)!, destination);
+  drawNotch(layer, { facing, downed: false }, destination, false);
 }
 
 // A separate layer keeps notches visible above the selection rim and crosshair.
-export function drawNotch(layer: Phaser.GameObjects.Graphics, unit: BattleUnit, tile: Tile, clockHere: boolean) {
+export function drawNotch(layer: Phaser.GameObjects.Graphics, unit: Pick<BattleUnit, "facing" | "downed">, tile: Tile, clockHere: boolean) {
   const { facing, downed } = unit;
   const x = tile.column * tileSize, y = tile.row * tileSize;
   const horizontal = facing === "left" || facing === "right";

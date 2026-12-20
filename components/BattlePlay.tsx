@@ -26,7 +26,7 @@ import AreaPanel from "./AreaPanel";
 import { previewArea } from "../src/engine/core/area";
 import type { UnitFocus } from "../src/engine/scene/battle";
 import { attackOptions, attackUnit, previewAttack } from "../src/engine/core/combat";
-import { arrivalRoutes, changeArrival, moveUnit, undoableUnit, undoMove } from "../src/engine/core/movement";
+import { moveUnit, undoableUnit, undoMove } from "../src/engine/core/movement";
 import {
   allAlliesFinished, waitUnit, waitUnitById, type BattleState, onBoard, deselect, endPhase, selectUnit,
 } from "../src/engine/core/battleState";
@@ -52,10 +52,8 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
 
   const [focus, setFocus] = useState<UnitFocus>(null);
   const focused = state?.units.find(unit => unit.id === focus?.id);
-  const routing = focus?.kind === "route";
-  const inspecting = focus?.kind === "inspect" || !!(routing && focus.inspected);
-  const shown = routing && focus.inspected ? state?.units.find(u => u.id === focus.inspected)
-    : inspecting || routing ? focused : selected;
+  const inspecting = focus?.kind === "inspect";
+  const shown = inspecting ? focused : selected;
   const marks = state ? channelMarks(state) : [];
   const mark = marks.find(m => m.caster.id === (focus?.kind === "mark" ? focus.id : shown?.id)) ??
     marks.find(m => m.followed === shown?.id) ??
@@ -84,12 +82,15 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
     : event?.type === "stealth" || event?.type === "recovery" || event?.type === "recovered"
     || event?.type === "fled" || (event?.type === "heal" && event.healed !== undefined) ? event.unitId : null;
   const actor = state?.units.find(unit => unit.id === actorId);
-  function apply(next: BattleState | null, showMove = false) {
-    const arrival = showMove && next ? arrivalRoutes(next) : null;
+  function apply(next: BattleState | null) {
     setState(next);
-    setFocus(arrival && { kind: "route", id: arrival.unit.id, route: arrival.route, alternatives: arrival.alternatives });
+    setFocus(null);
   }
-  function onTile(column: number, row: number) {
+  function onDrag(next: BattleState) {
+    previousTap.current = null;
+    if (next !== state) apply(next);
+  }
+  function onTile(column: number, row: number, time: number) {
     if (sheet || ask || approach || state?.phase !== "ally" || state.outcome) return;
     if (focus?.kind === "wait") return setFocus(null);
     if (direction && selected) {
@@ -98,13 +99,6 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
         setFocus({ kind: "shield", id: selected.id, facing: faceToward(selected, { column, row }) });
       return;
     }
-    if (routing) {
-      const changed = changeArrival(state, { column, row });
-      if (changed !== state) {
-        previousTap.current = null;
-        return apply(changed, true);
-      }
-    }
     if (focus?.kind === "skill" || focus?.kind === "item" || focus?.kind === "area") {
       const next = actionTap(state, focus, { column, row });
       previousTap.current = next.previousTap;
@@ -112,7 +106,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
       return setFocus(next.focus);
     }
     const unit = state.units.find(u => onBoard(u) && u.column === column && u.row === row);
-    const tap = { column, row, time: performance.now() };
+    const tap = { column, row, time };
     const double = isDoubleTap(previousTap.current, tap, DOUBLE_TAP_MS);
     // A tap that cancels targeting must never start a wait gesture.
     previousTap.current = aiming ? null : tap;
@@ -144,22 +138,21 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
       if (preview) return setFocus(null);
       const moved = moveUnit(state, column, row);
       const touched = marks.find(m => m.tiles.some(t => t.column === column && t.row === row));
-      if (moved !== state) return apply(moved, true);
+      if (moved !== state) return apply(moved);
       if (touched) return setFocus({ kind: "mark", id: touched.caster.id });
-      if (!routing) return apply(deselect(state));
-      return;
+      return apply(deselect(state));
     }
     if (unit.faction === "enemy" && canAim) {
       if (preview && focused === unit) return apply(attackUnit(state, unit.id));
       return setFocus({ kind: "shortcut", id: unit.id });
     }
     if (unit === selected && unit.hasMoved) {
-      if (routing && focus.inspected) setFocus({ ...focus, inspected: undefined });
+      if (inspecting) setFocus(null);
       return;
     }
     const next = selectUnit(state, unit.id);
     if (next !== state) return apply(next);
-    setFocus(routing ? { ...focus, inspected: unit.id } : { kind: "inspect", id: unit.id });
+    setFocus({ kind: "inspect", id: unit.id });
   }
 
   return (
@@ -180,10 +173,11 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
       </header>
       <div className="battle-stage">
         <div className="grid-frame">
-          <BattleGrid state={state} focus={flash ? { kind: "flash", id: null, event: flash } : focus} onTile={onTile} />
+          <BattleGrid state={state} focus={flash ? { kind: "flash", id: null, event: flash } : focus} onTile={onTile}
+            onDrag={paused || finished || aiming || sheet || focus?.kind === "wait" ? undefined : onDrag} />
           {dead && <GameOver unit={dead} storyHref={storyHref} retry={retry} />}
           {finished && (
-            <section className="turn-prompt" style={routing && focused ? { top: focused.row < 5 ? "82%" : "18%" } : undefined} aria-label="End of turn">
+            <section className="turn-prompt" aria-label="End of turn">
               <h2 aria-live="polite"><Icon name="crest" />All units have acted</h2>
               <div className="actions">
                 <button className="primary" onClick={() => apply(endPhase(state))}>
@@ -223,7 +217,6 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                       <>Choose a marked target.<br />Red brackets: enemy · Amber dashes: ally</>
                     ) : shown ? (
                       <UnitDetails unit={shown} phase={state.phase} inspecting={inspecting}
-                        routeHint={routing && focus.alternatives.length > 0}
                         actions={!inspecting && selected ? remainingActions(state, shown, options.length > 0) : undefined} />
                     ) : finished ? "All units have acted." : state.phase === "ally" && "Tap an ally to select it or an enemy to inspect."}
                   </div>
