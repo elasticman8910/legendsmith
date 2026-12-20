@@ -78,3 +78,21 @@ export function saveStandaloneLineup(id: string, chosen: string[], level = 1, al
     // Storage is optional. Start the battle with the in-memory selection.
   }
 }
+
+const reachKey = "legendsmith:reach";
+
+export function loadReach() {
+  try {
+    return localStorage.getItem(reachKey) !== "off";
+  } catch {
+    return true;
+  }
+}
+
+export function saveReach(enabled: boolean) {
+  try {
+    localStorage.setItem(reachKey, enabled ? "on" : "off");
+  } catch {
+    // The toggle still works for this battle without browser storage.
+  }
+}

@@ -354,3 +354,24 @@ header h1 { margin-inline: 78px; }
   .battle .attack-preview, .battle .attack-preview:not(.warning) { font-size: 13px; padding-block: 6px; }
   .battle .skill-preview.warning { font-size: 12px; }
 }
+
+.reach {
+  position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1px; min-width: 48px; height: 44px; padding: 0 6px; cursor: pointer;
+  border-radius: 9px; border: 1px solid var(--line); background: var(--panel-hi);
+  color: var(--muted); font: 700 12px/1 var(--sans);
+}
+.reach svg { width: 18px; height: 18px; }
+.reach[aria-pressed="true"] { border-color: #ff7a66; color: #ffb3a6; background: rgba(255,90,70,.14); }
+.panel.area-hits { display: grid; gap: 8px; padding: 10px; }
+.hit-row { display: flex; align-items: center; gap: 8px; }
+.hit-details { flex: 1; min-width: 0; }
+.hit-values {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+  font: 600 13px/1.25 var(--sans); overflow-wrap: anywhere;
+}
+.hit-values .own-hit { color: #ffb35c; }
+.hit-values span { color: var(--muted); white-space: nowrap; }
+.hit-values strong { color: #ff9a8a; margin-left: 6px; font-weight: 800; }
+.hit-row .damage-bar { margin-top: 4px; }
