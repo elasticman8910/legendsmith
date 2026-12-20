@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.2",
+  "narrative_context": "Two companies meet on the proving ground for a four-against-five contest.",
+  "environment": { "tags": [] },
+  "mechanics": [],
+  "units": [
+    {"id": "fighter", "roster_ref": "unit_fighter", "faction": "ally", "disposition": "calm"},
+    {"id": "guard", "roster_ref": "unit_guard", "faction": "ally", "disposition": "calm"},
+    {"id": "scout", "roster_ref": "unit_scout", "faction": "ally", "disposition": "calm"},
+    {"id": "mage", "roster_ref": "unit_class_mage", "faction": "ally", "disposition": "calm"},
+    {"id": "enemy_fighter", "roster_ref": "unit_fighter", "faction": "enemy", "disposition": "calm"},
+    {"id": "enemy_guard", "roster_ref": "unit_guard", "faction": "enemy", "disposition": "calm"},
+    {"id": "enemy_scout", "roster_ref": "unit_scout", "faction": "enemy", "disposition": "calm"},
+    {"id": "enemy_mage", "roster_ref": "unit_class_mage", "faction": "enemy", "disposition": "calm"},
+    {"id": "enemy_monk", "roster_ref": "unit_monk", "faction": "enemy", "disposition": "calm"}
+  ],
+  "objectives": {
+    "win": [{"type": "defeat_all"}],
+    "lose": []
+  }
+}

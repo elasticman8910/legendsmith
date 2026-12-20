@@ -27,9 +27,13 @@ function nearest(tile: Tile, targets: BattleUnit[]) {
 
 type Hit = ReturnType<typeof hitResult>;
 
+function totalDamage(attack: Hit) {
+  return attack.damage + (attack.secondDamage ?? 0);
+}
+
 function priority(a: Hit, b: Hit) {
   return Number(b.defeats) - Number(a.defeats)
-    || b.damage - a.damage
+    || totalDamage(b) - totalDamage(a)
     || a.targetHpAfter - b.targetHpAfter;
 }
 
@@ -57,7 +61,7 @@ function candidates(state: BattleState, enemy: BattleUnit, positions: Position[]
       const endGap = tile.steps ? gap : standingGap;
       attacks.push({
         tile, aimedId: aimed.id, direct: aimed === hit, key: keys.includes(hit),
-        ...hitResult(enemy, hit),
+        ...hitResult(enemy, hit, state.rules.second_hit),
         clearance: enemy.behavior === "keep_distance" ? endGap : 0,
         hitOrder: allies.indexOf(hit),
       });
@@ -66,12 +70,12 @@ function candidates(state: BattleState, enemy: BattleUnit, positions: Position[]
   return attacks.sort(rank);
 }
 
-function preferredTarget(enemy: BattleUnit, allies: BattleUnit[], keys: BattleUnit[]) {
+function preferredTarget(enemy: BattleUnit, allies: BattleUnit[], keys: BattleUnit[], secondHit: boolean) {
   // Stable sorting preserves unit order when the scores tie.
   if (enemy.behavior === "hunt_target" && keys.length) {
     return keys.slice().sort((a, b) => distance(enemy, a) - distance(enemy, b))[0];
   }
-  return allies.map(ally => hitResult(enemy, ally)).sort(priority)[0].hit;
+  return allies.map(ally => hitResult(enemy, ally, secondHit)).sort(priority)[0].hit;
 }
 
 function approach(origin: Position, moves: Position[], remaining: (tile: Tile) => number) {
@@ -122,7 +126,7 @@ function chooseAction(state: BattleState, enemy: BattleUnit) {
   }
   if (attacks.length) return attacks[0];
 
-  const target = preferredTarget(enemy, allies, keys);
+  const target = preferredTarget(enemy, allies, keys, state.rules.second_hit);
   const walking = walkingDistances(state, enemy, tile => distance(tile, target) <= enemy.stats.range);
   // Every legal move is connected to the origin, so either all have a route or none do.
   const tile = approach(start, moves, option => walking(option) ?? distance(option, target));

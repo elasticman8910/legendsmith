@@ -24,6 +24,16 @@ export function unitNumber(name: string) {
   return suffix ? Number(suffix[1]) : null;
 }
 
+const classCodes = new Map([
+  ["unit_fighter", "FI"], ["unit_guard", "GU"], ["unit_scout", "SC"],
+  ["unit_class_mage", "MA"], ["unit_acolyte", "AC"], ["unit_monk", "MO"],
+]);
+
+export function classLabel(rosterRef: string, name: string) {
+  const code = classCodes.get(rosterRef);
+  return code ? code + (unitNumber(name) ?? "") : null;
+}
+
 // Original silhouettes on a 24-unit square, with negative space for small screens.
 const weapons = {
   staff: "M12 0A6 6 0 1 1 11.99 0Z M12 3L9 6L12 9L15 6Z M7 12H17L14 15V24H10V15Z",
@@ -145,7 +155,20 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
   ctx.lineWidth = 5;
   ctx.stroke(shape);
   if (finished) ctx.globalAlpha = 0.7;
-  drawWeapon(ctx, unit, ally, finished);
+  const letters = classLabel(unit.rosterRef, unit.name);
+  if (letters) {
+    const baseline = finished ? 59 : ally ? 43 : 54;
+    ctx.font = "bold 56px Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.strokeStyle = "#101522";
+    ctx.lineWidth = 7;
+    ctx.fillStyle = "#fff";
+    ctx.strokeText(letters, 60, baseline, 88);
+    ctx.fillText(letters, 60, baseline, 88);
+  } else {
+    drawWeapon(ctx, unit, ally, finished);
+  }
   if (unit.downed) return;
   ctx.beginPath();
   roundedRect(ctx, 10, 96, 100, 18, 6);

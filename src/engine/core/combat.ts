@@ -76,7 +76,7 @@ export function previewAttack(state: BattleState, attackerId: string, aimedId: s
   if (!attacker) return null;
   const option = attackOptions(state, attackerId).find(({ aimed }) => aimed.id === aimedId);
   if (!option) return null;
-  return hitResult(attacker, option.hit);
+  return hitResult(attacker, option.hit, state.rules.second_hit);
 }
 
 type DamageEffect = Extract<Skill["effect"], { type: "damage" }>;
@@ -89,15 +89,35 @@ function damageBeforeChannel(user: BattleUnit, target: BattleUnit, effect: Damag
   return Math.max(1, value - defense, Math.ceil(value / 4));
 }
 
+function applyChannelPenalty(target: BattleUnit, damage: number) {
+  return target.channel ? Math.ceil(damage * 1.5) : damage;
+}
+
 export function skillImpact(user: BattleUnit, hit: BattleUnit, effect: DamageEffect) {
   const base = damageBeforeChannel(user, hit, effect);
-  const damage = hit.channel ? Math.ceil(base * 1.5) : base;
+  const damage = applyChannelPenalty(hit, base);
   const targetHpAfter = Math.max(0, hit.hp - damage);
   return { hit, damage, targetHpAfter, defeats: !targetHpAfter, friendly: hit.faction === user.faction };
 }
 
-export function hitResult(attacker: BattleUnit, target: BattleUnit) {
-  return skillImpact(attacker, target, { type: "damage", bonus: 0 });
+export function secondHitStrength(speed: number, targetSpeed: number) {
+  return Math.min(1, Math.max(0, (speed - targetSpeed) / targetSpeed));
+}
+
+export function hitResult(attacker: BattleUnit, target: BattleUnit, secondHit = false):
+  ReturnType<typeof skillImpact> & { secondDamage?: number } {
+  if (attacker.attackType === "magic") {
+    return skillImpact(attacker, target, { type: "damage", magic: true, power: 0 });
+  }
+  const first = skillImpact(attacker, target, { type: "damage", bonus: 0 });
+  if (!secondHit || first.defeats) return first;
+
+  const strength = secondHitStrength(attacker.stats.speed, target.stats.speed);
+  const base = Math.round(strength * (attacker.stats.attack - target.stats.defense));
+  if (base <= 0) return first;
+  const secondDamage = applyChannelPenalty(target, base);
+  const targetHpAfter = Math.max(0, first.targetHpAfter - secondDamage);
+  return { ...first, secondDamage, targetHpAfter, defeats: targetHpAfter === 0 };
 }
 
 export function attackUnitById(state: BattleState, attackerId: string, aimedId: string): BattleState {
@@ -123,6 +143,7 @@ export function dealDamage(state: BattleState, attackerId: string, aimedId: stri
     type: "attack", turn: state.turn, attackerId, targetId: hit.id,
     ...(aimedId === hit.id ? {} : { aimedId }),
     ...(skill && { skill: skill.name }),
+    ...(preview.secondDamage && { secondDamage: preview.secondDamage }),
     ...(fall && { downCount }),
     damage, targetHpAfter, defeated,
   };

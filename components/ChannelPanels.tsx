@@ -3,7 +3,7 @@ import type { BattleState, BattleUnit } from "../src/engine/core/battleState";
 import type { channelMarks } from "../src/engine/core/channel";
 import type { previewAttack } from "../src/engine/core/combat";
 import type { Skill } from "../src/translate/skillRegistry";
-import { label, objectName, attackText } from "../src/translate/battleWords";
+import { label, objectName, attackDamageText, attackText } from "../src/translate/battleWords";
 import type { ActionFocus } from "./actionTap";
 
 export function TargetBox({ focus, skill, unit, choose }: {
@@ -33,7 +33,7 @@ export function ApproachBox({ user, target, preview, attack, back }: {
   return <section className="decision">
     <h2>Attack from this position?</h2>
     <p>{attackText(label(user.name), label(target.name), label(preview.hit.name), preview.hit !== target)}
-      : {preview.damage} damage ({preview.hit.hp} to {preview.targetHpAfter} HP)</p>
+      : {attackDamageText(preview)} ({preview.hit.hp} to {preview.targetHpAfter} HP)</p>
     <div className="actions">
       <button className="primary" onClick={attack}>Attack</button>
       <button onClick={back}>Go back</button>

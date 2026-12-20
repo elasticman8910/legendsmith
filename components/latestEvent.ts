@@ -39,6 +39,12 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
   const attacker = name(event.attackerId);
   const subject = event.aimedId ? shot(attacker, name(event.aimedId)) : attacker;
   const target = objectName(name(event.targetId));
+  if (event.secondDamage) {
+    const verb = subject === "You" ? "hit" : "hits";
+    const hits = `${subject} ${verb} ${target} twice for ${event.damage} and ${event.secondDamage}`;
+    if (event.downCount) return `${hits} (down count ${event.downCount} of 3)`;
+    return event.defeated ? `${hits} (defeated)` : `${hits} (${event.targetHpAfter} HP left)`;
+  }
   if (event.downCount) {
     const fall = target === "you" ? "struck you down" : `struck down ${target}`;
     return `${subject} ${fall} (down count ${event.downCount} of 3)`;

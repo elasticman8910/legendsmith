@@ -24,12 +24,12 @@ function setup(win: unknown, lose?: unknown) {
   return createBattleState(result.config, placement.positions, loadRegistries().roster);
 }
 
-test("inbound config 1.2 rejects 1.0 and the skill-bearing roster uses 1.3", () => {
+test("inbound config 1.2 rejects 1.0 and the skill-bearing roster uses 1.4", () => {
   expect(validateBattleConfig({ ...skirmish, schema_version: "1.0" }).ok).toBe(false);
   expect(validateBattleConfig(skirmish).ok).toBe(true);
   const { roster, skills, ...others } = loadRegistries();
   expect(skills.schema_version).toBe("1.4");
-  expect(roster.schema_version).toBe("1.3");
+  expect(roster.schema_version).toBe("1.4");
   for (const registry of Object.values(others)) expect(registry.schema_version).toBe("1.0");
 });
 

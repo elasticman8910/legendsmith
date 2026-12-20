@@ -6,7 +6,7 @@ import { openFormation, startBattle } from "../src/engine/core/formation";
 import { nextEnemyAction } from "../src/engine/core/enemy";
 
 // Hash every ordered log event, including the outcome, after the stats and damage update.
-test.each(["bandit-ambush","hold-the-pass","protect-the-villager","slay-the-brute","the-rearguard","the-burning-ford","the-ember-circle"])(
+test.each(["bandit-ambush","hold-the-pass","protect-the-villager","slay-the-brute","the-rearguard","the-burning-ford","the-ember-circle","the-night-riders","the-proving-ground"])(
   "full idle log %s", id => {
     const { initialState, deployment } = prepareBattle(id)!;
     const formation = openFormation(initialState!, deployment);

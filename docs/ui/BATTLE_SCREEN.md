@@ -18,12 +18,12 @@ Use the values in the mockup's :root block as named CSS variables: background, p
 - No state switch, no "Field guide" panel.
 - No terrain art. The board stays plain until terrain exists as a rule; the mockup's rock, forest and road tiles are the reference for that later.
 - The end-of-turn prompt is a card over the grid that covers no more than about a third of the grid's height. It does not dim or blur the rest of the grid, and taps outside the card still work.
-- Unit tokens carry a weapon icon for the unit's type, drawn for this project (do not copy icon files from elsewhere). A numbered unit also shows its number.
+- Unit tokens carry the class letters or an original weapon icon as specified below. A numbered unit also shows its number.
 - All wording comes from the game, not from the mockup.
 
 ## Formation before turn 1
 
-Use tab E of docs/ui/reference/battle-mechanics-mockup.html without the preview strip. Keep the weapon tokens. Show “Place your units” under the title. Mark the zone with translucent gold and a thin gold inset edge on every tile. Keep the goals visible.
+Use tab E of docs/ui/reference/battle-mechanics-mockup.html without the preview strip. Keep the unit tokens. Show “Place your units” under the title. Mark the zone with translucent gold and a thin gold inset edge on every tile. Keep the goals visible.
 
 - Show “Place your units” and “Tap a unit, then a gold tile. Tap another unit to swap places.” Select an ally to see its stats and gold ring. Tap a free gold tile to move the ally or another ally to swap places. Tap the same ally or outside the zone to cancel. Each action clears the selection. After placement the instructions return, and tapping an ally starts a fresh selection.
 - Tap a visible enemy for stats and the usual red movement and attack areas. An ambush shows “Ambush! Place your units” and “You cannot see the enemy yet. Tap a unit, then a gold tile.” No enemy positions reach the scene, page markup or accessible grid description before starting. Enemy names may appear in goals.
@@ -37,19 +37,22 @@ Spell release labels count upcoming starts of the caster’s phase. Downed deadl
 
 ## Unit panel
 
-Use tab E of `reference/party-progression-mockup.html` in battle and formation. Keep the weapon tokens and omit levels.
+Use tab E of `reference/party-progression-mockup.html` in battle and formation. Keep the unit tokens and omit levels.
 
 1. Name · HP current/max, with “Inspecting” before the name when inspecting.
 2. Atk · Def · Mag · Res
 3. Spd · Move · Range
 4. For the selected ally in battle only, show remaining actions in gold and include “Moved” when applicable.
 
+Number duplicate names separately per side in config order. Use no number for a name that occurs once on that side. If both sides share a name, prefix only the enemy with “Enemy ” everywhere, including inspection, previews, Attack from this position, Latest, log and summary. For example, Scout attacks Enemy Mage. A name unique to the enemy side, such as Monk, stays plain.
+
 Keep silence and reduced down count visible together, with all six actions above the fold at 320×568. When showing stats and a channel together, place the spell details below the actions. Attack and skill previews show damage to the actual hit unit. Area previews show each unit's damage separately. Channel previews use current positions and stats.
 
 ## The board
 - Tiles: plain, in the mockup's two grass tones, with thin dark gaps between tiles and the mockup's gold frame. No rock, forest or road tiles.
 - Your units: the mockup's shield shape (point down) with a light rim and the blue gradient. Enemy units: the mockup's horned shape with a dark rim and the red gradient.
-- Each token shows a weapon icon for its unit type, and a numbered unit ("Bandit 2") also shows its number. No names on the board; the name is in the info panel.
+- Six roster IDs use letters in place of the weapon icon. Fighter (`unit_fighter`) shows FI, Guard (`unit_guard`) GU, Scout (`unit_scout`) SC, Mage (`unit_class_mage`) MA, Acolyte (`unit_acolyte`) AC and Monk (`unit_monk`) MO. Append any number directly, for example SC2. Both sides use the same letters and keep their side shapes, colors, HP bars and state markers.
+- All other units keep their original weapon icons and any number. The original Mage (`unit_mage`) keeps its staff. Full display names appear in the info panel.
 - Icons by unit type: Hero sword; Knight shield; Archer and Bandit Archer bow; Bandit axe; Bandit Scout dagger; Bandit Leader crown; Brute club; Villager pitchfork; Mage and Bandit Mage staff. Any other unit: bow if its range is 2 or more, otherwise sword.
 - HP bar under each token in the mockup's style, switching to the low-HP color at 25% or less.
 - Selected unit: gold rim and glow on its tile.
@@ -65,7 +68,7 @@ Keep silence and reduced down count visible together, with all six actions above
 
 ## Skills, items and Downed
 
-Use tabs A through F of docs/ui/reference/battle-actions-mockup.html. Keep the weapon tokens. Hide the preview tabs.
+Use tabs A through F of docs/ui/reference/battle-actions-mockup.html. Keep the unit tokens. Hide the preview tabs.
 
 - The row reads Attack, Skills, Items, Wait, Undo, End turn. Each button is at least 44px wide. Keep all labels visible at 320px.
 - Skills opens the sheet from tab B upward from the bottom of the action row. Cover the row and unit panel, then only the lower grid needed (roughly one third with two skills at 320×568). Stop at the top of the grid and scroll inside for long lists. Show name, description and “Ready” for usable skills. A cooldown entry of zero shows “Ready next turn”. Otherwise show “Ready in N turns”, where N is the stored count plus one. Grey out unavailable rows and explain the cooldown, missing target or spent action. When the only heal target is at full health, show “Already at full HP”. Cancel closes the sheet.
@@ -80,7 +83,7 @@ Use tabs A through F of docs/ui/reference/battle-actions-mockup.html. Keep the w
 
 ## Area skills and target taps
 
-Use tab A of docs/ui/reference/battle-mechanics-mockup.html with the existing weapon tokens and no preview tabs. Show the shape in the Skills description (cross or, for example, 2 tiles around).
+Use tab A of docs/ui/reference/battle-mechanics-mockup.html with the existing unit tokens and no preview tabs. Show the shape in the Skills description (cross or, for example, 2 tiles around).
 
 - Mark all possible centres. Tap a tile to preview an orange area with a white crosshair on its centre. Bracket enemies in red and affected allies in amber.
 - Show the caster, skill, count and damage per unit. Mark falls and deaths. Use amber and “(yours)” for friendly hits. Empty areas say “Hits no one” and allow Confirm.
@@ -89,7 +92,7 @@ Use tab A of docs/ui/reference/battle-mechanics-mockup.html with the existing we
 
 ## Channeling, silence and approach
 
-Use tabs B, C, D, F and G of docs/ui/reference/battle-mechanics-mockup.html. Keep the weapon tokens and omit the tab strip.
+Use tabs B, C, D, F and G of docs/ui/reference/battle-mechanics-mockup.html. Keep the unit tokens and omit the tab strip.
 
 - Skills shows “· channeled” and the normal cooldown. Mark centres in range. An empty tile opens the preview. A standing unit opens “Aim Firestorm at…” with equal plain Follow and This area buttons, explanatory lines and Cancel. Keep the board visible. Show who is in the area now. A second tap on a safe empty centre starts the spell. Use caution Confirm for friendly hits and following an ally.
 - Hatch friendly areas in amber and hostile areas in red. Put turns remaining on the centre, a dashed ring around a followed unit and a matching hourglass on the caster. Update the area as its target moves. Inspect the caster, target or marked ground to see the spell, target, release phase and risk or counter.
