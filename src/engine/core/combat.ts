@@ -1,4 +1,4 @@
-import { silence, clearOnFall } from "./status";
+import { canTarget, silence, clearOnFall } from "./status";
 import type { Item } from "../../translate/itemRegistry";
 import type { Skill } from "../../translate/skillRegistry";
 import { GRID } from "./placeUnits";
@@ -39,7 +39,7 @@ function hitUnit(state: BattleState, attacker: BattleUnit, aimed: BattleUnit) {
   if (!state.rules.line_of_sight || distance(attacker, aimed) === 1) return aimed;
   for (const tile of shotPath(attacker, aimed)) {
     const blocker = state.units.find(unit =>
-      isInBattle(unit) && unit.column === tile.column && unit.row === tile.row
+      isInBattle(unit) && !unit.stealth?.hidden && unit.column === tile.column && unit.row === tile.row
     );
     if (blocker) return blocker;
   }
@@ -53,7 +53,7 @@ export function attackOptions(state: BattleState, unitId: string, range?: number
 
   const options: { aimed: BattleUnit; hit: BattleUnit }[] = [];
   for (const aimed of state.units) {
-    if (aimed === attacker || !isInBattle(aimed) || distance(attacker, aimed) > (range ?? attacker.stats.range)) continue;
+    if (aimed === attacker || !canTarget(attacker, aimed) || distance(attacker, aimed) > (range ?? attacker.stats.range)) continue;
     if (!state.rules.friendly_fire && aimed.faction === attacker.faction) continue;
     const hit = hitUnit(state, attacker, aimed);
     if (!state.rules.friendly_fire && hit.faction === attacker.faction) continue;
@@ -111,16 +111,19 @@ export function secondHitStrength(speed: number, targetSpeed: number) {
 
 export function hitResult(attacker: BattleUnit, target: BattleUnit, secondHit = false):
   ReturnType<typeof skillImpact> & { secondDamage?: number } {
-  if (attacker.attackType === "magic") {
-    return skillImpact(attacker, target, { type: "damage", magic: true, power: 0 });
-  }
-  const first = skillImpact(attacker, target, { type: "damage", bonus: 0 });
-  if (!secondHit || first.defeats) return first;
+  const magic = attacker.attackType === "magic";
+  const bonus = attacker.stealth && !attacker.stealth.hidden ? attacker.stealth.bonus : 0;
+  const strike = (base: number) => applyChannelPenalty(target, Math.round(base * (1 + bonus)));
+  const damage = strike(damageBeforeChannel(attacker, target, magic
+    ? { type: "damage", magic: true, power: 0 } : { type: "damage", bonus: 0 }));
+  const hp = Math.max(0, target.hp - damage);
+  const first = { hit: target, damage, targetHpAfter: hp, defeats: !hp, friendly: attacker.faction === target.faction };
+  if (magic || !secondHit || first.defeats) return first;
 
   const strength = secondHitStrength(attacker.stats.speed, target.stats.speed);
   const base = Math.round(strength * (attacker.stats.attack - target.stats.defense));
   if (base <= 0) return first;
-  const secondDamage = applyChannelPenalty(target, base);
+  const secondDamage = strike(base);
   const targetHpAfter = Math.max(0, first.targetHpAfter - secondDamage);
   return { ...first, secondDamage, targetHpAfter, defeats: targetHpAfter === 0 };
 }
@@ -181,7 +184,9 @@ export function spendAction(state: BattleState, attackerId: string, action?: Ski
   const cooldowns = action && "cooldown" in action
     ? { ...attacker.cooldowns, [action.id]: action.cooldown } : attacker.cooldowns;
   const units = state.units.map(unit => unit === attacker
-    ? { ...unit, cooldowns, hasAttacked: true, hasActed: finished, movedFrom: null }
+    ? { ...unit, cooldowns, hasAttacked: true, hasActed: finished, movedFrom: null,
+      ...(unit.recovery && { recovery: undefined }),
+      ...(!action && unit.stealth && { stealth: { ...unit.stealth, bonus: 0 } }) }
     : unit);
   const selectedUnitId = finished ? null : state.selectedUnitId;
   const acted = { ...state, units, selectedUnitId, undoableUnitId: null };

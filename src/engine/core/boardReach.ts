@@ -9,7 +9,8 @@ export function inspectionArea(state: BattleState, unitId: string) {
 
   // Inspect a fresh turn while keeping every unit in its current position.
   const units = state.units.map(other => other === unit
-    ? { ...unit, hasMoved: false, hasAttacked: false, hasActed: false }
+    ? { ...unit, hasMoved: false, hasAttacked: false, hasActed: false,
+      stealth: unit.stealth && { ...unit.stealth, hidden: false } }
     : other);
   const phase = unit.faction === "ally" ? "ally" : "enemy";
   const move = reachableTiles({ ...state, units, phase, outcome: null }, unitId);

@@ -8,3 +8,5 @@
   .unit-heading { font-size: 13px; }
   .unit-stats { font-size: 12px; }
 }
+.recovering { color: #6fd08a; }
+.hidden-unit { color: #c9c2ff; }

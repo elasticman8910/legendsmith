@@ -26,6 +26,8 @@ const skill = z.strictObject({
     z.strictObject({ type: z.literal("damage"), magic: z.literal(true), power: z.int().nonnegative() }),
     z.strictObject({ type: z.literal("damage"), fraction: z.number().positive().max(1) }),
     z.strictObject({ type: z.literal("heal"), scale: z.literal("magic") }),
+    z.strictObject({ type: z.literal("recovery"), fraction: z.number().positive().max(1) }),
+    z.strictObject({ type: z.literal("stealth"), bonus: z.number().positive() }),
     supportEffect,
   ]),
 }).refine(s => !s.area || s.effect.type === "damage", "Only damage skills can have an area")
@@ -33,11 +35,12 @@ const skill = z.strictObject({
   .refine(s => s.max_range === undefined || !!s.channel, "Maximum range requires a channel")
   .refine(s => !s.push || (!s.area && s.effect.type === "damage"), "Push requires single-target damage")
   .refine(s => !s.silence || (!s.area && s.effect.type === "damage"), "Silence requires single-target damage")
-  .refine(s => s.range > 0 || s.effect.type === "heal", "Only healing can have range zero");
+  .refine(s => s.effect.type === "recovery" || s.effect.type === "stealth"
+    ? s.range === 0 : s.range > 0 || s.effect.type === "heal", "Invalid range for skill effect");
 
 export type Skill = z.infer<typeof skill>;
 export const skillsSchema = z.strictObject({
-  schema_version: z.literal("1.5"),
+  schema_version: z.literal("1.6"),
   skills: z.array(skill).min(1).refine(list => new Set(list.map(s => s.id)).size === list.length,
     "Skill ids must be unique"),
 });

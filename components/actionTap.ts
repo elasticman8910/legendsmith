@@ -1,4 +1,5 @@
-import { isInBattle, onBoard, type BattleState, type Tile } from "../src/engine/core/battleState";
+import { canTarget } from "../src/engine/core/status";
+import { onBoard, type BattleState, type Tile } from "../src/engine/core/battleState";
 import { previewArea } from "../src/engine/core/area";
 import { previewItem, previewSkill } from "../src/engine/core/skills";
 
@@ -13,7 +14,7 @@ export function actionTap(state: BattleState, focus: ActionFocus, tile: Tile) {
     const preview = previewArea(state, user, focus.actionId, tile);
     const same = focus.centre?.column === tile.column && focus.centre.row === tile.row;
     const standing = preview?.skill.channel && state.units.find(u =>
-      isInBattle(u) && u.column === tile.column && u.row === tile.row);
+      canTarget(preview.user, u) && u.column === tile.column && u.row === tile.row);
     if (standing) {
       return { state, focus: { ...focus, centre: tile, ask: standing.id, follow: undefined }, previousTap: null };
     }
@@ -25,6 +26,11 @@ export function actionTap(state: BattleState, focus: ActionFocus, tile: Tile) {
 
   const target = state.units.find(u => onBoard(u) &&
     u.column === tile.column && u.row === tile.row);
+  const effect = focus.kind === "skill" && state.units.find(u => u.id === user)?.skills
+    .find(s => s.id === focus.actionId)?.effect.type;
+  if ((effect === "recovery" || effect === "stealth") && target?.id !== user) {
+    return { state, focus, previousTap: null };
+  }
   const action = focus.kind === "item" ? previewItem : previewSkill;
   const preview = target && action(state, focus.actionId, target.id);
   if (preview && focus.id === target.id) {

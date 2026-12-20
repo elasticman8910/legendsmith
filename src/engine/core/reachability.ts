@@ -47,6 +47,7 @@ function index(tile: Tile) {
 
 function walk(state: BattleState, unit: BattleUnit, starts: Tile[], limit: number): MoveOption[] {
   const stops = starts.map(({ column, row }) => ({ column, row, steps: 0 }));
+  const passEnemies = unit.stealth && !unit.stealth.hidden;
   const visited = new Set(starts.map(index));
   let frontier = starts;
 
@@ -61,7 +62,7 @@ function walk(state: BattleState, unit: BattleUnit, starts: Tile[], limit: numbe
       visited.add(key);
 
       const occupant = state.units.find(other => other.id !== unit.id && onBoard(other) && index(other) === key);
-      if (occupant && !occupant.downed && occupant.faction !== unit.faction) continue;
+      if (!passEnemies && occupant && !occupant.downed && occupant.faction !== unit.faction) continue;
       next.push(tile);
       if (!occupant) stops.push({ ...tile, steps: step + 1 });
     }

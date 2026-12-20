@@ -1,4 +1,4 @@
-import { skillOptions } from "./skills";
+import { previewSkillById, skillOptions } from "./skills";
 import { safePositions, spellAction } from "./enemyChannel";
 import { beginChannel } from "./channel";
 import { chooseCast } from "./enemyArea";
@@ -90,12 +90,20 @@ function retreat(origin: Position, moves: Position[], allies: BattleUnit[]) {
 }
 
 function chooseAction(state: BattleState, enemy: BattleUnit) {
-  const allies = state.units.filter(unit => unit.faction === "ally" && isInBattle(unit));
+  const standing = state.units.filter(unit => unit.faction === "ally" && isInBattle(unit));
+  const allies = standing.filter(unit => !unit.stealth?.hidden);
   const keys = allies.filter(ally => state.objectives.lose.some(goal =>
     "target_id" in goal && goal.target_id === ally.id
   ));
   const origin = { column: enemy.column, row: enemy.row, steps: 0 };
-  if (!allies.length) return { tile: origin };
+  if (!standing.length) return { tile: origin };
+  if (!allies.length) {
+    const closest = standing.slice().sort((a, b) => distance(enemy, a) - distance(enemy, b))[0];
+    const positions = safePositions(state, enemy, [origin, ...movementOptions(state, enemy.id)]);
+    const walking = walkingDistances(state, enemy, tile => distance(tile, closest) === 1);
+    const tile = approach(positions[0], positions.slice(1), option => walking(option) ?? distance(option, closest));
+    return { tile };
+  }
   const alert = enemy.hp < enemy.maxHp || nearest(origin, allies) <= enemy.stats.move + enemy.stats.range;
   const reachable = enemy.behavior === "hold_ground" && !alert ? [] : movementOptions(state, enemy.id);
   const positions = safePositions(state, enemy, [origin, ...reachable]);
@@ -131,7 +139,9 @@ function chooseAction(state: BattleState, enemy: BattleUnit) {
   const walking = walkingDistances(state, enemy, tile => distance(tile, target) <= enemy.stats.range);
   // Every legal move is connected to the origin, so either all have a route or none do.
   const tile = approach(start, moves, option => walking(option) ?? distance(option, target));
-  return { tile };
+  const stance = enemy.skills.find(s => s.effect.type === "stealth" ||
+    (s.effect.type === "recovery" && enemy.hp * 2 <= enemy.maxHp));
+  return { tile, stance };
 }
 
 // Preserve the ordinary choice of target and standing tile. Decide after movement.
@@ -168,6 +178,9 @@ export function nextEnemyAction(state: BattleState): BattleState {
     result = castArea(moved, enemy.id, action.skillId, action.centre);
   } else if ("aimedId" in action) {
     result = guardAttack(moved, enemy.id, action);
+  } else if ("stance" in action && action.stance) {
+    const skill = previewSkillById(moved, enemy.id, action.stance.id, enemy.id);
+    return finishTurn(skill?.result ?? moved, enemy.id);
   } else return finishTurn(moved, enemy.id);
   const attacker = result.units.find(unit => unit.id === enemy.id)!;
   if (attacker.hasActed) return result;

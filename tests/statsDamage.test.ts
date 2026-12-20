@@ -48,7 +48,7 @@ test("stat multipliers respect the new minima and faster enemies act first", () 
 
 test("damage forms are mutually exclusive and magic needs nonnegative integer power", () => {
   const accepts = (fields: object) => skillsSchema.safeParse({
-    schema_version: "1.5", skills: [{ ...skillsById.get("shield_bash"), effect: { type: "damage", ...fields } }],
+    schema_version: "1.6", skills: [{ ...skillsById.get("shield_bash"), effect: { type: "damage", ...fields } }],
   }).success;
   for (const fields of [{ amount: 5 }, { bonus: -3 }, { magic: true, power: 0 }]) expect(accepts(fields)).toBe(true);
   for (const fields of [{}, { magic: true }, { power: 1 }, { magic: false, power: 2 },

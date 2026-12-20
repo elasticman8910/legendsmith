@@ -31,7 +31,7 @@ function panel(s: BattleState, actionId: string, target: string) {
 }
 
 test("only single-target damage can push one tile and the new effects cannot mix forms", () => {
-  const accepts = (skill: unknown) => skillsSchema.safeParse({ schema_version: "1.5", skills: [skill] }).success;
+  const accepts = (skill: unknown) => skillsSchema.safeParse({ schema_version: "1.6", skills: [skill] }).success;
   expect(accepts(bash)).toBe(true);
   expect(accepts(mend)).toBe(true);
   for (const bad of [

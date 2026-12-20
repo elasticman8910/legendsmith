@@ -188,7 +188,7 @@ class BattleScene extends Phaser.Scene {
     const action = focus?.kind === "skill" ? selected?.skills.find(s => s.id === focus.actionId) : undefined;
     const mend = action && "scale" in action.effect;
     if (selected && mend) {
-      const allies = skillOptions(state, selected.id, action.id).map(o => o.hit);
+      const allies = skillOptions(state, selected.id, action.id).map(o => o.hit).filter(u => !u.stealth?.hidden);
       tintTiles(ctx, allies, "rgba(90,200,120,.28)");
     }
     const marks = channelMarks(state);
@@ -209,16 +209,21 @@ class BattleScene extends Phaser.Scene {
       if (unit.channel || unit.silencePhases) atTile(ctx, unit, () => badge(ctx, unit));
     }
     if (selected) {
+      const hasBadge = selected.recovery || selected.stealth?.bonus;
       atTile(ctx, selected, () => {
         ctx.shadowColor = "#e6b85c";
         ctx.shadowBlur = 26;
         ctx.strokeStyle = "#b8862f";
         ctx.lineWidth = 8;
-        ctx.strokeRect(5, 5, 110, 110);
+        if (hasBadge) ctx.stroke(new Path2D("M65 5H5V115H115V55"));
+        else ctx.strokeRect(5, 5, 110, 110);
       });
-      this.pulse.lineStyle(8, 0xf4d48d).strokeRoundedRect(
-        selected.column * tileSize + 5, selected.row * tileSize + 5, 110, 110, 7
-      );
+      const x = selected.column * tileSize, y = selected.row * tileSize;
+      this.pulse.lineStyle(8, 0xf4d48d);
+      if (hasBadge) {
+        this.pulse.beginPath().moveTo(x + 65, y + 5).lineTo(x + 5, y + 5).lineTo(x + 5, y + 115)
+          .lineTo(x + 115, y + 115).lineTo(x + 115, y + 55).strokePath();
+      } else this.pulse.strokeRoundedRect(x + 5, y + 5, 110, 110, 7);
       if (forming) {
         // Keep the selection distinct from the gold zone underneath it.
         this.pulse.lineStyle(6, 0xffeb94).strokeCircle(
@@ -230,7 +235,7 @@ class BattleScene extends Phaser.Scene {
       if (spell && focus?.kind === "area") {
         if (focus.centre) {
           for (const { hit, friendly } of areaHits(state, selected, spell, focus.centre)) {
-            atTile(ctx, hit, () => markTarget(ctx, friendly, false, true));
+            if (!hit.stealth?.hidden) atTile(ctx, hit, () => markTarget(ctx, friendly, false, true));
           }
           crosshair(this.pulse, focus.centre);
         }
@@ -240,7 +245,9 @@ class BattleScene extends Phaser.Scene {
       const targets = focus?.kind === "item" ? itemOptions : skillOptions;
       const options = skill ? targets(state, selected.id, focus.actionId) : attackOptions(state, selected.id);
       const chosen = aiming && options.find(option => option.aimed.id === focus.id);
+      const self = action?.effect.type === "recovery" || action?.effect.type === "stealth";
       for (const { aimed } of options) {
+        if (self || aimed.stealth?.hidden) continue;
         const friendly = aimed.faction === selected.faction;
         if (friendly && !skill && focus?.kind !== "attack") continue;
         if (mend) {
@@ -254,7 +261,7 @@ class BattleScene extends Phaser.Scene {
         if (!skill && chosen && chosen.hit === aimed) continue;
         atTile(ctx, aimed, () => markTarget(ctx, friendly, skill));
       }
-      if (chosen) {
+      if (chosen && !self && !chosen.hit.stealth?.hidden) {
         const { aimed, hit } = chosen;
         if (action?.push) markPush(ctx, state, selected, hit, action);
         else if (!skill || action?.effect.type === "damage") shot(ctx, selected, hit, hit.faction === selected.faction ? "#f5a524" : "#fff");

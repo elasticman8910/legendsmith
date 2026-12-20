@@ -16,6 +16,13 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
     }
     if (!["died", "fled", "outcome"].includes(entry.type)) break;
   }
+  if (event.type === "recovery" || event.type === "recovered" || event.type === "stealth") {
+    const user = name(event.unitId);
+    const suffix = user === "You" ? "" : "s";
+    if (event.type === "stealth") return `${user} slip${suffix} into stealth`;
+    if (event.type === "recovered") return `${user} recover${suffix} ${event.healed} HP`;
+    return `${user} enter${suffix} Recovery`;
+  }
   if (event.type === "channel_began") {
     const id = event.target.kind === "unit" ? event.target.unitId : undefined;
     return channelText(name(event.casterId), event.skill, id && name(id), id === event.casterId);

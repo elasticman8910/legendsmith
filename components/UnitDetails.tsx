@@ -1,5 +1,6 @@
 import type { BattleState, BattleUnit } from "../src/engine/core/battleState";
 import { label, objectName } from "../src/translate/battleWords";
+import { recoveryAmount } from "../src/engine/core/status";
 import { Badge } from "./BattleIcon";
 
 type Props = {
@@ -23,6 +24,11 @@ export function UnitDetails({ unit, inspecting, phase, actions }: Props) {
         Spd <b>{speed}</b> · Move <b>{move}</b> · Range <b>{range}</b>
       </div>
       {actions && <div className="remaining">{actions}{unit.hasMoved && " · Moved"}</div>}
+      {unit.recovery && <div className="recovering">In Recovery: heals {recoveryAmount(unit.maxHp, unit.recovery)} at the start of its next turn</div>}
+      {unit.stealth?.hidden && <>
+        <div className="hidden-unit">In stealth until its next turn</div>
+        {inspecting && <div>It cannot be targeted. Area attacks still hit it.</div>}
+      </>}
       {unit.silencePhases && <div>Silenced: no skills {phase === unit.faction ? "this" : "next"} turn</div>}
       {unit.downCount < 3 && <div>Down count {unit.downCount} of 3{unit.downCount === 1 && " · next fall is death"}</div>}
     </div>

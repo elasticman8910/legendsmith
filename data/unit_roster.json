@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.6",
+  "schema_version": "1.7",
   "units": [
     {
       "id": "unit_hero_swordsman",
@@ -91,7 +91,7 @@
     },
     {
       "id": "unit_scout", "name": "Scout", "role": "melee",
-      "attack_type": "physical", "skills": [],
+      "attack_type": "physical", "skills": ["stealth"],
       "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 5, "range": 1, "magic": 16, "resistance": 6, "speed": 12}
     },
     {
@@ -106,7 +106,7 @@
     },
     {
       "id": "unit_monk", "name": "Monk", "role": "melee",
-      "attack_type": "physical", "skills": [],
+      "attack_type": "physical", "skills": ["recovery"],
       "stats": {"hp": 120, "attack": 16, "defense": 6, "move": 3, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
     },
     {
@@ -121,7 +121,7 @@
     },
     {
       "id": "unit_scout_attack", "name": "Attack Scout", "role": "melee",
-      "attack_type": "physical", "skills": [],
+      "attack_type": "physical", "skills": ["stealth"],
       "stats": {"hp": 50, "attack": 19, "defense": 6, "move": 5, "range": 1, "magic": 16, "resistance": 6, "speed": 9}
     },
     {
@@ -136,7 +136,7 @@
     },
     {
       "id": "unit_monk_defense", "name": "Defense Monk", "role": "melee",
-      "attack_type": "physical", "skills": [],
+      "attack_type": "physical", "skills": ["recovery"],
       "stats": {"hp": 90, "attack": 16, "defense": 9, "move": 3, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
     }
   ]

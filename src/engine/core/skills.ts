@@ -9,6 +9,8 @@ export function skillOptions(state: BattleState, userId: string, skillId: string
   if (!user || !skill || skill.area || state.phase !== user.faction || user.channel || user.silencePhases || state.outcome ||
     !isInBattle(user) || user.hasActed || user.hasAttacked || Object.hasOwn(user.cooldowns, skillId)) return [];
 
+  if (skill.effect.type === "recovery" && user.recovery) return [];
+  if (skill.effect.type === "recovery" || skill.effect.type === "stealth") return [{ aimed: user, hit: user }];
   if (skill.effect.type === "damage") return attackOptions(state, userId, skill.range)
     .filter(o => !skill.silence || o.aimed.faction !== user.faction);
   return supportOptions(state, user, skill);
@@ -24,6 +26,7 @@ function supportOptions(state: BattleState, user: BattleUnit, skill: Skill | Ite
 }
 
 export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) {
+  if (skill.effect.type === "recovery" && user.recovery) return "In Recovery";
   if (user.silencePhases) return "Silenced";
   if (user.channel) return "Channeling";
   if (Object.hasOwn(user.cooldowns, skill.id)) {
@@ -39,7 +42,11 @@ export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) 
 }
 
 export function previewSkill(state: BattleState, skillId: string, aimedId: string) {
-  const user = state.units.find(unit => unit.id === state.selectedUnitId);
+  return state.selectedUnitId ? previewSkillById(state, state.selectedUnitId, skillId, aimedId) : null;
+}
+
+export function previewSkillById(state: BattleState, userId: string, skillId: string, aimedId: string) {
+  const user = state.units.find(unit => unit.id === userId);
   const skill = user?.skills.find(s => s.id === skillId);
   if (!user || !skill) return null;
   const option = skillOptions(state, user.id, skillId).find(o => o.aimed.id === aimedId);
@@ -52,10 +59,19 @@ export function previewSkill(state: BattleState, skillId: string, aimedId: strin
     const result = dealDamage(state, user.id, aimedId, impact, skill);
     return { skill, user, aimed, ...impact, result };
   }
+  if (effect.type === "recovery" || effect.type === "stealth") {
+    const status = effect.type === "recovery" ? { recovery: effect.fraction }
+      : { stealth: { hidden: true, bonus: effect.bonus } };
+    const spent = spendAction(state, user.id, skill);
+    const units = spent.units.map(u => u.id === user.id ? { ...u, ...status } : u);
+    const event = { type: effect.type, unitId: user.id, turn: state.turn };
+    const result: BattleState = { ...spent, units, log: [...spent.log, event] };
+    return { skill, user, aimed, hit, targetHpAfter: user.hp, damage: 0, defeats: false, friendly: false, result };
+  }
   return previewSupport(state, user, hit, skill, effect);
 }
 
-function previewSupport(state: BattleState, user: BattleUnit, hit: BattleUnit, skill: Skill | Item, effect: Exclude<Skill["effect"], { type: "damage" }>) {
+function previewSupport(state: BattleState, user: BattleUnit, hit: BattleUnit, skill: Skill | Item, effect: Extract<Skill["effect"], { type: "heal" | "revive" }>) {
   const targetHpAfter = effect.type === "heal"
     ? Math.min(hit.maxHp, hit.hp + ("scale" in effect ? user.stats.magic : effect.amount))
     : Math.max(1, Math.round(hit.maxHp * effect.fraction));
