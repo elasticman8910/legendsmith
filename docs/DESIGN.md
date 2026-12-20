@@ -83,7 +83,9 @@ Players will be able to change these settings later. New rules that could differ
 
 ### The Proving Ground
 
-This standalone battle opens Prepare. Choose one to four of twelve units, with no required members. Fighter, Guard, Scout and Mage are selected by default. Acolyte, Monk and one fixed variant of each of the six classes are also available. The browser remembers the last lineup that started this battle, separately from story progress. Formation uses the chosen units’ average Speed.
+This standalone battle opens Prepare. Choose one to four of twelve units, with no required members. Fighter, Guard, Scout and Mage are selected by default. Acolyte, Monk and one fixed variant of each of the six classes are also available. Choose one level for both sides on Prepare from 1, 5, 10, 20, 30 and 40. The browser remembers the lineup and level when the battle starts, separately from story progress. Trying again keeps both. Formation uses the chosen units’ average Speed after growth.
+
+Levels are whole numbers from 1 to 40. HP, Attack, Magic, Defense, Resistance and Speed each gain one fifteenth of their base value per level above 1. Round once to the nearest integer, halves up, before applying battle modifiers. Move and Range do not grow. Everyone starts at full HP. Story battles and standalone battles without a party remain at level 1.
 
 The enemy always brings a Fighter, Guard, Scout, Mage and Monk. Every enemy in a standalone battle with a selectable party carries the Enemy prefix regardless of the lineup. Defeat all opponents to win. Losing everyone is the only loss condition. The new Mage uses `unit_class_mage` so the existing Mage keeps its stats and skills.
 
@@ -132,12 +134,12 @@ Enemies avoid opposing marks and give priority to bringing a unit down. Otherwis
 
 ## Progression plan
 
-Tasks 1–3 are built. Tasks 4–8 are planned and not built.
+Tasks 1–3 are built. Task 4 has fixed growth and a level selector in The Proving Ground. Earning levels, growth modes and tasks 5–8 are planned.
 
 1. Stats and damage (built)
 2. First mover by Speed (built)
 3. Party and Prepare screen (built)
-4. Levels to 40 with three growth modes
+4. Fixed stat growth to level 40 (built), levelling up and three growth modes (planned)
 5. Skill trees
 6. Equipment in four slots
 7. Gold and shops

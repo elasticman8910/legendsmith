@@ -22,6 +22,8 @@ export type BattleUnit = {
   behavior?: string;
   column: number;
   row: number;
+  readonly level: number;
+  readonly statMods?: BattleConfig["units"][number]["stat_mods"];
   stats: Roster["units"][number]["stats"];
   skills: Skill[];
   channel?: Channel;
@@ -118,7 +120,21 @@ export function openingSide(units: BattleUnit[]) {
   return average("enemy") > average("ally") ? "enemy" : "ally";
 }
 
-export function createUnits(config: Pick<BattleConfig, "units">, positions: Positions, roster: Roster): BattleUnit[] {
+export function statsAtLevel(base: BattleUnit["stats"], level: number, mods?: BattleUnit["statMods"]) {
+  if (!Number.isInteger(level) || level < 1 || level > 40) {
+    throw new RangeError("Level must be a whole number from 1 to 40.");
+  }
+  const stats = { ...base };
+  for (const key of Object.keys(base) as (keyof typeof base)[]) {
+    const fixed = key === "move" || key === "range";
+    const grown = fixed ? base[key] : Math.round(base[key] * (1 + (level - 1) / 15));
+    const minimum = key === "magic" || key === "resistance" ? 0 : 1;
+    stats[key] = Math.max(minimum, Math.round(grown * (mods?.[key] ?? 1)));
+  }
+  return stats;
+}
+
+export function createUnits(config: Pick<BattleConfig, "units">, positions: Positions, roster: Roster, level = 1): BattleUnit[] {
   const entries = new Map(roster.units.map(unit => [unit.id, unit]));
   const counts = new Map<string, number>();
   for (const unit of config.units) {
@@ -135,17 +151,14 @@ export function createUnits(config: Pick<BattleConfig, "units">, positions: Posi
     seen.set(key, number);
     const prefix = unit.faction === "enemy" && counts.has(`ally:${name}`) ? "Enemy " : "";
     const suffix = counts.get(key)! > 1 ? ` ${number}` : "";
-    const stats = { ...base };
-    for (const key of Object.keys(base) as (keyof typeof base)[]) {
-      const multiplier = unit.stat_mods?.[key] ?? 1;
-      const minimum = key === "magic" || key === "resistance" ? 0 : 1;
-      stats[key] = Math.max(minimum, Math.round(base[key] * multiplier));
-    }
+    const stats = statsAtLevel(base, level, unit.stat_mods);
     return {
       id: unit.id,
       attackType: attack_type ?? "physical",
       role,
       rosterRef: unit.roster_ref,
+      level,
+      statMods: unit.stat_mods,
       name: prefix + name + suffix,
       faction: unit.faction,
       behavior: unit.behavior,

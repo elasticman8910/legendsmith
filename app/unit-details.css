@@ -6,6 +6,7 @@
 .remaining { font: 600 12px/1.15 var(--sans); margin-top: 3px; color: var(--gold-hi); }
 @media (max-width: 360px) {
   .unit-heading { font-size: 13px; }
+  .unit-heading.leveled { font-size: 12px; letter-spacing: -.25px; }
   .unit-stats { font-size: 12px; }
 }
 .recovering { color: #6fd08a; }

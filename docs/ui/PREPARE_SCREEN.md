@@ -1,6 +1,6 @@
 # Prepare and unit sheet
 
-Use tabs A and B of `reference/party-progression-mockup.html`. The lettered tabs are only for the preview. The current screens use story and roster data without levels, training, XP, skill trees, equipment, gold or battle types.
+Use tabs A and B of `reference/party-progression-mockup.html`. The lettered tabs are only for the preview. Only standalone battles with a party offer a level setting.
 
 ## Story battles
 
@@ -15,9 +15,13 @@ Begin battle opens Prepare inside the story visit. The header shows the battle t
 
 Only entries with `party` open Prepare. The rest open formation directly. In The Proving Ground, Battles returns to the list. Show the battle title, Prepare, the usual goals and Facing line, and the read-only index bag or “Empty”.
 
-Show all twelve members in file order. Each row has the bold roster name and “Move N · Range N”. Show “N chosen · up to 4”. No member is required. Disable the last remaining tick and disable unticked boxes at four. The first visit selects Fighter, Guard, Scout and Mage. The unit sheet uses the roster name once in its header.
+Under Facing in The battle, show “Level” and six buttons in one row, 1, 5, 10, 20, 30 and 40. Use the gold selected style on exactly one choice, initially 1. Each button is at least 44px wide and tall, including at 320px. The chosen level applies to both sides.
 
-**To formation** is the only gold action. The chosen lineup determines who moves first. Start battle remembers the picks on this browser for this battle. Trying again keeps them. Returning through Battles opens Prepare with the last lineup played, or the original four if the preference is missing or invalid.
+Show all twelve members in file order. Each row has the bold roster name and “Move N · Range N”. Show “N chosen · up to 4”. No member is required. Disable the last remaining tick and disable unticked boxes at four. The first visit selects Fighter, Guard, Scout and Mage. The unit sheet shows “Level N” beside the roster name and stats for that level, including for unticked members.
+
+**To formation** is the only gold action. The chosen lineup determines who moves first. Start battle remembers the picks and level together on this browser for this battle. Trying again keeps both. Returning through Battles opens Prepare with the last lineup and level played. Invalid picks restore the original four. A missing or invalid level defaults to 1 and preserves valid picks from earlier visits.
+
+In formation and battle, keep the original level 1 heading. At higher levels show “Fighter · Lv 20 · HP 136/136” on one line. Move “Inspecting” beside the facing on inspected units at these levels to leave room for the full name.
 
 ## Unit sheet
 

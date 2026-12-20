@@ -1,6 +1,6 @@
 import { z } from "zod";
 import data from "../../data/test_party.json";
-import { createUnits, openingSide, type BattleState } from "../engine/core/battleState";
+import { createUnits, openingSide, statsAtLevel, type BattleState } from "../engine/core/battleState";
 import { GRID, placeUnits } from "../engine/core/placeUnits";
 import { loadRegistries } from "./registries";
 
@@ -14,15 +14,28 @@ export const testPartySchema = z.strictObject({
 
 export const candidates = testPartySchema.parse(data).units;
 const selection = z.array(z.enum(candidates)).min(1).refine(unique);
+export const levelChoices = [1, 5, 10, 20, 30, 40];
+const preference = z.object({
+  lineup: z.unknown(),
+  level: z.number().refine(n => levelChoices.includes(n)).catch(1),
+});
 
 export function defaultTicks(state: BattleState) {
   return state.units.filter(u => u.faction === "ally").map(u => u.rosterRef);
 }
 
+export function preferencesFor(state: BattleState, max: number, saved: unknown) {
+  // Older entries were just an array of roster IDs.
+  const entry = preference.safeParse(saved);
+  const { lineup, level } = entry.success ? entry.data : { lineup: saved, level: 1 };
+  const result = selection.safeParse(lineup);
+  const chosen = result.success && result.data.length <= max
+    ? candidates.filter(id => result.data.includes(id)) : defaultTicks(state);
+  return { chosen, level };
+}
+
 export function lineupFor(state: BattleState, max: number, saved: unknown) {
-  const result = selection.safeParse(saved);
-  if (!result.success || result.data.length > max) return defaultTicks(state);
-  return candidates.filter(id => result.data.includes(id));
+  return preferencesFor(state, max, saved).chosen;
 }
 
 export function togglePick(chosen: string[], id: string, max: number) {
@@ -30,7 +43,7 @@ export function togglePick(chosen: string[], id: string, max: number) {
   return next.length && next.length <= max ? next : chosen;
 }
 
-export function fieldLineup(state: BattleState, max: number, chosen: string[]): BattleState {
+export function fieldLineup(state: BattleState, max: number, chosen: string[], level = 1): BattleState {
   const ids = lineupFor(state, max, chosen);
   const originals = new Map(state.units.filter(u => u.faction === "ally").map(u => [u.rosterRef, u]));
   const enemies = state.units.filter(u => u.faction === "enemy");
@@ -44,7 +57,12 @@ export function fieldLineup(state: BattleState, max: number, chosen: string[]): 
     const original = originals.get(unit.rosterRef);
     return original ? { ...original, ...placement.positions[unit.id], name: unit.name } : unit;
   });
-  const units = [...placed, ...enemies];
+  const units = [...placed, ...enemies].map(unit => {
+    if (unit.level === level) return unit;
+    const base = roster.units.find(entry => entry.id === unit.rosterRef)!;
+    const stats = statsAtLevel(base.stats, level, unit.statMods);
+    return { ...unit, level, stats, hp: stats.hp, maxHp: stats.hp };
+  });
   const firstMover = enemies.length ? openingSide(units) : "ally";
   return { ...state, units, firstMover, phase: firstMover };
 }
