@@ -46,7 +46,7 @@ test("the roster and index validate attack types and the optional battle rule", 
   const bad = { ...roster.units[0], attack_type: "spell" };
   expect(rosterSchema.safeParse({ ...roster, units: [bad] }).success).toBe(false);
   expect(roster.units.find(u => u.id === "unit_acolyte")).toMatchObject({
-    attack_type: "magic", stats: { resistance: 12 }, skills: ["mend"],
+    attack_type: "magic", training: "resistance", body_hp: 50, stats: { resistance: 9 }, skills: ["mend"],
   });
   expect(prepareBattle("the-proving-ground", "story")!.initialState!.rules.second_hit).toBe(false);
   const index = loadBattleIndex();
@@ -104,6 +104,7 @@ test("a ranged double hit uses the interceptor's Speed and Defense for both hits
 
 test("the second hit rounds halves up, has no floor and applies channel vulnerability separately", () => {
   const s = setup(), scout = unit(s, "scout"), guard = unit(s, "guard");
+  Object.assign(scout, { exactSpeed: 9 });
   Object.assign(scout.stats, { speed: 9, attack: 17 });
   expect(hitResult(scout, guard, true)).toMatchObject({ damage: 5, secondDamage: 3 });
   scout.stats.attack = 12;
@@ -135,6 +136,7 @@ test("ordinary magic uses Magic against Resistance and its quarter floor even wh
   const s = selectUnit(setup(), "mage"), enemy = unit(s, "enemy_guard");
   Object.assign(enemy, { column: 6, row: 6 });
   unit(s, "mage").stats.speed = 18;
+  Object.assign(unit(s, "mage"), { exactSpeed: 18 });
   expect(unit(attackUnit(s, enemy.id), enemy.id).hp).toBe(44);
   enemy.stats.resistance = 99;
   expect(unit(attackUnit(s, enemy.id), enemy.id).hp).toBe(54);
@@ -145,6 +147,7 @@ test("a physical skill never earns a second hit", () => {
   const target = unit(s, "grunt_1");
   Object.assign(target, { column: 5, row: 5, hp: 11 });
   unit(s, "archer").stats.speed = 18;
+  Object.assign(unit(s, "archer"), { exactSpeed: 18 });
   const result = useSkill({ ...s, rules: { ...s.rules, second_hit: true } }, "aimed_shot", target.id);
   expect(result.log[0]).toMatchObject({ damage: 7, targetHpAfter: 4 });
   expect(result.log[0]).not.toHaveProperty("secondDamage");

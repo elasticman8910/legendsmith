@@ -66,6 +66,7 @@ test("Sweep lands together on an ally, a hidden Scout and a Guard, with no secon
   Object.assign(unit(s,"enemy_scout"), tile(4,3), { stealth: { hidden: true, bonus: .5 } });
   Object.assign(unit(s,"enemy_guard"), tile(5,3));
   unit(s,"fighter").stats.speed = 24;
+  Object.assign(unit(s,"fighter"), { exactSpeed: 24 });
   const original = structuredClone(s);
   const preview = previewArea(s, "fighter", "sweep", tile(4,3))!;
   expect(preview.friendly).toBe(true);

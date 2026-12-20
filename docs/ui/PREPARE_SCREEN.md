@@ -25,7 +25,7 @@ In formation and battle, keep the original level 1 heading. At higher levels sho
 
 ## Unit sheet
 
-Tap anywhere on a row outside its checkbox to open the sheet, even for an unselected or required member. Show the character name and class in the header. The Stats panel has two rows of three values, HP, Attack, Defense, Magic, Resist and Speed. Move and Range follow. Show every skill name and description in a read-only Skills panel. Prepare returns to the same selection.
+Tap anywhere on a row outside its checkbox to open the sheet, even for an unselected or required member. Show the character name and class in the header. The Stats panel has two rows of three values, HP, Attack, Defense, Magic, Resist and Speed. Move and Range follow. For units with a training preset, add one read-only line below Move and Range, for example “Training: Attack · 11 points”. Use the full stat name with an initial capital, except for “HP”. Show the points at the chosen level and include their effect in the displayed stats. Omit the line for units without training. Show every skill name and description in a read-only Skills panel. Prepare returns to the same selection.
 
 ## Phone layout
 

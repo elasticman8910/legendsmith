@@ -51,6 +51,7 @@ test.each([[16,6,10,5],[16,11,5,3],[16,20,4,2],[1,12,1,1]])(
     const guard = unit(s, "guard"), hit = unit(s, "enemy_fighter");
     guard.stats.attack = attack;
     guard.stats.speed = 20;
+    Object.assign(guard, { exactSpeed: 20 });
     hit.stats.defense = defense;
     expect(hitResult(guard, hit).damage).toBe(ordinary);
     const result = useSkill(s, bash.id, hit.id);
@@ -196,6 +197,7 @@ test("double markers and separate feedback agree with ordinary attacks only", ()
   expect(doubleTargets(s, unit(s, "guard"), [fighter])).toEqual([]);
   const mage = unit(s, "mage");
   mage.stats.speed = 20;
+  Object.assign(mage, { exactSpeed: 20 });
   expect(doubleTargets(s, mage, [fighter])).toEqual([]);
   const result = attackUnit(s, fighter.id);
   expect(feedbackSince(s, result)).toMatchObject([{ amount: -10, delay: 0 }, { amount: -10, delay: 250 }]);

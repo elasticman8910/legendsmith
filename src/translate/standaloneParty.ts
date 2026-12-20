@@ -60,8 +60,8 @@ export function fieldLineup(state: BattleState, max: number, chosen: string[], l
   const units = [...placed, ...enemies].map(unit => {
     if (unit.level === level) return unit;
     const base = roster.units.find(entry => entry.id === unit.rosterRef)!;
-    const stats = statsAtLevel(base.stats, level, unit.statMods);
-    return { ...unit, level, stats, hp: stats.hp, maxHp: stats.hp };
+    const { stats, exactSpeed } = statsAtLevel(base, level, unit.statMods);
+    return { ...unit, level, stats, exactSpeed, hp: stats.hp, maxHp: stats.hp };
   });
   const firstMover = enemies.length ? openingSide(units) : "ally";
   return { ...state, units, firstMover, phase: firstMover };
