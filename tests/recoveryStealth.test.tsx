@@ -24,7 +24,7 @@ const panel = (state: BattleState, id: string) =>
   renderToStaticMarkup(<UnitDetails unit={unit(state, id)} inspecting phase={state.phase} />);
 
 test("the two new skills are self-only and have strict effect shapes", () => {
-  const accepts = (s: unknown) => skillsSchema.safeParse({ schema_version: "1.7", skills: [s] }).success;
+  const accepts = (s: unknown) => skillsSchema.safeParse({ schema_version: "1.8", skills: [s] }).success;
   for (const s of [skill("stealth"), skill("recovery")]) {
     expect(accepts(s)).toBe(true);
     expect(accepts({ ...s, range: 1 })).toBe(false);
@@ -94,6 +94,7 @@ test("moving, waiting, damage and silence keep Recovery", () => {
 
 test.each(["attack", "skill", "item", "fall"])("%s ends Recovery", action => {
   const s = selectUnit(round(recovering()), "unit_monk");
+  if (action === "fall") Object.assign(s, { rules: { ...s.rules, defeat_rule: "fainted" } });
   const monk = unit(s, "unit_monk");
   Object.assign(unit(s, "enemy_fighter"), { column: 5, row: 8 });
   monk.skills = [...monk.skills, skill("second_wind")];
@@ -274,6 +275,7 @@ test("either side can lose a stance to a fall before revival", () => {
   const enemy = unit(s, "enemy_scout");
   Object.assign(enemy, { column: 4, row: 7, hp: 1, stealth: { hidden: true, bonus: .5 } });
   const own = endPhase(s);
+  Object.assign(own, { rules: { ...own.rules, defeat_rule: "fainted" } });
   unit(own, "scout").skills = [skill("flame_cross")];
   const cast = castArea(selectUnit(own, "scout"), "scout", "flame_cross", enemy);
   expect(unit(cast, enemy.id).defeated).toBe(true);

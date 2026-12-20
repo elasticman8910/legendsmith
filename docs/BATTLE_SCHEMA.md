@@ -128,7 +128,7 @@ The engine itself must **never** receive an unvalidated config.
 ### Actions and defeat rules
 
 The battle index can set `defeat_rule` on the
-battle's rules object. The Rearguard uses `downed`. Omission selects `fainted`.
+battle's rules object. The Rearguard and The Proving Ground use `downed`. The Proving Ground starts with two Smelling Salts. Each revives an adjacent ally at half its effective maximum HP. Recovery, Stealth and raised shields end on falling and stay cleared after revival. Omission selects `fainted`.
 
 | Rule | At zero HP | When `unit_dies` fires |
 |---|---|---|
@@ -243,7 +243,7 @@ or they will drift apart.
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` (1.9) — units, roles, class stats, optional training and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.0) — unique id, name, single-line description, range and heal or revive effect. All three starting items have range one. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.7) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use.
+- `data/skills_registry.json` (1.8) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -332,7 +332,7 @@ Both skills target the user and spend its action. At each own phase start apply 
 
 A damage skill may add one of these strict `area` objects alongside its `effect`.
 
-- `{"shape":"front"}` requires an instant skill at range 1. Aim at an on-board orthogonal neighbour. Turn toward it and hit the three front tiles, including hidden units. Fighter and Speed Fighter use `sweep` with physical fraction 0.75 and cooldown 1.
+- `{"shape":"front"}` requires an instant skill at range 1. Aim at an on-board orthogonal neighbour. Turn toward it and hit the three front tiles, including hidden units. Fighter and Speed Fighter use `sweep` with physical fraction 0.75 and cooldown 0, ready again next turn.
 - `{"shape":"cross"}` covers the centre and the four orthogonal neighbours.
 - `{"shape":"radius","size":2}` covers tiles whose column and row distances sum to at most two (13 tiles away from edges, including the centre). Size is a positive integer.
 

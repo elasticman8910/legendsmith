@@ -31,7 +31,7 @@ function guarded() {
 }
 
 test("only a zero-range shield is a turn-end choice, and front requires range one", () => {
-  const valid = (skill: unknown) => skillsSchema.safeParse({ schema_version: "1.7", skills: [skill] }).success;
+  const valid = (skill: unknown) => skillsSchema.safeParse({ schema_version: "1.8", skills: [skill] }).success;
   for (const skill of [sweep, shield]) expect(valid(skill)).toBe(true);
   for (const skill of [{ ...sweep, range: 2 }, { ...sweep, end_turn: true }, { ...shield, range: 1 },
     { ...shield, end_turn: undefined }, { ...shield, effect: { type: "shield", fraction: 0 } }]) {
@@ -48,7 +48,7 @@ test.each([
   const state = setup();
   const after = castArea(state, "fighter", "sweep", tile(x,y));
   expect(after.log).toEqual([expect.objectContaining({ type: "cast", tiles, hits: [] })]);
-  expect(unit(after, "fighter")).toMatchObject({ facing, hasAttacked: true, cooldowns: { sweep: 1 } });
+  expect(unit(after, "fighter")).toMatchObject({ facing, hasAttacked: true, cooldowns: { sweep: 0 } });
   expect(latestEvent(after)).toBe("Fighter uses Sweep: Hits no one");
 });
 

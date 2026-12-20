@@ -225,7 +225,7 @@ export function canUndoMove(unit: BattleUnit) {
   return unit.hasMoved && !unit.hasAttacked && !unit.hasActed && unit.movedFrom !== null;
 }
 
-function selectionLocked(state: BattleState) {
+export function selectionLocked(state: BattleState) {
   const selected = state.units.find(unit => unit.id === state.selectedUnitId);
   if (!selected || selected.hasActed) return false;
   return state.rules.unit_commitment

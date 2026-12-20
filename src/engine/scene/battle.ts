@@ -11,7 +11,7 @@ import { onBoard, type BattleState, type CastEvent, type Tile } from "../core/ba
 import { channelMarks } from "../core/channel";
 import { hatch, clock, badge, origin } from "./channelArt";
 import { doubleBadge, doubleTargets, feedbackSince, markPush, showFeedback } from "./feedback";
-import { drawToken } from "./token";
+import { drawToken, drawDimmedToken, tokenOpacity } from "./token";
 
 const width = GRID.columns * tileSize;
 const height = GRID.rows * tileSize;
@@ -185,16 +185,21 @@ class BattleScene extends Phaser.Scene {
       const inspected = unit.id === inspection;
       const tile = flash?.casterId === unit.id ? flash.origin : unit;
       const previewing = directing && unit === selected;
-      atTile(ctx, tile, () => drawToken(ctx, unit, finished, inspected, previewing));
+      const opacity = tokenOpacity(state, unit, forming);
+      atTile(ctx, tile, () => opacity < 1 ? drawDimmedToken(ctx, unit, inspected, opacity)
+        : drawToken(ctx, unit, finished, inspected, previewing));
       const clockHere = marks.some(m => m.centre.column === tile.column && m.centre.row === tile.row);
-      drawNotch(this.notches, previewing ? { ...unit, facing: focus.facing } : unit, tile, clockHere);
+      drawNotch(this.notches, previewing ? { ...unit, facing: focus.facing } : unit, tile, clockHere, opacity);
     }
     for (const mark of marks) {
       const occupied = state.units.some(u => onBoard(u) && u.column === mark.centre.column && u.row === mark.centre.row);
       atTile(ctx, mark.centre, () => clock(ctx, mark, occupied));
     }
     for (const unit of state.units) {
-      if (unit.channel || unit.silencePhases) atTile(ctx, unit, () => badge(ctx, unit));
+      if (unit.channel || unit.silencePhases) atTile(ctx, unit, () => {
+        ctx.globalAlpha = tokenOpacity(state, unit, forming);
+        badge(ctx, unit);
+      });
     }
     if (selected) {
       const hasBadge = directing || selected.recovery || selected.stealth?.bonus;

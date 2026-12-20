@@ -117,7 +117,9 @@ test("the second hit rounds halves up, has no floor and applies channel vulnerab
 });
 
 test("a fall on hit one stops the attack, a fall on hit two gives one summary kill", () => {
-  const s = selectUnit(setup(), "scout");
+  // Exercise the original Fainted log and the inventory-free 1.0 summary.
+  const initial = setup();
+  const s = selectUnit({ ...initial, bag: [], rules: { ...initial.rules, defeat_rule: "fainted" } }, "scout");
   const target = unit(s, "enemy_fighter");
   Object.assign(target, { column: 5, row: 8, hp: 10 });
   s.units = [unit(s, "scout"), target];

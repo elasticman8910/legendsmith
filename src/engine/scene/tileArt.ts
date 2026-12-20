@@ -42,7 +42,7 @@ export function drawRoute(ctx: Context, layer: Phaser.GameObjects.Graphics, stat
 }
 
 // A separate layer keeps notches visible above the selection rim and crosshair.
-export function drawNotch(layer: Phaser.GameObjects.Graphics, unit: Pick<BattleUnit, "facing" | "downed">, tile: Tile, clockHere: boolean) {
+export function drawNotch(layer: Phaser.GameObjects.Graphics, unit: Pick<BattleUnit, "facing" | "downed">, tile: Tile, clockHere: boolean, opacity = 1) {
   const { facing, downed } = unit;
   const x = tile.column * tileSize, y = tile.row * tileSize;
   const horizontal = facing === "left" || facing === "right";
@@ -56,8 +56,8 @@ export function drawNotch(layer: Phaser.GameObjects.Graphics, unit: Pick<BattleU
   const by = cy - (horizontal ? 0 : sign * 17);
   const w = horizontal ? 0 : facing === "up" ? 12 : 16;
   const h = horizontal ? 15 : 0;
-  layer.fillStyle(0xf4d48d).fillTriangle(cx, cy, bx - w, by - h, bx + w, by + h);
-  layer.lineStyle(3, 0x0b0c11).strokeTriangle(cx, cy, bx - w, by - h, bx + w, by + h);
+  layer.fillStyle(0xf4d48d, opacity).fillTriangle(cx, cy, bx - w, by - h, bx + w, by + h);
+  layer.lineStyle(3, 0x0b0c11, opacity).strokeTriangle(cx, cy, bx - w, by - h, bx + w, by + h);
 }
 
 export function tintTiles(ctx: Context, tiles: Tile[], color: string) {
