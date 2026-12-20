@@ -14,6 +14,7 @@ type Roster = ReturnType<typeof loadRegistries>["roster"];
 export type BattleUnit = {
   id: string;
   readonly attackType: "physical" | "magic";
+  readonly role: string;
   readonly rosterRef: string;
   name: string;
   faction: string;
@@ -49,6 +50,7 @@ export type AttackEvent = {
   downCount?: number;
   damage: number;
   secondDamage?: number;
+  pushed?: boolean;
   targetHpAfter: number;
   defeated: boolean;
 };
@@ -71,7 +73,7 @@ type BattleEvent =
   | CastEvent
   | AttackEvent
   | { type: "item"; turn: number; unitId: string; targetId: string; hpAfter: number; itemId: string }
-  | { type: "heal" | "revive"; turn: number; unitId: string; targetId: string; hpAfter: number; skill: string }
+  | { type: "heal" | "revive"; turn: number; unitId: string; targetId: string; hpAfter: number; healed?: number; skill: string }
   | { type: "died"; turn: number; unitId: string }
   | { type: "fled"; turn: number; unitId: string; hpAfter: number }
   | { type: "outcome"; turn: number; outcome: Outcome };
@@ -120,7 +122,7 @@ export function createUnits(config: Pick<BattleConfig, "units">, positions: Posi
 
   const seen = new Map<string, number>();
   return config.units.map(unit => {
-    const { name, stats: base, skills, attack_type } = entries.get(unit.roster_ref)!;
+    const { name, role, stats: base, skills, attack_type } = entries.get(unit.roster_ref)!;
     const key = `${unit.faction}:${name}`;
     const number = (seen.get(key) ?? 0) + 1;
     seen.set(key, number);
@@ -135,6 +137,7 @@ export function createUnits(config: Pick<BattleConfig, "units">, positions: Posi
     return {
       id: unit.id,
       attackType: attack_type ?? "physical",
+      role,
       rosterRef: unit.roster_ref,
       name: prefix + name + suffix,
       faction: unit.faction,

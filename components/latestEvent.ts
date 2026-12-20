@@ -1,5 +1,5 @@
 import { itemsById } from "../src/translate/itemRegistry";
-import { channelText, silenceText, castText, skillText, label, objectName, shot } from "../src/translate/battleWords";
+import { mendText, pushText, channelText, silenceText, castText, skillText, label, objectName, shot } from "../src/translate/battleWords";
 import type { BattleState } from "../src/engine/core/battleState";
 
 export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: string; name: string }[] }) {
@@ -34,11 +34,18 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
   }
   if (event.type === "died") return `${name(event.unitId)} died`;
   if (event.type === "revive") return `${name(event.unitId)} revived ${objectName(name(event.targetId))} with ${event.hpAfter} HP`;
+  if (event.type === "heal" && event.healed !== undefined) {
+    return mendText(name(event.unitId), event.skill, name(event.targetId)) + ` · Heals ${event.healed} HP`;
+  }
   if (event.type === "heal") return `${name(event.targetId)} healed to ${event.hpAfter} HP with ${event.skill}`;
   if (event.type !== "attack") return null;
   const attacker = name(event.attackerId);
   const subject = event.aimedId ? shot(attacker, name(event.aimedId)) : attacker;
   const target = objectName(name(event.targetId));
+  if (event.pushed !== undefined && event.skill) {
+    const fall = event.downCount ? " · down count " + event.downCount : event.defeated ? " · defeated" : "";
+    return skillText(attacker, event.skill, target, false) + ": " + pushText(event.damage, event.pushed) + fall;
+  }
   if (event.secondDamage) {
     const verb = subject === "You" ? "hit" : "hits";
     const hits = `${subject} ${verb} ${target} twice for ${event.damage} and ${event.secondDamage}`;

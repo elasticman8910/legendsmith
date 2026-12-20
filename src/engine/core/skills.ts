@@ -18,6 +18,7 @@ function supportOptions(state: BattleState, user: BattleUnit, skill: Skill | Ite
   return state.units.filter(unit => {
     if (unit.faction !== user.faction || distance(user, unit) > skill.range) return false;
     if (skill.effect.type === "revive") return unit.downed;
+    if ("scale" in skill.effect && unit === user) return false;
     return isInBattle(unit) && unit.hp < unit.maxHp;
   }).map(unit => ({ aimed: unit, hit: unit }));
 }
@@ -31,7 +32,7 @@ export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) 
   }
   if (user.hasActed || user.hasAttacked) return "Already acted";
   if (skill.area || skillOptions(state, user.id, skill.id).length) return "Ready";
-  if (skill.effect.type === "heal" && isInBattle(user) && user.hp === user.maxHp) {
+  if (skill.effect.type === "heal" && !("scale" in skill.effect) && isInBattle(user) && user.hp === user.maxHp) {
     return "Already at full HP";
   }
   return "No target in range";
@@ -54,9 +55,9 @@ export function previewSkill(state: BattleState, skillId: string, aimedId: strin
   return previewSupport(state, user, hit, skill, effect);
 }
 
-function previewSupport(state: BattleState, user: BattleUnit, hit: BattleUnit, skill: Skill | Item, effect: Item["effect"]) {
+function previewSupport(state: BattleState, user: BattleUnit, hit: BattleUnit, skill: Skill | Item, effect: Exclude<Skill["effect"], { type: "damage" }>) {
   const targetHpAfter = effect.type === "heal"
-    ? Math.min(hit.maxHp, hit.hp + effect.amount)
+    ? Math.min(hit.maxHp, hit.hp + ("scale" in effect ? user.stats.magic : effect.amount))
     : Math.max(1, Math.round(hit.maxHp * effect.fraction));
   const type = effect.type;
   const units = state.units.map(unit => unit === hit ? {
@@ -67,7 +68,8 @@ function previewSupport(state: BattleState, user: BattleUnit, hit: BattleUnit, s
   } : unit);
   const source = { turn: state.turn, unitId: user.id, targetId: hit.id, hpAfter: targetHpAfter };
   const isSkill = "cooldown" in skill;
-  const event = isSkill ? { ...source, type, skill: skill.name }
+  const healing = "scale" in effect ? { healed: targetHpAfter - hit.hp } : {};
+  const event = isSkill ? { ...source, type, skill: skill.name, ...healing }
     : { ...source, type: "item" as const, itemId: skill.id };
   const bag = isSkill ? state.bag : state.bag
     .map(stack => stack.id === skill.id ? { ...stack, count: stack.count - 1 } : stack)

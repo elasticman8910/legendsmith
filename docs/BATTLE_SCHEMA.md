@@ -162,7 +162,7 @@ from a down and show the count retained on revival.
 
 A standalone entry in `data/battles/index.json` may include `"party": { "max": 4 }`. Its only field is an integer from 1 to 12. This enables Prepare with one to `max` picks from `data/test_party.json` (1.0), whose `units` array lists twelve distinct, known roster IDs in order. The Proving Ground is the only entry with this option. Story lineups are independent.
 
-The battle file supplies the default allies. At Start battle the browser remembers the selected roster IDs under `legendsmith:lineup:<battle-id>`. Read the preference only in the browser. Missing, invalid or inaccessible data restores the defaults. Place the selection in party order, recompute shared names and opening Speed, and keep the enemies, objectives, bag, deployment and rules.
+The battle file supplies the default allies. At Start battle the browser remembers the selected roster IDs under `legendsmith:lineup:<battle-id>`. Read the preference only in the browser. Missing, invalid or inaccessible data restores the defaults. Place the selection in party order, recompute opening Speed, and keep the enemies, objectives, bag, deployment and rules.
 
 ### Party bag
 
@@ -228,9 +228,9 @@ translator prompt is generated FROM these files — never hand-written separatel
 or they will drift apart.
 
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
-- `data/unit_roster.json` (1.5) — units, roles, stats and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
+- `data/unit_roster.json` (1.6) — units, roles, stats and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.0) — unique id, name, single-line description, range and heal or revive effect. All three starting items have range one. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.4) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use.
+- `data/skills_registry.json` (1.5) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -241,7 +241,7 @@ automatically expands what the story layer can request.
 
 Count each roster name separately on each side in battle config order. Only duplicates on that side get numbers starting at 1. When a base name occurs on both sides, prefix the enemy’s display name with “Enemy ” before any numbering. Keep those names throughout the battle, including the log and summary. Unit IDs stay unchanged.
 
-The default lineup in The Proving Ground has Scout and Enemy Scout, with no numbers. Its Monk is simply Monk. Bandit Ambush still has Bandit 1 and Bandit 2. The six classes use two-letter board labels with a lower-case suffix for variants, followed by any number, as specified in `docs/ui/BATTLE_SCREEN.md`.
+The default lineup in The Proving Ground has Scout and Enemy Scout, with no numbers. In a standalone battle with a `party` entry, prefix every enemy even if its class is absent from the lineup. The Monk is always Enemy Monk. Bandit Ambush still has Bandit 1 and Bandit 2. The six classes use two-letter board labels with a lower-case suffix for variants, followed by any number, as specified in `docs/ui/BATTLE_SCREEN.md`.
 
 ### Stats and damage
 
@@ -261,7 +261,7 @@ Spend one action and record one internal attack event with `damage` for the firs
 
 ### Skill effects
 
-Damage effects require exactly one of the three field combinations below. Extra fields and mixed forms are invalid.
+Damage effects require exactly one of the four field combinations below. Extra fields and mixed forms are invalid.
 
 Range and cooldown are nonnegative. Only healing allows zero range, for self.
 Single-target damage follows attack range counting, interception and friendly fire. Apply
@@ -272,8 +272,16 @@ the effect to the actual hit unit and resolve goals just as for attacks.
 | `damage` | Flat positive integer `amount` | Knight's Shield Bash deals 5 at range 1, cooldown 1 |
 | `damage` | Physical signed integer `bonus` added to Attack | Archer's Aimed Shot adds 3 at range 5, cooldown 2 |
 | `damage` | Magical `magic: true` with integer `power` of zero or more | Flame Cross has power 0 and Firestorm has power 2 |
+| `damage` | Physical `fraction` above zero through one | Guard and HP Guard use `guard_bash` at half damage, range 1, cooldown 1 |
+| `heal` | `scale: "magic"` heals another injured standing ally by the caster’s Magic, capped at max HP | Acolyte and Magic Acolyte use `mend` at range 1, cooldown 1 |
 | `heal` | Positive integer `amount` for an injured standing ally, capped at max HP | Hero's Second Wind heals self for 8, cooldown 2 |
 | `revive` | `fraction` above zero through one of a downed ally's max HP, rounded to nearest integer with halves up and a minimum of 1 | Every original ally has Field Dressing at 25%, range 1, cooldown 1 |
+
+For fractional damage, calculate one ordinary physical hit including its minimum. Multiply by the fraction, round halves up, and keep at least 1. Apply channeling vulnerability last. Skills never earn a second hit.
+
+Only a single-target damage skill may add `"push": 1` beside its effect. After damage, move a standing target one tile directly away from the user unless the destination is off the board or occupied by a standing or downed unit. Preserve the target’s move, action, cooldowns and channel. A spell following the target moves with it. Resolve exits and goals once after the push. The internal attack event records whether the push succeeded. A scaled heal records the actual HP restored.
+
+An enemy Guard substitutes Shield Bash for its chosen attack only if ready, the target is adjacent to another standing caster on the Guard’s side and the landing tile is free. Enemies do not use Mend.
 
 ### Area damage
 
@@ -288,7 +296,7 @@ Flame Cross deals magical damage with power 0 in a cross at range 4 with cooldow
 
 An enemy compares each ready instant area skill from each legal standing tile with the highest scoring ordinary attack. Count HP actually lost plus 20 per unit reduced to zero. Add for opponents and subtract for the enemy’s own side. Reject centres hitting more of the caster’s side than opponents. Cast only for a strict improvement above zero and any ordinary attack. Break cast ties by fewest steps, standing row then column, skill list order, then centre row and column. Normal action order applies after casting.
 
-### Channels and silence (skills registry 1.4)
+### Channels and silence (skills registry 1.5)
 
 A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a positive integer. Only a channel may specify a nonnegative integer `max_range`. Only single-target damage accepts `"silence": true`. The battle config and outbound summary shapes stay unchanged.
 

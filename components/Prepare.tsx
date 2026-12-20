@@ -74,6 +74,8 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
   const [sheet, setSheet] = useState<Row | null>(null);
   const state = screen.initialState!;
   if (sheet) return <UnitSheet member={sheet} back={() => setSheet(null)} />;
+  const opponents = facing(state);
+  const facingText = storyHref ? opponents : opponents.split(", ").map(group => "Enemy " + group).join(", ");
   return <main className="prepare">
     <header>
       <Link href={storyHref ?? "/battle"} replace={!!storyHref}>
@@ -87,7 +89,7 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
         <span>Win: {screen.goalText?.win ?? goals(state, "win")}</span>
         <span>Lose: {(screen.goalText?.lose ?? goals(state, "lose")) || "all allies are out"}</span>
       </div>
-      <p>{screen.ambushId ? "You cannot see the enemy." : "Facing: " + facing(state)}</p>
+      <p>{screen.ambushId ? "You cannot see the enemy." : "Facing: " + facingText}</p>
     </section>
     <section>
       <h2>Who comes <small aria-live="polite">{chosen.length} chosen · up to {max}</small></h2>
@@ -97,7 +99,7 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
         const checked = chosen.includes(id);
         return <div key={id} className={checked ? "party-row chosen" : "party-row"}>
           <button onClick={() => { setSheet(member); window.scrollTo(0, 0); }}>
-            <Badge unit={{ name: member.protagonist ? "You" : role.name, faction: "ally" }} />
+            <Badge unit={{ rosterRef: member.unit, name: member.protagonist ? "You" : role.name, faction: "ally" }} />
             <span className="member-name"><b>{name}</b><small>{member.detail}</small></span>
           </button>
           <button role="checkbox" aria-label={name} aria-checked={checked}

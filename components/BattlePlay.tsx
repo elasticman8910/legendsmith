@@ -77,7 +77,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   const finished = state?.phase === "ally" && !state.outcome && allAlliesFinished(state);
   const event = state?.log.at(state.outcome ? -2 : -1);
   const actorId = event?.type === "cast" ? event.casterId : event?.type === "attack" ? event.attackerId
-    : event?.type === "fled" ? event.unitId : null;
+    : event?.type === "fled" || (event?.type === "heal" && event.healed !== undefined) ? event.unitId : null;
   const actor = state?.units.find(unit => unit.id === actorId);
 
   function apply(next: BattleState | null) {

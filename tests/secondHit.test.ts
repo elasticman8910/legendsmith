@@ -14,7 +14,7 @@ import { loadRegistries, rosterSchema } from "../src/translate/registries";
 const setup = () => prepareBattle("the-proving-ground")!.initialState!;
 const unit = (s: BattleState, id: string) => s.units.find(u => u.id === id)!;
 
-test("numbering restarts for each side and only shared enemies get a prefix", () => {
+test("numbering restarts for each side and party battles prefix all enemies", () => {
   const factions = ["ally", "enemy", "enemy", "ally", "enemy"];
   const units = factions.map((faction, i) => ({
     id: String(i), faction, disposition: "calm", roster_ref: "unit_scout",
@@ -24,7 +24,7 @@ test("numbering restarts for each side and only shared enemies get a prefix", ()
     "Scout 1", "Enemy Scout 1", "Enemy Scout 2", "Scout 2", "Enemy Scout 3",
   ]);
   expect(setup().units.map(u => u.name)).toEqual([
-    "Fighter", "Guard", "Scout", "Mage", "Enemy Fighter", "Enemy Guard", "Enemy Scout", "Enemy Mage", "Monk",
+    "Fighter", "Guard", "Scout", "Mage", "Enemy Fighter", "Enemy Guard", "Enemy Scout", "Enemy Mage", "Enemy Monk",
   ]);
   expect(prepareBattle("bandit-ambush")!.initialState!.units.map(u => u.name)).toEqual([
     "Hero", "Archer", "Bandit 1", "Bandit 2", "Bandit Leader",
@@ -46,7 +46,7 @@ test("the roster and index validate attack types and the optional battle rule", 
   const bad = { ...roster.units[0], attack_type: "spell" };
   expect(rosterSchema.safeParse({ ...roster, units: [bad] }).success).toBe(false);
   expect(roster.units.find(u => u.id === "unit_acolyte")).toMatchObject({
-    attack_type: "magic", stats: { resistance: 12 }, skills: [],
+    attack_type: "magic", stats: { resistance: 12 }, skills: ["mend"],
   });
   expect(prepareBattle("the-proving-ground", "story")!.initialState!.rules.second_hit).toBe(false);
   const index = loadBattleIndex();

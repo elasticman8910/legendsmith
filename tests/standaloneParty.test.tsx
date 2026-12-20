@@ -31,14 +31,15 @@ test.each([
 ] as const)("roster and board label for %s", (id, name, code, hp, attack, magic, defense, resistance, speed, move, range) => {
   expect(roster.units.find(u => u.id === id)).toEqual({
     id, name, role: range === 3 ? "caster" : "melee", attack_type: range === 3 ? "magic" : "physical",
-    skills: id === "unit_mage_speed" ? ["flame_cross"] : [],
+    skills: id === "unit_mage_speed" ? ["flame_cross"] : id === "unit_guard_hp" ? ["guard_bash"]
+      : id === "unit_acolyte_magic" ? ["mend"] : [],
     stats: { hp, attack, magic, defense, resistance, speed, move, range },
   });
   expect(classLabel(id, name)).toBe(code);
   expect(classLabel(id, name + " 2")).toBe(code + "2");
 });
 
-test("party 1.0 requires twelve different members of roster 1.5 in file order", () => {
+test("party 1.0 requires twelve different members of roster 1.6 in file order", () => {
   expect(rosterSchema.safeParse({ ...roster, schema_version: "1.4" }).success).toBe(false);
   expect(candidates).toEqual(["unit_fighter", "unit_fighter_speed", "unit_guard", "unit_guard_hp",
     "unit_scout", "unit_scout_attack", "unit_class_mage", "unit_mage_speed",
@@ -77,12 +78,12 @@ test("one to four picks, no required members and party order regardless of tap o
   expect(togglePick(defaults, "unit_fighter", 4)).toEqual(defaults.slice(1));
 });
 
-test("formation replaces allies, updates shared names and opening speed, and retry keeps the lineup", () => {
+test("formation replaces allies, keeps enemy prefixes and opening speed, and retry keeps the lineup", () => {
   const original = structuredClone(base);
   const slow = fieldLineup(base, 4, ["unit_guard_hp", "unit_monk"]);
   expect(slow.units.slice(0, 2).map(u => u.name)).toEqual(["HP Guard", "Monk"]);
   expect(slow.units.slice(2)).toEqual(base.units.slice(4).map((u, i) => ({
-    ...u, name: ["Fighter", "Guard", "Scout", "Mage", "Enemy Monk"][i],
+    ...u, name: ["Enemy Fighter", "Enemy Guard", "Enemy Scout", "Enemy Mage", "Enemy Monk"][i],
   })));
   expect(slow).toEqual({ ...base, units: slow.units, firstMover: "enemy", phase: "enemy" });
   const started = startBattle(slow, openFormation(slow))!;
@@ -109,6 +110,8 @@ test("saved choices are separate per battle and never read during server renderi
   saveStandaloneLineup(id, ["unit_monk"]);
   const html = renderToStaticMarkup(<StandalonePrepare id={id} screen={battle} max={4} />);
   expect(html).toContain("4 chosen · up to 4");
+  expect(html).toContain("Facing: Enemy Fighter x1, Enemy Guard x1, Enemy Scout x1, Enemy Mage x1, Enemy Monk x1");
+  expect(html).toContain(">GUh<");
   expect(getItem).not.toHaveBeenCalled();
   expect(lineupFor(base, 4, loadStandaloneLineup(id))).toEqual(["unit_monk"]);
   expect(loadStandaloneLineup("other")).toBeNull();

@@ -37,17 +37,14 @@ export function fieldLineup(state: BattleState, max: number, chosen: string[]): 
   const allies = ids.map(id => ({
     id: originals.get(id)?.id ?? id, roster_ref: id, faction: "ally", disposition: "calm",
   }));
-  // Include both sides so shared names reflect the chosen lineup.
-  const config = { units: [...allies, ...enemies.map(u => ({
-    id: u.id, roster_ref: u.rosterRef, faction: u.faction, disposition: "calm",
-  }))] };
+  const config = { units: allies };
   const placement = placeUnits(config, GRID.columns, GRID.rows);
   if (!placement.ok) throw Error(placement.error);
-  const units = createUnits(config, placement.positions, roster).map((unit, i) => {
-    if (unit.faction === "enemy") return { ...enemies[i - allies.length], name: unit.name };
+  const placed = createUnits(config, placement.positions, roster).map(unit => {
     const original = originals.get(unit.rosterRef);
     return original ? { ...original, ...placement.positions[unit.id], name: unit.name } : unit;
   });
+  const units = [...placed, ...enemies];
   const firstMover = enemies.length ? openingSide(units) : "ally";
   return { ...state, units, firstMover, phase: firstMover };
 }
