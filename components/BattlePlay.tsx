@@ -11,10 +11,9 @@ import { latestEvent } from "./latestEvent";
 import { AttackPanel } from "./AttackPanel";
 import { ShieldAim, ShieldChoice } from "./Shield";
 import { raiseShield } from "../src/engine/core/shield";
-import { faceToward } from "../src/engine/core/facing";
 import { summarizeBattle, type BattleSummary as Summary } from "../src/translate/battleSummary";
 import BattleSummary from "./BattleSummary";
-import { DOUBLE_TAP_MS, isDoubleTap, type GridTap } from "./gridTap";
+import { allyDoubleTap, DOUBLE_TAP_MS, isDoubleTap, shieldTap, type GridTap } from "./gridTap";
 import { useRef, useState } from "react";
 import { attackDestination } from "../src/engine/core/boardReach";
 import { useEnemyTurn } from "./useEnemyTurn";
@@ -28,7 +27,7 @@ import type { UnitFocus } from "../src/engine/scene/battle";
 import { attackOptions, attackUnit, previewAttack } from "../src/engine/core/combat";
 import { moveUnit, undoableUnit, undoMove } from "../src/engine/core/movement";
 import {
-  allAlliesFinished, waitUnit, waitUnitById, type BattleState, onBoard, deselect, endPhase, selectUnit,
+  allAlliesFinished, waitUnit, type BattleState, onBoard, deselect, endPhase, selectUnit,
 } from "../src/engine/core/battleState";
 
 const BattleGrid = dynamic(() => import("./BattleGrid"), { ssr: false });
@@ -93,10 +92,14 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   function onTile(column: number, row: number, time: number) {
     if (sheet || ask || approach || state?.phase !== "ally" || state.outcome) return;
     if (focus?.kind === "wait") return setFocus(null);
+    const tap = { column, row, time };
     if (direction && selected) {
-      previousTap.current = null;
-      if (Math.abs(column - selected.column) + Math.abs(row - selected.row) === 1)
-        setFocus({ kind: "shield", id: selected.id, facing: faceToward(selected, { column, row }) });
+      const next = shieldTap(state, selected, direction, previousTap.current, tap);
+      previousTap.current = next?.previousTap ?? null;
+      if (next) {
+        setState(next.state);
+        setFocus(next.focus);
+      }
       return;
     }
     if (focus?.kind === "skill" || focus?.kind === "item" || focus?.kind === "area") {
@@ -106,7 +109,6 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
       return setFocus(next.focus);
     }
     const unit = state.units.find(u => onBoard(u) && u.column === column && u.row === row);
-    const tap = { column, row, time };
     const double = isDoubleTap(previousTap.current, tap, DOUBLE_TAP_MS);
     // A tap that cancels targeting must never start a wait gesture.
     previousTap.current = aiming ? null : tap;
@@ -121,10 +123,11 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
       }
     }
     if (double && !aiming && unit?.faction === "ally") {
-      const waited = waitUnitById(state, unit.id);
-      if (waited !== state) {
+      const next = allyDoubleTap(state, unit);
+      if (next) {
         previousTap.current = null;
-        return apply(waited);
+        setState(next.state);
+        return setFocus(next.focus);
       }
     }
     if (aiming && unit === selected) return setFocus(null);

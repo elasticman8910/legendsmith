@@ -50,6 +50,7 @@ const weapons = {
 };
 
 type Context = CanvasRenderingContext2D;
+const recoveryGreen = "#6fd08a";
 
 function drawWeapon(ctx: Context, unit: BattleUnit, ally: boolean, finished: boolean) {
   const number = unitNumber(unit.name);
@@ -150,7 +151,7 @@ function stanceBadge(ctx: Context, unit: BattleUnit) {
   ctx.translate(unit.column === 9 ? 92 : 107, unit.row === 0 ? 26 : 4);
   ctx.beginPath();
   ctx.arc(0, 0, 24, 0, 2 * Math.PI);
-  ctx.fillStyle = unit.recovery ? "#6fd08a" : unit.stealth?.bonus ? "#c9c2ff" : "#cfd6e6";
+  ctx.fillStyle = unit.recovery ? recoveryGreen : unit.stealth?.bonus ? "#c9c2ff" : "#cfd6e6";
   ctx.strokeStyle = "#0b0c11";
   ctx.lineWidth = 5;
   ctx.fill();
@@ -191,6 +192,14 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
   ctx.strokeStyle = ally ? (finished ? "#bcbec2" : "#d7ebff") : "#2a0a06";
   ctx.lineWidth = 5;
   ctx.stroke(shape);
+  // Inset from the gold selection rim and behind the label, notches and badges.
+  if (unit.recovery) {
+    ctx.beginPath();
+    roundedRect(ctx, 13, 12, 94, 77, 18);
+    ctx.strokeStyle = recoveryGreen;
+    ctx.lineWidth = 6;
+    ctx.stroke();
+  }
   if (unit.stealth?.hidden) ctx.globalAlpha = .9;
   else if (finished) ctx.globalAlpha = 0.7;
   const letters = classLabel(unit.rosterRef, unit.name);
