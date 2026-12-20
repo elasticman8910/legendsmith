@@ -7,23 +7,22 @@ import type { Skill } from "../src/translate/skillRegistry";
 import { label, objectName, attackDamageText, attackText } from "../src/translate/battleWords";
 import type { ActionFocus } from "./actionTap";
 
-export function TargetBox({ focus, skill, unit, choose }: {
-  focus: Extract<ActionFocus, {kind:"area"}>; skill: Skill; unit: BattleUnit; choose: (f: ActionFocus) => void;
+export function TargetBox({ focus, skill, unit, choose, cancel }: {
+  focus: Extract<ActionFocus, {kind:"area"}>; skill: Skill; unit: BattleUnit; choose: (f: ActionFocus) => void; cancel: () => void;
 }) {
   const name = objectName(label(unit.name));
-  const area = { ...focus, ask: undefined };
   return <section className="decision" aria-label="Choose spell target">
     <h2>Aim {skill.name} at…</h2>
     <p>{label(unit.name)} {unit.name === "You" ? "are" : "is"} on this tile.</p>
     <div className="actions">
-      <button onClick={() => choose({ ...area, follow: unit.id })}>Follow {name}
+      <button onClick={() => choose({ ...focus, follow: unit.id })}>Follow {name}
         <small>Moves with {name}. Cannot miss.</small>
       </button>
-      <button onClick={() => choose(area)}>This area
+      <button onClick={() => choose(focus)}>This area
         <small>Stays on these {areaTiles(focus.centre!, skill.area!).length} tiles.</small>
       </button>
     </div>
-    <div className="actions"><button onClick={() => choose({ ...area, centre: null })}>Cancel</button></div>
+    <div className="actions"><button onClick={cancel}>Cancel</button></div>
   </section>;
 }
 

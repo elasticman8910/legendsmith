@@ -13,11 +13,11 @@ import { ShieldAim, ShieldChoice } from "./Shield";
 import { raiseShield } from "../src/engine/core/shield";
 import { summarizeBattle, type BattleSummary as Summary } from "../src/translate/battleSummary";
 import BattleSummary from "./BattleSummary";
-import { allyDoubleTap, DOUBLE_TAP_MS, isDoubleTap, shieldTap, type GridTap } from "./gridTap";
+import { allyDoubleTap, DOUBLE_TAP_MS, isDoubleTap, shieldTap } from "./gridTap";
 import { useRef, useState } from "react";
 import { attackDestination } from "../src/engine/core/boardReach";
 import { useEnemyTurn } from "./useEnemyTurn";
-import { actionTap } from "./actionTap";
+import { actionTap, cancelAction, confirmAction, type TargetTap } from "./actionTap";
 import { ApproachBox, ChannelInfo, TargetBox } from "./ChannelPanels";
 import { channelMarks } from "../src/engine/core/channel";
 import { UnitDetails } from "./UnitDetails";
@@ -42,7 +42,7 @@ type Props = {
 };
 
 export default function BattlePlay({ title, initialState, messages, storyHref, resultActions, retry }: Props) {
-  const previousTap = useRef<GridTap | null>(null);
+  const previousTap = useRef<TargetTap | null>(null);
   const beforeApproach = useRef<BattleState | null>(null);
   const [state, setState] = useState(initialState);
   const [paused, setPaused] = useState(false);
@@ -50,6 +50,12 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   const selected = state?.units.find(unit => unit.id === state.selectedUnitId);
 
   const [focus, setFocus] = useState<UnitFocus>(null);
+  const action = focus?.kind === "area" || focus?.kind === "skill" || focus?.kind === "item" ? focus : null;
+  function updateAction(next: ReturnType<typeof actionTap>) {
+    previousTap.current = next.previousTap;
+    setState(next.state);
+    setFocus(next.focus);
+  }
   const focused = state?.units.find(unit => unit.id === focus?.id);
   const inspecting = focus?.kind === "inspect";
   const shown = inspecting ? focused : selected;
@@ -102,12 +108,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
       }
       return;
     }
-    if (focus?.kind === "skill" || focus?.kind === "item" || focus?.kind === "area") {
-      const next = actionTap(state, focus, { column, row });
-      previousTap.current = next.previousTap;
-      setState(next.state);
-      return setFocus(next.focus);
-    }
+    if (action) return updateAction(actionTap(state, action, tap, previousTap.current));
     const unit = state.units.find(u => onBoard(u) && u.column === column && u.row === row);
     const double = isDoubleTap(previousTap.current, tap, DOUBLE_TAP_MS);
     // A tap that cancels targeting must never start a wait gesture.
@@ -202,7 +203,8 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
             ) : (
               <>
                 {direction && selected ? <ShieldAim unit={selected} facing={direction} /> : ask && area && focus?.kind === "area" ? (
-                  <TargetBox focus={focus} skill={area} unit={ask} choose={setFocus} />
+                  <TargetBox focus={focus} skill={area} unit={ask} choose={choice => updateAction(confirmAction(state, choice))}
+                    cancel={() => focus.beforeMove ? updateAction(cancelAction(state, focus)) : setFocus({ ...focus, ask: undefined, centre: null })} />
                 ) : approach && selected && focused && preview ? (
                   <ApproachBox user={selected} target={focused} preview={preview}
                     attack={() => apply(attackUnit(state, focused.id))} back={() => apply(beforeApproach.current)} />
@@ -227,10 +229,11 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                 {approach || ask ? null : aiming ? (
                   <div className="actions">
                     <button className={cast?.friendly || preview?.friendly || actionPreview?.friendly ? "caution" : "primary"} disabled={!direction && !cast && !preview && !actionPreview}
-                      onClick={() => apply(direction ? raiseShield(state, direction) : cast?.result ?? actionPreview?.result ?? attackUnit(state, focused!.id))}>
+                      onClick={() => action ? updateAction(confirmAction(state, action))
+                        : apply(direction ? raiseShield(state, direction) : attackUnit(state, focused!.id))}>
                       <Icon name="confirm" />Confirm
                     </button>
-                    <button onClick={() => setFocus(null)}>
+                    <button onClick={() => action ? updateAction(cancelAction(state, action)) : setFocus(null)}>
                       <Icon name="cancel" />Cancel
                     </button>
                   </div>

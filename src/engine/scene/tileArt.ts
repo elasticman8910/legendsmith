@@ -110,3 +110,32 @@ export function shieldArrows(ctx: Context, unit: BattleUnit, facing: Facing) {
     });
   }
 }
+
+export function markTarget(ctx: Context, friendly: boolean, skill: boolean, area = false) {
+  ctx.lineWidth = 8;
+  if (!friendly || skill || area) {
+    const corners = new Path2D("M5 36V5H36 M84 5H115V36 M115 84V115H84 M36 115H5V84");
+    if (area) {
+      ctx.strokeStyle = "#14100f";
+      ctx.lineWidth = 18;
+      ctx.stroke(corners);
+      ctx.lineWidth = 10;
+    }
+    ctx.strokeStyle = friendly ? (area ? "#ffcf6b" : "#7bd389") : "#ff7a63";
+    ctx.stroke(corners);
+    return;
+  }
+  ctx.strokeStyle = "#f5a524";
+  ctx.setLineDash([18, 10]);
+  ctx.strokeRect(5, 5, 110, 110);
+  ctx.setLineDash([]);
+  const badge = new Path2D("M24 2L46 42H2Z");
+  ctx.fillStyle = "#f5a524";
+  ctx.strokeStyle = "#1a1206";
+  ctx.lineWidth = 4;
+  ctx.lineJoin = "round";
+  ctx.fill(badge);
+  ctx.stroke(badge);
+  ctx.lineWidth = 6;
+  ctx.stroke(new Path2D("M24 15V28 M24 32V37"));
+}
