@@ -1,3 +1,5 @@
+import { presetAllocation, trainingStats, validAllocation, type Allocation } from "./training";
+export { trainingPoints } from "./training";
 import { faceOpponents, type Facing } from "./facing";
 import { advanceChannels, type Channel, type ChannelEvent } from "./channel";
 import { startStatuses, endStatuses, type StatusEvent } from "./status";
@@ -121,24 +123,20 @@ export function openingSide(units: BattleUnit[]) {
   return average("enemy") > average("ally") ? "enemy" : "ally";
 }
 
-export function trainingPoints(level: number) {
-  return 3 + Math.floor(level / 5);
-}
-
 type ClassLine = Pick<Roster["units"][number], "stats" | "training" | "body_hp">;
 
-export function statsAtLevel(entry: ClassLine, level: number, mods?: BattleUnit["statMods"]) {
+export function statsAtLevel(entry: ClassLine, level: number, mods?: BattleUnit["statMods"], allocation?: Allocation) {
   if (!Number.isInteger(level) || level < 1 || level > 40) {
     throw new RangeError("Level must be a whole number from 1 to 40.");
   }
+  if (allocation && (!entry.training || !validAllocation(allocation, level))) {
+    throw new RangeError("Invalid training allocation.");
+  }
+  const points = allocation ?? (entry.training && presetAllocation(entry.training, level));
   const exact = { ...entry.stats };
-  for (const key of Object.keys(exact) as (keyof typeof exact)[]) {
-    if (key === "move" || key === "range") continue;
+  for (const key of trainingStats) {
     exact[key] = exact[key] * (level + 14) / 15;
-    if (key === entry.training) {
-      const points = trainingPoints(level);
-      exact[key] += key === "hp" ? points * entry.body_hp! / 6 : points;
-    }
+    if (points) exact[key] += key === "hp" ? points.hp * entry.body_hp! / 6 : points[key];
   }
   const stats = { ...exact };
   for (const key of Object.keys(stats) as (keyof typeof stats)[]) {

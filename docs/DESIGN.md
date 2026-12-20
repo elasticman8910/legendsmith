@@ -83,9 +83,13 @@ Players will be able to change these settings later. New rules that could differ
 
 ### The Proving Ground
 
-This standalone battle opens Prepare. Choose one to four of twelve units, with no required members. Fighter, Guard, Scout and Mage are selected by default. Acolyte, Monk and one fixed variant of each of the six classes are also available. Choose one level for both sides on Prepare from 1, 5, 10, 20, 30 and 40. The browser remembers the lineup and level when the battle starts, separately from story progress. Trying again keeps both. Formation uses the average of the displayed Speed values.
+This standalone battle opens Prepare. Choose one to four of twelve units, with no required members. Fighter, Guard, Scout and Mage are selected by default. Acolyte, Monk and one variant of each of the six classes are also available. Choose one level for both sides on Prepare from 1, 5, 10, 20, 30 and 40. The browser remembers the lineup, level and all twelve training allocations when the battle starts, separately from story progress. Trying again keeps those choices. Formation uses the average of the displayed Speed values.
 
-Levels are whole numbers from 1 to 40. HP, Attack, Magic, Defense, Resistance and Speed each gain one fifteenth of their class value per level above 1. Each of the twelve party units has fixed training in one stat. Training starts at 3 points and gains a point at levels 5, 10 and every fifth level through 40. Each point adds 1 to the trained stat, or one sixth of body HP for HP training. Units without training keep their original growth.
+Levels are whole numbers from 1 to 40. HP, Attack, Magic, Defense, Resistance and Speed each gain one fifteenth of their class value per level above 1. Each of the twelve party units starts with a preset that puts all its points in one stat. Training starts at 3 points and gains a point at levels 5, 10 and every fifth level through 40. Each point adds 1 to the trained stat, or one sixth of body HP for HP training. Units without training keep their original growth.
+
+On Prepare, tap a party member’s name to split whole training points among the six stats or reset that unit to its preset. Unspent points have no effect and never prevent starting. Only the player’s standalone party can be edited. Enemies keep their presets. See `ui/reference/training-picker-mockup.html`, tabs A–C.
+
+Changing level adjusts presets to the new budget. Custom allocations keep their points, leaving any extra unspent. If they exceed the budget, remove one point at a time from the largest count, taking the first tied stat in the picker.
 
 Add training to class growth before rounding. Round once to the nearest integer, halves up, before applying battle modifiers. Move and Range do not grow. Everyone starts at full HP. Story battles and standalone battles without a party remain at level 1.
 
