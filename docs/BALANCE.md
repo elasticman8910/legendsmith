@@ -1,8 +1,8 @@
-# Balance, classes and growth (draft)
+# Balance, classes and growth
 
-**Status: draft design, not yet built.** This file records decisions agreed between the Director and the Lead on 17 to 19 December 2026. It describes where the game is going. `docs/DESIGN.md` and `docs/BATTLE_SCHEMA.md` still describe the game as it is built today.
+**Status: the design reference for the class system.** It records decisions agreed between the Director and the Lead from 17 to 20 December 2026. Parts are built and parts are not. The section "Build status" near the end says which. `docs/DESIGN.md` and `docs/BATTLE_SCHEMA.md` describe the game as built and win over this file wherever they differ.
 
-**For coding agents:** do not implement anything from this file unless a task brief names the section to build. Where this file and `docs/DESIGN.md` disagree, the task brief decides. Items marked open, proposed or "Lead's reading" are not settled.
+**For coding agents:** do not implement anything from this file unless a task brief names the section to build. Items marked open, proposed or "Lead's reading" are not settled.
 
 It replaces the earlier growth plan (class growth tables, a training point every fourth level, a 4-turn pace).
 
@@ -71,7 +71,7 @@ Each is the shared body with 3 class points in its main stat. **One starting wea
 
 - **Convention:** the number is how many turns the skill is unavailable after use. Cooldown 0 means usable again next turn. Cooldown 1 means unavailable for 1 turn, so usable every other turn.
 - A cooldown only locks that skill. The unit still takes its turn.
-- The engine as built stores the number one higher (a stored 2 rests one turn). The engine and data are to change so the stored number matches the convention. This is the first task to be built from this file.
+- Built in PR #41 (merged 19 December): the engine and the skills registry (version 1.4) store this number.
 - Existing skills in the new wording: Flame Cross 1, Firestorm 2, Silencing Shot 2.
 - No fixed-number skills. Everything is a fraction of a stat, because of percentage growth.
 
@@ -87,7 +87,7 @@ There is no facing menu for ordinary actions. Facing follows what the unit does.
 
 | Situation | Facing |
 |---|---|
-| Start of battle | Toward the enemy side |
+| Start of battle | Toward the nearest opposing unit |
 | After moving | The direction of the last step. The player can choose the route to control it. |
 | After an attack or targeted skill, target further along one axis | Along that axis, toward the target |
 | After an attack or targeted skill, target exactly diagonal | Keeps its current axis (vertical or horizontal), turned toward the target |
@@ -183,7 +183,12 @@ Rejected along the way: a push on the axe (it moved to Shield Bash), and two ear
 ## Battle length
 
 - Target: 5 to 8 minutes for an ordinary battle, 10 to 15 for a set piece.
-- Ordinary enemies are weaker than a player unit (about half the HP). The 6-turn baseline describes fights between equals, such as bosses and rival parties.
+- **Enemies are equals (Director, 19 December).** Enemies use the same six classes, stat lines, training and growth as player units, so balance can be worked on. The earlier idea of ordinary enemies with about half the HP is dropped.
+- **The enemy brings one more unit than the player** in an otherwise even battle, so winning takes good play.
+- **The player chooses who to bring from a party,** in standalone battles too. Test party: twelve units, two of each starter class, one trained in its own stat and one trained in another (Fighter: Attack, Speed. Guard: Defense, HP. Scout: Speed, Attack. Mage: Magic, Speed. Acolyte: Resistance, Magic. Monk: HP, Defense).
+- An HP training point adds one sixth of the class's base HP (10 for a 60 HP class, 25 for three points on a 50 HP class).
+- Build order agreed: (1) the six classes on the new numbers and the second hit, in a new even battle with the second hit switched on by a battle rule, leaving the eight older battles untouched for now; (2) the test party and Prepare on standalone battles; (3) facing, then the starting skills a few at a time. Fights between equals will run longer than the 5 to 8 minute target. Pacing is to be judged in play.
+- The Lead's reading: a magic basic attack (Mage, Acolyte) gets no second hit, since Speed means cast speed for casters.
 
 ## Still open
 
@@ -196,12 +201,58 @@ Rejected along the way: a push on the axe (it moved to Shield Bash), and two ear
 8. Cast speed numbers under the ratio rule.
 9. Equipment and skill tree bonuses as percentages.
 10. Speed order mode.
-11. Rewriting `docs/DESIGN.md`, the party and progression mockup, and the task briefs as each part is built. Mockups needed: class choice, facing and route choice, stealth and stance markers, the end-of-turn buttons with direction arrows and a preview of the squares each affects.
+11. Rewriting `docs/DESIGN.md` sections, the party and progression mockup, and the task briefs as each part is built. Mockups still needed: class choice at story start, the growth and training screens, promotion.
 
 ## New engine work these decisions imply
+
+See "Build status" for what is already done.
 
 Percentage growth and the new stat lines, the second hit, cooldown storage, facing for every unit and route choice, attack direction, stances, end-of-turn choices beside Wait with a direction pick, stealth (untargetable state, moving through units, a bonus on the next attack), healing, pushing (Shield Bash), movement-stopping squares (Hold the Line and Confront), temporary stat bonuses and cuts with the no-stacking rule, class choice at story start, focus and promotion, weapons by class, and enemy behaviour that respects facing.
 
 ## Evidence and limits
 
 The figures come from one-on-one arithmetic and from the Lead's own simplified simulators (no skills, items or obstacles, simple unit behaviour). Results swung widely with how the simulated units behaved. Directions are reliable. Exact win rates are not. Nothing here has been tested in the real engine.
+
+## Build status (20 December 2026)
+
+Merged into main of the game repo:
+
+| PR | What it added |
+|---|---|
+| #40 | Party and the Prepare screen for story battles |
+| #41 | Cooldown numbers mean turns unavailable |
+| #42 | Six classes, magic basic attacks, the Speed second hit, The Proving Ground (4 against 5, rule `second_hit` on for that battle only) |
+| #43 | Test party of twelve and Prepare on The Proving Ground, lineup remembered |
+| #44 | Rising hit numbers, the x2 marker, Mend, the Guard's pushing Shield Bash |
+| #45 | Recovery and Stealth |
+| #46 | Facing for every unit and route choice after a move |
+| #47 | Sweep and Raise Shield. All six starters now have their abilities. |
+
+Not yet built: levels, XP, training points and growth, promotion classes, Backstab, Hold the Line, Confront, cast speed, enemy choice in the lab battle.
+
+Related files: `docs/ui/reference/battle-classes-mockup.html` and `docs/ui/reference/battle-facing-mockup.html` (both approved).
+
+The eight older battles still run on the old stat lines and are untouched. They are to be rebuilt in one go once the new numbers have been played.
+
+## Decisions made while building (19 to 20 December)
+
+- **Recovery fades even at full HP** (Director): entering early is allowed and has its cost.
+- **Stealth has cooldown 1.** Shots pass over a hidden unit. It still blocks movement. Taking damage does not reveal it. The movement benefit lasts through the whole revealed phase. The bonus applies to the first ordinary attack only.
+- Stealth trades damage for safety: a full-Speed Scout deals 40 over two turns by attacking and 30 by hiding then striking. It becomes a damage tool with Backstab.
+- **Sweep is aimed** at one of the four tiles next to the Fighter, which turns to face it.
+- **Raise Shield sits behind the Wait button** as a two-button card, then four direction arrows. A double tap still waits at once. A unit that could raise a shield is never waited automatically.
+- An attack's direction is the attacker's own tile when it touches the target, including diagonally, otherwise the last tile of the shot path.
+- **Route choice happens after the move:** the unit takes the shortest route, then any other side it could have arrived from is offered as a gold-edged tile. Starting facing is toward the nearest opposing unit.
+- The Guard's Shield Bash is a new skill (`guard_bash`). The older Knight keeps its flat-damage one.
+- Enemy rules so far: a Guard bashes a unit standing next to its caster. A Scout hides when it has nothing to attack. A Monk recovers at half HP or less when it has nothing to attack. A Guard raises its shield when it does not attack.
+- In a battle with a party, every enemy name carries "Enemy". Class tokens show letters (FI, GU, SC, MA, AC, MO), with a lower-case training letter for the six variants.
+
+## Observations from play, not yet acted on
+
+- The tested win in The Proving Ground went from turn 13 to turn 15 once the enemy Scout had Stealth. Without abilities the fight ended in a long Guard against Monk exchange.
+- Magic looked strong because nobody fielded had Resistance.
+- The facing notch is small. To be judged on a real phone.
+- A shielded Guard takes 4 a turn from a Scout and 5 from a Fighter through its front, 8 and 10 from the side, and 16 from a Mage anywhere.
+- With Sweep in, The Proving Ground is an idle loss on turn 5 and the tested win takes 9 turns.
+- Known flaw to fix: when a shield drops at the start of a turn, that unit's Recovery heal and Stealth reveal are skipped that turn. No current unit has both.
+- The Director has not yet given impressions of how the new numbers feel.
