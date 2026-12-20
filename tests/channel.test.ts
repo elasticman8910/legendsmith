@@ -159,14 +159,18 @@ test("silence lasts through next own phase, permits non-skills and never refresh
   expect(endPhase(blocked).log.at(-1)?.type).toBe("silence_ended");
 });
 
-test("target chooser always opens on occupied tiles, empty re-tap only starts safe channels", () => {
+test("channel double tap after preview starts a ground spell or asks about an occupied tile", () => {
   const s = selectUnit(setup(),"mage");
   const focus = { kind:"area" as const, id:null, actionId:fire.id, centre };
-  expect(actionTap(s,focus,centre).state.log[0].type).toBe("channel_began");
+  const first = actionTap(s, focus, { ...centre, time: 500 });
+  expect(first.state).toBe(s);
+  expect(actionTap(s,focus,{ ...centre, time: 600 }, first.previousTap).state.log[0].type).toBe("channel_began");
   const near = { column:6, row:8 };
   expect(actionTap(s,{ ...focus, centre:near },near).state).toBe(s);
   const who = unit(s,"knight");
-  const ask = actionTap(s,{ ...focus, centre:who },who);
+  const single = actionTap(s, { ...focus, centre:who }, { ...who, time: 500 });
+  expect(single.state).toBe(s);
+  const ask = actionTap(s, single.focus!, { ...who, time: 600 }, single.previousTap);
   expect(ask.focus).toMatchObject({ ask:"knight" });
   expect(ask.state).toBe(s);
   expect(previewArea(s,"mage",fire.id,who,"knight")?.friendly).toBe(true);

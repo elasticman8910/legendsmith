@@ -18,7 +18,7 @@ function tap(state: ReturnType<typeof setup>, focus: ActionFocus, tile: Tile) {
   return next;
 }
 
-test.each(["skill", "item"] as const)("%s previews, re-aims and executes on the second matching tap", kind => {
+test.each(["skill", "item"] as const)("%s previews, re-aims and executes on a double tap after preview", kind => {
   const s = setup(kind === "skill" ? "archer" : "knight");
   s.units[0].hp = s.units[1].hp = 5;
   const actionId = kind === "skill" ? "aimed_shot" : "healing_draught";
@@ -28,12 +28,15 @@ test.each(["skill", "item"] as const)("%s previews, re-aims and executes on the 
   const changed = tap(s, first.focus!, s.units[1]);
   expect(changed.state).toBe(s);
   expect(changed.focus?.id).toBe("knight");
-  const done = tap(s, changed.focus!, s.units[1]);
+  const single = actionTap(s, changed.focus!, { ...s.units[1], time: 500 });
+  expect(single.state).toBe(s);
+  const done = actionTap(s, single.focus!, { ...s.units[1], time: 600 }, single.previousTap);
+  expect(done.previousTap).toBeNull();
   expect(done.focus).toBeNull();
   expect(done.state.log).toMatchObject([{ targetId: "knight" }]);
 });
 
-test("a second tap casts only a nonempty safe hit, but never confirms friendly damage", () => {
+test("a single repeat never casts and a fresh double tap confirms the preview", () => {
   const s = setup("mage");
   const first = tap(s, area, own);
   const blocked = tap(s, first.focus!, own);
@@ -44,7 +47,8 @@ test("a second tap casts only a nonempty safe hit, but never confirms friendly d
   expect(changed.focus).toMatchObject({ centre: clear });
   expect(tap(s, changed.focus!, clear).state).toBe(s);
   Object.assign(s.units[4], clear);
-  expect(tap(s, changed.focus!, clear).state.log).toMatchObject([{ type: "cast", hits: [{ targetId: "grunt_1" }] }]);
+  const single = actionTap(s, changed.focus!, { ...clear, time: 500 });
+  expect(actionTap(s, single.focus!, { ...clear, time: 600 }, single.previousTap).state.log).toMatchObject([{ type: "cast", hits: [{ targetId: "grunt_1" }] }]);
   const safe = { ...s, rules: { ...s.rules, friendly_fire: false } };
   expect(tap(safe, first.focus!, own).state).toBe(safe);
 });

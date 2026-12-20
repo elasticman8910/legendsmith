@@ -1,3 +1,4 @@
+import { castingMoves } from "../src/engine/core/actionReach";
 import { mendText, pushText, label, objectName, skillsTitle, skillText, recovery, deathText } from "../src/translate/battleWords";
 import { recoveryAmount } from "../src/engine/core/status";
 import Link from "next/link";
@@ -17,7 +18,7 @@ export function ItemList({ state, user, choose, cancel }: ListProps) {
       <h2>Party bag <small>One action each turn</small></h2>
       {state.bag.map(({ id, count }) => {
         const item = itemsById.get(id)!;
-        const status = itemStatus(state, user, item);
+        const status = castingMoves(state, id, true).length ? "Ready" : itemStatus(state, user, item);
         return (
           <button key={id} disabled={status !== "Ready"} onClick={() => choose(id)}>
             <Icon name={item.effect.type === "revive" ? "revive" : id === "bandage" ? "heal" : "items"} />
@@ -36,7 +37,7 @@ export function SkillList({ state, user, choose, cancel }: ListProps) {
     <section className="skill-list" aria-label="Skills">
       <h2><span>{skillsTitle(user.name)}</span> <small>One action each turn</small></h2>
       {user.skills.filter(s => !s.end_turn).map(skill => {
-        const status = skillStatus(state, user, skill);
+        const status = !skill.area && castingMoves(state, skill.id).length ? "Ready" : skillStatus(state, user, skill);
         return (
           <button key={skill.id} disabled={status !== "Ready"} onClick={() => choose(skill.id)}>
             <Icon name="skills" />

@@ -1,5 +1,6 @@
+import { castingMoves } from "../core/actionReach";
 import type { Facing } from "../core/facing";
-import { shieldFront, shieldArrows, tintTiles, highlightArea, atTile, drawNotch, drawRoute, tileSize } from "./tileArt";
+import { markTarget, shieldFront, shieldArrows, tintTiles, highlightArea, atTile, drawNotch, drawRoute, tileSize } from "./tileArt";
 import { areaHits, areaTiles, areaCentres } from "../core/area";
 import { itemOptions, skillOptions } from "../core/skills";
 import { inspectionArea } from "../core/boardReach";
@@ -17,9 +18,9 @@ const width = GRID.columns * tileSize;
 const height = GRID.rows * tileSize;
 type Context = CanvasRenderingContext2D;
 
-export type ActionFocus =
+export type ActionFocus = { beforeMove?: BattleState } & (
   | { kind: "area"; actionId: string; centre: Tile | null; ask?: string; follow?: string; id: null }
-  | { kind: "skill" | "item"; actionId: string; id: string | null };
+  | { kind: "skill" | "item"; actionId: string; id: string | null });
 
 export type UnitFocus =
   | { kind: "wait"; id: string }
@@ -42,35 +43,6 @@ function grass(ctx: Context) {
       ctx.fillRect(col * tileSize + 2, row * tileSize + 2, tileSize - 4, tileSize - 4);
     }
   }
-}
-
-function markTarget(ctx: Context, friendly: boolean, skill: boolean, area = false) {
-  ctx.lineWidth = 8;
-  if (!friendly || skill || area) {
-    const corners = new Path2D("M5 36V5H36 M84 5H115V36 M115 84V115H84 M36 115H5V84");
-    if (area) {
-      ctx.strokeStyle = "#14100f";
-      ctx.lineWidth = 18;
-      ctx.stroke(corners);
-      ctx.lineWidth = 10;
-    }
-    ctx.strokeStyle = friendly ? (area ? "#ffcf6b" : "#7bd389") : "#ff7a63";
-    ctx.stroke(corners);
-    return;
-  }
-  ctx.strokeStyle = "#f5a524";
-  ctx.setLineDash([18, 10]);
-  ctx.strokeRect(5, 5, 110, 110);
-  ctx.setLineDash([]);
-  const badge = new Path2D("M24 2L46 42H2Z");
-  ctx.fillStyle = "#f5a524";
-  ctx.strokeStyle = "#1a1206";
-  ctx.lineWidth = 4;
-  ctx.lineJoin = "round";
-  ctx.fill(badge);
-  ctx.stroke(badge);
-  ctx.lineWidth = 6;
-  ctx.stroke(new Path2D("M24 15V28 M24 32V37"));
 }
 
 function shot(ctx: Context, from: Tile, to: Tile, color: string, dashed = false) {
@@ -141,6 +113,8 @@ class BattleScene extends Phaser.Scene {
     const skill = focus?.kind === "skill" || focus?.kind === "item";
     const flash = focus?.kind === "flash" ? focus.event : null;
     const spell = focus?.kind === "area" && selected?.skills.find(s => s.id === focus.actionId);
+    const farther = selected && (skill || focus?.kind === "area")
+      ? castingMoves(state, focus.actionId, focus.kind === "item") : [];
     if (flash) highlightArea(ctx, flash.tiles);
     if (spell && selected && focus?.kind === "area" && spell.area) {
       tintTiles(ctx, areaCentres(selected, spell), "rgba(255,206,118,.24)");
@@ -171,6 +145,18 @@ class BattleScene extends Phaser.Scene {
     if (selected && mend) {
       const allies = skillOptions(state, selected.id, action.id).map(o => o.hit).filter(u => !u.stealth?.hidden);
       tintTiles(ctx, allies, "rgba(90,200,120,.28)");
+    }
+    for (const { target } of farther) {
+      if ("faction" in target && target.stealth?.hidden) continue;
+      if (spell || mend) atTile(ctx, target, () => {
+        ctx.globalAlpha = .45;
+        ctx.fillStyle = mend ? "rgba(90,200,120,.28)" : "rgba(255,206,118,.24)";
+        ctx.fillRect(2, 2, 116, 116);
+        ctx.strokeStyle = mend ? "#6fd08a" : "#ffce76";
+        ctx.lineWidth = 7;
+        ctx.setLineDash([16, 10]);
+        ctx.strokeRect(5, 5, 110, 110);
+      });
     }
     const marks = channelMarks(state);
     for (const mark of marks) {
@@ -244,6 +230,13 @@ class BattleScene extends Phaser.Scene {
         }
         this.board.refresh();
         return;
+      }
+      if (!mend) for (const { target } of farther) {
+        if ("faction" in target && !target.stealth?.hidden) atTile(ctx, target, () => {
+          ctx.globalAlpha = .45;
+          ctx.setLineDash([12, 8]);
+          markTarget(ctx, target.faction === selected.faction, true);
+        });
       }
       const targets = focus?.kind === "item" ? itemOptions : skillOptions;
       const options = skill ? targets(state, selected.id, focus.actionId) : attackOptions(state, selected.id);

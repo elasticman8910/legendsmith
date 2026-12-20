@@ -13,8 +13,8 @@ export function ShieldChoice({ unit, wait, aim, cancel }: {
     <button aria-label="Cancel" onClick={cancel}><Icon name="cancel" /></button>
     <p>Raise Shield halves physical attacks through the front three squares until the next turn and prevents pushes.</p>
     <div className="actions">
-      <button onClick={wait}><Icon name="wait" />Wait</button>
       <button className="primary" onClick={aim}><Icon name="crest" />Raise Shield</button>
+      <button onClick={wait}><Icon name="wait" />Wait</button>
     </div>
   </section>;
 }
