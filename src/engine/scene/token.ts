@@ -54,9 +54,9 @@ type Context = CanvasRenderingContext2D;
 function drawWeapon(ctx: Context, unit: BattleUnit, ally: boolean, finished: boolean) {
   const number = unitNumber(unit.name);
   const icon = weaponIcon(unit.rosterRef, unit.stats.range);
-  const size = number === null ? 67 : icon === "axe" ? 63 : 54;
-  const x = number === null ? 60 : 39;
-  const y = ally ? 42 : 51;
+  const size = number === null ? (unit.facing === "up" ? 58 : 67) : icon === "axe" ? 63 : 54;
+  const x = number === null ? 60 : unit.facing === "left" ? 46 : 39;
+  const y = ally && unit.facing !== "up" ? 42 : 51;
   ctx.save();
   ctx.translate(x - size / 2, y - size / 2);
   ctx.scale(size / 24, size / 24);
@@ -82,8 +82,9 @@ function drawWeapon(ctx: Context, unit: BattleUnit, ally: boolean, finished: boo
     ctx.lineWidth = 8;
     ctx.fillStyle = "white";
     const baseline = finished ? 68 : y + 3;
-    ctx.strokeText(String(number), 84, baseline);
-    ctx.fillText(String(number), 84, baseline);
+    const centre = unit.facing === "right" ? 79 : 84;
+    ctx.strokeText(String(number), centre, baseline);
+    ctx.fillText(String(number), centre, baseline);
   }
 }
 
@@ -193,8 +194,8 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
   const variant = classCodes.get(unit.rosterRef)?.length === 3;
   if (letters) {
     // Keep longer labels above the shield point, with room for the check.
-    const baseline = variant ? (finished ? 47 : 37) : (finished ? 59 : ally ? 43 : 54);
-    const width = variant && finished ? 72 : 88;
+    const baseline = variant ? (finished || unit.facing === "up" ? 47 : 37) : (finished ? 59 : ally ? 46 : 54);
+    const width = variant && finished ? 72 : unit.facing === "left" || unit.facing === "right" ? 78 : 88;
     ctx.font = variant ? "bold 50px Arial, sans-serif" : "bold 56px Arial, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -209,12 +210,13 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
   if (unit.downed) return;
   ctx.beginPath();
   if (unit.stealth?.hidden) ctx.globalAlpha = .55;
-  roundedRect(ctx, 10, 96, 100, 18, 6);
+  const bar = unit.facing === "down" ? 99 : 96;
+  roundedRect(ctx, 10, bar, 100, 16, 5);
   ctx.fillStyle = "#07080b";
   ctx.fill();
   const hp = unit.hp / unit.maxHp;
   ctx.fillStyle = hp <= 0.25 ? "#f0b24a" : "#7bd389";
-  ctx.fillRect(13, 99, hp * 94, 12);
+  ctx.fillRect(13, bar + 3, hp * 94, 10);
   ctx.globalAlpha = 1;
   if (finished) {
     ctx.save();

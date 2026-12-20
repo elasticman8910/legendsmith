@@ -62,7 +62,7 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
   if (effect.type === "recovery" || effect.type === "stealth") {
     const status = effect.type === "recovery" ? { recovery: effect.fraction }
       : { stealth: { hidden: true, bonus: effect.bonus } };
-    const spent = spendAction(state, user.id, skill);
+    const spent = spendAction(state, user.id, user, skill);
     const units = spent.units.map(u => u.id === user.id ? { ...u, ...status } : u);
     const event = { type: effect.type, unitId: user.id, turn: state.turn };
     const result: BattleState = { ...spent, units, log: [...spent.log, event] };
@@ -80,6 +80,7 @@ function previewSupport(state: BattleState, user: BattleUnit, hit: BattleUnit, s
     ...unit, hp: targetHpAfter,
     ...(type === "revive" && {
       downed: false, hasActed: false, hasMoved: false, hasAttacked: false, movedFrom: null,
+      facingBeforeMove: undefined, autoWaited: undefined,
     }),
   } : unit);
   const source = { turn: state.turn, unitId: user.id, targetId: hit.id, hpAfter: targetHpAfter };
@@ -90,7 +91,7 @@ function previewSupport(state: BattleState, user: BattleUnit, hit: BattleUnit, s
   const bag = isSkill ? state.bag : state.bag
     .map(stack => stack.id === skill.id ? { ...stack, count: stack.count - 1 } : stack)
     .filter(stack => stack.count > 0);
-  const result = spendAction({ ...state, bag, units, log: [...state.log, event] }, user.id, skill);
+  const result = spendAction({ ...state, bag, units, log: [...state.log, event] }, user.id, hit, skill);
   return { skill, user, aimed: hit, hit, targetHpAfter, damage: 0, defeats: false, friendly: false, result };
 }
 

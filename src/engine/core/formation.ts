@@ -1,3 +1,4 @@
+import { faceOpponents } from "./facing";
 import { openingSide, type BattleState, type Tile } from "./battleState";
 import type { BattleConfig } from "../../translate/battleConfig";
 import { GRID } from "./placeUnits";
@@ -42,7 +43,7 @@ export function openFormation(initial: BattleState, deployment?: Deployment): Fo
       row: zone.at(-1)!.row - line };
   });
   // The redacted board crosses the server boundary. Hide the order until reveal.
-  const board = { ...initial, units, selectedUnitId: null };
+  const board = { ...initial, units: faceOpponents(units), selectedUnitId: null };
   return { board: ambush ? { ...board, phase: "ally", firstMover: "ally" } : board,
     zone, inspected: null, ambush };
 }
@@ -62,7 +63,7 @@ export function formationTap(formation: Formation, tile: Tile): Formation {
     if (u === target) return { ...u, row: selected.row, column: selected.column };
     return u;
   });
-  return update(null, null, units);
+  return update(null, null, faceOpponents(units));
 }
 
 // Only ally coordinates cross into the pristine turn-one state.
@@ -84,7 +85,7 @@ export function startBattle(initial: BattleState, formation: Formation, deployme
     return { ...u, column, row };
   });
   const firstMover = formation.ambush ? openingSide(units) : initial.firstMover;
-  return { ...initial, units, firstMover, phase: firstMover, selectedUnitId: null };
+  return { ...initial, units: faceOpponents(units), firstMover, phase: firstMover, selectedUnitId: null };
 }
 
 export function retryBattle(start: BattleState, deployment?: Deployment) {

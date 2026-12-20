@@ -10,3 +10,9 @@
 }
 .recovering { color: #6fd08a; }
 .hidden-unit { color: #c9c2ff; }
+.route-hint { color: var(--gold-hi); }
+@media (max-height: 620px) {
+  .battle .unit-info:has(.unit-details) { padding-block: 4px; }
+  .unit-details, .unit-stats { line-height: 1.15; }
+  .unit-details .remaining { margin-top: 1px; }
+}

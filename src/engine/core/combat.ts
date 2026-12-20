@@ -1,3 +1,4 @@
+import { faceToward } from "./facing";
 import { canTarget, silence, clearOnFall } from "./status";
 import type { Item } from "../../translate/itemRegistry";
 import type { Skill } from "../../translate/skillRegistry";
@@ -174,17 +175,18 @@ export function dealDamage(state: BattleState, attackerId: string, aimedId: stri
   }
   let damaged = clearOnFall({ ...state, units, log });
   if (skill?.silence) damaged = silence(damaged, attackerId, hit.id);
-  return spendAction(damaged, attackerId, skill);
+  const aim = state.units.find(unit => unit.id === aimedId)!;
+  return spendAction(damaged, attackerId, aim, skill);
 }
 
 // Attacks, skills and items share the same action slot, commitment and movement rules.
-export function spendAction(state: BattleState, attackerId: string, action?: Skill | Item, resolve = true): BattleState {
+export function spendAction(state: BattleState, attackerId: string, aim: Tile, action?: Skill | Item, resolve = true): BattleState {
   const attacker = state.units.find(unit => unit.id === attackerId)!;
   const finished = attacker.hasMoved || state.rules.action_order === "move_then_attack";
   const cooldowns = action && "cooldown" in action
     ? { ...attacker.cooldowns, [action.id]: action.cooldown } : attacker.cooldowns;
   const units = state.units.map(unit => unit === attacker
-    ? { ...unit, cooldowns, hasAttacked: true, hasActed: finished, movedFrom: null,
+    ? { ...unit, facing: faceToward(unit, aim, unit.facing), cooldowns, hasAttacked: true, hasActed: finished, movedFrom: null,
       ...(unit.recovery && { recovery: undefined }),
       ...(!action && unit.stealth && { stealth: { ...unit.stealth, bonus: 0 } }) }
     : unit);

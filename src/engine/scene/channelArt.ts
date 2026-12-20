@@ -55,6 +55,7 @@ export function clock(ctx: Context, mark: Mark, occupied: boolean) {
 
 export function badge(ctx: Context, unit: BattleUnit) {
   ctx.translate(23, 23);
+  if (unit.facing === "up") ctx.scale(.78, .78);
   circle(ctx, 28);
   ctx.fillStyle = color(unit.faction === "enemy");
   ctx.strokeStyle = "#0b0c11";

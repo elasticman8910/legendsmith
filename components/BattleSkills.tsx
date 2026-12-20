@@ -124,6 +124,7 @@ export function DownPanel({ unit, state }: { unit: BattleUnit; state: BattleStat
   return (
     <div className="attack-preview fallen" aria-live="polite">
       <strong>{label(unit.name)} · Down · {count} {count === 1 ? "turn" : "turns"} left</strong>
+      <div>Facing {unit.facing}</div>
       {unit.faction === "ally"
         ? `Dies when your turn ${deadline} ends unless revived or you win first.`
         : `Dies when the enemy's turn ${deadline} ends.`}

@@ -94,6 +94,15 @@ The default zone spans columns 2–7 and rows 8–9. With more than 12 allies it
 
 Start requires exactly one distinct zone tile per ally. Only allied coordinates change. Enemy positions, turn-one resources, the empty log and the summary contract are unchanged. Formation spends no turns. The player sees enemies before starting unless `ambush` is true.
 
+### Facing and routes
+
+Each unit has a runtime `facing` of `up` (toward row 0), `down`, `left` or `right`. The config, event log and summary stay unchanged. The front tiles are the tile ahead and its two lateral neighbours. The rear tiles mirror them behind the unit. Both sets omit off-board tiles.
+
+- At battle start, after any reveal, face the nearest standing opponent by column plus row distance. Break ties in unit order. Turn along the larger axis, vertically on a tie. With no opponent, allies face up and enemies down.
+- Both sides take a shortest legal route and face the last step. Prefer a final step along the larger displacement axis, vertically for equal distances. Undo restores the previous facing.
+- An ally with an undoable move and no action spent can change its arrival side, including after automatic Wait. The last step must come from an empty adjacent tile reachable from the original start with one step to spare. Use a shortest route through that tile, including normal pass-through and Stealth rules. Changing sides costs nothing. Double-tap approaches and enemy moves use only the default route.
+- Attacks, skills and items face the aimed unit or tile at use time, even on interception. Use the larger axis and keep the current axis on exact diagonals. Self-use, waiting, taking a hit, being pushed or receiving an effect preserve facing. Facing has no effect on damage, targeting or enemy decisions.
+
 ### Team turns
 
 Use each side’s mean effective Speed across its starting units. Compare the unrounded averages. The faster side becomes `firstMover`, with ties going to the player. Ambushes conceal the order until the roster is revealed. They use the same calculation.
