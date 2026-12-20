@@ -1,11 +1,13 @@
-import { useEffect, useRef, type PointerEvent } from "react";
+import { useEffect, useMemo, useRef, type PointerEvent } from "react";
 import { onBoard, type BattleState } from "../src/engine/core/battleState";
+import { enemyReach } from "../src/engine/core/enemyReach";
 import { reachableTiles } from "../src/engine/core/movement";
 import { GRID } from "../src/engine/core/placeUnits";
 import { createBattle, type UnitFocus } from "../src/engine/scene/battle";
 import { releasePress, trackPress, type GridPress } from "../src/engine/scene/gridPointer";
 
 type Props = {
+  reach?: boolean;
   state: BattleState | null;
   focus: UnitFocus;
   onTile: (column: number, row: number, time: number) => void;
@@ -20,7 +22,8 @@ function tileAt(grid: HTMLElement, pointer: { clientX: number; clientY: number }
   };
 }
 
-export default function BattleGrid({ state, focus, onTile, onDrag }: Props) {
+export default function BattleGrid({ state, focus, onTile, onDrag, reach }: Props) {
+  const danger = useMemo(() => state && reach ? enemyReach(state) : [], [state, reach]);
   const host = useRef<HTMLDivElement>(null);
   const battle = useRef<ReturnType<typeof createBattle> | null>(null);
   const press = useRef<GridPress | null>(null);
@@ -40,8 +43,8 @@ export default function BattleGrid({ state, focus, onTile, onDrag }: Props) {
 
   useEffect(() => {
     press.current = null;
-    battle.current?.scene.syncState(state, focus);
-  }, [state, focus, canDrag]);
+    battle.current?.scene.syncState(state, focus, null, danger);
+  }, [state, focus, canDrag, danger]);
 
   function start(e: PointerEvent<HTMLDivElement>) {
     if (!state || !e.isPrimary || e.button !== 0) return;

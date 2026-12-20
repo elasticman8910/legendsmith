@@ -21,6 +21,8 @@ import { actionTap, cancelAction, confirmAction, type TargetTap } from "./action
 import { ApproachBox, ChannelInfo, TargetBox } from "./ChannelPanels";
 import { channelMarks } from "../src/engine/core/channel";
 import { UnitDetails } from "./UnitDetails";
+import { AreaHits } from "./AreaHits";
+import { ReachButton, showReach, useReach } from "./Reach";
 import AreaPanel from "./AreaPanel";
 import { previewArea } from "../src/engine/core/area";
 import type { UnitFocus } from "../src/engine/scene/battle";
@@ -42,6 +44,7 @@ type Props = {
 };
 
 export default function BattlePlay({ title, initialState, messages, storyHref, resultActions, retry }: Props) {
+  const reach = useReach();
   const previousTap = useRef<TargetTap | null>(null);
   const beforeApproach = useRef<BattleState | null>(null);
   const [state, setState] = useState(initialState);
@@ -167,6 +170,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
       <header>
         <BattleBack storyHref={storyHref} outcome={state?.outcome} pause={setPaused} />
         <h1>{title}</h1>
+        {state && <ReachButton {...reach} />}
         {state && (
           <div className="turn" aria-live="polite">
             Turn {state.turn} - {state.outcome ? "Battle over" : (
@@ -177,7 +181,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
       </header>
       <div className="battle-stage">
         <div className="grid-frame">
-          <BattleGrid state={state} focus={flash ? { kind: "flash", id: null, event: flash } : focus} onTile={onTile}
+          <BattleGrid reach={showReach(reach.enabled, state, aiming && !direction)} state={state} focus={flash ? { kind: "flash", id: null, event: flash } : focus} onTile={onTile}
             onDrag={paused || finished || aiming || sheet || focus?.kind === "wait" ? undefined : onDrag} />
           {dead && <GameOver unit={dead} storyHref={storyHref} retry={retry} />}
           {finished && (
@@ -266,6 +270,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
       </div>
       {state && (
         <section className="turn-panel">
+          {cast && !ask && <AreaHits preview={cast} />}
           <section className="panel event" aria-label="Latest event" aria-live="polite">
             {actor && <Badge unit={actor} />}
             <div><h3>Latest</h3>{state === initialState && state.phase === "enemy"

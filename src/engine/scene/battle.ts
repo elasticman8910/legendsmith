@@ -75,6 +75,7 @@ class BattleScene extends Phaser.Scene {
   private notches?: Phaser.GameObjects.Graphics;
   private pulse?: Phaser.GameObjects.Graphics;
   private reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  private danger: Tile[] = [];
   private focus: UnitFocus = null;
   private state: BattleState | null = null;
 
@@ -95,7 +96,8 @@ class BattleScene extends Phaser.Scene {
     this.pulse.setAlpha(this.reducedMotion.matches ? 1 : .84 + .16 * Math.sin(time / 250));
   }
 
-  syncState(state: BattleState | null, focus: UnitFocus, route: Tile[] | null = null) {
+  syncState(state: BattleState | null, focus: UnitFocus, route: Tile[] | null = null, danger = this.danger) {
+    this.danger = danger;
     // React may supply the initial state before Phaser has created the texture.
     if (this.board && state && this.state && state.log.length > this.state.log.length) {
       showFeedback(this, state, feedbackSince(this.state, state), this.reducedMotion.matches);
@@ -131,6 +133,12 @@ class BattleScene extends Phaser.Scene {
     }
     if (selected && !aiming && !forming) {
       tintTiles(ctx, reachableTiles(state, selected.id), "rgba(74,156,240,.35)");
+    }
+    if (danger.length) {
+      tintTiles(ctx, danger, "rgba(255,70,55,.22)");
+      ctx.strokeStyle = "rgba(255,110,95,.55)";
+      ctx.lineWidth = 4;
+      for (const tile of danger) atTile(ctx, tile, () => ctx.strokeRect(4, 4, 112, 112));
     }
     const inspection = focus?.kind === "inspect" || forming ? focus.id : null;
     if (inspection && state.units.some(unit => unit.id === inspection && unit.faction === "enemy")) {

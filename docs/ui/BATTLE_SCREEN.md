@@ -6,13 +6,14 @@ The approved look is docs/ui/reference/battle-screen-mockup.html, chosen by the 
 Use the values in the mockup's :root block as named CSS variables: background, panel, line, text, muted, gold (three tones), ally (three tones), enemy (three tones), move, reticle, warn, hp and hp-low. Headings use the mockup's serif stack; everything else uses its system sans stack. Panels have a 9px radius; buttons have a 9px radius and are at least 48px tall in the action row.
 
 ## Order of the screen, top to bottom
-1. Header: "Battles" back link on the left, battle title centered, and the turn line under the title ("Turn 4 - Ally phase", with the phase colored).
+1. Header: "Battles" back link on the left, battle title centered, Reach on the right and the turn line under the title ("Turn 4 - Ally phase", with the phase colored).
 2. The grid.
 3. Unit info, or the attack preview while choosing a target.
 4. The button row.
-5. Latest event.
-6. Goals.
-7. Restart.
+5. Area hit list when applicable.
+6. Latest event.
+7. Goals.
+8. Restart.
 
 ## Differences from the mockup
 - No state switch, no "Field guide" panel.
@@ -135,6 +136,16 @@ Use tabs B, C, D, F and G of docs/ui/reference/battle-mechanics-mockup.html. Kee
 - Hatch friendly areas in amber and hostile areas in red. Put turns remaining on the centre, a dashed ring around a followed unit and a matching hourglass on the caster. Update the area as its target moves. Inspect the caster, target or marked ground to see the spell, target, release phase and risk or counter.
 - Preview Silencing Shot with the actual damage, interception, silence and any channel broken. A crossed speech bubble replaces the hourglass while silenced. Show the affected turn in the panel and disable Skills. Latest reports starts, releases and hit counts, loss, interruption, silence, expiry and fizzles.
 - Only a double-tap approach opens “Attack from this position?” Mark the starting square with dashes. Show the damage, gold Attack and plain Go back. Go back restores the starting tile, move and selection.
+
+## Area hit list and enemy Reach
+
+Use tabs A, B and C of `docs/ui/reference/battle-reach-mockup.html`. The lettered tabs are only for previewing the design.
+
+- **A. Area hits.** While Confirm and Cancel are visible, put one read-only row per hit directly below them. Keep the existing preview and warnings above. The board and buttons stay in place, and long lists scroll with the page. Omit the list when nobody would be hit. For channels use “Standing in the area now” above the current occupants.
+- List enemies first and allies second, each by row then column. Show the unit badge, battle name including any Enemy prefix, current HP → remaining HP and −damage from the engine preview. Mark allies in amber with “(yours)”. At zero HP show Downed, Fainted or Defeated for the corresponding defeat rule. The bar shows HP kept in green and HP lost in hatched red against maximum HP.
+- **B and C. Reach on and off.** Use a 44px or larger eye button labelled Reach with `aria-pressed` and a red border and tint when enabled. Remember “on” or “off” under `legendsmith:reach` across battles. Default to on if unavailable or invalid.
+- During play, show possible enemy coverage with translucent red tiles and light edges above blue movement, below individual inspection marks and tokens. Include each standing enemy, even in Stealth, from its current square and every legal stopping square. Include basic range and damaging skills ready at the next enemy phase, including their area. This shows potential range independently of the enemy’s chosen action.
+- Refresh with battle state changes including moves, actions, Undo and phase changes. Hide the tint during the enemy phase and attack, skill or item targeting and previews. Keep the toggle setting and the usual inspection controls.
 
 ## Rules that always hold
 - At 320 by 568 the whole grid and the whole button row are visible without scrolling, in every mode. It must also look right at 390 by 844.
