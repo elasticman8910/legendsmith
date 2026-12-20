@@ -1,3 +1,4 @@
+import { canRaiseShield } from "../src/engine/core/shield";
 import { endPhase, waitUnit, type BattleUnit, type BattleState } from "../src/engine/core/battleState";
 import { reachableTiles, undoableUnit, undoMove } from "../src/engine/core/movement";
 import { itemOptions, skillOptions } from "../src/engine/core/skills";
@@ -9,6 +10,7 @@ export function remainingActions(state: BattleState, unit: BattleUnit, canAttack
     return unit.hasMoved || !reachableTiles(state, unit.id).length ? "Can use item" : "Move + act";
   }
   if (unit.hasMoved) {
+    if (!canAttack && canRaiseShield(unit)) return "Can raise shield";
     return canAttack ? "Can act" : "Can use skill";
   }
   if (!reachableTiles(state, unit.id).length) {
@@ -31,13 +33,14 @@ export function BattleActions({ state, selected, sheet, canAttack, setFocus, app
       <button className={!sheet && canAttack ? "primary" : ""} disabled={!canAttack} onClick={() => setFocus({ kind: "attack", id: null })}>
         <Icon name="attack" />Attack
       </button>
-      <button disabled={!selected?.skills.length || !!selected.silencePhases || !!selected.channel} onClick={() => setFocus({ kind: "skills", id: null })}>
+      <button disabled={!selected?.skills.some(s => !s.end_turn) || !!selected.silencePhases || !!selected.channel} onClick={() => setFocus({ kind: "skills", id: null })}>
         <Icon name="skills" />Skills
       </button>
       <button disabled={!selected || !!selected.channel || !state.bag.length} onClick={() => setFocus({ kind: "items", id: null })}>
         <Icon name="items" />Items
       </button>
-      <button disabled={!selected} onClick={() => apply(waitUnit(state))}>
+      <button disabled={!selected} onClick={() => selected && canRaiseShield(selected)
+        ? setFocus({ kind: "wait", id: selected.id }) : apply(waitUnit(state))}>
         <Icon name="wait" />Wait
       </button>
       <button disabled={!undoableUnit(state)} onClick={() => apply(undoMove(state))}>

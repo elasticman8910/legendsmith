@@ -32,7 +32,7 @@ test.each([
   expect(roster.units.find(u => u.id === id)).toEqual({
     id, name, role: range === 3 ? "caster" : "melee", attack_type: range === 3 ? "magic" : "physical",
     skills: {
-      unit_fighter_speed: [], unit_guard_hp: ["guard_bash"], unit_scout_attack: ["stealth"],
+      unit_fighter_speed: ["sweep"], unit_guard_hp: ["guard_bash", "raise_shield"], unit_scout_attack: ["stealth"],
       unit_mage_speed: ["flame_cross"], unit_acolyte_magic: ["mend"], unit_monk_defense: ["recovery"],
     }[id],
     stats: { hp, attack, magic, defense, resistance, speed, move, range },
@@ -41,7 +41,7 @@ test.each([
   expect(classLabel(id, name + " 2")).toBe(code + "2");
 });
 
-test("party 1.0 requires twelve different members of roster 1.7 in file order", () => {
+test("party 1.0 requires twelve different members of roster 1.8 in file order", () => {
   expect(rosterSchema.safeParse({ ...roster, schema_version: "1.4" }).success).toBe(false);
   expect(candidates).toEqual(["unit_fighter", "unit_fighter_speed", "unit_guard", "unit_guard_hp",
     "unit_scout", "unit_scout_attack", "unit_class_mage", "unit_mage_speed",

@@ -12,7 +12,7 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
     const entry = state.log[i];
     if (entry.type === "cast" && i + entry.followUps === state.log.length - 1) {
       if (entry.released) return entry.skill + " goes off: " + (entry.hits.length ? entry.hits.length + " hit" : "Hits no one");
-      return castText(name(entry.casterId), entry.skill, entry.hits.length);
+      return castText(name(entry.casterId), entry.skill, entry.hits.length, !!entry.facing);
     }
     if (!["died", "fled", "outcome"].includes(entry.type)) break;
   }

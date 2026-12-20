@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { BattleState, BattleUnit } from "../src/engine/core/battleState";
 import { itemsById } from "../src/translate/itemRegistry";
 import { itemStatus, previewSkill, skillStatus } from "../src/engine/core/skills";
+import { ShieldNote } from "./Shield";
 import { Badge, Icon } from "./BattleIcon";
 
 type ListProps = {
@@ -34,13 +35,13 @@ export function SkillList({ state, user, choose, cancel }: ListProps) {
   return (
     <section className="skill-list" aria-label="Skills">
       <h2><span>{skillsTitle(user.name)}</span> <small>One action each turn</small></h2>
-      {user.skills.map(skill => {
+      {user.skills.filter(s => !s.end_turn).map(skill => {
         const status = skillStatus(state, user, skill);
         return (
           <button key={skill.id} disabled={status !== "Ready"} onClick={() => choose(skill.id)}>
             <Icon name="skills" />
             <span><b>{skill.name}</b><small>{skill.description}
-              {skill.area && (skill.area.shape === "cross" ? " · cross" : " · " + skill.area.size + " tiles around")}
+              {skill.area && skill.area.shape !== "front" && (skill.area.shape === "cross" ? " · cross" : " · " + skill.area.size + " tiles around")}
             </small></span>
             <strong>{status}</strong>
           </button>
@@ -51,7 +52,7 @@ export function SkillList({ state, user, choose, cancel }: ListProps) {
   );
 }
 
-function cooldownText(turns: number) {
+export function cooldownText(turns: number) {
   if (turns === 0) return "Ready again next turn.";
   return `Unavailable for ${turns} ${turns === 1 ? "turn" : "turns"} after this.`;
 }
@@ -71,6 +72,7 @@ export function SkillPanel({ state, user, actionId, item, preview }: {
       <div>{cooldownText(skill.cooldown)}</div>
     </div>;
   }
+  const shield = <ShieldNote amount={"unshieldedDamage" in preview && typeof preview.unshieldedDamage === "number" ? preview.unshieldedDamage : undefined} />;
   const after = result.units.find(unit => unit.id === hit.id)!;
   let consequence = "";
   if (after.fled) consequence = " · flees";
@@ -80,7 +82,7 @@ export function SkillPanel({ state, user, actionId, item, preview }: {
   if ("silence" in skill && skill.silence) {
     const broken = hit.skills.find(s => s.id === hit.channel?.skillId);
     return <div className={friendly ? "attack-preview warning" : "attack-preview"} aria-live="polite">
-      <b>{skillText(label(user.name), skill.name, label(aimed.name), false)}: −{damage}</b>
+      <b>{skillText(label(user.name), skill.name, label(aimed.name), false)}: −{damage}{shield}</b>
       <div>{hit !== aimed && "Hits " + objectName(label(hit.name)) + " instead · "}
         {consequence ? consequence.slice(3) : "Silenced next turn"}{broken && " · Breaks " + broken.name}</div>
     </div>;
@@ -94,7 +96,7 @@ export function SkillPanel({ state, user, actionId, item, preview }: {
       <Badge unit={user} />
       <div>
         <b>{title}</b>
-        <div>{friendly && "Warning: an ally will be hit! "}{detail}{consequence}</div>
+        <div>{friendly && "Warning: an ally will be hit! "}{detail}{consequence}{shield}</div>
         <div className="stats">{label(hit.name)} {hit.hp} to {targetHpAfter} HP. {cooldownText(skill.cooldown)}</div>
       </div>
     </div>;
@@ -106,7 +108,7 @@ export function SkillPanel({ state, user, actionId, item, preview }: {
     <div className={`attack-preview skill-preview ${friendly ? "warning" : damage ? "" : "help"}`} aria-live="polite">
       {friendly && <strong>Warning: an ally will be hit!</strong>}
       <b>{skillText(label(user.name), skill.name, label(aimed.name), user === aimed)}</b>
-      <div>{hit !== aimed && `Hits ${objectName(label(hit.name))} instead · `}{effect}</div>
+      <div>{hit !== aimed && `Hits ${objectName(label(hit.name))} instead · `}{effect}{shield}</div>
       {result.outcome ? <div>{result.outcome === "victory" ? "Victory" : "Defeat"}</div> :
         <>
           {skill.effect.type === "revive" && <div>Keeps down count {hit.downCount} of 3. Can act this turn.</div>}

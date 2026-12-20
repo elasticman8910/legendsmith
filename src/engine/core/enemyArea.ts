@@ -1,4 +1,4 @@
-import { areaHits, tilesWithin } from "./area";
+import { areaHits, areaCentres } from "./area";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
 import type { hitResult } from "./combat";
 
@@ -20,7 +20,7 @@ export function chooseCast(state: BattleState, enemy: BattleUnit, positions: Pos
     const caster = { ...enemy, column: tile.column, row: tile.row };
     const units = state.units.map(u => u === enemy ? caster : u);
     for (const skill of ready) {
-      for (const centre of tilesWithin(tile, skill.range)) {
+      for (const centre of areaCentres(tile, skill)) {
         const hits = areaHits({ ...state, units }, caster, skill, centre);
         if (hits.filter(h => h.friendly).length * 2 > hits.length) continue;
         const net = hits.reduce((sum, h) => sum + (h.friendly ? -value(h) : value(h)), 0);

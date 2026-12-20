@@ -76,6 +76,15 @@ After a regular ally move, show a dashed start square and dots along the route. 
 
 Keep route choices after automatic Wait and keep the end-of-turn card clear of them. Hide the route and arrows on an action, opening Attack, Skills or Items, Undo or phase end. The double-tap approach uses its own confirmation box without route choices.
 
+## Sweep and Raise Shield
+
+Use tabs C to F of `docs/ui/reference/battle-facing-mockup.html`.
+
+- C. Sweep uses area targeting. Mark the adjacent orthogonal squares and preview the three front squares with the title “Fighter uses Sweep, facing up” for an upward strike. Latest and the log use “uses”. Empty arcs and friendly hits need Confirm.
+- D. Keep a Guard that can raise its shield selected after moving. Wait offers Wait or Raise Shield. Double-tapping still waits immediately. Keep Raise Shield out of the Skills list.
+- E. Start with the current facing. Tap an adjacent arrow to preview a direction with the three front tiles tinted blue. Clip arrows and tiles to the board. Confirm ends the turn. Cancel from either step keeps the unit selected. Undo works as for Wait.
+- F. Show a steel badge while the shield is raised. On inspection or selection tint the protected front blue and show “Shield raised: halves physical attacks from its front”. Use actual damage throughout. For a reduced hit, append “· halved by its shield” and show “From its side or rear the same hit would deal N.” Include this comparison in the approach box.
+
 ## Hit feedback and class skills
 
 Use tabs A, B, C, D, E and F of `docs/ui/reference/battle-classes-mockup.html` as the visual reference.

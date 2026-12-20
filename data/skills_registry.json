@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.6",
+  "schema_version": "1.7",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -57,6 +57,18 @@
       "id": "stealth", "name": "Stealth",
       "description": "Hide until your next turn, then strike harder",
       "range": 0, "effect": { "type": "stealth", "bonus": 0.5 }, "cooldown": 1
+    },
+    {
+      "id": "sweep", "name": "Sweep",
+      "description": "Hit the three squares across your front for 75%",
+      "range": 1, "effect": { "type": "damage", "fraction": 0.75 },
+      "area": { "shape": "front" }, "cooldown": 1
+    },
+    {
+      "id": "raise_shield", "name": "Raise Shield",
+      "description": "Halve physical attacks from your front until your next turn",
+      "range": 0, "effect": { "type": "shield", "fraction": 0.5 },
+      "end_turn": true, "cooldown": 0
     }
   ]
 }

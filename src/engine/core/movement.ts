@@ -4,6 +4,7 @@ import { attackTargets } from "./combat";
 import { canUndoMove, isInBattle, onBoard, waitUnitById } from "./battleState";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
 import { reachableTiles, routesTo } from "./reachability";
+import { canRaiseShield, undoShield } from "./shield";
 import { faceToward } from "./facing";
 
 export { reachableTiles, movementOptions } from "./reachability";
@@ -32,7 +33,7 @@ export function moveUnitById(state: BattleState, unitId: string, { column, row }
 
   const next = { ...moved, selectedUnitId: unit.id, undoableUnitId: null };
   if (unit.hasAttacked || unit.channel) return waitUnitById(next, unit.id, true);
-  if (!attackTargets(next, unit.id).length && !unit.skills.some(skill =>
+  if (!canRaiseShield(unit) && !attackTargets(next, unit.id).length && !unit.skills.some(skill =>
     (skill.area && !unit.silencePhases && !Object.hasOwn(unit.cooldowns, skill.id)) ||
     skillOptions(next, unit.id, skill.id).some(({ hit }) => skill.effect.type !== "damage" || hit.faction !== unit.faction)
   ) && !next.bag.some(stack => itemOptions(next, unit.id, stack.id).length)) return waitUnitById(next, unit.id, true);
@@ -68,9 +69,10 @@ export function undoMove(state: BattleState): BattleState {
   if (canUndoChannel(state, unit) && state.undoableUnitId !== unit.id) {
     return endChannel(state, unit.id, "undone");
   }
+  const lowered = undoShield(unit);
   const restored = replaceUnit(state, {
-    ...unit, ...unit.movedFrom, hasMoved: false, hasActed: false, movedFrom: null,
-    facing: unit.facingBeforeMove ?? unit.facing, facingBeforeMove: undefined, autoWaited: undefined,
+    ...lowered, ...unit.movedFrom, hasMoved: false, hasActed: false, movedFrom: null,
+    facing: unit.facingBeforeMove ?? lowered.facing, facingBeforeMove: undefined, autoWaited: undefined,
   });
   return { ...restored, selectedUnitId: unit.id, undoableUnitId: null };
 }

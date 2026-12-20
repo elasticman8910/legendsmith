@@ -26,6 +26,7 @@ export function UnitDetails({ unit, inspecting, phase, actions, routeHint }: Pro
       </div>
       {actions && <div className="remaining">{actions}{unit.hasMoved && " · Moved"}</div>}
       <div>Facing {unit.facing}</div>
+      {unit.shield && <div>Shield raised: halves physical attacks from its front</div>}
       {unit.recovery && <div className="recovering">In Recovery: heals {recoveryAmount(unit.maxHp, unit.recovery)} at the start of its next turn</div>}
       {unit.stealth?.hidden && <>
         <div className="hidden-unit">In stealth until its next turn</div>

@@ -1,4 +1,4 @@
-import { faceToward } from "./facing";
+import { faceToward, frontTiles } from "./facing";
 import { canTarget, silence, clearOnFall } from "./status";
 import type { Item } from "../../translate/itemRegistry";
 import type { Skill } from "../../translate/skillRegistry";
@@ -78,7 +78,7 @@ export function previewAttack(state: BattleState, attackerId: string, aimedId: s
   if (!attacker) return null;
   const option = attackOptions(state, attackerId).find(({ aimed }) => aimed.id === aimedId);
   if (!option) return null;
-  return hitResult(attacker, option.hit, state.rules.second_hit);
+  return hitResult(attacker, option.hit, state.rules.second_hit, option.aimed);
 }
 
 type DamageEffect = Extract<Skill["effect"], { type: "damage" }>;
@@ -99,22 +99,47 @@ function applyChannelPenalty(target: BattleUnit, damage: number) {
   return target.channel ? Math.ceil(damage * 1.5) : damage;
 }
 
-export function skillImpact(user: BattleUnit, hit: BattleUnit, effect: DamageEffect) {
+// Intercepted shots keep the original path up to the actual hit.
+function shieldFraction(user: Tile, hit: BattleUnit, aim: Tile) {
+  if (!hit.shield) return 1;
+  let source = user;
+  for (const tile of shotPath(user, aim)) {
+    if (distance(tile, hit) === 0) break;
+    source = tile;
+  }
+  return frontTiles(hit).some(t => distance(t, source) === 0) ? hit.shield.fraction : 1;
+}
+
+function applyShield(target: BattleUnit, base: number, fraction: number) {
+  return applyChannelPenalty(target, Math.max(1, Math.round(base * fraction)));
+}
+
+export function skillImpact(user: BattleUnit, hit: BattleUnit, effect: DamageEffect, aim: Tile = hit) {
   const base = damageBeforeChannel(user, hit, effect);
-  const damage = applyChannelPenalty(hit, base);
+  const fraction = "magic" in effect ? 1 : shieldFraction(user, hit, aim);
+  const damage = applyShield(hit, base, fraction);
+  const comparison = fraction < 1 ? { unshieldedDamage: applyChannelPenalty(hit, base) } : {};
   const targetHpAfter = Math.max(0, hit.hp - damage);
-  return { hit, damage, targetHpAfter, defeats: !targetHpAfter, friendly: hit.faction === user.faction };
+  return { ...comparison, hit, damage, targetHpAfter, defeats: !targetHpAfter, friendly: hit.faction === user.faction };
 }
 
 export function secondHitStrength(speed: number, targetSpeed: number) {
   return Math.min(1, Math.max(0, (speed - targetSpeed) / targetSpeed));
 }
 
-export function hitResult(attacker: BattleUnit, target: BattleUnit, secondHit = false):
+export function hitResult(attacker: BattleUnit, target: BattleUnit, secondHit = false, aim: Tile = target) {
+  const fraction = attacker.attackType === "magic" ? 1 : shieldFraction(attacker, target, aim);
+  const result = strikes(attacker, target, secondHit, fraction);
+  if (fraction === 1) return result;
+  const normal = strikes(attacker, target, secondHit, 1);
+  return { ...result, unshieldedDamage: normal.damage + (normal.secondDamage ?? 0) };
+}
+
+function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, fraction: number):
   ReturnType<typeof skillImpact> & { secondDamage?: number } {
   const magic = attacker.attackType === "magic";
   const bonus = attacker.stealth && !attacker.stealth.hidden ? attacker.stealth.bonus : 0;
-  const strike = (base: number) => applyChannelPenalty(target, Math.round(base * (1 + bonus)));
+  const strike = (base: number) => applyShield(target, Math.round(base * (1 + bonus)), fraction);
   const damage = strike(damageBeforeChannel(attacker, target, magic
     ? { type: "damage", magic: true, power: 0 } : { type: "damage", bonus: 0 }));
   const hp = Math.max(0, target.hp - damage);
@@ -142,11 +167,11 @@ export function damagedUnit(state: BattleState, hit: BattleUnit, hp: number): Ba
   return { ...hit, hp, downCount, downed, defeated: hp === 0 && !downed };
 }
 
-export function pushPlan(state: BattleState, user: Tile, hit: Tile) {
+export function pushPlan(state: BattleState, user: Tile, hit: BattleUnit) {
   const column = hit.column + Math.sign(hit.column - user.column);
   const row = hit.row + Math.sign(hit.row - user.row);
   const offBoard = column < 0 || row < 0 || column >= GRID.columns || row >= GRID.rows;
-  const blocked = offBoard || state.units.some(u => onBoard(u) && u.column === column && u.row === row);
+  const blocked = !!hit.shield || offBoard || state.units.some(u => onBoard(u) && u.column === column && u.row === row);
   return { tile: { column, row }, blocked, offBoard };
 }
 

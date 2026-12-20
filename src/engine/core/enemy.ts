@@ -1,4 +1,5 @@
 import { previewSkillById, skillOptions } from "./skills";
+import { shieldOnEnemyWait } from "./shield";
 import { safePositions, spellAction } from "./enemyChannel";
 import { beginChannel } from "./channel";
 import { chooseCast } from "./enemyArea";
@@ -54,15 +55,15 @@ function candidates(state: BattleState, enemy: BattleUnit, positions: Position[]
     const gap = nearest(tile, allies);
     if (gap > enemy.stats.range) continue;
     // Test sight from the proposed tile without leaving a blocker at the origin.
-    const units = state.units.map(unit => unit === enemy
-      ? { ...enemy, column: tile.column, row: tile.row } : unit);
+    const attacker = { ...enemy, column: tile.column, row: tile.row };
+    const units = state.units.map(unit => unit === enemy ? attacker : unit);
     const ready = { ...state, units };
     for (const { aimed, hit } of attackOptions(ready, enemy.id)) {
       if (hit.faction !== "ally") continue;
       const endGap = tile.steps ? gap : standingGap;
       attacks.push({
         tile, aimedId: aimed.id, direct: aimed === hit, key: keys.includes(hit),
-        ...hitResult(enemy, hit, state.rules.second_hit),
+        ...hitResult(attacker, hit, state.rules.second_hit, aimed),
         clearance: enemy.behavior === "keep_distance" ? endGap : 0,
         hitOrder: allies.indexOf(hit),
       });
@@ -171,7 +172,9 @@ export function nextEnemyAction(state: BattleState): BattleState {
   let result: BattleState;
   if ("shot" in action && action.shot && action.shot.effect.type === "damage") {
     const target = moved.units.find(u => u.id === action.targetId)!;
-    result = dealDamage(moved, enemy.id, target.id, skillImpact(enemy, target, action.shot.effect), action.shot);
+    const archer = moved.units.find(u => u.id === enemy.id)!;
+    const impact = skillImpact(archer, target, action.shot.effect);
+    result = dealDamage(moved, enemy.id, target.id, impact, action.shot);
   } else if ("target" in action && action.target) {
     result = beginChannel(moved, enemy.id, action.skillId, action.target);
   } else if ("centre" in action) {
@@ -192,6 +195,9 @@ export function nextEnemyAction(state: BattleState): BattleState {
 }
 
 function finishTurn(moved: BattleState, id: string): BattleState {
+  const unit = moved.units.find(u => u.id === id)!;
+  const guarded = shieldOnEnemyWait(moved, unit);
+  if (guarded !== moved) return guarded;
   const units = moved.units.map(unit =>
     unit.id === id ? { ...unit, hasActed: true, movedFrom: null } : unit
   );

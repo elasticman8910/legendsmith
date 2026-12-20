@@ -1,5 +1,6 @@
-import { atTile, drawNotch, drawRoute, tileSize, type RouteFocus } from "./tileArt";
-import { areaHits, areaTiles, tilesWithin } from "../core/area";
+import type { Facing } from "../core/facing";
+import { shieldFront, shieldArrows, tintTiles, highlightArea, atTile, drawNotch, drawRoute, tileSize, type RouteFocus } from "./tileArt";
+import { areaHits, areaTiles, areaCentres } from "../core/area";
 import { itemOptions, skillOptions } from "../core/skills";
 import { inspectionArea } from "../core/boardReach";
 import Phaser from "phaser";
@@ -23,6 +24,8 @@ export type ActionFocus =
 
 export type UnitFocus =
   | RouteFocus
+  | { kind: "wait"; id: string }
+  | { kind: "shield"; id: string; facing: Facing }
   | { kind: "formation"; id: string | null; zone: Tile[] }
   | { kind: "inspect" | "shortcut"; id: string }
   | { kind: "attack" | "skills" | "items"; id: string | null }
@@ -40,13 +43,6 @@ function grass(ctx: Context) {
       ctx.fillStyle = (col + row) % 2 ? "#2b402c" : "#2f4530";
       ctx.fillRect(col * tileSize + 2, row * tileSize + 2, tileSize - 4, tileSize - 4);
     }
-  }
-}
-
-function tintTiles(ctx: Context, tiles: Tile[], color: string) {
-  ctx.fillStyle = color;
-  for (const tile of tiles) {
-    ctx.fillRect(tile.column * tileSize + 2, tile.row * tileSize + 2, tileSize - 4, tileSize - 4);
   }
 }
 
@@ -104,15 +100,6 @@ function crosshair(pulse: Phaser.GameObjects.Graphics, hit: Tile) {
   }
 }
 
-function highlightArea(ctx: Context, tiles: Tile[]) {
-  tintTiles(ctx, tiles, "rgba(255,157,60,.42)");
-  ctx.strokeStyle = "#ffb35c";
-  ctx.lineWidth = 7;
-  for (const tile of tiles) {
-    atTile(ctx, tile, () => ctx.strokeRect(5, 5, tileSize - 10, tileSize - 10));
-  }
-}
-
 class BattleScene extends Phaser.Scene {
   private board?: Phaser.Textures.CanvasTexture;
   private notches?: Phaser.GameObjects.Graphics;
@@ -161,10 +148,11 @@ class BattleScene extends Phaser.Scene {
     const spell = focus?.kind === "area" && selected?.skills.find(s => s.id === focus.actionId);
     if (flash) highlightArea(ctx, flash.tiles);
     if (spell && selected && focus?.kind === "area" && spell.area) {
-      tintTiles(ctx, tilesWithin(selected, spell.range), "rgba(255,206,118,.24)");
-      if (focus.centre) highlightArea(ctx, areaTiles(focus.centre, spell.area));
+      tintTiles(ctx, areaCentres(selected, spell), "rgba(255,206,118,.24)");
+      if (focus.centre) highlightArea(ctx, areaTiles(focus.centre, spell.area, selected));
     }
-    const aiming = !!spell || skill || focus?.kind === "attack" || focus?.kind === "shortcut" || focus?.kind === "approach";
+    const directing = focus?.kind === "shield";
+    const aiming = directing || !!spell || skill || focus?.kind === "attack" || focus?.kind === "shortcut" || focus?.kind === "approach";
     const forming = focus?.kind === "formation";
     if (forming) {
       tintTiles(ctx, focus.zone, "rgba(230,184,92,.22)");
@@ -194,15 +182,19 @@ class BattleScene extends Phaser.Scene {
     for (const mark of marks) {
       for (const tile of mark.tiles) atTile(ctx, tile, () => hatch(ctx, mark.caster.faction === "enemy"));
     }
+    const viewed = state.units.find(u => u.id === (inspection ?? focus?.id));
+    if (directing && selected) shieldFront(ctx, selected, focus.facing);
+    else if (viewed?.shield) shieldFront(ctx, viewed, viewed.facing);
     if (focus?.kind === "route") drawRoute(ctx, focus);
     if (focus?.kind === "approach" && selected?.movedFrom) atTile(ctx, selected.movedFrom, () => origin(ctx));
     for (const unit of state.units.filter(onBoard)) {
       const finished = unit.faction === state.phase && unit.hasActed;
       const inspected = unit.id === inspection;
       const tile = flash?.casterId === unit.id ? flash.origin : unit;
-      atTile(ctx, tile, () => drawToken(ctx, unit, finished, inspected));
+      const previewing = directing && unit === selected;
+      atTile(ctx, tile, () => drawToken(ctx, unit, finished, inspected, previewing));
       const clockHere = marks.some(m => m.centre.column === tile.column && m.centre.row === tile.row);
-      drawNotch(this.notches, unit, tile, clockHere);
+      drawNotch(this.notches, previewing ? { ...unit, facing: focus.facing } : unit, tile, clockHere);
     }
     for (const mark of marks) {
       const occupied = state.units.some(u => onBoard(u) && u.column === mark.centre.column && u.row === mark.centre.row);
@@ -212,7 +204,7 @@ class BattleScene extends Phaser.Scene {
       if (unit.channel || unit.silencePhases) atTile(ctx, unit, () => badge(ctx, unit));
     }
     if (selected) {
-      const hasBadge = selected.recovery || selected.stealth?.bonus;
+      const hasBadge = directing || selected.recovery || selected.stealth?.bonus;
       atTile(ctx, selected, () => {
         ctx.shadowColor = "#e6b85c";
         ctx.shadowBlur = 26;
@@ -227,6 +219,11 @@ class BattleScene extends Phaser.Scene {
         this.pulse.beginPath().moveTo(x + 65, y + 5).lineTo(x + 5, y + 5).lineTo(x + 5, y + 115)
           .lineTo(x + 115, y + 115).lineTo(x + 115, y + 55).strokePath();
       } else this.pulse.strokeRoundedRect(x + 5, y + 5, 110, 110, 7);
+      if (directing) {
+        shieldArrows(ctx, selected, focus.facing);
+        this.board.refresh();
+        return;
+      }
       if (forming) {
         // Keep the selection distinct from the gold zone underneath it.
         this.pulse.lineStyle(6, 0xffeb94).strokeCircle(

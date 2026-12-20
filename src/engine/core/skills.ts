@@ -6,7 +6,7 @@ import type { Skill } from "../../translate/skillRegistry";
 export function skillOptions(state: BattleState, userId: string, skillId: string) {
   const user = state.units.find(unit => unit.id === userId);
   const skill = user?.skills.find(s => s.id === skillId);
-  if (!user || !skill || skill.area || state.phase !== user.faction || user.channel || user.silencePhases || state.outcome ||
+  if (!user || !skill || skill.end_turn || skill.area || state.phase !== user.faction || user.channel || user.silencePhases || state.outcome ||
     !isInBattle(user) || user.hasActed || user.hasAttacked || Object.hasOwn(user.cooldowns, skillId)) return [];
 
   if (skill.effect.type === "recovery" && user.recovery) return [];
@@ -53,8 +53,9 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
   if (!option) return null;
   const { aimed, hit } = option;
   const effect = skill.effect;
+  if (effect.type === "shield") return null;
   if (effect.type === "damage") {
-    const impact = skillImpact(user, hit, effect);
+    const impact = skillImpact(user, hit, effect, aimed);
     // Include resolution so a last defender dying or a target fleeing is visible before Confirm.
     const result = dealDamage(state, user.id, aimedId, impact, skill);
     return { skill, user, aimed, ...impact, result };

@@ -16,3 +16,10 @@
   .unit-details, .unit-stats { line-height: 1.15; }
   .unit-details .remaining { margin-top: 1px; }
 }
+
+.battle .shield-choice { position: absolute; inset: auto 0 0; z-index: 3; }
+.shield-choice > button {
+  position: absolute; top: 0; right: 0; width: 44px; height: 44px;
+  background: transparent; border: none; color: var(--muted);
+}
+.shield-choice p { padding-right: 28px; }
