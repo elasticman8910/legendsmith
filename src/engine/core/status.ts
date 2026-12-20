@@ -63,8 +63,8 @@ export function startStatuses(state: BattleState): BattleState {
   const log = [...state.log];
   const units = state.units.map(unit => {
     if (unit.faction !== state.phase || !isInBattle(unit)) return unit;
-    if (unit.shield) return { ...unit, shield: undefined };
-    if (unit.stealth?.hidden) return { ...unit, stealth: { ...unit.stealth, hidden: false } };
+    if (unit.shield) unit = { ...unit, shield: undefined };
+    if (unit.stealth?.hidden) unit = { ...unit, stealth: { ...unit.stealth, hidden: false } };
     if (!unit.recovery) return unit;
     const healed = Math.min(unit.maxHp - unit.hp, recoveryAmount(unit.maxHp, unit.recovery));
     if (healed) log.push({ type: "recovered", turn: state.turn, unitId: unit.id, healed });

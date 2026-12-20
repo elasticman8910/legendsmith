@@ -1,13 +1,16 @@
 import { isInBattle, onBoard, type BattleState, type BattleUnit, type Tile } from "./battleState";
 import { GRID } from "./placeUnits";
 
-function neighbors({ column, row }: Tile): Tile[] {
-  return [
+function neighbors({ column, row }: Tile, horizontalFirst = false): Tile[] {
+  const vertical = [
     { column, row: row - 1 },
     { column, row: row + 1 },
+  ];
+  const horizontal = [
     { column: column - 1, row },
     { column: column + 1, row },
   ];
+  return horizontalFirst ? [...horizontal, ...vertical] : [...vertical, ...horizontal];
 }
 
 export function reachableTiles(state: BattleState, unitId: string): Tile[] {
@@ -24,6 +27,16 @@ export function movementOptions(state: BattleState, unitId: string): MoveOption[
   }
 
   return walk(state, unit, [unit], unit.stats.move).filter(tile => tile.steps > 0);
+}
+
+// A tile can be crossed without being a legal destination.
+export function stepAccess(state: BattleState, unit: BattleUnit, { column, row }: Tile) {
+  if (!Number.isInteger(column) || !Number.isInteger(row) ||
+      column < 0 || column >= GRID.columns || row < 0 || row >= GRID.rows) return "blocked";
+  const other = state.units.find(u => u.id !== unit.id && u.column === column && u.row === row && onBoard(u));
+  if (!other) return "stop";
+  if (other.downed || other.faction === unit.faction || (unit.stealth && !unit.stealth.hidden)) return "pass";
+  return "blocked";
 }
 
 // Walking backwards from every legal destination gives all starting tiles
@@ -46,54 +59,41 @@ function index(tile: Tile) {
 }
 
 function walk(state: BattleState, unit: BattleUnit, starts: Tile[], limit: number,
-  trace?: { previous: Map<number, Tile>; end: Tile }): MoveOption[] {
+  trace?: { previous: Map<number, Tile>; verticalLast: boolean }): MoveOption[] {
   const stops = starts.map(({ column, row }) => ({ column, row, steps: 0 }));
-  const passEnemies = unit.stealth && !unit.stealth.hidden;
   const visited = new Set(starts.map(index));
   let frontier = starts;
 
   // Expanding one step at a time finds the shortest route around blockers.
   for (let step = 0; step < limit && frontier.length; step++) {
     const next: Tile[] = [];
-    for (const from of frontier) for (const tile of neighbors(from)) {
-      const { column, row } = tile;
-      if (column < 0 || column >= GRID.columns || row < 0 || row >= GRID.rows) continue;
+    for (const from of frontier) for (const tile of neighbors(from, trace?.verticalLast)) {
       const key = index(tile);
       if (visited.has(key)) continue;
+      const access = stepAccess(state, unit, tile);
+      if (access === "blocked") continue;
       visited.add(key);
-
-      const occupant = state.units.find(other => other.id !== unit.id && onBoard(other) && index(other) === key);
-      if (!passEnemies && occupant && !occupant.downed && occupant.faction !== unit.faction) continue;
       trace?.previous.set(key, from);
       next.push(tile);
-      if (!occupant) stops.push({ ...tile, steps: step + 1 });
-    }
-    // Prefer a path that does not cross the destination early on equally short detours.
-    if (trace) {
-      const i = next.findIndex(t => index(t) === index(trace.end));
-      if (i >= 0) next.push(...next.splice(i, 1));
+      if (access === "stop") stops.push({ ...tile, steps: step + 1 });
     }
     frontier = next;
   }
   return stops;
 }
 
-// Trace a shortest path to each possible penultimate tile. The ordinary route
-// may pass through an occupied tile, but only empty tiles get an arrival arrow.
-export function routesTo(state: BattleState, unit: BattleUnit, start: Tile, end: Tile) {
+// Trace one shortest route for the last-step fallback when no opponent stands.
+export function shortestRoute(state: BattleState, unit: BattleUnit, end: Tile) {
+  const start = { column: unit.column, row: unit.row };
   const previous = new Map<number, Tile>();
-  const origin = { column: start.column, row: start.row };
-  walk(state, unit, [origin], unit.stats.move - 1, { previous, end });
-  const routes: Tile[][] = [];
-  for (const side of neighbors(end)) {
-    if (side.column < 0 || side.column >= GRID.columns || side.row < 0 || side.row >= GRID.rows) continue;
-    const path = [side, { column: end.column, row: end.row }];
-    let tile = previous.get(index(side));
-    while (tile) {
-      path.unshift(tile);
-      tile = previous.get(index(tile));
-    }
-    if (index(path[0]) === index(start)) routes.push(path);
+  const verticalLast = Math.abs(end.row - start.row) >= Math.abs(end.column - start.column);
+  const stops = walk(state, unit, [start], unit.stats.move, { previous, verticalLast });
+  if (!stops.some(tile => tile.column === end.column && tile.row === end.row)) return [];
+  const path = [end];
+  let tile = previous.get(index(end));
+  while (tile) {
+    path.unshift(tile);
+    tile = previous.get(index(tile));
   }
-  return routes;
+  return path;
 }

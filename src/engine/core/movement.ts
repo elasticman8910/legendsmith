@@ -1,11 +1,11 @@
 import { canUndoChannel, endChannel } from "./channel";
 import { itemOptions, skillOptions } from "./skills";
-import { attackTargets } from "./combat";
-import { canUndoMove, isInBattle, onBoard, waitUnitById } from "./battleState";
+import { attackTargets, distance } from "./combat";
+import { canUndoMove, isInBattle, waitUnitById } from "./battleState";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
-import { reachableTiles, routesTo } from "./reachability";
+import { reachableTiles, shortestRoute, stepAccess } from "./reachability";
 import { canRaiseShield, undoShield } from "./shield";
-import { faceToward } from "./facing";
+import { faceToward, facingAfterMove, type Facing } from "./facing";
 
 export { reachableTiles, movementOptions } from "./reachability";
 
@@ -24,7 +24,12 @@ export function moveUnitById(state: BattleState, unitId: string, { column, row }
   const reachable = reachableTiles(state, unit.id);
   if (!reachable.some(tile => tile.column === column && tile.row === row)) return state;
 
-  const facing = arrivalFacing(state, unit, { column, row });
+  const end = { column, row };
+  const facing = facingAfterMove(unit, end, state.units) ?? faceToward(shortestRoute(state, unit, end).at(-2)!, end);
+  return applyMove(state, unit, end, facing);
+}
+
+function applyMove(state: BattleState, unit: BattleUnit, { column, row }: Tile, facing: Facing) {
   const moved = replaceUnit(state, {
     ...unit, column, row, hasMoved: true, facing, facingBeforeMove: unit.facing,
     movedFrom: { column: unit.column, row: unit.row },
@@ -32,23 +37,12 @@ export function moveUnitById(state: BattleState, unitId: string, { column, row }
   if (unit.faction !== "ally") return moved;
 
   const next = { ...moved, selectedUnitId: unit.id, undoableUnitId: null };
-  if (unit.hasAttacked || unit.channel) return waitUnitById(next, unit.id, true);
+  if (unit.hasAttacked || unit.channel) return waitUnitById(next, unit.id);
   if (!canRaiseShield(unit) && !attackTargets(next, unit.id).length && !unit.skills.some(skill =>
     (skill.area && !unit.silencePhases && !Object.hasOwn(unit.cooldowns, skill.id)) ||
     skillOptions(next, unit.id, skill.id).some(({ hit }) => skill.effect.type !== "damage" || hit.faction !== unit.faction)
-  ) && !next.bag.some(stack => itemOptions(next, unit.id, stack.id).length)) return waitUnitById(next, unit.id, true);
+  ) && !next.bag.some(stack => itemOptions(next, unit.id, stack.id).length)) return waitUnitById(next, unit.id);
   return next;
-}
-
-function arrivalFacing(state: BattleState, unit: BattleUnit, destination: Tile) {
-  const preferred = faceToward(unit, destination);
-  const routes = routesTo(state, unit, unit, destination);
-  const shortest = Math.min(...routes.map(path => path.length));
-  const choices = routes.filter(path => path.length === shortest);
-  const directions = choices.map(path => faceToward(path.at(-2)!, destination));
-  const vertical = (d: BattleUnit["facing"]) => d === "up" || d === "down";
-  return directions.includes(preferred) ? preferred :
-    directions.find(d => vertical(d) === vertical(preferred)) ?? directions[0];
 }
 
 export function undoableUnit(state: BattleState) {
@@ -72,25 +66,39 @@ export function undoMove(state: BattleState): BattleState {
   const lowered = undoShield(unit);
   const restored = replaceUnit(state, {
     ...lowered, ...unit.movedFrom, hasMoved: false, hasActed: false, movedFrom: null,
-    facing: unit.facingBeforeMove ?? lowered.facing, facingBeforeMove: undefined, autoWaited: undefined,
+    facing: unit.facingBeforeMove ?? lowered.facing, facingBeforeMove: undefined,
   });
   return { ...restored, selectedUnitId: unit.id, undoableUnitId: null };
 }
 
-export function arrivalRoutes(state: BattleState) {
-  const unit = undoableUnit(state);
-  if (!unit?.movedFrom || unit.hasAttacked || (unit.hasActed && !unit.autoWaited)) return null;
-  const paths = routesTo(state, unit, unit.movedFrom, unit);
-  const route = paths.find(path => faceToward(path.at(-2)!, unit) === unit.facing);
-  if (!route) return null;
-  const alternatives = paths.filter(path => path !== route).map(path => path.at(-2)!)
-    .filter(tile => !state.units.some(u => onBoard(u) && u.column === tile.column && u.row === tile.row));
-  return { unit, route, alternatives };
+export function sameTile(a: Tile, b: Tile) {
+  return a.column === b.column && a.row === b.row;
 }
 
-export function changeArrival(state: BattleState, tile: Tile): BattleState {
-  const arrival = arrivalRoutes(state);
-  if (!arrival?.alternatives.some(t => t.column === tile.column && t.row === tile.row)) return state;
-  const { unit } = arrival;
-  return replaceUnit(state, { ...unit, facing: faceToward(tile, unit) });
+// The first tile is the origin. Backtracking is allowed even at the Move limit.
+export function extendRoute(state: BattleState, unit: BattleUnit, route: Tile[], tile: Tile) {
+  const last = route.at(-1);
+  if (!last) return route;
+  if (sameTile(last, tile)) return route;
+  const earlier = route.findIndex(step => sameTile(step, tile));
+  if (earlier >= 0) return route.slice(0, earlier + 1);
+  if (route.length > unit.stats.move || distance(last, tile) !== 1 ||
+      stepAccess(state, unit, tile) === "blocked") return route;
+  return [...route, tile];
+}
+
+export function dragMove(state: BattleState, route: Tile[], release: Tile): BattleState {
+  const unit = state.units.find(u => u.id === state.selectedUnitId);
+  if (!unit || state.phase !== "ally" || unit.faction !== "ally" || state.outcome || !isInBattle(unit) ||
+      unit.hasMoved || unit.hasActed || route.length < 2 || !sameTile(unit, route[0]) ||
+      !sameTile(release, route.at(-1)!) || stepAccess(state, unit, release) !== "stop") return state;
+
+  // Check the whole submitted route, not just the destination's reachability.
+  let path = [route[0]];
+  for (const tile of route.slice(1)) {
+    const next = extendRoute(state, unit, path, tile);
+    if (next.length !== path.length + 1) return state;
+    path = next;
+  }
+  return applyMove(state, unit, release, faceToward(route.at(-2)!, release));
 }

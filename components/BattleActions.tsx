@@ -28,6 +28,7 @@ export function BattleActions({ state, selected, sheet, canAttack, setFocus, app
   setFocus: (next: UnitFocus) => void;
   apply: (next: BattleState) => void;
 }) {
+  const waitChoice = selected && canRaiseShield(selected);
   return (
     <div className="actions battle-actions" inert={sheet}>
       <button className={!sheet && canAttack ? "primary" : ""} disabled={!canAttack} onClick={() => setFocus({ kind: "attack", id: null })}>
@@ -39,7 +40,7 @@ export function BattleActions({ state, selected, sheet, canAttack, setFocus, app
       <button disabled={!selected || !!selected.channel || !state.bag.length} onClick={() => setFocus({ kind: "items", id: null })}>
         <Icon name="items" />Items
       </button>
-      <button disabled={!selected} onClick={() => selected && canRaiseShield(selected)
+      <button disabled={!selected} aria-haspopup={waitChoice ? "dialog" : undefined} onClick={() => waitChoice
         ? setFocus({ kind: "wait", id: selected.id }) : apply(waitUnit(state))}>
         <Icon name="wait" />Wait
       </button>

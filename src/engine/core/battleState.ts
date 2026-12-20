@@ -42,7 +42,6 @@ export type BattleUnit = {
   hasAttacked: boolean;
   facing: Facing;
   facingBeforeMove?: Facing;
-  autoWaited?: true;
   movedFrom: Tile | null;
   hasActed: boolean;
 };
@@ -224,12 +223,12 @@ export function waitUnit(state: BattleState): BattleState {
   return state.selectedUnitId === null ? state : waitUnitById(state, state.selectedUnitId);
 }
 
-export function waitUnitById(state: BattleState, id: string, autoWaited?: true): BattleState {
+export function waitUnitById(state: BattleState, id: string): BattleState {
   if (state.outcome || state.phase !== "ally") return state;
   if (state.selectedUnitId !== id && selectionLocked(state)) return state;
   const ally = state.units.find(unit => unit.id === id);
   if (!ally || ally.faction !== "ally" || !isInBattle(ally) || ally.hasActed) return state;
-  const units = state.units.map(unit => unit === ally ? { ...unit, hasActed: true, autoWaited } : unit);
+  const units = state.units.map(unit => unit === ally ? { ...unit, hasActed: true } : unit);
   return { ...state, selectedUnitId: null, undoableUnitId: id, units };
 }
 
@@ -259,7 +258,7 @@ export function endPhase(state: BattleState): BattleState {
       if (turns > 0) cooldowns[id] = turns - 1;
     }
     return { ...unit, cooldowns, hasActed: false, hasMoved: false, hasAttacked: false, movedFrom: null,
-      facingBeforeMove: undefined, autoWaited: undefined };
+      facingBeforeMove: undefined };
   });
   return advanceChannels(startStatuses({
     ...state,

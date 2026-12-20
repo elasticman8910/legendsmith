@@ -70,18 +70,21 @@ Keep silence and reduced down count visible together, with all six actions above
 
 ## Facing and route choice
 
-Use tabs A and B of `docs/ui/reference/battle-facing-mockup.html`. A gold notch on each token shows its facing in formation and battle. Keep the notch clear of letters, weapons, numbers, HP and badges. In ambush formation allies face up until the reveal.
+Use tab A of `docs/ui/reference/battle-facing-mockup.html` for facing. The behaviour below replaces tab B, which remains the reference only for the look of the route dots. A gold notch on each token shows its facing in formation and battle. Keep the notch clear of letters, weapons, numbers, HP and badges. In ambush formation allies face up until the reveal.
 
-After a regular ally move, show a dashed start square and dots along the route. Outline each other available arrival tile in gold with an arrow pointing at the unit. While arrows show, add “Tap a gold-edged square to arrive from that side.” Tapping an arrow redraws the route and notch without spending an action, changing selection, triggering the turn prompt or counting toward a double tap.
+A tap, double tap, approach or enemy move faces the largest group of standing opponents. There are no route dots or arrival controls after moving.
 
-Keep route choices after automatic Wait and keep the end-of-turn card clear of them. Hide the route and arrows on an action, opening Attack, Skills or Items, Undo or phase end. The double-tap approach uses its own confirmation box without route choices.
+- When a selected ally can move, drag from its tile by touch or mouse. Only a drag from that tile prevents scrolling. A press and release that stays there is a tap. Disable dragging during formation, enemy phases, targeting, lists, cards and prompts.
+- Draw dots as the route extends one legal orthogonal step at a time, up to Move. Ignore blocked or out-of-range steps. Revisiting any route tile trims the route to that point. Returning to the start clears it.
+- Outline the last tile in gold if the unit can stop there or grey if it can only pass through. Show a notch pointing along the last step.
+- Release on the gold endpoint to move. Any other release cancels and keeps the selection. Clear the preview in either case. A drag never counts toward a double tap. Apply the same automatic Wait, end-of-turn prompt and Undo as for a tap.
 
 ## Sweep and Raise Shield
 
 Use tabs C to F of `docs/ui/reference/battle-facing-mockup.html`.
 
 - C. Sweep uses area targeting. Mark the adjacent orthogonal squares and preview the three front squares with the title “Fighter uses Sweep, facing up” for an upward strike. Latest and the log use “uses”. Empty arcs and friendly hits need Confirm.
-- D. Keep a Guard that can raise its shield selected after moving. Wait offers Wait or Raise Shield. Double-tapping still waits immediately. Keep Raise Shield out of the Skills list.
+- D. Keep a Guard that can raise its shield selected after moving. Show a small upward chevron at the top right of Wait only when it offers Wait or Raise Shield. Keep the label “Wait”. Double-tapping still waits immediately. Keep Raise Shield out of the Skills list.
 - E. Start with the current facing. Tap an adjacent arrow to preview a direction with the three front tiles tinted blue. Clip arrows and tiles to the board. Confirm ends the turn. Cancel from either step keeps the unit selected. Undo works as for Wait.
 - F. Show a steel badge while the shield is raised. On inspection or selection tint the protected front blue and show “Shield raised: halves physical attacks from its front”. Use actual damage throughout. For a reduced hit, append “· halved by its shield” and show “From its side or rear the same hit would deal N.” Include this comparison in the approach box.
 

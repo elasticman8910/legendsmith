@@ -1,5 +1,5 @@
 import type { Facing } from "../core/facing";
-import { shieldFront, shieldArrows, tintTiles, highlightArea, atTile, drawNotch, drawRoute, tileSize, type RouteFocus } from "./tileArt";
+import { shieldFront, shieldArrows, tintTiles, highlightArea, atTile, drawNotch, drawRoute, tileSize } from "./tileArt";
 import { areaHits, areaTiles, areaCentres } from "../core/area";
 import { itemOptions, skillOptions } from "../core/skills";
 import { inspectionArea } from "../core/boardReach";
@@ -15,7 +15,6 @@ import { drawToken } from "./token";
 
 const width = GRID.columns * tileSize;
 const height = GRID.rows * tileSize;
-type TileHandler = (column: number, row: number) => void;
 type Context = CanvasRenderingContext2D;
 
 export type ActionFocus =
@@ -23,7 +22,6 @@ export type ActionFocus =
   | { kind: "skill" | "item"; actionId: string; id: string | null };
 
 export type UnitFocus =
-  | RouteFocus
   | { kind: "wait"; id: string }
   | { kind: "shield"; id: string; facing: Facing }
   | { kind: "formation"; id: string | null; zone: Tile[] }
@@ -108,7 +106,7 @@ class BattleScene extends Phaser.Scene {
   private focus: UnitFocus = null;
   private state: BattleState | null = null;
 
-  constructor(private readonly onTile: TileHandler) {
+  constructor() {
     super("Battle");
   }
 
@@ -117,9 +115,6 @@ class BattleScene extends Phaser.Scene {
     this.add.image(0, 0, this.board).setOrigin(0);
     this.pulse = this.add.graphics();
     this.notches = this.add.graphics();
-    this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
-      this.onTile(Math.floor(pointer.x / tileSize), Math.floor(pointer.y / tileSize));
-    });
     this.syncState(this.state, this.focus);
   }
 
@@ -128,7 +123,7 @@ class BattleScene extends Phaser.Scene {
     this.pulse.setAlpha(this.reducedMotion.matches ? 1 : .84 + .16 * Math.sin(time / 250));
   }
 
-  syncState(state: BattleState | null, focus: UnitFocus) {
+  syncState(state: BattleState | null, focus: UnitFocus, route: Tile[] | null = null) {
     // React may supply the initial state before Phaser has created the texture.
     if (this.board && state && this.state && state.log.length > this.state.log.length) {
       showFeedback(this, state, feedbackSince(this.state, state), this.reducedMotion.matches);
@@ -163,8 +158,7 @@ class BattleScene extends Phaser.Scene {
     if (selected && !aiming && !forming) {
       tintTiles(ctx, reachableTiles(state, selected.id), "rgba(74,156,240,.35)");
     }
-    const inspection = focus?.kind === "inspect" || forming ? focus.id
-      : focus?.kind === "route" ? focus.inspected : null;
+    const inspection = focus?.kind === "inspect" || forming ? focus.id : null;
     if (inspection && state.units.some(unit => unit.id === inspection && unit.faction === "enemy")) {
       const area = inspectionArea(state, inspection);
       if (area) {
@@ -185,7 +179,6 @@ class BattleScene extends Phaser.Scene {
     const viewed = state.units.find(u => u.id === (inspection ?? focus?.id));
     if (directing && selected) shieldFront(ctx, selected, focus.facing);
     else if (viewed?.shield) shieldFront(ctx, viewed, viewed.facing);
-    if (focus?.kind === "route") drawRoute(ctx, focus);
     if (focus?.kind === "approach" && selected?.movedFrom) atTile(ctx, selected.movedFrom, () => origin(ctx));
     for (const unit of state.units.filter(onBoard)) {
       const finished = unit.faction === state.phase && unit.hasActed;
@@ -219,6 +212,11 @@ class BattleScene extends Phaser.Scene {
         this.pulse.beginPath().moveTo(x + 65, y + 5).lineTo(x + 5, y + 5).lineTo(x + 5, y + 115)
           .lineTo(x + 115, y + 115).lineTo(x + 115, y + 55).strokePath();
       } else this.pulse.strokeRoundedRect(x + 5, y + 5, 110, 110, 7);
+      if (route && route.length > 1) {
+        drawRoute(ctx, this.notches, state, selected, route);
+        this.board.refresh();
+        return;
+      }
       if (directing) {
         shieldArrows(ctx, selected, focus.facing);
         this.board.refresh();
@@ -279,8 +277,8 @@ class BattleScene extends Phaser.Scene {
   }
 }
 
-export function createBattle(parent: HTMLElement, onTile: TileHandler) {
-  const scene = new BattleScene(onTile);
+export function createBattle(parent: HTMLElement) {
+  const scene = new BattleScene();
   const game = new Phaser.Game({
     parent,
     type: Phaser.CANVAS,
@@ -289,6 +287,7 @@ export function createBattle(parent: HTMLElement, onTile: TileHandler) {
     backgroundColor: "#0d0f14",
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     scene,
+    input: false,
     audio: { noAudio: true },
   });
   return { game, scene };

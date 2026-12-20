@@ -7,7 +7,8 @@ import { beginChannel } from "../src/engine/core/channel";
 import { attackUnit, attackUnitById } from "../src/engine/core/combat";
 import { faceOpponents, frontTiles, rearTiles } from "../src/engine/core/facing";
 import { formationTap, openFormation, startBattle } from "../src/engine/core/formation";
-import { arrivalRoutes, changeArrival, moveUnit, moveUnitById, undoMove } from "../src/engine/core/movement";
+import { dragMove, extendRoute, moveUnit, moveUnitById, undoMove } from "../src/engine/core/movement";
+import { shortestRoute } from "../src/engine/core/reachability";
 import { useItem, useSkill } from "../src/engine/core/skills";
 import { silence } from "../src/engine/core/status";
 import { prepareBattle } from "../src/translate/prepareBattle";
@@ -50,10 +51,12 @@ function scoutAtCentre() {
 test.each([
   [4,3,"up"], [4,5,"down"], [3,4,"left"], [5,4,"right"],
   [7,5,"right"], [5,7,"down"], [6,2,"up"], [2,6,"down"],
-] as const)("move to %i,%i ends facing %s on a shortest path", (column,row,facing) => {
+] as const)("without opponents, move to %i,%i ends facing %s on a shortest path", (column,row,facing) => {
   const s = scoutAtCentre();
+  s.units = [unit(s,"scout")];
   const moved = moveUnit(s, column, row);
-  const { route, unit: scout } = arrivalRoutes(moved)!;
+  const scout = unit(moved, "scout");
+  const route = shortestRoute(s, unit(s,"scout"), tile(column,row));
   expect(scout.facing).toBe(facing);
   expect(route[0]).toEqual(tile(4,4));
   expect(route.at(-1)).toEqual(tile(column,row));
@@ -61,63 +64,63 @@ test.each([
   expect(undoMove(moved)).toEqual(s);
 });
 
-test("route choices include each free side, omit the current one and allow repeated changes", () => {
-  const start = scoutAtCentre();
-  const moved = moveUnit(start, 5, 5);
-  const copy = structuredClone(moved);
-  expect(arrivalRoutes(moved)!.alternatives).toEqual([tile(5,6),tile(4,5),tile(6,5)]);
-  expect(changeArrival(moved, tile(5,4))).toBe(moved);
-  const fromLeft = changeArrival(moved, tile(4,5));
-  expect(arrivalRoutes(fromLeft)!.route).toEqual([tile(4,4),tile(4,5),tile(5,5)]);
-  expect(arrivalRoutes(fromLeft)!.alternatives).toContainEqual(tile(5,4));
-  const fromRight = changeArrival(fromLeft, tile(6,5));
-  expect(arrivalRoutes(fromRight)!.route).toHaveLength(5);
-  expect(arrivalRoutes(fromRight)!.route.at(-2)).toEqual(tile(6,5));
-  expect(fromRight).toEqual({ ...moved, units: moved.units.map(u => u.id === "scout" ? { ...u, facing: "left" } : u) });
-  expect(undoMove(fromRight)).toEqual(start);
-  expect(moved).toEqual(copy);
-  expect(arrivalRoutes(waitUnit(moved))).toBeNull();
-  expect(arrivalRoutes(endPhase(moved))).toBeNull();
+test("a dragged route can be shortened and redrawn before release", () => {
+  const s = scoutAtCentre();
+  const copy = structuredClone(s);
+  const scout = unit(s, "scout");
+  const start = tile(4,4);
+  const path = [tile(4,5),tile(5,5),tile(5,4),tile(4,5),tile(4,6),tile(5,6),tile(5,5)]
+    .reduce((route, next) => extendRoute(s, scout, route, next), [start]);
+  expect(path).toEqual([start,tile(4,5),tile(4,6),tile(5,6),tile(5,5)]);
+  const moved = dragMove(s, path, tile(5,5));
+  expect(unit(moved,"scout")).toMatchObject({ column: 5, row: 5, facing: "up" });
+  expect(undoMove(moved)).toEqual(s);
+  expect(s).toEqual(copy);
+  expect(dragMove(waitUnit(s), path, tile(5,5))).toEqual(waitUnit(s));
+  expect(dragMove(endPhase(s), path, tile(5,5))).toEqual(endPhase(s));
 });
 
-test("arrival rejects occupied, too distant and off-board sides even when passage is legal", () => {
+test("a drag rejects occupied stops, excessive distances and off-board steps", () => {
   const s = scoutAtCentre();
   Object.assign(unit(s, "guard"), tile(5,4));
   Object.assign(unit(s, "enemy_guard"), tile(4,5), { downed: true });
-  const moved = moveUnit(s, 5, 5);
-  expect(arrivalRoutes(moved)!.alternatives).toEqual([tile(5,6),tile(6,5)]);
-  expect(changeArrival(moved, tile(4,5))).toBe(moved);
-  const edge = moveUnit(s, 0, 4);
-  expect(arrivalRoutes(edge)!.alternatives).toEqual([]);
-  expect(changeArrival(edge, tile(0,3))).toBe(edge);
-  expect(changeArrival(edge, tile(-1,4))).toBe(edge);
+  const start = tile(4,4);
+  for (const middle of [tile(5,4),tile(4,5)]) {
+    expect(dragMove(s,[start,middle],middle)).toBe(s);
+    expect(unit(dragMove(s,[start,middle,tile(5,5)],tile(5,5)), "scout")).toMatchObject(tile(5,5));
+  }
+  const full = [start,tile(3,4),tile(2,4),tile(1,4),tile(0,4),tile(0,3)];
+  expect(extendRoute(s,unit(s,"scout"),full,tile(0,2))).toBe(full);
+  expect(dragMove(s,[...full,tile(0,2)],tile(0,2))).toBe(s);
+  const edge = full.slice(0,-1);
+  expect(extendRoute(s,unit(s,"scout"),edge,tile(-1,4))).toBe(edge);
 });
 
-test("a wall forces a different last step, and revealed Stealth permits passing through opponents", () => {
+test("a wall blocks a route, and revealed Stealth permits passing through opponents", () => {
   const s = scoutAtCentre();
+  const scout = unit(s,"scout");
   Object.assign(unit(s,"enemy_fighter"), tile(5,4));
-  const blocked = moveUnit(s, 6, 5);
-  expect(arrivalRoutes(blocked)!.route).toEqual([tile(4,4),tile(4,5),tile(5,5),tile(6,5)]);
-  unit(s,"scout").stats.move = 3;
-  expect(arrivalRoutes(moveUnit(s,6,5))!.alternatives).toEqual([]);
-  unit(s,"scout").stealth = { hidden: false, bonus: .5 };
-  const through = changeArrival(moveUnit(s,6,5), tile(6,4));
-  expect(arrivalRoutes(through)!.route).toEqual([tile(4,4),tile(5,4),tile(6,4),tile(6,5)]);
+  const end = tile(6,5);
+  expect(shortestRoute(s,scout,end)).toEqual([tile(4,4),tile(4,5),tile(5,5),end]);
+  scout.stats.move = 3;
+  const route = [tile(4,4),tile(5,4),tile(6,4),end];
+  expect(dragMove(s,route,end)).toBe(s);
+  scout.stealth = { hidden:false, bonus:.5 };
+  expect(unit(dragMove(s,route,end),"scout")).toMatchObject({ ...end, facing:"down" });
+  expect(dragMove(s,route.slice(0,2),tile(5,4))).toBe(s);
   Object.assign(unit(s, "enemy_guard"), tile(5,5));
-  expect(unit(moveUnit(s,6,5),"scout").facing).toBe("right");
-  delete unit(s,"scout").stealth;
+  expect(unit(moveUnit(s,6,5),"scout")).toMatchObject({ ...end, facing:"up" });
+  delete scout.stealth;
   expect(moveUnit(s,6,5)).toBe(s);
 });
 
-test("auto-wait keeps the route editable without selecting or spending anything", () => {
+test("dragged moves still auto-wait and undo without spending anything", () => {
   const s = selectUnit(setup(), "fighter");
-  unit(s, "fighter").cooldowns.sweep = 0; // No ready area skill to prevent auto-wait.
-  const moved = moveUnit(s, 2, 8);
-  expect(moved.selectedUnitId).toBeNull();
-  const changed = changeArrival(moved, tile(3,8));
-  expect(unit(changed, "fighter")).toMatchObject({ facing: "left", hasMoved: true, hasActed: true });
-  expect(changed).toMatchObject({ selectedUnitId: null, undoableUnitId: "fighter", log: [] });
-  expect(undoMove(changed)).toEqual(s);
+  unit(s, "fighter").cooldowns.sweep = 0;
+  const moved = dragMove(s,[tile(3,9),tile(3,8),tile(2,8)],tile(2,8));
+  expect(unit(moved, "fighter")).toMatchObject({ facing: "left", hasMoved: true, hasActed: true });
+  expect(moved).toMatchObject({ selectedUnitId: null, undoableUnitId: "fighter", log: [] });
+  expect(undoMove(moved)).toEqual(s);
 });
 
 test.each([
@@ -140,7 +143,6 @@ test("an enemy moves and turns to its aim even when the shot is intercepted", ()
   Object.assign(unit(s,"knight"), tile(5,6));
   const moved = moveUnitById(s, "shooter_1", tile(4,5));
   expect(unit(moved,"shooter_1").facing).toBe("down");
-  expect(arrivalRoutes(moved)).toBeNull();
   const hit = attackUnitById(moved, "shooter_1","hero");
   expect(hit.log.at(-1)).toMatchObject({ targetId: "knight", aimedId: "hero" });
   expect(unit(hit,"shooter_1").facing).toBe("right");
@@ -202,24 +204,25 @@ test.each([
   expect(rearTiles(corner)).toHaveLength(2);
 });
 
-test("the unit panel shows facing and only offers route help with alternatives", () => {
+test("the unit panel shows facing without arrival instructions", () => {
   const scout = unit(scoutAtCentre(),"scout");
   const panel = (inspecting: boolean) => renderToStaticMarkup(
-    <UnitDetails unit={scout} inspecting={inspecting} routeHint={!inspecting} />);
+    <UnitDetails unit={scout} inspecting={inspecting} />);
   expect(panel(true)).toContain("Facing left");
   expect(panel(true)).not.toContain("gold-edged");
-  expect(panel(false)).toContain("Tap a gold-edged square to arrive from that side.");
+  expect(panel(false)).toContain("Facing left");
+  expect(panel(false)).not.toContain("gold-edged");
 });
 
-test("a forced detour uses the actual final step, even on a straight displacement", () => {
+test("a forced detour still takes a shortest route but faces the opponents", () => {
   const s = scoutAtCentre();
   Object.assign(unit(s,"enemy_fighter"), tile(5,4));
   const moved = moveUnit(s,6,4);
-  const { route, unit: scout } = arrivalRoutes(moved)!;
+  const route = shortestRoute(s, unit(s,"scout"), tile(6,4));
   expect(route).toHaveLength(5);
   expect(route).not.toContainEqual(tile(5,4));
   expect(route.at(-2)).toEqual(tile(6,3));
-  expect(scout.facing).toBe("down");
+  expect(unit(moved,"scout").facing).toBe("up");
 });
 
 test("a caster turns to a followed unit, and its later release leaves facing alone", () => {
@@ -227,10 +230,9 @@ test("a caster turns to a followed unit, and its later release leaves facing alo
   const begun = beginChannel(s,"mage","firestorm",{ kind:"unit", unitId:"hero" });
   expect(unit(begun,"mage").facing).toBe("left");
   const moved = moveUnit(begun,7,9);
-  expect(unit(moved,"mage").facing).toBe("right");
-  expect(arrivalRoutes(moved)).toBeNull();
+  expect(unit(moved,"mage").facing).toBe("up");
   expect(undoMove(moved)).toEqual(begun);
   const released = endPhase(endPhase(moved));
   expect(released.log.at(-1)).toMatchObject({ type: "cast", released: true });
-  expect(unit(released,"mage").facing).toBe("right");
+  expect(unit(released,"mage").facing).toBe("up");
 });
