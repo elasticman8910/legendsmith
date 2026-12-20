@@ -61,6 +61,8 @@
     "title": "The Proving Ground",
     "description": "An even fight with the new classes. They bring one more than you.",
     "party": { "max": 4 },
+    "defeat_rule": "downed",
+    "bag": [{ "id": "smelling_salts", "count": 2 }],
     "second_hit": true
   }
 ]

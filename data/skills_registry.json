@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.7",
+  "schema_version": "1.8",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -62,7 +62,7 @@
       "id": "sweep", "name": "Sweep",
       "description": "Hit the three squares across your front for 75%",
       "range": 1, "effect": { "type": "damage", "fraction": 0.75 },
-      "area": { "shape": "front" }, "cooldown": 1
+      "area": { "shape": "front" }, "cooldown": 0
     },
     {
       "id": "raise_shield", "name": "Raise Shield",

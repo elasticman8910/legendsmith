@@ -1,5 +1,5 @@
 import { roundedRect } from "./roundedRect";
-import type { BattleUnit } from "../core/battleState";
+import { isInBattle, selectionLocked, type BattleState, type BattleUnit } from "../core/battleState";
 
 export function weaponIcon(rosterRef: string, range: number) {
   switch (rosterRef) {
@@ -50,6 +50,29 @@ const weapons = {
 };
 
 type Context = CanvasRenderingContext2D;
+
+export function tokenOpacity(state: BattleState, unit: BattleUnit, forming: boolean) {
+  if (forming || state.phase !== "ally" || state.outcome || unit.faction !== "ally" ||
+      unit.hasActed || !isInBattle(unit) || unit.id === state.selectedUnitId) return 1;
+  return selectionLocked(state) ? 0.45 : 1;
+}
+
+// Composite once so overlapping parts of the token fade together.
+let buffer: Context | undefined;
+export function drawDimmedToken(ctx: Context, unit: BattleUnit, inspected: boolean, opacity: number) {
+  if (!buffer) {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 160;
+    buffer = canvas.getContext("2d")!;
+    buffer.translate(20, 20);
+  }
+  buffer.clearRect(-20, -20, 160, 160);
+  buffer.save();
+  drawToken(buffer, unit, false, inspected);
+  buffer.restore();
+  ctx.globalAlpha = opacity;
+  ctx.drawImage(buffer.canvas, -20, -20);
+}
 const recoveryGreen = "#6fd08a";
 
 function drawWeapon(ctx: Context, unit: BattleUnit, ally: boolean, finished: boolean) {

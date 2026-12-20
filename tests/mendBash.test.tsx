@@ -31,7 +31,7 @@ function panel(s: BattleState, actionId: string, target: string) {
 }
 
 test("only single-target damage can push one tile and the new effects cannot mix forms", () => {
-  const accepts = (skill: unknown) => skillsSchema.safeParse({ schema_version: "1.7", skills: [skill] }).success;
+  const accepts = (skill: unknown) => skillsSchema.safeParse({ schema_version: "1.8", skills: [skill] }).success;
   expect(accepts(bash)).toBe(true);
   expect(accepts(mend)).toBe(true);
   for (const bad of [
@@ -92,6 +92,7 @@ test.each(["edge", "standing", "downed"])("%s blocks the push without preventing
 
 test("a fall prevents displacement and a nonlethal bash resolves exits only after displacement", () => {
   const s = duel();
+  Object.assign(s, { rules: { ...s.rules, defeat_rule: "fainted" } });
   const hit = unit(s, "enemy_fighter");
   hit.hp = 5;
   expect(unit(useSkill(s, bash.id, hit.id), hit.id)).toMatchObject({ hp: 0, defeated: true, row: 4 });

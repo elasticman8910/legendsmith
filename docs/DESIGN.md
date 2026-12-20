@@ -49,7 +49,7 @@ Every unit starts facing its nearest standing opponent. After a tap, double tap,
 
 To control facing, drag from the selected ally along a legal route within Move. Backtrack to shorten the route. Release on its last empty square to move and face along the last step. Any other release cancels. Undo restores the original position and facing. Attacks, skills and items still turn toward the aim, keeping the current axis on diagonals.
 
-Fighter and Speed Fighter can use Sweep. Aim one square up, down, left or right to turn and strike across the three front squares for 75% of one physical hit each. The usual area rules cover hidden units and friendly fire. Enemy Fighters compare Sweep with an ordinary attack.
+Fighter and Speed Fighter can use Sweep every turn (cooldown 0). Aim one square up, down, left or right to turn and strike across the three front squares for 75% of one physical hit each. The usual area rules cover hidden units and friendly fire. Enemy Fighters compare Sweep with an ordinary attack.
 
 Guard and HP Guard can end their turn with Raise Shield. Pick a facing to halve each physical hit arriving through the three front squares, rounded halves up to at least 1 before channeling vulnerability. Shots use their last step. Magic ignores the shield. The shield blocks pushes from all directions and lasts until a fall or the next own phase. Enemy Guards that have an action left raise it toward the nearest standing opponent. Enemies weigh attacks from the tile they would use.
 
@@ -77,13 +77,13 @@ Rules that can differ from game to game live in one rules object, separate from 
 - action_order: "free". Each unit may move once and attack, use a skill or use an item once per turn, in either order. The other value, "move_then_attack", ends the unit's turn when it spends its action.
 - line_of_sight: on. A ranged attack hits the first visible unit standing in the straight line between attacker and target. Melee attacks are never blocked.
 - friendly_fire: on. A unit may aim at its own side, and a blocked shot can hit its own side. When off, own-side units cannot be aimed at and shots that would hit them are not offered.
-- unit_commitment: on. Once a unit has moved or spent its action, the player cannot switch to another unit until it finishes. When off, the player may switch away from a unit that has spent its action but not moved.
+- unit_commitment: on. Once a unit has moved or spent its action, the player cannot switch to another unit until it finishes. While switching is locked, other standing allies with a turn left appear dimmed. When off, the player may switch away from a unit that has spent its action but not moved.
 
 Players will be able to change these settings later. New rules that could differ between games are added here, not hard-coded.
 
 ### The Proving Ground
 
-This standalone battle opens Prepare. Choose one to four of twelve units, with no required members. Fighter, Guard, Scout and Mage are selected by default. Acolyte, Monk and one variant of each of the six classes are also available. Choose one level for both sides on Prepare from 1, 5, 10, 20, 30 and 40. The browser remembers the lineup, level and all twelve training allocations when the battle starts, separately from story progress. Trying again keeps those choices. Formation uses the average of the displayed Speed values.
+This standalone battle opens Prepare. Both sides use Downed. The party starts with two Smelling Salts. Revival leaves Recovery, Stealth and raised shields cleared. Choose one to four of twelve units, with no required members. Fighter, Guard, Scout and Mage are selected by default. Acolyte, Monk and one variant of each of the six classes are also available. Choose one level for both sides on Prepare from 1, 5, 10, 20, 30 and 40. The browser remembers the lineup, level and all twelve training allocations when the battle starts, separately from story progress. Trying again keeps those choices. Formation uses the average of the displayed Speed values.
 
 Levels are whole numbers from 1 to 40. HP, Attack, Magic, Defense, Resistance and Speed each gain one fifteenth of their class value per level above 1. Each of the twelve party units starts with a preset that puts all its points in one stat. Training starts at 3 points and gains a point at levels 5, 10 and every fifth level through 40. Each point adds 1 to the trained stat, or one sixth of body HP for HP training. Units without training keep their original growth.
 
