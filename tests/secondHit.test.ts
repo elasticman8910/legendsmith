@@ -136,10 +136,10 @@ test("a fall on hit one stops the attack, a fall on hit two gives one summary ki
 
 test("ordinary magic uses Magic against Resistance and its quarter floor even when faster", () => {
   const s = selectUnit(setup(), "mage"), enemy = unit(s, "enemy_guard");
-  Object.assign(enemy, { column: 6, row: 6 });
+  Object.assign(enemy, { column: 6, row: 7 });
   unit(s, "mage").stats.speed = 18;
   Object.assign(unit(s, "mage"), { exactSpeed: 18 });
-  expect(unit(attackUnit(s, enemy.id), enemy.id).hp).toBe(44);
+  expect(unit(attackUnit(s, enemy.id), enemy.id).hp).toBe(28);
   enemy.stats.resistance = 99;
   expect(unit(attackUnit(s, enemy.id), enemy.id).hp).toBe(54);
 });

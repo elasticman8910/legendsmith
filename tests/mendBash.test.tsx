@@ -199,7 +199,7 @@ test("double markers and separate feedback agree with ordinary attacks only", ()
   const mage = unit(s, "mage");
   mage.stats.speed = 20;
   Object.assign(mage, { exactSpeed: 20 });
-  expect(doubleTargets(s, mage, [fighter])).toEqual([]);
+  expect(doubleTargets(s, mage, [fighter])).toEqual([fighter]);
   const result = attackUnit(s, fighter.id);
   expect(feedbackSince(s, result)).toMatchObject([{ amount: -10, delay: 0 }, { amount: -10, delay: 250 }]);
   expect(feedbackSince(result, result)).toEqual([]);

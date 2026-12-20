@@ -144,10 +144,12 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
     ? { type: "damage", magic: true, power: 0 } : { type: "damage", bonus: 0 }));
   const hp = Math.max(0, target.hp - damage);
   const first = { hit: target, damage, targetHpAfter: hp, defeats: !hp, friendly: attacker.faction === target.faction };
-  if (magic || !secondHit || first.defeats) return first;
+  if (!secondHit || first.defeats) return first;
 
   const strength = secondHitStrength(attacker.exactSpeed, target.exactSpeed);
-  const base = Math.round(strength * (attacker.stats.attack - target.stats.defense));
+  const difference = magic ? attacker.stats.magic - target.stats.resistance
+    : attacker.stats.attack - target.stats.defense;
+  const base = Math.round(strength * difference);
   if (base <= 0) return first;
   const secondDamage = strike(base);
   const targetHpAfter = Math.max(0, first.targetHpAfter - secondDamage);
