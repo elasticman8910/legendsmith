@@ -114,14 +114,18 @@ export function createUnits(config: Pick<BattleConfig, "units">, positions: Posi
   const counts = new Map<string, number>();
   for (const unit of config.units) {
     const { name } = entries.get(unit.roster_ref)!;
-    counts.set(name, (counts.get(name) ?? 0) + 1);
+    const key = `${unit.faction}:${name}`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
   }
 
   const seen = new Map<string, number>();
   return config.units.map(unit => {
     const { name, stats: base, skills, attack_type } = entries.get(unit.roster_ref)!;
-    const number = (seen.get(name) ?? 0) + 1;
-    seen.set(name, number);
+    const key = `${unit.faction}:${name}`;
+    const number = (seen.get(key) ?? 0) + 1;
+    seen.set(key, number);
+    const prefix = unit.faction === "enemy" && counts.has(`ally:${name}`) ? "Enemy " : "";
+    const suffix = counts.get(key)! > 1 ? ` ${number}` : "";
     const stats = { ...base };
     for (const key of Object.keys(base) as (keyof typeof base)[]) {
       const multiplier = unit.stat_mods?.[key] ?? 1;
@@ -132,7 +136,7 @@ export function createUnits(config: Pick<BattleConfig, "units">, positions: Posi
       id: unit.id,
       attackType: attack_type ?? "physical",
       rosterRef: unit.roster_ref,
-      name: counts.get(name)! > 1 ? `${name} ${number}` : name,
+      name: prefix + name + suffix,
       faction: unit.faction,
       behavior: unit.behavior,
       ...positions[unit.id],

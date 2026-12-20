@@ -1,18 +1,45 @@
 import { expect, test } from "vitest";
 import { latestEvent } from "../components/latestEvent";
-import { endPhase, selectUnit, type BattleState } from "../src/engine/core/battleState";
+import { createUnits, endPhase, selectUnit, type BattleState } from "../src/engine/core/battleState";
 import { beginChannel } from "../src/engine/core/channel";
 import { attackUnit, hitResult, previewAttack, secondHitStrength } from "../src/engine/core/combat";
 import { nextEnemyAction } from "../src/engine/core/enemy";
 import { useSkill } from "../src/engine/core/skills";
 import { battleIndexSchema, loadBattleIndex } from "../src/translate/battleIndex";
 import { summarizeBattle } from "../src/translate/battleSummary";
-import { attackDamageText } from "../src/translate/battleWords";
+import { attackDamageText, attackText } from "../src/translate/battleWords";
 import { prepareBattle } from "../src/translate/prepareBattle";
 import { loadRegistries, rosterSchema } from "../src/translate/registries";
 
 const setup = () => prepareBattle("the-proving-ground")!.initialState!;
 const unit = (s: BattleState, id: string) => s.units.find(u => u.id === id)!;
+
+test("numbering restarts for each side and only shared enemies get a prefix", () => {
+  const factions = ["ally", "enemy", "enemy", "ally", "enemy"];
+  const units = factions.map((faction, i) => ({
+    id: String(i), faction, disposition: "calm", roster_ref: "unit_scout",
+  }));
+  const positions = Object.fromEntries(units.map((u, column) => [u.id, { column, row: 0 }]));
+  expect(createUnits({ units }, positions, loadRegistries().roster).map(u => u.name)).toEqual([
+    "Scout 1", "Enemy Scout 1", "Enemy Scout 2", "Scout 2", "Enemy Scout 3",
+  ]);
+  expect(setup().units.map(u => u.name)).toEqual([
+    "Fighter", "Guard", "Scout", "Mage", "Enemy Fighter", "Enemy Guard", "Enemy Scout", "Enemy Mage", "Monk",
+  ]);
+  expect(prepareBattle("bandit-ambush")!.initialState!.units.map(u => u.name)).toEqual([
+    "Hero", "Archer", "Bandit 1", "Bandit 2", "Bandit Leader",
+  ]);
+});
+
+test("shared names identify the enemy in the attack preview and Latest", () => {
+  const s = selectUnit(setup(), "scout");
+  const target = unit(s, "enemy_mage");
+  Object.assign(target, { column: 5, row: 8 });
+  const p = previewAttack(s, "scout", target.id)!;
+  const action = attackText(unit(s, "scout").name, target.name, p.hit.name, p.hit !== target);
+  expect(`${action}: ${attackDamageText(p)}`).toBe("Scout attacks Enemy Mage: 10 + 10 damage");
+  expect(latestEvent(attackUnit(s, target.id))).toBe("Scout hits Enemy Mage twice for 10 and 10 (30 HP left)");
+});
 
 test("the roster and index validate attack types and the optional battle rule", () => {
   const { roster } = loadRegistries();
@@ -69,7 +96,7 @@ test("a ranged double hit uses the interceptor's Speed and Defense for both hits
   expect(attackDamageText(p)).toBe("10 + 10 damage");
   const after = attackUnit(s, "enemy_scout");
   expect(after.log[0]).toMatchObject({ aimedId: "enemy_scout", targetId: "enemy_fighter", targetHpAfter: 40 });
-  expect(latestEvent(after)).toBe("Scout 1's shot at Scout 2 hits Fighter 2 twice for 10 and 10 (40 HP left)");
+  expect(latestEvent(after)).toBe("Scout's shot at Enemy Scout hits Enemy Fighter twice for 10 and 10 (40 HP left)");
   const off = { ...s, rules: { ...s.rules, second_hit: false } };
   expect(attackDamageText(previewAttack(off, "scout", "enemy_scout")!)).toBe("10 damage");
   expect(unit(attackUnit(off, "enemy_scout"), "enemy_fighter").hp).toBe(50);
@@ -129,5 +156,7 @@ test("the enemy Scout prefers two hits of eight over one hit of ten", () => {
   slow.stats.defense = 8;
   Object.assign(scout, { column: 4, row: 9 });
   s.units = [slow, fast, scout];
-  expect(nextEnemyAction(s).log[0]).toMatchObject({ targetId: slow.id, damage: 8, secondDamage: 8 });
+  const after = nextEnemyAction(s);
+  expect(after.log[0]).toMatchObject({ targetId: slow.id, damage: 8, secondDamage: 8 });
+  expect(latestEvent(after)).toBe("Enemy Scout hits Fighter twice for 8 and 8 (44 HP left)");
 });

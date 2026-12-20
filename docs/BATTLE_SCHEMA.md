@@ -231,6 +231,12 @@ or they will drift apart.
 strips it.** Adding content to the game = adding registry entries, which
 automatically expands what the story layer can request.
 
+### Unit display names
+
+Count each roster name separately on each side in battle config order. Only duplicates on that side get numbers starting at 1. When a base name occurs on both sides, prefix the enemy’s display name with “Enemy ” before any numbering. Keep those names throughout the battle, including the log and summary. Unit IDs stay unchanged.
+
+The Proving Ground has Scout and Enemy Scout, with no numbers. Its Monk is simply Monk. Bandit Ambush still has Bandit 1 and Bandit 2. The six new classes use two-letter board labels followed by any number, as specified in `docs/ui/BATTLE_SCREEN.md`.
+
 ### Stats and damage
 
 Each roster unit requires all eight integer stats listed under `stat_mods`, with the same minima. Speed determines the opening side for Team turns. The Bandit Scout is a melee unit with Speed 9 and no skills.

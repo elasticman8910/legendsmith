@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { weaponIcon, unitNumber } from "../src/engine/scene/token";
+import { classLabel, weaponIcon, unitNumber } from "../src/engine/scene/token";
 import { createBattleState } from "../src/engine/core/battleState";
 import { GRID, placeUnits } from "../src/engine/core/placeUnits";
 import { validateBattleConfig } from "../src/translate/battleConfig";
@@ -21,6 +21,19 @@ test.each([
 ])("%s has a %s regardless of range", (id, expected) => {
   expect(weaponIcon(id, 1)).toBe(expected);
   expect(weaponIcon(id, 4)).toBe(expected);
+});
+
+test.each([
+  ["unit_fighter", "FI"], ["unit_guard", "GU"], ["unit_scout", "SC"],
+  ["unit_class_mage", "MA"], ["unit_acolyte", "AC"], ["unit_monk", "MO"],
+])("%s shows its letters followed by any unit number", (id, code) => {
+  expect(classLabel(id, "Unnumbered")).toBe(code);
+  expect(classLabel(id, "Enemy Unit 2")).toBe(code + "2");
+});
+
+test("legacy units keep weapon icons even when their class name matches", () => {
+  expect(classLabel("unit_mage", "Mage")).toBeNull();
+  expect(classLabel("unit_bandit_scout", "Bandit Scout 2")).toBeNull();
 });
 
 test("unknown units use the range boundary", () => {
