@@ -1,3 +1,4 @@
+import { HitRow, type DefeatRule } from "./AreaHits";
 import { ShieldNote } from "./Shield";
 import { areaTiles } from "../src/engine/core/area";
 import type { BattleState, BattleUnit } from "../src/engine/core/battleState";
@@ -26,14 +27,15 @@ export function TargetBox({ focus, skill, unit, choose, cancel }: {
   </section>;
 }
 
-export function ApproachBox({ user, target, preview, attack, back }: {
+export function ApproachBox({ user, target, preview, attack, back, rule = "fainted" }: {
   user: BattleUnit; target: BattleUnit; preview: NonNullable<ReturnType<typeof previewAttack>>;
-  attack: () => void; back: () => void;
+  attack: () => void; back: () => void; rule?: DefeatRule;
 }) {
-  return <section className="decision">
+  return <section className="decision approach">
     <h2>Attack from this position?</h2>
     <p>{attackText(label(user.name), label(target.name), label(preview.hit.name), preview.hit !== target)}
-      : {attackDamageText(preview)} ({preview.hit.hp} to {preview.targetHpAfter} HP)<ShieldNote amount={preview.unshieldedDamage} /></p>
+      : {attackDamageText(preview)}<ShieldNote amount={preview.unshieldedDamage} /></p>
+    <HitRow preview={preview} rule={rule} />
     <div className="actions">
       <button className="primary" onClick={attack}>Attack</button>
       <button onClick={back}>Go back</button>

@@ -94,7 +94,7 @@ Use tabs C to F of `docs/ui/reference/battle-facing-mockup.html`.
 
 Use tabs A, B, C, D, E and F of `docs/ui/reference/battle-classes-mockup.html` as the visual reference.
 
-- A. While aiming an ordinary attack, mark each unit that would take two hits with a gold ×2. Keep the existing preview, approach box and HP bar.
+- A. While aiming an ordinary attack, mark each unit that would take two hits with a gold ×2. Use the single-target hit row in both attack previews.
 - B. For either side, each hit shows a rising, fading damage number. Start the second number about 250 ms later. Show HP restored in green with a plus sign. Keep numbers on the board and clear of class letters. With reduced motion, hold the numbers still for about a second. Never delay input, the enemy phase or the result.
 - C. Tint every valid Mend tile green. Show “Acolyte casts Mend on Fighter”, “Heals 16” and HP before and after. Latest names both units and gives the actual amount restored.
 - D. Recovery uses a green plus badge and a solid ring in the same green on both sides. Keep the ring visible through selection and Wait, clear of the token text, HP bar, facing notch and badges. Remove it when Recovery ends. Choosing the skill previews it on the user. Confirm enters the stance. The list then shows “In Recovery”. The panel gives the uncapped next heal, for example “In Recovery: heals 24 at the start of its next turn”. Show the actual gain as a green number and in Latest, for example “Monk recovers 24 HP”.
@@ -127,6 +127,13 @@ Use tab A of docs/ui/reference/battle-mechanics-mockup.html with the existing un
 - Keep the usual marks for current targets. Before moving, also show targets available from a legal stopping tile with the same marks at 45% opacity and a dashed outline. Enable the skill or item in its list even when only these targets are available. Include area centres and channels, excluding front shapes such as Sweep.
 - A tap or double tap on a pale mark moves and previews. Prefer the greatest casting distance, then the fewest steps, lowest row and lowest column. Cancel restores the previous position and facing and returns to aiming the same skill or item.
 - Briefly flash an enemy’s area before applying the visible result. Skip this for reduced motion. Latest names the cast and hit count.
+
+## Single-target previews
+
+- In Attack, shortcut attacks, “Attack from this position?”, skills and items, show one read-only hit row between the sentence and the buttons. Keep the board fixed and Attack or Confirm on the left. Area lists stay below the buttons.
+- Use the engine preview for the actual recipient, including an interceptor. Show the badge, battle name, HP before → after and both amounts separately for a double hit (−15 −15). Use green for retained HP, hatched red for loss and brighter green for a gain (+N), including revives. At zero append Downed, Fainted or Defeated for the battle's rule.
+- A tap or double tap on a fresh target only previews it. A single tap on the same target does nothing. Confirm with the button or a fresh double tap on the aimed tile, even for an intercepted shot. Consume each pair of taps less than 350 ms apart, so three quick taps never confirm a new target. A different valid target starts a fresh preview.
+- After a double tap moves the unit into position, another double tap on the same target attacks. Taps continuing the gesture on that target can finish the approach animation and count toward confirmation. Go back and Cancel work as before.
 
 ## Channeling, silence and approach
 

@@ -375,3 +375,32 @@ header h1 { margin-inline: 78px; }
 .hit-values span { color: var(--muted); white-space: nowrap; }
 .hit-values strong { color: #ff9a8a; margin-left: 6px; font-weight: 800; }
 .hit-row .damage-bar { margin-top: 4px; }
+
+.hit-values .gain { color: #a5ffba; }
+.damage-bar span.gain { background: #a5ffba; }
+.battle .single-preview {
+  gap: 3px;
+  padding-block: 4px;
+  line-height: 1.18;
+}
+.single-preview .hit-values strong { display: inline; font-size: inherit; }
+:is(.single-preview, .approach) .hit-values b {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:is(.single-preview, .approach) .mini { height: 30px; }
+.battle .approach { padding-block: 6px; }
+@media (max-height: 620px) {
+  .battle .single-preview, .battle .single-preview:not(.warning),
+  .battle .single-preview .stats, .battle .approach p {
+    font-size: 12px;
+    line-height: 1.15;
+    padding-block: 4px;
+  }
+  .battle .single-preview .stats, .battle .approach p { padding: 0; }
+  .single-preview.warning > strong { font-size: 12px; }
+  .single-preview.warning > strong svg { height: 14px; }
+  .battle .approach h2 { font-size: 15px; }
+  :is(.single-preview, .approach) .hit-values { font-size: 12px; }
+}
