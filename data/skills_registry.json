@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.9",
+  "schema_version": "1.10",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -121,6 +121,26 @@
       "presentation": {
         "pose": "guard",
         "effects": [{"type": "arc", "color": "steel"}]
+      }
+    },
+    {
+      "id": "sunder", "name": "Sunder",
+      "description": "Strike and halve the target’s Defense until your next turn",
+      "range": 1, "effect": { "type": "damage", "bonus": 0 },
+      "sunder": true, "cooldown": 1,
+      "presentation": {
+        "pose": "strike",
+        "effects": [{"type": "burst", "color": "steel"}, {"type": "shake", "style": "light"}]
+      }
+    },
+    {
+      "id": "body_slam", "name": "Body Slam",
+      "description": "Strike with 20% of your current HP as Attack",
+      "range": 1, "effect": { "type": "damage", "current_hp": 0.2 },
+      "cooldown": 1,
+      "presentation": {
+        "pose": "strike",
+        "effects": [{"type": "burst", "color": "steel"}, {"type": "shake", "style": "strong"}]
       }
     }
   ]

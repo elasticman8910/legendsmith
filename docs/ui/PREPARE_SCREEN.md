@@ -35,6 +35,14 @@ Use tab E of `reference/story-start-mockup.html` for the growth tiles and tab G 
 - Between Stats and Skills, tick one or two of Attack, Defense, Magic, Resistance, Speed and HP. Highlight checked rows in gold. Disable removing the last check and adding a third. Reset restores that member’s default.
 - Show +10% for a sole focus, +8.3% for each of two and +6.7% otherwise. Refresh the tiles immediately. Changing level keeps the choices and applies them from level 1 through the chosen level. Focus has no effect at level 1.
 
+## Promotion
+
+The Proving Ground uses `reference/promotion-mockup.html`, tabs A–D. Fighter, Monk and their variants have a compact Focus row. Tap Change focus to expand the picker. Other units keep the existing picker and have no Promotion panel.
+
+- Between Focus and Skills, show the promoted name, granted skill and one chip per need. Each chip shows the current and required values. Met needs turn green with a check. Enable the gold Promote button only when both pass.
+- After promotion, show the new name, “Promoted from” with the original name and Undo. Tag the added skill “New”. The party row shows the new letters and name with a “Promoted” tag. Keep the current lineup selection.
+- Dropping below a requirement removes the promotion immediately. Start battle remembers choices with the lineup. The Facing line lists the enemy promotions at the selected level.
+
 ## Phone layout
 
 At 320×568 and 390×844, use at least 12px text and 44px tap targets. No horizontal scrolling. A large party scrolls vertically to the action.

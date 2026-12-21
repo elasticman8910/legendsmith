@@ -107,6 +107,14 @@ The roster’s `attack_type` defaults to physical. Mage, Speed Mage, Acolyte and
 
 With `second_hit` on, a faster unit can strike twice with an ordinary physical or magic attack at any legal range. If the target survives the first hit, the second deals a share of Attack minus Defense for physical attacks or Magic minus Resistance for magic attacks. The share equals the attacker’s exact Speed divided by the actual target’s exact Speed minus one, limited to 0–100%. Use both unrounded speeds after growth. Round halves up and skip nonpositive damage. Apply the channeling penalty separately to each hit. The two hits spend one action. The preview and Latest show both amounts. A gold ×2 marks double hits while aiming. Each hit and heal shows its own number without delaying play. Enemies consider the combined damage. Raise Shield leaves both magic hits unchanged. Skills and items never earn a second hit.
 
+### Promotions in The Proving Ground
+
+On Prepare, a Fighter with level 10 and displayed Attack 35 or more can become a Slayer. A Monk with level 10 and displayed HP 165 or more can become a Juggernaut. Both thresholds are minimums. Variants keep their prefix and token suffix. Promotion adds a skill and changes the name and token letters. All stats, growth and existing skills stay the same. The player can undo a promotion. Losing eligibility clears it. Enemies promote automatically.
+
+- Slayer gains Sunder. One adjacent physical strike lands before Defense is halved. The cut lasts until the Slayer’s side next begins a phase, even if the Slayer falls. An enemy Slayer chooses it when another unspent ally can follow up against that target this phase. Otherwise the usual choice between Sweep and attack applies.
+- Juggernaut gains Body Slam. It uses 20% of current HP, rounded halves up, as the strength of one adjacent physical strike. An enemy chooses it only if it outdamages the entire ordinary attack against the chosen target.
+- Both have cooldown 1. A frontal shield reduces damage from either strike but cannot prevent Sunder.
+
 ### Turn order
 
 Team turns are built. Choosing between modes is planned.

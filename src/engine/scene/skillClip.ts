@@ -97,7 +97,7 @@ export async function playClip(view: Required<UnitView>, clip: Clip, before: Bat
           if (!clip.centre) impact();
           break;
         case "burst":
-          concurrent.push(kit.burst(tiles, effect.color));
+          concurrent.push(kit.burst(target ? [target] : tiles, effect.color));
           impact();
           break;
         case "arc":

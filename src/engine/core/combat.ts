@@ -83,6 +83,11 @@ export function previewAttack(state: BattleState, attackerId: string, aimedId: s
 
 type DamageEffect = Extract<Skill["effect"], { type: "damage" }>;
 
+// Battle modifiers are already included in the displayed Defense.
+export function effectiveDefense(unit: BattleUnit) {
+  return unit.sunderedUntil ? Math.round(unit.stats.defense / 2) : unit.stats.defense;
+}
+
 function damageBeforeChannel(user: BattleUnit, target: BattleUnit, effect: DamageEffect): number {
   if ("amount" in effect) return effect.amount;
   if ("fraction" in effect) {
@@ -90,8 +95,10 @@ function damageBeforeChannel(user: BattleUnit, target: BattleUnit, effect: Damag
     return Math.max(1, Math.round(physical * effect.fraction));
   }
   const magical = "magic" in effect;
-  const value = magical ? user.stats.magic + effect.power : Math.max(1, user.stats.attack + effect.bonus);
-  const defense = magical ? target.stats.resistance : target.stats.defense;
+  const value = magical ? user.stats.magic + effect.power
+    : "current_hp" in effect ? Math.round(user.hp * effect.current_hp)
+    : Math.max(1, user.stats.attack + effect.bonus);
+  const defense = magical ? target.stats.resistance : effectiveDefense(target);
   return Math.max(1, value - defense, Math.ceil(value / 4));
 }
 
@@ -148,7 +155,7 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
 
   const strength = secondHitStrength(attacker.exactSpeed, target.exactSpeed);
   const difference = magic ? attacker.stats.magic - target.stats.resistance
-    : attacker.stats.attack - target.stats.defense;
+    : attacker.stats.attack - effectiveDefense(target);
   const base = Math.round(strength * difference);
   if (base <= 0) return first;
   const secondDamage = strike(base);
@@ -181,6 +188,7 @@ export function dealDamage(state: BattleState, attackerId: string, aimedId: stri
   preview: ReturnType<typeof hitResult>, skill?: Skill): BattleState {
   const { damage, targetHpAfter, hit } = preview;
   const updated = damagedUnit(state, hit, targetHpAfter);
+  if (skill?.sunder) updated.sunderedUntil = state.phase;
   const push = skill?.push && targetHpAfter > 0
     ? pushPlan(state, state.units.find(u => u.id === attackerId)!, hit) : null;
   if (push && !push.blocked) Object.assign(updated, push.tile);

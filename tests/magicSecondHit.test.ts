@@ -57,7 +57,7 @@ test("Speed Mage preview, x2, feedback, HP and Latest agree on both amounts", ()
   const after = attackUnit(state, target.id);
   expect(after.log).toMatchObject([{ damage: 20, secondDamage: 4, targetHpAfter: 72 }]);
   expect(unit(after, target.id).hp).toBe(72);
-  expect(latestEvent(after)).toBe("Speed Mage hits Enemy Fighter twice for 20 and 4 (72 HP left)");
+  expect(latestEvent(after)).toBe("Speed Mage hits Enemy Slayer twice for 20 and 4 (72 HP left)");
   expect(feedbackSince(state, after)).toMatchObject([{ amount: -20, delay: 0 }, { amount: -4, delay: 250 }]);
 });
 
