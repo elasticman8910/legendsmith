@@ -3,13 +3,13 @@ import { isInBattle, type BattleState, type BattleUnit } from "./battleState";
 import { attackOptions, dealDamage, distance, effectiveDefense, skillImpact, spendAction } from "./combat";
 import type { Skill } from "../../translate/skillRegistry";
 
-export function wallGroup(state: BattleState, user: BattleUnit) {
+export function fortifyGroup(state: BattleState, user: BattleUnit) {
   return state.units.filter(u => u.faction === user.faction && isInBattle(u) && distance(user, u) <= 1);
 }
 
-export function wallBonus(user: BattleUnit, fraction: number, stat?: "resistance") {
+export function fortifyBonus(user: BattleUnit, fraction: number, stat?: "resistance") {
   // A prior group bonus cannot amplify the next cast. Sunder still applies.
-  const own = stat === "resistance" ? user.stats.resistance : effectiveDefense({ ...user, wallBonus: undefined });
+  const own = stat === "resistance" ? user.stats.resistance : effectiveDefense({ ...user, fortifyBonus: undefined });
   return Math.round(own * fraction);
 }
 
@@ -20,7 +20,7 @@ export function skillOptions(state: BattleState, userId: string, skillId: string
     !isInBattle(user) || user.hasActed || user.hasAttacked || Object.hasOwn(user.cooldowns, skillId)) return [];
 
   if (skill.effect.type === "recovery" && user.recovery) return [];
-  if (skill.effect.type === "wall" || skill.effect.type === "recovery" || skill.effect.type === "stealth") return [{ aimed: user, hit: user }];
+  if (skill.effect.type === "fortify" || skill.effect.type === "recovery" || skill.effect.type === "stealth") return [{ aimed: user, hit: user }];
   if (skill.effect.type === "damage") {
     const enemyOnly = skill.silence || skill.sunder || "current_hp" in skill.effect;
     return attackOptions(state, userId, skill.range)
@@ -67,12 +67,12 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
   const { aimed, hit } = option;
   const effect = skill.effect;
   if (effect.type === "shield" || effect.type === "backstab") return null;
-  if (effect.type === "wall") {
-    const bonus = wallBonus(user, effect.fraction, effect.stat);
-    const key = effect.stat ? "sanctuary" : "wallBonus";
-    const affected = wallGroup(state, user);
+  if (effect.type === "fortify") {
+    const bonus = fortifyBonus(user, effect.fraction, effect.stat);
+    const key = effect.stat ? "sanctuary" : "fortifyBonus";
+    const affected = fortifyGroup(state, user);
     const units = state.units.map(u => affected.includes(u)
-      ? { ...u, [key]: Math.max(u[key] ?? 0, bonus), ...(!effect.stat && u === user && { castWall: true }) } : u);
+      ? { ...u, [key]: Math.max(u[key] ?? 0, bonus), ...(!effect.stat && u === user && { castFortify: true }) } : u);
     const result = spendAction({ ...state, units }, userId, user, skill);
     return { skill, user, aimed, hit, targetHpAfter: user.hp, damage: 0, defeats: false, friendly: false, result };
   }
@@ -102,7 +102,7 @@ function previewSupport(state: BattleState, user: BattleUnit, hit: BattleUnit, s
   const units = state.units.map(unit => unit === hit ? {
     ...unit, hp: targetHpAfter,
     ...(type === "revive" && {
-      ...(hit.castWall && { castWall: undefined }),
+      ...(hit.castFortify && { castFortify: undefined }),
       downed: false, hasActed: false, hasMoved: false, hasAttacked: false, movedFrom: null,
       facingBeforeMove: undefined,
     }),

@@ -5,7 +5,7 @@ import { recoveryAmount } from "../src/engine/core/status";
 import Link from "next/link";
 import type { BattleState, BattleUnit } from "../src/engine/core/battleState";
 import { itemsById } from "../src/translate/itemRegistry";
-import { itemStatus, previewSkill, skillStatus, wallBonus, wallGroup } from "../src/engine/core/skills";
+import { itemStatus, previewSkill, skillStatus, fortifyBonus, fortifyGroup } from "../src/engine/core/skills";
 import { ShieldNote } from "./Shield";
 import { Icon } from "./BattleIcon";
 
@@ -72,7 +72,7 @@ export function SkillPanel(props: SkillPanelProps) {
   const { preview } = props;
   return <div className={`attack-preview single-preview skill-preview${preview.friendly ? " warning" : preview.damage ? "" : " help"}`} aria-live="polite">
     <SkillDetails {...props} />
-    {preview.skill.effect.type !== "wall" && <HitRow preview={preview} rule={props.state.rules.defeat_rule} />}
+    {preview.skill.effect.type !== "fortify" && <HitRow preview={preview} rule={props.state.rules.defeat_rule} />}
   </div>;
 }
 
@@ -89,10 +89,10 @@ function SkillDetails({ state, user, actionId, item, preview }: SkillPanelProps)
       <div>{cooldownText(skill.cooldown)}</div>
     </div>;
   }
-  if ("cooldown" in skill && skill.effect.type === "wall") {
+  if ("cooldown" in skill && skill.effect.type === "fortify") {
     return <div>
-      <b>{skill.name} · +{wallBonus(user, skill.effect.fraction, skill.effect.stat)} {skill.effect.stat ? "Resistance" : "Defense"} until your next turn</b>
-      <div>{wallGroup(state, user).map(u => u.name).join(", ")}</div>
+      <b>{skill.name} · +{fortifyBonus(user, skill.effect.fraction, skill.effect.stat)} {skill.effect.stat ? "Resistance" : "Defense"} until your next turn</b>
+      <div>{fortifyGroup(state, user).map(u => u.name).join(", ")}</div>
       <div>{cooldownText(skill.cooldown)}</div>
     </div>;
   }

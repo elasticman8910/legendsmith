@@ -70,7 +70,7 @@ export function undoMove(state: BattleState): BattleState {
     return endChannel(state, unit.id, "undone");
   }
   const lowered = undoShield(unit);
-  if (unit.castWall && !unit.movedFrom) {
+  if (unit.castFortify && !unit.movedFrom) {
     const restored = replaceUnit(state, { ...lowered, hasActed: false });
     return { ...restored, selectedUnitId: unit.id, undoableUnitId: null };
   }

@@ -1,5 +1,5 @@
 import type { BattleState, BattleUnit, Tile } from "../core/battleState";
-import { wallGroup } from "../core/skills";
+import { fortifyGroup } from "../core/skills";
 import { frontTiles } from "../core/facing";
 import { itemsById } from "../../translate/itemRegistry";
 import { presentations } from "../../translate/skillRegistry";
@@ -30,7 +30,7 @@ export function starts(before: BattleState, after: BattleState) {
     const old = before.units.find(u => u.id === user.id);
     if (!old) continue;
     for (const skill of user.skills) {
-      if (skill.effect.type === "wall" && Object.hasOwn(user.cooldowns, skill.id) && !Object.hasOwn(old.cooldowns, skill.id)) {
+      if (skill.effect.type === "fortify" && Object.hasOwn(user.cooldowns, skill.id) && !Object.hasOwn(old.cooldowns, skill.id)) {
         clips.push({ user, presentation: lookup(skill.id) });
       }
     }
@@ -114,7 +114,7 @@ export async function playClip(view: Required<UnitView>, clip: Clip, before: Bat
           break;
         case "pulse":
           if (effect.on === "group") {
-            await Promise.all(wallGroup(after, user).map(u => kit.pulse(u, effect.color, false)));
+            await Promise.all(fortifyGroup(after, user).map(u => kit.pulse(u, effect.color, false)));
             break;
           }
           if (effect.on === "target" || !target || target.id === user.id) impact();

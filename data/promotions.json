@@ -18,7 +18,7 @@
     },
     {
       "base": "unit_guard", "variant": "unit_guard_hp",
-      "name": "Bulwark", "letters": "BU", "skills": ["hold_the_line", "shield_wall"],
+      "name": "Guardian", "letters": "GD", "skills": ["hold_the_line", "fortify"],
       "needs": { "level": 10, "stat": "defense", "value": 17 }
     },
     {

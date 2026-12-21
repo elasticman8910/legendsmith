@@ -47,7 +47,7 @@ const routes: Route[] = [
   ] },
   { level: 20, formation: [[4, 8], [4, 9], [5, 8], [6, 9]], turns: [
     [],
-    [["guard", "wall"], ["fighter", [5, 4], [4, 4]], ["mage", [5, 3], [5, 7]], ["scout", "enemy_mage", [5, 4]]],
+    [["guard", "fortify"], ["fighter", [5, 4], [4, 4]], ["mage", [5, 3], [5, 7]], ["scout", "enemy_mage", [5, 4]]],
     [["scout", "enemy_fighter", [7, 4]], ["mage", "enemy_fighter", [6, 5]], ["guard", "enemy_scout", [5, 7]], ["fighter", "cut enemy_fighter", [5, 4]]],
     [["scout", "revive mage", [6, 6]], ["fighter", "enemy_guard", [5, 6]], ["mage", [6, 5], [6, 7]], ["guard", "enemy_scout", [7, 6]]],
     [["guard", "revive scout"], ["mage", "enemy_guard", [5, 5]], ["fighter", "enemy_guard", [6, 4]], ["scout", "enemy_monk", [8, 4]]],
@@ -55,23 +55,23 @@ const routes: Route[] = [
   ] },
   { level: 30, formation: [[2, 8], [7, 9], [7, 8], [6, 9]], turns: [
     [],
-    [["guard", "wall"], ["mage", [6, 2], [6, 6]], ["scout", "enemy_monk", [7, 3]]],
+    [["guard", "fortify"], ["mage", [6, 2], [6, 6]], ["scout", "enemy_monk", [7, 3]]],
     [["fighter", "cut enemy_scout", [5, 7]], ["guard", "enemy_scout", [6, 8]], ["scout", "enemy_mage", [6, 2]], ["mage", "enemy_mage", [6, 4]]],
-    [["guard", "wall"], ["scout", "enemy_fighter", [8, 4]], ["mage", [6, 4], [5, 5]], ["fighter", [6, 4], [6, 5]]],
+    [["guard", "fortify"], ["scout", "enemy_fighter", [8, 4]], ["mage", [6, 4], [5, 5]], ["fighter", [6, 4], [6, 5]]],
     [["guard", "revive mage", [5, 6]], ["scout", "enemy_monk", [6, 3]], ["mage", "enemy_monk", [5, 3]], ["fighter", "cut enemy_guard", [4, 6]]],
     [["scout", "enemy_guard", [3, 3]], ["fighter", "enemy_guard", [4, 4]], ["mage", "enemy_guard", [4, 2]], ["guard", "enemy_guard", [5, 3]]],
   ] },
   { level: 40, formation: [[2, 8], [7, 9], [7, 8], [6, 9]], turns: [
     [],
-    [["guard", "wall"], ["mage", [6, 2], [6, 6]], ["scout", "enemy_monk", [7, 3]]],
+    [["guard", "fortify"], ["mage", [6, 2], [6, 6]], ["scout", "enemy_monk", [7, 3]]],
     [["fighter", "cut enemy_scout", [6, 8]], ["guard", "enemy_scout", [7, 7]], ["mage", "enemy_mage", [5, 4]], ["scout", "enemy_mage", [5, 3]]],
-    [["scout", "enemy_fighter", [7, 4]], ["mage", [5, 4], [6, 5]], ["guard", "wall"], ["fighter", [5, 4], [5, 5]]],
+    [["scout", "enemy_fighter", [7, 4]], ["mage", [5, 4], [6, 5]], ["guard", "fortify"], ["fighter", [5, 4], [5, 5]]],
     [["mage", "enemy_guard"], ["fighter", [5, 5], [4, 5]], ["scout", "enemy_monk", [7, 2]], ["guard", "enemy_monk", [7, 4]]],
     [["scout", "enemy_monk", [8, 3]], ["guard", "enemy_monk", [6, 3]], ["mage", [7, 2]]],
   ] },
   { monk: true, level: 10, formation: [[3, 8], [3, 9], [7, 9], [2, 8]], turns: [
     [],
-    [["scout", "hide"], ["guard", "wall"], ["fighter", [4, 4], [4, 5]]],
+    [["scout", "hide"], ["guard", "fortify"], ["fighter", [4, 4], [4, 5]]],
     [["unit_monk", "slam enemy_scout", [4, 7]], ["scout", "enemy_mage", [7, 5]], ["guard", "enemy_scout", [3, 6]], ["fighter", [4, 5], [5, 5]]],
     [["unit_monk", "revive fighter", [5, 6]], ["scout", "enemy_mage", [5, 3]], ["fighter", "cut enemy_fighter", [3, 5]], ["guard", "enemy_fighter", [5, 5]]],
     [["fighter", [6, 4], [6, 5]], ["guard", "revive scout", [5, 2]], ["unit_monk", "slam enemy_fighter", [4, 4]], ["scout", "enemy_fighter"]],
@@ -81,7 +81,7 @@ const routes: Route[] = [
   ] },
   { monk: true, level: 20, formation: [[3, 8], [3, 9], [7, 9], [2, 8]], turns: [
     [],
-    [["guard", "wall"], ["fighter", [3, 5], [2, 5]], ["scout", "hide"]],
+    [["guard", "fortify"], ["fighter", [3, 5], [2, 5]], ["scout", "hide"]],
     [["scout", "enemy_mage", [7, 5]], ["guard", "enemy_scout", [3, 7]], ["unit_monk", "slam enemy_scout", [1, 7]], ["fighter", "cut enemy_scout", [2, 6]]],
     [["scout", "enemy_mage", [4, 3]], ["unit_monk", "enemy_fighter", [1, 5]], ["guard", "enemy_guard", [4, 6]], ["fighter", "enemy_fighter", [2, 4]]],
     [["guard", "enemy_fighter", [3, 5]], ["scout", "enemy_fighter", [2, 6]], ["unit_monk", "revive fighter", [1, 4]], ["fighter", "cut enemy_monk", [1, 3]]],
@@ -91,7 +91,7 @@ const routes: Route[] = [
   ] },
   { monk: true, level: 30, formation: [[3, 8], [3, 9], [7, 9], [2, 8]], turns: [
     [],
-    [["scout", "hide"], ["guard", "wall"], ["fighter", [4, 4], [4, 5]]],
+    [["scout", "hide"], ["guard", "fortify"], ["fighter", [4, 4], [4, 5]]],
     [["guard", "enemy_scout", [3, 6]], ["scout", "enemy_mage", [7, 5]], ["fighter", "cut enemy_scout"], ["unit_monk", "enemy_scout", [4, 7]]],
     [["scout", "enemy_mage", [5, 3]], ["guard", "revive fighter", [5, 5]], ["unit_monk", "slam enemy_fighter", [6, 6]], ["fighter", [8, 4], [7, 4]]],
     [["guard", "revive scout", [5, 2]], ["fighter", "cut enemy_fighter", [4, 4]], ["scout", "enemy_fighter", [3, 3]], ["unit_monk", "enemy_monk", [7, 4]]],
@@ -101,7 +101,7 @@ const routes: Route[] = [
   ] },
   { monk: true, level: 40, formation: [[3, 8], [3, 9], [7, 9], [2, 8]], turns: [
     [],
-    [["guard", "wall"], ["fighter", [3, 5], [2, 5]], ["scout", "hide"]],
+    [["guard", "fortify"], ["fighter", [3, 5], [2, 5]], ["scout", "hide"]],
     [["scout", "enemy_mage", [7, 5]], ["guard", "enemy_scout", [3, 7]], ["fighter", "cut enemy_scout", [1, 7]], ["unit_monk", "enemy_scout"]],
     [["unit_monk", "slam enemy_fighter", [2, 6]], ["fighter", [3, 4], [3, 5]], ["guard", "enemy_fighter"], ["scout", "enemy_monk", [7, 1]]],
     [["guard", "enemy_fighter", [5, 6]], ["scout", "enemy_monk", [7, 3]], ["unit_monk", "enemy_fighter", [4, 7]], ["fighter", "enemy_fighter", [3, 6]]],
@@ -135,9 +135,9 @@ function act(state: BattleState, [id, target, move]: Action) {
     next = castArea(state, id, id === "fighter" ? "sweep" : "flame_cross", { column: target[0], row: target[1] });
   } else if (target === "raise") {
     next = raiseShield(state, "up");
-  } else if (target === "wall" || target === "hold") {
-    const ready = target === "wall" ? useSkill(state, "shield_wall", id) : state;
-    if (target === "wall") expect(ready).not.toBe(state);
+  } else if (target === "fortify" || target === "hold") {
+    const ready = target === "fortify" ? useSkill(state, "fortify", id) : state;
+    if (target === "fortify") expect(ready).not.toBe(state);
     next = raiseShield(ready, "up", id, true);
     expect(next).not.toBe(ready);
   } else if (target === "hide") {

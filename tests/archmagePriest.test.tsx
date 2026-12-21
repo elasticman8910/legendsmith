@@ -44,15 +44,15 @@ test("both needs, variant focus, grants and letters for all four casters", () =>
   expect(unit(s,"enemy_mage").name).toBe("Enemy Archmage");
 });
 
-test("touching Bulwarks cannot amplify Wall and the card explains both choices", () => {
+test("touching Guardians cannot amplify Fortify and the card explains both choices", () => {
   const s = lab();
   const guard = unit(s,"guard");
   s.units.push({...guard,id:"second",...tile(3,8)});
-  const first = cast(s,guard.id,"shield_wall");
-  expect(unit(first,"second").wallBonus).toBe(9);
-  const second = cast(first,"second","shield_wall");
-  expect(unit(second,"guard").wallBonus).toBe(9);
-  expect(unit(second,"second").wallBonus).toBe(9);
+  const first = cast(s,guard.id,"fortify");
+  expect(unit(first,"second").fortifyBonus).toBe(9);
+  const second = cast(first,"second","fortify");
+  expect(unit(second,"guard").fortifyBonus).toBe(9);
+  expect(unit(second,"second").fortifyBonus).toBe(9);
   const html = renderToStaticMarkup(<ShieldChoice unit={guard} aim={vi.fn()} wait={vi.fn()} cancel={vi.fn()} />);
   expect(html).toContain("Both halve front physical hits. Hold also stops enemies.");
 });
@@ -64,20 +64,20 @@ test("Sanctuary covers only touching allies at cast, moves with them, blocks Men
   Object.assign(unit(s,"mage"),tile(4,3));
   Object.assign(unit(s,"scout"),tile(3,5));
   Object.assign(unit(s,"enemy_guard"),tile(5,4));
-  const wall = cast(s,priest,"sanctuary");
-  expect(wall.units.filter(u => u.sanctuary).map(u => u.id)).toEqual(["mage",priest]);
-  expect(unit(wall,priest)).toMatchObject({sanctuary:9,hasAttacked:true,cooldowns:{sanctuary:1}});
-  const mage = unit(wall,"mage");
+  const protectedParty = cast(s,priest,"sanctuary");
+  expect(protectedParty.units.filter(u => u.sanctuary).map(u => u.id)).toEqual(["mage",priest]);
+  expect(unit(protectedParty,priest)).toMatchObject({sanctuary:9,hasAttacked:true,cooldowns:{sanctuary:1}});
+  const mage = unit(protectedParty,"mage");
   expect(effectiveResistance(mage)).toBe(19);
   expect(renderToStaticMarkup(<UnitDetails unit={mage} inspecting />)).toContain("Res <b>19</b>");
   const enemy = unit(s,"enemy_guard");
   expect(hitResult(enemy,mage).damage).toBe(hitResult(enemy,unit(s,"mage")).damage);
   const magic = {...unit(s,"enemy_mage"),exactSpeed:30};
   expect(hitResult(magic,mage,true)).toMatchObject({damage:17,secondDamage:17});
-  expect(starts(s,wall)[0].presentation).toEqual({pose:"cast",effects:[{type:"pulse",color:"arcane",on:"group"}]});
+  expect(starts(s,protectedParty)[0].presentation).toEqual({pose:"cast",effects:[{type:"pulse",color:"arcane",on:"group"}]});
   mage.hp--;
-  expect(useSkill(wall,"mend","mage")).toBe(wall);
-  const moved = moveUnitById(wall,"mage",tile(4,2));
+  expect(useSkill(protectedParty,"mend","mage")).toBe(protectedParty);
+  const moved = moveUnitById(protectedParty,"mage",tile(4,2));
   expect(unit(moved,"mage")).toMatchObject({row:2,sanctuary:9});
   const late = moveUnitById(moved,"scout",tile(4,5));
   expect(unit(late,"scout")).toMatchObject({column:4,row:5});

@@ -65,7 +65,7 @@ export function startStatuses(state: BattleState): BattleState {
     if (unit.sunderedUntil === state.phase) unit = { ...unit, sunderedUntil: undefined };
     if (unit.faction !== state.phase) return unit;
     if (unit.sanctuary) unit = { ...unit, sanctuary: undefined };
-    if (unit.wallBonus || unit.castWall) unit = { ...unit, wallBonus: undefined, castWall: undefined };
+    if (unit.fortifyBonus || unit.castFortify) unit = { ...unit, fortifyBonus: undefined, castFortify: undefined };
     if (!isInBattle(unit)) return unit;
     if (unit.shield) unit = { ...unit, shield: undefined };
     if (unit.stealth?.hidden) unit = { ...unit, stealth: { ...unit.stealth, hidden: false } };

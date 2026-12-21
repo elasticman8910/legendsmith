@@ -283,7 +283,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
           <List user={selected} state={state} cancel={() => setFocus(null)}
             choose={actionId => {
               const skill = focus.kind === "skills" ? selected.skills.find(s => s.id === actionId) : undefined;
-              if (skill?.effect.type === "wall" || skill?.effect.type === "recovery" || skill?.effect.type === "stealth") {
+              if (skill?.effect.type === "fortify" || skill?.effect.type === "recovery" || skill?.effect.type === "stealth") {
                 return setFocus({ kind: "skill", id: selected.id, actionId });
               }
               if (skill?.area) {

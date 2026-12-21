@@ -19,7 +19,7 @@ def check(page):
 
     page.goto(os.getenv("BATTLE_URL", "http://localhost:3000") + "/battle/the-proving-ground")
     press("10")
-    for name, promoted in [("Guard", "Bulwark"), ("Scout", "Assassin")]:
+    for name, promoted in [("Guard", "Guardian"), ("Scout", "Assassin")]:
         page.locator(".member-name b").get_by_text(name, exact=True).tap()
         press("Promote to " + promoted)
         press("Prepare")
@@ -47,9 +47,9 @@ def check(page):
 
     tap(4, 9)
     press("Skills")
-    page.get_by_text("Shield Wall", exact=True).tap()
+    page.get_by_text("Fortify", exact=True).tap()
     press("Confirm")
-    expect(page.locator(".unit-info")).to_contain_text("Shield Wall")
+    expect(page.locator(".unit-info")).to_contain_text("Fortify")
     press("Wait")
     card()
     press("Hold the Line")

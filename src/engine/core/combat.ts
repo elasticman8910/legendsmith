@@ -86,7 +86,7 @@ type DamageEffect = Extract<Skill["effect"], { type: "damage" }>;
 
 // Battle modifiers are already included in the displayed Defense.
 export function effectiveDefense(unit: BattleUnit) {
-  const defense = unit.stats.defense + (unit.wallBonus ?? 0);
+  const defense = unit.stats.defense + (unit.fortifyBonus ?? 0);
   return unit.sunderedUntil ? Math.round(defense / 2) : defense;
 }
 
@@ -237,8 +237,8 @@ export function dealDamage(state: BattleState, attackerId: string, aimedId: stri
 // Attacks, skills and items share the same action slot, commitment and movement rules.
 export function spendAction(state: BattleState, attackerId: string, aim: Tile, action?: Skill | Item, resolve = true): BattleState {
   const attacker = state.units.find(unit => unit.id === attackerId)!;
-  const wall = action?.effect.type === "wall" && !action.effect.stat;
-  const finished = !wall && (attacker.hasMoved || state.rules.action_order === "move_then_attack");
+  const fortify = action?.effect.type === "fortify" && !action.effect.stat;
+  const finished = !fortify && (attacker.hasMoved || state.rules.action_order === "move_then_attack");
   const cooldowns = action && "cooldown" in action && action.cooldown !== undefined
     ? { ...attacker.cooldowns, [action.id]: action.cooldown } : attacker.cooldowns;
   const units = state.units.map(unit => unit === attacker
@@ -252,7 +252,7 @@ export function spendAction(state: BattleState, attackerId: string, aim: Tile, a
   if (selectedUnitId && !isInBattle(result.units.find(unit => unit.id === selectedUnitId)!)) {
     return { ...result, selectedUnitId: null };
   }
-  if (!wall && attacker.faction === "ally" && !finished && !result.outcome && reachableTiles(result, attackerId).length === 0) {
+  if (!fortify && attacker.faction === "ally" && !finished && !result.outcome && reachableTiles(result, attackerId).length === 0) {
     return { ...waitUnit(result), undoableUnitId: null };
   }
   return finished ? finishUnitTurn(result) : result;

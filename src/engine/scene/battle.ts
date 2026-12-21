@@ -252,7 +252,7 @@ class BattleScene extends Phaser.Scene {
       const targets = focus?.kind === "item" ? itemOptions : skillOptions;
       const options = skill ? targets(state, selected.id, focus.actionId) : attackOptions(state, selected.id);
       const chosen = aiming && options.find(option => option.aimed.id === focus.id);
-      const self = action?.effect.type === "wall" || action?.effect.type === "recovery" || action?.effect.type === "stealth";
+      const self = action?.effect.type === "fortify" || action?.effect.type === "recovery" || action?.effect.type === "stealth";
       for (const { aimed } of options) {
         if (self || aimed.stealth?.hidden) continue;
         const friendly = aimed.faction === selected.faction;

@@ -79,7 +79,7 @@ Each is the shared body with 3 class points in its main stat. **One starting wea
 
 - **The same ability from two units does not stack.** An ally covered by both gets the higher value. (Director's rule.)
 - Different abilities combine, because they cover different things. (Lead's extension of the rule, not objected to.)
-- **Open:** the order in which a Defense bonus (the Bulwark's ability) and a Defense cut (the Slayer's axe strike) apply when both are on one unit.
+- **Open:** the order in which a Defense bonus (Fortify) and a Defense cut (the Slayer's axe strike) apply when both are on one unit.
 
 ## Facing (new, for every unit)
 
@@ -106,11 +106,11 @@ Some classes get an extra button beside Wait. These are not abilities and have n
 | Choice | Who | Effect | What the direction sets |
 |---|---|---|---|
 | Wait | Everyone | Nothing | – |
-| Raise Shield | Guard, Bulwark, and any unit that started as a Guard | Physical attacks arriving through the front three squares do half damage, melee or ranged. Magic is not reduced. The unit cannot be pushed or displaced. Lasts until its next turn. | The shielded front |
-| Hold the Line | Bulwark | Everything Raise Shield does. Also, enemy movement ends on the square in front of the Bulwark and the two squares directly beside it. Enemies can land there but cannot carry on past. Attacks from the sides are not reduced. | The shielded front and the held squares |
+| Raise Shield | Guard, Guardian, and any unit that started as a Guard | Physical attacks arriving through the front three squares do half damage, melee or ranged. Magic is not reduced. The unit cannot be pushed or displaced. Lasts until its next turn. | The shielded front |
+| Hold the Line | Guardian | Everything Raise Shield does. Also, enemy movement ends on the square in front of the Guardian and the two squares directly beside it. Enemies can land there but cannot carry on past. Attacks from the sides are not reduced. | The shielded front and the held squares |
 | Confront | The HP and Defense hybrid | Enemy movement ends on any of the four squares next to the unit. No damage reduction. It stops stealthed units too. | Facing only (where its rear is). All four squares are held whichever way it faces. |
 
-- Hold the Line is a separate choice and does not replace Raise Shield, so a Bulwark can guard its front and still let enemies slip past when that suits the plan.
+- Hold the Line is a separate choice and does not replace Raise Shield, so a Guardian can guard its front and still let enemies slip past when that suits the plan.
 - Using an ability that takes the action but is not an attack still allows one of these to end the turn.
 - "Next to" means the four squares that share an edge, since movement is four-directional.
 - Lead's readings, put to the Director twice and not objected to: Hold the Line stops stealthed units as Confront does. Confront is chosen at the end of the turn in place of Wait and is unavailable after attacking, like the others.
@@ -142,19 +142,19 @@ Some classes get an extra button beside Wait. These are not abilities and have n
 | From | Becomes | Gains | Status |
 |---|---|---|---|
 | Fighter | Slayer | Can equip a sword or an axe. Abilities follow the weapon. Sword: Sweep. Axe: **Sunder**, a strike that cuts the target's Defense by 50% until the start of the Slayer's next turn, cooldown 1. The cut helps allies who attack after the Slayer and not the Slayer's own next hit, which keeps Attack against Defense even in a duel. | Agreed |
-| Guard | Bulwark | (1) **Hold the Line** as a third end-of-turn choice (above). (2) An ability, not yet named: takes the Bulwark's action. For the whole turn the Bulwark and its adjacent allies gain Defense equal to 50% of the Bulwark's current Defense. It adds to each unit's own Defense. Magic is unaffected. Cooldown 1. The Bulwark can still end the turn with Raise Shield or Hold the Line. Two Bulwarks do not stack. | Agreed |
+| Guard | Guardian | (1) **Hold the Line** as a third end-of-turn choice (above). (2) **Fortify** takes the Guardian's action. For the whole turn the Guardian and its adjacent allies gain Defense equal to 50% of the Guardian's current Defense. It adds to each unit's own Defense. Magic is unaffected. Cooldown 1. The Guardian can still end the turn with Raise Shield or Hold the Line. Two Guardians do not stack. | Agreed |
 | Scout | Assassin | **Backstab**, a passive: an attack arriving through one of the target's three rear squares deals 50% extra damage. It adds to the stealth bonus and does not multiply, so a stealth strike from behind is +100%. | Agreed |
 | Mage | Archmage | **Firestorm**: takes the action and marks an area with a countdown. Lands after 4 enemy unit moves (2 at the fastest, with a large Speed lead over the enemies still standing). Hits every square within 2 of the centre (13 squares) for 150% of a normal magic hit, worked out after Resistance. Can be aimed at a square or at a unit, and one aimed at a unit follows it. Friendly fire applies. Cooldown 2. Silence interrupts it. Strong early in a fight, weak once four or fewer enemies remain. | Agreed |
-| Acolyte | Priest | **Sanctuary**, the mirror of the Bulwark's ability: takes the Priest's action. For the whole turn the Priest and its adjacent allies gain Resistance equal to 50% of the Priest's current Resistance. Physical attacks are unaffected. Cooldown 1. No silence immunity. Casting it means not casting Mend that turn. | Agreed |
-| Monk | Juggernaut | **Body Slam**: an adjacent physical attack whose strength is 20% of the Juggernaut's current HP, reduced by the target's Defense like any other hit. Cooldown 1. At full health (120 HP, value 24) it deals 18 to a 6-Defense unit and 12 to a 12-Defense Bulwark. Below 80 HP it is weaker than a normal attack. Iron stance was dropped as too passive. | Agreed |
+| Acolyte | Priest | **Sanctuary**, the mirror of Fortify: takes the Priest's action. For the whole turn the Priest and its adjacent allies gain Resistance equal to 50% of the Priest's current Resistance. Physical attacks are unaffected. Cooldown 1. No silence immunity. Casting it means not casting Mend that turn. | Agreed |
+| Monk | Juggernaut | **Body Slam**: an adjacent physical attack whose strength is 20% of the Juggernaut's current HP, reduced by the target's Defense like any other hit. Cooldown 1. At full health (120 HP, value 24) it deals 18 to a 6-Defense unit and 12 to a 12-Defense Guardian. Below 80 HP it is weaker than a normal attack. Iron stance was dropped as too passive. | Agreed |
 
 Numbers at level 1 values:
 
-- **Bulwark's ability** (12 Defense, bonus +6): an ordinary 16-Attack unit deals 4 to a protected 6-Defense ally in place of 10. A 22-Attack Fighter deals 10 in place of 16.
-- **Axe strike** against a Bulwark with 12 Defense (cut to 6): a 22-Attack Slayer's hit goes from 10 to 16, and a Speed-trained Scout's two hits go from 8 to 20. Against an ordinary 6-Defense unit: 16 to 19, and 20 to 26.
+- **Fortify** (12 Defense, bonus +6): an ordinary 16-Attack unit deals 4 to a protected 6-Defense ally in place of 10. A 22-Attack Fighter deals 10 in place of 16.
+- **Axe strike** against a Guardian with 12 Defense (cut to 6): a 22-Attack Slayer's hit goes from 10 to 16, and a Speed-trained Scout's two hits go from 8 to 20. Against an ordinary 6-Defense unit: 16 to 19, and 20 to 26.
 - The Lead's reading, not confirmed: the axe strike itself deals a normal hit, and the cut applies to hits that come after it.
 
-Rejected along the way: a push on the axe (it moved to Shield Bash), and two earlier Bulwark abilities (redirecting hits to the Bulwark, then lending its Defense in place of the ally's own).
+Rejected along the way: a push on the axe (it moved to Shield Bash), and two earlier Guardian abilities (redirecting hits to the Guardian, then lending its Defense in place of the ally's own).
 
 ### Hybrids designed so far
 
@@ -193,7 +193,7 @@ Rejected along the way: a push on the axe (it moved to Shield Bash), and two ear
 ## Still open
 
 1. Final names for Fighter, Guard and Scout.
-2. Names for the Bulwark's Defense ability and the HP and Defense hybrid.
+2. Name for the HP and Defense hybrid.
 4. The other fourteen hybrid promotions: names, abilities, weapons learned.
 5. How a Defense bonus and a Defense cut combine on one unit.
 6. Whether the HP and Speed hybrid differs by road (Scout: 75 HP, Move 5. Monk: 90 HP, Move 3).

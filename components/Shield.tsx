@@ -15,7 +15,7 @@ export function ShieldChoice({ unit, wait, aim, cancel }: {
     <button aria-label="Cancel" onClick={cancel}><Icon name="cancel" /></button>
     <p>{hold ? "Both halve front physical hits. Hold also stops enemies." :
       "Raise Shield halves physical attacks through the front three squares until the next turn and prevents pushes."}</p>
-    <div className={hold ? "actions bulwark-options" : "actions"}>
+    <div className={hold ? "actions guardian-options" : "actions"}>
       <button className="primary" onClick={() => aim(false)}><Icon name="crest" />Raise Shield</button>
       {hold && <button onClick={() => aim(true)}><Icon name="crest" />{hold.name}</button>}
       <button onClick={wait}><Icon name="wait" />Wait</button>
