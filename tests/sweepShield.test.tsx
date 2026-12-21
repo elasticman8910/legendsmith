@@ -70,13 +70,13 @@ test("Sweep lands together on an ally, a hidden Scout and a Guard, with no secon
   const original = structuredClone(s);
   const preview = previewArea(s, "fighter", "sweep", tile(4,3))!;
   expect(preview.friendly).toBe(true);
-  expect(preview.hits.map(h => [h.hit.id, h.damage])).toEqual([["scout",12],["enemy_scout",12],["enemy_guard",8]]);
-  expect(unit(preview.result,"enemy_scout").hp).toBe(38);
+  expect(preview.hits.map(h => [h.hit.id, h.damage])).toEqual([["scout",10],["enemy_scout",10],["enemy_guard",8]]);
+  expect(unit(preview.result,"enemy_scout").hp).toBe(40);
   expect(text(<AreaPanel skill={sweep} preview={preview} />)).toContain("Fighter uses Sweep, facing up");
   expect(latestEvent(preview.result)).toBe("Fighter uses Sweep: 3 hit");
   expect(s).toEqual(original);
   unit(s,"fighter").stats.attack = 16;
-  expect(previewArea(s, "fighter","sweep",tile(4,3))!.hits.map(h => h.damage)).toEqual([8,8,3]);
+  expect(previewArea(s, "fighter","sweep",tile(4,3))!.hits.map(h => h.damage)).toEqual([8,8,5]);
 });
 
 test.each([
@@ -98,7 +98,9 @@ test("each hit rounds halves up before vulnerability, with the minimum of one", 
   const s = guarded();
   const scout = Object.assign(unit(s,"enemy_scout"), tile(4,3));
   const guard = unit(s,"guard");
-  scout.stats.attack = 17;
+  scout.stats.attack = 14;
+  scout.stats.speed = 12;
+  Object.assign(scout, { exactSpeed: 12 });
   expect(hitResult(scout,guard,true)).toMatchObject({ damage: 3, secondDamage: 3, unshieldedDamage: 10 });
   expect(skillImpact(scout, guard, { type: "damage", bonus: -16 }).damage).toBe(1);
   guard.channel = { skillId: "firestorm", remaining: 1, started: 1, order: 0, priorMove: null,
@@ -109,14 +111,14 @@ test("each hit rounds halves up before vulnerability, with the minimum of one", 
 test("magic basics, Flame Cross and a released channel bypass the shield", () => {
   const s = guarded();
   const mage = Object.assign(unit(s,"enemy_mage"), tile(4,3));
-  expect(previewAttack(s,mage.id,"guard")!.damage).toBe(16);
-  expect(unit(castArea(s,mage.id,"flame_cross",tile(4,4)), "guard").hp).toBe(44);
+  expect(previewAttack(s,mage.id,"guard")!.damage).toBe(13);
+  expect(unit(castArea(s,mage.id,"flame_cross",tile(4,4)), "guard").hp).toBe(47);
   mage.skills.push(skillsById.get("firestorm")!);
   const started = castArea(s,mage.id,"firestorm",tile(4,4));
   // An allied shield raised during the intervening phase is active when Firestorm releases.
   const ally = selectUnit(endPhase(started), "guard");
   const result = endPhase(raiseShield(ally,"up"));
-  expect(unit(result,"guard").hp).toBe(42);
+  expect(unit(result,"guard").hp).toBe(45);
   expect(unit(result,"guard").shield).toBeDefined();
 });
 
@@ -126,7 +128,7 @@ test("Sweep and Guard bash scale before halving, and the shield blocks pushes fr
   expect(unit(castArea(s,"enemy_fighter","sweep",tile(4,4)),"guard").hp).toBe(56);
   const user = unit(s,"enemy_guard");
   s.units = [user, unit(s,"guard")];
-  for (const [x,y,damage] of [[4,3,1],[5,4,2],[4,5,2]]) {
+  for (const [x,y,damage] of [[4,3,2],[5,4,4],[4,5,4]]) {
     Object.assign(user, tile(x,y));
     const preview = previewSkillById(s,user.id,"guard_bash","guard")!;
     expect(unit(preview.result,"guard")).toMatchObject({ column:4, row:4, hp:60-damage });

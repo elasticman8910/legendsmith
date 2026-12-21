@@ -69,7 +69,7 @@ Consumed by the Battle Engine.
   entries are dropped by the validator, never passed through.
 - **roster_ref** — must exist in the unit roster library. The LLM picks from a
   provided list; it never invents units.
-- **stat_mods** — optional positive multipliers for `hp`, `attack`, `defense`, `magic`, `resistance`, `speed`, `move` or `range`. Apply each multiplier after rounding growth and training together. Round each product to the nearest integer, with halves rounded up. The minimum is zero for Magic and Resistance and one for every other stat.
+- **stat_mods** — optional positive multipliers for `hp`, `attack`, `defense`, `magic`, `resistance`, `speed`, `move` or `range`. Apply each multiplier after rounding the grown stat. Round each product to the nearest integer, with halves rounded up. The minimum is zero for Magic and Resistance and one for every other stat.
 - **disposition** — one of a closed vocabulary (`enraged`, `cowardly`, `desperate`,
   `calm`, `fanatical`, ...). The engine translates disposition into stat mods
   and/or behavior defaults; explicit `stat_mods`/`behavior` override.
@@ -171,11 +171,11 @@ from a down and show the count retained on revival.
 
 A standalone entry in `data/battles/index.json` may include `"party": { "max": 4 }`. Its only field is an integer from 1 to 12. This enables Prepare with one to `max` picks from `data/test_party.json` (1.0), whose `units` array lists twelve distinct, known roster IDs in order. The Proving Ground is the only entry with this option. Story lineups are independent.
 
-The battle file supplies the default allies. A standalone battle with a party uses one level for both sides, chosen from 1, 5, 10, 20, 30 and 40. Place the selection in party order, compute opening Speed from the effective stats and keep the enemies, objectives, bag, deployment and rules. A retry keeps the lineup, level and training allocations.
+The battle file supplies the default allies. A standalone battle with a party uses one level for both sides, chosen from 1, 5, 10, 20, 30 and 40. Place the selection in party order, compute opening Speed from the effective stats and keep the enemies, objectives, bag, deployment and rules. A retry keeps the lineup, level and focus choices.
 
-At Start battle the browser stores `lineup` (chosen roster IDs), `level` and `allocations` under `legendsmith:lineup:<battle-id>`. Read this preference only in the browser. Validate each field independently. Invalid picks restore the default allies. A missing level or a value outside the six choices restores level 1. Older arrays of roster IDs still load at level 1.
+At Start battle the browser stores `lineup` (chosen roster IDs), `level` and `focus` under `legendsmith:lineup:<battle-id>`. Read this preference only in the browser. Validate each field independently. Invalid picks restore the default allies. A missing level or a value outside the six choices restores level 1. Older arrays of roster IDs still load at level 1.
 
-`allocations` maps every party roster ID, including unchosen units, to the six training stats below. Each value is a nonnegative whole point count. A missing or invalid allocation, including one over budget for the restored level, restores only that unit’s preset. Older entries without allocations use presets throughout. These browser preferences leave story saves and battle files unchanged.
+`focus` maps each party roster ID, including unchosen units, to a list of one or two distinct stats. Missing or invalid choices restore only that unit’s default. Older entries keep their valid lineup and level and start with the roster defaults. Story saves and battle files are unchanged.
 
 ### Party bag
 
@@ -241,7 +241,7 @@ translator prompt is generated FROM these files — never hand-written separatel
 or they will drift apart.
 
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
-- `data/unit_roster.json` (1.9) — units, roles, class stats, optional training and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
+- `data/unit_roster.json` (1.10) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.0) — unique id, name, single-line description, range and heal or revive effect. All three starting items have range one. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
 - `data/skills_registry.json` (1.9) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
@@ -260,15 +260,11 @@ The default lineup in The Proving Ground has Scout and Enemy Scout, with no numb
 
 Every battle unit carries a runtime `level`, a whole number from 1 to 40. Reject any other level. All story battles and standalone battles without a party use level 1. The setup config, roster files and summary require no level field.
 
-Roster 1.9 allows a preset `training` stat and a nonnegative whole `body_hp`. Supply both fields or neither. The twelve Proving Ground party units have presets. Valid training stats are `hp`, `attack`, `magic`, `defense`, `resistance` and `speed`.
+Roster 1.10 allows an optional `focus` list of one or two distinct stats drawn from `hp`, `attack`, `magic`, `defense`, `resistance` and `speed`. The twelve Proving Ground units have defaults. Only the player's party can override them on Prepare. Apply the chosen focus for all levels. Enemies keep the roster default.
 
-Each trained unit has `3 + floor(level / 5)` points. Its preset puts them all in the roster’s training stat. Only player units in standalone battles with a party may split these points on Prepare. Enemy units keep their presets. Unspent points add nothing.
+Level 1 uses the original class value. For each subsequent level add whole sixtieths of that original value to each stat’s growth total. Add 4 for an unfocused stat (including every stat if focus is absent), 6 for a sole focus or 5 for each member of a pair. The exact stat is `base × (60 + total) / 60`. Move and Range never grow.
 
-On a level change, an allocation matching the old preset takes the new preset. Otherwise keep the allocated counts. If over budget, repeatedly subtract one from the largest count, breaking ties in the stat order above. See `ui/reference/training-picker-mockup.html`, tabs A–C.
-
-Multiply each of these six class stats by `1 + (level - 1) / 15`, then add the value of the points in that stat. Each point adds 1, except that HP gains `body_hp / 6` per point. Units without a preset receive no points. Move and Range skip both steps.
-
-Keep the unrounded Speed as `exactSpeed` for the second hit. For displayed stats, round the combined value once, halves up, then apply any `stat_mods` as above. Units start at full effective HP. Damage amounts, healing and Recovery use the rounded, modified stats.
+Keep the unrounded Speed as `exactSpeed` for the second hit. For displayed stats, round the exact value once, halves up, then apply any `stat_mods` as above. Units start at full effective HP. Damage amounts, healing and Recovery use the rounded, modified stats.
 
 Each roster unit requires all eight integer stats listed under `stat_mods`, with the same minima. Speed determines the opening side for Team turns. The Bandit Scout is a melee unit with Speed 9 and no skills.
 
@@ -280,7 +276,7 @@ A physical skill uses `max(1, Attack + bonus)`. It uses Defense as D. A magical 
 
 The battle index accepts an optional boolean `second_hit`, default false. It is always off in story battles. The six new classes and the second hit apply only in battles with this rule on. The Proving Ground is the only such entry. It defaults to Fighter, Guard, Scout and Mage against the same four and a Monk. It uses Downed, `defeat_all` to win and no named lose objective. The new Mage is `unit_class_mage`. The original `unit_mage` is unchanged. Mage (`unit_class_mage`), Speed Mage, Acolyte and Magic Acolyte make ordinary magic staff attacks at range 2. Flame Cross keeps range 4 and Mend keeps range 1.
 
-An ordinary physical or magic attack can hit twice, at any legal distance. Skills and items always resolve without a second hit. Use the actual hit unit after interception. If it survives the first hit, clamp `attacker.exactSpeed / target.exactSpeed - 1` to 0–1. Both speeds come from growth and training before rounding. Multiply that strength by `Attack - Defense` for physical attacks or `Magic - Resistance` for magic attacks. Round to the nearest integer, halves up. There is no floor on this second amount. Skip it if the result is nonpositive. Apply channeling vulnerability to each hit separately after rounding. Raise Shield does not reduce either magic hit.
+An ordinary physical or magic attack can hit twice, at any legal distance. Skills and items always resolve without a second hit. Use the actual hit unit after interception. If it survives the first hit, clamp `attacker.exactSpeed / target.exactSpeed - 1` to 0–1. Both speeds come from focus growth before rounding. Multiply that strength by `Attack - Defense` for physical attacks or `Magic - Resistance` for magic attacks. Round to the nearest integer, halves up. There is no floor on this second amount. Skip it if the result is nonpositive. Apply channeling vulnerability to each hit separately after rounding. Raise Shield does not reduce either magic hit.
 
 Spend one action and record one internal attack event with `damage` for the first hit and optional `secondDamage` for the second. Enemy comparisons and final HP account for both hits. Resolve falls, exits and objectives once. The outbound summary uses the resulting HP and fate with no extra fields.
 

@@ -52,9 +52,9 @@ function record(before: BattleState, after: BattleState, route: Tile[] | null = 
 }
 
 test.each([
-  ["fighter", 1, 60, ["melee enemy_fighter", "number", "hurt 44"]],
-  ["mage", 2, 60, ["ranged enemy_fighter", "number", "hurt 44"]],
-  ["scout", 1, 60, ["melee enemy_fighter", "number", "hurt 50", "melee enemy_fighter", "number", "hurt 40"]],
+  ["fighter", 1, 60, ["melee enemy_fighter", "number", "hurt 47"]],
+  ["mage", 2, 60, ["ranged enemy_fighter", "number", "hurt 47"]],
+  ["scout", 1, 60, ["melee enemy_fighter", "number", "hurt 50", "melee enemy_fighter", "number", "hurt 45"]],
   ["fighter", 1, 10, ["melee enemy_fighter", "number", "hurt 0", "fall"]],
 ] as const)("ordered %s attack at distance %i against %i HP", async (id, range, hp, expected) => {
   const before = fight(id, range, hp);
@@ -73,7 +73,7 @@ test("a combined move and attack waits for the walk before striking", async () =
   expect(calls).toEqual(["walk 3"]);
   await vi.runAllTimersAsync();
   await play.done;
-  expect(calls).toEqual(["walk 3", "stand up", "melee enemy_fighter", "number", "hurt 44", "settle"]);
+  expect(calls).toEqual(["walk 3", "stand up", "melee enemy_fighter", "number", "hurt 47", "settle"]);
 });
 
 test("an adjacent interceptor receives the melee hit", async () => {
@@ -195,7 +195,7 @@ test("the real view holds HP until each impact, with two hits 250ms apart", asyn
   expect(await frame(230)).toBe(50);
   await frame(350);
   expect(await frame(479)).toBe(50);
-  expect(await frame(480)).toBe(40);
+  expect(await frame(480)).toBe(45);
   expect(numbers).toHaveBeenCalledTimes(2);
   await frame(600);
   await play.done;

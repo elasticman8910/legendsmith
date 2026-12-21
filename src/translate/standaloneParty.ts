@@ -1,11 +1,9 @@
 import { z } from "zod";
 import data from "../../data/test_party.json";
 import { createUnits, openingSide, statsAtLevel, type BattleState } from "../engine/core/battleState";
-import {
-  changeTrainingLevel, presetAllocation, trainingStats, validAllocation, type PartyTraining,
-} from "../engine/core/training";
+import type { PartyFocus } from "../engine/core/focus";
 import { GRID, placeUnits } from "../engine/core/placeUnits";
-import { loadRegistries } from "./registries";
+import { focusSchema, loadRegistries } from "./registries";
 
 const { roster } = loadRegistries();
 const unique = (ids: string[]) => new Set(ids).size === ids.length;
@@ -16,23 +14,17 @@ export const testPartySchema = z.strictObject({
 });
 
 export const candidates = testPartySchema.parse(data).units;
-const allocationSchema = z.record(z.enum(trainingStats), z.int().nonnegative());
-const storedTraining = z.object({ allocations: z.record(z.string(), z.unknown()) });
-const trainees = roster.units.filter(u => candidates.includes(u.id) && u.training);
+const storedFocus = z.object({ focus: z.record(z.string(), z.unknown()) });
 
-export function allocationsFor(level: number, saved?: unknown): PartyTraining {
-  const stored = storedTraining.safeParse(saved).data?.allocations;
-  const result: PartyTraining = {};
-  for (const unit of trainees) {
-    const parsed = allocationSchema.safeParse(stored?.[unit.id]);
-    result[unit.id] = parsed.success && validAllocation(parsed.data, level)
-      ? parsed.data : presetAllocation(unit.training!, level);
+export function focusForParty(saved?: unknown): PartyFocus {
+  const stored = storedFocus.safeParse(saved).data?.focus;
+  const result: PartyFocus = {};
+  for (const unit of roster.units) {
+    if (unit.focus && candidates.includes(unit.id)) {
+      result[unit.id] = focusSchema.safeParse(stored?.[unit.id]).data ?? unit.focus;
+    }
   }
   return result;
-}
-
-export function changePartyLevel(training: PartyTraining, from: number, to: number): PartyTraining {
-  return Object.fromEntries(trainees.map(u => [u.id, changeTrainingLevel(training[u.id], u.training!, from, to)]));
 }
 
 const selection = z.array(z.enum(candidates)).min(1).refine(unique);
@@ -66,7 +58,7 @@ export function togglePick(chosen: string[], id: string, max: number) {
 }
 
 export function fieldLineup(state: BattleState, max: number, chosen: string[], level = 1,
-  allocations: PartyTraining = {}): BattleState {
+  partyFocus: PartyFocus = {}): BattleState {
   const ids = lineupFor(state, max, chosen);
   const originals = new Map(state.units.filter(u => u.faction === "ally").map(u => [u.rosterRef, u]));
   const enemies = state.units.filter(u => u.faction === "enemy");
@@ -81,10 +73,10 @@ export function fieldLineup(state: BattleState, max: number, chosen: string[], l
     return original ? { ...original, ...placement.positions[unit.id], name: unit.name } : unit;
   });
   const units = [...placed, ...enemies].map(unit => {
-    const allocation = unit.faction === "ally" ? allocations[unit.rosterRef] : undefined;
-    if (unit.level === level && !allocation) return unit;
+    const focus = unit.faction === "ally" ? partyFocus[unit.rosterRef] : undefined;
+    if (unit.level === level && !focus) return unit;
     const base = roster.units.find(entry => entry.id === unit.rosterRef)!;
-    const { stats, exactSpeed } = statsAtLevel(base, level, unit.statMods, allocation);
+    const { stats, exactSpeed } = statsAtLevel(base, level, unit.statMods, focus);
     return { ...unit, level, stats, exactSpeed, hp: stats.hp, maxHp: stats.hp };
   });
   const firstMover = enemies.length ? openingSide(units) : "ally";

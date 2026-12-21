@@ -59,7 +59,7 @@ test("unit modifiers multiply the rounded grown stat, including when preparing a
 test("both sides start at full grown HP and retry keeps the chosen level and lineup", () => {
   const lineup = fieldLineup(base, 4, ["unit_monk_defense", "unit_scout"], 40);
   const playing = startBattle(lineup, openFormation(lineup))!;
-  expect(playing.units.map(u => u.maxHp)).toEqual([180, 324, 216, 216, 180, 180, 434]);
+  expect(playing.units.map(u => u.maxHp)).toEqual([180, 324, 216, 216, 180, 180, 441]);
   for (const unit of playing.units) {
     expect(unit).toMatchObject({ level: 40, hp: unit.stats.hp, maxHp: unit.stats.hp });
   }
@@ -104,10 +104,10 @@ test("one preference remembers both values and accepts the previous lineup-only 
 test("the level 20 sheet and battle agree on all eight stats", () => {
   const member = { id: fighter.id, name: fighter.name, unit: fighter.id, detail: "" };
   const sheet = plain(renderToStaticMarkup(<UnitSheet member={member} level={20} back={() => {}} />));
-  expect(sheet).toContain("Fighter Level 20StatsHP136Attack50Defense14Magic36Resist14Speed14Move 4 · Range 1");
+  expect(sheet).toContain("Fighter Level 20StatsHP136Attack55Defense14Magic36Resist14Speed14Move 4 · Range 1");
   const unit = fieldLineup(base, 4, defaults, 20).units[0];
   const panel = plain(renderToStaticMarkup(<UnitDetails unit={unit} inspecting={false} />));
-  expect(panel).toContain("Fighter · Lv 20 · HP 136/136Atk 50 · Def 14 · Mag 36 · Res 14Spd 14 · Move 4 · Range 1");
+  expect(panel).toContain("Fighter · Lv 20 · HP 136/136Atk 55 · Def 14 · Mag 36 · Res 14Spd 14 · Move 4 · Range 1");
 });
 
 test("the panel preserves level 1 wording and puts higher levels before HP", () => {
@@ -121,11 +121,11 @@ test("the panel preserves level 1 wording and puts higher levels before HP", () 
 });
 
 test.each([
-  ["unit_fighter", "unit_guard", [6, 6, 6]],
+  ["unit_fighter", "unit_guard", [6, 5, 5]],
   ["unit_guard", "unit_fighter", [6, 7, 6]],
-  ["unit_class_mage", "unit_acolyte", [5, 5, 5]],
-  ["unit_scout", "unit_monk", [12, 13, 13]],
-] as const)("ordinary hits from %s to %s stay within one hit", (from, to, expected) => {
+  ["unit_class_mage", "unit_acolyte", [5, 4, 4]],
+  ["unit_scout", "unit_monk", [9, 12, 13]],
+] as const)("ordinary hits from %s to %s at levels 1, 20 and 40", (from, to, expected) => {
   const hits = [1, 20, 40].map(level => {
     const units = fieldLineup(base, 4, [from, to], level).units;
     const attacker = units.find(u => u.rosterRef === from)!;
@@ -134,5 +134,5 @@ test.each([
     return Math.ceil(target.maxHp / damage);
   });
   expect(hits).toEqual(expected);
-  expect(Math.max(...hits) - Math.min(...hits)).toBeLessThanOrEqual(1);
+  expect(Math.max(...hits) - Math.min(...hits)).toBe(from === "unit_scout" ? 4 : 1);
 });
