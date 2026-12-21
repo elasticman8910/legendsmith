@@ -29,7 +29,7 @@ test("training and whole body HP must be present together and Move and Range can
   expect(rosterSchema.safeParse({ ...roster, schema_version: "1.8" }).success).toBe(false);
 });
 
-test("all twelve presets reproduce every level 1 stat from roster 1.8", () => {
+test("all twelve presets match their expected level 1 stats", () => {
   const party = partyAt(1);
   expect(party.map(u => u.rosterRef)).toEqual(candidates);
   expect(party.map(({ stats: s }) => [s.hp, s.attack, s.magic, s.defense, s.resistance, s.speed, s.move, s.range]))
@@ -37,8 +37,8 @@ test("all twelve presets reproduce every level 1 stat from roster 1.8", () => {
       [60, 22, 16, 6, 6, 6, 4, 1], [60, 19, 16, 6, 6, 9, 4, 1],
       [60, 16, 16, 12, 6, 6, 3, 1], [90, 16, 16, 9, 6, 6, 3, 1],
       [50, 16, 16, 6, 6, 12, 5, 1], [50, 19, 16, 6, 6, 9, 5, 1],
-      [50, 16, 22, 6, 6, 6, 3, 3], [50, 16, 19, 6, 6, 9, 3, 3],
-      [50, 16, 16, 6, 12, 6, 3, 3], [50, 16, 19, 6, 9, 6, 3, 3],
+      [50, 16, 22, 6, 6, 6, 3, 2], [50, 16, 19, 6, 6, 9, 3, 2],
+      [50, 16, 16, 6, 12, 6, 3, 2], [50, 16, 19, 6, 9, 6, 3, 2],
       [120, 16, 16, 6, 6, 6, 3, 1], [90, 16, 16, 9, 6, 6, 3, 1],
     ]);
   for (const unit of party) {

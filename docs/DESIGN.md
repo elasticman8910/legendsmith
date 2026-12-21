@@ -105,9 +105,9 @@ Scout and Attack Scout can spend an action on Stealth, with a one-turn cooldown.
 
 When no attack is available, an enemy Scout hides after moving if ready. An enemy Monk starts Recovery under the same conditions at half HP or less. If all standing opponents are hidden, enemies approach the nearest one and wait.
 
-The roster’s `attack_type` defaults to physical. The new Mage and Acolyte use magic basic attacks, comparing Magic against Resistance with the usual damage floor and shot rules.
+The roster’s `attack_type` defaults to physical. Mage, Speed Mage, Acolyte and Magic Acolyte have range 2 with their staffs. They use Magic against Resistance with the usual damage floor and shot rules. Flame Cross still reaches four tiles and Mend one. The original Mage is unchanged.
 
-With `second_hit` on, a faster unit can strike twice with an ordinary physical attack at any range. If the target survives the first hit, the second deals a share of Attack minus Defense equal to the attacker’s exact Speed divided by the actual target’s exact Speed minus one, limited to 0–100%. Use both unrounded speeds after training. Round halves up and skip nonpositive damage. Apply the channeling penalty separately to each hit. The two hits spend one action. The preview and Latest show both amounts. A gold ×2 marks double hits while aiming. Each hit and heal shows its own number without delaying play. Enemies consider the combined damage. Magic attacks, skills and items never earn a second hit.
+With `second_hit` on, a faster unit can strike twice with an ordinary physical or magic attack at any legal range. If the target survives the first hit, the second deals a share of Attack minus Defense for physical attacks or Magic minus Resistance for magic attacks. The share equals the attacker’s exact Speed divided by the actual target’s exact Speed minus one, limited to 0–100%. Use both unrounded speeds after training. Round halves up and skip nonpositive damage. Apply the channeling penalty separately to each hit. The two hits spend one action. The preview and Latest show both amounts. A gold ×2 marks double hits while aiming. Each hit and heal shows its own number without delaying play. Enemies consider the combined damage. Raise Shield leaves both magic hits unchanged. Skills and items never earn a second hit.
 
 ### Turn order
 

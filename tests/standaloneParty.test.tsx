@@ -25,12 +25,12 @@ test.each([
   ["unit_fighter_speed", "Speed Fighter", "FIs", "speed", 60, 60, 19, 16, 6, 6, 6, 4, 1],
   ["unit_guard_hp", "HP Guard", "GUh", "hp", 60, 60, 16, 16, 9, 6, 6, 3, 1],
   ["unit_scout_attack", "Attack Scout", "SCa", "attack", 50, 50, 16, 16, 6, 6, 9, 5, 1],
-  ["unit_mage_speed", "Speed Mage", "MAs", "speed", 50, 50, 16, 19, 6, 6, 6, 3, 3],
-  ["unit_acolyte_magic", "Magic Acolyte", "ACm", "magic", 50, 50, 16, 16, 6, 9, 6, 3, 3],
+  ["unit_mage_speed", "Speed Mage", "MAs", "speed", 50, 50, 16, 19, 6, 6, 6, 3, 2],
+  ["unit_acolyte_magic", "Magic Acolyte", "ACm", "magic", 50, 50, 16, 16, 6, 9, 6, 3, 2],
   ["unit_monk_defense", "Defense Monk", "MOd", "defense", 60, 90, 16, 16, 6, 6, 6, 3, 1],
 ] as const)("roster and board label for %s", (id, name, code, training, body_hp, hp, attack, magic, defense, resistance, speed, move, range) => {
   expect(roster.units.find(u => u.id === id)).toEqual({
-    id, name, training, body_hp, role: range === 3 ? "caster" : "melee", attack_type: range === 3 ? "magic" : "physical",
+    id, name, training, body_hp, role: range === 2 ? "caster" : "melee", attack_type: range === 2 ? "magic" : "physical",
     skills: {
       unit_fighter_speed: ["sweep"], unit_guard_hp: ["guard_bash", "raise_shield"], unit_scout_attack: ["stealth"],
       unit_mage_speed: ["flame_cross"], unit_acolyte_magic: ["mend"], unit_monk_defense: ["recovery"],

@@ -101,13 +101,13 @@
       "id": "unit_class_mage", "name": "Mage", "role": "caster",
       "attack_type": "magic", "skills": ["flame_cross"],
       "training": "magic", "body_hp": 50,
-      "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 3, "range": 3, "magic": 19, "resistance": 6, "speed": 6}
+      "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 3, "range": 2, "magic": 19, "resistance": 6, "speed": 6}
     },
     {
       "id": "unit_acolyte", "name": "Acolyte", "role": "caster",
       "attack_type": "magic", "skills": ["mend"],
       "training": "resistance", "body_hp": 50,
-      "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 3, "range": 3, "magic": 16, "resistance": 9, "speed": 6}
+      "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 3, "range": 2, "magic": 16, "resistance": 9, "speed": 6}
     },
     {
       "id": "unit_monk", "name": "Monk", "role": "melee",
@@ -137,13 +137,13 @@
       "id": "unit_mage_speed", "name": "Speed Mage", "role": "caster",
       "attack_type": "magic", "skills": ["flame_cross"],
       "training": "speed", "body_hp": 50,
-      "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 3, "range": 3, "magic": 19, "resistance": 6, "speed": 6}
+      "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 3, "range": 2, "magic": 19, "resistance": 6, "speed": 6}
     },
     {
       "id": "unit_acolyte_magic", "name": "Magic Acolyte", "role": "caster",
       "attack_type": "magic", "skills": ["mend"],
       "training": "magic", "body_hp": 50,
-      "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 3, "range": 3, "magic": 16, "resistance": 9, "speed": 6}
+      "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 3, "range": 2, "magic": 16, "resistance": 9, "speed": 6}
     },
     {
       "id": "unit_monk_defense", "name": "Defense Monk", "role": "melee",

@@ -155,7 +155,7 @@ test("a hidden opponent on a channel centre allows ground targeting only", () =>
 
 test("hidden units block movement but do not intercept", () => {
   const s = endPhase(hidden());
-  Object.assign(unit(s, "enemy_mage"), { row: 9, column: 7 });
+  Object.assign(unit(s, "enemy_mage"), { row: 9, column: 6 });
   Object.assign(unit(s, "mage"), { row: 0, column: 9 });
   unit(s, "enemy_mage").stats.move = 3;
   expect(previewAttack(s, "enemy_mage", "guard")?.hit.id).toBe("guard");
