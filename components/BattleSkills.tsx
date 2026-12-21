@@ -1,3 +1,4 @@
+import { HitRow } from "./AreaHits";
 import { castingMoves } from "../src/engine/core/actionReach";
 import { mendText, pushText, label, objectName, skillsTitle, skillText, recovery, deathText } from "../src/translate/battleWords";
 import { recoveryAmount } from "../src/engine/core/status";
@@ -6,7 +7,7 @@ import type { BattleState, BattleUnit } from "../src/engine/core/battleState";
 import { itemsById } from "../src/translate/itemRegistry";
 import { itemStatus, previewSkill, skillStatus } from "../src/engine/core/skills";
 import { ShieldNote } from "./Shield";
-import { Badge, Icon } from "./BattleIcon";
+import { Icon } from "./BattleIcon";
 
 type ListProps = {
   state: BattleState; user: BattleUnit; choose: (id: string) => void; cancel: () => void;
@@ -58,14 +59,25 @@ export function cooldownText(turns: number) {
   return `Unavailable for ${turns} ${turns === 1 ? "turn" : "turns"} after this.`;
 }
 
-export function SkillPanel({ state, user, actionId, item, preview }: {
+type SkillPanelProps = {
   state: BattleState; user: BattleUnit; actionId: string; item: boolean; preview: ReturnType<typeof previewSkill>;
-}) {
+};
+
+export function SkillPanel(props: SkillPanelProps) {
+  if (!props.preview) return <SkillDetails {...props} />;
+  const { preview } = props;
+  return <div className={`attack-preview single-preview skill-preview${preview.friendly ? " warning" : preview.damage ? "" : " help"}`} aria-live="polite">
+    <SkillDetails {...props} />
+    <HitRow preview={preview} rule={props.state.rules.defeat_rule} />
+  </div>;
+}
+
+function SkillDetails({ state, user, actionId, item, preview }: SkillPanelProps) {
   const skill = item ? itemsById.get(actionId)! : user.skills.find(s => s.id === actionId)!;
   if (!preview) return <div className="attack-preview help">{skill.name}<br />Choose a marked target.</div>;
   const { hit, aimed, friendly, damage, targetHpAfter, result } = preview;
   if ("cooldown" in skill && (skill.effect.type === "recovery" || skill.effect.type === "stealth")) {
-    return <div className="attack-preview" aria-live="polite">
+    return <div>
       <b>{skill.name}</b>
       <div>{skill.effect.type === "recovery"
         ? `Heal ${recoveryAmount(user.maxHp, skill.effect.fraction)} HP next turn, then half as much each turn.`
@@ -82,7 +94,7 @@ export function SkillPanel({ state, user, actionId, item, preview }: {
   if (after.defeated && hit.downCount === 1) consequence = " · dies immediately";
   if ("silence" in skill && skill.silence) {
     const broken = hit.skills.find(s => s.id === hit.channel?.skillId);
-    return <div className={friendly ? "attack-preview warning" : "attack-preview"} aria-live="polite">
+    return <div>
       <b>{skillText(label(user.name), skill.name, label(aimed.name), false)}: −{damage}{shield}</b>
       <div>{hit !== aimed && "Hits " + objectName(label(hit.name)) + " instead · "}
         {consequence ? consequence.slice(3) : "Silenced next turn"}{broken && " · Breaks " + broken.name}</div>
@@ -93,20 +105,17 @@ export function SkillPanel({ state, user, actionId, item, preview }: {
     const title = skill.push ? skillText(label(user.name), skill.name, label(aimed.name), false)
       : mendText(label(user.name), skill.name, label(hit.name));
     const detail = skill.push ? pushText(damage, moved) : `Heals ${targetHpAfter - hit.hp}`;
-    return <div className={friendly ? "unit-info warning" : "unit-info"} aria-live="polite">
-      <Badge unit={user} />
-      <div>
-        <b>{title}</b>
-        <div>{friendly && "Warning: an ally will be hit! "}{detail}{consequence}{shield}</div>
-        <div className="stats">{label(hit.name)} {hit.hp} to {targetHpAfter} HP. {cooldownText(skill.cooldown)}</div>
-      </div>
+    return <div>
+      <b>{title}</b>
+      <div>{friendly && "Warning: an ally will be hit! "}{detail}{consequence}{shield}</div>
+      <div className="stats">{label(hit.name)} {hit.hp} to {targetHpAfter} HP. {cooldownText(skill.cooldown)}</div>
     </div>;
   }
   const effect = damage
     ? `${damage} damage · ${targetHpAfter} HP${consequence}`
     : `${recovery(label(hit.name), skill.effect.type === "revive")} with ${targetHpAfter}/${hit.maxHp} HP.`;
   return (
-    <div className={`attack-preview skill-preview ${friendly ? "warning" : damage ? "" : "help"}`} aria-live="polite">
+    <div>
       {friendly && <strong>Warning: an ally will be hit!</strong>}
       <b>{skillText(label(user.name), skill.name, label(aimed.name), user === aimed)}</b>
       <div>{hit !== aimed && `Hits ${objectName(label(hit.name))} instead · `}{effect}{shield}</div>

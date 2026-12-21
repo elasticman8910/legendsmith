@@ -1,3 +1,4 @@
+import { attackUnit } from "../src/engine/core/combat";
 import { canTarget } from "../src/engine/core/status";
 import { onBoard, type BattleState, type Tile } from "../src/engine/core/battleState";
 import { previewArea } from "../src/engine/core/area";
@@ -10,6 +11,21 @@ export type { ActionFocus };
 
 export type TargetTap = GridTap & { previewed?: boolean };
 type Result = { state: BattleState; focus: ActionFocus | null; previousTap: TargetTap | null };
+
+// Consume the whole pair, even when its first tap only opened the preview.
+function targetGesture(same: boolean, tap: GridTap | null, previous: TargetTap | null) {
+  if (same && tap && isDoubleTap(previous, tap, DOUBLE_TAP_MS)) {
+    return { confirm: !!previous?.previewed, previousTap: null };
+  }
+  return { confirm: false, previousTap: tap && { ...tap, previewed: same } };
+}
+
+export function attackTap(state: BattleState, kind: "attack" | "shortcut" | "approach",
+  previewId: string | null, aimedId: string, tap: GridTap, previous: TargetTap | null) {
+  const { confirm, previousTap } = targetGesture(previewId === aimedId, tap, previous);
+  return { state: confirm ? attackUnit(state, aimedId) : state,
+    focus: confirm ? null : { kind, id: aimedId }, previousTap };
+}
 
 export function cancelAction(state: BattleState, focus: ActionFocus): Result {
   const empty = focus.kind === "area"
@@ -43,11 +59,8 @@ export function actionTap(state: BattleState, focus: ActionFocus, tile: Tile & {
   const tap = time === undefined ? null : { ...position, time };
   const target = state.units.find(u => onBoard(u) && sameTile(u, tile));
   const same = focus.kind === "area" ? !!focus.centre && sameTile(focus.centre, tile) : focus.id === target?.id;
-  // Consume pairs, including the pair that first opened or changed the preview.
-  if (same && tap && isDoubleTap(previous, tap, DOUBLE_TAP_MS)) {
-    return previous?.previewed ? confirmAction(state, focus) : { state, focus, previousTap: null };
-  }
-  const previousTap = tap && { ...tap, previewed: same };
+  const { confirm, previousTap } = targetGesture(same, tap, previous);
+  if (confirm) return confirmAction(state, focus);
   if (same) return { state, focus, previousTap };
 
   const move = castingMoves(state, focus.actionId, focus.kind === "item").find(m => sameTile(m.target, tile));
