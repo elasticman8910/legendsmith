@@ -9,7 +9,7 @@ export function PromotionPanel({ id, stats, level, choice }: {
 }) {
   const promotion = promotionFor(id);
   if (!promotion) return null;
-  const { name, skill, needs, original } = promotion;
+  const { name, skills, needs, original } = promotion;
   function chip(label: string, value: number, minimum: number) {
     return <span className={value >= minimum ? "met" : ""}>
       {label} {value} <small>needs {minimum}</small>{value >= minimum && " ✓"}
@@ -22,7 +22,7 @@ export function PromotionPanel({ id, stats, level, choice }: {
       <button onClick={choice.toggle}>Undo</button>
     </div> : <>
       <b>{name}</b>
-      <p>Gains <b>{skill.name}</b> · {skill.description}</p>
+      {skills.map(skill => <p key={skill.id}>Gains <b>{skill.name}</b> · {skill.description}</p>)}
       <div className="requirements">
         {chip("Level", level, needs.level)}
         {chip(statNames[needs.stat], stats[needs.stat], needs.value)}

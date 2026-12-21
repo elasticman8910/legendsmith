@@ -157,6 +157,17 @@ export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, ins
     return;
   }
   tokenBody(ctx, unit, finished, inspected);
+  if (unit.wallBonus) {
+    ctx.save();
+    ctx.translate(96, 74);
+    ctx.fillStyle = "#a8d9ff";
+    ctx.strokeStyle = "#101522";
+    ctx.lineWidth = 4;
+    const wall = new Path2D("M-18 14V-14H-9V-5H-4V-14H4V-5H9V-14H18V14Z");
+    ctx.fill(wall);
+    ctx.stroke(wall);
+    ctx.restore();
+  }
   if (unit.sunderedUntil) {
     ctx.save();
     // Leave the upper left check visible when the unit also has a stance.

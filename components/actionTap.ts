@@ -73,7 +73,7 @@ export function actionTap(state: BattleState, focus: ActionFocus, tile: Tile & {
     return { state, focus: { ...focus, centre: valid ? position : null, ask: undefined }, previousTap };
   }
   const effect = focus.kind === "skill" && user.skills.find(s => s.id === focus.actionId)?.effect.type;
-  if (effect === "recovery" || effect === "stealth") return { state, focus, previousTap: null };
+  if (effect === "wall" || effect === "recovery" || effect === "stealth") return { state, focus, previousTap: null };
   const action = focus.kind === "item" ? previewItem : previewSkill;
   const preview = target && action(state, focus.actionId, target.id);
   return { state, focus: { ...focus, id: preview ? target.id : null }, previousTap };

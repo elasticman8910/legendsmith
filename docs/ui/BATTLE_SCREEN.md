@@ -63,6 +63,12 @@ Keep silence and reduced down count visible together, with all six actions above
 
 ## Lab promotions
 
+Assassin (AS) and Attack Assassin (ASa) list Backstab as a passive without a button or cooldown. A small gold rear marker appears beside any ×2 badge when the shot or strike arrives through a rear square. Previews include the bonus on each hit.
+
+Bulwark (BU) and HP Bulwark (BUh) keep Raise Shield on the left of the Wait card. Hold the Line sits on the right and Wait spans the row below. Both shield options use the same arrows, Confirm and double tap, including direction pad Select. Hold the Line uses the guard pose and steel arc. The shield front stays blue while aiming or inspecting. Dashed gold edges mark the three allied held squares and red edges mark enemy holds until they end.
+
+Shield Wall previews the bonus and names the recipients. A guard pose and simultaneous steel pulses mark the cast. Each recipient gets a battlement badge and the panel shows its updated Defense and Wall bonus. Wait still offers both shield options after casting.
+
 Use the promoted name throughout formation and battle, including the Enemy prefix. Slayer uses SL, Speed Slayer SLs, Juggernaut JU and Defense Juggernaut JUd. Sundered units have a cracked shield badge and a “Sundered · Defense halved” line with the effective Defense shown in the stats. The ordinary single-target hit row previews each strike. Sunder and Body Slam strike with a steel burst on the target and a light or strong shake respectively.
 
 ## The board

@@ -1,4 +1,4 @@
-import { previewSkillById, skillOptions } from "./skills";
+import { previewSkillById, skillOptions, wallGroup } from "./skills";
 import { shieldOnEnemyWait } from "./shield";
 import { safePositions, spellAction } from "./enemyChannel";
 import { beginChannel } from "./channel";
@@ -217,7 +217,12 @@ export function nextEnemyAction(state: BattleState): BattleState {
 }
 
 function finishTurn(moved: BattleState, id: string): BattleState {
-  const unit = moved.units.find(u => u.id === id)!;
+  let unit = moved.units.find(u => u.id === id)!;
+  const wall = unit.skills.find(s => s.effect.type === "wall");
+  if (wall && !unit.hasAttacked && wallGroup(moved, unit).length > 1) {
+    moved = previewSkillById(moved, id, wall.id, id)?.result ?? moved;
+    unit = moved.units.find(u => u.id === id)!;
+  }
   const guarded = shieldOnEnemyWait(moved, unit);
   if (guarded !== moved) return guarded;
   const units = moved.units.map(unit =>

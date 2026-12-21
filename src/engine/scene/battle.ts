@@ -1,6 +1,6 @@
 import { castingMoves } from "../core/actionReach";
 import type { Facing } from "../core/facing";
-import { markTarget, shieldFront, shieldArrows, tintTiles, highlightArea, atTile, drawNotch, drawRoute } from "./tileArt";
+import { markTarget, showHolds, shieldFront, shieldArrows, tintTiles, highlightArea, atTile, drawNotch, drawRoute } from "./tileArt";
 import { areaHits, areaTiles, areaCentres } from "../core/area";
 import { itemOptions, skillOptions } from "../core/skills";
 import { inspectionArea } from "../core/boardReach";
@@ -11,7 +11,7 @@ import { GRID } from "../core/placeUnits";
 import { onBoard, type BattleState, type Tile } from "../core/battleState";
 import { channelMarks } from "../core/channel";
 import { hatch, clock, origin } from "./channelArt";
-import { doubleBadge, doubleTargets, markPush } from "./feedback";
+import { doubleBadge, doubleTargets, markPush, rearBadge, rearTargets } from "./feedback";
 import { width, height, squareToScreen, tileCentre, tileSize } from "./projection";
 import { MotionBoard } from "./motion";
 import { motionScale, type Motion } from "./playback";
@@ -24,7 +24,7 @@ export type ActionFocus = { beforeMove?: BattleState } & (
 
 export type UnitFocus =
   | { kind: "wait"; id: string }
-  | { kind: "shield"; id: string; facing: Facing }
+  | { kind: "shield"; id: string; facing: Facing; hold?: boolean }
   | { kind: "formation"; id: string | null; zone: Tile[] }
   | { kind: "inspect" | "shortcut"; id: string }
   | { kind: "attack" | "skills" | "items"; id: string | null }
@@ -190,6 +190,7 @@ class BattleScene extends Phaser.Scene {
     const viewed = state.units.find(u => u.id === (inspection ?? focus?.id));
     if (directing && selected) shieldFront(ctx, selected, focus.facing);
     else if (viewed?.shield) shieldFront(ctx, viewed, viewed.facing);
+    showHolds(ctx, state, directing && focus.hold && selected ? { ...selected, facing: focus.facing } : undefined);
     if (focus?.kind === "approach" && selected?.movedFrom) atTile(ctx, selected.movedFrom, () => origin(ctx));
     this.motion.view.draw(ctx, this.notches, state, inspection, forming, marks.map(m => m.centre),
       directing ? focus.facing : undefined);
@@ -251,7 +252,7 @@ class BattleScene extends Phaser.Scene {
       const targets = focus?.kind === "item" ? itemOptions : skillOptions;
       const options = skill ? targets(state, selected.id, focus.actionId) : attackOptions(state, selected.id);
       const chosen = aiming && options.find(option => option.aimed.id === focus.id);
-      const self = action?.effect.type === "recovery" || action?.effect.type === "stealth";
+      const self = action?.effect.type === "wall" || action?.effect.type === "recovery" || action?.effect.type === "stealth";
       for (const { aimed } of options) {
         if (self || aimed.stealth?.hidden) continue;
         const friendly = aimed.faction === selected.faction;
@@ -276,6 +277,7 @@ class BattleScene extends Phaser.Scene {
       }
       if (!skill && focus?.kind !== "skills" && focus?.kind !== "items") {
         const hits = options.filter(o => o.aimed.faction !== selected.faction || focus?.kind === "attack");
+        for (const unit of rearTargets(selected, hits)) atTile(ctx, unit, () => rearBadge(ctx, unit));
         for (const unit of doubleTargets(state, selected, hits.map(o => o.hit))) {
           atTile(ctx, unit, () => doubleBadge(ctx, unit));
         }

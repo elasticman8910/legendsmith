@@ -33,7 +33,9 @@ export type BattleUnit = {
   sunderedUntil?: BattleState["phase"];
   silencePhases?: number;
   recovery?: number;
-  shield?: { fraction: number; priorFacing: Facing };
+  wallBonus?: number;
+  castWall?: boolean;
+  shield?: { holding?: boolean; fraction: number; priorFacing: Facing };
   stealth?: { hidden: boolean; bonus: number };
   // An entry blocks this phase. Its value counts additional unavailable own turns.
   cooldowns: Record<string, number>;

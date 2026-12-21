@@ -1,4 +1,4 @@
-import { faceToward, frontTiles } from "./facing";
+import { faceToward, frontTiles, rearTiles } from "./facing";
 import { canTarget, silence, clearOnFall } from "./status";
 import type { Item } from "../../translate/itemRegistry";
 import type { Skill } from "../../translate/skillRegistry";
@@ -85,7 +85,8 @@ type DamageEffect = Extract<Skill["effect"], { type: "damage" }>;
 
 // Battle modifiers are already included in the displayed Defense.
 export function effectiveDefense(unit: BattleUnit) {
-  return unit.sunderedUntil ? Math.round(unit.stats.defense / 2) : unit.stats.defense;
+  const defense = unit.stats.defense + (unit.wallBonus ?? 0);
+  return unit.sunderedUntil ? Math.round(defense / 2) : defense;
 }
 
 function damageBeforeChannel(user: BattleUnit, target: BattleUnit, effect: DamageEffect): number {
@@ -107,13 +108,25 @@ function applyChannelPenalty(target: BattleUnit, damage: number) {
 }
 
 // Intercepted shots keep the original path up to the actual hit.
-function shieldFraction(user: Tile, hit: BattleUnit, aim: Tile) {
-  if (!hit.shield) return 1;
+function attackOrigin(user: Tile, hit: Tile, aim: Tile) {
   let source = user;
   for (const tile of shotPath(user, aim)) {
     if (distance(tile, hit) === 0) break;
     source = tile;
   }
+  return source;
+}
+
+export function rearBonus(user: BattleUnit, hit: BattleUnit, aim: Tile = hit) {
+  const passive = user.skills.find(s => s.effect.type === "backstab");
+  if (passive?.effect.type !== "backstab") return 0;
+  const source = attackOrigin(user, hit, aim);
+  return rearTiles(hit).some(t => distance(t, source) === 0) ? passive.effect.bonus : 0;
+}
+
+function shieldFraction(user: Tile, hit: BattleUnit, aim: Tile) {
+  if (!hit.shield) return 1;
+  const source = attackOrigin(user, hit, aim);
   return frontTiles(hit).some(t => distance(t, source) === 0) ? hit.shield.fraction : 1;
 }
 
@@ -122,7 +135,7 @@ function applyShield(target: BattleUnit, base: number, fraction: number) {
 }
 
 export function skillImpact(user: BattleUnit, hit: BattleUnit, effect: DamageEffect, aim: Tile = hit) {
-  const base = damageBeforeChannel(user, hit, effect);
+  const base = Math.round(damageBeforeChannel(user, hit, effect) * (1 + rearBonus(user, hit, aim)));
   const fraction = "magic" in effect ? 1 : shieldFraction(user, hit, aim);
   const damage = applyShield(hit, base, fraction);
   const comparison = fraction < 1 ? { unshieldedDamage: applyChannelPenalty(hit, base) } : {};
@@ -136,16 +149,17 @@ export function secondHitStrength(speed: number, targetSpeed: number) {
 
 export function hitResult(attacker: BattleUnit, target: BattleUnit, secondHit = false, aim: Tile = target) {
   const fraction = attacker.attackType === "magic" ? 1 : shieldFraction(attacker, target, aim);
-  const result = strikes(attacker, target, secondHit, fraction);
+  const bonus = rearBonus(attacker, target, aim) +
+    (attacker.stealth && !attacker.stealth.hidden ? attacker.stealth.bonus : 0);
+  const result = strikes(attacker, target, secondHit, fraction, bonus);
   if (fraction === 1) return result;
-  const normal = strikes(attacker, target, secondHit, 1);
+  const normal = strikes(attacker, target, secondHit, 1, bonus);
   return { ...result, unshieldedDamage: normal.damage + (normal.secondDamage ?? 0) };
 }
 
-function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, fraction: number):
+function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, fraction: number, bonus: number):
   ReturnType<typeof skillImpact> & { secondDamage?: number } {
   const magic = attacker.attackType === "magic";
-  const bonus = attacker.stealth && !attacker.stealth.hidden ? attacker.stealth.bonus : 0;
   const strike = (base: number) => applyShield(target, Math.round(base * (1 + bonus)), fraction);
   const damage = strike(damageBeforeChannel(attacker, target, magic
     ? { type: "damage", magic: true, power: 0 } : { type: "damage", bonus: 0 }));
@@ -217,8 +231,9 @@ export function dealDamage(state: BattleState, attackerId: string, aimedId: stri
 // Attacks, skills and items share the same action slot, commitment and movement rules.
 export function spendAction(state: BattleState, attackerId: string, aim: Tile, action?: Skill | Item, resolve = true): BattleState {
   const attacker = state.units.find(unit => unit.id === attackerId)!;
-  const finished = attacker.hasMoved || state.rules.action_order === "move_then_attack";
-  const cooldowns = action && "cooldown" in action
+  const wall = action?.effect.type === "wall";
+  const finished = !wall && (attacker.hasMoved || state.rules.action_order === "move_then_attack");
+  const cooldowns = action && "cooldown" in action && action.cooldown !== undefined
     ? { ...attacker.cooldowns, [action.id]: action.cooldown } : attacker.cooldowns;
   const units = state.units.map(unit => unit === attacker
     ? { ...unit, facing: faceToward(unit, aim, unit.facing), cooldowns, hasAttacked: true, hasActed: finished, movedFrom: null,
@@ -231,7 +246,7 @@ export function spendAction(state: BattleState, attackerId: string, aim: Tile, a
   if (selectedUnitId && !isInBattle(result.units.find(unit => unit.id === selectedUnitId)!)) {
     return { ...result, selectedUnitId: null };
   }
-  if (attacker.faction === "ally" && !finished && !result.outcome && reachableTiles(result, attackerId).length === 0) {
+  if (!wall && attacker.faction === "ally" && !finished && !result.outcome && reachableTiles(result, attackerId).length === 0) {
     return { ...waitUnit(result), undoableUnitId: null };
   }
   return result;

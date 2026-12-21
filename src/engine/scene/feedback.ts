@@ -1,7 +1,7 @@
 import type Phaser from "phaser";
 import { anchor, height, squareToScreen } from "./projection";
 import { GRID } from "../core/placeUnits";
-import { hitResult, pushPlan, skillImpact } from "../core/combat";
+import { rearBonus, hitResult, pushPlan, skillImpact } from "../core/combat";
 import { onBoard, type BattleState, type BattleUnit } from "../core/battleState";
 import type { Skill } from "../../translate/skillRegistry";
 import { roundedRect } from "./roundedRect";
@@ -11,6 +11,23 @@ type Context = CanvasRenderingContext2D;
 export function doubleTargets(state: BattleState, user: BattleUnit, hits: BattleUnit[]) {
   if (!state.rules.second_hit) return [];
   return [...new Set(hits)].filter(hit => !hit.stealth?.hidden && hitResult(user, hit, true).secondDamage);
+}
+
+export function rearTargets(user: BattleUnit, options: { aimed: BattleUnit; hit: BattleUnit }[]) {
+  return [...new Set(options.filter(({ aimed, hit }) =>
+    !hit.stealth?.hidden && rearBonus(user, hit, aimed) > 0).map(o => o.hit))];
+}
+
+export function rearBadge(ctx: Context, unit: BattleUnit) {
+  ctx.translate(unit.column === 0 ? 99 : 78, unit.row === 0 ? 100 : -5);
+  ctx.beginPath();
+  ctx.arc(0, 0, 19, 0, Math.PI * 2);
+  ctx.fillStyle = "#e6b85c";
+  ctx.fill();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = "#0b0c11";
+  ctx.stroke();
+  ctx.stroke(new Path2D("M-10 7L0 -5L10 7M-11 -11H11"));
 }
 
 export function doubleBadge(ctx: Context, unit: BattleUnit) {

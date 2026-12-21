@@ -4,7 +4,7 @@ const color = z.enum(["fire", "heal", "steel", "shadow", "arcane", "gold"]);
 const effect = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("projectile"), color, style: z.enum(["arrow", "bolt", "orb"]) }),
   z.strictObject({ type: z.literal("burst"), color }),
-  z.strictObject({ type: z.literal("pulse"), color, on: z.enum(["user", "target"]) }),
+  z.strictObject({ type: z.literal("pulse"), color, on: z.enum(["user", "target", "group"]) }),
   z.strictObject({ type: z.literal("arc"), color }),
   z.strictObject({ type: z.literal("shake"), style: z.enum(["light", "strong"]) }),
   z.strictObject({ type: z.literal("shove") }),

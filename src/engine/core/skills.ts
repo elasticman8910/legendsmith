@@ -1,16 +1,24 @@
 import { itemsById, type Item } from "../../translate/itemRegistry";
 import { isInBattle, type BattleState, type BattleUnit } from "./battleState";
-import { attackOptions, dealDamage, distance, skillImpact, spendAction } from "./combat";
+import { attackOptions, dealDamage, distance, effectiveDefense, skillImpact, spendAction } from "./combat";
 import type { Skill } from "../../translate/skillRegistry";
+
+export function wallGroup(state: BattleState, user: BattleUnit) {
+  return state.units.filter(u => u.faction === user.faction && isInBattle(u) && distance(user, u) <= 1);
+}
+
+export function wallBonus(user: BattleUnit, fraction: number) {
+  return Math.round(effectiveDefense(user) * fraction);
+}
 
 export function skillOptions(state: BattleState, userId: string, skillId: string) {
   const user = state.units.find(unit => unit.id === userId);
   const skill = user?.skills.find(s => s.id === skillId);
-  if (!user || !skill || skill.end_turn || skill.area || state.phase !== user.faction || user.channel || user.silencePhases || state.outcome ||
+  if (!user || !skill || skill.effect.type === "backstab" || skill.end_turn || skill.area || state.phase !== user.faction || user.channel || user.silencePhases || state.outcome ||
     !isInBattle(user) || user.hasActed || user.hasAttacked || Object.hasOwn(user.cooldowns, skillId)) return [];
 
   if (skill.effect.type === "recovery" && user.recovery) return [];
-  if (skill.effect.type === "recovery" || skill.effect.type === "stealth") return [{ aimed: user, hit: user }];
+  if (skill.effect.type === "wall" || skill.effect.type === "recovery" || skill.effect.type === "stealth") return [{ aimed: user, hit: user }];
   if (skill.effect.type === "damage") {
     const enemyOnly = skill.silence || skill.sunder || "current_hp" in skill.effect;
     return attackOptions(state, userId, skill.range)
@@ -56,7 +64,15 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
   if (!option) return null;
   const { aimed, hit } = option;
   const effect = skill.effect;
-  if (effect.type === "shield") return null;
+  if (effect.type === "shield" || effect.type === "backstab") return null;
+  if (effect.type === "wall") {
+    const bonus = wallBonus(user, effect.fraction);
+    const affected = wallGroup(state, user);
+    const units = state.units.map(u => affected.includes(u)
+      ? { ...u, wallBonus: Math.max(u.wallBonus ?? 0, bonus), ...(u === user && { castWall: true }) } : u);
+    const result = spendAction({ ...state, units }, userId, user, skill);
+    return { skill, user, aimed, hit, targetHpAfter: user.hp, damage: 0, defeats: false, friendly: false, result };
+  }
   if (effect.type === "damage") {
     const impact = skillImpact(user, hit, effect, aimed);
     // Include resolution so a last defender dying or a target fleeing is visible before Confirm.
@@ -83,6 +99,7 @@ function previewSupport(state: BattleState, user: BattleUnit, hit: BattleUnit, s
   const units = state.units.map(unit => unit === hit ? {
     ...unit, hp: targetHpAfter,
     ...(type === "revive" && {
+      ...(hit.castWall && { castWall: undefined }),
       downed: false, hasActed: false, hasMoved: false, hasAttacked: false, movedFrom: null,
       facingBeforeMove: undefined,
     }),
