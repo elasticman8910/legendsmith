@@ -2,6 +2,7 @@ import type { BattleState, BattleUnit, Tile } from "../core/battleState";
 import { dragMove, extendRoute, sameTile } from "../core/movement";
 
 export type GridPress = {
+  skipped?: boolean;
   origin: Tile;
   time: number;
   mover?: BattleUnit;
@@ -18,6 +19,7 @@ export function trackPress(state: BattleState, press: GridPress, tile: Tile): Gr
 }
 
 export function releasePress(state: BattleState, press: GridPress, tile: Tile | null) {
+  if (press.skipped) return { tap: null, state };
   if (!press.route && tile && sameTile(press.origin, tile)) return { tap: tile, state };
   const next = press.mover && press.route && tile ? dragMove(state, press.route, tile) : state;
   return { tap: null, state: next };

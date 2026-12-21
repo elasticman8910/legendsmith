@@ -1,6 +1,6 @@
 import { castingMoves } from "../core/actionReach";
 import type { Facing } from "../core/facing";
-import { markTarget, shieldFront, shieldArrows, tintTiles, highlightArea, atTile, drawNotch, drawRoute, tileSize } from "./tileArt";
+import { markTarget, shieldFront, shieldArrows, tintTiles, highlightArea, atTile, drawNotch, drawRoute } from "./tileArt";
 import { areaHits, areaTiles, areaCentres } from "../core/area";
 import { itemOptions, skillOptions } from "../core/skills";
 import { inspectionArea } from "../core/boardReach";
@@ -8,14 +8,14 @@ import Phaser from "phaser";
 import { attackOptions } from "../core/combat";
 import { reachableTiles } from "../core/movement";
 import { GRID } from "../core/placeUnits";
-import { onBoard, type BattleState, type CastEvent, type Tile } from "../core/battleState";
+import { onBoard, type BattleState, type Tile } from "../core/battleState";
 import { channelMarks } from "../core/channel";
-import { hatch, clock, badge, origin } from "./channelArt";
-import { doubleBadge, doubleTargets, feedbackSince, markPush, showFeedback } from "./feedback";
-import { drawToken, drawDimmedToken, tokenOpacity } from "./token";
+import { hatch, clock, origin } from "./channelArt";
+import { doubleBadge, doubleTargets, markPush } from "./feedback";
+import { width, height, squareToScreen, tileCentre, tileSize } from "./projection";
+import { MotionBoard } from "./motion";
+import { motionScale, type Motion } from "./playback";
 
-const width = GRID.columns * tileSize;
-const height = GRID.rows * tileSize;
 type Context = CanvasRenderingContext2D;
 
 export type ActionFocus = { beforeMove?: BattleState } & (
@@ -31,7 +31,6 @@ export type UnitFocus =
   | ActionFocus
   | { kind: "approach"; id: string }
   | { kind: "mark"; id: string }
-  | { kind: "flash"; event: CastEvent; id: null }
   | null;
 
 function grass(ctx: Context) {
@@ -40,7 +39,8 @@ function grass(ctx: Context) {
   for (let row = 0; row < GRID.rows; row++) {
     for (let col = 0; col < GRID.columns; col++) {
       ctx.fillStyle = (col + row) % 2 ? "#2b402c" : "#2f4530";
-      ctx.fillRect(col * tileSize + 2, row * tileSize + 2, tileSize - 4, tileSize - 4);
+      const { x, y } = squareToScreen({ column: col, row });
+      ctx.fillRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
     }
   }
 }
@@ -54,15 +54,14 @@ function shot(ctx: Context, from: Tile, to: Tile, color: string, dashed = false)
   ctx.shadowColor = "#000";
   ctx.shadowBlur = 5;
   ctx.beginPath();
-  ctx.moveTo((from.column + .5) * tileSize, (from.row + .5) * tileSize);
-  ctx.lineTo((to.column + .5) * tileSize, (to.row + .5) * tileSize);
+  ctx.moveTo(tileCentre(from).x, tileCentre(from).y);
+  ctx.lineTo(tileCentre(to).x, tileCentre(to).y);
   ctx.stroke();
   ctx.restore();
 }
 
 function crosshair(pulse: Phaser.GameObjects.Graphics, hit: Tile) {
-  const x = (hit.column + .5) * tileSize;
-  const y = (hit.row + .5) * tileSize;
+  const { x, y } = tileCentre(hit);
   pulse.lineStyle(7, 0xffffff).strokeCircle(x, y, 48);
   for (const sign of [-1, 1]) {
     pulse.lineBetween(x + sign * 34, y, x + sign * 60, y);
@@ -79,7 +78,8 @@ class BattleScene extends Phaser.Scene {
   private focus: UnitFocus = null;
   private state: BattleState | null = null;
 
-  constructor() {
+  motion?: MotionBoard;
+  constructor(private mode: Motion, private ready?: (motion: MotionBoard) => void) {
     super("Battle");
   }
 
@@ -92,19 +92,38 @@ class BattleScene extends Phaser.Scene {
   }
 
   update(time: number) {
+    if (this.motion?.playing) {
+      this.motion.view.tick(time);
+      this.renderBoard();
+      return;
+    }
     if (!this.pulse || !this.state?.selectedUnitId) return;
-    this.pulse.setAlpha(this.reducedMotion.matches ? 1 : .84 + .16 * Math.sin(time / 250));
+    this.pulse.setAlpha(!this.motion?.scale ? 1 : .84 + .16 * Math.sin(time / 250));
   }
 
-  syncState(state: BattleState | null, focus: UnitFocus, route: Tile[] | null = null, danger = this.danger) {
-    this.danger = danger;
-    // React may supply the initial state before Phaser has created the texture.
-    if (this.board && state && this.state && state.log.length > this.state.log.length) {
-      showFeedback(this, state, feedbackSince(this.state, state), this.reducedMotion.matches);
+  syncState(state: BattleState | null, focus: UnitFocus, route: Tile[] | null = null, danger = this.danger, dragged: Tile[] | null = null) {
+    if (this.board && state) {
+      const scale = motionScale(this.mode, this.reducedMotion.matches);
+      if (!this.motion) {
+        this.motion = new MotionBoard(this, state, scale, () => this.renderBoard());
+        this.ready?.(this.motion);
+      }
+      this.motion.scale = scale;
+      if (this.state && this.state !== state && focus?.kind !== "formation") {
+        this.motion.transition(this.state, state, dragged);
+      }
     }
+    this.danger = danger;
     this.state = state;
     this.focus = focus;
-    if (!this.board || !this.pulse || !this.notches) return;
+    this.renderBoard(route);
+  }
+
+  private renderBoard(route: Tile[] | null = null) {
+    if (!this.board || !this.pulse || !this.notches || !this.motion) return;
+    const state = this.motion.playing ? this.motion.view.state : this.state;
+    const focus = this.motion.playing ? null : this.focus;
+    const danger = this.danger;
     const ctx = this.board.getContext();
     this.pulse.clear();
     this.notches.clear();
@@ -113,11 +132,9 @@ class BattleScene extends Phaser.Scene {
 
     const selected = state.units.find(unit => unit.id === state.selectedUnitId);
     const skill = focus?.kind === "skill" || focus?.kind === "item";
-    const flash = focus?.kind === "flash" ? focus.event : null;
     const spell = focus?.kind === "area" && selected?.skills.find(s => s.id === focus.actionId);
     const farther = selected && (skill || focus?.kind === "area")
       ? castingMoves(state, focus.actionId, focus.kind === "item") : [];
-    if (flash) highlightArea(ctx, flash.tiles);
     if (spell && selected && focus?.kind === "area" && spell.area) {
       tintTiles(ctx, areaCentres(selected, spell), "rgba(255,206,118,.24)");
       if (focus.centre) highlightArea(ctx, areaTiles(focus.centre, spell.area, selected));
@@ -174,26 +191,11 @@ class BattleScene extends Phaser.Scene {
     if (directing && selected) shieldFront(ctx, selected, focus.facing);
     else if (viewed?.shield) shieldFront(ctx, viewed, viewed.facing);
     if (focus?.kind === "approach" && selected?.movedFrom) atTile(ctx, selected.movedFrom, () => origin(ctx));
-    for (const unit of state.units.filter(onBoard)) {
-      const finished = unit.faction === state.phase && unit.hasActed;
-      const inspected = unit.id === inspection;
-      const tile = flash?.casterId === unit.id ? flash.origin : unit;
-      const previewing = directing && unit === selected;
-      const opacity = tokenOpacity(state, unit, forming);
-      atTile(ctx, tile, () => opacity < 1 ? drawDimmedToken(ctx, unit, inspected, opacity)
-        : drawToken(ctx, unit, finished, inspected, previewing));
-      const clockHere = marks.some(m => m.centre.column === tile.column && m.centre.row === tile.row);
-      drawNotch(this.notches, previewing ? { ...unit, facing: focus.facing } : unit, tile, clockHere, opacity);
-    }
+    this.motion.view.draw(ctx, this.notches, state, inspection, forming, marks.map(m => m.centre),
+      directing ? focus.facing : undefined);
     for (const mark of marks) {
       const occupied = state.units.some(u => onBoard(u) && u.column === mark.centre.column && u.row === mark.centre.row);
       atTile(ctx, mark.centre, () => clock(ctx, mark, occupied));
-    }
-    for (const unit of state.units) {
-      if (unit.channel || unit.silencePhases) atTile(ctx, unit, () => {
-        ctx.globalAlpha = tokenOpacity(state, unit, forming);
-        badge(ctx, unit);
-      });
     }
     if (selected) {
       const hasBadge = directing || selected.recovery || selected.stealth?.bonus;
@@ -205,7 +207,7 @@ class BattleScene extends Phaser.Scene {
         if (hasBadge) ctx.stroke(new Path2D("M65 5H5V115H115V55"));
         else ctx.strokeRect(5, 5, 110, 110);
       });
-      const x = selected.column * tileSize, y = selected.row * tileSize;
+      const { x, y } = squareToScreen(selected);
       this.pulse.lineStyle(8, 0xf4d48d);
       if (hasBadge) {
         this.pulse.beginPath().moveTo(x + 65, y + 5).lineTo(x + 5, y + 5).lineTo(x + 5, y + 115)
@@ -224,7 +226,7 @@ class BattleScene extends Phaser.Scene {
       if (forming) {
         // Keep the selection distinct from the gold zone underneath it.
         this.pulse.lineStyle(6, 0xffeb94).strokeCircle(
-          (selected.column + .5) * tileSize, (selected.row + .5) * tileSize, 51
+          tileCentre(selected).x, tileCentre(selected).y, 51
         );
         this.board.refresh();
         return;
@@ -283,8 +285,8 @@ class BattleScene extends Phaser.Scene {
   }
 }
 
-export function createBattle(parent: HTMLElement) {
-  const scene = new BattleScene();
+export function createBattle(parent: HTMLElement, mode: Motion, ready?: (motion: MotionBoard) => void) {
+  const scene = new BattleScene(mode, ready);
   const game = new Phaser.Game({
     parent,
     type: Phaser.CANVAS,

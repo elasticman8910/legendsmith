@@ -25,6 +25,7 @@ import { AreaHits } from "./AreaHits";
 import { ReachButton, showReach, useReach } from "./Reach";
 import AreaPanel from "./AreaPanel";
 import { previewArea } from "../src/engine/core/area";
+import type { PlaybackControl } from "../src/engine/scene/playback";
 import type { UnitFocus } from "../src/engine/scene/battle";
 import { attackOptions, attackUnit, previewAttack } from "../src/engine/core/combat";
 import { moveUnit, undoableUnit, undoMove } from "../src/engine/core/movement";
@@ -49,7 +50,8 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   const beforeApproach = useRef<BattleState | null>(null);
   const [state, setState] = useState(initialState);
   const [paused, setPaused] = useState(false);
-  const flash = useEnemyTurn(state, paused, setState);
+  const [playback, ready] = useState<PlaybackControl | null>(null);
+  useEnemyTurn(state, paused, setState, playback);
   const selected = state?.units.find(unit => unit.id === state.selectedUnitId);
 
   const [focus, setFocus] = useState<UnitFocus>(null);
@@ -163,7 +165,9 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   }
 
   return (
-    <main className="battle" onClick={event => {
+    <main className="battle" onClickCapture={event => {
+      if ((event.target as Element).closest("button")) playback?.skip();
+    }} onClick={event => {
       if ((event.target as Element).closest("button")) previousTap.current = null;
       if (!aiming && !sheet && !(event.target as Element).closest(".grid, button")) setFocus(null);
     }}>
@@ -181,7 +185,10 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
       </header>
       <div className="battle-stage">
         <div className="grid-frame">
-          <BattleGrid reach={showReach(reach.enabled, state, aiming && !direction)} state={state} focus={flash ? { kind: "flash", id: null, event: flash } : focus} onTile={onTile}
+          <BattleGrid reach={showReach(reach.enabled, state, aiming && !direction)} state={state} focus={focus} ready={ready}
+            completesMove={(tile, time) => !!selected?.hasMoved && !aiming && selected.column === tile.column &&
+              selected.row === tile.row && isDoubleTap(previousTap.current, { ...tile, time }, DOUBLE_TAP_MS)}
+            onSkip={() => { previousTap.current = null; }} onTile={onTile}
             onDrag={paused || finished || aiming || sheet || focus?.kind === "wait" ? undefined : onDrag} />
           {dead && <GameOver unit={dead} storyHref={storyHref} retry={retry} />}
           {finished && (
