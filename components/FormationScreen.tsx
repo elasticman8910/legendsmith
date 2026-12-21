@@ -85,7 +85,7 @@ export default function FormationScreen(props: Props) {
   const text = props.goalText ?? { win: goals(board, "win"), lose: goals(board, "lose") };
   return <main className="battle formation">
     <header>
-      <BattleBack storyHref={storyHref} pause={() => {}} />
+      <BattleBack storyHref={storyHref} />
       <h1>{title}</h1>
       <div className="turn">Place your units</div>
     </header>

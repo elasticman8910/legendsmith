@@ -6,14 +6,25 @@ The approved look is docs/ui/reference/battle-screen-mockup.html, chosen by the 
 Use the values in the mockup's :root block as named CSS variables: background, panel, line, text, muted, gold (three tones), ally (three tones), enemy (three tones), move, reticle, warn, hp and hp-low. Headings use the mockup's serif stack; everything else uses its system sans stack. Panels have a 9px radius; buttons have a 9px radius and are at least 48px tall in the action row.
 
 ## Order of the screen, top to bottom
-1. Header: "Battles" back link on the left, battle title centered, Reach on the right and the turn line under the title ("Turn 4 - Ally phase", with the phase colored).
-2. The grid.
+1. Header: Menu on the left, battle title centered, Reach on the right and the turn line under the title ("Turn 4 - Ally phase", with the phase colored).
+2. The grid, followed by the optional direction pad.
 3. Unit info, or the attack preview while choosing a target.
 4. The button row.
 5. Area hit list when applicable.
 6. Latest event.
 7. Goals.
 8. Restart.
+
+## Battle menu and direction pad
+
+Use tabs A, B and C of `docs/ui/reference/battle-menu-mockup.html`. Omit the preview strip and explanatory notes.
+
+- A. Prepare and formation keep their back links. During play and after a result, the left header button shows a menu icon and Menu. Reach stays on the right.
+- B. Menu pauses play and traps focus in a modal sheet. Resume, Escape or a tap on the backdrop closes it and restores focus to Menu. Motion offers Normal, Fast and Off. A device request for reduced motion selects Off and disables the choices without overwriting the saved preference. Enemy reach and the header Reach button share one setting.
+- Leave battle returns to Battles in standalone play. In an unfinished story battle it asks for confirmation inside the sheet. Stay resumes the fight. Leave returns to Battle ahead. Once the battle has ended there is no warning. The result actions stay available as usual.
+- C. Direction pad defaults off. Store `on` or `off` under `legendsmith:pad` across battles. When on, place Left, Up, Down, Right and Select between the stationary board and the unit panel. Hide the row and cursor together when off.
+- Draw white corner brackets using the projected square bounds. Start on the selected unit or first unfinished standing ally. Each arrow moves one square up to the board edge. Holding repeats after 350 ms. A board tap also places the cursor there.
+- Keyboard arrows move the cursor. Enter and Space select its square, with normal keyboard activation for other focused controls. Select uses the same timing, pairing, preview and playback-skip rules as tapping the board. The pad cannot draw a dragged route.
 
 ## Differences from the mockup
 - No state switch, no "Field guide" panel.
