@@ -1,4 +1,5 @@
 import type Phaser from "phaser";
+import { anchor, height, squareToScreen } from "./projection";
 import { GRID } from "../core/placeUnits";
 import { hitResult, pushPlan, skillImpact } from "../core/combat";
 import { onBoard, type BattleState, type BattleUnit } from "../core/battleState";
@@ -35,7 +36,8 @@ export function markPush(ctx: Context, state: BattleState, user: BattleUnit, hit
   const { tile, offBoard, blocked } = pushPlan(state, user, hit);
   const landing = offBoard ? hit : tile;
   ctx.save();
-  ctx.translate(landing.column * 120, landing.row * 120);
+  const { x, y } = squareToScreen(landing);
+  ctx.translate(x, y);
   ctx.lineWidth = 7;
   if (blocked) {
     ctx.strokeStyle = "#a0a6b8";
@@ -58,9 +60,10 @@ export function markPush(ctx: Context, state: BattleState, user: BattleUnit, hit
 
 type Pop = { unit: BattleUnit; amount: number; delay: number };
 
-export function feedbackSince(previous: BattleState, state: BattleState) {
+export function feedbackSince(previous: BattleState, state: BattleState,
+  events = state.log.slice(previous.log.length)) {
   const pops: Pop[] = [];
-  for (const event of state.log.slice(previous.log.length)) {
+  for (const event of events) {
     if (event.type === "cast" || event.type === "attack") {
       for (const hit of event.type === "cast" ? event.hits : [event]) {
         const unit = state.units.find(u => u.id === hit.targetId)!;
@@ -90,31 +93,37 @@ export function positionFeedback(state: BattleState, pops: Pop[]) {
     const above = row > 0 && !state.units.some(u => onBoard(u) &&
       u.row === row - 1 && u.column === column);
     const firstOfTwo = !pop.delay && pops.some(p => p.unit === pop.unit && p.delay);
-    const spaces = Array.from({ length: GRID.rows - 1 }, (_, i) => (i + 1) * 120 - 9);
-    const ideal = row * 120 - (above && firstOfTwo ? 73 : 9);
+    const spaces = Array.from({ length: GRID.rows - 1 }, (_, i) => anchor({ row: i + 1, column }, "head").y);
+    const head = anchor(pop.unit, "head");
+    const ideal = head.y - (above && firstOfTwo ? 64 : 0);
     if (above && firstOfTwo) spaces.push(ideal);
     spaces.sort((a, b) => Math.abs(a - ideal) - Math.abs(b - ideal) || b - a);
-    const key = (y: number) => column * GRID.rows * 120 + y;
+    const key = (y: number) => column * height + y;
     const y = spaces.find(pos => !used.has(key(pos))) ?? spaces[0];
     used.add(key(y));
     const rise = above && !pop.delay && y === ideal ? Math.min(42, y - 40) : 6;
-    return { ...pop, x: column * 120 + 60, y, rise };
+    return { ...pop, x: head.x, y, rise };
   });
 }
 
-export function showFeedback(scene: Phaser.Scene, state: BattleState, pops: Pop[], reduced: boolean) {
-  for (const { x, y, rise, amount, delay } of positionFeedback(state, pops)) {
-    scene.time.delayedCall(delay, () => {
+export function showFeedback(scene: Phaser.Scene, state: BattleState, pops: Pop[], reduced: boolean, scale = 1, index?: number) {
+  const texts: Phaser.GameObjects.Text[] = [];
+  for (const { x, y, rise, amount, delay } of positionFeedback(state, pops).filter((_, i) => index === undefined || index === i)) {
+    const display = () => {
       const heal = amount > 0;
       const text = scene.add.text(x, y, (heal ? "+" : "−") + Math.abs(amount), {
         fontFamily: "Arial, sans-serif", fontStyle: "bold", fontSize: "56px",
         color: heal ? "#a8f0b8" : "#fff", stroke: "#090b10", strokeThickness: 7,
         shadow: { color: heal ? "#46c86e" : "#ff5a46", blur: 9, fill: true },
       }).setOrigin(.5);
+      texts.push(text);
       if (text.width > 114) text.displayWidth = 114;
       if (reduced) scene.time.delayedCall(1000, () => text.destroy());
-      else scene.tweens.add({ targets: text, y: text.y - rise, alpha: 0, duration: 950,
+      else scene.tweens.add({ targets: text, y: text.y - rise, alpha: 0, duration: 950 * scale,
         onComplete: () => text.destroy() });
-    });
+    };
+    if (delay && reduced) scene.time.delayedCall(delay, display);
+    else display();
   }
+  return texts;
 }

@@ -155,3 +155,14 @@ Use tabs A, B and C of `docs/ui/reference/battle-reach-mockup.html`. The lettere
 
 ## Other screens
 The home page and the battle list use the same background, colors, fonts, panel style and button style as the battle screen. They add no new components.
+
+## Battle motion
+
+Use the Flat Move, Attack, Double hit and Downed clips in `docs/ui/reference/motion-view-demo.html`. The rules produce the final state immediately. The board plays the transition on display copies and then draws that exact state. No path, motion or timing data goes into the battle log.
+
+- In `src/engine/scene/projection.ts`, `squareToScreen` gives a tile’s origin on the logical canvas. Use `tileCentre` for grid marks and `squareBounds` for the drag surface. `screenToSquare` inverts the scaled board rectangle for pointer input. Use `anchor(unit, part)` for feet, centre and head positions. Projectiles travel centre to centre. Numbers start at the head and move to a free gap if crowded or near an edge.
+- `playback.ts` defines the unit orders. Each returns a promise. `stand` sets facing, `walk` follows a path including its origin, `strike` calls impact at contact and waits for both impact and return, `hurt` updates HP and flashes the token, `fall` tips it over, and `settle` snaps to the final state. A future sprite implementation supplies the same orders and the draw, frame and cancellation methods of `BoardView` in `motion.ts`. Only `tokenView.ts` currently implements this interface.
+- Moves have no event. Compare positions and move flags, using the released drag path or the previous board’s shortest route. Walk at about 90 ms per step, capped at 450 ms. A push slides after impact in 120 ms. Undo, Cancel, formation and position restoration are instant.
+- Process appended events in order. Adjacent strikes lunge, ranged strikes recoil and fire a pale arrow or a glowing magic bolt at the actual hit unit. Apply HP changes and show numbers at each impact, about 250 ms apart for two hits. Fall over 300 ms. Enemy casts flash their tiles before all targets react together. Number fades run independently.
+- The enemy controller waits for `done`, then leaves a 150 ms pause before the next decision. A board tap skips and is consumed. A second destination tap completing the original double tap still waits or opens the Guard’s choice. Action buttons settle playback before acting.
+- Read `legendsmith:motion` through the storage module. Default to `normal`. Use half durations for `fast`. With `off` or reduced motion, apply the final board directly, keep the stationary numbers and the previous 500 ms enemy pace, and omit flashes and pulses.

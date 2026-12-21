@@ -1,26 +1,29 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { nextEnemyAction } from "../src/engine/core/enemy";
-import { endPhase, type BattleState, type CastEvent } from "../src/engine/core/battleState";
+import { endPhase, type BattleState } from "../src/engine/core/battleState";
+import type { PlaybackControl } from "../src/engine/scene/playback";
 
-export function useEnemyTurn(state: BattleState | null, paused: boolean, update: (state: BattleState) => void) {
-  const [flash, setFlash] = useState<CastEvent | null>(null);
+export function scheduleEnemy(playback: PlaybackControl, act: () => void) {
+  let cancelled = false;
+  let timer: number | undefined;
+  playback.done.then(() => {
+    if (cancelled) return;
+    // Preserve the old reading pace when there is no motion.
+    timer = window.setTimeout(act, playback.scale ? 150 * playback.scale : 500);
+  });
+  return () => {
+    cancelled = true;
+    window.clearTimeout(timer);
+  };
+}
+
+export function useEnemyTurn(state: BattleState | null, paused: boolean, update: (state: BattleState) => void,
+  playback: PlaybackControl | null) {
   useEffect(() => {
-    if (paused || state?.phase !== "enemy" || state.outcome) return;
-    let timer = window.setTimeout(() => {
+    if (!playback || paused || state?.phase !== "enemy" || state.outcome) return;
+    return scheduleEnemy(playback, () => {
       const next = nextEnemyAction(state);
-      const cast = next.log[state.log.length];
-      if (cast?.type === "cast" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        setFlash(cast);
-        timer = window.setTimeout(() => {
-          setFlash(null);
-          update(next);
-        }, 320);
-      } else update(next === state ? endPhase(state) : next);
-    }, 500);
-    return () => {
-      window.clearTimeout(timer);
-      setFlash(null);
-    };
-  }, [state, paused, update]);
-  return flash;
+      update(next === state ? endPhase(state) : next);
+    });
+  }, [state, paused, update, playback]);
 }

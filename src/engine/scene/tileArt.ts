@@ -4,13 +4,14 @@ import type Phaser from "phaser";
 import type { BattleUnit, BattleState, Tile } from "../core/battleState";
 import { stepAccess } from "../core/reachability";
 
-type Context = CanvasRenderingContext2D;
+import { squareToScreen, tileSize } from "./projection";
 
-export const tileSize = 120;
+type Context = CanvasRenderingContext2D;
 
 export function atTile(ctx: Context, tile: Tile, draw: () => void) {
   ctx.save();
-  ctx.translate(tile.column * tileSize, tile.row * tileSize);
+  const { x, y } = squareToScreen(tile);
+  ctx.translate(x, y);
   draw();
   ctx.restore();
 }
@@ -44,7 +45,7 @@ export function drawRoute(ctx: Context, layer: Phaser.GameObjects.Graphics, stat
 // A separate layer keeps notches visible above the selection rim and crosshair.
 export function drawNotch(layer: Phaser.GameObjects.Graphics, unit: Pick<BattleUnit, "facing" | "downed">, tile: Tile, clockHere: boolean, opacity = 1) {
   const { facing, downed } = unit;
-  const x = tile.column * tileSize, y = tile.row * tileSize;
+  const { x, y } = squareToScreen(tile);
   const horizontal = facing === "left" || facing === "right";
   const sign = facing === "up" || facing === "left" ? -1 : 1;
   // Leave room for the spell timer at bottom right and status badges at the top.
@@ -63,7 +64,8 @@ export function drawNotch(layer: Phaser.GameObjects.Graphics, unit: Pick<BattleU
 export function tintTiles(ctx: Context, tiles: Tile[], color: string) {
   ctx.fillStyle = color;
   for (const tile of tiles) {
-    ctx.fillRect(tile.column * tileSize + 2, tile.row * tileSize + 2, tileSize - 4, tileSize - 4);
+    const { x, y } = squareToScreen(tile);
+    ctx.fillRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
   }
 }
 

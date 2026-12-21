@@ -96,3 +96,12 @@ export function saveReach(enabled: boolean) {
     // The toggle still works for this battle without browser storage.
   }
 }
+
+export function readMotion(): "normal" | "fast" | "off" {
+  try {
+    const mode = localStorage.getItem("legendsmith:motion");
+    return mode === "fast" || mode === "off" ? mode : "normal";
+  } catch {
+    return "normal";
+  }
+}
