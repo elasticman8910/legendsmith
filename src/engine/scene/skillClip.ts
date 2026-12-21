@@ -1,0 +1,138 @@
+import type { BattleState, BattleUnit, Tile } from "../core/battleState";
+import { frontTiles } from "../core/facing";
+import { itemsById } from "../../translate/itemRegistry";
+import { presentations } from "../../translate/skillRegistry";
+import { fallback, type Presentation } from "../../translate/presentation";
+import type { UnitView } from "./playback";
+import { feedbackSince } from "./feedback";
+
+type Event = BattleState["log"][number];
+type Clip = {
+  user: BattleUnit;
+  presentation: Presentation;
+  event?: Event;
+  target?: BattleUnit;
+  centre?: Tile;
+  tiles?: Tile[];
+};
+
+function lookup(id?: string) {
+  return (id && presentations.get(id)) || fallback;
+}
+
+// These transitions may have no event. Ignore the descriptive log entries so we play once.
+export function starts(before: BattleState, after: BattleState) {
+  const clips: Clip[] = [];
+  for (const user of after.units) {
+    const old = before.units.find(u => u.id === user.id);
+    if (!old) continue;
+    const effect = user.shield && !old.shield ? "shield"
+      : user.recovery && !old.recovery ? "recovery"
+      : user.stealth?.hidden && !old.stealth?.hidden ? "stealth" : null;
+    if (effect) {
+      const skill = user.skills.find(s => s.effect.type === effect);
+      clips.push({ user, presentation: lookup(skill?.id), tiles: frontTiles(user) });
+    }
+    if (user.channel && !old.channel) clips.push({ user, presentation: lookup(user.channel.skillId) });
+  }
+  return clips;
+}
+
+export function eventClip(before: BattleState, after: BattleState, event: Event): Clip | null {
+  if (event.type !== "cast" && event.type !== "attack" && event.type !== "heal" &&
+      event.type !== "revive" && event.type !== "item" && event.type !== "recovered") return null;
+  if (event.type === "attack" && !event.skill) return null;
+  const id = event.type === "cast" ? event.casterId : event.type === "attack" ? event.attackerId : event.unitId;
+  const user = after.units.find(u => u.id === id)!;
+  if (event.type === "recovered") {
+    return { user, event, presentation: lookup(user.skills.find(s => s.effect.type === "recovery")?.id) };
+  }
+  const target = "targetId" in event ? before.units.find(u => u.id === event.targetId) : undefined;
+  if (event.type === "item") {
+    const revive = itemsById.get(event.itemId)?.effect.type === "revive";
+    return { user, event, target, presentation: {
+      pose: "cast", effects: [{ type: "pulse", on: "target", color: revive ? "gold" : "heal" }],
+    } };
+  }
+  // Both bashes share a display name. Resolve it within the caster's own loadout.
+  const presentation = lookup(user.skills.find(s => s.name === event.skill)?.id);
+  return event.type === "cast"
+    ? { user, event, presentation, centre: event.centre, tiles: event.tiles }
+    : { user, event, presentation, target };
+}
+
+export async function playClip(view: Required<UnitView>, clip: Clip, before: BattleState,
+  after: BattleState, stopped: () => boolean) {
+  const { user, target, event, presentation, tiles = [] } = clip;
+  const { kit } = view;
+  const release = event?.type === "cast" && event.released && presentation.release;
+  const tick = event?.type === "recovered";
+  const effects = release || presentation.effects;
+  const aim = clip.centre ?? target ?? user;
+  const current = (id: string) => after.units.find(u => u.id === id)!;
+  const hits = event?.type === "attack" ? [event] : event?.type === "cast" ? event.hits : [];
+  const pops = event ? feedbackSince(before, after, [event]) : [];
+  let reaction: Promise<void> | undefined;
+
+  async function react() {
+    if (pops.length) view.numbers(pops);
+    await Promise.all(hits.map(async hit => {
+      const victim = current(hit.targetId);
+      await view.hurt(victim, hit.targetHpAfter);
+      if (!stopped() && !hit.targetHpAfter) await view.fall(victim);
+    }));
+  }
+
+  function impact() {
+    if (!stopped()) reaction ??= react();
+  }
+
+  async function sequence() {
+    const concurrent: Promise<void>[] = [];
+    for (const effect of effects) {
+      if (stopped()) return;
+      switch (effect.type) {
+        case "projectile":
+          await kit.projectile(user, aim, effect.style, effect.color);
+          if (!clip.centre) impact();
+          break;
+        case "burst":
+          concurrent.push(kit.burst(tiles, effect.color));
+          impact();
+          break;
+        case "arc":
+          await kit.arc(tiles, effect.color, impact);
+          break;
+        case "pulse":
+          if (effect.on === "target" || !target || target.id === user.id) impact();
+          await kit.pulse(effect.on === "target" && target ? target : user, effect.color, tick);
+          break;
+        case "shake":
+          impact();
+          concurrent.push(kit.shake(effect.style));
+          break;
+        case "shove":
+          impact();
+          await reaction;
+          if (!stopped() && target && event?.type === "attack" && event.pushed) {
+            await kit.shove(target, current(target.id));
+          }
+          break;
+      }
+    }
+    impact();
+    await Promise.all([...concurrent, reaction]);
+  }
+
+  if (event?.type === "cast" && user.faction === "enemy") await view.flash(tiles);
+  if (stopped()) return;
+  if (!release && !tick) {
+    const color = effects.find(e => "color" in e)?.color ?? "gold";
+    if (presentation.pose === "strike") {
+      return view.strike(user, aim, effects.some(e => e.type === "projectile"), sequence, true);
+    }
+    if (presentation.pose === "guard") await view.guard(user);
+    else await view.cast(user, color);
+  }
+  if (!stopped()) await sequence();
+}

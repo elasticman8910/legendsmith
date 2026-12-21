@@ -3,6 +3,9 @@ import { distance } from "../core/combat";
 import { shortestRoute } from "../core/reachability";
 import { sameTile } from "../core/movement";
 import type { Facing } from "../core/facing";
+import type { Color } from "../../translate/presentation";
+import type { EffectKit } from "./effects";
+import { starts, eventClip, playClip } from "./skillClip";
 import { feedbackSince } from "./feedback";
 
 export type Motion = "normal" | "fast" | "off";
@@ -19,12 +22,19 @@ export interface PlaybackControl {
 export interface UnitView {
   stand(unit: BattleUnit, facing: Facing): Promise<void>;
   walk(unit: BattleUnit, path: Tile[], slide: boolean): Promise<void>;
-  strike(unit: BattleUnit, target: BattleUnit, ranged: boolean, impact: () => Promise<void>): Promise<void>;
+  strike(unit: BattleUnit, target: Tile & { id?: string }, ranged: boolean, impact: () => Promise<void>, skill?: boolean): Promise<void>;
+  cast?(unit: BattleUnit, color: Color): Promise<void>;
+  guard?(unit: BattleUnit): Promise<void>;
+  kit?: Pick<EffectKit, "projectile" | "pulse" | "arc" | "shove" | "burst" | "shake">;
   hurt(unit: BattleUnit, hp: number): Promise<void>;
   fall(unit: BattleUnit): Promise<void>;
   settle(state: BattleState): Promise<void>;
   flash(tiles: Tile[]): Promise<void>;
   numbers(pops: ReturnType<typeof feedbackSince>, index?: number): void;
+}
+
+function supportsEffects(view: UnitView): view is Required<UnitView> {
+  return !!(view.kit && view.cast && view.guard);
 }
 
 export function changes(before: BattleState, after: BattleState) {
@@ -68,8 +78,19 @@ export class Playback {
       await view.stand(unit, unit.facing);
     }
 
+    if (supportsEffects(view)) {
+      for (const clip of starts(before, after)) {
+        if (this.stopped) return;
+        await playClip(view, clip, before, after, () => this.stopped);
+      }
+    }
     for (const event of events) {
       if (this.stopped) return;
+      const clip = eventClip(before, after, event);
+      if (clip && supportsEffects(view)) {
+        await playClip(view, clip, before, after, () => this.stopped);
+        continue;
+      }
       const pops = feedbackSince(before, after, [event]);
       if (event.type === "attack") {
         const user = current(event.attackerId);

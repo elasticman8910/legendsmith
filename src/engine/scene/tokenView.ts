@@ -4,38 +4,22 @@ import { faceToward, type Facing } from "../core/facing";
 import { badge } from "./channelArt";
 import { feedbackSince, showFeedback } from "./feedback";
 import type { BoardView } from "./motion";
-import { anchor, type Point } from "./projection";
+import { EffectKit, colors } from "./effects";
+import type { Color } from "../../translate/presentation";
 import { atTile, drawNotch, highlightArea } from "./tileArt";
 import { drawDimmedToken, drawToken, tokenOpacity } from "./token";
 
 type Context = CanvasRenderingContext2D;
 type Frame = (time: number) => void;
-type Pose = { squash?: number; light?: number; tip?: number };
-
-function projectile(ctx: Context, start: Point, end: Point, progress: number, magic: boolean) {
-  const dx = end.x - start.x, dy = end.y - start.y;
-  ctx.save();
-  ctx.translate(start.x + dx * progress, start.y + dy * progress);
-  ctx.rotate(Math.atan2(dy, dx));
-  ctx.strokeStyle = ctx.fillStyle = magic ? "#c0a7ff" : "#fff7d2";
-  ctx.lineWidth = 6;
-  ctx.shadowColor = magic ? "#945cff" : "#14120c";
-  ctx.shadowBlur = magic ? 22 : 5;
-  if (magic) {
-    ctx.fill(new Path2D("M-64 0L0 -12V12Z"));
-    ctx.beginPath();
-    ctx.arc(0, 0, 15, 0, Math.PI * 2);
-    ctx.fillStyle = "#fff";
-    ctx.fill();
-  } else ctx.stroke(new Path2D("M-66 0H0L-19 -12M0 0L-19 12"));
-  ctx.restore();
-}
+type Pose = { squash?: number; light?: number; tip?: number; glow?: string };
 
 // Only these display copies move. Phaser supplies one clock for all simultaneous orders.
 export class TokenView implements BoardView {
   private frames = new Set<Frame>();
   private poses = new Map<string, Pose>();
-  private shot?: (ctx: Context) => void;
+  readonly kit = new EffectKit((ms, frame) => this.animate(ms, frame),
+    (x, y) => this.scene.cameras?.main.setScroll(x, y),
+    (unit, end) => this.walk(unit, [unit, end], true));
   private area?: Tile[];
   private numbersShown: Phaser.GameObjects.Text[] = [];
   private time = 0;
@@ -52,6 +36,7 @@ export class TokenView implements BoardView {
   }
 
   private animate(ms: number, draw: (progress: number) => void) {
+    if (this.cancelled) return Promise.resolve();
     return new Promise<void>(resolve => {
       let start = this.time;
       const frame = (time: number) => {
@@ -69,6 +54,7 @@ export class TokenView implements BoardView {
 
   cancel() {
     this.cancelled = true;
+    this.kit.cancel();
     this.tick(this.time);
     for (const text of this.numbersShown) text.destroy();
   }
@@ -93,7 +79,24 @@ export class TokenView implements BoardView {
     });
   }
 
-  async strike(unit: BattleUnit, target: BattleUnit, ranged: boolean, impact: () => Promise<void>) {
+  async cast(unit: BattleUnit, color: Color) {
+    const actor = this.copy(unit);
+    actor.facing = unit.facing;
+    const row = actor.row;
+    await this.animate(100, t => {
+      actor.row = row - .12 * Math.sin(Math.PI * t);
+      this.poses.set(unit.id, { glow: colors[color] });
+    });
+    this.poses.delete(unit.id);
+  }
+
+  async guard(unit: BattleUnit) {
+    this.copy(unit).facing = unit.facing;
+    await this.animate(150, t => this.poses.set(unit.id, { squash: .2 * Math.sin(Math.PI * t) }));
+    this.poses.delete(unit.id);
+  }
+
+  async strike(unit: BattleUnit, target: Tile, ranged: boolean, impact: () => Promise<void>, skill = false) {
     const actor = this.copy(unit);
     actor.facing = unit.facing;
     const { column, row } = actor;
@@ -102,18 +105,19 @@ export class TokenView implements BoardView {
       actor.column = column + dx * k;
       actor.row = row + dy * k;
     };
-    const from = anchor(actor, "centre"), to = anchor(target, "centre");
+    const magic = unit.attackType === "magic";
+    const shot = ranged && !skill ? this.kit.projectile(actor, target, magic ? "bolt" : "arrow",
+      magic ? "arcane" : "steel", 130) : null;
     await this.animate(130, t => {
       if (ranged) {
-        shift(-.09 * Math.sin(Math.PI * t) / Math.hypot(dx, dy));
-        this.shot = ctx => projectile(ctx, from, to, t, unit.attackType === "magic");
+        shift(-.09 * Math.sin(Math.PI * t) / Math.max(1, Math.hypot(dx, dy)));
       } else {
         this.poses.set(unit.id, { squash: .18 * Math.sin(Math.PI * Math.min(1, t * 2)) });
         shift(t < .4 ? -.15 * t : -.06 + .4 * (t - .4) / .6);
       }
     });
     if (this.cancelled) return;
-    this.shot = undefined;
+    if (shot) await shot;
     await Promise.all([impact(), this.animate(120, t => shift(ranged ? 0 : .34 * (1 - t) ** 2))]);
   }
 
@@ -147,13 +151,14 @@ export class TokenView implements BoardView {
 
   async settle(state: BattleState) {
     this.poses.clear();
-    this.shot = this.area = undefined;
+    this.area = undefined;
     this.state = state;
   }
 
   draw(ctx: Context, notches: Phaser.GameObjects.Graphics, state: BattleState, inspection: string | null,
     forming: boolean, clocks: Tile[], direction?: Facing) {
     if (this.area) highlightArea(ctx, this.area);
+    this.kit.draw(ctx, true);
     for (const unit of state.units.filter(onBoard)) {
       const finished = unit.faction === state.phase && unit.hasActed;
       const inspected = unit.id === inspection;
@@ -161,6 +166,10 @@ export class TokenView implements BoardView {
       const opacity = tokenOpacity(state, unit, forming);
       const pose = this.poses.get(unit.id);
       atTile(ctx, unit, () => {
+        if (pose?.glow) {
+          ctx.shadowColor = pose.glow;
+          ctx.shadowBlur = 28;
+        }
         if (pose?.squash) {
           ctx.translate(0, 96 * pose.squash);
           ctx.scale(1, 1 - pose.squash);
@@ -183,6 +192,6 @@ export class TokenView implements BoardView {
         badge(ctx, unit);
       });
     }
-    this.shot?.(ctx);
+    this.kit.draw(ctx, false);
   }
 }

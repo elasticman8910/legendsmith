@@ -1,74 +1,127 @@
 {
-  "schema_version": "1.8",
+  "schema_version": "1.9",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
       "description": "Revive an adjacent ally at 25% HP",
-      "range": 1, "effect": { "type": "revive", "fraction": 0.25 }, "cooldown": 1
+      "range": 1, "effect": { "type": "revive", "fraction": 0.25 }, "cooldown": 1,
+      "presentation": {
+        "pose": "cast",
+        "effects": [{"type": "pulse", "color": "heal", "on": "target"}]
+      }
     },
     {
       "id": "shield_bash", "name": "Shield Bash",
       "description": "Deal 5 damage · range 1",
-      "range": 1, "effect": { "type": "damage", "amount": 5 }, "cooldown": 1
+      "range": 1, "effect": { "type": "damage", "amount": 5 }, "cooldown": 1,
+      "presentation": {
+        "pose": "strike",
+        "effects": [{"type": "shake", "style": "light"}, {"type": "shove"}]
+      }
     },
     {
       "id": "aimed_shot", "name": "Aimed Shot",
       "description": "Attack damage + 3 · range 5",
-      "range": 5, "effect": { "type": "damage", "bonus": 3 }, "cooldown": 2
+      "range": 5, "effect": { "type": "damage", "bonus": 3 }, "cooldown": 2,
+      "presentation": {
+        "pose": "strike",
+        "effects": [{"type": "projectile", "color": "gold", "style": "arrow"}]
+      }
     },
     {
       "id": "second_wind", "name": "Second Wind",
       "description": "Restore up to 8 HP to yourself",
-      "range": 0, "effect": { "type": "heal", "amount": 8 }, "cooldown": 2
+      "range": 0, "effect": { "type": "heal", "amount": 8 }, "cooldown": 2,
+      "presentation": {
+        "pose": "guard",
+        "effects": [{"type": "pulse", "color": "heal", "on": "user"}]
+      }
     },
     {
       "id": "flame_cross", "name": "Flame Cross",
       "description": "Magic damage · range 4",
       "range": 4, "effect": { "type": "damage", "magic": true, "power": 0 },
-      "area": { "shape": "cross" }, "cooldown": 1
+      "area": { "shape": "cross" }, "cooldown": 1,
+      "presentation": {
+        "pose": "cast",
+        "effects": [{"type": "projectile", "color": "fire", "style": "orb"}, {"type": "burst", "color": "fire"}, {"type": "shake", "style": "light"}]
+      }
     },
     {
       "id": "firestorm", "name": "Firestorm",
       "description": "Magic damage + 2 · range 4 · channeled",
       "range": 4, "effect": { "type": "damage", "magic": true, "power": 2 },
-      "area": { "shape": "radius", "size": 2 }, "channel": { "turns": 1 }, "cooldown": 2
+      "area": { "shape": "radius", "size": 2 }, "channel": { "turns": 1 }, "cooldown": 2,
+      "presentation": {
+        "pose": "cast",
+        "effects": [{"type": "pulse", "color": "fire", "on": "user"}],
+        "release": [{"type": "burst", "color": "fire"}, {"type": "shake", "style": "strong"}]
+      }
     },
     {
       "id": "silencing_shot", "name": "Silencing Shot",
       "description": "Attack damage − 3 · silences · range 5",
-      "range": 5, "effect": { "type": "damage", "bonus": -3 }, "silence": true, "cooldown": 2
+      "range": 5, "effect": { "type": "damage", "bonus": -3 }, "silence": true, "cooldown": 2,
+      "presentation": {
+        "pose": "strike",
+        "effects": [{"type": "projectile", "color": "arcane", "style": "arrow"}, {"type": "pulse", "color": "arcane", "on": "target"}]
+      }
     },
     {
       "id": "mend", "name": "Mend",
       "description": "Heal an adjacent ally by your Magic",
-      "range": 1, "effect": { "type": "heal", "scale": "magic" }, "cooldown": 1
+      "range": 1, "effect": { "type": "heal", "scale": "magic" }, "cooldown": 1,
+      "presentation": {
+        "pose": "cast",
+        "effects": [{"type": "pulse", "color": "heal", "on": "user"}, {"type": "pulse", "color": "heal", "on": "target"}]
+      }
     },
     {
       "id": "guard_bash", "name": "Shield Bash",
       "description": "Half damage and push back 1 · range 1",
-      "range": 1, "effect": { "type": "damage", "fraction": 0.5 }, "push": 1, "cooldown": 1
+      "range": 1, "effect": { "type": "damage", "fraction": 0.5 }, "push": 1, "cooldown": 1,
+      "presentation": {
+        "pose": "strike",
+        "effects": [{"type": "shake", "style": "light"}, {"type": "shove"}]
+      }
     },
     {
       "id": "recovery", "name": "Recovery",
       "description": "Enter a stance that heals you each turn",
-      "range": 0, "effect": { "type": "recovery", "fraction": 0.2 }, "cooldown": 0
+      "range": 0, "effect": { "type": "recovery", "fraction": 0.2 }, "cooldown": 0,
+      "presentation": {
+        "pose": "guard",
+        "effects": [{"type": "pulse", "color": "heal", "on": "user"}]
+      }
     },
     {
       "id": "stealth", "name": "Stealth",
       "description": "Hide until your next turn, then strike harder",
-      "range": 0, "effect": { "type": "stealth", "bonus": 0.5 }, "cooldown": 1
+      "range": 0, "effect": { "type": "stealth", "bonus": 0.5 }, "cooldown": 1,
+      "presentation": {
+        "pose": "guard",
+        "effects": [{"type": "pulse", "color": "shadow", "on": "user"}]
+      }
     },
     {
       "id": "sweep", "name": "Sweep",
       "description": "Hit the three squares across your front for 75%",
       "range": 1, "effect": { "type": "damage", "fraction": 0.75 },
-      "area": { "shape": "front" }, "cooldown": 0
+      "area": { "shape": "front" }, "cooldown": 0,
+      "presentation": {
+        "pose": "strike",
+        "effects": [{"type": "arc", "color": "steel"}]
+      }
     },
     {
       "id": "raise_shield", "name": "Raise Shield",
       "description": "Halve physical attacks from your front until your next turn",
       "range": 0, "effect": { "type": "shield", "fraction": 0.5 },
-      "end_turn": true, "cooldown": 0
+      "end_turn": true, "cooldown": 0,
+      "presentation": {
+        "pose": "guard",
+        "effects": [{"type": "arc", "color": "steel"}]
+      }
     }
   ]
 }
