@@ -165,15 +165,15 @@ export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, ins
     ctx.fill(gem);
     ctx.stroke(gem);
   }
-  if (unit.wallBonus) {
+  if (unit.fortifyBonus) {
     ctx.save();
     ctx.translate(96, 74);
     ctx.fillStyle = "#a8d9ff";
     ctx.strokeStyle = "#101522";
     ctx.lineWidth = 4;
-    const wall = new Path2D("M-18 14V-14H-9V-5H-4V-14H4V-5H9V-14H18V14Z");
-    ctx.fill(wall);
-    ctx.stroke(wall);
+    const fortifyBadge = new Path2D("M-18 14V-14H-9V-5H-4V-14H4V-5H9V-14H18V14Z");
+    ctx.fill(fortifyBadge);
+    ctx.stroke(fortifyBadge);
     ctx.restore();
   }
   if (unit.sunderedUntil) {

@@ -8,7 +8,7 @@ export function shieldSkill(unit: BattleUnit, hold: boolean) {
 }
 
 export function canRaiseShield(unit: BattleUnit) {
-  return isInBattle(unit) && !unit.hasActed && (!unit.hasAttacked || !!unit.castWall) && !unit.silencePhases && !unit.channel &&
+  return isInBattle(unit) && !unit.hasActed && (!unit.hasAttacked || !!unit.castFortify) && !unit.silencePhases && !unit.channel &&
     unit.skills.some(s => s.end_turn && !Object.hasOwn(unit.cooldowns, s.id));
 }
 

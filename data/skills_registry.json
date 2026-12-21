@@ -159,9 +159,9 @@
       }
     },
     {
-      "id": "shield_wall", "name": "Shield Wall",
+      "id": "fortify", "name": "Fortify",
       "description": "Add half your Defense to yourself and adjacent allies",
-      "range": 0, "effect": { "type": "wall", "fraction": 0.5 }, "cooldown": 1,
+      "range": 0, "effect": { "type": "fortify", "fraction": 0.5 }, "cooldown": 1,
       "presentation": {
         "pose": "guard",
         "effects": [{"type": "pulse", "color": "steel", "on": "group"}]
@@ -181,7 +181,7 @@
     {
       "id": "sanctuary", "name": "Sanctuary",
       "description": "Add half your Resistance to yourself and adjacent allies",
-      "range": 0, "effect": { "type": "wall", "stat": "resistance", "fraction": 0.5 }, "cooldown": 1,
+      "range": 0, "effect": { "type": "fortify", "stat": "resistance", "fraction": 0.5 }, "cooldown": 1,
       "presentation": {
         "pose": "cast",
         "effects": [{"type": "pulse", "color": "arcane", "on": "group"}]

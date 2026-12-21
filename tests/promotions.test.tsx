@@ -12,7 +12,7 @@ import { prepareBattle } from "../src/translate/prepareBattle";
 import { eligiblePromotions, promotionSchema } from "../src/translate/promotions";
 import { loadRegistries } from "../src/translate/registries";
 import { presentations, skillsById } from "../src/translate/skillRegistry";
-import { fieldLineup, focusForParty } from "../src/translate/standaloneParty";
+import { fieldLineup, focusForParty, preferencesFor } from "../src/translate/standaloneParty";
 import data from "../data/promotions.json";
 
 const id = "the-proving-ground";
@@ -39,7 +39,7 @@ test("level and shown stat both gate promotion, including variants and automatic
   const promoted = lab(20);
   expect(promoted.units.map(u => u.stats)).toEqual(plain.units.map(u => u.stats));
   expect(promoted.units.map(u => u.name)).toEqual(["Slayer", "Speed Slayer", "Juggernaut", "Defense Juggernaut",
-    "Enemy Slayer", "Enemy Bulwark", "Enemy Assassin", "Enemy Archmage", "Enemy Juggernaut"]);
+    "Enemy Slayer", "Enemy Guardian", "Enemy Assassin", "Enemy Archmage", "Enemy Juggernaut"]);
   expect(promoted.units.slice(0,4).map(u => classLabel(u.rosterRef, u.name, u.promotedLetters)))
     .toEqual(["SL", "SLs", "JU", "JUd"]);
   expect([promoted.units[0], promoted.units[2]].map(u => u.skills.map(s => s.id)))
@@ -64,6 +64,27 @@ test("the same lineup entry supports promotion, Undo, legacy choices and dropped
   expect(values.size).toBe(1);
 });
 
+test("saved Guard promotions load by roster ID with the current names, tokens and skill", () => {
+  const lineup = ["unit_guard", "unit_guard_hp"];
+  const entry = JSON.stringify({ lineup, level: 20, promotions: lineup,
+    focus: { unit_guard: ["defense"], unit_guard_hp: ["hp"] } });
+  vi.stubGlobal("local" + "Storage", {
+    getItem: (key: string) => key === "legendsmith:lineup:" + id ? entry : null,
+  });
+  const saved = loadStandaloneLineup(id);
+  const { chosen, level } = preferencesFor(base, 4, saved);
+  const presets = focusForParty(saved);
+  const active = eligiblePromotions(saved, level, presets, base);
+  const state = fieldLineup(base, 4, chosen, level, presets, active);
+  const allies = state.units.filter(u => u.faction === "ally");
+  expect(allies.map(u => [u.name, classLabel(u.rosterRef, u.name, u.promotedLetters)])).toEqual([
+    ["Guardian", "GD"], ["HP Guardian", "GDh"],
+  ]);
+  for (const ally of allies) {
+    expect(ally.skills).toContainEqual(expect.objectContaining({ id: "fortify", name: "Fortify" }));
+  }
+});
+
 test("the sheet shows current needs, Undo and the new skill only for a promoted unit", () => {
   function sheet(active: boolean, level: number, id = "unit_fighter") {
     return renderToStaticMarkup(<UnitSheet member={{ name: "Fighter", unit: id, id, detail: "" }}
@@ -76,7 +97,7 @@ test("the sheet shows current needs, Undo and the new skill only for a promoted 
   expect(sheet(true, 10)).toContain("Undo");
   expect(sheet(true, 10)).toContain('Sunder<i class="promotion-tag">New');
   expect(sheet(false, 10, "unit_mage")).not.toContain("Promotion");
-  for (const grant of ["Hold the Line", "Shield Wall"]) {
+  for (const grant of ["Hold the Line", "Fortify"]) {
     expect(sheet(false, 10, "unit_guard")).toContain(`Gains <b>${grant}</b>`);
     expect(sheet(true, 10, "unit_guard")).toContain(`${grant}<i class="promotion-tag">New`);
   }

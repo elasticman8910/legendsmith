@@ -29,7 +29,7 @@ export function UnitDetails({ unit, inspecting, phase, actions }: Props) {
       {actions && <div className="remaining">{actions}{unit.hasMoved && " · Moved"}</div>}
       <div>{showLevel && inspecting && "Inspecting · "}Facing {unit.facing}</div>
       {unit.sanctuary && <div>Sanctuary · +{unit.sanctuary} Resistance</div>}
-      {unit.wallBonus && <div>Shield Wall · +{unit.wallBonus} Defense</div>}
+      {unit.fortifyBonus && <div>Fortify · +{unit.fortifyBonus} Defense</div>}
       {unit.sunderedUntil && <div>Sundered · Defense halved</div>}
       {unit.shield && <div>{unit.shield.holding ? "Holding the line" : "Shield raised"}: halves physical attacks from its front</div>}
       {unit.recovery && <div className="recovering">In Recovery: heals {recoveryAmount(unit.maxHp, unit.recovery)} at the start of its next turn</div>}

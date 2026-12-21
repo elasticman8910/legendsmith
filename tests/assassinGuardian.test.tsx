@@ -37,7 +37,7 @@ test("shown Speed and Defense gate both pairs at level ten and variants retain s
   expect(eligiblePromotions({ promotions }, 10, trained, base)).toEqual(promotions);
   const party = fieldLineup(base, 4, promotions, 10, trained, promotions).units.slice(0,4);
   expect(party.map(u => [u.name, classLabel(u.rosterRef, u.name, u.promotedLetters)])).toEqual([
-    ["Bulwark","BU"], ["HP Bulwark","BUh"], ["Assassin","AS"], ["Attack Assassin","ASa"],
+    ["Guardian","GD"], ["HP Guardian","GDh"], ["Assassin","AS"], ["Attack Assassin","ASa"],
   ]);
 });
 
@@ -135,7 +135,7 @@ test("the holder shields and resists pushes, allies cross freely, opponents cann
   expect(dragMove(s,path.slice(0,3),tile(5,4))).not.toBe(s);
 });
 
-test("Wall snapshots touching allies, follows movers and expires with both shield choices", () => {
+test("Fortify snapshots touching allies, follows movers and expires with both shield choices", () => {
   const s = lab();
   const guard = unit(s,"guard");
   Object.assign(guard,tile(4,4));
@@ -143,37 +143,37 @@ test("Wall snapshots touching allies, follows movers and expires with both shiel
   Object.assign(unit(s,"scout"),tile(5,5));
   Object.assign(unit(s,"mage"),tile(4,3));
   Object.assign(unit(s,"enemy_fighter"),tile(5,4));
-  const wall = useSkill(s,"shield_wall","guard");
-  expect(wall.units.filter(u => u.wallBonus).map(u => u.id)).toEqual(["fighter","guard","mage"]);
-  expect(unit(wall,"guard")).toMatchObject({ wallBonus: 9, hasAttacked: true, cooldowns: {shield_wall:1} });
-  expect(canRaiseShield(unit(wall,"guard"))).toBe(true);
+  const fortify = useSkill(s,"fortify","guard");
+  expect(fortify.units.filter(u => u.fortifyBonus).map(u => u.id)).toEqual(["fighter","guard","mage"]);
+  expect(unit(fortify,"guard")).toMatchObject({ fortifyBonus: 9, hasAttacked: true, cooldowns: {fortify:1} });
+  expect(canRaiseShield(unit(fortify,"guard"))).toBe(true);
   const caster = unit(s,"enemy_mage");
-  expect(hitResult(caster,guard).damage).toBe(hitResult(caster,unit(wall,"guard")).damage);
-  expect(effectiveDefense({...unit(wall,"guard"),sunderedUntil:"enemy"})).toBe(13);
-  const moved = moveUnitById(wall,"guard",tile(4,6));
-  expect(unit(moved,"guard")).toMatchObject({ row:6, wallBonus:9, hasActed:false });
-  expect(unit(moved,"scout").wallBonus).toBeUndefined();
+  expect(hitResult(caster,guard).damage).toBe(hitResult(caster,unit(fortify,"guard")).damage);
+  expect(effectiveDefense({...unit(fortify,"guard"),sunderedUntil:"enemy"})).toBe(13);
+  const moved = moveUnitById(fortify,"guard",tile(4,6));
+  expect(unit(moved,"guard")).toMatchObject({ row:6, fortifyBonus:9, hasActed:false });
+  expect(unit(moved,"scout").fortifyBonus).toBeUndefined();
   for (const hold of [false,true]) {
     const raised = raiseShield(moved,"up","guard",hold);
     expect(unit(raised,"guard").shield?.fraction).toBe(.5);
-    expect(unit(endPhase(raised),"fighter").wallBonus).toBe(9);
-    expect(endPhase(endPhase(raised)).units.some(u => u.wallBonus)).toBe(false);
+    expect(unit(endPhase(raised),"fighter").fortifyBonus).toBe(9);
+    expect(endPhase(endPhase(raised)).units.some(u => u.fortifyBonus)).toBe(false);
   }
 });
 
-test("two different Walls keep only the stronger bonus, regardless of order", () => {
+test("two Fortify casts keep only the stronger bonus, regardless of order", () => {
   for (const defense of [12,26]) {
     const s = lab();
     const other = {...unit(s,"guard"), id:"other", ...tile(2,9)};
     other.stats = { ...other.stats, defense };
     s.units.push(other);
-    const first = useSkill(s,"shield_wall","guard");
-    const result = useSkill({...first,selectedUnitId:"other"},"shield_wall","other");
-    expect(unit(result,"fighter").wallBonus).toBe(Math.max(9,defense/2));
+    const first = useSkill(s,"fortify","guard");
+    const result = useSkill({...first,selectedUnitId:"other"},"fortify","other");
+    expect(unit(result,"fighter").fortifyBonus).toBe(Math.max(9,defense/2));
   }
 });
 
-test("enemy Bulwark uses Wall with company and always holds on a quiet turn", () => {
+test("enemy Guardian uses Fortify with company and always holds on a quiet turn", () => {
   const s = lab();
   const guard = unit(s,"enemy_guard");
   const ally = unit(s,"enemy_fighter");
@@ -183,15 +183,15 @@ test("enemy Bulwark uses Wall with company and always holds on a quiet turn", ()
   s.selectedUnitId = null;
   s.units = [guard,ally,unit(s,"fighter")];
   const result = nextEnemyAction(s);
-  expect(unit(result,guard.id)).toMatchObject({ castWall:true, shield:{holding:true} });
-  expect(unit(result,ally.id).wallBonus).toBe(9);
+  expect(unit(result,guard.id)).toMatchObject({ castFortify:true, shield:{holding:true} });
+  expect(unit(result,ally.id).fortifyBonus).toBe(9);
   s.units.splice(1,1);
   const solo = unit(nextEnemyAction(s),guard.id);
   expect(solo.shield?.holding).toBe(true);
-  expect(solo.castWall).toBeFalsy();
+  expect(solo.castFortify).toBeFalsy();
 });
 
-test("only a Bulwark gets a third choice between Raise Shield and Wait", () => {
+test("only a Guardian gets a third choice between Raise Shield and Wait", () => {
   for (const s of [base,lab()]) {
     const guard = unit(s,"guard");
     const html = renderToStaticMarkup(<ShieldChoice unit={guard} aim={vi.fn()} cancel={vi.fn()} wait={vi.fn()} />);

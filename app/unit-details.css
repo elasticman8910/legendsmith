@@ -23,8 +23,8 @@
   background: transparent; border: none; color: var(--muted);
 }
 .shield-choice p { padding-right: 28px; }
-.shield-choice .bulwark-options { display: grid; grid-template-columns: 1fr 1fr; }
-.shield-choice .bulwark-options button { min-height: 44px; }
-.shield-choice .bulwark-options button:last-child { grid-column: 1 / -1; flex-direction: row; }
+.shield-choice .guardian-options { display: grid; grid-template-columns: 1fr 1fr; }
+.shield-choice .guardian-options button { min-height: 44px; }
+.shield-choice .guardian-options button:last-child { grid-column: 1 / -1; flex-direction: row; }
 .skill-list .passive { padding: 8px 10px; font-size: 14px; }
 .skill-list .passive small { display: block; color: var(--muted); font-size: 13px; }

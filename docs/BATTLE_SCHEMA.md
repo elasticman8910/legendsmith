@@ -185,7 +185,7 @@ At Start battle the browser stores `lineup` (chosen roster IDs), `level`, `focus
 |---|---|---|---|
 | Fighter | Slayer (SL) | Level 10, Attack 35 | Sunder |
 | Scout | Assassin (AS) | Level 10, Speed 17 | Backstab |
-| Guard | Bulwark (BU) | Level 10, Defense 17 | Hold the Line, Shield Wall |
+| Guard | Guardian (GD) | Level 10, Defense 17 | Hold the Line, Fortify |
 | Mage | Archmage (AR) | Level 10, Magic 35 | Firestorm (`archmage_firestorm`) |
 | Acolyte | Priest (PR) | Level 10, Resistance 17 | Sanctuary |
 | Monk | Juggernaut (JU) | Level 10, HP 165 | Body Slam |
@@ -299,7 +299,7 @@ Spend one action and record one internal attack event with `damage` for the firs
 
 Damage effects require exactly one of the five field combinations below. Extra fields and mixed forms are invalid.
 
-Range and cooldown are nonnegative. Recovery, Stealth, both shield choices, Backstab, Shield Wall and Sanctuary require zero range. Healing may also use zero range for self.
+Range and cooldown are nonnegative. Recovery, Stealth, both shield choices, Backstab, Fortify and Sanctuary require zero range. Healing may also use zero range for self.
 Single-target damage follows attack range counting, interception and friendly fire. Apply
 the effect to the actual hit unit and resolve goals just as for attacks.
 
@@ -314,8 +314,8 @@ the effect to the actual hit unit and resolve goals just as for attacks.
 | `heal` | Positive integer `amount` for an injured standing ally, capped at max HP | Hero's Second Wind heals self for 8, cooldown 2 |
 | `shield` | Damage multiplier `fraction` above zero through one, with `"end_turn": true` on the skill | Guard and HP Guard use `raise_shield` with 0.5, cooldown 0 |
 | `shield` | Add `hold: true` to the shield effect | Hold the Line, fraction 0.5, cooldown 0 |
-| `wall` | With `stat: "resistance"`, a positive Resistance fraction up to one | Sanctuary, fraction 0.5, cooldown 1 |
-| `wall` | Positive Defense `fraction` up to one | Shield Wall, fraction 0.5, cooldown 1 |
+| `fortify` | With `stat: "resistance"`, a positive Resistance fraction up to one | Sanctuary, fraction 0.5, cooldown 1 |
+| `fortify` | Positive Defense `fraction` up to one | Fortify, fraction 0.5, cooldown 1 |
 | `backstab` | Positive additive `bonus` | Backstab, 0.5, passive |
 | `recovery` | `fraction` above zero through one of maximum HP | Monk and Defense Monk use `recovery` with 0.2, cooldown 0 |
 | `stealth` | Positive `bonus` applied to each ordinary hit | Scout and Attack Scout use `stealth` with 0.5, cooldown 1 |
@@ -335,13 +335,13 @@ Both target one adjacent standing opponent. Use the ordinary facing, shield, dam
 - Body Slam substitutes current HP times `current_hp`, rounded halves up, for Attack. At 171 HP its strength is 34. Recompute at preview and resolution.
 - Enemy Slayers check whether another standing teammate with an action left could land an ordinary attack on the chosen target after the Slayer moves. Include legal movement and interception. If so, prefer ready Sunder over Sweep or attack. Enemy Juggernauts use ready Body Slam only for strictly higher damage than the ordinary attack including both hits.
 
-### Assassin and Bulwark
+### Assassin and Guardian
 
 Backstab checks the same incoming square as Raise Shield against the three rear tiles of the actual target. Add 50% to each qualifying hit, including the second hit. Add the Stealth attack bonus before rounding each hit halves up. Together they double damage. Enemy comparisons use the same calculation at each proposed position.
 
 Hold the Line includes all Raise Shield effects and the same direction, Undo and expiry rules. It also holds the square directly ahead and both orthogonal flanks. An opposing mover can enter an empty held square but must end that move there, even after Stealth. It can still act. It may leave a held starting square. Allies move normally. This limit applies equally to dragged paths, attack approaches, Reach and enemy moves.
 
-Shield Wall spends the action. Take half the caster’s own Defense at cast time, excluding any Shield Wall bonus but applying Sunder. Round halves up. Grant that bonus to the caster and standing allies one orthogonal step away. Keep the higher of overlapping bonuses. The bonus travels with recipients until their side next starts a phase. Add it before Sunder and leave Resistance unchanged. The caster can still move if it has movement left and can finish with either shield choice. Undoing that choice keeps the cast. Enemy Bulwarks use Hold the Line instead of Raise Shield. After moving without an attack they cast ready Shield Wall first if a standing ally touches them.
+Fortify spends the action. Take half the caster’s own Defense at cast time, excluding any Fortify bonus but applying Sunder. Round halves up. Grant that bonus to the caster and standing allies one orthogonal step away. Keep the higher of overlapping bonuses. The bonus travels with recipients until their side next starts a phase. Add it before Sunder and leave Resistance unchanged. The caster can still move if it has movement left and can finish with either shield choice. Undoing that choice keeps the cast. Enemy Guardians use Hold the Line instead of Raise Shield. After moving without an attack they cast ready Fortify first if a standing ally touches them.
 
 Sanctuary spends the Priest’s action and has cooldown 1. Snapshot half the Priest’s own Resistance without other Sanctuary bonuses, rounded halves up. Give it to the Priest and standing allies one orthogonal step away. Moving does not change recipients. Keep only the highest bonus until the next start of that side’s phase. It affects magic, including second hits and spells, and leaves physical damage unchanged. Enemy Priests with touching allies prefer a ready Mend on the first injured neighbour in unit order, otherwise they cast ready Sanctuary.
 

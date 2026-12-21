@@ -1,4 +1,4 @@
-import { previewSkillById, skillOptions, wallGroup } from "./skills";
+import { previewSkillById, skillOptions, fortifyGroup } from "./skills";
 import { shieldOnEnemyWait } from "./shield";
 import { safePositions, spellAction } from "./enemyChannel";
 import { beginChannel, finishUnitTurn } from "./channel";
@@ -184,8 +184,8 @@ function guardAttack(state: BattleState, id: string, attack: Candidate) {
 
 function priestSupport(state: BattleState, enemy: BattleUnit) {
   if (enemy.hasAttacked) return;
-  const sanctuary = enemy.skills.find(s => s.effect.type === "wall" && s.effect.stat === "resistance");
-  if (sanctuary && wallGroup(state, enemy).length > 1) {
+  const sanctuary = enemy.skills.find(s => s.effect.type === "fortify" && s.effect.stat === "resistance");
+  if (sanctuary && fortifyGroup(state, enemy).length > 1) {
     const mend = enemy.skills.find(s => s.effect.type === "heal");
     const patient = mend && skillOptions(state, enemy.id, mend.id)[0];
     const skill = patient ? mend : sanctuary;
@@ -235,9 +235,9 @@ function finishTurn(moved: BattleState, id: string): BattleState {
   if (unit.hasActed) return moved;
   const support = priestSupport(moved, unit);
   if (support) return support;
-  const wall = unit.skills.find(s => s.effect.type === "wall" && !s.effect.stat);
-  if (wall && !unit.hasAttacked && wallGroup(moved, unit).length > 1) {
-    moved = previewSkillById(moved, id, wall.id, id)?.result ?? moved;
+  const fortify = unit.skills.find(s => s.effect.type === "fortify" && !s.effect.stat);
+  if (fortify && !unit.hasAttacked && fortifyGroup(moved, unit).length > 1) {
+    moved = previewSkillById(moved, id, fortify.id, id)?.result ?? moved;
     unit = moved.units.find(u => u.id === id)!;
   }
   const guarded = shieldOnEnemyWait(moved, unit);

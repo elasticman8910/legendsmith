@@ -36,7 +36,7 @@ const skill = z.strictObject({
     z.strictObject({ type: z.literal("damage"), fraction: z.number().positive().max(1) }),
     z.strictObject({ type: z.literal("heal"), scale: z.literal("magic") }),
     z.strictObject({ type: z.literal("backstab"), bonus: z.number().positive() }),
-    z.strictObject({ type: z.literal("wall"), stat: z.literal("resistance").optional(), fraction: z.number().positive().max(1) }),
+    z.strictObject({ type: z.literal("fortify"), stat: z.literal("resistance").optional(), fraction: z.number().positive().max(1) }),
     z.strictObject({ type: z.literal("shield"), hold: z.literal(true).optional(), fraction: z.number().positive().max(1) }),
     z.strictObject({ type: z.literal("recovery"), fraction: z.number().positive().max(1) }),
     z.strictObject({ type: z.literal("stealth"), bonus: z.number().positive() }),
@@ -53,7 +53,7 @@ const skill = z.strictObject({
     "A front area requires an instant skill with range 1")
   .refine(s => !!s.end_turn === (s.effect.type === "shield"), "Only shield is an end-of-turn choice")
   .refine(s => (s.effect.type === "backstab") === (s.cooldown === undefined), "Only passive skills omit cooldown")
-  .refine(s => s.end_turn || s.effect.type === "backstab" || s.effect.type === "wall" || s.effect.type === "recovery" || s.effect.type === "stealth"
+  .refine(s => s.end_turn || s.effect.type === "backstab" || s.effect.type === "fortify" || s.effect.type === "recovery" || s.effect.type === "stealth"
     ? s.range === 0 : s.range > 0 || s.effect.type === "heal", "Invalid range for skill effect");
 
 export type Skill = z.infer<typeof skill>;
