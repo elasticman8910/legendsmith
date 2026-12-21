@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { statsAtLevel, trainingPoints, type BattleUnit } from "../src/engine/core/battleState";
-import { unspent, type Allocation, type PartyTraining } from "../src/engine/core/training";
-import { TrainingPicker, statNames, type TrainingEditor } from "./TrainingPicker";
+import { statsAtLevel, type BattleUnit } from "../src/engine/core/battleState";
+import { type Focus, type PartyFocus } from "../src/engine/core/focus";
+import { FocusPicker, growthLabel, statNames, type FocusEditor } from "./FocusPicker";
 import { levelChoices } from "../src/translate/standaloneParty";
 import type { BattleInstruction, SavedStory, Story } from "../src/story/schema";
 import { defaultLineup, mandatory, toggleMember } from "../src/story/party";
@@ -22,13 +22,12 @@ type Row = {
 };
 
 export function UnitSheet({ member, level, mods, editor, back }: {
-  editor?: TrainingEditor;
+  editor?: FocusEditor;
   member: Row; level?: number; mods?: BattleUnit["statMods"]; back: () => void;
 }) {
   const { name } = member;
   const role = classes.get(member.unit)!;
-  const { move, range, ...stats } = statsAtLevel(role, level ?? 1, mods, editor?.points).stats;
-  const training = role.training === "hp" ? "HP" : role.training;
+  const { move, range, ...stats } = statsAtLevel(role, level ?? 1, mods, editor?.focus).stats;
   return <main className="prepare">
     <header>
       <button onClick={back}><Icon name="back" />Prepare</button>
@@ -40,16 +39,15 @@ export function UnitSheet({ member, level, mods, editor, back }: {
     <section>
       <h2>Stats</h2>
       <dl>{(Object.keys(stats) as (keyof typeof stats)[]).map(key => {
-        const count = editor?.points[key];
-        return <div key={key} className={count ? "trained" : undefined}>
-          <dt>{statNames[key]}</dt>
-          <dd>{stats[key]}{editor && <small>{count ? `+${count} trained` : ""}</small>}</dd>
+        const focused = editor?.focus.includes(key);
+        return <div key={key} className={focused ? "focused" : undefined}>
+          <dt>{key === "resistance" && !editor ? "Resist" : statNames[key]}</dt>
+          <dd>{stats[key]}{editor && <small>{growthLabel(key, editor.focus)}</small>}</dd>
         </div>;
       })}</dl>
       <p>Move <b>{move}</b> · Range <b>{range}</b></p>
-      {!editor && training && <p>Training: {training[0].toUpperCase() + training.slice(1)} · {trainingPoints(level ?? 1)} points</p>}
     </section>
-    {editor && role.training && <TrainingPicker {...editor} level={level!} preset={role.training} bodyHp={role.body_hp!} />}
+    {editor && role.focus && <FocusPicker {...editor} preset={role.focus} />}
     <section>
       <h2>Skills</h2>
       {role.skills.map(id => {
@@ -86,7 +84,7 @@ export default function Prepare({ story, save, screen, battle, start }: Props) {
 type ViewProps = {
   levelChoice?: {
     level: number; setLevel: (level: number) => void;
-    allocations: PartyTraining; train: (id: string, points: Allocation) => void;
+    focus: PartyFocus; chooseFocus: (id: string, focus: Focus) => void;
   };
   screen: ScreenBattle; storyHref?: string; rows: Row[]; bag: SavedStory["bag"];
   guests?: string[]; chosen: string[]; max: number; toggle: (id: string) => void; start: () => void;
@@ -97,9 +95,9 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
   const state = screen.initialState!;
   if (sheet) {
     const original = levelChoice && state.units.find(u => u.faction === "ally" && u.rosterRef === sheet.unit);
-    const editor = levelChoice && levelChoice.allocations[sheet.unit] ? {
-      points: levelChoice.allocations[sheet.unit],
-      change: (points: Allocation) => levelChoice.train(sheet.unit, points),
+    const editor = levelChoice && levelChoice.focus[sheet.unit] ? {
+      focus: levelChoice.focus[sheet.unit],
+      change: (stats: Focus) => levelChoice.chooseFocus(sheet.unit, stats),
     } : undefined;
     return <UnitSheet member={sheet} level={levelChoice?.level} mods={original?.statMods} editor={editor}
       back={() => setSheet(null)} />;
@@ -132,14 +130,10 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
         const { id, name, locked } = member;
         const role = classes.get(member.unit)!;
         const checked = chosen.includes(id);
-        const left = levelChoice && levelChoice.allocations[member.unit]
-          ? unspent(levelChoice.allocations[member.unit], levelChoice.level) : 0;
         return <div key={id} className={checked ? "party-row chosen" : "party-row"}>
           <button onClick={() => { setSheet(member); window.scrollTo(0, 0); }}>
             <Badge unit={{ rosterRef: member.unit, name: member.protagonist ? "You" : role.name, faction: "ally" }} />
-            <span className="member-name"><b>{name}</b><small>{member.detail}
-              {left > 0 && <span className="unspent"> · {left} points unspent</span>}
-            </small></span>
+            <span className="member-name"><b>{name}</b><small>{member.detail}</small></span>
           </button>
           <button role="checkbox" aria-label={name} aria-checked={checked}
             disabled={locked || (checked ? chosen.length === 1 : chosen.length >= max)}

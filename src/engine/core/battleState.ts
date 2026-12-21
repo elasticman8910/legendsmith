@@ -1,5 +1,4 @@
-import { presetAllocation, trainingStats, validAllocation, type Allocation } from "./training";
-export { trainingPoints } from "./training";
+import { exactStat, growingStats, growthStep, validFocus, type Focus } from "./focus";
 import { faceOpponents, type Facing } from "./facing";
 import { advanceChannels, type Channel, type ChannelEvent } from "./channel";
 import { startStatuses, endStatuses, type StatusEvent } from "./status";
@@ -123,20 +122,17 @@ export function openingSide(units: BattleUnit[]) {
   return average("enemy") > average("ally") ? "enemy" : "ally";
 }
 
-type ClassLine = Pick<Roster["units"][number], "stats" | "training" | "body_hp">;
+type ClassLine = Pick<Roster["units"][number], "stats" | "focus">;
 
-export function statsAtLevel(entry: ClassLine, level: number, mods?: BattleUnit["statMods"], allocation?: Allocation) {
+export function statsAtLevel(entry: ClassLine, level: number, mods?: BattleUnit["statMods"], focus: Focus | undefined = entry.focus) {
   if (!Number.isInteger(level) || level < 1 || level > 40) {
     throw new RangeError("Level must be a whole number from 1 to 40.");
   }
-  if (allocation && (!entry.training || !validAllocation(allocation, level))) {
-    throw new RangeError("Invalid training allocation.");
-  }
-  const points = allocation ?? (entry.training && presetAllocation(entry.training, level));
+  if (focus && (!entry.focus || !validFocus(focus))) throw new RangeError("Invalid focus.");
   const exact = { ...entry.stats };
-  for (const key of trainingStats) {
-    exact[key] = exact[key] * (level + 14) / 15;
-    if (points) exact[key] += key === "hp" ? points.hp * entry.body_hp! / 6 : points[key];
+  for (const key of growingStats) {
+    const total = (level - 1) * growthStep(key, focus);
+    exact[key] = exactStat(entry.stats[key], total);
   }
   const stats = { ...exact };
   for (const key of Object.keys(stats) as (keyof typeof stats)[]) {

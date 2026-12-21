@@ -47,10 +47,12 @@ function recovering(id = "unit_monk", hp = 10) {
 }
 
 test.each([
-  ["unit_monk", [24, 12, 6, 3]],
-  ["unit_monk_defense", [18, 9, 5, 2]],
-] as const)("%s halves the share before rounding and heals only on own phase starts", (id, amounts) => {
+  ["unit_monk", 120, [24, 12, 6, 3]],
+  ["unit_monk", 90, [18, 9, 5, 2]],
+  ["unit_monk_defense", 90, [18, 9, 5, 2]],
+] as const)("%s at %i HP halves the share before rounding and heals only on own phase starts", (id, maxHp, amounts) => {
   let s = recovering(id);
+  unit(s, id).maxHp = maxHp;
   expect(unit(s, id)).toMatchObject({ hp: 10, hasAttacked: true, cooldowns: { recovery: 0 } });
   expect(skillStatus(s, unit(s, id), skill("recovery"))).toBe("In Recovery");
   for (const healed of amounts) {
@@ -70,11 +72,11 @@ test.each([
 });
 
 test("Recovery displays the uncapped heal but reports only HP restored", () => {
-  const s = recovering("unit_monk", 119);
-  expect(panel(s, "unit_monk")).toContain("In Recovery: heals 24 at the start of its next turn");
-  expect(latestEvent(round(recovering()))).toBe("Monk recovers 24 HP");
+  const s = recovering("unit_monk", 89);
+  expect(panel(s, "unit_monk")).toContain("In Recovery: heals 18 at the start of its next turn");
+  expect(latestEvent(round(recovering()))).toBe("Monk recovers 18 HP");
   const next = round(s);
-  expect(unit(next, "unit_monk").hp).toBe(120);
+  expect(unit(next, "unit_monk").hp).toBe(90);
   expect(latestEvent(next)).toBe("Monk recovers 1 HP");
   expect(round(next).log).toEqual(next.log);
 });
@@ -87,9 +89,9 @@ test("moving, waiting, damage and silence keep Recovery", () => {
   const enemy = endPhase(waiting);
   Object.assign(unit(enemy, "enemy_fighter"), { column: 5, row: 8 });
   const hit = attackUnitById(enemy, "enemy_fighter", "unit_monk");
-  expect(unit(hit, "unit_monk").hp).toBe(44);
+  expect(unit(hit, "unit_monk").hp).toBe(47);
   const next = endPhase(silence(hit, "enemy_mage", "unit_monk"));
-  expect(unit(next, "unit_monk")).toMatchObject({ silencePhases: 1, recovery: .1, hp: 68 });
+  expect(unit(next, "unit_monk")).toMatchObject({ silencePhases: 1, recovery: .1, hp: 65 });
 });
 
 test.each(["attack", "skill", "item", "fall"])("%s ends Recovery", action => {
@@ -140,7 +142,7 @@ test("Stealth blocks opposing attack, single skill and follow while permitting f
   expect(skillOptions(enemy, mage.id, "aimed_shot").some(o => o.aimed.id === scout.id)).toBe(false);
   expect(beginChannel(enemy, mage.id, "firestorm", follow)).toBe(enemy);
   const cast = castArea(enemy, mage.id, "flame_cross", scout);
-  expect(unit(cast, scout.id)).toMatchObject({ hp: 34, stealth: { hidden: true } });
+  expect(unit(cast, scout.id)).toMatchObject({ hp: 37, stealth: { hidden: true } });
   expect(doubleTargets(enemy, unit(enemy, "enemy_scout"), [scout])).toEqual([]);
 });
 
@@ -175,9 +177,9 @@ test.each([true, false])("on reveal, Stealth increases each ordinary hit and lea
   scout.stats.attack = 15;
   const preview = previewAttack(s, scout.id, target.id)!;
   expect(preview.damage).toBe(14);
-  expect(preview.secondDamage).toBe(two ? 14 : undefined);
+  expect(preview.secondDamage).toBe(two ? 8 : undefined);
   const after = attackUnit(s, target.id);
-  expect(unit(after, target.id).hp).toBe(target.hp - (two ? 28 : 14));
+  expect(unit(after, target.id).hp).toBe(target.hp - (two ? 22 : 14));
   expect(unit(after, scout.id).stealth?.bonus).toBe(0);
   expect(previewAttack(after, scout.id, target.id)).toBeNull();
   unit(after, scout.id).stats.move = 2;
@@ -197,7 +199,7 @@ test("a skill gets no bonus and an unused bonus expires at phase end", () => {
   const next = endPhase(s);
   expect(unit(next, scout.id).stealth).toBeUndefined();
   const again = endPhase(next);
-  expect(previewAttack(again, scout.id, "enemy_fighter")).toMatchObject({ damage: 10, secondDamage: 10 });
+  expect(previewAttack(again, scout.id, "enemy_fighter")).toMatchObject({ damage: 10, secondDamage: 5 });
   expect(skillStatus(again, unit(again, scout.id), skill("stealth"))).toBe("Ready");
 });
 
@@ -227,7 +229,7 @@ test("an enemy Scout moves, hides and on its next phase crosses a Guard to hit t
   Object.assign(unit(next, "fighter"), { column: scout.column, row: scout.row + 3, hp: 29 });
   unit(next, scout.id).stats.move = 2;
   const attack = nextEnemyAction(next);
-  expect(attack.log.at(-1)).toMatchObject({ type: "attack", targetId: "fighter", damage: 15, secondDamage: 15 });
+  expect(attack.log.at(-1)).toMatchObject({ type: "attack", targetId: "fighter", damage: 15, secondDamage: 8 });
   expect(unit(attack, scout.id)).toMatchObject({ column: scout.column, row: scout.row + 2 });
 });
 
@@ -243,13 +245,13 @@ test("Scout attacks when possible and cannot hide on cooldown", () => {
 test("enemy Monk recovers after approaching only at half HP or less, then attacks when possible", () => {
   const s = enemyTurn("enemy_monk");
   const monk = unit(s, "enemy_monk");
-  monk.hp = 61;
+  monk.hp = 46;
   expect(nextEnemyAction(s).log).toEqual([]);
-  monk.hp = 60;
+  monk.hp = 45;
   const entered = nextEnemyAction(s);
   expect(unit(entered, monk.id)).toMatchObject({ hasMoved: true, hasActed: true, recovery: .2 });
   const next = round(entered);
-  expect(unit(next, monk.id).hp).toBe(84);
+  expect(unit(next, monk.id).hp).toBe(63);
   unit(next, monk.id).hp = 40;
   Object.assign(unit(next, "fighter"), { column: unit(next, monk.id).column, row: unit(next, monk.id).row + 2 });
   const attack = nextEnemyAction(next);

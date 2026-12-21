@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.9",
+  "schema_version": "1.10",
   "units": [
     {
       "id": "unit_hero_swordsman",
@@ -82,73 +82,73 @@
     {
       "id": "unit_fighter", "name": "Fighter", "role": "melee",
       "attack_type": "physical", "skills": ["sweep"],
-      "training": "attack", "body_hp": 60,
+      "focus": ["attack"],
       "stats": {"hp": 60, "attack": 19, "defense": 6, "move": 4, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
     },
     {
       "id": "unit_guard", "name": "Guard", "role": "melee",
       "attack_type": "physical", "skills": ["guard_bash", "raise_shield"],
-      "training": "defense", "body_hp": 60,
+      "focus": ["defense"],
       "stats": {"hp": 60, "attack": 16, "defense": 9, "move": 3, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
     },
     {
       "id": "unit_scout", "name": "Scout", "role": "melee",
       "attack_type": "physical", "skills": ["stealth"],
-      "training": "speed", "body_hp": 50,
+      "focus": ["speed"],
       "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 5, "range": 1, "magic": 16, "resistance": 6, "speed": 9}
     },
     {
       "id": "unit_class_mage", "name": "Mage", "role": "caster",
       "attack_type": "magic", "skills": ["flame_cross"],
-      "training": "magic", "body_hp": 50,
+      "focus": ["magic"],
       "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 3, "range": 2, "magic": 19, "resistance": 6, "speed": 6}
     },
     {
       "id": "unit_acolyte", "name": "Acolyte", "role": "caster",
       "attack_type": "magic", "skills": ["mend"],
-      "training": "resistance", "body_hp": 50,
+      "focus": ["resistance"],
       "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 3, "range": 2, "magic": 16, "resistance": 9, "speed": 6}
     },
     {
       "id": "unit_monk", "name": "Monk", "role": "melee",
       "attack_type": "physical", "skills": ["recovery"],
-      "training": "hp", "body_hp": 60,
+      "focus": ["hp"],
       "stats": {"hp": 90, "attack": 16, "defense": 6, "move": 3, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
     },
     {
       "id": "unit_fighter_speed", "name": "Speed Fighter", "role": "melee",
       "attack_type": "physical", "skills": ["sweep"],
-      "training": "speed", "body_hp": 60,
+      "focus": ["speed"],
       "stats": {"hp": 60, "attack": 19, "defense": 6, "move": 4, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
     },
     {
       "id": "unit_guard_hp", "name": "HP Guard", "role": "melee",
       "attack_type": "physical", "skills": ["guard_bash", "raise_shield"],
-      "training": "hp", "body_hp": 60,
+      "focus": ["hp"],
       "stats": {"hp": 60, "attack": 16, "defense": 9, "move": 3, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
     },
     {
       "id": "unit_scout_attack", "name": "Attack Scout", "role": "melee",
       "attack_type": "physical", "skills": ["stealth"],
-      "training": "attack", "body_hp": 50,
+      "focus": ["attack"],
       "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 5, "range": 1, "magic": 16, "resistance": 6, "speed": 9}
     },
     {
       "id": "unit_mage_speed", "name": "Speed Mage", "role": "caster",
       "attack_type": "magic", "skills": ["flame_cross"],
-      "training": "speed", "body_hp": 50,
+      "focus": ["speed"],
       "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 3, "range": 2, "magic": 19, "resistance": 6, "speed": 6}
     },
     {
       "id": "unit_acolyte_magic", "name": "Magic Acolyte", "role": "caster",
       "attack_type": "magic", "skills": ["mend"],
-      "training": "magic", "body_hp": 50,
+      "focus": ["magic"],
       "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 3, "range": 2, "magic": 16, "resistance": 9, "speed": 6}
     },
     {
       "id": "unit_monk_defense", "name": "Defense Monk", "role": "melee",
       "attack_type": "physical", "skills": ["recovery"],
-      "training": "defense", "body_hp": 60,
+      "focus": ["defense"],
       "stats": {"hp": 90, "attack": 16, "defense": 6, "move": 3, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
     }
   ]

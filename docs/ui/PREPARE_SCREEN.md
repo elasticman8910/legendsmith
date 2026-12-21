@@ -19,7 +19,7 @@ Under Facing in The battle, show “Level” and six buttons in one row, 1, 5, 1
 
 Show all twelve members in file order. Each row has the bold roster name and “Move N · Range N”. Show “N chosen · up to 4”. No member is required. Disable the last remaining tick and disable unticked boxes at four. The first visit selects Fighter, Guard, Scout and Mage. The unit sheet shows “Level N” beside the roster name and stats for that level, including for unticked members.
 
-**To formation** is the only gold action. The chosen lineup determines who moves first. Start battle remembers the picks, level and all twelve training allocations together on this browser for this battle. Trying again keeps them. Returning through Battles restores them on Prepare. A missing or invalid allocation restores the preset for that unit only. Invalid picks restore the original four. A missing or invalid level defaults to 1 and preserves valid picks from earlier visits.
+**To formation** is the only gold action. The chosen lineup determines who moves first. Start battle remembers the picks, level and all twelve focus choices together on this browser for this battle. Trying again keeps them. Returning through Battles restores them on Prepare. A missing or invalid focus restores the preset for that unit only. Invalid picks restore the original four. A missing or invalid level defaults to 1 and preserves valid picks from earlier visits.
 
 In formation and battle, keep the original level 1 heading. At higher levels show “Fighter · Lv 20 · HP 136/136” on one line. Move “Inspecting” beside the facing on inspected units at these levels to leave room for the full name.
 
@@ -27,14 +27,13 @@ In formation and battle, keep the original level 1 heading. At higher levels sho
 
 Tap anywhere on a row outside its checkbox to open the sheet, even for an unselected or required member. Show the character name and class in the header. The Stats panel has two rows of three values, HP, Attack, Defense, Magic, Resist and Speed. Move and Range follow. Show every skill name and description in a read-only Skills panel. Prepare returns to the same selection.
 
-## Training picker
+## Focus picker
 
-Use tabs A, B and C of `reference/training-picker-mockup.html` for preset, split and unspent points. Only trained members of a standalone party get this section between Stats and Skills. Unticked units can also be edited. Story sheets stay read-only.
+Use tab E of `reference/story-start-mockup.html` for the growth tiles and tab G for the picker. In The Proving Ground, open any party member’s sheet, even if unticked. Story sheets stay read-only.
 
-- Show “Training” and “N points at level L”. List HP, Attack, Magic, Defense, Resist and Speed in that order. Show “+1 each” except for HP, where one point adds body HP divided by six. Show fractional worth to one decimal place, for example “+8.3 each”.
-- Each row has a minus, a point count and a plus. Disable minus at zero and all plus buttons when the budget is spent. Highlight allocated rows in gold. Update stats on every tap, with a gold edge and “+N trained” for each stat with points. N counts points, including for HP.
-- Show “N left to place” and Reset. Reset restores this unit’s current-level preset. Unspent points turn the count amber and add “· N points unspent” in amber after Move and Range on Prepare. The player can still go to formation.
-- When the level changes, presets follow the new budget. Keep custom counts and leave any extra points unspent. If over budget, remove one point at a time from the largest count, using the earlier row for ties.
+- The six stat tiles show the value at the chosen level and its growth per level. Highlight focused stats in green. Move and Range stay fixed.
+- Between Stats and Skills, tick one or two of Attack, Defense, Magic, Resistance, Speed and HP. Highlight checked rows in gold. Disable removing the last check and adding a third. Reset restores that member’s default.
+- Show +10% for a sole focus, +8.3% for each of two and +6.7% otherwise. Refresh the tiles immediately. Changing level keeps the choices and applies them from level 1 through the chosen level. Focus has no effect at level 1.
 
 ## Phone layout
 

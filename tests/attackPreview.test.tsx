@@ -42,15 +42,15 @@ test("attack and approach show both boosted hits and the combined HP loss", () =
   unit(s, "scout").stealth = { hidden: false, bonus: .5 };
   for (const row of attackRows(s, "enemy_mage")) {
     expect(row).toContain("Enemy Mage");
-    expect(row).toContain("50 → 20<strong>−15 −15");
-    expect(row).toContain("width:60%");
+    expect(row).toContain("50 → 27<strong>−15 −8");
+    expect(row).toContain("width:46%");
   }
 });
 
 test("both shielded amounts match the attack result", () => {
   const s = setup();
   Object.assign(unit(s, "enemy_guard"), { facing: "left", shield: { fraction: .5, priorFacing: "up" } });
-  for (const row of attackRows(s, "enemy_guard")) expect(row).toContain("60 → 56<strong>−2 −2");
+  for (const row of attackRows(s, "enemy_guard")) expect(row).toContain("60 → 54<strong>−4 −2");
 });
 
 test.each([["downed", "Downed"], ["fainted", "Fainted"], ["death", "Defeated"]] as const)(
@@ -65,7 +65,7 @@ test("the row belongs to the interceptor", () => {
   const s = setup("mage");
   for (const row of attackRows(s, "scout")) {
     expect(row).toContain("Enemy Guard");
-    expect(row).toContain("60 → 44");
+    expect(row).toContain("60 → 47");
   }
 });
 

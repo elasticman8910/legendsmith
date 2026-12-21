@@ -6,7 +6,6 @@ import { attackDestination, inspectionArea } from "../src/engine/core/boardReach
 import { attackUnit, hitResult, previewAttack } from "../src/engine/core/combat";
 import { nextEnemyAction } from "../src/engine/core/enemy";
 import { enemyReach } from "../src/engine/core/enemyReach";
-import { presetAllocation } from "../src/engine/core/training";
 import { doubleTargets, feedbackSince } from "../src/engine/scene/feedback";
 import { attackDamageText } from "../src/translate/battleWords";
 import { prepareBattle } from "../src/translate/prepareBattle";
@@ -16,8 +15,8 @@ const base = () => prepareBattle("the-proving-ground")!.initialState!;
 const unit = (s: BattleState, id: string) => s.units.find(u => u.id === id)!;
 const tile = (column: number, row: number) => ({ column, row });
 
-function duel(id = "unit_mage_speed") {
-  const lineup = fieldLineup(base(), 4, [id]);
+function duel(id = "unit_mage_speed", level = 1) {
+  const lineup = fieldLineup(base(), 4, [id], level);
   const user = Object.assign(lineup.units[0], tile(4, 6));
   const target = Object.assign(unit(lineup, "enemy_fighter"), tile(4, 4));
   const state = selectUnit({ ...lineup, phase: "ally", units: [user, target] }, user.id);
@@ -48,18 +47,18 @@ test("inspection and basic Reach shrink one tile, but ready Flame Cross keeps it
 });
 
 test("Speed Mage preview, x2, feedback, HP and Latest agree on both amounts", () => {
-  const { state, user, target } = duel();
-  expect(user.stats).toMatchObject({ magic: 19, speed: 9 });
-  expect(target.stats).toMatchObject({ resistance: 6, speed: 6 });
+  const { state, user, target } = duel("unit_mage_speed", 10);
+  expect(user.stats).toMatchObject({ magic: 30, speed: 11 });
+  expect(target.stats).toMatchObject({ resistance: 10, speed: 10 });
   expect(doubleTargets(state, user, [target])).toEqual([target]);
   const preview = previewAttack(state, user.id, target.id)!;
-  expect(attackDamageText(preview)).toBe("13 + 7 damage");
-  expect(preview.targetHpAfter).toBe(40);
+  expect(attackDamageText(preview)).toBe("20 + 4 damage");
+  expect(preview.targetHpAfter).toBe(72);
   const after = attackUnit(state, target.id);
-  expect(after.log).toMatchObject([{ damage: 13, secondDamage: 7, targetHpAfter: 40 }]);
-  expect(unit(after, target.id).hp).toBe(40);
-  expect(latestEvent(after)).toBe("Speed Mage hits Enemy Fighter twice for 13 and 7 (40 HP left)");
-  expect(feedbackSince(state, after)).toMatchObject([{ amount: -13, delay: 0 }, { amount: -7, delay: 250 }]);
+  expect(after.log).toMatchObject([{ damage: 20, secondDamage: 4, targetHpAfter: 72 }]);
+  expect(unit(after, target.id).hp).toBe(72);
+  expect(latestEvent(after)).toBe("Speed Mage hits Enemy Fighter twice for 20 and 4 (72 HP left)");
+  expect(feedbackSince(state, after)).toMatchObject([{ amount: -20, delay: 0 }, { amount: -4, delay: 250 }]);
 });
 
 test("equal Speed, faster Scout, first-hit down, disabled rule and nonpositive differences give one hit", () => {
@@ -67,33 +66,34 @@ test("equal Speed, faster Scout, first-hit down, disabled rule and nonpositive d
   for (const id of ["enemy_fighter", "enemy_scout"]) {
     expect(hitResult(unit(s, "mage"), unit(s, id), true)).not.toHaveProperty("secondDamage");
   }
-  const { state, user, target } = duel();
+  const { state, user, target } = duel("unit_mage_speed", 10);
+  expect(hitResult(user, target, true).secondDamage).toBe(4);
   expect(hitResult(user, target, false)).not.toHaveProperty("secondDamage");
-  expect(hitResult(user, { ...target, stats: { ...target.stats, resistance: 20 } }, true))
-    .toMatchObject({ damage: 5, targetHpAfter: 55 });
+  expect(hitResult(user, { ...target, stats: { ...target.stats, resistance: 99 } }, true))
+    .toMatchObject({ damage: 8, targetHpAfter: 88 });
   state.units.push(unit(base(), "enemy_guard"));
-  target.hp = 13;
+  target.hp = 20;
   const result = attackUnit(state, target.id);
   expect(unit(result, target.id)).toMatchObject({ hp: 0, downed: true });
   expect(result.log[0]).not.toHaveProperty("secondDamage");
   expect(doubleTargets(state, user, [target])).toEqual([]);
 });
 
-test("a Speed-trained Magic Acolyte uses Resistance on both hits through a raised shield", () => {
+test("a Speed-focused Magic Acolyte uses Resistance on both hits through a raised shield", () => {
   const id = "unit_acolyte_magic";
-  const s = fieldLineup(base(), 4, [id], 1, { [id]: presetAllocation("speed", 1) });
+  const s = fieldLineup(base(), 4, [id], 40, { [id]: ["speed"] });
   const user = Object.assign(s.units[0], tile(4, 6));
   const guard = Object.assign(unit(s, "enemy_guard"), tile(4, 4));
   guard.facing = "down";
   guard.shield = { fraction: .5, priorFacing: "down" };
-  expect(hitResult(user, guard, true)).toMatchObject({ damage: 10, secondDamage: 5 });
+  expect(hitResult(user, guard, true)).toMatchObject({ damage: 36, secondDamage: 13 });
 });
 
 test("channel vulnerability rounds each magic hit separately", () => {
-  const { user, target } = duel();
+  const { user, target } = duel("unit_mage_speed", 10);
   target.channel = { skillId: "firestorm", remaining: 1, started: 1, order: 1,
     target: { kind: "area", centre: tile(4, 4) }, priorMove: null, priorFacing: "up" };
-  expect(hitResult(user, target, true)).toMatchObject({ damage: 20, secondDamage: 11 });
+  expect(hitResult(user, target, true)).toMatchObject({ damage: 30, secondDamage: 6 });
 });
 
 test("Speed Mage Flame Cross still reaches four and strikes each unit once", () => {
@@ -120,5 +120,5 @@ test("an enemy Mage moves into staff range and ranks two magic hits above a stro
   const fast = Object.assign(unit(s, "scout"), tile(5, 2));
   const next = nextEnemyAction({ ...s, phase: "enemy", units: [fast, slow, enemy] });
   expect(unit(next, enemy.id)).toMatchObject(tile(4, 3));
-  expect(next.log.at(-1)).toMatchObject({ targetId: slow.id, damage: 13, secondDamage: 7 });
+  expect(next.log.at(-1)).toMatchObject({ targetId: slow.id, damage: 10, secondDamage: 5 });
 });
