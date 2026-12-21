@@ -166,3 +166,22 @@ Use the Flat Move, Attack, Double hit and Downed clips in `docs/ui/reference/mot
 - Process appended events in order. Adjacent strikes lunge, ranged strikes recoil and fire a pale arrow or a glowing magic bolt at the actual hit unit. Apply HP changes and show numbers at each impact, about 250 ms apart for two hits. Fall over 300 ms. Enemy casts flash their tiles before all targets react together. Number fades run independently.
 - The enemy controller waits for `done`, then leaves a 150 ms pause before the next decision. A board tap skips and is consumed. A second destination tap completing the original double tap still waits or opens the Guard’s choice. Action buttons settle playback before acting.
 - Read `legendsmith:motion` through the storage module. Default to `normal`. Use half durations for `fast`. With `off` or reduced motion, apply the final board directly, keep the stationary numbers and the previous 500 ms enemy pace, and omit flashes and pulses.
+
+## Skill motion
+
+Use the Flat Flame Cross, Mend, Sweep and Shield Bash clips in `docs/ui/reference/motion-view-demo.html`. The scene reads `presentation` from the skills registry. See `docs/BATTLE_SCHEMA.md` for a complete example.
+
+The `pose` is `strike`, `cast` or `guard`. Strike lunges toward the aim or recoils for a projectile. Cast rises with a glow in the first effect’s colour. Guard presses down and settles. Each unit order returns a completion promise. The optional `release` list replaces the pose and initial effects when a channel goes off. Detect new channels, Recovery, Stealth and raised shields by comparing units across states, so a descriptive log entry never plays the effect twice.
+
+The `effects` and `release` lists each contain one to six ordered pieces. Use `color` names from `src/engine/scene/effects.ts` — `fire`, `heal`, `steel`, `shadow`, `arcane` or `gold`.
+
+| type | Fields | Timing and aim |
+|---|---|---|
+| projectile | color, style (arrow, bolt or orb) | From the caster’s centre to the hit unit’s centre or the centre of the aimed square. |
+| burst | color | Flash every affected square and expand a ring at each centre. All units react together at the start of the burst. |
+| pulse | color, on (user or target) | Expand a ring at the feet. Recovery ticks use a smaller ring. Items cast and pulse the target in heal green, or gold for a revive. |
+| arc | color | Sweep across the affected squares or the raised shield’s front. Apply the visible hit at the midpoint. |
+| shove | none | After hurt, slide to the resolved position only if the event records a push. |
+| shake | style (light or strong) | Briefly offset the board at impact, then restore it. |
+
+Each piece returns a promise on the unit clock. A burst or shake can run alongside reactions. The next action waits for all pieces and reactions. Numbers and HP changes for damage start at impact. Enemy area warnings still precede casting. Skipping clears both drawing layers and resets the camera. Fast halves the durations. Off and reduced motion bypass the kit.

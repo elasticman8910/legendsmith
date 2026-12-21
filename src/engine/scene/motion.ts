@@ -3,9 +3,10 @@ import type { Facing } from "../core/facing";
 import type { BattleState, Tile } from "../core/battleState";
 import { feedbackSince, showFeedback } from "./feedback";
 import { changes, Playback, type PlaybackControl, type UnitView } from "./playback";
+import { starts } from "./skillClip";
 import { TokenView } from "./tokenView";
 
-export interface BoardView extends UnitView {
+export interface BoardView extends Required<UnitView> {
   readonly state: BattleState;
   tick(time: number): void;
   cancel(): void;
@@ -30,7 +31,7 @@ export class MotionBoard implements PlaybackControl {
       return;
     }
     const { moves, events } = changes(before, after);
-    if (!moves.length && !events.length) return;
+    if (!moves.length && !events.length && !starts(before, after).length) return;
     const view = this.view = new this.View(this.scene, before, this.scale);
     const play = this.playback = new Playback(view, after, before, route, () => view.cancel());
     this.done = play.done.then(() => {

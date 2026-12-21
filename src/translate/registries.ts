@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { skillRegistry, skillsById } from "./skillRegistry";
+import { skillRules, skillsById } from "./skillRegistry";
 import mechanics from "../../data/mechanics_registry.json";
 import roster from "../../data/unit_roster.json";
 import vocab from "../../data/vocab.json";
@@ -57,7 +57,7 @@ export const vocabSchema = z.strictObject({
 
 export function loadRegistries() {
   return {
-    skills: skillRegistry,
+    skills: skillRules,
     mechanics: mechanicsSchema.parse(mechanics),
     roster: rosterSchema.parse(roster),
     vocab: vocabSchema.parse(vocab),

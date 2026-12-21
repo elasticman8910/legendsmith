@@ -243,7 +243,7 @@ or they will drift apart.
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` (1.9) — units, roles, class stats, optional training and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.0) — unique id, name, single-line description, range and heal or revive effect. All three starting items have range one. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.8) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use.
+- `data/skills_registry.json` (1.9) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -353,3 +353,29 @@ A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a
 - Silencing Shot has range 5, bonus −3 and cooldown 2. Aim at a standing opponent. Ordinary interception and friendly fire apply. Silence the surviving hit unit through the end of its side’s next phase. Reapplication does not extend it. A fall clears it. Only skills are blocked and cooldowns still tick.
 - Log the start with target, tiles and duration, then a released cast, loss, interruption or fizzle. Silence and its expiry have their own events. Undo removes the start. Only actual damage contributes hits to the summary.
 - Enemies avoid opposing marks when a safe option exists, ignoring the mark following themselves. Lethal ordinary attacks take precedence. Otherwise ready archers interrupt the caster threatening the most teammates, breaking ties in board order. Ranged units favour exposed casters. The Sorcerer maximizes opponents hit now, requiring at least two and no more allies than opponents. Prefer following an opponent on ties, then use the instant area ordering.
+
+### Skill presentation
+
+The 1.9 skill file adds a `presentation` to each skill. The loader validates the gameplay fields strictly and exposes the unchanged 1.8 rules to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. The battle state, log and summary have no new fields.
+
+For an example, add this object to the registry’s `skills` array to define a single-target magic skill using the existing damage and targeting rules. Give its id to a unit in the roster to make it available. The scene finds the skill by the event name among that unit’s skills, so give it a distinct name within the unit’s list.
+
+```json
+{
+  "id": "glowing_dart",
+  "name": "Glowing Dart",
+  "description": "Magic damage at range 3",
+  "range": 3,
+  "effect": { "type": "damage", "magic": true, "power": 0 },
+  "cooldown": 1,
+  "presentation": {
+    "pose": "cast",
+    "effects": [
+      { "type": "projectile", "style": "bolt", "color": "arcane" },
+      { "type": "pulse", "on": "target", "color": "gold" }
+    ]
+  }
+}
+```
+
+The caster rises, the bolt flies to the actual hit unit, and the target pulses gold when the hit lands. Damage still comes from the engine. See `docs/ui/BATTLE_SCREEN.md` for the kit.
