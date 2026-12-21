@@ -31,9 +31,9 @@ const classCodes = new Map([
   ["unit_class_mage", "MA"], ["unit_acolyte", "AC"], ["unit_monk", "MO"],
 ]);
 
-export function classLabel(rosterRef: string, name: string) {
+export function classLabel(rosterRef: string, name: string, promotedLetters?: string) {
   const code = classCodes.get(rosterRef);
-  return code ? code + (unitNumber(name) ?? "") : null;
+  return code ? (promotedLetters ? promotedLetters + code.slice(2) : code) + (unitNumber(name) ?? "") : null;
 }
 
 // Original silhouettes on a 24-unit square, with negative space for small screens.
@@ -157,6 +157,21 @@ export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, ins
     return;
   }
   tokenBody(ctx, unit, finished, inspected);
+  if (unit.sunderedUntil) {
+    ctx.save();
+    // Leave the upper left check visible when the unit also has a stance.
+    const checked = finished && (unit.recovery || unit.stealth?.bonus || unit.shield);
+    ctx.translate(17, checked ? 72 : 16);
+    ctx.scale(.76, .76);
+    ctx.fillStyle = "#ffab72";
+    ctx.strokeStyle = "#19151d";
+    ctx.lineWidth = 5;
+    const broken = new Path2D("M-18 -16H18V2Q18 14 0 22Q-18 14 -18 2Z");
+    ctx.fill(broken);
+    ctx.stroke(broken);
+    ctx.stroke(new Path2D("M4 -16L-6 1H5L-3 19"));
+    ctx.restore();
+  }
   if (unit.stealth?.hidden) {
     ctx.strokeStyle = "#c9c2ff";
     ctx.lineWidth = 5;
@@ -225,7 +240,7 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
   }
   if (unit.stealth?.hidden) ctx.globalAlpha = .9;
   else if (finished) ctx.globalAlpha = 0.7;
-  const letters = classLabel(unit.rosterRef, unit.name);
+  const letters = classLabel(unit.rosterRef, unit.name, unit.promotedLetters);
   const variant = classCodes.get(unit.rosterRef)?.length === 3;
   if (letters) {
     // Keep longer labels above the shield point, with room for the check.

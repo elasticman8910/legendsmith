@@ -28,8 +28,8 @@ export function Icon({ name }: { name: keyof typeof paths }) {
   );
 }
 
-export function Badge({ unit }: { unit: Pick<BattleUnit, "name" | "faction" | "rosterRef"> }) {
+export function Badge({ unit }: { unit: Pick<BattleUnit, "name" | "faction" | "rosterRef" | "promotedLetters"> }) {
   const words = unit.name.split(" ");
   const initials = words.length === 1 ? unit.name.slice(0, 2) : words.slice(0, 3).map(word => word[0]).join("");
-  return <span aria-hidden="true" className={`mini ${unit.faction}`}><b>{classLabel(unit.rosterRef, unit.name) ?? initials.toUpperCase()}</b></span>;
+  return <span aria-hidden="true" className={`mini ${unit.faction}`}><b>{classLabel(unit.rosterRef, unit.name, unit.promotedLetters) ?? initials.toUpperCase()}</b></span>;
 }

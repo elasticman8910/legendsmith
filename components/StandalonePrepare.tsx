@@ -6,6 +6,7 @@ import { loadStandaloneLineup, saveStandaloneLineup } from "../src/story/storage
 import {
   focusForParty, candidates, defaultTicks, fieldLineup, preferencesFor, togglePick,
 } from "../src/translate/standaloneParty";
+import { eligiblePromotions } from "../src/translate/promotions";
 import FormationScreen from "./FormationScreen";
 import { PrepareView } from "./Prepare";
 import type { ScreenBattle } from "./screenBattle";
@@ -22,27 +23,40 @@ export default function StandalonePrepare({ id, screen, max }: Props) {
   const [chosen, setChosen] = useState(() => defaultTicks(initial));
   const [level, setLevel] = useState(1);
   const [focus, setFocus] = useState(() => focusForParty());
+  const [promotions, setPromotions] = useState<string[]>([]);
   const [forming, setForming] = useState(false);
 
   useEffect(() => {
     const stored = loadStandaloneLineup(id);
     const saved = preferencesFor(initial, max, stored);
-    setFocus(focusForParty(stored));
+    const savedFocus = focusForParty(stored);
+    setFocus(savedFocus);
+    setPromotions(eligiblePromotions(stored, saved.level, savedFocus, initial));
     setChosen(saved.chosen);
     setLevel(saved.level);
   }, [id, initial, max]);
 
   if (forming) {
-    const withLineup = (state: typeof initial) => fieldLineup(state, max, chosen, level, focus);
+    const withLineup = (state: typeof initial) => fieldLineup(state, max, chosen, level, focus, promotions);
     return <FormationScreen {...screen} initialState={withLineup(initial)} afterReveal={withLineup}
-      onStart={() => saveStandaloneLineup(id, chosen, level, focus)} />;
+      onStart={() => saveStandaloneLineup(id, chosen, level, focus, promotions)} />;
   }
   return <PrepareView screen={screen} rows={rows} bag={initial.bag} chosen={chosen} max={max}
     levelChoice={{
       level, focus,
-      setLevel,
+      promotions,
+      togglePromotion(unit) {
+        const next = promotions.includes(unit) ? promotions.filter(id => id !== unit) : [...promotions, unit];
+        setPromotions(eligiblePromotions({ promotions: next }, level, focus, initial));
+      },
+      setLevel(value) {
+        setPromotions(eligiblePromotions({ promotions }, value, focus, initial));
+        setLevel(value);
+      },
       chooseFocus(unit, stats) {
-        setFocus(current => ({ ...current, [unit]: stats }));
+        const next = { ...focus, [unit]: stats };
+        setPromotions(eligiblePromotions({ promotions }, level, next, initial));
+        setFocus(next);
       },
     }}
     toggle={id => setChosen(current => togglePick(current, id, max))} start={() => setForming(true)} />;

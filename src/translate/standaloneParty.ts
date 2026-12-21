@@ -1,3 +1,4 @@
+import { promoteUnit } from "./promotions";
 import { z } from "zod";
 import data from "../../data/test_party.json";
 import { createUnits, openingSide, statsAtLevel, type BattleState } from "../engine/core/battleState";
@@ -58,7 +59,7 @@ export function togglePick(chosen: string[], id: string, max: number) {
 }
 
 export function fieldLineup(state: BattleState, max: number, chosen: string[], level = 1,
-  partyFocus: PartyFocus = {}): BattleState {
+  partyFocus: PartyFocus = {}, promotions: string[] = []): BattleState {
   const ids = lineupFor(state, max, chosen);
   const originals = new Map(state.units.filter(u => u.faction === "ally").map(u => [u.rosterRef, u]));
   const enemies = state.units.filter(u => u.faction === "enemy");
@@ -78,7 +79,7 @@ export function fieldLineup(state: BattleState, max: number, chosen: string[], l
     const base = roster.units.find(entry => entry.id === unit.rosterRef)!;
     const { stats, exactSpeed } = statsAtLevel(base, level, unit.statMods, focus);
     return { ...unit, level, stats, exactSpeed, hp: stats.hp, maxHp: stats.hp };
-  });
+  }).map(unit => promoteUnit(unit, promotions));
   const firstMover = enemies.length ? openingSide(units) : "ally";
   return { ...state, units, firstMover, phase: firstMover };
 }

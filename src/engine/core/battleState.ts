@@ -29,6 +29,8 @@ export type BattleUnit = {
   stats: Roster["units"][number]["stats"];
   skills: Skill[];
   channel?: Channel;
+  promotedLetters?: string;
+  sunderedUntil?: BattleState["phase"];
   silencePhases?: number;
   recovery?: number;
   shield?: { fraction: number; priorFacing: Facing };

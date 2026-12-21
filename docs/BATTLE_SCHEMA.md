@@ -173,9 +173,20 @@ A standalone entry in `data/battles/index.json` may include `"party": { "max": 4
 
 The battle file supplies the default allies. A standalone battle with a party uses one level for both sides, chosen from 1, 5, 10, 20, 30 and 40. Place the selection in party order, compute opening Speed from the effective stats and keep the enemies, objectives, bag, deployment and rules. A retry keeps the lineup, level and focus choices.
 
-At Start battle the browser stores `lineup` (chosen roster IDs), `level` and `focus` under `legendsmith:lineup:<battle-id>`. Read this preference only in the browser. Validate each field independently. Invalid picks restore the default allies. A missing level or a value outside the six choices restores level 1. Older arrays of roster IDs still load at level 1.
+At Start battle the browser stores `lineup` (chosen roster IDs), `level`, `focus` and `promotions` under `legendsmith:lineup:<battle-id>`. Read this preference only in the browser. Validate each field independently. Invalid picks restore the default allies. A missing level or a value outside the six choices restores level 1. Older arrays of roster IDs still load at level 1.
 
 `focus` maps each party roster ID, including unchosen units, to a list of one or two distinct stats. Missing or invalid choices restore only that unit’s default. Older entries keep their valid lineup and level and start with the roster defaults. Story saves and battle files are unchanged.
+
+### Promotions in The Proving Ground
+
+`data/promotions.json` version 1.0 lists promotions. Each entry has a unique pair of roster IDs (`base` and `variant`), a promoted `name`, two uppercase `letters`, a registry `skill` and `needs` with minimum `level`, growing `stat` and minimum displayed `value`. Check after applying focus growth, rounding and modifiers. Keep the original roster ID, variant prefix and suffix, stats and skills. Append the new skill once.
+
+| Class | Promotion | Needs | Skill |
+|---|---|---|---|
+| Fighter | Slayer (SL) | Level 10, Attack 35 | Sunder |
+| Monk | Juggernaut (JU) | Level 10, HP 165 | Body Slam |
+
+The lineup preference’s `promotions` is a list of promoted player roster IDs, including unselected members. Default to an empty list. Discard ineligible choices on load and on every level or focus change. Reaching the threshold again lets the player choose again. Enemies always promote when eligible.
 
 ### Party bag
 
@@ -243,7 +254,7 @@ or they will drift apart.
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` (1.10) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.0) — unique id, name, single-line description, range and heal or revive effect. All three starting items have range one. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.9) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use.
+- `data/skills_registry.json` (1.10) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -282,7 +293,7 @@ Spend one action and record one internal attack event with `damage` for the firs
 
 ### Skill effects
 
-Damage effects require exactly one of the four field combinations below. Extra fields and mixed forms are invalid.
+Damage effects require exactly one of the five field combinations below. Extra fields and mixed forms are invalid.
 
 Range and cooldown are nonnegative. Recovery, Stealth and Raise Shield require zero range. Healing may also use zero range for self.
 Single-target damage follows attack range counting, interception and friendly fire. Apply
@@ -294,6 +305,7 @@ the effect to the actual hit unit and resolve goals just as for attacks.
 | `damage` | Physical signed integer `bonus` added to Attack | Archer's Aimed Shot adds 3 at range 5, cooldown 2 |
 | `damage` | Magical `magic: true` with integer `power` of zero or more | Flame Cross has power 0 and Firestorm has power 2 |
 | `damage` | Physical `fraction` above zero through one | Guard and HP Guard use `guard_bash` at half damage, range 1, cooldown 1 |
+| `damage` | Physical `current_hp` above zero through one | Body Slam uses 0.2, range 1, cooldown 1 |
 | `heal` | `scale: "magic"` heals another injured standing ally by the caster’s Magic, capped at max HP | Acolyte and Magic Acolyte use `mend` at range 1, cooldown 1 |
 | `heal` | Positive integer `amount` for an injured standing ally, capped at max HP | Hero's Second Wind heals self for 8, cooldown 2 |
 | `shield` | Damage multiplier `fraction` above zero through one, with `"end_turn": true` on the skill | Guard and HP Guard use `raise_shield` with 0.5, cooldown 0 |
@@ -306,6 +318,14 @@ For fractional damage, calculate one ordinary physical hit including its minimum
 Only a single-target damage skill may add `"push": 1` beside its effect. After damage, move a standing target one tile directly away from the user unless the target has its shield raised or the destination is off the board or occupied by a standing or downed unit. Preserve the target’s move, action, cooldowns and channel. A spell following the target moves with it. Resolve exits and goals once after the push. The internal attack event records whether the push succeeded. A scaled heal records the actual HP restored.
 
 An enemy Guard substitutes Shield Bash for its chosen attack only if ready, the target is adjacent to another standing caster on the Guard’s side and the landing tile is free. Enemies do not use Mend.
+
+### Sunder and Body Slam
+
+Both target one adjacent standing opponent. Use the ordinary facing, shield, damage floor and channel rules. Neither gets a second hit. Each has cooldown 1.
+
+- Sunder uses `bonus: 0` with `sunder: true` on the skill. Resolve the strike first. Then set the target’s expiry to the attacking side. Until that side’s next phase begins, halve the total Defense after bonuses, rounding halves up. Use this effective value for every physical Defense calculation including second hits, Sweep, Shield Bash and Body Slam. Keep Resistance unchanged. Further cuts refresh the expiry without stacking. Raise Shield only reduces the strike’s damage. The cut expires independently of the attacker’s survival.
+- Body Slam substitutes current HP times `current_hp`, rounded halves up, for Attack. At 171 HP its strength is 34. Recompute at preview and resolution.
+- Enemy Slayers check whether another standing teammate with an action left could land an ordinary attack on the chosen target after the Slayer moves. Include legal movement and interception. If so, prefer ready Sunder over Sweep or attack. Enemy Juggernauts use ready Body Slam only for strictly higher damage than the ordinary attack including both hits.
 
 ### Raise Shield
 
@@ -352,7 +372,7 @@ A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a
 
 ### Skill presentation
 
-The 1.9 skill file adds a `presentation` to each skill. The loader validates the gameplay fields strictly and exposes the unchanged 1.8 rules to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. The battle state, log and summary have no new fields.
+The 1.10 skill file includes a `presentation` to each skill. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. The battle state, log and summary have no new fields.
 
 For an example, add this object to the registry’s `skills` array to define a single-target magic skill using the existing damage and targeting rules. Give its id to a unit in the roster to make it available. The scene finds the skill by the event name among that unit’s skills, so give it a distinct name within the unit’s list.
 

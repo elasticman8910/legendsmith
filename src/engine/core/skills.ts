@@ -11,8 +11,11 @@ export function skillOptions(state: BattleState, userId: string, skillId: string
 
   if (skill.effect.type === "recovery" && user.recovery) return [];
   if (skill.effect.type === "recovery" || skill.effect.type === "stealth") return [{ aimed: user, hit: user }];
-  if (skill.effect.type === "damage") return attackOptions(state, userId, skill.range)
-    .filter(o => !skill.silence || o.aimed.faction !== user.faction);
+  if (skill.effect.type === "damage") {
+    const enemyOnly = skill.silence || skill.sunder || "current_hp" in skill.effect;
+    return attackOptions(state, userId, skill.range)
+      .filter(o => !enemyOnly || o.aimed.faction !== user.faction);
+  }
   return supportOptions(state, user, skill);
 }
 

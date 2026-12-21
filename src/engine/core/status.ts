@@ -62,6 +62,7 @@ export function recoveryAmount(maxHp: number, fraction: number) {
 export function startStatuses(state: BattleState): BattleState {
   const log = [...state.log];
   const units = state.units.map(unit => {
+    if (unit.sunderedUntil === state.phase) unit = { ...unit, sunderedUntil: undefined };
     if (unit.faction !== state.phase || !isInBattle(unit)) return unit;
     if (unit.shield) unit = { ...unit, shield: undefined };
     if (unit.stealth?.hidden) unit = { ...unit, stealth: { ...unit.stealth, hidden: false } };

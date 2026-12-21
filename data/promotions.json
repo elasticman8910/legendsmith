@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "promotions": [
+    {
+      "base": "unit_fighter", "variant": "unit_fighter_speed",
+      "name": "Slayer", "letters": "SL", "skill": "sunder",
+      "needs": { "level": 10, "stat": "attack", "value": 35 }
+    },
+    {
+      "base": "unit_monk", "variant": "unit_monk_defense",
+      "name": "Juggernaut", "letters": "JU", "skill": "body_slam",
+      "needs": { "level": 10, "stat": "hp", "value": 165 }
+    }
+  ]
+}

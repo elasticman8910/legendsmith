@@ -61,6 +61,10 @@ Number duplicate names separately per side in config order. Use no number for a 
 
 Keep silence and reduced down count visible together, with all six actions above the fold at 320×568. When showing stats and a channel together, place the spell details below the actions. Attack and skill previews show damage to the actual hit unit. Area previews show each unit's damage separately. Channel previews use current positions and stats.
 
+## Lab promotions
+
+Use the promoted name throughout formation and battle, including the Enemy prefix. Slayer uses SL, Speed Slayer SLs, Juggernaut JU and Defense Juggernaut JUd. Sundered units have a cracked shield badge and a “Sundered · Defense halved” line with the effective Defense shown in the stats. The ordinary single-target hit row previews each strike. Sunder and Body Slam strike with a steel burst on the target and a light or strong shake respectively.
+
 ## The board
 - Tiles: plain, in the mockup's two grass tones, with thin dark gaps between tiles and the mockup's gold frame. No rock, forest or road tiles.
 - Your units: the mockup's shield shape (point down) with a light rim and the blue gradient. Enemy units: the mockup's horned shape with a dark rim and the red gradient.

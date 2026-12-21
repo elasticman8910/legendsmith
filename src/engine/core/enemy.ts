@@ -90,6 +90,19 @@ function retreat(origin: Position, moves: Position[], allies: BattleUnit[]) {
     || a.steps - b.steps || boardOrder(a, b))[0];
 }
 
+function canFollowUp(state: BattleState, slayer: BattleUnit, attack: Candidate) {
+  const units = state.units.map(u => u === slayer ? { ...u, ...attack.tile } : u);
+  const ready = { ...state, units };
+  return units.some(u => {
+    if (u.faction !== slayer.faction || u.id === slayer.id || !isInBattle(u) || u.hasActed || u.hasAttacked) return false;
+    return [u, ...movementOptions(ready, u.id)].some(tile => {
+      if (distance(tile, attack.hit) > u.stats.range) return false;
+      const placed = units.map(other => other === u ? { ...u, ...tile } : other);
+      return attackOptions({ ...ready, units: placed }, u.id).some(option => option.hit.id === attack.hit.id);
+    });
+  });
+}
+
 function chooseAction(state: BattleState, enemy: BattleUnit) {
   const standing = state.units.filter(unit => unit.faction === "ally" && isInBattle(unit));
   const allies = standing.filter(unit => !unit.stealth?.hidden);
@@ -124,6 +137,15 @@ function chooseAction(state: BattleState, enemy: BattleUnit) {
       const caster = attacks.find(a => a.hit.channel);
       if (caster) return caster;
     }
+  }
+  const best = attacks[0];
+  const special = enemy.skills.find(s => s.sunder || "current_hp" in s.effect);
+  if (best && special && !enemy.silencePhases && !Object.hasOwn(enemy.cooldowns, special.id)
+    && special.effect.type === "damage") {
+    const user = { ...enemy, ...best.tile };
+    const use = special.sunder ? canFollowUp(state, enemy, best)
+      : skillImpact(user, best.hit, special.effect).damage > totalDamage(best);
+    if (use) return { tile: best.tile, shot: special, targetId: best.hit.id };
   }
   const cast = chooseCast(state, enemy, positions, attacks);
   if (cast) return cast;
@@ -172,8 +194,8 @@ export function nextEnemyAction(state: BattleState): BattleState {
   let result: BattleState;
   if ("shot" in action && action.shot && action.shot.effect.type === "damage") {
     const target = moved.units.find(u => u.id === action.targetId)!;
-    const archer = moved.units.find(u => u.id === enemy.id)!;
-    const impact = skillImpact(archer, target, action.shot.effect);
+    const user = moved.units.find(u => u.id === enemy.id)!;
+    const impact = skillImpact(user, target, action.shot.effect);
     result = dealDamage(moved, enemy.id, target.id, impact, action.shot);
   } else if ("target" in action && action.target) {
     result = beginChannel(moved, enemy.id, action.skillId, action.target);
