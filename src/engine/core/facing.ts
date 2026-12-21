@@ -64,6 +64,18 @@ export function frontTiles(unit: Oriented) {
   return strip(unit, 1);
 }
 
+// The centre of the front strip and the two flanks, never the diagonals.
+export function heldTiles(unit: Oriented) {
+  const tiles: Tile[] = [];
+  const rear = rearTiles(unit);
+  for (const [dx, dy] of [[0,1],[0,-1],[1,0],[-1,0]]) {
+    const column = unit.column + dx, row = unit.row + dy;
+    if (column < 0 || row < 0 || column >= GRID.columns || row >= GRID.rows) continue;
+    if (!rear.some(t => t.column === column && t.row === row)) tiles.push({ column, row });
+  }
+  return tiles;
+}
+
 export function rearTiles(unit: Oriented) {
   return strip(unit, -1);
 }

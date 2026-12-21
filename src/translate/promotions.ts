@@ -8,10 +8,11 @@ import { skillsById } from "./skillRegistry";
 const units = new Map(loadRegistries().roster.units.map(u => [u.id, u]));
 const rosterId = z.string().refine(id => units.has(id), "Unknown promotion class");
 export const promotionSchema = z.strictObject({
-  schema_version: z.literal("1.0"),
+  schema_version: z.literal("1.1"),
   promotions: z.array(z.strictObject({
     base: rosterId, variant: rosterId, name: z.string().min(1), letters: z.string().regex(/^[A-Z]{2}$/),
-    skill: z.string().refine(id => skillsById.has(id), "Unknown promotion skill"),
+    skills: z.array(z.string().refine(id => skillsById.has(id), "Unknown promotion skill")).min(1)
+      .refine(ids => new Set(ids).size === ids.length, "Duplicate promotion skill"),
     needs: z.strictObject({
       level: z.int().min(1).max(40), stat: z.enum(growingStats), value: z.int().positive(),
     }),
@@ -26,7 +27,7 @@ export function promotionFor(id: string) {
   if (!rule) return;
   const original = units.get(id)!.name;
   return { ...rule, original, name: original.replace(units.get(rule.base)!.name, rule.name),
-    skill: skillsById.get(rule.skill)! };
+    skills: rule.skills.map(id => skillsById.get(id)!) };
 }
 
 type Needs = NonNullable<ReturnType<typeof promotionFor>>["needs"];
@@ -52,5 +53,5 @@ export function promoteUnit(unit: BattleUnit, chosen: string[]) {
   const rule = promotionFor(unit.rosterRef);
   if (!rule || !qualifies(rule.needs, unit.level, unit.stats) || unit.promotedLetters) return unit;
   return { ...unit, name: unit.name.replace(rule.original, rule.name), promotedLetters: rule.letters,
-    skills: [...unit.skills, rule.skill] };
+    skills: [...unit.skills, ...rule.skills] };
 }

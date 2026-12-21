@@ -1,4 +1,5 @@
 import type { BattleState, BattleUnit, Tile } from "../core/battleState";
+import { wallGroup } from "../core/skills";
 import { frontTiles } from "../core/facing";
 import { itemsById } from "../../translate/itemRegistry";
 import { presentations } from "../../translate/skillRegistry";
@@ -26,11 +27,15 @@ export function starts(before: BattleState, after: BattleState) {
   for (const user of after.units) {
     const old = before.units.find(u => u.id === user.id);
     if (!old) continue;
+    if (user.castWall && !old.castWall) {
+      clips.push({ user, presentation: lookup(user.skills.find(s => s.effect.type === "wall")?.id) });
+    }
     const effect = user.shield && !old.shield ? "shield"
       : user.recovery && !old.recovery ? "recovery"
       : user.stealth?.hidden && !old.stealth?.hidden ? "stealth" : null;
     if (effect) {
-      const skill = user.skills.find(s => s.effect.type === effect);
+      const skill = user.skills.find(s => s.effect.type === effect &&
+        (s.effect.type !== "shield" || !!s.effect.hold === !!user.shield?.holding));
       clips.push({ user, presentation: lookup(skill?.id), tiles: frontTiles(user) });
     }
     if (user.channel && !old.channel) clips.push({ user, presentation: lookup(user.channel.skillId) });
@@ -104,6 +109,10 @@ export async function playClip(view: Required<UnitView>, clip: Clip, before: Bat
           await kit.arc(tiles, effect.color, impact);
           break;
         case "pulse":
+          if (effect.on === "group") {
+            await Promise.all(wallGroup(after, user).map(u => kit.pulse(u, effect.color, false)));
+            break;
+          }
           if (effect.on === "target" || !target || target.id === user.id) impact();
           await kit.pulse(effect.on === "target" && target ? target : user, effect.color, tick);
           break;

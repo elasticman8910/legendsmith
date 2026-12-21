@@ -30,10 +30,11 @@ function clock(before: BattleState, scale = 1) {
   return { view, frame, scroll };
 }
 
-test("all 15 entries validate before fallback and use named presentation effects", () => {
-  expect(data.schema_version).toBe("1.10");
-  expect(data.skills).toHaveLength(15);
-  for (const skill of data.skills) {
+test("all 17 active entries validate before fallback and use named presentation effects", () => {
+  expect(data.schema_version).toBe("1.11");
+  const active = data.skills.filter(s => s.effect.type !== "backstab");
+  expect(active).toHaveLength(17);
+  for (const skill of active) {
     expect(presentationSchema.parse(skill.presentation)).toEqual(skill.presentation);
     expect(presentations.get(skill.id)).toEqual(skill.presentation);
     expect(skillsById.get(skill.id)).not.toHaveProperty("presentation");

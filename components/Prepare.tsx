@@ -34,7 +34,7 @@ export function UnitSheet({ member, level, mods, editor, choice, back }: {
   const role = classes.get(member.unit)!;
   const grown = statsAtLevel(role, level ?? 1, mods, editor?.focus).stats;
   const { move, range, ...stats } = grown;
-  const skills = promoted ? [...role.skills, promoted.skill.id] : role.skills;
+  const skills = promoted ? [...role.skills, ...promoted.skills.map(s => s.id)] : role.skills;
   return <main className="prepare">
     <header>
       <button onClick={back}><Icon name="back" />Prepare</button>
@@ -65,9 +65,9 @@ export function UnitSheet({ member, level, mods, editor, choice, back }: {
       <h2>Skills</h2>
       {skills.map(id => {
         const skill = skillsById.get(id)!;
-        if (skill.end_turn) return null;
+        if (skill.end_turn && role.skills.includes(id)) return null;
         return <div className="sheet-skill" key={id}><Icon name="skills" />
-          <span><b>{skill.name}{promoted && id === promoted.skill.id && <i className="promotion-tag">New</i>}</b><small>{skill.description}</small></span>
+          <span><b>{skill.name}{promoted && promoted.skills.some(s => s.id === id) && <i className="promotion-tag">New</i>}</b><small>{skill.description}</small></span>
         </div>;
       })}
       {!skills.length && <p>None</p>}

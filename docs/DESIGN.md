@@ -109,11 +109,14 @@ With `second_hit` on, a faster unit can strike twice with an ordinary physical o
 
 ### Promotions in The Proving Ground
 
-On Prepare, a Fighter with level 10 and displayed Attack 35 or more can become a Slayer. A Monk with level 10 and displayed HP 165 or more can become a Juggernaut. Both thresholds are minimums. Variants keep their prefix and token suffix. Promotion adds a skill and changes the name and token letters. All stats, growth and existing skills stay the same. The player can undo a promotion. Losing eligibility clears it. Enemies promote automatically.
+On Prepare, a Fighter with level 10 and displayed Attack 35 or more can become a Slayer. A Monk with level 10 and displayed HP 165 or more can become a Juggernaut. Both thresholds are minimums. Variants keep their prefix and token suffix. Promotion adds one or more skills and changes the name and token letters. All stats, growth and existing skills stay the same. The player can undo a promotion. Losing eligibility clears it. Enemies promote automatically.
 
 - Slayer gains Sunder. One adjacent physical strike lands before Defense is halved. The cut lasts until the Slayer’s side next begins a phase, even if the Slayer falls. An enemy Slayer chooses it when another unspent ally can follow up against that target this phase. Otherwise the usual choice between Sweep and attack applies.
 - Juggernaut gains Body Slam. It uses 20% of current HP, rounded halves up, as the strength of one adjacent physical strike. An enemy chooses it only if it outdamages the entire ordinary attack against the chosen target.
 - Both have cooldown 1. A frontal shield reduces damage from either strike but cannot prevent Sunder.
+- At level 10 or higher, a Scout with displayed Speed 17 or more can become an Assassin. Backstab passively adds 50% to each hit through a rear tile, using the same incoming direction as a shield. With Stealth the combined bonus is 100%.
+- At level 10 or higher, a Guard with displayed Defense 17 or more can become a Bulwark. Hold the Line raises its shield and stops opponents entering the square ahead or either flank. They can still act or leave on a later move. Even Stealth must stop.
+- Shield Wall spends the action and grants half the Bulwark’s current Defense, rounded halves up, to itself and adjacent standing allies until their next phase. Recipients can move away. Use only the highest bonus, before Sunder. Either shield choice remains available. Enemy Bulwarks hold when they would raise a shield and cast a ready Wall first if they have a touching ally and no attack.
 
 ### Turn order
 

@@ -1,4 +1,5 @@
 import { isInBattle, onBoard, type BattleState, type BattleUnit, type Tile } from "./battleState";
+import { heldTiles } from "./facing";
 import { GRID } from "./placeUnits";
 
 function neighbors({ column, row }: Tile, horizontalFirst = false): Tile[] {
@@ -54,6 +55,11 @@ export function walkingDistances(state: BattleState, unit: BattleUnit, inRange: 
   return (tile: Tile) => distances.get(index(tile));
 }
 
+export function heldByOpponent(state: BattleState, unit: BattleUnit, tile: Tile) {
+  return state.units.some(u => u.faction !== unit.faction && u.shield?.holding && isInBattle(u)
+    && heldTiles(u).some(t => index(t) === index(tile)));
+}
+
 function index(tile: Tile) {
   return tile.row * GRID.columns + tile.column;
 }
@@ -74,7 +80,8 @@ function walk(state: BattleState, unit: BattleUnit, starts: Tile[], limit: numbe
       if (access === "blocked") continue;
       visited.add(key);
       trace?.previous.set(key, from);
-      next.push(tile);
+      // A hold ends this move. The reverse, unlimited search measures later progress too.
+      if (limit === Infinity || !heldByOpponent(state, unit, tile)) next.push(tile);
       if (access === "stop") stops.push({ ...tile, steps: step + 1 });
     }
     frontier = next;

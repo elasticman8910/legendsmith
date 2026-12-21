@@ -24,7 +24,7 @@ const unit = (state: BattleState, id: string) => state.units.find(u => u.id === 
 const lab = (level = 10) => fieldLineup(base, 4, team, level, focus, team);
 
 test("promotion data rejects unknown grants, invalid needs and duplicate class assignments", () => {
-  for (const change of [{ skill: "missing" }, { base: "bad" }, { variant: "unit_fighter" },
+  for (const change of [{ skills: ["missing"] }, { base: "bad" }, { variant: "unit_fighter" },
     { needs: { level: 0, stat: "move", value: 5 } }]) {
     const promotions = [{ ...data.promotions[0], ...change }];
     expect(promotionSchema.safeParse({ ...data, promotions }).success).toBe(false);
@@ -39,7 +39,7 @@ test("level and shown stat both gate promotion, including variants and automatic
   const promoted = lab(20);
   expect(promoted.units.map(u => u.stats)).toEqual(plain.units.map(u => u.stats));
   expect(promoted.units.map(u => u.name)).toEqual(["Slayer", "Speed Slayer", "Juggernaut", "Defense Juggernaut",
-    "Enemy Slayer", "Enemy Guard", "Enemy Scout", "Enemy Mage", "Enemy Juggernaut"]);
+    "Enemy Slayer", "Enemy Bulwark", "Enemy Assassin", "Enemy Mage", "Enemy Juggernaut"]);
   expect(promoted.units.slice(0,4).map(u => classLabel(u.rosterRef, u.name, u.promotedLetters)))
     .toEqual(["SL", "SLs", "JU", "JUd"]);
   expect([promoted.units[0], promoted.units[2]].map(u => u.skills.map(s => s.id)))
@@ -75,7 +75,11 @@ test("the sheet shows current needs, Undo and the new skill only for a promoted 
   expect(sheet(true, 10)).toContain("Promoted from Fighter");
   expect(sheet(true, 10)).toContain("Undo");
   expect(sheet(true, 10)).toContain('Sunder<i class="promotion-tag">New');
-  expect(sheet(false, 10, "unit_guard")).not.toContain("Promotion");
+  expect(sheet(false, 10, "unit_class_mage")).not.toContain("Promotion");
+  for (const grant of ["Hold the Line", "Shield Wall"]) {
+    expect(sheet(false, 10, "unit_guard")).toContain(`Gains <b>${grant}</b>`);
+    expect(sheet(true, 10, "unit_guard")).toContain(`${grant}<i class="promotion-tag">New`);
+  }
 });
 
 function adjacent(id = "fighter") {

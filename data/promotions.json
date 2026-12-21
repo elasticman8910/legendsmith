@@ -1,15 +1,25 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "promotions": [
     {
       "base": "unit_fighter", "variant": "unit_fighter_speed",
-      "name": "Slayer", "letters": "SL", "skill": "sunder",
+      "name": "Slayer", "letters": "SL", "skills": ["sunder"],
       "needs": { "level": 10, "stat": "attack", "value": 35 }
     },
     {
       "base": "unit_monk", "variant": "unit_monk_defense",
-      "name": "Juggernaut", "letters": "JU", "skill": "body_slam",
+      "name": "Juggernaut", "letters": "JU", "skills": ["body_slam"],
       "needs": { "level": 10, "stat": "hp", "value": 165 }
+    },
+    {
+      "base": "unit_scout", "variant": "unit_scout_attack",
+      "name": "Assassin", "letters": "AS", "skills": ["backstab"],
+      "needs": { "level": 10, "stat": "speed", "value": 17 }
+    },
+    {
+      "base": "unit_guard", "variant": "unit_guard_hp",
+      "name": "Bulwark", "letters": "BU", "skills": ["hold_the_line", "shield_wall"],
+      "needs": { "level": 10, "stat": "defense", "value": 17 }
     }
   ]
 }

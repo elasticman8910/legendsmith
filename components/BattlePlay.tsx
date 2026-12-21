@@ -83,6 +83,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   const result = state?.outcome ? summarizeBattle(state) : null;
   const dead = state && keyDeath(state);
   const options = state && selected ? attackOptions(state, selected.id) : [];
+  const hold = focus?.kind === "shield" && focus.hold;
   const direction = focus?.kind === "shield" ? focus.facing : null;
   const aiming = !!direction || approach || !!area || !!actionId || focus?.kind === "attack" || focus?.kind === "shortcut";
   const preview = state && selected && focused && aiming && !actionId
@@ -119,7 +120,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
     if (focus?.kind === "wait") return setFocus(null);
     const tap = { column, row, time };
     if (direction && selected) {
-      const next = shieldTap(state, selected, direction, previousTap.current, tap);
+      const next = shieldTap(state, selected, direction, previousTap.current, tap, hold);
       previousTap.current = next?.previousTap ?? null;
       if (next) {
         setState(next.state);
@@ -230,7 +231,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
               </h2>
             ) : (
               <>
-                {direction && selected ? <ShieldAim unit={selected} facing={direction} /> : ask && area && focus?.kind === "area" ? (
+                {direction && selected ? <ShieldAim hold={hold} unit={selected} facing={direction} /> : ask && area && focus?.kind === "area" ? (
                   <TargetBox focus={focus} skill={area} unit={ask} choose={choice => updateAction(confirmAction(state, choice))}
                     cancel={() => focus.beforeMove ? updateAction(cancelAction(state, focus)) : setFocus({ ...focus, ask: undefined, centre: null })} />
                 ) : approach && selected && focused && preview ? (
@@ -258,7 +259,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                   <div className="actions">
                     <button className={cast?.friendly || preview?.friendly || actionPreview?.friendly ? "caution" : "primary"} disabled={!direction && !cast && !preview && !actionPreview}
                       onClick={() => action ? updateAction(confirmAction(state, action))
-                        : apply(direction ? raiseShield(state, direction) : attackUnit(state, focused!.id))}>
+                        : apply(direction ? raiseShield(state, direction, state.selectedUnitId, hold) : attackUnit(state, focused!.id))}>
                       <Icon name="confirm" />Confirm
                     </button>
                     <button onClick={() => action ? updateAction(cancelAction(state, action)) : setFocus(null)}>
@@ -276,13 +277,13 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
         )}
         {focus?.kind === "wait" && selected && state && (
           <ShieldChoice unit={selected} wait={() => apply(waitUnit(state))} cancel={() => setFocus(null)}
-            aim={() => setFocus({ kind: "shield", id: selected.id, facing: selected.facing })} />
+            aim={hold => setFocus({ kind: "shield", hold, id: selected.id, facing: selected.facing })} />
         )}
         {sheet && state && selected && (
           <List user={selected} state={state} cancel={() => setFocus(null)}
             choose={actionId => {
               const skill = focus.kind === "skills" ? selected.skills.find(s => s.id === actionId) : undefined;
-              if (skill?.effect.type === "recovery" || skill?.effect.type === "stealth") {
+              if (skill?.effect.type === "wall" || skill?.effect.type === "recovery" || skill?.effect.type === "stealth") {
                 return setFocus({ kind: "skill", id: selected.id, actionId });
               }
               if (skill?.area) {

@@ -3,7 +3,7 @@ import { itemOptions, skillOptions } from "./skills";
 import { attackTargets, distance } from "./combat";
 import { canUndoMove, isInBattle, waitUnitById } from "./battleState";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
-import { reachableTiles, shortestRoute, stepAccess } from "./reachability";
+import { heldByOpponent, reachableTiles, shortestRoute, stepAccess } from "./reachability";
 import { canRaiseShield, undoShield } from "./shield";
 import { faceToward, facingAfterMove, type Facing } from "./facing";
 
@@ -37,7 +37,7 @@ function applyMove(state: BattleState, unit: BattleUnit, { column, row }: Tile, 
   if (unit.faction !== "ally") return moved;
 
   const next = { ...moved, selectedUnitId: unit.id, undoableUnitId: null };
-  if (unit.hasAttacked || unit.channel) return waitUnitById(next, unit.id);
+  if ((unit.hasAttacked && !canRaiseShield(unit)) || unit.channel) return waitUnitById(next, unit.id);
   if (!canRaiseShield(unit) && !attackTargets(next, unit.id).length && !unit.skills.some(skill =>
     (skill.area && !unit.silencePhases && !Object.hasOwn(unit.cooldowns, skill.id)) ||
     skillOptions(next, unit.id, skill.id).some(({ hit }) => skill.effect.type !== "damage" || hit.faction !== unit.faction)
@@ -64,6 +64,10 @@ export function undoMove(state: BattleState): BattleState {
     return endChannel(state, unit.id, "undone");
   }
   const lowered = undoShield(unit);
+  if (unit.castWall && !unit.movedFrom) {
+    const restored = replaceUnit(state, { ...lowered, hasActed: false });
+    return { ...restored, selectedUnitId: unit.id, undoableUnitId: null };
+  }
   const restored = replaceUnit(state, {
     ...lowered, ...unit.movedFrom, hasMoved: false, hasActed: false, movedFrom: null,
     facing: unit.facingBeforeMove ?? lowered.facing, facingBeforeMove: undefined,
@@ -82,6 +86,7 @@ export function extendRoute(state: BattleState, unit: BattleUnit, route: Tile[],
   if (sameTile(last, tile)) return route;
   const earlier = route.findIndex(step => sameTile(step, tile));
   if (earlier >= 0) return route.slice(0, earlier + 1);
+  if (route.length > 1 && heldByOpponent(state, unit, last)) return route;
   if (route.length > unit.stats.move || distance(last, tile) !== 1 ||
       stepAccess(state, unit, tile) === "blocked") return route;
   return [...route, tile];

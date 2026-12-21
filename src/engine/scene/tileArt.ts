@@ -1,4 +1,4 @@
-import { frontTiles, faceToward, type Facing } from "../core/facing";
+import { frontTiles, heldTiles, faceToward, type Facing } from "../core/facing";
 import { tilesWithin } from "../core/area";
 import type Phaser from "phaser";
 import type { BattleUnit, BattleState, Tile } from "../core/battleState";
@@ -75,6 +75,22 @@ export function highlightArea(ctx: Context, tiles: Tile[]) {
   ctx.lineWidth = 7;
   for (const tile of tiles) {
     atTile(ctx, tile, () => ctx.strokeRect(5, 5, tileSize - 10, tileSize - 10));
+  }
+}
+
+export function showHolds(ctx: Context, state: BattleState, preview?: BattleUnit) {
+  const holders = state.units.filter(u => u.shield?.holding);
+  if (preview) holders.push(preview);
+  for (const holder of holders) {
+    for (const tile of heldTiles(holder)) atTile(ctx, tile, () => {
+      ctx.strokeStyle = "#151b26";
+      ctx.lineWidth = 12;
+      ctx.strokeRect(7, 7, 106, 106);
+      ctx.strokeStyle = holder.faction === "ally" ? "#ffe498" : "#ff886e";
+      ctx.lineWidth = 9;
+      ctx.setLineDash([17, 10]);
+      ctx.strokeRect(7, 7, 106, 106);
+    });
   }
 }
 

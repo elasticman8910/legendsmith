@@ -24,11 +24,11 @@ export function allyDoubleTap(state: BattleState, unit: BattleUnit) {
 }
 
 export function shieldTap(state: BattleState, unit: BattleUnit, chosen: Facing,
-  previous: GridTap | null, tap: GridTap) {
+  previous: GridTap | null, tap: GridTap, hold = false) {
   if (distance(unit, tap) > 1) return null;
   const facing = faceToward(unit, tap, chosen);
   if (isDoubleTap(previous, tap, DOUBLE_TAP_MS)) {
-    return { state: raiseShield(state, facing), focus: null, previousTap: null };
+    return { state: raiseShield(state, facing, unit.id, hold), focus: null, previousTap: null };
   }
-  return { state, focus: { kind: "shield" as const, id: unit.id, facing }, previousTap: tap };
+  return { state, focus: { kind: "shield" as const, id: unit.id, facing, ...(hold && { hold }) }, previousTap: tap };
 }

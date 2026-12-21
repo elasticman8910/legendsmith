@@ -5,7 +5,7 @@ import { recoveryAmount } from "../src/engine/core/status";
 import Link from "next/link";
 import type { BattleState, BattleUnit } from "../src/engine/core/battleState";
 import { itemsById } from "../src/translate/itemRegistry";
-import { itemStatus, previewSkill, skillStatus } from "../src/engine/core/skills";
+import { itemStatus, previewSkill, skillStatus, wallBonus, wallGroup } from "../src/engine/core/skills";
 import { ShieldNote } from "./Shield";
 import { Icon } from "./BattleIcon";
 
@@ -38,6 +38,9 @@ export function SkillList({ state, user, choose, cancel }: ListProps) {
     <section className="skill-list" aria-label="Skills">
       <h2><span>{skillsTitle(user.name)}</span> <small>One action each turn</small></h2>
       {user.skills.filter(s => !s.end_turn).map(skill => {
+        if (skill.effect.type === "backstab") return <div className="passive" key={skill.id}>
+          <b>{skill.name}</b><small>{skill.description}</small>
+        </div>;
         const status = !skill.area && castingMoves(state, skill.id).length ? "Ready" : skillStatus(state, user, skill);
         return (
           <button key={skill.id} disabled={status !== "Ready"} onClick={() => choose(skill.id)}>
@@ -54,7 +57,8 @@ export function SkillList({ state, user, choose, cancel }: ListProps) {
   );
 }
 
-export function cooldownText(turns: number) {
+export function cooldownText(turns: number | undefined) {
+  if (turns === undefined) return "";
   if (turns === 0) return "Ready again next turn.";
   return `Unavailable for ${turns} ${turns === 1 ? "turn" : "turns"} after this.`;
 }
@@ -68,7 +72,7 @@ export function SkillPanel(props: SkillPanelProps) {
   const { preview } = props;
   return <div className={`attack-preview single-preview skill-preview${preview.friendly ? " warning" : preview.damage ? "" : " help"}`} aria-live="polite">
     <SkillDetails {...props} />
-    <HitRow preview={preview} rule={props.state.rules.defeat_rule} />
+    {preview.skill.effect.type !== "wall" && <HitRow preview={preview} rule={props.state.rules.defeat_rule} />}
   </div>;
 }
 
@@ -82,6 +86,13 @@ function SkillDetails({ state, user, actionId, item, preview }: SkillPanelProps)
       <div>{skill.effect.type === "recovery"
         ? `Heal ${recoveryAmount(user.maxHp, skill.effect.fraction)} HP next turn, then half as much each turn.`
         : `Hide until next turn, then move through enemies and deal ${skill.effect.bonus * 100}% more on each ordinary hit.`}</div>
+      <div>{cooldownText(skill.cooldown)}</div>
+    </div>;
+  }
+  if ("cooldown" in skill && skill.effect.type === "wall") {
+    return <div>
+      <b>{skill.name} · +{wallBonus(user, skill.effect.fraction)} Defense until your next turn</b>
+      <div>{wallGroup(state, user).map(u => u.name).join(", ")}</div>
       <div>{cooldownText(skill.cooldown)}</div>
     </div>;
   }

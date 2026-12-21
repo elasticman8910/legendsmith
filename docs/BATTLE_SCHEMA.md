@@ -179,11 +179,13 @@ At Start battle the browser stores `lineup` (chosen roster IDs), `level`, `focus
 
 ### Promotions in The Proving Ground
 
-`data/promotions.json` version 1.0 lists promotions. Each entry has a unique pair of roster IDs (`base` and `variant`), a promoted `name`, two uppercase `letters`, a registry `skill` and `needs` with minimum `level`, growing `stat` and minimum displayed `value`. Check after applying focus growth, rounding and modifiers. Keep the original roster ID, variant prefix and suffix, stats and skills. Append the new skill once.
+`data/promotions.json` version 1.1 lists promotions. Each entry has a unique pair of roster IDs (`base` and `variant`), a promoted `name`, two uppercase `letters`, a nonempty list of distinct registry IDs in `skills` and `needs` with minimum `level`, growing `stat` and minimum displayed `value`. Check after applying focus growth, rounding and modifiers. Keep the original roster ID, variant prefix and suffix, stats and skills. Append each grant once in list order.
 
 | Class | Promotion | Needs | Skill |
 |---|---|---|---|
 | Fighter | Slayer (SL) | Level 10, Attack 35 | Sunder |
+| Scout | Assassin (AS) | Level 10, Speed 17 | Backstab |
+| Guard | Bulwark (BU) | Level 10, Defense 17 | Hold the Line, Shield Wall |
 | Monk | Juggernaut (JU) | Level 10, HP 165 | Body Slam |
 
 The lineup preference’s `promotions` is a list of promoted player roster IDs, including unselected members. Default to an empty list. Discard ineligible choices on load and on every level or focus change. Reaching the threshold again lets the player choose again. Enemies always promote when eligible.
@@ -254,7 +256,7 @@ or they will drift apart.
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` (1.10) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.0) — unique id, name, single-line description, range and heal or revive effect. All three starting items have range one. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.10) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use.
+- `data/skills_registry.json` (1.11) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Only passive Backstab omits cooldown.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -295,7 +297,7 @@ Spend one action and record one internal attack event with `damage` for the firs
 
 Damage effects require exactly one of the five field combinations below. Extra fields and mixed forms are invalid.
 
-Range and cooldown are nonnegative. Recovery, Stealth and Raise Shield require zero range. Healing may also use zero range for self.
+Range and cooldown are nonnegative. Recovery, Stealth, both shield choices, Backstab and Shield Wall require zero range. Healing may also use zero range for self.
 Single-target damage follows attack range counting, interception and friendly fire. Apply
 the effect to the actual hit unit and resolve goals just as for attacks.
 
@@ -309,6 +311,9 @@ the effect to the actual hit unit and resolve goals just as for attacks.
 | `heal` | `scale: "magic"` heals another injured standing ally by the caster’s Magic, capped at max HP | Acolyte and Magic Acolyte use `mend` at range 1, cooldown 1 |
 | `heal` | Positive integer `amount` for an injured standing ally, capped at max HP | Hero's Second Wind heals self for 8, cooldown 2 |
 | `shield` | Damage multiplier `fraction` above zero through one, with `"end_turn": true` on the skill | Guard and HP Guard use `raise_shield` with 0.5, cooldown 0 |
+| `shield` | Add `hold: true` to the shield effect | Hold the Line, fraction 0.5, cooldown 0 |
+| `wall` | Positive Defense `fraction` up to one | Shield Wall, fraction 0.5, cooldown 1 |
+| `backstab` | Positive additive `bonus` | Backstab, 0.5, passive |
 | `recovery` | `fraction` above zero through one of maximum HP | Monk and Defense Monk use `recovery` with 0.2, cooldown 0 |
 | `stealth` | Positive `bonus` applied to each ordinary hit | Scout and Attack Scout use `stealth` with 0.5, cooldown 1 |
 | `revive` | `fraction` above zero through one of a downed ally's max HP, rounded to nearest integer with halves up and a minimum of 1 | Every original ally has Field Dressing at 25%, range 1, cooldown 1 |
@@ -326,6 +331,14 @@ Both target one adjacent standing opponent. Use the ordinary facing, shield, dam
 - Sunder uses `bonus: 0` with `sunder: true` on the skill. Resolve the strike first. Then set the target’s expiry to the attacking side. Until that side’s next phase begins, halve the total Defense after bonuses, rounding halves up. Use this effective value for every physical Defense calculation including second hits, Sweep, Shield Bash and Body Slam. Keep Resistance unchanged. Further cuts refresh the expiry without stacking. Raise Shield only reduces the strike’s damage. The cut expires independently of the attacker’s survival.
 - Body Slam substitutes current HP times `current_hp`, rounded halves up, for Attack. At 171 HP its strength is 34. Recompute at preview and resolution.
 - Enemy Slayers check whether another standing teammate with an action left could land an ordinary attack on the chosen target after the Slayer moves. Include legal movement and interception. If so, prefer ready Sunder over Sweep or attack. Enemy Juggernauts use ready Body Slam only for strictly higher damage than the ordinary attack including both hits.
+
+### Assassin and Bulwark
+
+Backstab checks the same incoming square as Raise Shield against the three rear tiles of the actual target. Add 50% to each qualifying hit, including the second hit. Add the Stealth attack bonus before rounding each hit halves up. Together they double damage. Enemy comparisons use the same calculation at each proposed position.
+
+Hold the Line includes all Raise Shield effects and the same direction, Undo and expiry rules. It also holds the square directly ahead and both orthogonal flanks. An opposing mover can enter an empty held square but must end that move there, even after Stealth. It can still act. It may leave a held starting square. Allies move normally. This limit applies equally to dragged paths, attack approaches, Reach and enemy moves.
+
+Shield Wall spends the action. Take half the caster’s displayed Defense at cast time, rounding halves up. Grant that bonus to the caster and standing allies one orthogonal step away. Keep the higher of overlapping bonuses. The bonus travels with recipients until their side next starts a phase. Add it before Sunder and leave Resistance unchanged. The caster can still move if it has movement left and can finish with either shield choice. Undoing that choice keeps the cast. Enemy Bulwarks use Hold the Line instead of Raise Shield. After moving without an attack they cast ready Shield Wall first if a standing ally touches them.
 
 ### Raise Shield
 
@@ -372,7 +385,7 @@ A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a
 
 ### Skill presentation
 
-The 1.10 skill file includes a `presentation` to each skill. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. The battle state, log and summary have no new fields.
+The 1.11 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
 
 For an example, add this object to the registry’s `skills` array to define a single-target magic skill using the existing damage and targeting rules. Give its id to a unit in the roster to make it available. The scene finds the skill by the event name among that unit’s skills, so give it a distinct name within the unit’s list.
 
