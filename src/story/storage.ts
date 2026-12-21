@@ -105,3 +105,27 @@ export function readMotion(): "normal" | "fast" | "off" {
     return "normal";
   }
 }
+
+export function saveMotion(mode: ReturnType<typeof readMotion>) {
+  try {
+    localStorage.setItem("legendsmith:motion", mode);
+  } catch {
+    // Keep the in-memory choice when storage is unavailable.
+  }
+}
+
+export function loadPad() {
+  try {
+    return localStorage.getItem("legendsmith:pad") === "on";
+  } catch {
+    return false;
+  }
+}
+
+export function savePad(enabled: boolean) {
+  try {
+    localStorage.setItem("legendsmith:pad", enabled ? "on" : "off");
+  } catch {
+    // The pad still works for this battle.
+  }
+}

@@ -4,7 +4,8 @@ import dynamic from "next/dynamic";
 import { ItemList, SkillList, SkillPanel, DownPanel, GameOver, keyDeath } from "./BattleSkills";
 import { BattleActions, remainingActions } from "./BattleActions";
 import { previewItem, previewSkill } from "../src/engine/core/skills";
-import BattleBack from "./BattleBack";
+import { BattleMenu, useBattleSettings } from "./BattleBack";
+import { Cursor, DirectionPad, useCursor } from "./DirectionPad";
 import { Badge, Icon } from "./BattleIcon";
 import { goals } from "./battleGoals";
 import { latestEvent } from "./latestEvent";
@@ -22,7 +23,7 @@ import { ApproachBox, ChannelInfo, TargetBox } from "./ChannelPanels";
 import { channelMarks } from "../src/engine/core/channel";
 import { UnitDetails } from "./UnitDetails";
 import { AreaHits } from "./AreaHits";
-import { ReachButton, showReach, useReach } from "./Reach";
+import { ReachButton, showReach } from "./Reach";
 import AreaPanel from "./AreaPanel";
 import { previewArea } from "../src/engine/core/area";
 import type { PlaybackControl } from "../src/engine/scene/playback";
@@ -30,7 +31,7 @@ import type { UnitFocus } from "../src/engine/scene/battle";
 import { attackOptions, attackUnit, previewAttack } from "../src/engine/core/combat";
 import { moveUnit, undoableUnit, undoMove } from "../src/engine/core/movement";
 import {
-  allAlliesFinished, waitUnit, type BattleState, onBoard, deselect, endPhase, selectUnit,
+  allAlliesFinished, waitUnit, type BattleState, type Tile, onBoard, deselect, endPhase, selectUnit,
 } from "../src/engine/core/battleState";
 
 const BattleGrid = dynamic(() => import("./BattleGrid"), { ssr: false });
@@ -45,10 +46,11 @@ type Props = {
 };
 
 export default function BattlePlay({ title, initialState, messages, storyHref, resultActions, retry }: Props) {
-  const reach = useReach();
+  const settings = useBattleSettings();
   const previousTap = useRef<TargetTap | null>(null);
   const beforeApproach = useRef<BattleState | null>(null);
   const [state, setState] = useState(initialState);
+  const { cursor, point } = useCursor(state, settings.pad.enabled);
   const [paused, setPaused] = useState(false);
   const [playback, ready] = useState<PlaybackControl | null>(null);
   useEnemyTurn(state, paused, setState, playback);
@@ -100,7 +102,19 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
     previousTap.current = null;
     if (next !== state) apply(next);
   }
+  // Both inputs consume a playback skip, except taps completing a move gesture.
+  function skipPress(tile: Tile, time: number) {
+    if (!playback?.skip()) return false;
+    if (cursor) point(tile);
+    const target = approach || (action?.beforeMove && action.kind !== "area") ? focused : null;
+    if (target && target.column === tile.column && target.row === tile.row) return false;
+    if (selected?.hasMoved && !aiming && selected.column === tile.column && selected.row === tile.row &&
+        isDoubleTap(previousTap.current, { ...tile, time }, DOUBLE_TAP_MS)) return false;
+    previousTap.current = null;
+    return true;
+  }
   function onTile(column: number, row: number, time: number) {
+    if (cursor) point({ column, row });
     if (sheet || ask || state?.phase !== "ally" || state.outcome) return;
     if (focus?.kind === "wait") return setFocus(null);
     const tap = { column, row, time };
@@ -164,15 +178,17 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
 
   return (
     <main className="battle" onClickCapture={event => {
+      if ((event.target as Element).closest(".direction-pad")) return;
       if ((event.target as Element).closest("button")) playback?.skip();
     }} onClick={event => {
+      if ((event.target as Element).closest(".direction-pad")) return;
       if ((event.target as Element).closest("button")) previousTap.current = null;
       if (!aiming && !sheet && !(event.target as Element).closest(".grid, button")) setFocus(null);
     }}>
       <header>
-        <BattleBack storyHref={storyHref} outcome={state?.outcome} pause={setPaused} />
+        <BattleMenu settings={settings} storyHref={storyHref} outcome={state?.outcome} pause={setPaused} />
         <h1>{title}</h1>
-        {state && <ReachButton {...reach} />}
+        {state && <ReachButton {...settings.reach} />}
         {state && (
           <div className="turn" aria-live="polite">
             Turn {state.turn} - {state.outcome ? "Battle over" : (
@@ -183,15 +199,10 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
       </header>
       <div className="battle-stage">
         <div className="grid-frame">
-          <BattleGrid reach={showReach(reach.enabled, state, aiming && !direction)} state={state} focus={focus} ready={ready}
-            completesMove={(tile, time) => {
-              const target = approach || (action?.beforeMove && action.kind !== "area") ? focused : null;
-              if (target) return target.column === tile.column && target.row === tile.row;
-              return !!selected?.hasMoved && !aiming && selected.column === tile.column &&
-                selected.row === tile.row && isDoubleTap(previousTap.current, { ...tile, time }, DOUBLE_TAP_MS);
-            }}
-            onSkip={() => { previousTap.current = null; }} onTile={onTile}
+          <BattleGrid reach={showReach(settings.reach.enabled, state, aiming && !direction)} state={state} focus={focus} ready={ready}
+            motion={settings.motion} skipPress={skipPress} onTile={onTile}
             onDrag={paused || finished || aiming || sheet || focus?.kind === "wait" ? undefined : onDrag} />
+          {cursor && <Cursor tile={cursor} />}
           {dead && <GameOver unit={dead} storyHref={storyHref} retry={retry} />}
           {finished && (
             <section className="turn-prompt" aria-label="End of turn">
@@ -207,6 +218,10 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
             </section>
           )}
         </div>
+        {cursor && <DirectionPad cursor={cursor} point={point} paused={paused}
+          select={time => {
+            if (!skipPress(cursor, time)) onTile(cursor.column, cursor.row, time);
+          }} />}
         {state && (
           <section className="turn-panel">
             {state.outcome ? (

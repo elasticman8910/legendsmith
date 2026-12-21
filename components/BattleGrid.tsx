@@ -6,13 +6,13 @@ import { GRID } from "../src/engine/core/placeUnits";
 import { createBattle, type UnitFocus } from "../src/engine/scene/battle";
 import { releasePress, trackPress, type GridPress } from "../src/engine/scene/gridPointer";
 import { squareBounds, screenToSquare } from "../src/engine/scene/projection";
-import type { PlaybackControl } from "../src/engine/scene/playback";
+import type { Motion, PlaybackControl } from "../src/engine/scene/playback";
 import { readMotion } from "../src/story/storage";
 
 type Props = {
   ready?: (playback: PlaybackControl) => void;
-  onSkip?: () => void;
-  completesMove?: (tile: Tile, time: number) => boolean;
+  motion?: Motion;
+  skipPress?: (tile: Tile, time: number) => boolean;
   reach?: boolean;
   state: BattleState | null;
   focus: UnitFocus;
@@ -24,7 +24,7 @@ function tileAt(grid: HTMLElement, pointer: { clientX: number; clientY: number }
   return screenToSquare(grid.getBoundingClientRect(), pointer);
 }
 
-export default function BattleGrid({ state, focus, onTile, onDrag, reach, ready, onSkip, completesMove }: Props) {
+export default function BattleGrid({ state, focus, onTile, onDrag, reach, ready, motion, skipPress }: Props) {
   const danger = useMemo(() => state && reach ? enemyReach(state) : [], [state, reach]);
   const host = useRef<HTMLDivElement>(null);
   const battle = useRef<ReturnType<typeof createBattle> | null>(null);
@@ -47,18 +47,16 @@ export default function BattleGrid({ state, focus, onTile, onDrag, reach, ready,
 
   useLayoutEffect(() => {
     press.current = null;
+    if (motion && battle.current) battle.current.scene.mode = motion;
     battle.current?.scene.syncState(state, focus, null, danger, dragged.current);
     dragged.current = null;
-  }, [state, focus, canDrag, danger]);
+  }, [state, focus, canDrag, danger, motion]);
 
   function start(e: PointerEvent<HTMLDivElement>) {
     if (!state || !e.isPrimary || e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     const origin = tileAt(e.currentTarget, e);
-    // A second tap on the destination belongs to the move gesture already in progress.
-    const continuing = completesMove?.(origin, e.timeStamp);
-    const skipped = battle.current?.scene.motion?.skip() && !continuing;
-    if (skipped) onSkip?.();
+    const skipped = skipPress?.(origin, e.timeStamp);
     const own = mover?.column === origin.column && mover.row === origin.row;
     press.current = { skipped, origin, time: e.timeStamp, mover: own ? mover : undefined, route: null };
   }

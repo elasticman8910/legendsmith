@@ -79,7 +79,7 @@ class BattleScene extends Phaser.Scene {
   private state: BattleState | null = null;
 
   motion?: MotionBoard;
-  constructor(private mode: Motion, private ready?: (motion: MotionBoard) => void) {
+  constructor(public mode: Motion, private ready?: (motion: MotionBoard) => void) {
     super("Battle");
   }
 
