@@ -109,7 +109,7 @@ Use each side’s mean displayed Speed across its starting units, including any 
 
 Turn 1 opens with that side’s phase. Keep the order through casualties and revivals. The second phase ends the turn. Check down counts and immediate outcomes before survival, then advance the turn number only if another turn begins. The summary retains the turn of the outcome, even when the battle ends in the opening phase.
 
-The unit’s own phase starts count cooldowns and channels. Its own phase ends count downed time and silence. If silence lands during the target’s own phase, it covers the rest of that phase and the entire next one. Otherwise it expires after one phase of the target’s side. Undo of a channel start closes at the end of the casting phase.
+The unit’s own phase starts count cooldowns and phase-based channels. The Archmage instead counts finished opposing unit turns. Its own phase ends count downed time and silence. If silence lands during the target’s own phase, it covers the rest of that phase and the entire next one. Otherwise it expires after one phase of the target’s side. Undo of a channel start closes at the end of the casting phase.
 
 ### Validation policy
 
@@ -186,6 +186,8 @@ At Start battle the browser stores `lineup` (chosen roster IDs), `level`, `focus
 | Fighter | Slayer (SL) | Level 10, Attack 35 | Sunder |
 | Scout | Assassin (AS) | Level 10, Speed 17 | Backstab |
 | Guard | Bulwark (BU) | Level 10, Defense 17 | Hold the Line, Shield Wall |
+| Mage | Archmage (AR) | Level 10, Magic 35 | Firestorm (`archmage_firestorm`) |
+| Acolyte | Priest (PR) | Level 10, Resistance 17 | Sanctuary |
 | Monk | Juggernaut (JU) | Level 10, HP 165 | Body Slam |
 
 The lineup preference’s `promotions` is a list of promoted player roster IDs, including unselected members. Default to an empty list. Discard ineligible choices on load and on every level or focus change. Reaching the threshold again lets the player choose again. Enemies always promote when eligible.
@@ -256,7 +258,7 @@ or they will drift apart.
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` (1.10) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.0) — unique id, name, single-line description, range and heal or revive effect. All three starting items have range one. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.11) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Only passive Backstab omits cooldown.
+- `data/skills_registry.json` (1.12) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Only passive Backstab omits cooldown.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -297,7 +299,7 @@ Spend one action and record one internal attack event with `damage` for the firs
 
 Damage effects require exactly one of the five field combinations below. Extra fields and mixed forms are invalid.
 
-Range and cooldown are nonnegative. Recovery, Stealth, both shield choices, Backstab and Shield Wall require zero range. Healing may also use zero range for self.
+Range and cooldown are nonnegative. Recovery, Stealth, both shield choices, Backstab, Shield Wall and Sanctuary require zero range. Healing may also use zero range for self.
 Single-target damage follows attack range counting, interception and friendly fire. Apply
 the effect to the actual hit unit and resolve goals just as for attacks.
 
@@ -305,13 +307,14 @@ the effect to the actual hit unit and resolve goals just as for attacks.
 |---|---|---|
 | `damage` | Flat positive integer `amount` | Knight's Shield Bash deals 5 at range 1, cooldown 1 |
 | `damage` | Physical signed integer `bonus` added to Attack | Archer's Aimed Shot adds 3 at range 5, cooldown 2 |
-| `damage` | Magical `magic: true` with integer `power` of zero or more | Flame Cross has power 0 and Firestorm has power 2 |
+| `damage` | Magical `magic: true` with integer `power` of zero or more | Flame Cross and Archmage Firestorm have power 0. The original Firestorm has power 2. An optional positive `multiplier` scales the hit after the minimum and Resistance, rounding halves up. |
 | `damage` | Physical `fraction` above zero through one | Guard and HP Guard use `guard_bash` at half damage, range 1, cooldown 1 |
 | `damage` | Physical `current_hp` above zero through one | Body Slam uses 0.2, range 1, cooldown 1 |
 | `heal` | `scale: "magic"` heals another injured standing ally by the caster’s Magic, capped at max HP | Acolyte and Magic Acolyte use `mend` at range 1, cooldown 1 |
 | `heal` | Positive integer `amount` for an injured standing ally, capped at max HP | Hero's Second Wind heals self for 8, cooldown 2 |
 | `shield` | Damage multiplier `fraction` above zero through one, with `"end_turn": true` on the skill | Guard and HP Guard use `raise_shield` with 0.5, cooldown 0 |
 | `shield` | Add `hold: true` to the shield effect | Hold the Line, fraction 0.5, cooldown 0 |
+| `wall` | With `stat: "resistance"`, a positive Resistance fraction up to one | Sanctuary, fraction 0.5, cooldown 1 |
 | `wall` | Positive Defense `fraction` up to one | Shield Wall, fraction 0.5, cooldown 1 |
 | `backstab` | Positive additive `bonus` | Backstab, 0.5, passive |
 | `recovery` | `fraction` above zero through one of maximum HP | Monk and Defense Monk use `recovery` with 0.2, cooldown 0 |
@@ -322,7 +325,7 @@ For fractional damage, calculate one ordinary physical hit including its minimum
 
 Only a single-target damage skill may add `"push": 1` beside its effect. After damage, move a standing target one tile directly away from the user unless the target has its shield raised or the destination is off the board or occupied by a standing or downed unit. Preserve the target’s move, action, cooldowns and channel. A spell following the target moves with it. Resolve exits and goals once after the push. The internal attack event records whether the push succeeded. A scaled heal records the actual HP restored.
 
-An enemy Guard substitutes Shield Bash for its chosen attack only if ready, the target is adjacent to another standing caster on the Guard’s side and the landing tile is free. Enemies do not use Mend.
+An enemy Guard substitutes Shield Bash for its chosen attack only if ready, the target is adjacent to another standing caster on the Guard’s side and the landing tile is free. Only enemy Priests use Mend.
 
 ### Sunder and Body Slam
 
@@ -338,7 +341,9 @@ Backstab checks the same incoming square as Raise Shield against the three rear 
 
 Hold the Line includes all Raise Shield effects and the same direction, Undo and expiry rules. It also holds the square directly ahead and both orthogonal flanks. An opposing mover can enter an empty held square but must end that move there, even after Stealth. It can still act. It may leave a held starting square. Allies move normally. This limit applies equally to dragged paths, attack approaches, Reach and enemy moves.
 
-Shield Wall spends the action. Take half the caster’s displayed Defense at cast time, rounding halves up. Grant that bonus to the caster and standing allies one orthogonal step away. Keep the higher of overlapping bonuses. The bonus travels with recipients until their side next starts a phase. Add it before Sunder and leave Resistance unchanged. The caster can still move if it has movement left and can finish with either shield choice. Undoing that choice keeps the cast. Enemy Bulwarks use Hold the Line instead of Raise Shield. After moving without an attack they cast ready Shield Wall first if a standing ally touches them.
+Shield Wall spends the action. Take half the caster’s own Defense at cast time, excluding any Shield Wall bonus but applying Sunder. Round halves up. Grant that bonus to the caster and standing allies one orthogonal step away. Keep the higher of overlapping bonuses. The bonus travels with recipients until their side next starts a phase. Add it before Sunder and leave Resistance unchanged. The caster can still move if it has movement left and can finish with either shield choice. Undoing that choice keeps the cast. Enemy Bulwarks use Hold the Line instead of Raise Shield. After moving without an attack they cast ready Shield Wall first if a standing ally touches them.
+
+Sanctuary spends the Priest’s action and has cooldown 1. Snapshot half the Priest’s own Resistance without other Sanctuary bonuses, rounded halves up. Give it to the Priest and standing allies one orthogonal step away. Moving does not change recipients. Keep only the highest bonus until the next start of that side’s phase. It affects magic, including second hits and spells, and leaves physical damage unchanged. Enemy Priests with touching allies prefer a ready Mend on the first injured neighbour in unit order, otherwise they cast ready Sanctuary.
 
 ### Raise Shield
 
@@ -371,21 +376,23 @@ Flame Cross deals magical damage with power 0 in a cross at range 4 with cooldow
 
 An enemy compares each ready instant area skill from each legal standing tile with the highest scoring ordinary attack. Count HP actually lost plus 20 per unit reduced to zero. Add for opponents and subtract for the enemy’s own side. Reject centres hitting more of the caster’s side than opponents. Cast only for a strict improvement above zero and any ordinary attack. Break cast ties by fewest steps, standing row then column, skill list order, then centre row and column. Normal action order applies after casting.
 
-### Channels and silence (skills registry 1.7)
+### Channels and silence
 
 A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a positive integer. Only a channel may specify a nonnegative integer `max_range`. Only single-target damage accepts `"silence": true`. The battle config and outbound summary shapes stay unchanged.
 
-- Firestorm has range 4, radius 2, magical power 2, one channel turn and cooldown 2. Flame Cross remains instant. Choose a centre in range or a targetable standing unit in range, including an ally or the caster. Area casts ignore sight.
+- The original `firestorm` has range 4, radius 2, magical power 2, one channel turn and cooldown 2. Flame Cross remains instant. Choose a centre in range or a targetable standing unit in range, including an ally or the caster. Area casts ignore sight.
 - Starting spends the action immediately. The caster can move and wait but cannot attack or use skills or items. During that phase Undo can return the action and remove the cooldown and marks. Undo a move after the start separately first.
-- At the start of each caster-side phase, before actions, reduce remaining turns and resolve due spells in start order. Fixed centres stay put. A unit centre tracks its position or fall tile. Only a followed unit beyond the optional maximum range causes a fizzle. Release ends the channel and uses simultaneous area damage, including friendly fire when enabled. Ignore downed units.
+- The Archmage’s separate `archmage_firestorm` uses `"channel": { "opponent_turns": true }`, range 4, radius 2, cooldown 2 and a magic multiplier of 1.5. It uses the same area and unit targeting. At cast time compare exact Speed with the average exact Speed of standing opponents. Set the count to 2 for at least twice that average, 3 for at least 1.5 times, otherwise 4. Never recalculate the starting count.
+- Decrement once per finished opposing unit turn, including automatic waits and shield choices. End turn counts unfinished standing units as waits in unit order. A move or attack with another choice left does not count yet. Undoing a Wait restores its countdown and any release it caused. The count carries across phases. Release immediately at zero using current positions and Resistance.
+- For `channel.turns` only, decrement at the start of the caster’s phase. Both kinds resolve in start order when due. Fixed centres stay put. A unit centre tracks its position or fall tile. Only a followed unit beyond the optional maximum range causes a fizzle. Release ends the channel and uses simultaneous area damage, including friendly fire when enabled. Ignore downed units.
 - Multiply incoming damage to a channeling unit by 1.5 after bonuses and the minimum, rounding up. A fall or silence breaks the channel without a refund. All exits use `endChannel`. A revival never restores a spell.
 - Silencing Shot has range 5, bonus −3 and cooldown 2. Aim at a standing opponent. Ordinary interception and friendly fire apply. Silence the surviving hit unit through the end of its side’s next phase. Reapplication does not extend it. A fall clears it. Only skills are blocked and cooldowns still tick.
 - Log the start with target, tiles and duration, then a released cast, loss, interruption or fizzle. Silence and its expiry have their own events. Undo removes the start. Only actual damage contributes hits to the summary.
-- Enemies avoid opposing marks when a safe option exists, ignoring the mark following themselves. Lethal ordinary attacks take precedence. Otherwise ready archers interrupt the caster threatening the most teammates, breaking ties in board order. Ranged units favour exposed casters. The Sorcerer maximizes opponents hit now, requiring at least two and no more allies than opponents. Prefer following an opponent on ties, then use the instant area ordering.
+- Enemies avoid opposing marks when a safe option exists, ignoring the mark following themselves. Lethal ordinary attacks take precedence. Otherwise ready archers interrupt the caster threatening the most teammates, breaking ties in board order. Ranged units favour exposed casters. The Sorcerer or Archmage maximizes opponents hit now, requiring at least two and no more allies than opponents. Prefer following an opponent on ties, then use the instant area ordering.
 
 ### Skill presentation
 
-The 1.11 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
+The 1.12 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
 
 For an example, add this object to the registry’s `skills` array to define a single-target magic skill using the existing damage and targeting rules. Give its id to a unit in the roster to make it available. The scene finds the skill by the event name among that unit’s skills, so give it a distinct name within the unit’s list.
 

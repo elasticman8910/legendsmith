@@ -10,6 +10,7 @@ export type Channel = {
   skillId: string;
   target: ChannelTarget;
   remaining: number;
+  opponentTurns?: true;
   started: number;
   order: number;
   priorMove: Tile | null;
@@ -40,6 +41,15 @@ export function channelMarks(state: BattleState) {
   });
 }
 
+export function opponentTurns(state: BattleState, caster: BattleUnit) {
+  const opponents = state.units.filter(u => u.faction !== caster.faction && isInBattle(u));
+  // Compare in whole sixtieths so equality at either threshold survives decimal growth.
+  const speedUnits = (unit: BattleUnit) => Math.round(unit.exactSpeed * 60);
+  const total = opponents.reduce((sum, unit) => sum + speedUnits(unit), 0);
+  const speed = speedUnits(caster) * opponents.length;
+  return speed >= 2 * total ? 2 : speed >= 1.5 * total ? 3 : 4;
+}
+
 export function beginChannel(state: BattleState, casterId: string, skillId: string, target: ChannelTarget): BattleState {
   const user = state.units.find(u => u.id === casterId);
   const skill = user?.skills.find(s => s.id === skillId);
@@ -53,10 +63,11 @@ export function beginChannel(state: BattleState, casterId: string, skillId: stri
   if (!Number.isInteger(column) || !Number.isInteger(row) || column < 0 || column >= GRID.columns ||
     row < 0 || row >= GRID.rows || distance(user, centre) > skill.range) return state;
 
-  const turns = skill.channel.turns;
+  const counted = "opponent_turns" in skill.channel;
+  const turns = "turns" in skill.channel ? skill.channel.turns : opponentTurns(state, user);
   const event: ChannelEvent = { type: "channel_began", casterId, skill: skill.name, turn: state.turn,
     target, tiles: areaTiles(centre, skill.area), turns };
-  const channel = { skillId, target, remaining: turns, started: state.turn,
+  const channel = { skillId, target, remaining: turns, ...(counted && { opponentTurns: true as const }), started: state.turn,
     order: state.log.length, priorMove: user.movedFrom, priorFacing: user.facing };
   const units = state.units.map(u => u === user ? { ...user, channel } : u);
   return spendAction({ ...state, units, log: [...state.log, event] }, casterId, centre, skill, false);
@@ -91,8 +102,37 @@ export function endChannel(state: BattleState, casterId: string, reason: Reason)
   return { ...state, units, log: [...state.log, event] };
 }
 
-export function advanceChannels(state: BattleState): BattleState {
-  const due = state.units.filter(u => u.channel && u.faction === state.phase)
+export function finishWait(state: BattleState): BattleState {
+  const waited = { ...state, beforeWaitTick: undefined };
+  const result = finishUnitTurn(waited);
+  // Undo must restore the marks and even a release triggered by this Wait.
+  if (result !== waited && !result.outcome) {
+    return { ...result, beforeWaitTick: { units: waited.units, log: waited.log } };
+  }
+  return result;
+}
+
+export function finishUnusedTurns(state: BattleState): BattleState {
+  // End turn implicitly waits every remaining standing unit in board-list order.
+  if (state.units.some(u => u.channel?.opponentTurns && u.faction !== state.phase)) {
+    for (const { id } of state.units) {
+      const unit = state.units.find(u => u.id === id)!;
+      if (unit.faction === state.phase && !unit.hasActed && isInBattle(unit)) state = finishUnitTurn(state);
+      if (state.outcome) return state;
+    }
+  }
+  return state;
+}
+
+// A completion belongs to the active side. Only opposing countdowns see it.
+export function finishUnitTurn(state: BattleState): BattleState {
+  return advanceChannels(state, true);
+}
+
+export function advanceChannels(state: BattleState, completion = false): BattleState {
+  const due = state.units.filter(u => u.channel && (completion
+    ? u.channel.opponentTurns && u.faction !== state.phase
+    : !u.channel.opponentTurns && u.faction === state.phase))
     .sort((a,b) => a.channel!.order - b.channel!.order);
   for (const { id } of due) {
     if (state.outcome) break;

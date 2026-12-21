@@ -7,8 +7,10 @@ export function wallGroup(state: BattleState, user: BattleUnit) {
   return state.units.filter(u => u.faction === user.faction && isInBattle(u) && distance(user, u) <= 1);
 }
 
-export function wallBonus(user: BattleUnit, fraction: number) {
-  return Math.round(effectiveDefense(user) * fraction);
+export function wallBonus(user: BattleUnit, fraction: number, stat?: "resistance") {
+  // A prior group bonus cannot amplify the next cast. Sunder still applies.
+  const own = stat === "resistance" ? user.stats.resistance : effectiveDefense({ ...user, wallBonus: undefined });
+  return Math.round(own * fraction);
 }
 
 export function skillOptions(state: BattleState, userId: string, skillId: string) {
@@ -66,10 +68,11 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
   const effect = skill.effect;
   if (effect.type === "shield" || effect.type === "backstab") return null;
   if (effect.type === "wall") {
-    const bonus = wallBonus(user, effect.fraction);
+    const bonus = wallBonus(user, effect.fraction, effect.stat);
+    const key = effect.stat ? "sanctuary" : "wallBonus";
     const affected = wallGroup(state, user);
     const units = state.units.map(u => affected.includes(u)
-      ? { ...u, wallBonus: Math.max(u.wallBonus ?? 0, bonus), ...(u === user && { castWall: true }) } : u);
+      ? { ...u, [key]: Math.max(u[key] ?? 0, bonus), ...(!effect.stat && u === user && { castWall: true }) } : u);
     const result = spendAction({ ...state, units }, userId, user, skill);
     return { skill, user, aimed, hit, targetHpAfter: user.hp, damage: 0, defeats: false, friendly: false, result };
   }

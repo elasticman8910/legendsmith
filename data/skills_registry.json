@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.11",
+  "schema_version": "1.12",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -165,6 +165,26 @@
       "presentation": {
         "pose": "guard",
         "effects": [{"type": "pulse", "color": "steel", "on": "group"}]
+      }
+    },
+    {
+      "id": "archmage_firestorm", "name": "Firestorm",
+      "description": "150% magic damage · range 4 · channeled",
+      "range": 4, "effect": { "type": "damage", "magic": true, "power": 0, "multiplier": 1.5 },
+      "area": { "shape": "radius", "size": 2 }, "channel": { "opponent_turns": true }, "cooldown": 2,
+      "presentation": {
+        "pose": "cast",
+        "effects": [{"type": "pulse", "color": "fire", "on": "user"}],
+        "release": [{"type": "burst", "color": "fire"}, {"type": "shake", "style": "strong"}]
+      }
+    },
+    {
+      "id": "sanctuary", "name": "Sanctuary",
+      "description": "Add half your Resistance to yourself and adjacent allies",
+      "range": 0, "effect": { "type": "wall", "stat": "resistance", "fraction": 0.5 }, "cooldown": 1,
+      "presentation": {
+        "pose": "cast",
+        "effects": [{"type": "pulse", "color": "arcane", "on": "group"}]
       }
     }
   ]

@@ -1,6 +1,6 @@
 import { exactStat, growingStats, growthStep, validFocus, type Focus } from "./focus";
 import { faceOpponents, type Facing } from "./facing";
-import { advanceChannels, type Channel, type ChannelEvent } from "./channel";
+import { advanceChannels, finishUnusedTurns, finishWait, type Channel, type ChannelEvent } from "./channel";
 import { startStatuses, endStatuses, type StatusEvent } from "./status";
 import type { Bag } from "../../translate/itemRegistry";
 import type { BattleConfig } from "../../translate/battleConfig";
@@ -33,6 +33,7 @@ export type BattleUnit = {
   sunderedUntil?: BattleState["phase"];
   silencePhases?: number;
   recovery?: number;
+  sanctuary?: number;
   wallBonus?: number;
   castWall?: boolean;
   shield?: { holding?: boolean; fraction: number; priorFacing: Facing };
@@ -115,6 +116,7 @@ export type BattleState = {
   phase: "ally" | "enemy";
   selectedUnitId: string | null;
   undoableUnitId: string | null;
+  beforeWaitTick?: Pick<BattleState, "units" | "log">;
   units: BattleUnit[];
 };
 
@@ -256,7 +258,7 @@ export function waitUnitById(state: BattleState, id: string): BattleState {
   const ally = state.units.find(unit => unit.id === id);
   if (!ally || ally.faction !== "ally" || !isInBattle(ally) || ally.hasActed) return state;
   const units = state.units.map(unit => unit === ally ? { ...unit, hasActed: true } : unit);
-  return { ...state, selectedUnitId: null, undoableUnitId: id, units };
+  return finishWait({ ...state, selectedUnitId: null, undoableUnitId: id, units });
 }
 
 export function allAlliesFinished(state: BattleState) {
@@ -265,6 +267,8 @@ export function allAlliesFinished(state: BattleState) {
 }
 
 export function endPhase(state: BattleState): BattleState {
+  if (state.outcome) return state;
+  state = finishUnusedTurns(state);
   if (state.outcome) return state;
   state = endStatuses(state);
   if (state.rules.defeat_rule === "downed") {
@@ -288,7 +292,7 @@ export function endPhase(state: BattleState): BattleState {
       facingBeforeMove: undefined };
   });
   return advanceChannels(startStatuses({
-    ...state,
+    ...state, beforeWaitTick: undefined,
     turn: turnComplete ? state.turn + 1 : state.turn,
     phase,
     selectedUnitId: null,

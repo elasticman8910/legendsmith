@@ -24,11 +24,15 @@ function lookup(id?: string) {
 // These transitions may have no event. Ignore the descriptive log entries so we play once.
 export function starts(before: BattleState, after: BattleState) {
   const clips: Clip[] = [];
+  // Undoing a Wait can restore an already cast channel and the units it hit.
+  if (after.log.length < before.log.length) return clips;
   for (const user of after.units) {
     const old = before.units.find(u => u.id === user.id);
     if (!old) continue;
-    if (user.castWall && !old.castWall) {
-      clips.push({ user, presentation: lookup(user.skills.find(s => s.effect.type === "wall")?.id) });
+    for (const skill of user.skills) {
+      if (skill.effect.type === "wall" && Object.hasOwn(user.cooldowns, skill.id) && !Object.hasOwn(old.cooldowns, skill.id)) {
+        clips.push({ user, presentation: lookup(skill.id) });
+      }
     }
     const effect = user.shield && !old.shield ? "shield"
       : user.recovery && !old.recovery ? "recovery"

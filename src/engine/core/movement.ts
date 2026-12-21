@@ -50,6 +50,9 @@ export function undoableUnit(state: BattleState) {
   const id = state.selectedUnitId ?? state.undoableUnitId;
   const unit = id ? state.units.find(unit => unit.id === id) :
     state.units.filter(u => canUndoChannel(state, u)).sort((a,b) => b.channel!.order - a.channel!.order)[0];
+  if (id && !state.selectedUnitId && state.beforeWaitTick) {
+    return state.beforeWaitTick.units.find(u => u.id === id) ?? null;
+  }
   if (!unit || !isInBattle(unit) || unit.faction !== "ally") return null;
   if (canUndoChannel(state, unit)) return unit;
   if (state.selectedUnitId !== null) return canUndoMove(unit) ? unit : null;
@@ -59,6 +62,9 @@ export function undoableUnit(state: BattleState) {
 export function undoMove(state: BattleState): BattleState {
   const unit = undoableUnit(state);
   if (!unit) return state;
+  if (!state.selectedUnitId && state.beforeWaitTick) {
+    state = { ...state, ...state.beforeWaitTick, beforeWaitTick: undefined };
+  }
   // A wait or move made after casting comes back first. A move before casting stays pending.
   if (canUndoChannel(state, unit) && state.undoableUnitId !== unit.id) {
     return endChannel(state, unit.id, "undone");

@@ -1,3 +1,4 @@
+import { finishUnitTurn } from "./channel";
 import { faceToward, frontTiles, rearTiles } from "./facing";
 import { canTarget, silence, clearOnFall } from "./status";
 import type { Item } from "../../translate/itemRegistry";
@@ -89,6 +90,10 @@ export function effectiveDefense(unit: BattleUnit) {
   return unit.sunderedUntil ? Math.round(defense / 2) : defense;
 }
 
+export function effectiveResistance(unit: BattleUnit) {
+  return unit.stats.resistance + (unit.sanctuary ?? 0);
+}
+
 function damageBeforeChannel(user: BattleUnit, target: BattleUnit, effect: DamageEffect): number {
   if ("amount" in effect) return effect.amount;
   if ("fraction" in effect) {
@@ -99,8 +104,9 @@ function damageBeforeChannel(user: BattleUnit, target: BattleUnit, effect: Damag
   const value = magical ? user.stats.magic + effect.power
     : "current_hp" in effect ? Math.round(user.hp * effect.current_hp)
     : Math.max(1, user.stats.attack + effect.bonus);
-  const defense = magical ? target.stats.resistance : effectiveDefense(target);
-  return Math.max(1, value - defense, Math.ceil(value / 4));
+  const defense = magical ? effectiveResistance(target) : effectiveDefense(target);
+  const hit = Math.max(1, value - defense, Math.ceil(value / 4));
+  return magical ? Math.round(hit * (effect.multiplier ?? 1)) : hit;
 }
 
 function applyChannelPenalty(target: BattleUnit, damage: number) {
@@ -168,7 +174,7 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
   if (!secondHit || first.defeats) return first;
 
   const strength = secondHitStrength(attacker.exactSpeed, target.exactSpeed);
-  const difference = magic ? attacker.stats.magic - target.stats.resistance
+  const difference = magic ? attacker.stats.magic - effectiveResistance(target)
     : attacker.stats.attack - effectiveDefense(target);
   const base = Math.round(strength * difference);
   if (base <= 0) return first;
@@ -231,7 +237,7 @@ export function dealDamage(state: BattleState, attackerId: string, aimedId: stri
 // Attacks, skills and items share the same action slot, commitment and movement rules.
 export function spendAction(state: BattleState, attackerId: string, aim: Tile, action?: Skill | Item, resolve = true): BattleState {
   const attacker = state.units.find(unit => unit.id === attackerId)!;
-  const wall = action?.effect.type === "wall";
+  const wall = action?.effect.type === "wall" && !action.effect.stat;
   const finished = !wall && (attacker.hasMoved || state.rules.action_order === "move_then_attack");
   const cooldowns = action && "cooldown" in action && action.cooldown !== undefined
     ? { ...attacker.cooldowns, [action.id]: action.cooldown } : attacker.cooldowns;
@@ -249,5 +255,5 @@ export function spendAction(state: BattleState, attackerId: string, aim: Tile, a
   if (!wall && attacker.faction === "ally" && !finished && !result.outcome && reachableTiles(result, attackerId).length === 0) {
     return { ...waitUnit(result), undoableUnitId: null };
   }
-  return result;
+  return finished ? finishUnitTurn(result) : result;
 }
