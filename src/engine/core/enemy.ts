@@ -1,7 +1,7 @@
 import { previewSkillById, skillOptions, wallGroup } from "./skills";
 import { shieldOnEnemyWait } from "./shield";
 import { safePositions, spellAction } from "./enemyChannel";
-import { beginChannel } from "./channel";
+import { beginChannel, finishUnitTurn } from "./channel";
 import { chooseCast } from "./enemyArea";
 import { castArea } from "./area";
 import { walkingDistances } from "./reachability";
@@ -182,6 +182,18 @@ function guardAttack(state: BattleState, id: string, attack: Candidate) {
   return attackUnitById(state, id, attack.aimedId);
 }
 
+function priestSupport(state: BattleState, enemy: BattleUnit) {
+  if (enemy.hasAttacked) return;
+  const sanctuary = enemy.skills.find(s => s.effect.type === "wall" && s.effect.stat === "resistance");
+  if (sanctuary && wallGroup(state, enemy).length > 1) {
+    const mend = enemy.skills.find(s => s.effect.type === "heal");
+    const patient = mend && skillOptions(state, enemy.id, mend.id)[0];
+    const skill = patient ? mend : sanctuary;
+    const cast = previewSkillById(state, enemy.id, skill.id, patient?.hit.id ?? enemy.id);
+    if (cast) return cast.result;
+  }
+}
+
 export function nextEnemyAction(state: BattleState): BattleState {
   if (state.phase !== "enemy" || state.outcome) return state;
   const enemy = state.units.find(unit =>
@@ -189,6 +201,8 @@ export function nextEnemyAction(state: BattleState): BattleState {
   );
   if (!enemy) return state;
 
+  const support = priestSupport(state, enemy);
+  if (support) return support;
   const action = chooseAction(state, enemy);
   const moved = action.tile.steps ? moveUnitById(state, enemy.id, action.tile) : state;
   let result: BattleState;
@@ -218,7 +232,10 @@ export function nextEnemyAction(state: BattleState): BattleState {
 
 function finishTurn(moved: BattleState, id: string): BattleState {
   let unit = moved.units.find(u => u.id === id)!;
-  const wall = unit.skills.find(s => s.effect.type === "wall");
+  if (unit.hasActed) return moved;
+  const support = priestSupport(moved, unit);
+  if (support) return support;
+  const wall = unit.skills.find(s => s.effect.type === "wall" && !s.effect.stat);
   if (wall && !unit.hasAttacked && wallGroup(moved, unit).length > 1) {
     moved = previewSkillById(moved, id, wall.id, id)?.result ?? moved;
     unit = moved.units.find(u => u.id === id)!;
@@ -228,5 +245,5 @@ function finishTurn(moved: BattleState, id: string): BattleState {
   const units = moved.units.map(unit =>
     unit.id === id ? { ...unit, hasActed: true, movedFrom: null } : unit
   );
-  return { ...moved, units };
+  return finishUnitTurn({ ...moved, units });
 }

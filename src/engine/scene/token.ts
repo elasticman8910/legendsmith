@@ -157,6 +157,14 @@ export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, ins
     return;
   }
   tokenBody(ctx, unit, finished, inspected);
+  if (unit.sanctuary) {
+    ctx.fillStyle = "#d5adff";
+    ctx.strokeStyle = "#101522";
+    ctx.lineWidth = 4;
+    const gem = new Path2D("M23 56L39 74L23 92L7 74Z");
+    ctx.fill(gem);
+    ctx.stroke(gem);
+  }
   if (unit.wallBonus) {
     ctx.save();
     ctx.translate(96, 74);

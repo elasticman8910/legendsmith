@@ -1,7 +1,7 @@
 import type { BattleState, BattleUnit } from "../src/engine/core/battleState";
 import { label, objectName } from "../src/translate/battleWords";
 import { recoveryAmount } from "../src/engine/core/status";
-import { effectiveDefense } from "../src/engine/core/combat";
+import { effectiveDefense, effectiveResistance } from "../src/engine/core/combat";
 import { Badge } from "./BattleIcon";
 
 type Props = {
@@ -12,7 +12,7 @@ type Props = {
 };
 
 export function UnitDetails({ unit, inspecting, phase, actions }: Props) {
-  const { attack, magic, resistance, speed, move, range } = unit.stats;
+  const { attack, magic, speed, move, range } = unit.stats;
   const showLevel = unit.level > 1;
   const name = showLevel ? unit.name : label(unit.name);
   return <>
@@ -23,11 +23,12 @@ export function UnitDetails({ unit, inspecting, phase, actions }: Props) {
         {showLevel && ` · Lv ${unit.level}`} · HP {unit.hp}/{unit.maxHp}
       </div>
       <div className="unit-stats">
-        Atk <b>{attack}</b> · Def <b>{effectiveDefense(unit)}</b> · Mag <b>{magic}</b> · Res <b>{resistance}</b><br />
+        Atk <b>{attack}</b> · Def <b>{effectiveDefense(unit)}</b> · Mag <b>{magic}</b> · Res <b>{effectiveResistance(unit)}</b><br />
         Spd <b>{speed}</b> · Move <b>{move}</b> · Range <b>{range}</b>
       </div>
       {actions && <div className="remaining">{actions}{unit.hasMoved && " · Moved"}</div>}
       <div>{showLevel && inspecting && "Inspecting · "}Facing {unit.facing}</div>
+      {unit.sanctuary && <div>Sanctuary · +{unit.sanctuary} Resistance</div>}
       {unit.wallBonus && <div>Shield Wall · +{unit.wallBonus} Defense</div>}
       {unit.sunderedUntil && <div>Sundered · Defense halved</div>}
       {unit.shield && <div>{unit.shield.holding ? "Holding the line" : "Shield raised"}: halves physical attacks from its front</div>}

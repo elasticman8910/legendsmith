@@ -63,9 +63,13 @@ Keep silence and reduced down count visible together, with all six actions above
 
 ## Lab promotions
 
+Archmage (AR) and Speed Archmage (ARs) use the existing Firestorm aim and follow controls. Preview “Lands after 4 enemy turns” with the actual count and the “Standing in the area now” hit list. The centre number counts opposing units finishing their turns. Inspect the mark for the remaining count. Use the cast pose and fire pulse at the start, then a fire burst on all affected tiles and a strong shake at impact.
+
+Priest (PR) and Magic Priest (PRm) preview Sanctuary like Shield Wall, showing the Resistance bonus and recipients. Use a cast pose and arcane pulses on all recipients. Show a violet diamond on each token, updated Res and a Sanctuary line on the unit panel. Previews include active Resistance bonuses.
+
 Assassin (AS) and Attack Assassin (ASa) list Backstab as a passive without a button or cooldown. A small gold rear marker appears beside any ×2 badge when the shot or strike arrives through a rear square. Previews include the bonus on each hit.
 
-Bulwark (BU) and HP Bulwark (BUh) keep Raise Shield on the left of the Wait card. Hold the Line sits on the right and Wait spans the row below. Both shield options use the same arrows, Confirm and double tap, including direction pad Select. Hold the Line uses the guard pose and steel arc. The shield front stays blue while aiming or inspecting. Dashed gold edges mark the three allied held squares and red edges mark enemy holds until they end.
+The Bulwark Wait card explains the shared front protection and Hold’s movement stop. Bulwark (BU) and HP Bulwark (BUh) keep Raise Shield on the left of the Wait card. Hold the Line sits on the right and Wait spans the row below. Both shield options use the same arrows, Confirm and double tap, including direction pad Select. Hold the Line uses the guard pose and steel arc. The shield front stays blue while aiming or inspecting. Dashed gold edges mark the three allied held squares and red edges mark enemy holds until they end.
 
 Shield Wall previews the bonus and names the recipients. A guard pose and simultaneous steel pulses mark the cast. Each recipient gets a battlement badge and the panel shows its updated Defense and Wall bonus. Wait still offers both shield options after casting.
 
@@ -161,7 +165,7 @@ Use tab A of docs/ui/reference/battle-mechanics-mockup.html with the existing un
 Use tabs B, C, D, F and G of docs/ui/reference/battle-mechanics-mockup.html. Keep the unit tokens and omit the tab strip.
 
 - Skills shows “· channeled” and the normal cooldown. Mark centres in range. Preview the area first. If a standing unit can be followed there, Confirm or a new double tap opens “Aim Firestorm at…” with equal plain Follow and This area buttons, explanatory lines and Cancel. Keep the board visible. Show who is in the area now. Follow or This area starts the chosen channel. Cancel returns to aiming and rolls back any automatic approach. Use caution Confirm for friendly hits.
-- Hatch friendly areas in amber and hostile areas in red. Put turns remaining on the centre, a dashed ring around a followed unit and a matching hourglass on the caster. Update the area as its target moves. Inspect the caster, target or marked ground to see the spell, target, release phase and risk or counter.
+- Hatch friendly areas in amber and hostile areas in red. Put turns remaining on the centre, a dashed ring around a followed unit and a matching hourglass on the caster. Update the area as its target moves. Inspect the caster, target or marked ground to see the spell, target, release phase or remaining unit turns and risk or counter.
 - Preview Silencing Shot with the actual damage, interception, silence and any channel broken. A crossed speech bubble replaces the hourglass while silenced. Show the affected turn in the panel and disable Skills. Latest reports starts, releases and hit counts, loss, interruption, silence, expiry and fizzles.
 - Only a double-tap approach opens “Attack from this position?” Mark the starting square with dashes. Show the damage, gold Attack and plain Go back. Go back restores the starting tile, move and selection.
 

@@ -93,7 +93,7 @@ Round once to the nearest integer, halves up, before applying battle modifiers. 
 
 The enemy always brings a Fighter, Guard, Scout, Mage and Monk. Every enemy in a standalone battle with a selectable party carries the Enemy prefix regardless of the lineup. Defeat all opponents to win. Losing everyone is the only loss condition. The new Mage uses `unit_class_mage` so the existing Mage keeps its stats and skills.
 
-Acolyte and Magic Acolyte can cast Mend on another adjacent, injured, standing ally. It restores the caster’s Magic in HP up to the target’s maximum. Enemies do not use Mend.
+Acolyte and Magic Acolyte can cast Mend on another adjacent, injured, standing ally. It restores the caster’s Magic in HP up to the target’s maximum. Among enemies, only a promoted Priest can choose Mend.
 
 Guard and HP Guard have their own Shield Bash. Halve one physical hit including its minimum, round halves up, keep at least 1 damage, then apply channeling vulnerability. Push a surviving target one tile directly away if the tile is on the board and free of standing and downed units. The push costs the target nothing and preserves channels, including spells following the target. Check exits and goals after the push. An enemy Guard uses a ready bash instead of its chosen attack only when the target stands beside another standing caster on the Guard’s side and the push has room. Both new skills have a one-turn cooldown.
 
@@ -116,7 +116,10 @@ On Prepare, a Fighter with level 10 and displayed Attack 35 or more can become a
 - Both have cooldown 1. A frontal shield reduces damage from either strike but cannot prevent Sunder.
 - At level 10 or higher, a Scout with displayed Speed 17 or more can become an Assassin. Backstab passively adds 50% to each hit through a rear tile, using the same incoming direction as a shield. With Stealth the combined bonus is 100%.
 - At level 10 or higher, a Guard with displayed Defense 17 or more can become a Bulwark. Hold the Line raises its shield and stops opponents entering the square ahead or either flank. They can still act or leave on a later move. Even Stealth must stop.
-- Shield Wall spends the action and grants half the Bulwark’s current Defense, rounded halves up, to itself and adjacent standing allies until their next phase. Recipients can move away. Use only the highest bonus, before Sunder. Either shield choice remains available. Enemy Bulwarks hold when they would raise a shield and cast a ready Wall first if they have a touching ally and no attack.
+- At level 10 with shown Magic 35 or higher, a Mage can become an Archmage. Its separate Firestorm uses range 4, radius 2 and cooldown 2. Pick a fixed centre or follow a unit to its current or last square. It deals 150% of a magic hit after Resistance and the damage floor, rounded halves up. Friendly fire and channel risks apply.
+- The Archmage counts completed opposing unit turns across phases, including waits. It releases immediately after four such turns, or three at 1.5 times the standing opponents’ average Speed, or two at twice that average. Use exact speeds at cast time. Enemy Archmages use the existing group targeting and mark avoidance rules.
+- At level 10 with shown Resistance 17 or higher, an Acolyte can become a Priest. Sanctuary grants half its own Resistance, rounded halves up, to itself and adjacent standing allies until the next phase of its side. The bonus stays with moving recipients. Use only the strongest grant and exclude previous grants when calculating it. Sanctuary costs the action and has cooldown 1. Enemy Priests with adjacent allies use ready Mend if someone there needs healing, otherwise ready Sanctuary.
+- Shield Wall spends the action and grants half the Bulwark’s own Defense excluding any existing Wall, rounded halves up, to itself and adjacent standing allies until their next phase. Recipients can move away. Use only the highest bonus, before Sunder. Either shield choice remains available. Enemy Bulwarks hold when they would raise a shield and cast a ready Wall first if they have a touching ally and no attack.
 
 ### Turn order
 
@@ -132,7 +135,7 @@ Pale dashed marks show additional targets available by moving, except for front 
 
 ### Channeling and silence
 
-Firestorm takes one turn to cast. The Mage and Bandit Sorcerer choose a fixed area or follow a standing unit. At the start of the caster’s next phase it deals magical damage with power 2 within two steps of the centre. Following continues to the tile where a unit fell. A skill may set a maximum range for a followed target.
+The original Firestorm takes one turn to cast. The Mage and Bandit Sorcerer choose a fixed area or follow a standing unit. At the start of the caster’s next phase it deals magical damage with power 2 within two steps of the centre. Following continues to the tile where a unit fell. A skill may set a maximum range for a followed target.
 
 Starting a channel spends the action and starts the cooldown. Undo can reverse the start until the phase ends, including the cooldown. Undo a subsequent move first. While channeling, the caster can move or wait and takes 50% more damage, rounded up. Falling or being silenced breaks the spell without a refund.
 

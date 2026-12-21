@@ -13,6 +13,7 @@ export default function AreaPanel({ skill, preview }: {
     const target = "follow" in preview && result.units.find(u => u.id === preview.follow);
     return <div className="attack-preview area-preview channel-info" aria-live="polite">
       <b>{channelText(user.name, skill.name, target ? label(target.name) : undefined, target && target.id === user.id)}</b>
+      {"opponent_turns" in skill.channel && <div>Lands after {result.units.find(u => u.id === user.id)?.channel?.remaining} enemy turns</div>}
       <div>In the area now: {hits.length ? hits.map(({hit, damage, friendly}) =>
         <span key={hit.id} className={friendly ? "own-hit" : ""}>{label(hit.name)} −{damage}</span>
       ) : "no one"}</div>

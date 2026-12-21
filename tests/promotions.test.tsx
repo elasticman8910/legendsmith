@@ -39,7 +39,7 @@ test("level and shown stat both gate promotion, including variants and automatic
   const promoted = lab(20);
   expect(promoted.units.map(u => u.stats)).toEqual(plain.units.map(u => u.stats));
   expect(promoted.units.map(u => u.name)).toEqual(["Slayer", "Speed Slayer", "Juggernaut", "Defense Juggernaut",
-    "Enemy Slayer", "Enemy Bulwark", "Enemy Assassin", "Enemy Mage", "Enemy Juggernaut"]);
+    "Enemy Slayer", "Enemy Bulwark", "Enemy Assassin", "Enemy Archmage", "Enemy Juggernaut"]);
   expect(promoted.units.slice(0,4).map(u => classLabel(u.rosterRef, u.name, u.promotedLetters)))
     .toEqual(["SL", "SLs", "JU", "JUd"]);
   expect([promoted.units[0], promoted.units[2]].map(u => u.skills.map(s => s.id)))
@@ -67,7 +67,7 @@ test("the same lineup entry supports promotion, Undo, legacy choices and dropped
 test("the sheet shows current needs, Undo and the new skill only for a promoted unit", () => {
   function sheet(active: boolean, level: number, id = "unit_fighter") {
     return renderToStaticMarkup(<UnitSheet member={{ name: "Fighter", unit: id, id, detail: "" }}
-      level={level} choice={{ active, toggle: vi.fn() }} editor={{ focus: focus[id], change: vi.fn() }} back={vi.fn()} />);
+      level={level} choice={{ active, toggle: vi.fn() }} editor={focus[id] && { focus: focus[id], change: vi.fn() }} back={vi.fn()} />);
   }
   expect(sheet(false, 5)).toContain('disabled="">Promote to Slayer');
   expect(sheet(false, 10)).toContain("Attack 36");
@@ -75,7 +75,7 @@ test("the sheet shows current needs, Undo and the new skill only for a promoted 
   expect(sheet(true, 10)).toContain("Promoted from Fighter");
   expect(sheet(true, 10)).toContain("Undo");
   expect(sheet(true, 10)).toContain('Sunder<i class="promotion-tag">New');
-  expect(sheet(false, 10, "unit_class_mage")).not.toContain("Promotion");
+  expect(sheet(false, 10, "unit_mage")).not.toContain("Promotion");
   for (const grant of ["Hold the Line", "Shield Wall"]) {
     expect(sheet(false, 10, "unit_guard")).toContain(`Gains <b>${grant}</b>`);
     expect(sheet(true, 10, "unit_guard")).toContain(`${grant}<i class="promotion-tag">New`);

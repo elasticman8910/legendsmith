@@ -91,7 +91,7 @@ function SkillDetails({ state, user, actionId, item, preview }: SkillPanelProps)
   }
   if ("cooldown" in skill && skill.effect.type === "wall") {
     return <div>
-      <b>{skill.name} · +{wallBonus(user, skill.effect.fraction)} Defense until your next turn</b>
+      <b>{skill.name} · +{wallBonus(user, skill.effect.fraction, skill.effect.stat)} {skill.effect.stat ? "Resistance" : "Defense"} until your next turn</b>
       <div>{wallGroup(state, user).map(u => u.name).join(", ")}</div>
       <div>{cooldownText(skill.cooldown)}</div>
     </div>;

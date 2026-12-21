@@ -37,11 +37,12 @@ Use tab E of `reference/story-start-mockup.html` for the growth tiles and tab G 
 
 ## Promotion
 
-The Proving Ground uses `reference/promotion-mockup.html`, tabs A–D. Fighter, Monk, Scout, Guard and their variants have a compact Focus row. Tap Change focus to expand the picker. Other units keep the existing picker and have no Promotion panel.
+The Proving Ground uses `reference/promotion-mockup.html`, tabs A–D. All six classes and their variants have a compact Focus row. Tap Change focus to expand the picker.
 
 - Between Focus and Skills, show the promoted name, all granted skills and one chip per need. Each chip shows the current and required values. Met needs turn green with a check. Enable the gold Promote button only when both pass.
 - After promotion, show the new name, “Promoted from” with the original name and Undo. Tag each added skill “New”. The party row shows the new letters and name with a “Promoted” tag. Keep the current lineup selection.
 - Assassin needs level 10 and Speed 17 and grants Backstab. Bulwark needs level 10 and Defense 17 and lists both Hold the Line and Shield Wall.
+- Archmage requires level 10 and Magic 35 and gains Firestorm. Priest requires level 10 and Resistance 17 and gains Sanctuary. Speed Mage and Magic Acolyte use those same checks.
 - Dropping below a requirement removes the promotion immediately. Start battle remembers choices with the lineup. The Facing line lists the enemy promotions at the selected level.
 
 ## Phone layout

@@ -64,6 +64,7 @@ export function startStatuses(state: BattleState): BattleState {
   const units = state.units.map(unit => {
     if (unit.sunderedUntil === state.phase) unit = { ...unit, sunderedUntil: undefined };
     if (unit.faction !== state.phase) return unit;
+    if (unit.sanctuary) unit = { ...unit, sanctuary: undefined };
     if (unit.wallBonus || unit.castWall) unit = { ...unit, wallBonus: undefined, castWall: undefined };
     if (!isInBattle(unit)) return unit;
     if (unit.shield) unit = { ...unit, shield: undefined };

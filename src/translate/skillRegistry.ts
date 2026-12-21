@@ -17,7 +17,10 @@ const skill = z.strictObject({
   id: label, name: label, description: label,
   range: z.int().nonnegative(),
   area: area.optional(),
-  channel: z.strictObject({ turns: z.int().positive() }).optional(),
+  channel: z.union([
+    z.strictObject({ turns: z.int().positive() }),
+    z.strictObject({ opponent_turns: z.literal(true) }),
+  ]).optional(),
   max_range: z.int().nonnegative().optional(),
   end_turn: z.literal(true).optional(),
   push: z.literal(1).optional(),
@@ -29,11 +32,11 @@ const skill = z.strictObject({
     z.strictObject({ type: z.literal("damage"), current_hp: z.number().positive().max(1) }),
     z.strictObject({ type: z.literal("damage"), amount }),
     z.strictObject({ type: z.literal("damage"), bonus: z.int() }),
-    z.strictObject({ type: z.literal("damage"), magic: z.literal(true), power: z.int().nonnegative() }),
+    z.strictObject({ type: z.literal("damage"), magic: z.literal(true), power: z.int().nonnegative(), multiplier: z.number().positive().optional() }),
     z.strictObject({ type: z.literal("damage"), fraction: z.number().positive().max(1) }),
     z.strictObject({ type: z.literal("heal"), scale: z.literal("magic") }),
     z.strictObject({ type: z.literal("backstab"), bonus: z.number().positive() }),
-    z.strictObject({ type: z.literal("wall"), fraction: z.number().positive().max(1) }),
+    z.strictObject({ type: z.literal("wall"), stat: z.literal("resistance").optional(), fraction: z.number().positive().max(1) }),
     z.strictObject({ type: z.literal("shield"), hold: z.literal(true).optional(), fraction: z.number().positive().max(1) }),
     z.strictObject({ type: z.literal("recovery"), fraction: z.number().positive().max(1) }),
     z.strictObject({ type: z.literal("stealth"), bonus: z.number().positive() }),
@@ -55,12 +58,12 @@ const skill = z.strictObject({
 
 export type Skill = z.infer<typeof skill>;
 export const skillsSchema = z.strictObject({
-  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11"]),
+  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11", "1.12"]),
   skills: z.array(skill).min(1).refine(list => new Set(list.map(s => s.id)).size === list.length,
     "Skill ids must be unique"),
 });
 
-export const skillRegistry = skillsSchema.extend({ schema_version: z.literal("1.11") }).parse(data);
+export const skillRegistry = skillsSchema.extend({ schema_version: z.literal("1.12") }).parse(data);
 export const presentations = new Map(skillRegistry.skills.map(s => [s.id, s.presentation ?? fallback]));
 
 // Battle state and the rules registry keep the 1.8 contract without visual metadata.

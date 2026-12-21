@@ -52,7 +52,10 @@ export function ChannelInfo({ state, mark }: { state: BattleState; mark: ReturnT
   const turn = state.turn + turns - Number(startsThisTurn);
   return <div className={"attack-preview channel-info" + (enemy ? " danger" : "")} aria-live="polite">
     <b>{name} {name === "You" ? "are" : "is"} channeling {skill.name} on {target ? objectName(label(target.name)) : "this area"}</b>
-    <div>Goes off at the start of {enemy ? "enemy" : "your"} turn {turn}.</div>
+    {caster.channel?.opponentTurns
+      ? <div>{enemy ? `Your units have ${turns} turn${turns === 1 ? "" : "s"} before impact.`
+        : `Lands after ${turns} enemy turn${turns === 1 ? "" : "s"}.`}</div>
+      : <div>Goes off at the start of {enemy ? "enemy" : "your"} turn {turn}.</div>}
     <div>{enemy ? "Bring it down or silence it to stop the spell." :
       "Caster takes 50% more damage. Spell lost if downed or silenced."}</div>
   </div>;

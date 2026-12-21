@@ -1,4 +1,5 @@
 import { isInBattle, waitUnit, type BattleState, type BattleUnit } from "./battleState";
+import { finishUnitTurn } from "./channel";
 import { nearestFacing, type Facing } from "./facing";
 
 export function shieldSkill(unit: BattleUnit, hold: boolean) {
@@ -20,11 +21,11 @@ export function raiseShield(state: BattleState, facing: Facing, id = state.selec
   if (skill?.effect.type !== "shield" || skill.cooldown === undefined) return state;
   const cooldown = skill.cooldown;
   const shield = { ...(hold && { holding: true }), fraction: skill.effect.fraction, priorFacing: unit.facing };
-  const waited = state.phase === "ally" ? waitUnit(state) : state;
-  const units = waited.units.map(u => u.id === id ? {
-    ...u, facing, shield, hasActed: true, cooldowns: { ...u.cooldowns, [skill.id]: cooldown },
+  const units = state.units.map(u => u.id === id ? {
+    ...u, facing, shield, hasActed: state.phase === "enemy", cooldowns: { ...u.cooldowns, [skill.id]: cooldown },
   } : u);
-  return { ...waited, units };
+  const raised = { ...state, units };
+  return state.phase === "ally" ? waitUnit(raised) : finishUnitTurn(raised);
 }
 
 export function shieldOnEnemyWait(state: BattleState, unit: BattleUnit) {
