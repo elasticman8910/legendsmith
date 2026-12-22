@@ -9,7 +9,7 @@ import { raiseShield } from "../src/engine/core/shield";
 import { useItem, useSkill } from "../src/engine/core/skills";
 import { moveUnit } from "../src/engine/core/movement";
 import { prepareBattle } from "../src/translate/prepareBattle";
-import { defaultTicks, fieldLineup } from "../src/translate/standaloneParty";
+import { enemyFor, defaultTicks, fieldLineup } from "../src/translate/standaloneParty";
 
 const base = prepareBattle("the-proving-ground")!.initialState!;
 const party = defaultTicks(base);
@@ -17,7 +17,7 @@ const party = defaultTicks(base);
 type Square = [number, number];
 // Act in order. A square target is Sweep or Flame Cross. The optional last square is the move before acting.
 type Action = [unit: string, target: string | Square, move?: Square];
-type Route = { monk?: boolean; level: number; formation: Square[]; turns: Action[][] };
+type Route = { idle?: number; enemies?: string[]; monk?: boolean; level: number; formation: Square[]; turns: Action[][] };
 
 const routes: Route[] = [
   { level: 1, formation: [[2, 8], [4, 8], [6, 8], [5, 9]], turns: [
@@ -106,6 +106,30 @@ const routes: Route[] = [
     [["fighter", "cut enemy_guard", [6, 4]], ["guard", "enemy_monk", [4, 6]], ["scout", "enemy_guard", [4, 4]], ["unit_monk", "enemy_monk", [5, 5]]],
     [["guard", "enemy_monk", [6, 6]], ["fighter", "enemy_monk", [7, 5]], ["unit_monk", "enemy_monk"], ["scout", "enemy_monk", [6, 4]]],
   ] },
+  { idle: 11, enemies: ["unit_fighter", "unit_guard", "unit_acolyte"],
+    level: 10, formation: [[2, 8], [6, 8], [3, 8], [4, 8]], turns: [
+    [["mage", [4, 1], [4, 5]]],
+    [["scout", "enemy_fighter", [2, 4]], ["fighter", "cut enemy_fighter", [3, 5]], ["mage", "enemy_fighter", [5, 4]]],
+    [["guard", "fortify"], ["mage", [3, 3], [6, 3]], ["scout", "enemy_unit_acolyte", [3, 2]], ["fighter", "enemy_unit_acolyte", [4, 3]]],
+    [["fighter", "cut enemy_guard", [1, 2]], ["guard", "hold"], ["scout", "enemy_guard", [2, 1]], ["mage", "enemy_guard", [4, 2]]],
+  ] },
+  { idle: 5, enemies: ["unit_guard_hp", "unit_scout_attack", "unit_class_mage", "unit_monk_defense"],
+    level: 10, formation: [[6, 9], [5, 8], [4, 8], [2, 8]], turns: [
+    [],
+    [["scout", "enemy_mage", [5, 4]], ["mage", [4, 3], [4, 7]]],
+    [["guard", "enemy_unit_scout_attack", [5, 6]], ["mage", "enemy_unit_guard_hp", [3, 5]], ["fighter", "cut enemy_unit_scout_attack", [4, 7]], ["scout", "enemy_unit_scout_attack", [4, 5]]],
+    [["fighter", "enemy_unit_monk_defense", [2, 6]], ["mage", [2, 4], [3, 7]], ["guard", "enemy_unit_monk_defense", [3, 5]], ["scout", "enemy_unit_monk_defense", [1, 5]]],
+    [["mage", "enemy_unit_monk_defense", [3, 4]], ["scout", "enemy_unit_monk_defense", [4, 5]], ["fighter", "cut enemy_unit_guard_hp", [2, 4]], ["guard", "enemy_unit_guard_hp", [1, 5]]],
+  ] },
+  { idle: 4, enemies: ["unit_fighter", "unit_guard", "unit_scout", "unit_class_mage", "unit_acolyte"],
+    level: 10, formation: [[7, 9], [6, 9], [6, 8], [4, 9]], turns: [
+    [],
+    [["scout", "enemy_unit_acolyte", [6, 4]], ["guard", "fortify"], ["mage", [5, 5], [5, 9]]],
+    [["fighter", "cut enemy_mage", [7, 5]], ["mage", "enemy_scout", [6, 8]], ["scout", "enemy_mage", [7, 3]], ["guard", "enemy_scout", [5, 9]]],
+    [["scout", "enemy_fighter", [6, 6]], ["guard", "revive mage", [5, 8]], ["mage", [7, 7], [5, 9]], ["fighter", "enemy_fighter", [6, 8]]],
+    [["fighter", "revive scout", [7, 6]], ["guard", "enemy_unit_acolyte", [5, 7]], ["scout", "enemy_unit_acolyte", [4, 6]], ["mage", "enemy_unit_acolyte", [4, 7]]],
+    [["fighter", "cut enemy_guard", [5, 5]], ["scout", "enemy_guard", [4, 4]], ["guard", "enemy_guard", [4, 6]], ["mage", [3, 5], [2, 7]]],
+  ] },
 ];
 
 function nextTurn(state: BattleState) {
@@ -158,9 +182,11 @@ function act(state: BattleState, [id, target, move]: Action) {
 
 const promoted = ["unit_fighter", "unit_monk", "unit_guard", "unit_scout", "unit_class_mage"];
 
-test.each(routes)("winning route $level (Monk instead of Mage: $monk)", ({ level, formation, turns, monk }) => {
+test.each(routes)("winning route $level (Monk instead of Mage: $monk) $enemies", ({ level, formation, turns, monk, enemies }) => {
   const team = monk ? [...party.slice(0, 3), "unit_monk"] : party;
-  const initial = fieldLineup(base, 4, team, level, {}, promoted);
+  const enemy = enemyFor(base, level);
+  if (enemies) enemy.chosen = enemies;
+  const initial = fieldLineup(base, 4, team, level, {}, promoted, {}, enemy);
   for (const unit of initial.units.filter(u => u.rosterRef === "unit_fighter")) {
     expect(unit.weapon?.id).toBe(level >= 10 ? "axe" : "sword");
   }
@@ -183,7 +209,7 @@ test.each(routes)("winning route $level (Monk instead of Mage: $monk)", ({ level
 });
 
 test.each([[1,5],[5,5],[10,4],[20,5],[30,4],[40,4]])("idle loss at level %i", (level, turn) => {
-  let state = fieldLineup(base, 4, party, level, {}, promoted);
+  let state = fieldLineup(base, 4, party, level, {}, promoted, {}, enemyFor(base, level));
   for (let i = 0; i < 20 && !state.outcome; i++) state = nextTurn(state);
   expect(state).toMatchObject({ outcome: "defeat", turn });
   // Freeze both unpromoted logs against main before the caster promotions.
@@ -193,4 +219,11 @@ test.each([[1,5],[5,5],[10,4],[20,5],[30,4],[40,4]])("idle loss at level %i", (l
       ? "d4b8f7814cc4bc19a34e4d324894e75cf3738fc16d78045c64ab6bcdb4c16b3b"
       : "977b3058b5a631a3abc0d771ff205f7da56a5547aa7efefe90655b31fdc5d29a");
   }
+});
+
+test.each(routes.filter(r => r.enemies))("idle against $enemies", ({ enemies, idle }) => {
+  const enemy = { ...enemyFor(base, 10), chosen: enemies! };
+  let state = fieldLineup(base, 4, party, 10, {}, promoted, {}, enemy);
+  for (let i = 0; i < 30 && !state.outcome; i++) state = nextTurn(state);
+  expect(state).toMatchObject({ outcome: "defeat", turn: idle });
 });

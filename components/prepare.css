@@ -127,3 +127,20 @@
 .prepare:has(.promotion) .sheet-level { flex-wrap: wrap; gap: 2px 6px; }
 .promotion > h2 { margin-bottom: 8px; }
 .level-choice.weapon-choice { grid-template-columns: repeat(3, 1fr); }
+
+.lineup-chips {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;
+}
+.lineup-chips > span {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px;
+  border: 1px solid var(--line); border-radius: 10px; font: 700 13.5px var(--sans); background: #181b24;
+}
+.lineup-chips .mini { flex: 0 0 34px; width: 34px; height: 36px; }
+.lineup-chips > .enemy, .enemy-picker .party-row.chosen {
+  border-color: #c8442f; background: rgba(200,68,47,.12);
+}
+.prepare .picker-actions { position: sticky; bottom: 0; background: var(--bg); padding-block: 5px; }
+.prepare .picker-actions button { font-size: 14px; }
+.prepare header .enemy-title {
+  white-space: normal; flex-wrap: wrap; gap: 2px 6px; margin-inline: 68px;
+}

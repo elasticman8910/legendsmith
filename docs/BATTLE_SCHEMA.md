@@ -171,11 +171,17 @@ from a down and show the count retained on revival.
 
 A standalone entry in `data/battles/index.json` may include `"party": { "max": 4 }`. Its only field is an integer from 1 to 12. This enables Prepare with one to `max` picks from `data/test_party.json` (1.0), whose `units` array lists twelve distinct, known roster IDs in order. The Proving Ground is the only entry with this option. Story lineups are independent.
 
-The battle file supplies the default allies. A standalone battle with a party uses one level for both sides, chosen from 1, 5, 10, 20, 30 and 40. Place the selection in party order, compute opening Speed from the effective stats and keep the enemies, objectives, bag, deployment and rules. A retry keeps the lineup, level and focus choices.
+The battle file supplies both default lineups. A standalone battle with a party uses one level for both sides, chosen from 1, 5, 10, 20, 30 and 40. Place the selection in party order, compute opening Speed from the effective stats and keep the objectives, bag, deployment and rules. A retry keeps the lineup, level and focus choices.
 
-At Start battle the browser stores `lineup` (chosen roster IDs), `level`, `focus` and `promotions` under `legendsmith:lineup:<battle-id>`. Read this preference only in the browser. Validate each field independently. Invalid picks restore the default allies. A missing level or a value outside the six choices restores level 1. Older arrays of roster IDs still load at level 1.
+At Start battle the browser stores `lineup` (chosen roster IDs), `level`, `focus`, `promotions`, `weapons` and `enemy` under `legendsmith:lineup:<battle-id>`. Read this preference only in the browser. Validate each field independently. Invalid picks restore the default allies. A missing level or a value outside the six choices restores level 1. Older arrays of roster IDs still load at level 1.
 
 `focus` maps each party roster ID, including unchosen units, to a list of one or two distinct stats. Missing or invalid choices restore only that unit’s default. Older entries keep their valid lineup and level and start with the roster defaults. Story saves and battle files are unchanged.
+
+### Enemy lineup in The Proving Ground
+
+The optional `enemy` preference contains `chosen` (one to five distinct party roster IDs), `focus` (per roster ID, including unchosen units) and `weapons` (per eligible roster ID). Missing or invalid selection restores the battle file’s five enemies and their defaults. Ignore stale promotions. Recompute them from the shared level and each enemy’s own shown stats. Discard weapon choices that no longer qualify. The two sides have independent preferences.
+
+Place enemies in test party order with the ordinary centred placement. Retain the original five IDs and use `enemy_` followed by the roster ID for additions. Compute first mover from the two deployed sides. Only the screen shuffles. The engine receives an ordered lineup.
 
 ### Promotions in The Proving Ground
 
@@ -194,13 +200,13 @@ The lineup preference’s `promotions` is a list of promoted player roster IDs, 
 
 ### Weapons in The Proving Ground
 
-`data/weapons.json` version 1.0 contains a nonempty `weapons` array. Each entry has a unique `id`, a display `name`, positive integer `range` and `pattern` of `single` or `line`. Reject unknown fields. Optional roster and promotion `weapons` arrays contain distinct registered IDs. The first roster weapon is the default. The first additional weapon becomes the default on promotion. A skill with an optional `weapon` ID requires that weapon. Units without a weapon list keep their existing behavior.
+`data/weapons.json` version 1.1 contains a nonempty `weapons` array. Each entry has a unique `id`, a display `name`, nonempty `note` for Prepare, positive integer `range` and `pattern` of `single` or `line`. Reject unknown fields. Optional roster and promotion `weapons` arrays contain distinct registered IDs. The first roster weapon is the default. The first additional weapon becomes the default on promotion. A skill with an optional `weapon` ID requires that weapon. Units without a weapon list keep their existing behavior.
 
-Fighters and Guards use swords, Scouts daggers, Monks fists and both caster classes staves. This includes variants. A Slayer may keep the sword (Sweep), take the default axe (Sunder) or use a lance (neither). Enemy Slayers take axes. The lineup preference includes a `weapons` map from player roster ID to weapon ID. Ignore invalid choices, use defaults for missing entries and discard a choice when the promotion is lost. Equipment is fixed at battle start.
+Fighters and Guards use swords, Scouts daggers, Monks fists and both caster classes staves. This includes variants. A Slayer may keep the sword (Sweep), take the default axe (Sunder) or use a lance (neither). Enemy Slayers default to axes and can use the same choices. The lineup preference includes a `weapons` map from player roster ID to weapon ID. Ignore invalid choices, use defaults for missing entries and discard a choice when the promotion is lost. Equipment is fixed at battle start.
 
 A single weapon targets one unit at range 1, or 2 for a staff. A line weapon projects its range in one cardinal direction. The lance covers the first two squares, clipped to the board. Aim at a standing, visible legal target on either square. Ignore interception. Hit all standing occupants including hidden bystanders, skipping allies when friendly fire is off. Each target uses its own ordinary physical damage, shield, Defense modifiers and Speed check. Resolve first hits nearest first, then surviving targets’ second hits in the same order. A multi-target thrust emits ordinary attack events in impact order and spends one action. Resolve the outcome once.
 
-For an approach prefer lines that spare allies before applying the usual distance and movement tie-breaks. An enemy with a line weapon rejects friendly hits and maximizes total opposing damage. Inspection and Reach use the same cardinal pattern.
+For a thrust approach maximize the number of opponents hit among lines that spare allies. Break ties in the usual distance and movement order. If every line hits an ally, use that same order. An enemy with a line weapon rejects friendly hits and maximizes total opposing damage. Inspection and Reach use the same cardinal pattern.
 
 ### Party bag
 
@@ -285,7 +291,7 @@ The default lineup in The Proving Ground has Scout and Enemy Scout, with no numb
 
 Every battle unit carries a runtime `level`, a whole number from 1 to 40. Reject any other level. All story battles and standalone battles without a party use level 1. The setup config, roster files and summary require no level field.
 
-Roster 1.11 allows an optional `focus` list of one or two distinct stats drawn from `hp`, `attack`, `magic`, `defense`, `resistance` and `speed`. The twelve Proving Ground units have defaults. Only the player's party can override them on Prepare. Apply the chosen focus for all levels. Enemies keep the roster default.
+Roster 1.11 allows an optional `focus` list of one or two distinct stats drawn from `hp`, `attack`, `magic`, `defense`, `resistance` and `speed`. The twelve Proving Ground units have defaults. Each side can override them independently on Prepare. Apply the chosen focus for all levels.
 
 Level 1 uses the original class value. For each subsequent level add whole sixtieths of that original value to each stat’s growth total. Add 4 for an unfocused stat (including every stat if focus is absent), 6 for a sole focus or 5 for each member of a pair. The exact stat is `base × (60 + total) / 60`. Move and Range never grow.
 
@@ -335,7 +341,7 @@ For fractional damage, calculate one ordinary physical hit including its minimum
 
 Only a single-target damage skill may add `"push": 1` beside its effect. After damage, move a standing target one tile directly away from the user unless the target has its shield raised or the destination is off the board or occupied by a standing or downed unit. Preserve the target’s move, action, cooldowns and channel. A spell following the target moves with it. Resolve exits and goals once after the push. The internal attack event records whether the push succeeded. A scaled heal records the actual HP restored.
 
-An enemy Guard substitutes Shield Bash for its chosen attack only if ready, the target is adjacent to another standing caster on the Guard’s side and the landing tile is free. Only enemy Priests use Mend.
+An enemy Guard substitutes Shield Bash for its chosen attack only if ready, the target is adjacent to another standing caster on the Guard’s side and the landing tile is free. After checking the Priest’s adjacent support rule, an enemy healer that cannot defeat a unit this turn moves if necessary to heal the reachable teammate with the lowest HP fraction below half. Healing or casting Sanctuary completes exactly one turn for opposing countdowns.
 
 ### Sunder and Body Slam
 
@@ -353,7 +359,7 @@ Hold the Line includes all Raise Shield effects and the same direction, Undo and
 
 Fortify spends the action. Take half the caster’s own Defense at cast time, excluding any Fortify bonus but applying Sunder. Round halves up. Grant that bonus to the caster and standing allies one orthogonal step away. Keep the higher of overlapping bonuses. The bonus travels with recipients until their side next starts a phase. Add it before Sunder and leave Resistance unchanged. The caster can still move if it has movement left and can finish with either shield choice. Undoing that choice keeps the cast. Enemy Guardians use Hold the Line instead of Raise Shield. After moving without an attack they cast ready Fortify first if a standing ally touches them.
 
-Sanctuary spends the Priest’s action and has cooldown 1. Snapshot half the Priest’s own Resistance without other Sanctuary bonuses, rounded halves up. Give it to the Priest and standing allies one orthogonal step away. Moving does not change recipients. Keep only the highest bonus until the next start of that side’s phase. It affects magic, including second hits and spells, and leaves physical damage unchanged. Enemy Priests with touching allies prefer a ready Mend on the first injured neighbour in unit order, otherwise they cast ready Sanctuary.
+Sanctuary spends the Priest’s action and has cooldown 1. Snapshot half the Priest’s own Resistance without other Sanctuary bonuses, rounded halves up. Give it to the Priest and standing allies one orthogonal step away. Moving does not change recipients. Keep only the highest bonus until the next start of that side’s phase. It affects magic, including second hits and spells, and leaves physical damage unchanged. Enemy Priests with touching allies prefer a ready Mend on the injured neighbour with the lowest HP fraction, otherwise they cast ready Sanctuary.
 
 ### Raise Shield
 

@@ -1,4 +1,4 @@
-import { promoteUnit } from "./promotions";
+import { promoteUnit, promotionFor, qualifies, weaponsFor, type WeaponChoices } from "./promotions";
 import { z } from "zod";
 import data from "../../data/test_party.json";
 import { createUnits, openingSide, statsAtLevel, type BattleState } from "../engine/core/battleState";
@@ -58,29 +58,58 @@ export function togglePick(chosen: string[], id: string, max: number) {
   return next.length && next.length <= max ? next : chosen;
 }
 
+export type EnemyLineup = { chosen: string[]; focus: PartyFocus; weapons: WeaponChoices };
+export const enemyLimit = 5;
+
+export function enemyPromotions(level: number, focus: PartyFocus) {
+  return candidates.filter(id => {
+    const rule = promotionFor(id);
+    const entry = roster.units.find(u => u.id === id)!;
+    return rule && qualifies(rule.needs, level, statsAtLevel(entry, level, undefined, focus[id]).stats);
+  });
+}
+
+const savedEnemy = z.object({ enemy: z.object({ chosen: selection.max(enemyLimit) }).passthrough() });
+
+export function enemyFor(state: BattleState, level: number, saved?: unknown): EnemyLineup {
+  const data = savedEnemy.safeParse(saved).data?.enemy;
+  const chosen = data ? candidates.filter(id => data.chosen.includes(id))
+    : state.units.filter(u => u.faction === "enemy").map(u => u.rosterRef);
+  const focus = focusForParty(data);
+  return { chosen, focus, weapons: weaponsFor(data, enemyPromotions(level, focus)) };
+}
+
 export function fieldLineup(state: BattleState, max: number, chosen: string[], level = 1,
-  partyFocus: PartyFocus = {}, promotions: string[] = [], weapons: Record<string, string> = {}): BattleState {
+  partyFocus: PartyFocus = {}, promotions: string[] = [], weapons: WeaponChoices = {},
+  enemy?: EnemyLineup): BattleState {
   const ids = lineupFor(state, max, chosen);
   const originals = new Map(state.units.filter(u => u.faction === "ally").map(u => [u.rosterRef, u]));
-  const enemies = state.units.filter(u => u.faction === "enemy");
+  const enemies = new Map(state.units.filter(u => u.faction === "enemy").map(u => [u.rosterRef, u]));
   const allies = ids.map(id => ({
     id: originals.get(id)?.id ?? id, roster_ref: id, faction: "ally", disposition: "calm",
   }));
-  const config = { units: allies };
+  const opponents = enemies.size ? (enemy?.chosen ?? [...enemies.keys()]).map(id => ({
+    id: enemies.get(id)?.id ?? "enemy_" + id, roster_ref: id, faction: "enemy", disposition: "calm",
+  })) : [];
+  const config = { units: [...allies, ...opponents] };
   const placement = placeUnits(config, GRID.columns, GRID.rows);
   if (!placement.ok) throw Error(placement.error);
   const placed = createUnits(config, placement.positions, roster).map(unit => {
-    const original = originals.get(unit.rosterRef);
+    const original = (unit.faction === "ally" ? originals : enemies).get(unit.rosterRef);
+    if (unit.faction === "enemy") {
+      const name = original?.name ?? "Enemy " + unit.name.replace(/^Enemy /, "");
+      return { ...(original ?? unit), ...placement.positions[unit.id], name };
+    }
     return original ? { ...original, ...placement.positions[unit.id], name: unit.name } : unit;
   });
-  const units = [...placed, ...enemies].map(unit => {
-    const focus = unit.faction === "ally" ? partyFocus[unit.rosterRef] : undefined;
+  const units = placed.map(unit => {
+    const focus = unit.faction === "ally" ? partyFocus[unit.rosterRef] : enemy?.focus[unit.rosterRef];
     if (unit.level === level && !focus) return unit;
     const base = roster.units.find(entry => entry.id === unit.rosterRef)!;
     const { stats, exactSpeed } = statsAtLevel(base, level, unit.statMods, focus);
     if (unit.weapon) stats.range = unit.weapon.range;
     return { ...unit, level, stats, exactSpeed, hp: stats.hp, maxHp: stats.hp };
-  }).map(unit => promoteUnit(unit, promotions, weapons));
-  const firstMover = enemies.length ? openingSide(units) : "ally";
+  }).map(unit => promoteUnit(unit, promotions, unit.faction === "ally" ? weapons : enemy?.weapons));
+  const firstMover = opponents.length ? openingSide(units) : "ally";
   return { ...state, units, firstMover, phase: firstMover };
 }
