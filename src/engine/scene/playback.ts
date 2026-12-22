@@ -95,7 +95,7 @@ export class Playback {
       if (event.type === "attack") {
         const user = current(event.attackerId);
         const target = old(event.targetId);
-        const ranged = distance(user, target) > 1;
+        const ranged = user.weapon?.pattern !== "line" && distance(user, target) > 1;
         let hp = target.hp;
         for (const [index, pop] of pops.entries()) {
           if (this.stopped) return;

@@ -75,10 +75,16 @@ Fortify previews the bonus and names the recipients. A guard pose and simultaneo
 
 Use the promoted name throughout formation and battle, including the Enemy prefix. Slayer uses SL, Speed Slayer SLs, Juggernaut JU and Defense Juggernaut JUd. Sundered units have a cracked shield badge and a “Sundered · Defense halved” line with the effective Defense shown in the stats. The ordinary single-target hit row previews each strike. Sunder and Body Slam strike with a steel burst on the target and a light or strong shake respectively.
 
+## Equipped weapons
+
+In The Proving Ground show the equipped weapon beside Range in formation and battle, for example “Range 2 · Lance”. The token keeps its class letters and shows the weapon below them, including a curved axe or a pointed lance for a Slayer. Equipment cannot change here.
+
+Attack highlights up to two lance squares in each cardinal direction. Preview both squares in the chosen line. One hit unit gets the normal single-target preview. For two units reuse the area hit rows with enemies first, amber “(yours)” labels and friendly-fire caution. Use the same rows in “Attack from this position?”. Approach prefers a line clear of allies. Taps and confirmation work as for other attacks. Inspection and Reach show the straight lines from each possible position.
+
 ## The board
 - Tiles: plain, in the mockup's two grass tones, with thin dark gaps between tiles and the mockup's gold frame. No rock, forest or road tiles.
 - Your units: the mockup's shield shape (point down) with a light rim and the blue gradient. Enemy units: the mockup's horned shape with a dark rim and the red gradient.
-- The six base classes use letters in place of the weapon icon. Fighter (`unit_fighter`) shows FI, Guard (`unit_guard`) GU, Scout (`unit_scout`) SC, Mage (`unit_class_mage`) MA, Acolyte (`unit_acolyte`) AC and Monk (`unit_monk`) MO. Append any number directly, for example SC2. Both sides use the same letters and keep their side shapes, colors, HP bars and state markers.
+- The six base classes keep their letters above a small equipped weapon icon. Fighter (`unit_fighter`) shows FI, Guard (`unit_guard`) GU, Scout (`unit_scout`) SC, Mage (`unit_class_mage`) MA, Acolyte (`unit_acolyte`) AC and Monk (`unit_monk`) MO. Append any number directly, for example SC2. Both sides use the same letters and keep their side shapes, colors, HP bars and state markers.
 - Variants add a lower-case suffix. Speed Fighter shows FIs, HP Guard GUh, Attack Scout SCa, Speed Mage MAs, Magic Acolyte ACm and Defense Monk MOd. Any number follows the suffix, as in FIs2. Fit the whole label inside the token at 320px. The unit panel, Latest and Prepare badges use the same class labels as the board.
 - All other units keep their original weapon icons and any number. The original Mage (`unit_mage`) keeps its staff. Full display names appear in the info panel.
 - Icons by unit type: Hero sword; Knight shield; Archer and Bandit Archer bow; Bandit axe; Bandit Scout dagger; Bandit Leader crown; Brute club; Villager pitchfork; Mage and Bandit Mage staff. Any other unit: bow if its range is 2 or more, otherwise sword.

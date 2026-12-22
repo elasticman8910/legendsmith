@@ -24,7 +24,7 @@ export function UnitDetails({ unit, inspecting, phase, actions }: Props) {
       </div>
       <div className="unit-stats">
         Atk <b>{attack}</b> · Def <b>{effectiveDefense(unit)}</b> · Mag <b>{magic}</b> · Res <b>{effectiveResistance(unit)}</b><br />
-        Spd <b>{speed}</b> · Move <b>{move}</b> · Range <b>{range}</b>
+        Spd <b>{speed}</b> · Move <b>{move}</b> · Range <b>{range}</b>{unit.weapon && " · " + unit.weapon.name}
       </div>
       {actions && <div className="remaining">{actions}{unit.hasMoved && " · Moved"}</div>}
       <div>{showLevel && inspecting && "Inspecting · "}Facing {unit.facing}</div>

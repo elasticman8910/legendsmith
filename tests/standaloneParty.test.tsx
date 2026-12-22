@@ -31,6 +31,8 @@ test.each([
 ] as const)("roster and board label for %s", (id, name, code, focus, hp, attack, magic, defense, resistance, speed, move, range) => {
   expect(roster.units.find(u => u.id === id)).toEqual({
     id, name, focus: [focus], role: range === 2 ? "caster" : "melee", attack_type: range === 2 ? "magic" : "physical",
+    weapons: [{ unit_fighter_speed: "sword", unit_guard_hp: "sword", unit_scout_attack: "daggers",
+      unit_mage_speed: "staff", unit_acolyte_magic: "staff", unit_monk_defense: "fists" }[id]],
     skills: {
       unit_fighter_speed: ["sweep"], unit_guard_hp: ["guard_bash", "raise_shield"], unit_scout_attack: ["stealth"],
       unit_mage_speed: ["flame_cross"], unit_acolyte_magic: ["mend"], unit_monk_defense: ["recovery"],

@@ -5,6 +5,7 @@ import { areaHits, areaTiles, areaCentres } from "../core/area";
 import { itemOptions, skillOptions } from "../core/skills";
 import { inspectionArea } from "../core/boardReach";
 import Phaser from "phaser";
+import { lineTiles } from "../core/thrust";
 import { attackOptions } from "../core/combat";
 import { reachableTiles } from "../core/movement";
 import { GRID } from "../core/placeUnits";
@@ -139,6 +140,12 @@ class BattleScene extends Phaser.Scene {
       tintTiles(ctx, areaCentres(selected, spell), "rgba(255,206,118,.24)");
       if (focus.centre) highlightArea(ctx, areaTiles(focus.centre, spell.area, selected));
     }
+    if (selected?.weapon?.pattern === "line" &&
+      (focus?.kind === "attack" || focus?.kind === "shortcut" || focus?.kind === "approach")) {
+      const target = state.units.find(u => u.id === focus.id);
+      if (target) highlightArea(ctx, lineTiles(selected, target));
+      else tintTiles(ctx, lineTiles(selected), "rgba(255,206,118,.24)");
+    }
     const directing = focus?.kind === "shield";
     const aiming = directing || !!spell || skill || focus?.kind === "attack" || focus?.kind === "shortcut" || focus?.kind === "approach";
     const forming = focus?.kind === "formation";
@@ -271,7 +278,7 @@ class BattleScene extends Phaser.Scene {
       if (chosen && !self && !chosen.hit.stealth?.hidden) {
         const { aimed, hit } = chosen;
         if (action?.push) markPush(ctx, state, selected, hit, action);
-        else if (!skill || action?.effect.type === "damage") shot(ctx, selected, hit, hit.faction === selected.faction ? "#f5a524" : "#fff");
+        else if ((!skill && selected.weapon?.pattern !== "line") || action?.effect.type === "damage") shot(ctx, selected, hit, hit.faction === selected.faction ? "#f5a524" : "#fff");
         if (hit !== aimed) shot(ctx, hit, aimed, "rgba(255,255,255,.75)", true);
         crosshair(this.pulse, hit);
       }

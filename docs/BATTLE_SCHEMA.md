@@ -179,11 +179,11 @@ At Start battle the browser stores `lineup` (chosen roster IDs), `level`, `focus
 
 ### Promotions in The Proving Ground
 
-`data/promotions.json` version 1.1 lists promotions. Each entry has a unique pair of roster IDs (`base` and `variant`), a promoted `name`, two uppercase `letters`, a nonempty list of distinct registry IDs in `skills` and `needs` with minimum `level`, growing `stat` and minimum displayed `value`. Check after applying focus growth, rounding and modifiers. Keep the original roster ID, variant prefix and suffix, stats and skills. Append each grant once in list order.
+`data/promotions.json` version 1.2 lists promotions. Each entry has a unique pair of roster IDs (`base` and `variant`), a promoted `name`, two uppercase `letters`, a nonempty list of distinct registry IDs in `skills` and `needs` with minimum `level`, growing `stat` and minimum displayed `value`. Check after applying focus growth, rounding and modifiers. Keep the original roster ID, variant prefix and suffix and class stats. Append grants in order, then filter skills by equipped weapon.
 
 | Class | Promotion | Needs | Skill |
 |---|---|---|---|
-| Fighter | Slayer (SL) | Level 10, Attack 35 | Sunder |
+| Fighter | Slayer (SL) | Level 10, Attack 35 | Sunder with an axe |
 | Scout | Assassin (AS) | Level 10, Speed 17 | Backstab |
 | Guard | Guardian (GD) | Level 10, Defense 17 | Hold the Line, Fortify |
 | Mage | Archmage (AR) | Level 10, Magic 35 | Firestorm (`archmage_firestorm`) |
@@ -191,6 +191,16 @@ At Start battle the browser stores `lineup` (chosen roster IDs), `level`, `focus
 | Monk | Juggernaut (JU) | Level 10, HP 165 | Body Slam |
 
 The lineup preference’s `promotions` is a list of promoted player roster IDs, including unselected members. Default to an empty list. Discard ineligible choices on load and on every level or focus change. Reaching the threshold again lets the player choose again. Enemies always promote when eligible.
+
+### Weapons in The Proving Ground
+
+`data/weapons.json` version 1.0 contains a nonempty `weapons` array. Each entry has a unique `id`, a display `name`, positive integer `range` and `pattern` of `single` or `line`. Reject unknown fields. Optional roster and promotion `weapons` arrays contain distinct registered IDs. The first roster weapon is the default. The first additional weapon becomes the default on promotion. A skill with an optional `weapon` ID requires that weapon. Units without a weapon list keep their existing behavior.
+
+Fighters and Guards use swords, Scouts daggers, Monks fists and both caster classes staves. This includes variants. A Slayer may keep the sword (Sweep), take the default axe (Sunder) or use a lance (neither). Enemy Slayers take axes. The lineup preference includes a `weapons` map from player roster ID to weapon ID. Ignore invalid choices, use defaults for missing entries and discard a choice when the promotion is lost. Equipment is fixed at battle start.
+
+A single weapon targets one unit at range 1, or 2 for a staff. A line weapon projects its range in one cardinal direction. The lance covers the first two squares, clipped to the board. Aim at a standing, visible legal target on either square. Ignore interception. Hit all standing occupants including hidden bystanders, skipping allies when friendly fire is off. Each target uses its own ordinary physical damage, shield, Defense modifiers and Speed check. Resolve first hits nearest first, then surviving targets’ second hits in the same order. A multi-target thrust emits ordinary attack events in impact order and spends one action. Resolve the outcome once.
+
+For an approach prefer lines that spare allies before applying the usual distance and movement tie-breaks. An enemy with a line weapon rejects friendly hits and maximizes total opposing damage. Inspection and Reach use the same cardinal pattern.
 
 ### Party bag
 
@@ -256,9 +266,9 @@ translator prompt is generated FROM these files — never hand-written separatel
 or they will drift apart.
 
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
-- `data/unit_roster.json` (1.10) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
+- `data/unit_roster.json` (1.11) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.0) — unique id, name, single-line description, range and heal or revive effect. All three starting items have range one. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.12) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Only passive Backstab omits cooldown.
+- `data/skills_registry.json` (1.13) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Only passive Backstab omits cooldown.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -275,7 +285,7 @@ The default lineup in The Proving Ground has Scout and Enemy Scout, with no numb
 
 Every battle unit carries a runtime `level`, a whole number from 1 to 40. Reject any other level. All story battles and standalone battles without a party use level 1. The setup config, roster files and summary require no level field.
 
-Roster 1.10 allows an optional `focus` list of one or two distinct stats drawn from `hp`, `attack`, `magic`, `defense`, `resistance` and `speed`. The twelve Proving Ground units have defaults. Only the player's party can override them on Prepare. Apply the chosen focus for all levels. Enemies keep the roster default.
+Roster 1.11 allows an optional `focus` list of one or two distinct stats drawn from `hp`, `attack`, `magic`, `defense`, `resistance` and `speed`. The twelve Proving Ground units have defaults. Only the player's party can override them on Prepare. Apply the chosen focus for all levels. Enemies keep the roster default.
 
 Level 1 uses the original class value. For each subsequent level add whole sixtieths of that original value to each stat’s growth total. Add 4 for an unfocused stat (including every stat if focus is absent), 6 for a sole focus or 5 for each member of a pair. The exact stat is `base × (60 + total) / 60`. Move and Range never grow.
 
@@ -333,7 +343,7 @@ Both target one adjacent standing opponent. Use the ordinary facing, shield, dam
 
 - Sunder uses `bonus: 0` with `sunder: true` on the skill. Resolve the strike first. Then set the target’s expiry to the attacking side. Until that side’s next phase begins, halve the total Defense after bonuses, rounding halves up. Use this effective value for every physical Defense calculation including second hits, Sweep, Shield Bash and Body Slam. Keep Resistance unchanged. Further cuts refresh the expiry without stacking. Raise Shield only reduces the strike’s damage. The cut expires independently of the attacker’s survival.
 - Body Slam substitutes current HP times `current_hp`, rounded halves up, for Attack. At 171 HP its strength is 34. Recompute at preview and resolution.
-- Enemy Slayers check whether another standing teammate with an action left could land an ordinary attack on the chosen target after the Slayer moves. Include legal movement and interception. If so, prefer ready Sunder over Sweep or attack. Enemy Juggernauts use ready Body Slam only for strictly higher damage than the ordinary attack including both hits.
+- Enemy Slayers check whether another standing teammate with an action left could land an ordinary attack on the chosen target after the Slayer moves. Include legal movement and interception. If so, prefer ready Sunder over an ordinary attack. Enemy Juggernauts use ready Body Slam only for strictly higher damage than the ordinary attack including both hits.
 
 ### Assassin and Guardian
 
@@ -392,7 +402,7 @@ A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a
 
 ### Skill presentation
 
-The 1.12 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
+The 1.13 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
 
 For an example, add this object to the registry’s `skills` array to define a single-target magic skill using the existing damage and targeting rules. Give its id to a unit in the roster to make it available. The scene finds the skill by the event name among that unit’s skills, so give it a distinct name within the unit’s list.
 

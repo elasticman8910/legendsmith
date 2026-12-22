@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "weapons": [
+    { "id": "sword", "name": "Sword", "range": 1, "pattern": "single" },
+    { "id": "axe", "name": "Axe", "range": 1, "pattern": "single" },
+    { "id": "lance", "name": "Lance", "range": 2, "pattern": "line" },
+    { "id": "daggers", "name": "Daggers", "range": 1, "pattern": "single" },
+    { "id": "staff", "name": "Staff", "range": 2, "pattern": "single" },
+    { "id": "fists", "name": "Fists", "range": 1, "pattern": "single" }
+  ]
+}

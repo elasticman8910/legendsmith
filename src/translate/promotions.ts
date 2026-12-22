@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { equipped, weaponList } from "./weapons";
 import data from "../../data/promotions.json";
 import { statsAtLevel, type BattleState, type BattleUnit } from "../engine/core/battleState";
 import { growingStats, type PartyFocus } from "../engine/core/focus";
@@ -8,8 +9,9 @@ import { skillsById } from "./skillRegistry";
 const units = new Map(loadRegistries().roster.units.map(u => [u.id, u]));
 const rosterId = z.string().refine(id => units.has(id), "Unknown promotion class");
 export const promotionSchema = z.strictObject({
-  schema_version: z.literal("1.1"),
+  schema_version: z.literal("1.2"),
   promotions: z.array(z.strictObject({
+    weapons: weaponList.optional(),
     base: rosterId, variant: rosterId, name: z.string().min(1), letters: z.string().regex(/^[A-Z]{2}$/),
     skills: z.array(z.string().refine(id => skillsById.has(id), "Unknown promotion skill")).min(1)
       .refine(ids => new Set(ids).size === ids.length, "Duplicate promotion skill"),
@@ -48,10 +50,34 @@ export function eligiblePromotions(saved: unknown, level: number, focus: PartyFo
   });
 }
 
-export function promoteUnit(unit: BattleUnit, chosen: string[]) {
+export function promoteUnit(unit: BattleUnit, chosen: string[], choices: Record<string, string> = {}) {
   if (unit.faction === "ally" && !chosen.includes(unit.rosterRef)) return unit;
   const rule = promotionFor(unit.rosterRef);
   if (!rule || !qualifies(rule.needs, unit.level, unit.stats) || unit.promotedLetters) return unit;
-  return { ...unit, name: unit.name.replace(rule.original, rule.name), promotedLetters: rule.letters,
-    skills: [...unit.skills, ...rule.skills] };
+  const base = units.get(unit.rosterRef)!.weapons;
+  const weapon = base && equipped(base, rule.weapons, unit.faction === "ally" ? choices[unit.rosterRef] : undefined);
+  return {
+    ...unit,
+    ...(weapon && { weapon, stats: { ...unit.stats, range: weapon.range } }),
+    name: unit.name.replace(rule.original, rule.name),
+    promotedLetters: rule.letters,
+    skills: [...unit.skills, ...rule.skills].filter(s => !s.weapon || s.weapon === weapon?.id),
+  };
+}
+
+export type WeaponChoices = Record<string, string>;
+
+const storedWeapons = z.object({ weapons: z.record(z.string(), z.unknown()) });
+
+export function weaponsFor(saved: unknown, promoted: string[]): WeaponChoices {
+  const choices = storedWeapons.safeParse(saved).data?.weapons;
+  const result: WeaponChoices = {};
+  for (const id of promoted) {
+    const extra = promotionFor(id)?.weapons;
+    const base = units.get(id)?.weapons;
+    if (!extra || !base) continue;
+    const choice = choices?.[id];
+    result[id] = equipped(base, extra, typeof choice === "string" ? choice : undefined).id;
+  }
+  return result;
 }

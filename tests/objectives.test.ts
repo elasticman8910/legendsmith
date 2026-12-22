@@ -29,7 +29,7 @@ test("inbound config 1.2 rejects 1.0 and the skill-bearing roster uses 1.10", ()
   expect(validateBattleConfig(skirmish).ok).toBe(true);
   const { roster, skills, ...others } = loadRegistries();
   expect(skills.schema_version).toBe("1.8");
-  expect(roster.schema_version).toBe("1.10");
+  expect(roster.schema_version).toBe("1.11");
   for (const registry of Object.values(others)) expect(registry.schema_version).toBe("1.0");
 });
 

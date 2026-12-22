@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.12",
+  "schema_version": "1.13",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -104,7 +104,7 @@
       }
     },
     {
-      "id": "sweep", "name": "Sweep",
+      "id": "sweep", "weapon": "sword", "name": "Sweep",
       "description": "Hit the three squares across your front for 75%",
       "range": 1, "effect": { "type": "damage", "fraction": 0.75 },
       "area": { "shape": "front" }, "cooldown": 0,
@@ -124,7 +124,7 @@
       }
     },
     {
-      "id": "sunder", "name": "Sunder",
+      "id": "sunder", "weapon": "axe", "name": "Sunder",
       "description": "Strike and halve the target’s Defense until your next turn",
       "range": 1, "effect": { "type": "damage", "bonus": 0 },
       "sunder": true, "cooldown": 1,

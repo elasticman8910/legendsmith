@@ -126,3 +126,4 @@
 .prepare .party-row .member-name b:has(.promotion-tag) { white-space: normal; }
 .prepare:has(.promotion) .sheet-level { flex-wrap: wrap; gap: 2px 6px; }
 .promotion > h2 { margin-bottom: 8px; }
+.level-choice.weapon-choice { grid-template-columns: repeat(3, 1fr); }

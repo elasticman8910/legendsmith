@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.10",
+  "schema_version": "1.11",
   "units": [
     {
       "id": "unit_hero_swordsman",
@@ -80,73 +80,73 @@
       "stats": {"hp": 14, "attack": 5, "defense": 1, "move": 5, "range": 1, "magic": 0, "resistance": 1, "speed": 9}
     },
     {
-      "id": "unit_fighter", "name": "Fighter", "role": "melee",
+      "id": "unit_fighter", "weapons": ["sword"], "name": "Fighter", "role": "melee",
       "attack_type": "physical", "skills": ["sweep"],
       "focus": ["attack"],
       "stats": {"hp": 60, "attack": 19, "defense": 6, "move": 4, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
     },
     {
-      "id": "unit_guard", "name": "Guard", "role": "melee",
+      "id": "unit_guard", "weapons": ["sword"], "name": "Guard", "role": "melee",
       "attack_type": "physical", "skills": ["guard_bash", "raise_shield"],
       "focus": ["defense"],
       "stats": {"hp": 60, "attack": 16, "defense": 9, "move": 3, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
     },
     {
-      "id": "unit_scout", "name": "Scout", "role": "melee",
+      "id": "unit_scout", "weapons": ["daggers"], "name": "Scout", "role": "melee",
       "attack_type": "physical", "skills": ["stealth"],
       "focus": ["speed"],
       "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 5, "range": 1, "magic": 16, "resistance": 6, "speed": 9}
     },
     {
-      "id": "unit_class_mage", "name": "Mage", "role": "caster",
+      "id": "unit_class_mage", "weapons": ["staff"], "name": "Mage", "role": "caster",
       "attack_type": "magic", "skills": ["flame_cross"],
       "focus": ["magic"],
       "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 3, "range": 2, "magic": 19, "resistance": 6, "speed": 6}
     },
     {
-      "id": "unit_acolyte", "name": "Acolyte", "role": "caster",
+      "id": "unit_acolyte", "weapons": ["staff"], "name": "Acolyte", "role": "caster",
       "attack_type": "magic", "skills": ["mend"],
       "focus": ["resistance"],
       "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 3, "range": 2, "magic": 16, "resistance": 9, "speed": 6}
     },
     {
-      "id": "unit_monk", "name": "Monk", "role": "melee",
+      "id": "unit_monk", "weapons": ["fists"], "name": "Monk", "role": "melee",
       "attack_type": "physical", "skills": ["recovery"],
       "focus": ["hp"],
       "stats": {"hp": 90, "attack": 16, "defense": 6, "move": 3, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
     },
     {
-      "id": "unit_fighter_speed", "name": "Speed Fighter", "role": "melee",
+      "id": "unit_fighter_speed", "weapons": ["sword"], "name": "Speed Fighter", "role": "melee",
       "attack_type": "physical", "skills": ["sweep"],
       "focus": ["speed"],
       "stats": {"hp": 60, "attack": 19, "defense": 6, "move": 4, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
     },
     {
-      "id": "unit_guard_hp", "name": "HP Guard", "role": "melee",
+      "id": "unit_guard_hp", "weapons": ["sword"], "name": "HP Guard", "role": "melee",
       "attack_type": "physical", "skills": ["guard_bash", "raise_shield"],
       "focus": ["hp"],
       "stats": {"hp": 60, "attack": 16, "defense": 9, "move": 3, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
     },
     {
-      "id": "unit_scout_attack", "name": "Attack Scout", "role": "melee",
+      "id": "unit_scout_attack", "weapons": ["daggers"], "name": "Attack Scout", "role": "melee",
       "attack_type": "physical", "skills": ["stealth"],
       "focus": ["attack"],
       "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 5, "range": 1, "magic": 16, "resistance": 6, "speed": 9}
     },
     {
-      "id": "unit_mage_speed", "name": "Speed Mage", "role": "caster",
+      "id": "unit_mage_speed", "weapons": ["staff"], "name": "Speed Mage", "role": "caster",
       "attack_type": "magic", "skills": ["flame_cross"],
       "focus": ["speed"],
       "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 3, "range": 2, "magic": 19, "resistance": 6, "speed": 6}
     },
     {
-      "id": "unit_acolyte_magic", "name": "Magic Acolyte", "role": "caster",
+      "id": "unit_acolyte_magic", "weapons": ["staff"], "name": "Magic Acolyte", "role": "caster",
       "attack_type": "magic", "skills": ["mend"],
       "focus": ["magic"],
       "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 3, "range": 2, "magic": 16, "resistance": 9, "speed": 6}
     },
     {
-      "id": "unit_monk_defense", "name": "Defense Monk", "role": "melee",
+      "id": "unit_monk_defense", "weapons": ["fists"], "name": "Defense Monk", "role": "melee",
       "attack_type": "physical", "skills": ["recovery"],
       "focus": ["defense"],
       "stats": {"hp": 90, "attack": 16, "defense": 6, "move": 3, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
