@@ -1,3 +1,5 @@
+import { inventory } from "../src/engine/core/carriedItems";
+import { CarriedItems } from "./UnitDetails";
 import { HitRow } from "./AreaHits";
 import { castingMoves } from "../src/engine/core/actionReach";
 import { mendText, pushText, label, objectName, skillsTitle, skillText, recovery, deathText } from "../src/translate/battleWords";
@@ -14,10 +16,11 @@ type ListProps = {
 };
 
 export function ItemList({ state, user, choose, cancel }: ListProps) {
+  const title = user.slots ? "Items" : "Party bag";
   return (
-    <section className="skill-list item-list" aria-label="Party bag">
-      <h2>Party bag <small>One action each turn</small></h2>
-      {state.bag.map(({ id, count }) => {
+    <section className="skill-list item-list" aria-label={title}>
+      <h2>{title} <small>One action each turn</small></h2>
+      {inventory(state, user).map(({ id, count }) => {
         const item = itemsById.get(id)!;
         const status = castingMoves(state, id, true).length ? "Ready" : itemStatus(state, user, item);
         return (
@@ -134,7 +137,7 @@ function SkillDetails({ state, user, actionId, item, preview }: SkillPanelProps)
         <>
           {skill.effect.type === "revive" && <div>Keeps down count {hit.downCount} of 3. Can act this turn.</div>}
           {"cooldown" in skill ? <div>{cooldownText(skill.cooldown)}</div>
-            : <div>{result.bag.find(i => i.id === actionId)?.count ?? 0} left after use.</div>}
+            : user.slots ? <div>Used up after this</div> : <div>{result.bag.find(i => i.id === actionId)?.count ?? 0} left after use.</div>}
         </>}
     </div>
   );
@@ -148,6 +151,7 @@ export function DownPanel({ unit, state }: { unit: BattleUnit; state: BattleStat
     <div className="attack-preview fallen" aria-live="polite">
       <strong>{label(unit.name)} · Down · {count} {count === 1 ? "turn" : "turns"} left</strong>
       <div>Facing {unit.facing}</div>
+      <CarriedItems unit={unit} />
       {unit.faction === "ally"
         ? `Dies when your turn ${deadline} ends unless revived or you win first.`
         : `Dies when the enemy's turn ${deadline} ends.`}

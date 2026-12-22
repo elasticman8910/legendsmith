@@ -40,7 +40,7 @@ export default function BattleSummary({ state, result }: { state: BattleState; r
         ))}
       </dl>
       {summary.schema_version === "1.2" && <>
-        <h4>Party bag</h4>
+        <h4>{state.stash ? "Items" : "Party bag"}</h4>
         <div>Used: {contents(summary.items_used)}</div>
         <div>Left: {contents(summary.items_left)}</div>
       </>}

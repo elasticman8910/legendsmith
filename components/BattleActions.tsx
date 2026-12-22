@@ -1,3 +1,4 @@
+import { inventory } from "../src/engine/core/carriedItems";
 import { canRaiseShield } from "../src/engine/core/shield";
 import { endPhase, waitUnit, type BattleUnit, type BattleState } from "../src/engine/core/battleState";
 import { reachableTiles, undoableUnit, undoMove } from "../src/engine/core/movement";
@@ -6,7 +7,7 @@ import type { UnitFocus } from "../src/engine/scene/battle";
 import { Icon } from "./BattleIcon";
 
 export function remainingActions(state: BattleState, unit: BattleUnit, canAttack: boolean) {
-  if (!canAttack && state.bag.some(i => itemOptions(state, unit.id, i.id).length)) {
+  if (!canAttack && inventory(state, unit).some(i => itemOptions(state, unit.id, i.id).length)) {
     return unit.hasMoved || !reachableTiles(state, unit.id).length ? "Can use item" : "Move + act";
   }
   if (unit.hasMoved) {
@@ -37,7 +38,7 @@ export function BattleActions({ state, selected, sheet, canAttack, setFocus, app
       <button disabled={!selected?.skills.some(s => !s.end_turn) || !!selected.silencePhases || !!selected.channel} onClick={() => setFocus({ kind: "skills", id: null })}>
         <Icon name="skills" />Skills
       </button>
-      <button disabled={!selected || !!selected.channel || !state.bag.length} onClick={() => setFocus({ kind: "items", id: null })}>
+      <button disabled={!selected || !!selected.channel || !inventory(state, selected).length} onClick={() => setFocus({ kind: "items", id: null })}>
         <Icon name="items" />Items
       </button>
       <button disabled={!selected} aria-haspopup={waitChoice ? "dialog" : undefined} onClick={() => waitChoice

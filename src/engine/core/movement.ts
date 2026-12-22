@@ -1,3 +1,4 @@
+import { inventory } from "./carriedItems";
 import { canUndoChannel, endChannel } from "./channel";
 import { itemOptions, skillOptions } from "./skills";
 import { attackTargets, distance } from "./combat";
@@ -41,7 +42,7 @@ function applyMove(state: BattleState, unit: BattleUnit, { column, row }: Tile, 
   if (!canRaiseShield(unit) && !attackTargets(next, unit.id).length && !unit.skills.some(skill =>
     (skill.area && !unit.silencePhases && !Object.hasOwn(unit.cooldowns, skill.id)) ||
     skillOptions(next, unit.id, skill.id).some(({ hit }) => skill.effect.type !== "damage" || hit.faction !== unit.faction)
-  ) && !next.bag.some(stack => itemOptions(next, unit.id, stack.id).length)) return waitUnitById(next, unit.id);
+  ) && !inventory(next, unit).some(stack => itemOptions(next, unit.id, stack.id).length)) return waitUnitById(next, unit.id);
   return next;
 }
 

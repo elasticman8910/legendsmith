@@ -15,6 +15,7 @@ export type Tile = { column: number; row: number };
 type Roster = ReturnType<typeof loadRegistries>["roster"];
 
 export type BattleUnit = {
+  slots?: import("./carriedItems").Slots;
   id: string;
   readonly attackType: "physical" | "magic";
   readonly role: string;
@@ -112,6 +113,7 @@ export type BattleState = {
   outcome: Outcome | null;
   keyDeathId?: string;
   bag: Bag;
+  stash?: Bag;
   log: BattleEvent[];
   turn: number;
   readonly firstMover: "ally" | "enemy";

@@ -62,7 +62,9 @@
     "description": "An even fight with the new classes. They bring one more than you.",
     "party": { "max": 4 },
     "defeat_rule": "downed",
-    "bag": [{ "id": "smelling_salts", "count": 2 }],
+    "schema_version": "1.1",
+    "item_slots": 2,
+    "stash": [{ "id": "smelling_salts", "count": 2 }, { "id": "healing_tonic", "count": 4 }],
     "second_hit": true
   }
 ]

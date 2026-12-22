@@ -1,8 +1,9 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "items": [
     { "id": "bandage", "name": "Bandage", "description": "Restore 4 HP · range 1", "range": 1, "effect": { "type": "heal", "amount": 4 } },
     { "id": "healing_draught", "name": "Healing Draught", "description": "Restore 10 HP · range 1", "range": 1, "effect": { "type": "heal", "amount": 10 } },
-    { "id": "smelling_salts", "name": "Smelling Salts", "description": "Revive at 50% HP · range 1", "range": 1, "effect": { "type": "revive", "fraction": 0.5 } }
+    { "id": "smelling_salts", "name": "Smelling Salts", "description": "Revive at 50% HP · range 1", "range": 1, "effect": { "type": "revive", "fraction": 0.5 } },
+    { "id": "healing_tonic", "name": "Healing Tonic", "description": "Restore 30% of max HP · range 1", "range": 1, "effect": { "type": "heal", "fraction": 0.3 } }
   ]
 }

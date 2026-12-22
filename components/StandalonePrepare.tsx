@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { assign, remaining, slotsFor } from "../src/engine/core/carriedItems";
 import { classes } from "../src/story/lineupBattle";
 import { loadStandaloneLineup, saveStandaloneLineup } from "../src/story/storage";
 import {
@@ -23,6 +24,8 @@ export default function StandalonePrepare({ id, screen, max }: Props) {
   const initial = screen.initialState!;
   const [enemy, setEnemy] = useState(() => enemyFor(initial, 1));
   const [chosen, setChosen] = useState(() => defaultTicks(initial));
+  const stash = initial.stash;
+  const [slots, setSlots] = useState(() => slotsFor(stash ?? [], chosen));
   const [level, setLevel] = useState(1);
   const [focus, setFocus] = useState(() => focusForParty());
   const [promotions, setPromotions] = useState<string[]>([]);
@@ -41,16 +44,21 @@ export default function StandalonePrepare({ id, screen, max }: Props) {
     setFocus(savedFocus);
     changePromotions(eligiblePromotions(stored, saved.level, savedFocus, initial), stored);
     setChosen(saved.chosen);
+    setSlots(slotsFor(initial.stash ?? [], saved.chosen, stored));
     setLevel(saved.level);
   }, [id, initial, max]);
 
   if (forming) {
-    const withLineup = (state: typeof initial) => fieldLineup(state, max, chosen, level, focus, promotions, weapons, enemy);
+    const withLineup = (state: typeof initial) => fieldLineup(state, max, chosen, level, focus, promotions, weapons, enemy, slots);
     return <FormationScreen {...screen} initialState={withLineup(initial)} afterReveal={withLineup}
-      onStart={() => saveStandaloneLineup(id, chosen, level, focus, promotions, weapons, enemy)} />;
+      onStart={() => saveStandaloneLineup(id, chosen, level, focus, promotions, weapons, enemy, stash && slots)} />;
   }
   return <PrepareView screen={screen} rows={rows} bag={initial.bag} chosen={chosen} max={max}
     levelChoice={{
+      supplies: stash && {
+        slots, left: remaining(stash, slots),
+        choose: (id, index, item) => setSlots(assign(stash, slots, id, index, item)),
+      },
       enemy: {
         ...enemy, max: enemyLimit, level, promotions: enemyPromotions(level, enemy.focus),
         toggle: id => setEnemy({ ...enemy, chosen: togglePick(enemy.chosen, id, enemyLimit) }),
@@ -79,5 +87,9 @@ export default function StandalonePrepare({ id, screen, max }: Props) {
         setFocus(next);
       },
     }}
-    toggle={id => setChosen(current => togglePick(current, id, max))} start={() => setForming(true)} />;
+    toggle={id => {
+      const next = togglePick(chosen, id, max);
+      setChosen(next);
+      if (stash) setSlots(slotsFor(stash, next, { slots }));
+    }} start={() => setForming(true)} />;
 }

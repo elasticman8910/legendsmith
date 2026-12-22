@@ -1,3 +1,4 @@
+import { itemsById } from "../src/translate/itemRegistry";
 import type { BattleState, BattleUnit } from "../src/engine/core/battleState";
 import { label, objectName } from "../src/translate/battleWords";
 import { recoveryAmount } from "../src/engine/core/status";
@@ -10,6 +11,11 @@ type Props = {
   phase?: BattleState["phase"];
   actions?: string;
 };
+
+export function CarriedItems({ unit }: { unit: BattleUnit }) {
+  if (!unit.slots) return null;
+  return <div>Items: {unit.slots.map(id => id ? itemsById.get(id)!.name : "Empty").join(" · ")}</div>;
+}
 
 export function UnitDetails({ unit, inspecting, phase, actions }: Props) {
   const { attack, magic, speed, move, range } = unit.stats;
@@ -26,6 +32,7 @@ export function UnitDetails({ unit, inspecting, phase, actions }: Props) {
         Atk <b>{attack}</b> · Def <b>{effectiveDefense(unit)}</b> · Mag <b>{magic}</b> · Res <b>{effectiveResistance(unit)}</b><br />
         Spd <b>{speed}</b> · Move <b>{move}</b> · Range <b>{range}</b>{unit.weapon && " · " + unit.weapon.name}
       </div>
+      <CarriedItems unit={unit} />
       {actions && <div className="remaining">{actions}{unit.hasMoved && " · Moved"}</div>}
       <div>{showLevel && inspecting && "Inspecting · "}Facing {unit.facing}</div>
       {unit.sanctuary && <div>Sanctuary · +{unit.sanctuary} Resistance</div>}

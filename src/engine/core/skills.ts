@@ -1,3 +1,4 @@
+import { inventory } from "./carriedItems";
 import { itemsById, type Item } from "../../translate/itemRegistry";
 import { isInBattle, type BattleState, type BattleUnit } from "./battleState";
 import { attackOptions, dealDamage, distance, effectiveDefense, skillImpact, spendAction } from "./combat";
@@ -94,10 +95,17 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
   return previewSupport(state, user, hit, skill, effect);
 }
 
-function previewSupport(state: BattleState, user: BattleUnit, hit: BattleUnit, skill: Skill | Item, effect: Extract<Skill["effect"], { type: "heal" | "revive" }>) {
-  const targetHpAfter = effect.type === "heal"
-    ? Math.min(hit.maxHp, hit.hp + ("scale" in effect ? user.stats.magic : effect.amount))
-    : Math.max(1, Math.round(hit.maxHp * effect.fraction));
+type Support = Item["effect"] | Extract<Skill["effect"], { type: "heal" | "revive" }>;
+
+function restoredHp(user: BattleUnit, hit: BattleUnit, effect: Support) {
+  if (effect.type === "revive") return Math.max(1, Math.round(hit.maxHp * effect.fraction));
+  const amount = "scale" in effect ? user.stats.magic
+    : "fraction" in effect ? Math.round(hit.maxHp * effect.fraction) : effect.amount;
+  return Math.min(hit.maxHp, hit.hp + amount);
+}
+
+function previewSupport(state: BattleState, user: BattleUnit, hit: BattleUnit, skill: Skill | Item, effect: Support) {
+  const targetHpAfter = restoredHp(user, hit, effect);
   const type = effect.type;
   const units = state.units.map(unit => unit === hit ? {
     ...unit, hp: targetHpAfter,
@@ -107,6 +115,12 @@ function previewSupport(state: BattleState, user: BattleUnit, hit: BattleUnit, s
       facingBeforeMove: undefined,
     }),
   } : unit);
+  if (!("cooldown" in skill) && user.slots && !state.bag.length) {
+    const slots: typeof user.slots = [...user.slots];
+    slots[slots.indexOf(skill.id)] = null;
+    const index = units.findIndex(u => u.id === user.id);
+    units[index] = { ...units[index], slots };
+  }
   const source = { turn: state.turn, unitId: user.id, targetId: hit.id, hpAfter: targetHpAfter };
   const isSkill = "cooldown" in skill;
   const healing = "scale" in effect ? { healed: targetHpAfter - hit.hp } : {};
@@ -126,7 +140,7 @@ export function useSkill(state: BattleState, skillId: string, aimedId: string): 
 export function itemOptions(state: BattleState, userId: string, itemId: string) {
   const user = state.units.find(unit => unit.id === userId);
   const item = itemsById.get(itemId);
-  if (!user || user.channel || !item || !state.bag.some(stack => stack.id === itemId && stack.count > 0) ||
+  if (!user || user.channel || !item || !inventory(state, user).some(stack => stack.id === itemId && stack.count > 0) ||
     state.phase !== "ally" || user.faction !== "ally" || state.outcome ||
     !isInBattle(user) || user.hasActed || user.hasAttacked) return [];
   return supportOptions(state, user, item);

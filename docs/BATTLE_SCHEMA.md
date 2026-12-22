@@ -216,10 +216,18 @@ for The Rearguard. Each registered item appears once with an integer count
 from 1 to 99. Omission means empty. A story supplies its own bag instead.
 The bag is separate from deployment.
 
-All allies draw from the same bag. Enemies have no access. Each item uses
+In shared-bag battles all allies draw from the same bag. Enemies have no access. Each item uses
 the same heal or revive effect and targeting as a skill. Confirm spends an
-action and one item with no cooldown. Tapping the previewed item target again also confirms. Remove a stack at zero. Undo never
+action and one item with no cooldown. Double-tapping the previewed item target also confirms. Remove a stack at zero. Undo never
 restores spent items. A move that leaves a usable item keeps the action available.
+
+### Carried items
+
+The index remains an array. Existing unversioned entries keep the bag format. The Proving Ground uses entry version `"schema_version": "1.1"` with a required party, `"item_slots": 2` and a nonempty `stash` of unique registered stacks using the bag count limits. A stash and a bag are mutually exclusive.
+
+Each ally has a pair of `slots` containing item IDs or null. Enemies have none. On use clear only the first matching slot. Each retry uses the original selection. The summary totals the carried items used and left, excluding unassigned supplies.
+
+At battle start the existing standalone lineup key stores `slots` keyed by roster ID. Missing slots data deals the default hand-out. Restore in party order then slot order, dropping unknown or excess copies and ignoring absent units.
 
 ## 2. Outbound: Battle Summary
 
@@ -273,7 +281,7 @@ or they will drift apart.
 
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` (1.11) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
-- `data/items_registry.json` (1.0) — unique id, name, single-line description, range and heal or revive effect. All three starting items have range one. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
+- `data/items_registry.json` (1.1) — unique id, name, single-line description, range and heal or revive effect. All four items have range one. Healing Tonic uses `{"type":"heal","fraction":0.3}`. A heal fraction must be positive and at most one. Multiply by target maximum HP, round halves up and cap at full HP. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
 - `data/skills_registry.json` (1.13) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Only passive Backstab omits cooldown.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 

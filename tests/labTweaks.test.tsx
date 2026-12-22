@@ -18,8 +18,8 @@ const sweep = (s: BattleState) => castArea(selectUnit(s, "fighter"), "fighter", 
 test("The Proving Ground uses Downed and shows both salts on Prepare", () => {
   const screen = prepareBattle(id)!;
   expect(screen.initialState?.rules.defeat_rule).toBe("downed");
-  expect(screen.initialState?.bag).toEqual([{ id: "smelling_salts", count: 2 }]);
-  expect(renderToStaticMarkup(<StandalonePrepare id={id} max={4} screen={screen} />)).toContain("Smelling Salts x2");
+  expect(screen.initialState?.stash).toEqual([{ id: "smelling_salts", count: 2 }, { id: "healing_tonic", count: 4 }]);
+  expect(renderToStaticMarkup(<StandalonePrepare id={id} max={4} screen={screen} />)).toContain("Smelling Salts 0 of 2 left");
 });
 
 test.each([1, 40])("Smelling Salts restores half of level %i HP without restoring a stance", level => {
@@ -34,7 +34,8 @@ test.each([1, 40])("Smelling Salts restores half of level %i HP without restorin
     const fallen = castArea(s, "enemy_mage", "flame_cross", { column: 3, row: 9 });
     expect(unit(fallen, "fighter").downed).toBe(true);
     const revived = useItem(selectUnit(endPhase(fallen), "guard"), "smelling_salts", "fighter");
-    expect(revived.bag).toEqual([{ id: "smelling_salts", count: 1 }]);
+    expect(unit(revived, "guard").slots).toEqual([null, "healing_tonic"]);
+    expect(unit(revived, "fighter").slots).toEqual(["smelling_salts", "healing_tonic"]);
     const maxHp = level === 1 ? 60 : 216;
     expect(unit(revived, "fighter")).toMatchObject({ hp: maxHp / 2, maxHp, downCount: 2, downed: false });
     for (const state of [fallen, revived]) {

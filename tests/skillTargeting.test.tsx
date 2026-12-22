@@ -112,6 +112,7 @@ test("Sweep has no distant centres, and a manual move leaves no approach", () =>
 test("a distant recipient enables the skill or item list entry", () => {
   for (const id of ["mend", "smelling_salts"]) {
     const { state } = setup(id, 3);
+    if (id === "smelling_salts") unit(state, "fighter").slots = [id, null];
     const List = id === "mend" ? SkillList : ItemList;
     const html = renderToStaticMarkup(<List state={state} user={unit(state, "fighter")}
       choose={() => {}} cancel={() => {}} />);

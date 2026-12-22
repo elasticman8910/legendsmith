@@ -1,3 +1,4 @@
+import { equipItems } from "../engine/core/carriedItems";
 import { createBattleState } from "../engine/core/battleState";
 import { GRID, placeUnits } from "../engine/core/placeUnits";
 import { loadBattle } from "./battleIndex";
@@ -19,6 +20,10 @@ export function prepareBattle(id: string, mode: "standalone" | "story" = "standa
   const messages = result.warnings.length
     ? [`Battle config OK: ${initialState.units.length} units`, ...result.warnings] : [];
   const party = mode === "standalone" ? battle.party : undefined;
+  if (party && battle.stash) {
+    initialState.stash = battle.stash;
+    initialState.units = equipItems(initialState.units, battle.stash);
+  }
   if (party) {
     initialState.units = initialState.units.map(unit => unit.faction === "enemy" && !unit.name.startsWith("Enemy ")
       ? { ...unit, name: "Enemy " + unit.name } : unit);
