@@ -1,3 +1,4 @@
+import { healAlly, priestSupport } from "./enemySupport";
 import { inAttackRange } from "./thrust";
 import { previewSkillById, skillOptions, fortifyGroup } from "./skills";
 import { shieldOnEnemyWait } from "./shield";
@@ -189,18 +190,6 @@ function guardAttack(state: BattleState, id: string, attack: Candidate) {
   return attackUnitById(state, id, attack.aimedId);
 }
 
-function priestSupport(state: BattleState, enemy: BattleUnit) {
-  if (enemy.hasAttacked) return;
-  const sanctuary = enemy.skills.find(s => s.effect.type === "fortify" && s.effect.stat === "resistance");
-  if (sanctuary && fortifyGroup(state, enemy).length > 1) {
-    const mend = enemy.skills.find(s => s.effect.type === "heal");
-    const patient = mend && skillOptions(state, enemy.id, mend.id)[0];
-    const skill = patient ? mend : sanctuary;
-    const cast = previewSkillById(state, enemy.id, skill.id, patient?.hit.id ?? enemy.id);
-    if (cast) return cast.result;
-  }
-}
-
 export function nextEnemyAction(state: BattleState): BattleState {
   if (state.phase !== "enemy" || state.outcome) return state;
   const enemy = state.units.find(unit =>
@@ -209,8 +198,12 @@ export function nextEnemyAction(state: BattleState): BattleState {
   if (!enemy) return state;
 
   const support = priestSupport(state, enemy);
-  if (support) return support;
+  if (support) return finishTurn(support, enemy.id);
   const action = chooseAction(state, enemy);
+  if (!("aimedId" in action && action.defeats)) {
+    const healed = healAlly(state, enemy);
+    if (healed) return finishTurn(healed, enemy.id);
+  }
   const moved = action.tile.steps ? moveUnitById(state, enemy.id, action.tile) : state;
   let result: BattleState;
   if ("shot" in action && action.shot && action.shot.effect.type === "damage") {
@@ -241,7 +234,7 @@ function finishTurn(moved: BattleState, id: string): BattleState {
   let unit = moved.units.find(u => u.id === id)!;
   if (unit.hasActed) return moved;
   const support = priestSupport(moved, unit);
-  if (support) return support;
+  if (support) return finishTurn(support, id);
   const fortify = unit.skills.find(s => s.effect.type === "fortify" && !s.effect.stat);
   if (fortify && !unit.hasAttacked && fortifyGroup(moved, unit).length > 1) {
     moved = previewSkillById(moved, id, fortify.id, id)?.result ?? moved;

@@ -13,11 +13,17 @@ Begin battle opens Prepare inside the story visit. The header shows the battle t
 
 ## Standalone battles
 
-Only entries with `party` open Prepare. The rest open formation directly. In The Proving Ground, Battles returns to the list. Show the battle title, Prepare, the usual goals and Facing line, and the read-only index bag or “Empty”.
+Only entries with `party` open Prepare. The rest open formation directly. In The Proving Ground, Battles returns to the list. Show the battle title, Prepare, the usual goals, and the read-only index bag or “Empty”.
 
-Under Facing in The battle, show “Level” and six buttons in one row, 1, 5, 10, 20, 30 and 40. Use the gold selected style on exactly one choice, initially 1. Each button is at least 44px wide and tall, including at 320px. The chosen level applies to both sides.
+Under the goals in The battle, show “Level” and six buttons in one row, 1, 5, 10, 20, 30 and 40. Use the gold selected style on exactly one choice, initially 1. Each button is at least 44px wide and tall, including at 320px. The chosen level applies to both sides.
 
-Show all twelve members in file order. Each row has the bold roster name and “Move N · Range N”. Show “N chosen · up to 4”. No member is required. Disable the last remaining tick and disable unticked boxes at four. The first visit selects Fighter, Guard, Scout and Mage. The unit sheet shows “Level N” beside the roster name and stats for that level, including for unticked members.
+Follow `reference/enemy-lineup-mockup.html`, tabs A–C. Under Level, show Your party and Enemy with chosen counts, limits, badges and current names. Enemy chips are red. Keep the bag and To formation below them.
+
+**Change party** opens the party list. Show all twelve members in file order. Each row has the bold roster name and “Move N · Range N”. Show “N chosen · up to 4”. No member is required. Disable the last remaining tick and disable unticked boxes at four. The first visit selects Fighter, Guard, Scout and Mage. The unit sheet shows “Level N” beside the roster name and stats for that level, including for unticked members.
+
+**Change enemy** opens “Choose the enemy” with “1 to 5 units · Level N”. Show twelve red badges in party order, current names and Focus. Tap a name for the sheet or a separate 44px checkbox to toggle. Keep one to five distinct members. Default five restores Fighter, Guard, Scout, Mage and Monk and resets enemy preferences. Shuffle on either screen draws the same number without replacement and preserves each unit’s focus and weapon. Done and Prepare return to the overview.
+
+The enemy sheet returns to Enemy. Show the Enemy prefix in its heading. Share the stats, focus, weapon and skills controls. Promotion is automatic. Show unmet needs as chips, or the promotion name and “Enemies promote by themselves when they qualify”. There is no Promote or Undo button. Enemy Slayer defaults to Axe and may choose Sword or Lance. The same level applies to both sides.
 
 **To formation** is the only gold action. The chosen lineup determines who moves first. Start battle remembers the picks, level and all twelve focus choices together on this browser for this battle. Trying again keeps them. Returning through Battles restores them on Prepare. A missing or invalid focus restores the preset for that unit only. Invalid picks restore the original four. A missing or invalid level defaults to 1 and preserves valid picks from earlier visits.
 
@@ -43,11 +49,11 @@ The Proving Ground uses `reference/promotion-mockup.html`, tabs A–D. All six c
 - After promotion, show the new name, “Promoted from” with the original name and Undo. Tag each added skill “New”. The party row shows the new letters and name with a “Promoted” tag. Keep the current lineup selection.
 - Assassin needs level 10 and Speed 17 and grants Backstab. Guardian needs level 10 and Defense 17 and lists both Hold the Line and Fortify.
 - Archmage requires level 10 and Magic 35 and gains Firestorm. Priest requires level 10 and Resistance 17 and gains Sanctuary. Speed Mage and Magic Acolyte use those same checks.
-- Dropping below a requirement removes the promotion immediately. Start battle remembers choices with the lineup. The Facing line lists the enemy promotions at the selected level.
+- Dropping below a requirement removes the promotion immediately. Start battle remembers choices with the lineup. Enemy chips show promotions at the selected level.
 
 ## Weapon
 
-In The Proving Ground, show Weapon after Focus and Promotion and before Skills. Fixed equipment is plain text. The Slayer promotion explains that an axe enables Sunder and a lance is another option. After promotion show Sword, Axe and Lance in one row of buttons at least 44px tall. Highlight the equipped weapon. Show “Sweep”, “Sunder” or “Reaches 2 squares in a straight line and hits both” below. Refresh Range and Skills immediately, including the party row’s range on return.
+In The Proving Ground, show Weapon after Focus and Promotion and before Skills. Fixed equipment is plain text. Build the Slayer promotion text from its weapon list and granted skills. After promotion show Sword, Axe and Lance in one row of buttons at least 44px tall. Highlight the equipped weapon. Show the chosen weapon’s registry note below. Refresh Range and Skills immediately, including the party row’s range on return.
 
 New Slayers start with Axe. Save the choice per roster ID with the lineup at Start battle. Undo or losing eligibility clears the choice and restores Sword.
 

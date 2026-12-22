@@ -182,6 +182,10 @@ A Slayer starts with an axe for Sunder and may choose a sword for Sweep or a lan
 
 ## Healing
 
+In The Proving Ground the player can choose one to five enemies and set their focus and weapons independently at the party’s level. The default five remain Fighter, Guard, Scout, Mage and Monk.
+
+The Priest’s existing adjacent support check runs first. Otherwise an enemy healer that cannot defeat a unit this turn heals a reachable teammate below half HP, choosing the lowest fraction of maximum HP. It moves first if needed. Healing and Sanctuary each count as one finished enemy turn.
+
 - The Acolyte line are the healers. The core heals sit in the Acolyte's starter skill tree.
 - Healing strength is tied to Magic, not Resistance. An Acolyte who trains Magic is the strongest healer.
 - Resistance stays purely defensive.

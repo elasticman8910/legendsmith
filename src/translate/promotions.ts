@@ -55,7 +55,7 @@ export function promoteUnit(unit: BattleUnit, chosen: string[], choices: Record<
   const rule = promotionFor(unit.rosterRef);
   if (!rule || !qualifies(rule.needs, unit.level, unit.stats) || unit.promotedLetters) return unit;
   const base = units.get(unit.rosterRef)!.weapons;
-  const weapon = base && equipped(base, rule.weapons, unit.faction === "ally" ? choices[unit.rosterRef] : undefined);
+  const weapon = base && equipped(base, rule.weapons, choices[unit.rosterRef]);
   return {
     ...unit,
     ...(weapon && { weapon, stats: { ...unit.stats, range: weapon.range } }),

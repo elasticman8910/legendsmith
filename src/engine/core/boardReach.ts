@@ -40,14 +40,16 @@ export function attackDestination(state: BattleState, enemyId: string): Tile | n
     .filter(tile => inAttackRange(unit, tile, enemy))
     .sort((a, b) => distance(b, enemy) - distance(a, enemy)
       || a.steps - b.steps || a.row - b.row || a.column - b.column);
+  let safe: Tile | null = null;
   let risky: Tile | null = null;
   for (const { column, row } of options) {
     const units = state.units.map(other => other === unit ? { ...unit, column, row } : other);
     const preview = previewAttack({ ...state, units }, unit.id, enemyId);
     if (preview?.hit === enemy) {
-      if (!preview.friendly) return { column, row };
-      risky ??= { column, row };
+      if (preview.friendly) risky ??= { column, row };
+      else if (preview.hits || unit.weapon?.pattern !== "line") return { column, row };
+      else safe ??= { column, row };
     }
   }
-  return risky;
+  return safe ?? risky;
 }
