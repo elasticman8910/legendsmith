@@ -1,6 +1,7 @@
 import { areaCentres, areaTiles, tilesWithin } from "./area";
 import { isInBattle, type BattleState, type Tile } from "./battleState";
 import { inspectionArea } from "./boardReach";
+import { inAttackRange } from "./thrust";
 import { GRID } from "./placeUnits";
 
 // This is potential coverage, independent of which attack the enemy will choose.
@@ -12,7 +13,7 @@ export function enemyReach(state: BattleState): Tile[] {
   for (const unit of state.units) {
     if (unit.faction !== "enemy" || !isInBattle(unit)) continue;
     const origins = [unit, ...inspectionArea(state, unit.id)!.move];
-    let range = unit.stats.range;
+    let range = 0;
     for (const skill of unit.skills) {
       // A zero entry is removed at the start of the next enemy phase.
       if (skill.effect.type !== "damage" || unit.cooldowns[skill.id] > 0) continue;
@@ -27,8 +28,9 @@ export function enemyReach(state: BattleState): Tile[] {
       }
     }
     for (const origin of origins) {
-      for (const tile of tilesWithin(origin, range)) {
-        if (tile.row !== origin.row || tile.column !== origin.column) add(tile);
+      for (const tile of tilesWithin(origin, Math.max(range, unit.stats.range))) {
+        const gap = Math.abs(tile.row - origin.row) + Math.abs(tile.column - origin.column);
+        if ((gap && gap <= range) || inAttackRange(unit, origin, tile)) add(tile);
       }
     }
   }

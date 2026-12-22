@@ -45,6 +45,12 @@ The Proving Ground uses `reference/promotion-mockup.html`, tabs A–D. All six c
 - Archmage requires level 10 and Magic 35 and gains Firestorm. Priest requires level 10 and Resistance 17 and gains Sanctuary. Speed Mage and Magic Acolyte use those same checks.
 - Dropping below a requirement removes the promotion immediately. Start battle remembers choices with the lineup. The Facing line lists the enemy promotions at the selected level.
 
+## Weapon
+
+In The Proving Ground, show Weapon after Focus and Promotion and before Skills. Fixed equipment is plain text. The Slayer promotion explains that an axe enables Sunder and a lance is another option. After promotion show Sword, Axe and Lance in one row of buttons at least 44px tall. Highlight the equipped weapon. Show “Sweep”, “Sunder” or “Reaches 2 squares in a straight line and hits both” below. Refresh Range and Skills immediately, including the party row’s range on return.
+
+New Slayers start with Axe. Save the choice per roster ID with the lineup at Start battle. Undo or losing eligibility clears the choice and restores Sword.
+
 ## Phone layout
 
 At 320×568 and 390×844, use at least 12px text and 44px tap targets. No horizontal scrolling. A large party scrolls vertically to the action.

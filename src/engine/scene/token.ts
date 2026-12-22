@@ -38,6 +38,9 @@ export function classLabel(rosterRef: string, name: string, promotedLetters?: st
 
 // Original silhouettes on a 24-unit square, with negative space for small screens.
 const weapons = {
+  lance: "M1 21L14 8 13 5 24 0 19 11 16 10 4 24Z",
+  fists: "M2 4H6V11H7V2H11V11H12V2H16V11H17V4H21V15L16 22H7L2 15Z",
+  daggers: "M1 1L8 4 21 19 18 22 4 8Z M23 1L16 4 3 19 6 22 20 8Z",
   staff: "M12 0A6 6 0 1 1 11.99 0Z M12 3L9 6L12 9L15 6Z M7 12H17L14 15V24H10V15Z",
   sword: "M2 20L6 16 3 13 5 11 8 14 17 3 23 1 21 7 10 16 13 19 11 21 8 18 4 22Z",
   shield: "M3 4L12 1 21 4V11Q21 18 12 23Q3 18 3 11Z M12 5V19Q18 15 18 11V6Z",
@@ -273,6 +276,18 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
     ctx.fillStyle = "#fff";
     ctx.strokeText(letters, 60, baseline, width);
     ctx.fillText(letters, 60, baseline, width);
+    if (unit.weapon && Object.hasOwn(weapons, unit.weapon.id)) {
+      // A small equipment crest sits below the letters, above the HP strip.
+      const path = new Path2D(weapons[unit.weapon.id as keyof typeof weapons]);
+      ctx.save();
+      ctx.translate(45, 62);
+      ctx.scale(1.25, 1.25);
+      ctx.lineWidth = 3;
+      ctx.stroke(path);
+      ctx.fillStyle = "#ffdf95";
+      ctx.fill(path);
+      ctx.restore();
+    }
   } else {
     drawWeapon(ctx, unit, ally, finished);
   }

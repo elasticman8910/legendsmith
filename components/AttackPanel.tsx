@@ -1,4 +1,4 @@
-import { HitRow, type DefeatRule } from "./AreaHits";
+import { HitList, HitRow, type DefeatRule } from "./AreaHits";
 import type { BattleUnit } from "../src/engine/core/battleState";
 import type { previewAttack } from "../src/engine/core/combat";
 import { attackDamageText, attackText, label, lethalText } from "../src/translate/battleWords";
@@ -10,14 +10,16 @@ export function AttackPanel({ selected, focused, preview, downed, rule = downed 
 }) {
   return <div className={`attack-preview single-preview${preview.friendly ? " warning" : ""}`} aria-live="polite">
     {preview.friendly && <strong><Icon name="warning" />Warning: an ally will be hit! </strong>}
-    <div>
-      {attackText(label(selected.name), label(focused.name), label(preview.hit.name), preview.hit !== focused)}
-      {`: ${attackDamageText(preview)}`}
-      {preview.defeats
-        ? ", " + lethalText(selected.name, preview.hit.name, downed, preview.hit.downCount)
-        : null}
-      <ShieldNote amount={preview.unshieldedDamage} />
-    </div>
-    <HitRow preview={preview} rule={rule} />
+    {preview.hits ? <HitList hits={preview.hits} rule={rule} /> : <>
+      <div>
+        {attackText(label(selected.name), label(focused.name), label(preview.hit.name), preview.hit !== focused)}
+        {`: ${attackDamageText(preview)}`}
+        {preview.defeats
+          ? ", " + lethalText(selected.name, preview.hit.name, downed, preview.hit.downCount)
+          : null}
+        <ShieldNote amount={preview.unshieldedDamage} />
+      </div>
+      <HitRow preview={preview} rule={rule} />
+    </>}
   </div>;
 }

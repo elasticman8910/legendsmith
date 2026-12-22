@@ -31,7 +31,7 @@ function clock(before: BattleState, scale = 1) {
 }
 
 test("all 19 active entries validate before fallback and use named presentation effects", () => {
-  expect(data.schema_version).toBe("1.12");
+  expect(data.schema_version).toBe("1.13");
   const active = data.skills.filter(s => s.effect.type !== "backstab");
   expect(active).toHaveLength(19);
   for (const skill of active) {

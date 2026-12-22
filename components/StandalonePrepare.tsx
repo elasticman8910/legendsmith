@@ -6,7 +6,7 @@ import { loadStandaloneLineup, saveStandaloneLineup } from "../src/story/storage
 import {
   focusForParty, candidates, defaultTicks, fieldLineup, preferencesFor, togglePick,
 } from "../src/translate/standaloneParty";
-import { eligiblePromotions } from "../src/translate/promotions";
+import { eligiblePromotions, weaponsFor, type WeaponChoices } from "../src/translate/promotions";
 import FormationScreen from "./FormationScreen";
 import { PrepareView } from "./Prepare";
 import type { ScreenBattle } from "./screenBattle";
@@ -24,6 +24,11 @@ export default function StandalonePrepare({ id, screen, max }: Props) {
   const [level, setLevel] = useState(1);
   const [focus, setFocus] = useState(() => focusForParty());
   const [promotions, setPromotions] = useState<string[]>([]);
+  const [weapons, setWeapons] = useState<WeaponChoices>({});
+  function changePromotions(next: string[], saved: unknown = { weapons }) {
+    setPromotions(next);
+    setWeapons(weaponsFor(saved, next));
+  }
   const [forming, setForming] = useState(false);
 
   useEffect(() => {
@@ -31,31 +36,31 @@ export default function StandalonePrepare({ id, screen, max }: Props) {
     const saved = preferencesFor(initial, max, stored);
     const savedFocus = focusForParty(stored);
     setFocus(savedFocus);
-    setPromotions(eligiblePromotions(stored, saved.level, savedFocus, initial));
+    changePromotions(eligiblePromotions(stored, saved.level, savedFocus, initial), stored);
     setChosen(saved.chosen);
     setLevel(saved.level);
   }, [id, initial, max]);
 
   if (forming) {
-    const withLineup = (state: typeof initial) => fieldLineup(state, max, chosen, level, focus, promotions);
+    const withLineup = (state: typeof initial) => fieldLineup(state, max, chosen, level, focus, promotions, weapons);
     return <FormationScreen {...screen} initialState={withLineup(initial)} afterReveal={withLineup}
-      onStart={() => saveStandaloneLineup(id, chosen, level, focus, promotions)} />;
+      onStart={() => saveStandaloneLineup(id, chosen, level, focus, promotions, weapons)} />;
   }
   return <PrepareView screen={screen} rows={rows} bag={initial.bag} chosen={chosen} max={max}
     levelChoice={{
       level, focus,
-      promotions,
+      promotions, weapons, chooseWeapon: (id, weapon) => setWeapons({ ...weapons, [id]: weapon }),
       togglePromotion(unit) {
         const next = promotions.includes(unit) ? promotions.filter(id => id !== unit) : [...promotions, unit];
-        setPromotions(eligiblePromotions({ promotions: next }, level, focus, initial));
+        changePromotions(eligiblePromotions({ promotions: next }, level, focus, initial));
       },
       setLevel(value) {
-        setPromotions(eligiblePromotions({ promotions }, value, focus, initial));
+        changePromotions(eligiblePromotions({ promotions }, value, focus, initial));
         setLevel(value);
       },
       chooseFocus(unit, stats) {
         const next = { ...focus, [unit]: stats };
-        setPromotions(eligiblePromotions({ promotions }, level, next, initial));
+        changePromotions(eligiblePromotions({ promotions }, level, next, initial));
         setFocus(next);
       },
     }}

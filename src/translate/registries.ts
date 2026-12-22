@@ -2,6 +2,7 @@ import { growingStats, validFocus } from "../engine/core/focus";
 import { z } from "zod";
 import { skillRules, skillsById } from "./skillRegistry";
 import mechanics from "../../data/mechanics_registry.json";
+import { weaponList, weaponRegistry } from "./weapons";
 import roster from "../../data/unit_roster.json";
 import vocab from "../../data/vocab.json";
 
@@ -32,9 +33,10 @@ export const statsSchema = z.strictObject({
 export const focusSchema = z.array(z.enum(growingStats)).refine(validFocus, "Choose one or two distinct stats");
 
 export const rosterSchema = z.strictObject({
-  schema_version: z.literal("1.10"),
+  schema_version: z.literal("1.11"),
   units: z.array(z.strictObject({
     id: label, name: label, role: label, stats: statsSchema,
+    weapons: weaponList.optional(),
     focus: focusSchema.optional(),
     attack_type: z.enum(["physical", "magic"]).optional(),
     skills: z.array(label.refine(id => skillsById.has(id), "Unknown skill"))
@@ -58,6 +60,7 @@ export const vocabSchema = z.strictObject({
 
 export function loadRegistries() {
   return {
+    weapons: weaponRegistry,
     skills: skillRules,
     mechanics: mechanicsSchema.parse(mechanics),
     roster: rosterSchema.parse(roster),

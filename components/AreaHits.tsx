@@ -32,10 +32,14 @@ export function HitRow({ preview, rule, own }: { preview: Hit; rule: DefeatRule;
 
 export function AreaHits({ preview }: { preview: NonNullable<ReturnType<typeof previewArea>> }) {
   if (!preview.hits.length) return null;
-  const hits = [...preview.hits].sort((a, b) =>
-    Number(a.friendly) - Number(b.friendly) || a.hit.row - b.hit.row || a.hit.column - b.hit.column);
   return <section className="panel area-hits" aria-label="Units hit">
     {preview.skill.channel && <h3>Standing in the area now</h3>}
-    {hits.map(hit => <HitRow key={hit.hit.id} preview={hit} own={hit.friendly} rule={preview.result.rules.defeat_rule} />)}
+    <HitList hits={preview.hits} rule={preview.result.rules.defeat_rule} />
   </section>;
+}
+
+export function HitList({ hits, rule }: { hits: (Hit & { friendly: boolean })[]; rule: DefeatRule }) {
+  return [...hits].sort((a, b) => Number(a.friendly) - Number(b.friendly)
+    || a.hit.row - b.hit.row || a.hit.column - b.hit.column)
+    .map(hit => <HitRow key={hit.hit.id} preview={hit} own={hit.friendly} rule={rule} />);
 }

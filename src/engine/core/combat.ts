@@ -1,3 +1,4 @@
+import { inAttackRange, inLine } from "./thrust";
 import { finishUnitTurn } from "./channel";
 import { faceToward, frontTiles, rearTiles } from "./facing";
 import { canTarget, silence, clearOnFall } from "./status";
@@ -53,11 +54,13 @@ export function attackOptions(state: BattleState, unitId: string, range?: number
   if (state.outcome || !attacker || !isInBattle(attacker)) return [];
   if (attacker.channel || attacker.hasAttacked || attacker.hasActed || attacker.faction !== state.phase) return [];
 
+  const line = range === undefined && attacker.weapon?.pattern === "line";
   const options: { aimed: BattleUnit; hit: BattleUnit }[] = [];
   for (const aimed of state.units) {
     if (aimed === attacker || !canTarget(attacker, aimed) || distance(attacker, aimed) > (range ?? attacker.stats.range)) continue;
     if (!state.rules.friendly_fire && aimed.faction === attacker.faction) continue;
-    const hit = hitUnit(state, attacker, aimed);
+    if (line && (aimed.stealth?.hidden || !inAttackRange(attacker, attacker, aimed))) continue;
+    const hit = line ? aimed : hitUnit(state, attacker, aimed);
     if (!state.rules.friendly_fire && hit.faction === attacker.faction) continue;
     options.push({ aimed, hit });
   }
@@ -79,7 +82,11 @@ export function previewAttack(state: BattleState, attackerId: string, aimedId: s
   if (!attacker) return null;
   const option = attackOptions(state, attackerId).find(({ aimed }) => aimed.id === aimedId);
   if (!option) return null;
-  return hitResult(attacker, option.hit, state.rules.second_hit, option.aimed);
+  const primary = hitResult(attacker, option.hit, state.rules.second_hit, option.aimed);
+  const hits = attacker.weapon?.pattern === "line"
+    ? inLine(state, attacker, option.aimed).map(target => hitResult(attacker, target, state.rules.second_hit))
+    : [primary];
+  return { ...primary, ...(hits.length > 1 && { hits }), friendly: hits.some(h => h.friendly) };
 }
 
 type DamageEffect = Extract<Skill["effect"], { type: "damage" }>;
@@ -186,7 +193,20 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
 export function attackUnitById(state: BattleState, attackerId: string, aimedId: string): BattleState {
   const preview = previewAttack(state, attackerId, aimedId);
   if (!preview) return state;
-  return dealDamage(state, attackerId, aimedId, preview);
+  if (!preview.hits) return dealDamage(state, attackerId, aimedId, preview);
+
+  // Keep ordinary attack events in impact order, but spend and resolve only once.
+  let next = state;
+  for (const second of [false, true]) {
+    for (const result of preview.hits) {
+      const damage = second ? result.secondDamage : result.damage;
+      if (!damage) continue;
+      const hit = next.units.find(u => u.id === result.hit.id)!;
+      next = applyHit(next, attackerId, hit.id, { ...result, hit, damage, secondDamage: undefined,
+        targetHpAfter: Math.max(0, hit.hp - damage) });
+    }
+  }
+  return spendAction(next, attackerId, preview.hit);
 }
 
 export function damagedUnit(state: BattleState, hit: BattleUnit, hp: number): BattleUnit {
@@ -205,6 +225,12 @@ export function pushPlan(state: BattleState, user: Tile, hit: BattleUnit) {
 }
 
 export function dealDamage(state: BattleState, attackerId: string, aimedId: string,
+  preview: ReturnType<typeof hitResult>, skill?: Skill): BattleState {
+  const aim = state.units.find(unit => unit.id === aimedId)!;
+  return spendAction(applyHit(state, attackerId, aimedId, preview, skill), attackerId, aim, skill);
+}
+
+function applyHit(state: BattleState, attackerId: string, aimedId: string,
   preview: ReturnType<typeof hitResult>, skill?: Skill): BattleState {
   const { damage, targetHpAfter, hit } = preview;
   const updated = damagedUnit(state, hit, targetHpAfter);
@@ -230,8 +256,7 @@ export function dealDamage(state: BattleState, attackerId: string, aimedId: stri
   }
   let damaged = clearOnFall({ ...state, units, log });
   if (skill?.silence) damaged = silence(damaged, attackerId, hit.id);
-  const aim = state.units.find(unit => unit.id === aimedId)!;
-  return spendAction(damaged, attackerId, aim, skill);
+  return damaged;
 }
 
 // Attacks, skills and items share the same action slot, commitment and movement rules.

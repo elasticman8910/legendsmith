@@ -5,7 +5,8 @@ import { useState } from "react";
 import { statsAtLevel, type BattleUnit } from "../src/engine/core/battleState";
 import { type Focus, type PartyFocus } from "../src/engine/core/focus";
 import { FocusPicker, growthLabel, statNames, type FocusEditor } from "./FocusPicker";
-import { PromotionPanel, type PromotionChoice } from "./PromotionPanel";
+import { equipped } from "../src/translate/weapons";
+import { PromotionPanel, WeaponPanel, type PromotionChoice } from "./PromotionPanel";
 import { promotionFor, qualifies } from "../src/translate/promotions";
 import { levelChoices } from "../src/translate/standaloneParty";
 import type { BattleInstruction, SavedStory, Story } from "../src/story/schema";
@@ -34,7 +35,12 @@ export function UnitSheet({ member, level, mods, editor, choice, back }: {
   const role = classes.get(member.unit)!;
   const grown = statsAtLevel(role, level ?? 1, mods, editor?.focus).stats;
   const { move, range, ...stats } = grown;
-  const skills = promoted ? [...role.skills, ...promoted.skills.map(s => s.id)] : role.skills;
+  const base = choice && role.weapons;
+  const weapon = base && equipped(base, promoted?.weapons, choice.weapon);
+  const skills = [...role.skills, ...(promoted?.skills ?? []).map(s => s.id)].filter(id => {
+    const need = skillsById.get(id)?.weapon;
+    return !weapon || !need || weapon.id === need;
+  });
   return <main className="prepare">
     <header>
       <button onClick={back}><Icon name="back" />Prepare</button>
@@ -52,7 +58,7 @@ export function UnitSheet({ member, level, mods, editor, choice, back }: {
           <dd>{stats[key]}{editor && <small>{growthLabel(key, editor.focus)}</small>}</dd>
         </div>;
       })}</dl>
-      <p>Move <b>{move}</b> · Range <b>{range}</b></p>
+      <p>Move <b>{move}</b> · Range <b>{weapon?.range ?? range}</b></p>
     </section>
     {editor && role.focus && (rule && !editing
       ? <section className="focus-summary">
@@ -61,6 +67,8 @@ export function UnitSheet({ member, level, mods, editor, choice, back }: {
       </section>
       : <FocusPicker {...editor} preset={role.focus} />)}
     {choice && level && <PromotionPanel id={member.unit} stats={grown} level={level} choice={choice} />}
+    {base && weapon && <WeaponPanel weapon={weapon} options={[...base, ...(promoted?.weapons ?? [])]}
+      grant={skillsById.get(skills[0])?.name} equip={choice.equip} />}
     <section>
       <h2>Skills</h2>
       {skills.map(id => {
@@ -96,6 +104,7 @@ export default function Prepare({ story, save, screen, battle, start }: Props) {
 
 type ViewProps = {
   levelChoice?: {
+    weapons?: Record<string,string>; chooseWeapon?: (id: string, weapon: string) => void;
     promotions: string[]; togglePromotion: (id: string) => void;
     level: number; setLevel: (level: number) => void;
     focus: PartyFocus; chooseFocus: (id: string, focus: Focus) => void;
@@ -114,6 +123,7 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
       change: (stats: Focus) => levelChoice.chooseFocus(sheet.unit, stats),
     } : undefined;
     const choice = levelChoice && {
+      weapon: levelChoice.weapons?.[sheet.id], equip: (id: string) => levelChoice.chooseWeapon?.(sheet.id, id),
       active: levelChoice.promotions.includes(sheet.id), toggle: () => levelChoice.togglePromotion(sheet.id),
     };
     return <UnitSheet choice={choice} member={sheet} level={levelChoice?.level} mods={original?.statMods} editor={editor}
@@ -157,11 +167,12 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
         const promoted = levelChoice?.promotions.includes(id) ? promotionFor(id) : undefined;
         const name = promoted?.name ?? member.name;
         const role = classes.get(member.unit)!;
+        const weapon = levelChoice && role.weapons && equipped(role.weapons, promoted?.weapons, levelChoice.weapons?.[id]);
         const checked = chosen.includes(id);
         return <div key={id} className={checked ? "party-row chosen" : "party-row"}>
           <button onClick={() => { setSheet(member); window.scrollTo(0, 0); }}>
             <Badge unit={{ rosterRef: member.unit, promotedLetters: promoted?.letters, name: member.protagonist ? "You" : role.name, faction: "ally" }} />
-            <span className="member-name"><b>{name}{promoted && <i className="promotion-tag">Promoted</i>}</b><small>{member.detail}</small></span>
+            <span className="member-name"><b>{name}{promoted && <i className="promotion-tag">Promoted</i>}</b><small>{weapon ? `Move ${role.stats.move} · Range ${weapon.range}` : member.detail}</small></span>
           </button>
           <button role="checkbox" aria-label={name} aria-checked={checked}
             disabled={locked || (checked ? chosen.length === 1 : chosen.length >= max)}

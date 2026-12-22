@@ -1,3 +1,4 @@
+import { inAttackRange } from "./thrust";
 import { previewSkillById, skillOptions, fortifyGroup } from "./skills";
 import { shieldOnEnemyWait } from "./shield";
 import { safePositions, spellAction } from "./enemyChannel";
@@ -6,7 +7,7 @@ import { chooseCast } from "./enemyArea";
 import { castArea } from "./area";
 import { walkingDistances } from "./reachability";
 import { isInBattle, type BattleState, type BattleUnit, type Tile } from "./battleState";
-import { attackOptions, attackUnitById, distance, hitResult, pushPlan, skillImpact, dealDamage } from "./combat";
+import { previewAttack, attackOptions, attackUnitById, distance, hitResult, pushPlan, skillImpact, dealDamage } from "./combat";
 import { movementOptions, moveUnitById } from "./movement";
 
 type Position = Tile & { steps: number };
@@ -16,6 +17,7 @@ type Candidate = Hit & {
   direct: boolean;
   key: boolean;
   clearance: number;
+  lineDamage?: number;
   hitOrder: number;
 };
 
@@ -40,7 +42,7 @@ function priority(a: Hit, b: Hit) {
 }
 
 function rank(a: Candidate, b: Candidate) {
-  return priority(a, b)
+  return (b.lineDamage ?? 0) - (a.lineDamage ?? 0) || priority(a, b)
     || b.clearance - a.clearance
     || a.tile.steps - b.tile.steps
     || boardOrder(a.tile, b.tile)
@@ -60,9 +62,12 @@ function candidates(state: BattleState, enemy: BattleUnit, positions: Position[]
     const ready = { ...state, units };
     for (const { aimed, hit } of attackOptions(ready, enemy.id)) {
       if (hit.faction !== "ally") continue;
+      const line = attacker.weapon?.pattern === "line" ? previewAttack(ready, enemy.id, aimed.id) : null;
+      if (line?.friendly) continue;
+      const lineDamage = line && (line.hits ?? [line]).reduce((sum, hit) => sum + totalDamage(hit), 0);
       const endGap = tile.steps ? gap : standingGap;
       attacks.push({
-        tile, aimedId: aimed.id, direct: aimed === hit, key: keys.includes(hit),
+        tile, lineDamage: lineDamage ?? undefined, aimedId: aimed.id, direct: aimed === hit, key: keys.includes(hit),
         ...hitResult(attacker, hit, state.rules.second_hit, aimed),
         clearance: enemy.behavior === "keep_distance" ? endGap : 0,
         hitOrder: allies.indexOf(hit),
@@ -130,6 +135,7 @@ function chooseAction(state: BattleState, enemy: BattleUnit) {
   const attacks = enemy.hasAttacked ? [] :
     candidates(state, enemy, positions, allies, keys, nearest(fallback, allies));
 
+  if (attacks[0]?.lineDamage) return attacks[0];
   if (!attacks.some(a => a.defeats)) {
     const special = spellAction(state, enemy, positions);
     if (special) return special;
@@ -159,7 +165,8 @@ function chooseAction(state: BattleState, enemy: BattleUnit) {
   if (attacks.length) return attacks[0];
 
   const target = preferredTarget(enemy, allies, keys, state.rules.second_hit);
-  const walking = walkingDistances(state, enemy, tile => distance(tile, target) <= enemy.stats.range);
+  const walking = walkingDistances(state, enemy, tile => enemy.weapon?.pattern === "line"
+    ? inAttackRange(enemy, tile, target) : distance(tile, target) <= enemy.stats.range);
   // Every legal move is connected to the origin, so either all have a route or none do.
   const tile = approach(start, moves, option => walking(option) ?? distance(option, target));
   const stance = enemy.skills.find(s => s.effect.type === "stealth" ||

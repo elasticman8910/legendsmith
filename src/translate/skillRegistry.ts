@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { presentationSchema, fallback } from "./presentation";
+import { weaponId } from "./weapons";
 import data from "../../data/skills_registry.json";
 
 const label = z.string().trim().min(1).regex(/^[^\r\n]+$/);
@@ -14,6 +15,7 @@ const area = z.discriminatedUnion("shape", [
   z.strictObject({ shape: z.literal("radius"), size: z.int().positive() }),
 ]);
 const skill = z.strictObject({
+  weapon: weaponId.optional(),
   id: label, name: label, description: label,
   range: z.int().nonnegative(),
   area: area.optional(),
@@ -58,12 +60,12 @@ const skill = z.strictObject({
 
 export type Skill = z.infer<typeof skill>;
 export const skillsSchema = z.strictObject({
-  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11", "1.12"]),
+  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11", "1.12", "1.13"]),
   skills: z.array(skill).min(1).refine(list => new Set(list.map(s => s.id)).size === list.length,
     "Skill ids must be unique"),
 });
 
-export const skillRegistry = skillsSchema.extend({ schema_version: z.literal("1.12") }).parse(data);
+export const skillRegistry = skillsSchema.extend({ schema_version: z.literal("1.13") }).parse(data);
 export const presentations = new Map(skillRegistry.skills.map(s => [s.id, s.presentation ?? fallback]));
 
 // Battle state and the rules registry keep the 1.8 contract without visual metadata.

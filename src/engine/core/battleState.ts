@@ -5,6 +5,7 @@ import { startStatuses, endStatuses, type StatusEvent } from "./status";
 import type { Bag } from "../../translate/itemRegistry";
 import type { BattleConfig } from "../../translate/battleConfig";
 import type { loadRegistries } from "../../translate/registries";
+import { equipped, type Weapon } from "../../translate/weapons";
 import { skillsById, type Skill } from "../../translate/skillRegistry";
 import { tickDowned, finishBattle, isInBattle } from "./resolution";
 export { finishBattle, isInBattle, onBoard } from "./resolution";
@@ -27,6 +28,7 @@ export type BattleUnit = {
   readonly exactSpeed: number;
   readonly statMods?: BattleConfig["units"][number]["stat_mods"];
   stats: Roster["units"][number]["stats"];
+  weapon?: Weapon;
   skills: Skill[];
   channel?: Channel;
   promotedLetters?: string;
@@ -168,7 +170,10 @@ export function createUnits(config: Pick<BattleConfig, "units">, positions: Posi
     const prefix = unit.faction === "enemy" && counts.has(`ally:${name}`) ? "Enemy " : "";
     const suffix = counts.get(key)! > 1 ? ` ${number}` : "";
     const { stats, exactSpeed } = statsAtLevel(entry, level, unit.stat_mods);
+    const weapon = entry.weapons && equipped(entry.weapons);
+    if (weapon) stats.range = weapon.range;
     return {
+      ...(weapon && { weapon }),
       id: unit.id,
       attackType: attack_type ?? "physical",
       role,
@@ -180,7 +185,8 @@ export function createUnits(config: Pick<BattleConfig, "units">, positions: Posi
       behavior: unit.behavior,
       ...positions[unit.id],
       stats,
-      skills: skills.map(id => structuredClone(skillsById.get(id)!)),
+      skills: skills.map(id => structuredClone(skillsById.get(id)!))
+        .filter(s => !weapon || !s.weapon || s.weapon === weapon.id),
       cooldowns: {},
       downed: false,
       downCount: 3,

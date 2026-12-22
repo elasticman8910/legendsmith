@@ -20,7 +20,7 @@ The balance was built for one allocation of 6 points (60% of the gap). That is t
 
 - **Class:** 3 points in the main stat. They are part of the level 1 stat line and grow with the unit.
 - **Training (focus):** 3 points at level 1, then one more every five levels (5, 10, 15 and so on), for 11 at level 40.
-- **Specialist:** training in the class's own main stat, 6 in one stat. This is the "full" build the mirrors were made for.
+- **Pure class:** training in the class's own main stat, 6 in one stat. This is the "full" build the mirrors were made for.
 - **Hybrid:** training in another stat, 3 and 3. These are the "half and half" builds from the tests.
 - Full HP investment (all 6 points) doubles HP. Half adds 50%.
 - Focus can be changed at any time. Only points earned afterwards follow the new focus.
@@ -56,16 +56,16 @@ Each is the shared body with 3 class points in its main stat. **One starting wea
 | Starter | Main stat at level 1 | With matching training | HP | Move | Weapon |
 |---|---|---|---|---|---|
 | Fighter | 19 Attack | 22 | 60 | 4 | Sword |
-| Mage | 19 Magic | 22 | 50 | 3 | Ranged magic (basic attack 3, spells 4) |
-| Guard | 9 Defense | 12 | 60 | 3 | Melee |
-| Acolyte | 9 Resistance | 12 | 50 | 3 | Ranged magic |
+| Mage | 19 Magic | 22 | 50 | 3 | Staff (basic attack 2) |
+| Guard | 9 Defense | 12 | 60 | 3 | Sword |
+| Acolyte | 9 Resistance | 12 | 50 | 3 | Staff |
 | Scout | 9 Speed | 12 | 50 | 5 | Daggers |
-| Monk | 90 HP | 120 | 90 | 3 | Melee only |
+| Monk | 90 HP | 120 | 90 | 3 | Fists |
 
 - Names: Acolyte and Monk are agreed. Fighter, Guard and Scout are placeholders.
 - **The Hero is not a class.** The player chooses the protagonist's class at the start of a story, with a first focus and the growth mode.
 - **The Speed line is high risk, high reward:** 50 HP. This also brings the HP and Speed hybrid (a Scout who trains HP) down to 75 HP.
-- The percentages stay as they are. Hybrids are the more efficient stat lines. Specialists get unique roles instead of a numbers fix.
+- The percentages stay as they are. Hybrids are the more efficient stat lines. Pure classes get unique roles instead of a numbers fix.
 
 ## Cooldowns
 
@@ -132,16 +132,16 @@ Some classes get an extra button beside Wait. These are not abilities and have n
 
 ## Promotion
 
-- **First promotion at level 10** (about 11 battles). The stat that received the most training decides: the class's own stat gives the specialist, another stat gives the hybrid of the two, and a tie lets the player choose.
+- **First promotion at level 10** (about 11 battles). The stat that received the most training decides: the class's own stat gives the pure class, another stat gives the hybrid of the two, and a tie lets the player choose.
 - A later mastery tier around level 25 is the Lead's suggestion. The Director said to start with level 10 and go from there.
 - **Hybrids cross over.** A pair of stats gives the same promoted class whichever starter the unit began as (15 possible pairs). A unit keeps the skills from its starter tree and gains the promoted class's tree. Hybrids are balanced classes with modest abilities.
 - The Director wants to design all of the promoted classes.
 
-### The six specialists
+### The six pure classes
 
 | From | Becomes | Gains | Status |
 |---|---|---|---|
-| Fighter | Slayer | Can equip a sword or an axe. Abilities follow the weapon. Sword: Sweep. Axe: **Sunder**, a strike that cuts the target's Defense by 50% until the start of the Slayer's next turn, cooldown 1. The cut helps allies who attack after the Slayer and not the Slayer's own next hit, which keeps Attack against Defense even in a duel. | Agreed |
+| Fighter | Slayer | Can equip a sword, axe or lance. Abilities follow the weapon. Sword: Sweep. Axe: **Sunder**, a strike that cuts the target's Defense by 50% until the start of the Slayer's next turn, cooldown 1. The cut helps allies who attack after the Slayer and not the Slayer's own next hit, which keeps Attack against Defense even in a duel. | Agreed |
 | Guard | Guardian | (1) **Hold the Line** as a third end-of-turn choice (above). (2) **Fortify** takes the Guardian's action. For the whole turn the Guardian and its adjacent allies gain Defense equal to 50% of the Guardian's current Defense. It adds to each unit's own Defense. Magic is unaffected. Cooldown 1. The Guardian can still end the turn with Raise Shield or Hold the Line. Two Guardians do not stack. | Agreed |
 | Scout | Assassin | **Backstab**, a passive: an attack arriving through one of the target's three rear squares deals 50% extra damage. It adds to the stealth bonus and does not multiply, so a stealth strike from behind is +100%. | Agreed |
 | Mage | Archmage | **Firestorm**: takes the action and marks an area with a countdown. Lands after 4 enemy unit moves (2 at the fastest, with a large Speed lead over the enemies still standing). Hits every square within 2 of the centre (13 squares) for 150% of a normal magic hit, worked out after Resistance. Can be aimed at a square or at a unit, and one aimed at a unit follows it. Friendly fire applies. Cooldown 2. Silence interrupts it. Strong early in a fight, weak once four or fewer enemies remain. | Agreed |
@@ -161,6 +161,12 @@ Rejected along the way: a push on the axe (it moved to Shield Bash), and two ear
 | Pair | Name | Gains | Status |
 |---|---|---|---|
 | HP + Defense | Not named (Warden or Sentinel suggested) | **Confront** (above). About 90 HP and 9 Defense at level 1 values. A Guard who trained HP arrives with Raise Shield and Shield Bash. A Monk who trained Defense arrives with Recovery. | Confront agreed |
+
+## Weapons
+
+In The Proving Ground, Fighters and Guards carry swords, Scouts daggers, Monks fists, and Mages and Acolytes staves. Variants follow their class. Staves target one unit at range 2. Swords, axes, daggers and fists target one at range 1. Choose one weapon before battle and keep it for the fight.
+
+A Slayer starts with an axe for Sunder and may choose a sword for Sweep or a lance for neither. Aim a lance at a legal visible unit on either of the next two squares in a straight cardinal line. There is no interception. Hit every standing unit there, including hidden units and allies when friendly fire is on. Skip downed units. Apply ordinary physical modifiers and Speed separately per target. First hits land nearest first, then second hits.
 
 ## Weapons and accessories
 

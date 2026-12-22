@@ -1,9 +1,9 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "promotions": [
     {
       "base": "unit_fighter", "variant": "unit_fighter_speed",
-      "name": "Slayer", "letters": "SL", "skills": ["sunder"],
+      "name": "Slayer", "letters": "SL", "weapons": ["axe", "lance"], "skills": ["sunder"],
       "needs": { "level": 10, "stat": "attack", "value": 35 }
     },
     {

@@ -1,4 +1,5 @@
 import { isInBattle, type BattleState, type Tile } from "./battleState";
+import { inAttackRange } from "./thrust";
 import { distance, previewAttack } from "./combat";
 import { GRID } from "./placeUnits";
 import { movementOptions, reachableTiles } from "./reachability";
@@ -19,8 +20,8 @@ export function inspectionArea(state: BattleState, unitId: string) {
   for (let row = 0; row < GRID.rows; row++) {
     for (let column = 0; column < GRID.columns; column++) {
       const tile = { column, row };
-      const nearest = Math.min(...origins.map(origin => distance(origin, tile)));
-      if (nearest > 0 && nearest <= unit.stats.range) attack.push(tile);
+      if (origins.some(origin => distance(origin, tile) === 0)) continue;
+      if (origins.some(origin => inAttackRange(unit, origin, tile))) attack.push(tile);
     }
   }
   return { move, attack };
@@ -36,14 +37,17 @@ export function attackDestination(state: BattleState, enemyId: string): Tile | n
   if (previewAttack(state, unit.id, enemyId)?.hit === enemy) return null;
 
   const options = movementOptions(state, unit.id)
-    .filter(tile => distance(tile, enemy) <= unit.stats.range)
+    .filter(tile => inAttackRange(unit, tile, enemy))
     .sort((a, b) => distance(b, enemy) - distance(a, enemy)
       || a.steps - b.steps || a.row - b.row || a.column - b.column);
+  let risky: Tile | null = null;
   for (const { column, row } of options) {
     const units = state.units.map(other => other === unit ? { ...unit, column, row } : other);
-    if (previewAttack({ ...state, units }, unit.id, enemyId)?.hit === enemy) {
-      return { column, row };
+    const preview = previewAttack({ ...state, units }, unit.id, enemyId);
+    if (preview?.hit === enemy) {
+      if (!preview.friendly) return { column, row };
+      risky ??= { column, row };
     }
   }
-  return null;
+  return risky;
 }
