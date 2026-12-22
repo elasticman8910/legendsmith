@@ -7,6 +7,23 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
   const event = state.log.at(state.log.at(-1)?.type === "outcome" ? -2 : -1);
   if (!event || event.type === "outcome") return null;
   const name = (id: string) => label(state.units.find(unit => unit.id === id)!.name);
+  // A thrust records ordinary impacts nearest first, then any second hits.
+  const damage = new Map<string, number>();
+  let attackerId: string | undefined;
+  let turn: number | undefined;
+  for (let i = state.log.length - 1; i >= 0; i--) {
+    const hit = state.log[i];
+    if (hit.type === "died" || hit.type === "fled" || hit.type === "outcome") continue;
+    if (hit.type !== "attack" || hit.skill) break;
+    attackerId ??= hit.attackerId;
+    turn ??= hit.turn;
+    if (hit.attackerId !== attackerId || hit.turn !== turn) break;
+    damage.set(hit.targetId, (damage.get(hit.targetId) ?? 0) + hit.damage + (hit.secondDamage ?? 0));
+  }
+  if (attackerId && damage.size > 1) {
+    const hits = [...damage].reverse().map(([id, amount]) => objectName(name(id)) + " for " + amount);
+    return name(attackerId) + " hit " + hits.join(" and ");
+  }
   // Keep the cast visible through the exits and deaths it resolved.
   for (let i = state.log.length - 1; i >= 0; i--) {
     const entry = state.log[i];

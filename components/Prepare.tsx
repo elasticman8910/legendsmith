@@ -7,7 +7,8 @@ import { type Focus, type PartyFocus } from "../src/engine/core/focus";
 import { FocusPicker, growthLabel, statNames, type FocusEditor } from "./FocusPicker";
 import { equipped } from "../src/translate/weapons";
 import { PromotionPanel, WeaponPanel, type PromotionChoice } from "./PromotionPanel";
-import { promotionFor, qualifies } from "../src/translate/promotions";
+import { promotionFor } from "../src/translate/promotions";
+import { LabPanels, type EnemyControls } from "./LabPanels";
 import { levelChoices } from "../src/translate/standaloneParty";
 import type { BattleInstruction, SavedStory, Story } from "../src/story/schema";
 import { defaultLineup, mandatory, toggleMember } from "../src/story/party";
@@ -31,7 +32,7 @@ export function UnitSheet({ member, level, mods, editor, choice, back }: {
   const [editing, setEditing] = useState(false);
   const rule = choice && promotionFor(member.unit);
   const promoted = choice?.active ? rule : undefined;
-  const name = promoted ? promoted.name : member.name;
+  const name = (choice?.enemy ? "Enemy " : "") + (promoted?.name ?? member.name);
   const role = classes.get(member.unit)!;
   const grown = statsAtLevel(role, level ?? 1, mods, editor?.focus).stats;
   const { move, range, ...stats } = grown;
@@ -43,8 +44,8 @@ export function UnitSheet({ member, level, mods, editor, choice, back }: {
   });
   return <main className="prepare">
     <header>
-      <button onClick={back}><Icon name="back" />Prepare</button>
-      <h1 className={level ? "sheet-level" : undefined}>
+      <button onClick={back}><Icon name="back" />{choice?.enemy ? "Enemy" : "Prepare"}</button>
+      <h1 className={choice?.enemy ? "sheet-level enemy-title" : level ? "sheet-level" : undefined}>
         {name}{level && <small> Level {level}</small>}
       </h1>
       {member.character && <div className="turn">{role.name}</div>}
@@ -68,7 +69,7 @@ export function UnitSheet({ member, level, mods, editor, choice, back }: {
       : <FocusPicker {...editor} preset={role.focus} />)}
     {choice && level && <PromotionPanel id={member.unit} stats={grown} level={level} choice={choice} />}
     {base && weapon && <WeaponPanel weapon={weapon} options={[...base, ...(promoted?.weapons ?? [])]}
-      grant={skillsById.get(skills[0])?.name} equip={choice.equip} />}
+      equip={choice.equip} />}
     <section>
       <h2>Skills</h2>
       {skills.map(id => {
@@ -104,6 +105,7 @@ export default function Prepare({ story, save, screen, battle, start }: Props) {
 
 type ViewProps = {
   levelChoice?: {
+    enemy: EnemyControls;
     weapons?: Record<string,string>; chooseWeapon?: (id: string, weapon: string) => void;
     promotions: string[]; togglePromotion: (id: string) => void;
     level: number; setLevel: (level: number) => void;
@@ -114,31 +116,80 @@ type ViewProps = {
 };
 
 export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max, toggle, start, levelChoice }: ViewProps) {
+  const [picker, setPicker] = useState<"ally" | "enemy" | null>(null);
   const [sheet, setSheet] = useState<Row | null>(null);
   const state = screen.initialState!;
+  const enemy = picker === "enemy" ? levelChoice?.enemy : undefined;
+  const side = enemy ?? levelChoice;
+  if (enemy) {
+    chosen = enemy.chosen;
+    max = enemy.max;
+    toggle = enemy.toggle;
+  }
   if (sheet) {
-    const original = levelChoice && state.units.find(u => u.faction === "ally" && u.rosterRef === sheet.unit);
-    const editor = levelChoice && levelChoice.focus[sheet.unit] ? {
-      focus: levelChoice.focus[sheet.unit],
-      change: (stats: Focus) => levelChoice.chooseFocus(sheet.unit, stats),
+    const original = enemy ? undefined : levelChoice && state.units.find(u => u.faction === "ally" && u.rosterRef === sheet.unit);
+    const editor = side && side.focus[sheet.unit] ? {
+      focus: side.focus[sheet.unit],
+      change: (stats: Focus) => side.chooseFocus(sheet.unit, stats),
     } : undefined;
-    const choice = levelChoice && {
-      weapon: levelChoice.weapons?.[sheet.id], equip: (id: string) => levelChoice.chooseWeapon?.(sheet.id, id),
-      active: levelChoice.promotions.includes(sheet.id), toggle: () => levelChoice.togglePromotion(sheet.id),
+    const choice = side && {
+      enemy: !!enemy,
+      weapon: side.weapons?.[sheet.id], equip: (id: string) => side.chooseWeapon?.(sheet.id, id),
+      active: side.promotions.includes(sheet.id), toggle: () => levelChoice?.togglePromotion(sheet.id),
     };
-    return <UnitSheet choice={choice} member={sheet} level={levelChoice?.level} mods={original?.statMods} editor={editor}
+    return <UnitSheet choice={choice} member={sheet} level={side?.level} mods={original?.statMods} editor={editor}
       back={() => setSheet(null)} />;
   }
-  let facingText = facing(state);
-  if (levelChoice) {
-    facingText = state.units.filter(u => u.faction === "enemy").map(enemy => {
-      const rule = promotionFor(enemy.rosterRef);
-      if (!rule) return enemy.name + " x1";
-      const { stats } = statsAtLevel(classes.get(enemy.rosterRef)!, levelChoice.level, enemy.statMods);
-      const name = qualifies(rule.needs, levelChoice.level, stats) ? "Enemy " + rule.name : enemy.name;
-      return name + " x1";
-    }).join(", ");
+  function open(next: typeof picker) {
+    window.scrollTo(0, 0);
+    setPicker(next);
   }
+  const list = (
+    <section className={enemy ? "enemy-picker" : undefined}>
+      <h2>{enemy ? "Who you face" : "Who comes"} <small aria-live="polite">{chosen.length} chosen · up to {max}</small></h2>
+      {rows.map(member => {
+        const { id, locked } = member;
+        const promoted = side?.promotions.includes(id) ? promotionFor(id) : undefined;
+        const name = promoted?.name ?? member.name;
+        const role = classes.get(member.unit)!;
+        const weapon = side && role.weapons && equipped(role.weapons, promoted?.weapons, side.weapons?.[id]);
+        const checked = chosen.includes(id);
+        const detail = weapon ? `Move ${role.stats.move} · Range ${weapon.range}` : member.detail;
+        const secondary = enemy ? "Focus: " + enemy.focus[id].map(stat => statNames[stat]).join(" + ") : detail;
+        return <div key={id} className={checked ? "party-row chosen" : "party-row"}>
+          <button onClick={() => { setSheet(member); window.scrollTo(0, 0); }}>
+            <Badge unit={{ rosterRef: member.unit, promotedLetters: promoted?.letters, name: member.protagonist ? "You" : role.name, faction: enemy ? "enemy" : "ally" }} />
+            <span className="member-name">
+              <b>{name}{!enemy && promoted && <i className="promotion-tag">Promoted</i>}</b>
+              <small>{secondary}</small>
+            </span>
+          </button>
+          <button role="checkbox" aria-label={name} aria-checked={checked}
+            disabled={locked || (checked ? chosen.length === 1 : chosen.length >= max)}
+            onClick={() => toggle(id)}>
+            <span aria-hidden="true">{checked && "✓"}</span>
+          </button>
+        </div>;
+      })}
+      {state.units.filter(u => guests?.includes(u.id)).map(u => <p key={u.id}>Joining you: {u.name}</p>)}
+      <p className="party-hint">Tap a name to open that unit. Tap the box to bring them or leave them.</p>
+    </section>
+  );
+  if (picker && levelChoice) return <main className="prepare">
+    <header>
+      <button onClick={() => open(null)}><Icon name="back" />Prepare</button>
+      <h1>{enemy ? "Choose the enemy" : "Your party"}</h1>
+      <div className="turn">1 to {max} units · Level {levelChoice.level}</div>
+    </header>
+    {list}
+    <div className="actions picker-actions">
+      {enemy && <>
+        <button onClick={enemy.reset}>Default five</button>
+        <button onClick={enemy.shuffle}>Shuffle</button>
+      </>}
+      <button className="primary" onClick={() => open(null)}>Done</button>
+    </div>
+  </main>;
 
   return <main className="prepare">
     <header>
@@ -153,37 +204,15 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
         <span>Win: {screen.goalText?.win ?? goals(state, "win")}</span>
         <span>Lose: {(screen.goalText?.lose ?? goals(state, "lose")) || "all allies are out"}</span>
       </div>
-      <p>{screen.ambushId ? "You cannot see the enemy." : "Facing: " + facingText}</p>
+      {!levelChoice && <p>{screen.ambushId ? "You cannot see the enemy." : "Facing: " + facing(state)}</p>}
       {levelChoice && <div className="level-choice" role="group" aria-label="Level">
         <h2>Level</h2>
         {levelChoices.map(n => <button key={n} aria-pressed={n === levelChoice.level}
           onClick={() => levelChoice.setLevel(n)}>{n}</button>)}
       </div>}
     </section>
-    <section>
-      <h2>Who comes <small aria-live="polite">{chosen.length} chosen · up to {max}</small></h2>
-      {rows.map(member => {
-        const { id, locked } = member;
-        const promoted = levelChoice?.promotions.includes(id) ? promotionFor(id) : undefined;
-        const name = promoted?.name ?? member.name;
-        const role = classes.get(member.unit)!;
-        const weapon = levelChoice && role.weapons && equipped(role.weapons, promoted?.weapons, levelChoice.weapons?.[id]);
-        const checked = chosen.includes(id);
-        return <div key={id} className={checked ? "party-row chosen" : "party-row"}>
-          <button onClick={() => { setSheet(member); window.scrollTo(0, 0); }}>
-            <Badge unit={{ rosterRef: member.unit, promotedLetters: promoted?.letters, name: member.protagonist ? "You" : role.name, faction: "ally" }} />
-            <span className="member-name"><b>{name}{promoted && <i className="promotion-tag">Promoted</i>}</b><small>{weapon ? `Move ${role.stats.move} · Range ${weapon.range}` : member.detail}</small></span>
-          </button>
-          <button role="checkbox" aria-label={name} aria-checked={checked}
-            disabled={locked || (checked ? chosen.length === 1 : chosen.length >= max)}
-            onClick={() => toggle(id)}>
-            <span aria-hidden="true">{checked && "✓"}</span>
-          </button>
-        </div>;
-      })}
-      {state.units.filter(u => guests?.includes(u.id)).map(u => <p key={u.id}>Joining you: {u.name}</p>)}
-      <p className="party-hint">Tap a name to open that unit. Tap the box to bring them or leave them.</p>
-    </section>
+    {levelChoice ? <LabPanels chosen={chosen} max={max} promotions={levelChoice.promotions}
+      enemy={levelChoice.enemy} open={open} /> : list}
     <section>
       <h2>Party bag</h2>
       <div className="supplies"><Icon name="items" />{bag.map(i => itemsById.get(i.id)!.name + " x" + i.count).join(", ") || "Empty"}</div>

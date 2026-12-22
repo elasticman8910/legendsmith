@@ -114,8 +114,12 @@ test("saved choices are separate per battle and never read during server renderi
   saveStandaloneLineup(id, ["unit_monk"]);
   const html = renderToStaticMarkup(<StandalonePrepare id={id} screen={battle} max={4} />);
   expect(html).toContain("4 chosen · up to 4");
-  expect(html).toContain("Facing: Enemy Fighter x1, Enemy Guard x1, Enemy Scout x1, Enemy Mage x1, Enemy Monk x1");
-  expect(html).toContain(">GUh<");
+  expect(html).not.toContain("Facing:");
+  expect(html).toContain("5 chosen · up to 5");
+  expect(html).toContain("Change enemy");
+  expect(html).toContain("Change party");
+  for (const name of ["Fighter", "Guard", "Scout", "Mage", "Monk"]) expect(html).toContain(name);
+  expect(html).not.toContain(">GUh<");
   expect(getItem).not.toHaveBeenCalled();
   expect(lineupFor(base, 4, loadStandaloneLineup(id))).toEqual(["unit_monk"]);
   expect(loadStandaloneLineup("other")).toBeNull();
