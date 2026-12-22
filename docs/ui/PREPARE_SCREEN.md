@@ -13,11 +13,11 @@ Begin battle opens Prepare inside the story visit. The header shows the battle t
 
 ## Standalone battles
 
-Only entries with `party` open Prepare. The rest open formation directly. In The Proving Ground, Battles returns to the list. Show the battle title, Prepare, the usual goals, and the read-only index bag or “Empty”.
+Only entries with `party` open Prepare. The rest open formation directly. In The Proving Ground, Battles returns to the list. Show the battle title, Prepare, the usual goals and the remaining stash.
 
 Under the goals in The battle, show “Level” and six buttons in one row, 1, 5, 10, 20, 30 and 40. Use the gold selected style on exactly one choice, initially 1. Each button is at least 44px wide and tall, including at 320px. The chosen level applies to both sides.
 
-Follow `reference/enemy-lineup-mockup.html`, tabs A–C. Under Level, show Your party and Enemy with chosen counts, limits, badges and current names. Enemy chips are red. Keep the bag and To formation below them.
+Follow `reference/enemy-lineup-mockup.html`, tabs A–C. Under Level, show Your party and Enemy with chosen counts, limits, badges and current names. Enemy chips are red. Keep Stash and To formation below them.
 
 **Change party** opens the party list. Show all twelve members in file order. Each row has the bold roster name and “Move N · Range N”. Show “N chosen · up to 4”. No member is required. Disable the last remaining tick and disable unticked boxes at four. The first visit selects Fighter, Guard, Scout and Mage. The unit sheet shows “Level N” beside the roster name and stats for that level, including for unticked members.
 
@@ -60,3 +60,9 @@ New Slayers start with Axe. Save the choice per roster ID with the lineup at Sta
 ## Phone layout
 
 At 320×568 and 390×844, use at least 12px text and 44px tap targets. No horizontal scrolling. A large party scrolls vertically to the action.
+
+## Stash and slots
+
+In The Proving Ground, Stash shows each item’s remaining and total copies. Start with one Smelling Salts for each of the first two members present. Deal Healing Tonics one per member in party order, repeating until slots or stock run out. Removing a member releases both items immediately. Adding a member gives two empty slots.
+
+Under Weapon on an ally sheet, show two 44px or taller buttons with names or Empty. Slots are disabled for unchosen members. Tap a slot to see Empty and the remaining counts below. Disable exhausted supplies except the current choice. Choosing closes the list. Enemy sheets have no Items section. Save with the lineup on Start battle.

@@ -186,7 +186,13 @@ test.each(routes)("winning route $level (Monk instead of Mage: $monk) $enemies",
   const team = monk ? [...party.slice(0, 3), "unit_monk"] : party;
   const enemy = enemyFor(base, level);
   if (enemies) enemy.chosen = enemies;
-  const initial = fieldLineup(base, 4, team, level, {}, promoted, {}, enemy);
+  // Keep the original plays, issuing both salts to the unit(s) that revive.
+  const carriers = monk && level === 10 ? ["unit_monk", "unit_monk"]
+    : (monk && level === 30) || level === 1 ? ["unit_guard", "unit_guard"]
+    : !monk && level === 40 ? ["unit_guard", "unit_scout"] : ["unit_fighter", "unit_guard"];
+  const slots = Object.fromEntries(team.map(id => [id, [null, null]])) as import("../src/engine/core/carriedItems").Loadout;
+  for (const id of carriers) slots[id][slots[id].indexOf(null)] = "smelling_salts";
+  const initial = fieldLineup(base, 4, team, level, {}, promoted, {}, enemy, slots);
   for (const unit of initial.units.filter(u => u.rosterRef === "unit_fighter")) {
     expect(unit.weapon?.id).toBe(level >= 10 ? "axe" : "sword");
   }
@@ -205,20 +211,22 @@ test.each(routes)("winning route $level (Monk instead of Mage: $monk) $enemies",
     for (const action of actions) state = act(state, action);
   }
   expect(state).toMatchObject({ turn: turns.length, outcome: "victory" });
-  if (level === 1) expect(state.bag).toEqual([]);
+  if (level === 1) expect(state.units.flatMap(u => u.slots ?? []).filter(Boolean)).toEqual([]);
 });
 
 test.each([[1,5],[5,5],[10,4],[20,5],[30,4],[40,4]])("idle loss at level %i", (level, turn) => {
   let state = fieldLineup(base, 4, party, level, {}, promoted, {}, enemyFor(base, level));
   for (let i = 0; i < 20 && !state.outcome; i++) state = nextTurn(state);
   expect(state).toMatchObject({ outcome: "defeat", turn });
-  // Freeze both unpromoted logs against main before the caster promotions.
-  if (level === 1 || level === 5) {
-    const hash = createHash("sha256").update(JSON.stringify(state.log)).digest("hex");
-    expect(hash).toBe(level === 1
-      ? "d4b8f7814cc4bc19a34e4d324894e75cf3738fc16d78045c64ab6bcdb4c16b3b"
-      : "977b3058b5a631a3abc0d771ff205f7da56a5547aa7efefe90655b31fdc5d29a");
-  }
+  const hashes: Record<number, string> = {
+    1: "d4b8f7814cc4bc19a34e4d324894e75cf3738fc16d78045c64ab6bcdb4c16b3b",
+    5: "977b3058b5a631a3abc0d771ff205f7da56a5547aa7efefe90655b31fdc5d29a",
+    10: "3976f617e68b774187807af155cf007ddbb513cc7af462fa794f3663f75e82b0",
+    20: "ceeb19dcdbf6756dd544a38e0821b7059b3a419a056e589daf6e33f86089f270",
+    30: "979d06ed1cff5aaa2b042037cc2a8eee41e66b15265f0ee7c34703930cb7af8b",
+    40: "945407e89ea6838ff92187ed0e5a6e30ac3c06b75ba8a17217b65bb151c0df60",
+  };
+  expect(createHash("sha256").update(JSON.stringify(state.log)).digest("hex")).toBe(hashes[level]);
 });
 
 test.each(routes.filter(r => r.enemies))("idle against $enemies", ({ enemies, idle }) => {

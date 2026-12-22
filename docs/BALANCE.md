@@ -180,6 +180,12 @@ A Slayer starts with an axe for Sunder and may choose a sword for Sweep or a lan
 - A melee unit reaches an archer that shot from range 4 in 3 steps. With equal Move the exchange is even. An archer with 1 more Move than its chaser gets about two shots per hit taken.
 - **Standoffs** are solved through class abilities, not battle rules: the Monk's Recovery, the Guard's Raise Shield, and the Scout's Stealth.
 
+## Items
+
+The Proving Ground has two Smelling Salts and four Healing Tonics in a stash. Hand them out on Prepare. Each ally carries up to two single-use items, including duplicates, within the available stock. Enemies carry none. Other battles and the story keep their shared bag.
+
+An ally spends its action to use one of its own items, even when silenced. A Healing Tonic restores 30% of a standing ally’s maximum HP within one square, including self, rounded half up and capped at full HP. Smelling Salts revives a downed ally within one square at 50% HP. A downed unit cannot use its items and keeps unspent copies on revival. No transfers during battle. Retrying restores the Prepare choices.
+
 ## Healing
 
 In The Proving Ground the player can choose one to five enemies and set their focus and weapons independently at the party’s level. The default five remain Fighter, Guard, Scout, Mage and Monk.

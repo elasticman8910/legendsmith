@@ -1,5 +1,6 @@
 "use client";
 
+import { ItemSlots, Stash, type Supplies } from "./ItemSlots";
 import Link from "next/link";
 import { useState } from "react";
 import { statsAtLevel, type BattleUnit } from "../src/engine/core/battleState";
@@ -25,8 +26,8 @@ type Row = {
   locked?: boolean; protagonist?: boolean; character?: string;
 };
 
-export function UnitSheet({ member, level, mods, editor, choice, back }: {
-  editor?: FocusEditor; choice?: PromotionChoice;
+export function UnitSheet({ member, supplies, level, mods, editor, choice, back }: {
+  supplies?: Supplies; editor?: FocusEditor; choice?: PromotionChoice;
   member: Row; level?: number; mods?: BattleUnit["statMods"]; back: () => void;
 }) {
   const [editing, setEditing] = useState(false);
@@ -70,6 +71,7 @@ export function UnitSheet({ member, level, mods, editor, choice, back }: {
     {choice && level && <PromotionPanel id={member.unit} stats={grown} level={level} choice={choice} />}
     {base && weapon && <WeaponPanel weapon={weapon} options={[...base, ...(promoted?.weapons ?? [])]}
       equip={choice.equip} />}
+    {supplies && <ItemSlots supplies={supplies} id={member.id} />}
     <section>
       <h2>Skills</h2>
       {skills.map(id => {
@@ -105,7 +107,7 @@ export default function Prepare({ story, save, screen, battle, start }: Props) {
 
 type ViewProps = {
   levelChoice?: {
-    enemy: EnemyControls;
+    enemy: EnemyControls; supplies?: Supplies;
     weapons?: Record<string,string>; chooseWeapon?: (id: string, weapon: string) => void;
     promotions: string[]; togglePromotion: (id: string) => void;
     level: number; setLevel: (level: number) => void;
@@ -137,7 +139,7 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
       weapon: side.weapons?.[sheet.id], equip: (id: string) => side.chooseWeapon?.(sheet.id, id),
       active: side.promotions.includes(sheet.id), toggle: () => levelChoice?.togglePromotion(sheet.id),
     };
-    return <UnitSheet choice={choice} member={sheet} level={side?.level} mods={original?.statMods} editor={editor}
+    return <UnitSheet supplies={enemy ? undefined : levelChoice?.supplies} choice={choice} member={sheet} level={side?.level} mods={original?.statMods} editor={editor}
       back={() => setSheet(null)} />;
   }
   function open(next: typeof picker) {
@@ -172,7 +174,9 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
         </div>;
       })}
       {state.units.filter(u => guests?.includes(u.id)).map(u => <p key={u.id}>Joining you: {u.name}</p>)}
-      <p className="party-hint">Tap a name to open that unit. Tap the box to bring them or leave them.</p>
+      <p className="party-hint">{enemy
+        ? "Tap a name to open that unit and change its focus or weapon. Tap the box to add or remove it."
+        : "Tap a name to open that unit. Tap the box to bring them or leave them."}</p>
     </section>
   );
   if (picker && levelChoice) return <main className="prepare">
@@ -213,10 +217,10 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
     </section>
     {levelChoice ? <LabPanels chosen={chosen} max={max} promotions={levelChoice.promotions}
       enemy={levelChoice.enemy} open={open} /> : list}
-    <section>
+    {levelChoice?.supplies ? <Stash left={levelChoice.supplies.left} /> : <section>
       <h2>Party bag</h2>
       <div className="supplies"><Icon name="items" />{bag.map(i => itemsById.get(i.id)!.name + " x" + i.count).join(", ") || "Empty"}</div>
-    </section>
+    </section>}
     <div className="actions"><button className="primary" onClick={() => { window.scrollTo(0, 0); start(); }}>
       <Icon name="flag" />To formation
     </button></div>

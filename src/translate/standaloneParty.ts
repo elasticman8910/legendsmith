@@ -1,4 +1,5 @@
 import { promoteUnit, promotionFor, qualifies, weaponsFor, type WeaponChoices } from "./promotions";
+import { equipItems, type Loadout } from "../engine/core/carriedItems";
 import { z } from "zod";
 import data from "../../data/test_party.json";
 import { createUnits, openingSide, statsAtLevel, type BattleState } from "../engine/core/battleState";
@@ -81,7 +82,7 @@ export function enemyFor(state: BattleState, level: number, saved?: unknown): En
 
 export function fieldLineup(state: BattleState, max: number, chosen: string[], level = 1,
   partyFocus: PartyFocus = {}, promotions: string[] = [], weapons: WeaponChoices = {},
-  enemy?: EnemyLineup): BattleState {
+  enemy?: EnemyLineup, slots?: Loadout): BattleState {
   const ids = lineupFor(state, max, chosen);
   const originals = new Map(state.units.filter(u => u.faction === "ally").map(u => [u.rosterRef, u]));
   const enemies = new Map(state.units.filter(u => u.faction === "enemy").map(u => [u.rosterRef, u]));
@@ -111,5 +112,5 @@ export function fieldLineup(state: BattleState, max: number, chosen: string[], l
     return { ...unit, level, stats, exactSpeed, hp: stats.hp, maxHp: stats.hp };
   }).map(unit => promoteUnit(unit, promotions, unit.faction === "ally" ? weapons : enemy?.weapons));
   const firstMover = opponents.length ? openingSide(units) : "ally";
-  return { ...state, units, firstMover, phase: firstMover };
+  return { ...state, units: state.stash ? equipItems(units, state.stash, slots) : units, firstMover, phase: firstMover };
 }

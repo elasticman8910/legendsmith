@@ -1,5 +1,6 @@
 import { bagSchema, type Bag } from "./itemRegistry";
 import { objectName, wasDefeated } from "./battleWords";
+import { counts } from "../engine/core/carriedItems";
 import { z } from "zod";
 import { isInBattle, type BattleState, type BattleUnit } from "../engine/core/battleState";
 import { loadRegistries } from "./registries";
@@ -153,8 +154,9 @@ export function summarizeBattle(state: BattleState): SummaryResult {
     if (stack) stack.count++;
     else used.push({ id: event.itemId, count: 1 });
   }
-  const inventory = state.bag.length || used.length
-    ? { schema_version: "1.2", items_used: used, items_left: state.bag }
+  const left = state.stash ? counts(state.units.flatMap(u => u.slots ?? [])) : state.bag;
+  const inventory = left.length || used.length
+    ? { schema_version: "1.2", items_used: used, items_left: left }
     : { schema_version: legacy ? "1.0" : "1.1" };
   const result = schema.safeParse({
     ...inventory,
