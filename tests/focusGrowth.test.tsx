@@ -87,7 +87,10 @@ test("a split applies only to the player, stays fixed as level changes and prese
   for (const level of [1,5,10,20,30,40]) {
     const { units } = fieldLineup(base, 4, [scout.id], level, split);
     const enemy = units.find(u => u.id === "enemy_scout")!;
-    expect(enemy).toMatchObject(statsAtLevel(scout, level));
+    const extra = level >= 22 ? 24 : level >= 13 ? 12 : 0;
+    const speed = 9 * (60 + 6 * (level - 1) + extra) / 60;
+    const unpromoted = statsAtLevel(scout, level);
+    expect(enemy).toMatchObject({ stats: { ...unpromoted.stats, speed: Math.round(speed) }, exactSpeed: speed });
     expect(units[0].exactSpeed).toBe(9 * (60 + 5 * (level - 1)) / 60);
     if (level === 40) expect(units[0]).toMatchObject({ stats: { attack: 68, speed: 38 }, exactSpeed: 38.25 });
   }

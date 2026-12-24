@@ -1,3 +1,4 @@
+import { holdsFast, markAttacker, withoutGuard } from "./treeCombat";
 import { normalForm, ownerOf } from "./creatures";
 import { atIllusion, breakIllusions, isTrickster } from "./ice";
 import { inAttackRange, inLine, lineTiles } from "./thrust";
@@ -105,8 +106,13 @@ export function attackUnitById(state: BattleState, attackerId: string, aimedId: 
       if (damage === undefined) continue;
       const hit = next.units.find(u => u.id === result.hit.id)!;
       const extra = second ? {} : extras(result);
+      const remaining = hit.hp - damage - (extra.fireDamage ?? 0);
+      const held = holdsFast(hit, remaining);
+      if (!held) delete extra.holdFast;
+      else extra.holdFast = true;
+      const targetHpAfter = held ? 1 : Math.max(0, remaining);
       next = applyHit(next, attackerId, hit.id, { ...extra, hit, damage, friendly: result.friendly,
-        defeats: result.defeats, targetHpAfter: Math.max(0, hit.hp - damage - (extra.fireDamage ?? 0)) });
+        defeats: !targetHpAfter, targetHpAfter });
     }
   }
   return spendAction(next, attackerId, preview.hit);
@@ -121,8 +127,10 @@ export function damagedUnit(state: BattleState, hit: BattleUnit, hp: number): Ba
 }
 
 // Consume a ward on contact, including a stopped shot. Resolve retaliation before checking goals.
-export function struckUnit(state: BattleState, impact: Impact) {
+export function struckUnit(state: BattleState, impact: Impact, source: string) {
   const next = damagedUnit(state, impact.hit, impact.targetHpAfter);
+  markAttacker(next, source);
+  if (impact.holdFast) next.holdFastUsed = true;
   if (impact.melt) delete next.chill;
   if (impact.chillHits) next.chill = Math.min(3, (next.chill ?? 0) + impact.chillHits);
   if (next.elementalShield) delete next.elementalShield;
@@ -135,7 +143,14 @@ export function afterImpacts(state: BattleState, attackerId: string, impacts: Im
   if (!burn && !spent) return state;
   const units = state.units.map(unit => {
     if (unit.id !== attackerId) return unit;
-    const next = burn ? damagedUnit(state, unit, Math.max(0, unit.hp - burn)) : { ...unit };
+    let hp = unit.hp;
+    let held = false;
+    for (const hit of impacts) {
+      hp -= hit.burn ?? 0;
+      if (hit.burnHeld) { hp = 1; held = true; }
+    }
+    const next = burn ? damagedUnit(state, unit, Math.max(0, hp)) : { ...unit };
+    if (held) next.holdFastUsed = true;
     if (burn) delete next.chill;
     if (spent) delete next.fireCharge;
     return next;
@@ -160,7 +175,9 @@ export function dealDamage(state: BattleState, attackerId: string, aimedId: stri
 function applyHit(state: BattleState, attackerId: string, aimedId: string,
   preview: ReturnType<typeof hitResult>, skill?: Skill): BattleState {
   const { damage, targetHpAfter, hit } = preview;
-  const updated = struckUnit(state, preview);
+  let updated = struckUnit(state, preview, attackerId);
+  if (skill?.break_guard) updated = withoutGuard(updated);
+  if (skill?.pin && targetHpAfter) updated.pinned = true;
   if (!preview.stopped && skill?.sunder) updated.sunderedUntil = state.phase;
   const push = !preview.stopped && skill?.push && targetHpAfter > 0
     ? pushPlan(state, state.units.find(u => u.id === attackerId)!, hit) : null;
@@ -203,7 +220,7 @@ export function spendAction(state: BattleState, attackerId: string, aim: Tile, a
     ? { ...attacker.cooldowns, [action.id]: action.cooldown } : attacker.cooldowns;
   const units = state.units.map(unit => unit === attacker
     ? { ...unit, facing: faceToward(unit, aim, unit.facing), cooldowns, hasAttacked: true, hasActed: finished, movedFrom: null,
-      ...(guard && isInBattle(attacker) && { shield: { fraction: guard, priorFacing: unit.facing } }),
+      ...(guard && isInBattle(attacker) && { shield: { strike: true as const, fraction: guard, priorFacing: unit.facing } }),
       ...(unit.recovery && { recovery: undefined }),
       ...(!action && unit.iced && { iced: undefined }),
       ...(!action && unit.stealth && { stealth: { ...unit.stealth, bonus: 0 } }) }

@@ -1,3 +1,4 @@
+import type { PartySteps } from "../translate/classTree";
 import type { Loadout } from "../engine/core/carriedItems";
 import type { EnemyLineup } from "../translate/standaloneParty";
 import type { PartyFocus } from "../engine/core/focus";
@@ -73,9 +74,10 @@ export function loadStandaloneLineup(id: string): unknown {
   }
 }
 
-export function saveStandaloneLineup(id: string, chosen: string[], level = 1, focus?: PartyFocus, promotions?: string[], weapons?: Record<string, string>, enemy?: EnemyLineup, slots?: Loadout) {
+export function saveStandaloneLineup(id: string, chosen: string[], level = 1, focus?: PartyFocus, promotions?: string[], weapons?: Record<string, string>,
+  enemy?: EnemyLineup, slots?: Loadout, steps?: PartySteps) {
   try {
-    localStorage.setItem(`legendsmith:lineup:${id}`, JSON.stringify({ lineup: chosen, level, focus, promotions, weapons, enemy, slots }));
+    localStorage.setItem(`legendsmith:lineup:${id}`, JSON.stringify({ lineup: chosen, level, focus, promotions, weapons, enemy, slots, steps }));
   } catch {
     // Storage is optional. Start the battle with the in-memory selection.
   }

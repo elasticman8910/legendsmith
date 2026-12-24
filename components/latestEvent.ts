@@ -26,6 +26,12 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
     if (entry.type !== "attack" && entry.type !== "cast") break;
     const hits = entry.type === "attack" ? [entry] : entry.hits;
     const who = name(entry.type === "attack" ? entry.attackerId : entry.casterId);
+    const held = hits.filter(h => h.holdFast).map(h => name(h.targetId));
+    if (hits.some(h => h.burnHeld)) held.push(who);
+    if (held.length) {
+      const followUp = entry.type === "attack" && entry.holdFast && !entry.targetHpAfter && entry.secondDamage;
+      return held.join(", ") + " triggered Hold Fast at 1 HP" + (followUp ? " · Downed by the next hit" : "");
+    }
     if (entry.type === "cast" && entry.path) {
       const sword = entry.hits.find(h => h.sword);
       const amounts = entry.hits.filter(h => !h.sword).map(h => objectName(name(h.targetId)) +

@@ -1,3 +1,4 @@
+import { holdsFast, retaliate, withoutGuard } from "./treeCombat";
 import { frontTiles, rearTiles } from "./facing";
 import type { BattleUnit, ImpactExtras, Tile } from "./battleState";
 import { skillRules, type Skill } from "../../translate/skillRegistry";
@@ -90,12 +91,14 @@ function applyShield(target: BattleUnit, base: number, fraction: number) {
 
 export type Impact = ImpactExtras & {
   hit: BattleUnit; damage: number; targetHpAfter: number; defeats: boolean; friendly: boolean;
+  retaliate?: number;
   secondDamage?: number; unshieldedDamage?: number;
 };
 
 export function extras(hit: ImpactExtras): ImpactExtras {
   const { stopped, burn, fireDamage, melt, burnMelt, iceDamage, secondIceDamage, chillHits } = hit;
-  return { ...(stopped && { stopped }), ...(burn && { burn }), ...(fireDamage && { fireDamage }),
+  return { ...(hit.holdFast && { holdFast: true }), ...(hit.burnHeld && { burnHeld: true }),
+    ...(stopped && { stopped }), ...(burn && { burn }), ...(fireDamage && { fireDamage }),
     ...(melt && { melt }), ...(burnMelt && { burnMelt }), ...(iceDamage && { iceDamage }),
     ...(secondIceDamage && { secondIceDamage }), ...(chillHits && { chillHits }) };
 }
@@ -123,8 +126,13 @@ function firstHit(user: BattleUnit, hit: BattleUnit, damage: number, contact: Sk
   const melt = !stopped && (fire || user.fireCharge) ? (hit.chill ?? 0) * 50 : 0;
   const fireDamage = user.fireCharge && !stopped ? magicHit(user, hit, fire ? 0 : melt / 100, fireShare) : undefined;
   if (stopped) damage = 0;
-  const targetHpAfter = Math.max(0, hit.hp - damage - (fireDamage ?? 0));
+  const remaining = hit.hp - damage - (fireDamage ?? 0);
+  const holdFast = holdsFast(hit, remaining);
+  const targetHpAfter = holdFast ? 1 : Math.max(0, remaining);
+  const bonus = retaliate(user, hit);
   return { hit, damage, targetHpAfter, defeats: !targetHpAfter, friendly: hit.faction === user.faction,
+    ...(bonus && { retaliate: bonus }), ...(holdFast && { holdFast: true }),
+    ...(burn && holdsFast(user, user.hp - burn) && { burnHeld: true }),
     ...extras({ stopped, burn, fireDamage, melt, burnMelt }) };
 }
 
@@ -133,15 +141,18 @@ export function orderedImpacts(user: BattleUnit, targets: BattleUnit[],
   strike: (source: BattleUnit, target: BattleUnit) => Impact) {
   return targets.map(target => {
     const result = strike(user, target);
-    if (result.burnMelt) user = { ...user, chill: undefined };
+    if (result.burn) user = { ...user, chill: undefined, hp: result.burnHeld ? 1 : user.hp - result.burn,
+      holdFastUsed: result.burnHeld || user.holdFastUsed };
     return result;
   });
 }
 
 export function skillImpact(user: BattleUnit, hit: BattleUnit, effect: DamageEffect, aim: Tile = hit,
-  contact?: Skill["contact"], element?: Skill["element"]): Impact {
-  const base = Math.round(damageBeforeChannel(user, hit, effect) * (1 + rearBonus(user, hit, aim)));
-  const fraction = "magic" in effect ? 1 : shieldFraction(user, hit, aim);
+  contact?: Skill["contact"], element?: Skill["element"], breakGuard = false): Impact {
+  const defense = breakGuard ? withoutGuard(hit) : hit;
+  const bonus = rearBonus(user, hit, aim) + retaliate(user, hit);
+  const base = Math.round(damageBeforeChannel(user, defense, effect) * (1 + bonus));
+  const fraction = "magic" in effect ? 1 : shieldFraction(user, defense, aim);
   const fire = element === "fire";
   const damage = applyShield(hit, fire ? Math.round(base * (1 + (hit.chill ?? 0) / 2)) : base, fraction);
   const comparison = fraction < 1 ? { unshieldedDamage: applyChannelPenalty(hit, base) } : {};
@@ -154,7 +165,7 @@ export function secondHitStrength(speed: number, targetSpeed: number) {
 
 export function hitResult(attacker: BattleUnit, target: BattleUnit, secondHit = false, aim: Tile = target) {
   const fraction = attacker.attackType === "magic" ? 1 : shieldFraction(attacker, target, aim);
-  const bonus = rearBonus(attacker, target, aim) +
+  const bonus = rearBonus(attacker, target, aim) + retaliate(attacker, target) +
     (attacker.stealth && !attacker.stealth.hidden ? attacker.stealth.bonus : 0);
   const result = strikes(attacker, target, secondHit, fraction, bonus);
   if (fraction === 1) return result;
@@ -178,7 +189,9 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
     if (magic) first.chillHits = 1;
     else {
       first.iceDamage = magicHit(attacker, target, bonus, iceShare);
-      first.targetHpAfter = Math.max(0, first.targetHpAfter - first.iceDamage);
+      const remaining = first.targetHpAfter - first.iceDamage;
+      if (!first.holdFast && holdsFast(target, remaining)) first.holdFast = true;
+      first.targetHpAfter = first.holdFast ? 1 : Math.max(0, remaining);
       first.defeats = !first.targetHpAfter;
     }
   }
@@ -198,6 +211,9 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
     const ice = Math.round(scaled * iceShare);
     if (ice > 0) first.secondIceDamage = applyChannelPenalty(target, Math.round(ice * (1 + bonus)));
   }
-  const targetHpAfter = Math.max(0, first.targetHpAfter - secondDamage - (first.secondIceDamage ?? 0));
+  const remaining = first.targetHpAfter - secondDamage - (first.secondIceDamage ?? 0);
+  const saved = !first.holdFast && holdsFast(target, remaining);
+  const targetHpAfter = saved ? 1 : Math.max(0, remaining);
+  if (saved) first.holdFast = true;
   return { ...first, secondDamage, targetHpAfter, defeats: targetHpAfter === 0 };
 }

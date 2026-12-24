@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.21",
+  "schema_version": "1.22",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -277,6 +277,30 @@
       "element": "ice", "contact": "ranged", "summoner_cost": 0.1, "chill": 1,
       "effect": { "type": "damage", "magic": true, "power": 0, "multiplier": 0.75 },
       "presentation": { "pose": "cast", "effects": [{"type": "burst", "color": "arcane"}] }
+    },
+    {
+      "id": "retaliate", "name": "Retaliate",
+      "description": "Deal 25% more damage to units that hit you since your last turn ended.",
+      "range": 0, "effect": { "type": "retaliate", "bonus": 0.25 }
+    },
+    {
+      "id": "shieldbreaker", "name": "Shieldbreaker",
+      "description": "Strike through shields and break physical protections · range 1",
+      "range": 1, "requires": ["sword"], "contact": "melee", "break_guard": true,
+      "effect": { "type": "damage", "bonus": 0 }, "cooldown": 2,
+      "presentation": { "pose": "strike", "effects": [{"type": "burst", "color": "steel"}] }
+    },
+    {
+      "id": "hold_fast", "name": "Hold Fast",
+      "description": "Survive the first lethal blow with 1 HP, once per battle.",
+      "range": 0, "effect": { "type": "hold_fast" }
+    },
+    {
+      "id": "pin", "name": "Pin",
+      "description": "Deal 75% damage and stop movement through the target’s next turn.",
+      "range": 1, "contact": "melee", "pin": true,
+      "effect": { "type": "damage", "fraction": 0.75 }, "cooldown": 2,
+      "presentation": { "pose": "strike", "effects": [{"type": "burst", "color": "steel"}] }
     }
   ]
 }

@@ -8,6 +8,7 @@ import { endChannel } from "./channel";
 const statusEffects = [
   { field: "silencePhases", disposition: "harmful", name: "Silence" },
   { field: "sunderedUntil", disposition: "harmful", name: "Sunder" },
+  { field: "pinned", disposition: "harmful", name: "Pinned" },
   { field: "chill", disposition: "harmful", name: (u: BattleUnit) => chillNames[u.chill!] },
   { field: "fortifyBonus", disposition: "helpful", name: "Fortify" },
   { field: "sanctuary", disposition: "helpful", name: "Sanctuary" },
@@ -76,6 +77,8 @@ export function clearOnFall(state: BattleState) {
     if (unit.recovery || unit.stealth || unit.shield || unit.confronting) {
       state = { ...state, units: state.units.map(u => u.id === unit.id ? { ...u, recovery: undefined, stealth: undefined, shield: undefined, confronting: undefined } : u) };
     }
+    if (unit.pinned || unit.marks) state = { ...state, units: state.units.map(u => u.id === unit.id
+      ? { ...u, pinned: undefined, marks: undefined } : u) };
     if (unit.channel) state = endChannel(state, unit.id, "caster_down");
     if (unit.silencePhases) state = clearSilence(state, unit.id);
   }

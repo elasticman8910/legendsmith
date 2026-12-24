@@ -1,5 +1,7 @@
 "use client";
 
+import { ClassTree, type TreeEditor } from "./ClassTree";
+import { earned } from "../src/translate/classTree";
 import { ItemSlots, Stash, type Supplies } from "./ItemSlots";
 import Link from "next/link";
 import { useState } from "react";
@@ -27,7 +29,8 @@ type Row = {
   locked?: boolean; protagonist?: boolean; character?: string;
 };
 
-export function UnitSheet({ member, supplies, level, mods, editor, choice, back }: {
+export function UnitSheet({ member, supplies, level, mods, editor, choice, tree, back }: {
+  tree?: TreeEditor;
   supplies?: Supplies; editor?: FocusEditor; choice?: PromotionChoice;
   member: Row; level?: number; mods?: BattleUnit["statMods"]; back: () => void;
 }) {
@@ -38,9 +41,10 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, back 
   const role = classes.get(member.unit)!;
   const base = choice && role.weapons;
   const weapon = base && promotionWeapon(base, promoted, choice.weapon);
-  const grown = statsAtLevel(role, level ?? 1, mods, editor?.focus, weapon).stats;
+  const gains = earned(promoted, level ?? 1, promoted && tree?.steps[promoted.key]);
+  const grown = statsAtLevel(role, level ?? 1, mods, editor?.focus, weapon, gains.stats).stats;
   const { move, range, ...stats } = grown;
-  const skills = [...role.skills, ...(promoted?.skills ?? []).map(s => s.id)];
+  const skills = [...role.skills, ...(promoted?.skills ?? []).map(s => s.id), ...gains.skills.map(s => s.id)];
   return <main className="prepare">
     <header>
       <button onClick={back}><Icon name="back" />{choice?.enemy ? "Enemy" : "Prepare"}</button>
@@ -67,6 +71,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, back 
       </section>
       : <FocusPicker {...editor} preset={role.focus} />)}
     {choice && level && <PromotionPanel id={member.unit} stats={grown} level={level} choice={choice} />}
+    {promoted && level && <ClassTree rule={promoted} level={level} base={role.stats} editor={tree} />}
     {base && weapon && <WeaponPanel weapon={weapon} equipment={role.equipment} options={[...base, ...(promoted?.weapons ?? [])]}
       hybrid={promoted?.hybrid} equip={choice.equip} />}
     {supplies && <ItemSlots supplies={supplies} id={member.id} />}
@@ -106,7 +111,7 @@ export default function Prepare({ story, save, screen, battle, start }: Props) {
 
 type ViewProps = {
   levelChoice?: {
-    enemy: EnemyControls; supplies?: Supplies;
+    enemy: EnemyControls; supplies?: Supplies; tree?: TreeEditor;
     weapons?: Record<string,string>; chooseWeapon?: (id: string, weapon: string) => void;
     promotions: string[]; togglePromotion: (id: string, key?: string) => void;
     level: number; setLevel: (level: number) => void;
@@ -139,7 +144,7 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
       weapon: side.weapons?.[sheet.id], equip: (id: string) => side.chooseWeapon?.(sheet.id, id),
       active: !!promotion, promotion, toggle: (key?: string) => levelChoice?.togglePromotion(sheet.id, key),
     };
-    return <UnitSheet supplies={enemy ? undefined : levelChoice?.supplies} choice={choice} member={sheet} level={side?.level} mods={original?.statMods} editor={editor}
+    return <UnitSheet tree={enemy ? undefined : levelChoice?.tree} supplies={enemy ? undefined : levelChoice?.supplies} choice={choice} member={sheet} level={side?.level} mods={original?.statMods} editor={editor}
       back={() => setSheet(null)} />;
   }
   function open(next: typeof picker) {

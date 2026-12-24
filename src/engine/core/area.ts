@@ -134,7 +134,7 @@ export function resolveArea(state: BattleState, user: BattleUnit, skill: Skill, 
     ...(plan?.stoppedBy && { stoppedBy: plan.stoppedBy.id }),
     hits: hits.map(impact => {
       const { hit, damage, targetHpAfter } = impact;
-      const next = struckUnit(state, impact);
+      const next = struckUnit(state, impact, casterId);
       updates.set(hit.id, next);
       return { ...extras(impact), targetId: hit.id, damage, targetHpAfter, defeated: next.defeated,
         ...(hit.downCount !== next.downCount && { downCount: next.downCount }) };
@@ -158,12 +158,13 @@ function charge(state: BattleState, user: BattleUnit, plan: PathPlan, updates: M
   const target = plan.target && updates.get(plan.target.id);
   if (!target || !isInBattle(target)) return;
   const sword = hitResult(moved, target, false);
-  const next = struckUnit(state, sword);
+  const next = struckUnit(state, sword, user.id);
   updates.set(target.id, next);
-  event.hits.push({ sword: true, targetId: target.id, damage: sword.damage,
+  event.hits.push({ ...extras(sword), sword: true, targetId: target.id, damage: sword.damage,
     targetHpAfter: next.hp, defeated: next.defeated,
     ...(target.downCount !== next.downCount && { downCount: next.downCount }) });
   const fire = hits.find(h => h.hit.id === target.id)!;
+  if (sword.holdFast) fire.holdFast = true;
   fire.secondDamage = sword.damage;
   fire.targetHpAfter = next.hp;
   fire.defeats = sword.defeats;

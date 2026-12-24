@@ -3,6 +3,7 @@ import type { BattleState, BattleUnit, Tile } from "./battleState";
 export const chillNames = ["", "Chilled", "Frostbound", "Frozen"];
 
 export function moveLeft(unit: BattleUnit, stacks = unit.chill ?? 0) {
+  if (unit.pinned) return 0;
   const move = unit.stats.move;
   const limit = stacks >= 2 ? 0 : stacks ? Math.max(1, Math.floor(move / 2)) : move;
   return Math.max(0, limit - (unit.iceMove ?? 0));

@@ -1,5 +1,5 @@
 import { committedGroup, groupId } from "./creatures";
-import { exactStat, growingStats, growthStep, validFocus, type Focus } from "./focus";
+import { exactStat, growingStats, growthStep, statStep, validFocus, type Focus, type Stat } from "./focus";
 import { faceOpponents, type Facing } from "./facing";
 import { advanceChannels, finishUnusedTurns, finishWait, type Channel, type ChannelEvent } from "./channel";
 import { startStatuses, endStatuses, type StatusEvent } from "./status";
@@ -55,7 +55,10 @@ export type BattleUnit = {
   fortifyBonus?: number;
   castFortify?: boolean;
   confronting?: { priorFacing: Facing };
-  shield?: { holding?: boolean; fraction: number; priorFacing: Facing };
+  marks?: string[];
+  pinned?: true;
+  holdFastUsed?: true;
+  shield?: { strike?: true; holding?: boolean; fraction: number; priorFacing: Facing };
   stealth?: { hidden: boolean; bonus: number };
   // An entry blocks this phase. Its value counts additional unavailable own turns.
   cooldowns: Record<string, number>;
@@ -75,6 +78,8 @@ export type BattleUnit = {
 };
 
 export type ImpactExtras = {
+  holdFast?: true;
+  burnHeld?: true;
   stopped?: boolean;
   burn?: number;
   fireDamage?: number;
@@ -166,14 +171,14 @@ export function openingSide(units: BattleUnit[]) {
 type ClassLine = Pick<Roster["units"][number], "stats" | "focus" | "weapons" | "equipment">;
 
 export function statsAtLevel(entry: ClassLine, level: number, mods?: BattleUnit["statMods"], focus: Focus | undefined = entry.focus,
-  weapon = entry.weapons && equipped(entry.weapons)) {
+  weapon = entry.weapons && equipped(entry.weapons), steps: readonly Stat[] = []) {
   if (!Number.isInteger(level) || level < 1 || level > 40) {
     throw new RangeError("Level must be a whole number from 1 to 40.");
   }
   if (focus && (!entry.focus || !validFocus(focus))) throw new RangeError("Invalid focus.");
   const exact = { ...entry.stats, move: equippedMove(entry.stats.move, weapon, entry.equipment) };
   for (const key of growingStats) {
-    const total = (level - 1) * growthStep(key, focus);
+    const total = (level - 1) * growthStep(key, focus) + statStep * steps.filter(stat => stat === key).length;
     exact[key] = exactStat(entry.stats[key], total);
   }
   const stats = { ...exact };

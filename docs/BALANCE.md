@@ -132,7 +132,10 @@ Some classes get an extra button beside Wait. These are not abilities and have n
 ## Promotion
 
 - **First promotion from level 10.** In The Proving Ground the player can choose any one promotion whose level and shown stats are met, or wait. Undo before choosing another. Enemies take only their pure promotion.
-- A later mastery tier around level 25 is the Lead's suggestion. The Director said to start with level 10 and go from there.
+- **Promoted growth in The Proving Ground.** After qualifying without tree bonuses, a promoted unit receives each reached step. At 13 and 22 add 20% of the starting class's level-one stat each time, keeping fractions until final rounding. Pure promotions, including enemies, gain their main stat. Hybrids pick either qualifying stat independently each time and default to their starting class's main stat.
+- **Knight.** At 16 Retaliate adds 25 percentage points on all hits against each unit that struck the Knight since its last turn ended, including stopped hits. At 19 Shieldbreaker makes a single adjacent sword strike ignoring and then removing Raise Shield, Guarded Strike's shield, Hold the Line, Confront, Fortify and Aegis. Elemental Shield still reacts.
+- **Sentinel.** At 16 Hold Fast survives the first lethal hit of the battle at 1 HP, even from an ally or reflected damage. The next blow can finish it. At 19 Pin deals 75% of an adjacent physical strike and blocks voluntary movement through the victim's next turn. Dispel clears Pin. Pushes and stationary actions still work.
+- Both level 19 skills have cooldown 2. Other level 16 and 19 grants are unavailable. Level 25 stays locked.
 - **Hybrids cross over.** A pair of stats gives the same promoted class whichever starter the unit began as (15 possible pairs). A unit keeps the skills from its starter tree and gains the promoted class's tree. Hybrids are balanced classes with modest abilities.
 - The Director wants to design all of the promoted classes.
 
@@ -168,7 +171,7 @@ Rejected along the way: a push on the axe (it moved to Shield Bash), and two ear
 | Magic + Resistance | Sage | **Dispel** clears harmful effects on allies, helpful effects on enemies and ice illusions. | Level 10. Mage needs Magic 33 and Resistance 11. Acolyte needs Resistance 16 and Magic 28. |
 | Magic + HP | Summoner | **Summon** spends half maximum HP to bind a Fire or Ice creature. | Level 10. Mage needs Magic 33 and HP 88. Monk needs HP 155 and Magic 28. |
 
-Variants follow the same requirements. The two-stat focus for a pair meets both thresholds at level 10. Promotion keeps stats, weapon and starting skills. A Fighter keeps Sweep, a Monk keeps Recovery, an Acolyte keeps Mend, a Mage keeps Flame Cross and only a Guard keeps Shield Bash and the Raise Shield choice. Expiring a shield or Confront never skips Recovery or a Stealth reveal.
+Variants follow the same requirements. The two-stat focus for a pair meets both thresholds at level 10. Promotion itself keeps base stats, weapon and starting skills. Reached stat steps apply separately. A Fighter keeps Sweep, a Monk keeps Recovery, an Acolyte keeps Mend, a Mage keeps Flame Cross and only a Guard keeps Shield Bash and the Raise Shield choice. Expiring a shield or Confront never skips Recovery or a Stealth reveal.
 
 Aegis and Elemental Shield use the action with cooldown 1. A Guard starter may still finish with Raise Shield.
 

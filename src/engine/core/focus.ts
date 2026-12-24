@@ -8,6 +8,9 @@ export function validFocus(focus: Focus) {
     && focus.every(stat => growingStats.includes(stat));
 }
 
+// One promoted stat step adds 20% of the original value, in sixtieths.
+export const statStep = 12;
+
 // Each level contributes whole sixtieths of the original class value.
 export function growthStep(stat: Stat, focus: Focus = []) {
   if (!focus.includes(stat)) return 4;

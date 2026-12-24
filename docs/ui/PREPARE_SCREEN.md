@@ -53,6 +53,12 @@ The Proving Ground uses `reference/promotion-mockup.html`, tabs A–D. All six c
 - Archmage requires level 10 and Magic 35 and gains Firestorm. Priest requires level 10 and Resistance 17 and gains Sanctuary. Speed Mage and Magic Acolyte use those same checks.
 - Dropping below a requirement removes the promotion immediately. Start battle remembers choices with the lineup. Enemy chips show promotions at the selected level.
 
+### Tree
+
+Show the Tree between Promotion and Weapon only on promoted sheets. Each row shows its level and Reached or Locked. Level 10 lists the signature grants. Levels 16 and 19 show the passive and second skill with descriptions when reached. Only Knight and Sentinel have these grants so far. Use “Not yet available” for missing grants and keep Final form locked at 25.
+
+At levels 13 and 22, pure classes show their automatic increase. Each reached hybrid row has two separate stat buttons at least 44px tall. Highlight the selected one and update the stats above immediately. Button amounts round 20% of the starting stat for display. The total includes the exact increase before rounding, so the visible change can differ by one. Level 20 opens one choice and levels 30 and 40 open both. Default each to the starter's pure stat and remember choices with the lineup. Earlier saves use these defaults. Undoing or losing the promotion removes its choices.
+
 ## Weapon
 
 A Battlemage (BM) can choose Sword or Staff. Show both in one row, with the starting weapon selected on first promotion. A Fighter starts with Sword and a Mage with Staff. The note below the buttons explains the charge or the stationary line of Fire. Refresh Move, Range and Skills immediately. Display “Needs the sword” for a Fighter’s unavailable Sweep. A Mage keeps Flame Cross, with “range 4” on a staff or “adjacent squares” on a sword. Both have Spellstrike. Remember the choice per unit at battle start and clear it if the promotion is undone or lost.

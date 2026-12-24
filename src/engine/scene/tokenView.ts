@@ -159,6 +159,7 @@ export class TokenView implements BoardView {
     forming: boolean, clocks: Tile[], direction?: Facing) {
     if (this.area) highlightArea(ctx, this.area);
     this.kit.draw(ctx, true);
+    const marks = state.units.find(u => u.id === state.selectedUnitId)?.marks;
     for (const unit of state.units.filter(onBoard)) {
       const finished = unit.faction === state.phase && unit.hasActed;
       const inspected = unit.id === inspection;
@@ -187,6 +188,22 @@ export class TokenView implements BoardView {
       });
       const clockHere = clocks.some(c => c.column === unit.column && c.row === unit.row);
       if (!pose?.tip) drawNotch(notches, previewing ? { ...unit, facing: direction } : unit, unit, clockHere, opacity);
+      if (unit.pinned || marks?.includes(unit.id)) atTile(ctx, unit, () => {
+        ctx.lineWidth = 7;
+        ctx.strokeStyle = "#131620";
+        if (unit.pinned) {
+          const pin = new Path2D("M7 10H39L32 30L23 44L14 30Z");
+          ctx.fillStyle = "#99e2ff";
+          ctx.stroke(pin);
+          ctx.fill(pin);
+        }
+        if (marks?.includes(unit.id)) {
+          const arrows = new Path2D("M76 10L88 10L100 24L88 38H76L88 24Z M94 10H106L118 24L106 38H94L106 24Z");
+          ctx.fillStyle = "#ffce72";
+          ctx.stroke(arrows);
+          ctx.fill(arrows);
+        }
+      });
       if (unit.channel || unit.silencePhases) atTile(ctx, unit, () => {
         ctx.globalAlpha = opacity;
         badge(ctx, unit);
