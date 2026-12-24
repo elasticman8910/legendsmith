@@ -102,9 +102,9 @@ export function endChannel(state: BattleState, casterId: string, reason: Reason)
   return { ...state, units, log: [...state.log, event] };
 }
 
-export function finishWait(state: BattleState): BattleState {
+export function finishWait(state: BattleState, id: string): BattleState {
   const waited = { ...state, beforeWaitTick: undefined };
-  const result = finishUnitTurn(waited);
+  const result = finishUnitTurn(waited, id);
   // Undo must restore the marks and even a release triggered by this Wait.
   if (result !== waited && !result.outcome) {
     return { ...result, beforeWaitTick: { units: waited.units, log: waited.log } };
@@ -112,26 +112,40 @@ export function finishWait(state: BattleState): BattleState {
   return result;
 }
 
+// The same side's next phase always has a later turn number, whichever side opens.
+export function releasesOnFinish(state: BattleState, caster: BattleUnit) {
+  return !!caster.channel?.opponentTurns && caster.faction === state.phase && caster.channel.started < state.turn;
+}
+
+function countsCompletion(state: BattleState, caster: BattleUnit) {
+  return caster.channel?.opponentTurns && (caster.faction !== state.phase || releasesOnFinish(state, caster));
+}
+
 export function finishUnusedTurns(state: BattleState): BattleState {
   // End turn implicitly waits every remaining standing unit in board-list order.
-  if (state.units.some(u => u.channel?.opponentTurns && u.faction !== state.phase)) {
+  if (state.units.some(u => countsCompletion(state, u))) {
     for (const { id } of state.units) {
       const unit = state.units.find(u => u.id === id)!;
-      if (unit.faction === state.phase && !unit.hasActed && isInBattle(unit)) state = finishUnitTurn(state);
+      if (unit.faction === state.phase && !unit.hasActed && isInBattle(unit)) state = finishUnitTurn(state, id);
       if (state.outcome) return state;
     }
   }
   return state;
 }
 
-// A completion belongs to the active side. Only opposing countdowns see it.
-export function finishUnitTurn(state: BattleState): BattleState {
-  return advanceChannels(state, true);
+export function finishUnitTurn(state: BattleState, id: string): BattleState {
+  const unit = state.units.find(u => u.id === id)!;
+  if (!isInBattle(unit)) return state;
+  if (releasesOnFinish(state, unit)) {
+    const units = state.units.map(u => u === unit ? { ...u, hasAttacked: true, hasActed: true } : u);
+    state = { ...state, units };
+  }
+  return advanceChannels(state, id);
 }
 
-export function advanceChannels(state: BattleState, completion = false): BattleState {
-  const due = state.units.filter(u => u.channel && (completion
-    ? u.channel.opponentTurns && u.faction !== state.phase
+export function advanceChannels(state: BattleState, completedId?: string): BattleState {
+  const due = state.units.filter(u => u.channel && (completedId !== undefined
+    ? countsCompletion(state, u)
     : !u.channel.opponentTurns && u.faction === state.phase))
     .sort((a,b) => a.channel!.order - b.channel!.order);
   for (const { id } of due) {
@@ -139,19 +153,25 @@ export function advanceChannels(state: BattleState, completion = false): BattleS
     const user = state.units.find(u => u.id === id)!;
     const channel = user.channel;
     if (!channel) continue; // An earlier spell may have downed this caster.
-    if (channel.remaining > 1) {
+    if (channel.remaining > 1 && id !== completedId) {
       const next = { ...channel, remaining: channel.remaining - 1 };
       state = { ...state, units: state.units.map(u => u === user ? { ...u, channel: next } : u) };
       continue;
     }
-    const skill = user.skills.find(s => s.id === channel.skillId)!;
-    const centre = channelCentre(state, channel.target);
-    if (channel.target.kind === "unit" && skill.max_range !== undefined && distance(user, centre) > skill.max_range) {
-      state = endChannel(state, id, "fizzled");
-      continue;
-    }
-    state = endChannel(state, id, "resolved");
-    state = resolveArea(state, state.units.find(u => u.id === id)!, skill, centre, true).result;
+    state = releasePreview(state, user)?.result ?? endChannel(state, id, "fizzled");
   }
   return state;
+}
+
+// Remove vulnerability before computing hits, including when the caster is in the area.
+export function releasePreview(state: BattleState, user: BattleUnit) {
+  const channel = user.channel;
+  if (!channel) return null;
+  const skill = user.skills.find(s => s.id === channel.skillId)!;
+  const centre = channelCentre(state, channel.target);
+  if (channel.target.kind === "unit" && skill.max_range !== undefined && distance(user, centre) > skill.max_range) {
+    return null;
+  }
+  const released = endChannel(state, user.id, "resolved");
+  return resolveArea(released, released.units.find(u => u.id === user.id)!, skill, centre, true);
 }

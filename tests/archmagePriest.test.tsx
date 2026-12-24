@@ -156,14 +156,14 @@ test.each([false,true])("tracks the target to its last square (fled %s)", fled =
   expect(unit(landed,"scout").hp < unit(s,"scout").hp).toBe(!fled);
 });
 
-test("a channel can span phases without ticking for its caster or a downed foe", () => {
+test("the enemy phase finishes the count when only two allies are left", () => {
   const s = incoming(10);
   s.units = s.units.filter(u => u.faction === "enemy" || u.id === "scout" || u.id === "guard");
   const halfway = endPhase(endPhase(storm(s)));
   expect(channelMarks(halfway)[0].turns).toBe(2);
   const next = endPhase(halfway);
-  expect(channelMarks(next)[0].turns).toBe(2);
-  expect(endPhase(next).log.at(-1)).toMatchObject({type:"cast",released:true});
+  expect(channelMarks(next)).toEqual([]);
+  expect(next.log.at(-1)).toMatchObject({type:"cast",released:true,turn:halfway.turn});
 });
 
 test("changing facing to raise a shield counts once, attacking before moving only counts on finish", () => {

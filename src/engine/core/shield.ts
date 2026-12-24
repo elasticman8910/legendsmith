@@ -34,7 +34,7 @@ export function raiseShield(state: BattleState, facing: Facing, id = state.selec
     ...u, facing, ...stance, hasActed: state.phase === "enemy", cooldowns: { ...u.cooldowns, [skill.id]: cooldown },
   } : u);
   const raised = { ...state, units };
-  return state.phase === "ally" ? waitUnit(raised) : finishUnitTurn(raised);
+  return state.phase === "ally" ? waitUnit(raised) : finishUnitTurn(raised, unit.id);
 }
 
 export function shieldOnEnemyWait(state: BattleState, unit: BattleUnit) {

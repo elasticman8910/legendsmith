@@ -177,5 +177,5 @@ export function spendAction(state: BattleState, attackerId: string, aim: Tile, a
   if (!keepsWait && attacker.faction === "ally" && !finished && !result.outcome && reachableTiles(result, attackerId).length === 0) {
     return { ...waitUnit(result), undoableUnitId: null };
   }
-  return finished ? finishUnitTurn(result) : result;
+  return finished ? finishUnitTurn(result, attackerId) : result;
 }

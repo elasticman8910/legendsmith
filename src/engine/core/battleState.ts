@@ -280,7 +280,7 @@ export function waitUnitById(state: BattleState, id: string): BattleState {
   const ally = state.units.find(unit => unit.id === id);
   if (!ally || ally.faction !== "ally" || !isInBattle(ally) || ally.hasActed) return state;
   const units = state.units.map(unit => unit === ally ? { ...unit, hasActed: true } : unit);
-  return finishWait({ ...state, selectedUnitId: null, undoableUnitId: id, units });
+  return finishWait({ ...state, selectedUnitId: null, undoableUnitId: id, units }, id);
 }
 
 export function allAlliesFinished(state: BattleState) {
