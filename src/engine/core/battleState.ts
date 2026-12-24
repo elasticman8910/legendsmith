@@ -1,5 +1,6 @@
+import { checkVigils } from "./paladin";
 import { committedGroup, groupId } from "./creatures";
-import { exactStat, growingStats, growthStep, statStep, validFocus, type Focus, type Stat } from "./focus";
+import { exactStat, growingStats, growthStep, stepUnits, validFocus, type Focus, type Stat } from "./focus";
 import { faceOpponents, type Facing } from "./facing";
 import { advanceChannels, finishUnusedTurns, finishWait, type Channel, type ChannelEvent } from "./channel";
 import { startStatuses, endStatuses, type StatusEvent } from "./status";
@@ -49,6 +50,9 @@ export type BattleUnit = {
   silencePhases?: number;
   recovery?: number;
   aegis?: number;
+  aegisSources?: Record<string, number>;
+  judgment?: number;
+  vigil?: string;
   elementalShield?: boolean;
   fireCharge?: boolean;
   sanctuary?: number;
@@ -124,6 +128,7 @@ export type CastEvent = {
 };
 type BattleEvent =
   | ChannelEvent | StatusEvent | import("./creatures").CreatureEvent
+  | { type: "devotion"; turn: number; unitId: string; healed: number; targetId?: string; vigil?: string }
   | { type: "dispel"; turn: number; unitId: string; targetId?: string; square: Tile; removed: string[] }
   | CastEvent
   | AttackEvent
@@ -171,15 +176,16 @@ export function openingSide(units: BattleUnit[]) {
 type ClassLine = Pick<Roster["units"][number], "stats" | "focus" | "weapons" | "equipment">;
 
 export function statsAtLevel(entry: ClassLine, level: number, mods?: BattleUnit["statMods"], focus: Focus | undefined = entry.focus,
-  weapon = entry.weapons && equipped(entry.weapons), steps: readonly Stat[] = []) {
+  weapon = entry.weapons && equipped(entry.weapons), steps: readonly Stat[] = [], choices: readonly Stat[] = []) {
   if (!Number.isInteger(level) || level < 1 || level > 40) {
     throw new RangeError("Level must be a whole number from 1 to 40.");
   }
   if (focus && (!entry.focus || !validFocus(focus))) throw new RangeError("Invalid focus.");
   const exact = { ...entry.stats, move: equippedMove(entry.stats.move, weapon, entry.equipment) };
   for (const key of growingStats) {
-    const total = (level - 1) * growthStep(key, focus) + statStep * steps.filter(stat => stat === key).length;
-    exact[key] = exactStat(entry.stats[key], total);
+    const total = (level - 1) * growthStep(key, focus);
+    const count = steps.filter(stat => stat === key).length;
+    exact[key] = exactStat(entry.stats[key], total, stepUnits(entry.stats, key, choices) * count);
   }
   const stats = { ...exact };
   for (const key of Object.keys(stats) as (keyof typeof stats)[]) {
@@ -320,7 +326,7 @@ export function endPhase(state: BattleState): BattleState {
   if (state.outcome) return state;
   state = endStatuses(state);
   if (state.rules.defeat_rule === "downed") {
-    state = tickDowned(state);
+    state = checkVigils(tickDowned(state));
     if (state.outcome) return state;
   }
   const turnComplete = state.phase !== state.firstMover;

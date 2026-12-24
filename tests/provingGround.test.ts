@@ -285,6 +285,19 @@ function act(state: BattleState, [id, target, move]: Action) {
   let next: BattleState;
   if (typeof target !== "string") {
     next = castArea(state, id, id === "fighter" ? "sweep" : "flame_cross", { column: target[0], row: target[1] });
+  } else if (target.startsWith("judgment_strike ") || target.startsWith("mend ")) {
+    const [skill, victim] = target.split(" ");
+    const caster = state.units.find(u => u.id === id)!;
+    const patient = state.units.find(u => u.id === victim)!;
+    next = useSkill(state, skill, victim);
+    if (skill === "mend") {
+      expect(next.units.find(u => u.id === victim)!.hp).toBeGreaterThan(patient.hp);
+    } else {
+      if (!state.log.some(e => e.type === "attack" && e.skill === "Judgment Strike")) {
+        expect(caster.judgment).toBeGreaterThan(0);
+      }
+      expect(next.units.find(u => u.id === victim)!.hp).toBeLessThan(patient.hp);
+    }
   } else if (target.startsWith("spike ")) {
     const [, column, row] = target.split(" ").map(Number);
     next = castArea(state, id, "ice_spike", { column, row });
@@ -334,6 +347,13 @@ function act(state: BattleState, [id, target, move]: Action) {
   } else if (target.startsWith("cut ") || target.startsWith("slam ")) {
     const [skill, enemy] = target.split(" ");
     next = useSkill(state, skill === "cut" ? "sunder" : "body_slam", enemy);
+  } else if (target === "salts + devotion") {
+    next = useItem(state, "smelling_salts", "mage");
+    expect(next.log.slice(state.log.length)).toMatchObject([
+      {type:"item", targetId:"mage", hpAfter:57},
+      {type:"devotion", targetId:"mage", healed:9},
+    ]);
+    expect(next.units.find(u => u.id === "mage")!.hp).toBe(66);
   } else if (target.startsWith("revive ")) {
     const ally = target.slice(7);
     const fallen = state.units.find(u => u.id === ally)!;
@@ -393,6 +413,45 @@ test.each(routes)("winning route %# at $level $hybrid (Monk instead of Mage: $mo
   }
   expect(state).toMatchObject({ turn: turns.length, outcome: "victory" });
   if (level === 1) expect(state.units.flatMap(u => u.slots ?? []).filter(Boolean)).toEqual([]);
+});
+
+const paladins: { origin: string; formation: Square[]; turns: Action[][] }[] = [
+  { origin: "unit_guard", formation: [[5, 8], [2, 8], [2, 9], [5, 9]], turns: [
+    [["scout", "hide"], ["guard", "aegis guard"]],
+    [["mage", [4, 3], [4, 7]], ["guard", "raise"], ["fighter", "cut enemy_mage", [5, 4]]],
+    [["guard", "salts + devotion", [3, 7]], ["mage", "enemy_scout", [5, 8]], ["fighter", "enemy_scout", [4, 7]], ["scout", "enemy_scout", [4, 9]]],
+    [["mage", [5, 6], [6, 9]], ["guard", "judgment_strike enemy_guard", [3, 6]], ["fighter", "cut enemy_fighter", [5, 8]], ["scout", "enemy_fighter", [4, 7]]],
+    [["fighter", "revive mage", [5, 9]], ["mage", "enemy_monk"], ["scout", "enemy_monk", [6, 7]], ["guard", "aegis guard"]],
+    [["mage", [4, 8], [7, 7]], ["scout", "enemy_monk", [5, 7]], ["fighter", "cut enemy_monk"], ["guard", "judgment_strike enemy_monk", [4, 8]]],
+  ] },
+  { origin: "unit_acolyte", formation: [[6, 8], [2, 9], [5, 8], [4, 8]], turns: [
+    [["mage", [5, 1], [5, 5]]],
+    [["fighter", "enemy_monk", [6, 4]], ["unit_acolyte", "mend mage", [5, 6]], ["scout", "enemy_fighter", [2, 5]], ["mage", "enemy_mage", [4, 4]]],
+    [["fighter", "revive mage", [4, 5]], ["mage", [3, 4], [4, 6]], ["scout", "enemy_fighter", [2, 3]], ["unit_acolyte", "judgment_strike enemy_scout", [3, 6]]],
+    [["fighter", "cut enemy_monk", [5, 5]], ["unit_acolyte", "mend mage"], ["mage", "enemy_guard", [4, 4]], ["scout", "enemy_monk", [4, 6]]],
+    [["scout", "enemy_monk", [6, 6]], ["fighter", "enemy_monk"], ["mage", [4, 6], [6, 5]], ["unit_acolyte", "judgment_strike enemy_guard", [2, 5]]],
+  ] },
+];
+test.each(paladins)("level 20 Judgment Strike victory with $origin", ({origin,formation,turns}) => {
+  const team = ["unit_fighter",origin,"unit_scout","unit_class_mage"];
+  const initial = fieldLineup(base,4,team,20,{[origin]:["defense","resistance"]},
+    [team[0],origin+":paladin",team[2],team[3]],{},enemyFor(base,20));
+  let placing = openFormation(initial);
+  formation.forEach(([column,row],i) => {
+    const unit = placing.board.units[i];
+    if (unit.column !== column || unit.row !== row) placing = formationTap(formationTap(placing,unit),{column,row});
+  });
+  let state = startBattle(initial,placing)!;
+  for (const [i,actions] of turns.entries()) {
+    if (i) state = nextTurn(state);
+    for (const action of actions) state = act(state, action);
+  }
+  const strike = state.log.findIndex(e => e.type === "attack" && e.skill === "Judgment Strike");
+  expect(strike).toBeGreaterThan(-1);
+  if (origin === "unit_acolyte") {
+    expect(state.log.slice(0,strike).some(e => e.type === "heal" && e.skill === "Mend")).toBe(true);
+  }
+  expect(state).toMatchObject({outcome:"victory",turn:turns.length});
 });
 
 test.each([[1,5],[5,5],[10,4],[20,4],[30,4],[40,4]])("idle loss at level %i", (level, turn) => {

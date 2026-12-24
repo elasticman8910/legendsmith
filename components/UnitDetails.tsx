@@ -1,3 +1,4 @@
+import { devotionPercent, judgmentCap } from "../src/engine/core/paladin";
 import { creatures, ownerOf } from "../src/engine/core/creatures";
 import { moveLeft } from "../src/engine/core/ice";
 import { itemsById } from "../src/translate/itemRegistry";
@@ -22,6 +23,7 @@ export function CarriedItems({ unit }: { unit: BattleUnit }) {
 
 export function UnitDetails({ unit, inspecting, phase, actions, state }: Props) {
   const { attack, magic, speed, range } = unit.stats;
+  const percent = devotionPercent(unit);
   const showLevel = (unit.level ?? 1) > 1;
   const owner = state && unit.creature && ownerOf(state, unit);
   const bodies = state ? creatures(state, unit.id) : [];
@@ -48,6 +50,8 @@ export function UnitDetails({ unit, inspecting, phase, actions, state }: Props) 
       {unit.skills.some(s => s.effect.type === "retaliate") && <div>Retaliate · {state?.units
         .filter(target => unit.marks?.includes(target.id)).map(target => target.name).join(", ") || "No marks"}</div>}
       {unit.skills.some(s => s.effect.type === "hold_fast") && <div>Hold Fast · {unit.holdFastUsed ? "Used" : "Ready"}</div>}
+      {percent !== undefined && <div>Devotion · {Math.round(percent)}%</div>}
+      {unit.judgment !== undefined && <div>Judgment · {unit.judgment} / {judgmentCap(unit)}</div>}
       {unit.pinned && <div>Pinned · Cannot move</div>}
       {unit.iced && <div className="ice-note">Iced weapon · Next attack</div>}
       {unit.aegis && <div>Aegis · Def +{unit.aegis} · Res +{unit.aegis}</div>}

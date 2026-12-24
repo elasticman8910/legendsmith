@@ -135,6 +135,7 @@ export function SkillPanel(props: SkillPanelProps) {
   const removed = "break_guard" in preview.skill && preview.skill.break_guard && breaks(preview.hit);
   return <div className={`attack-preview single-preview skill-preview${preview.friendly ? " warning" : preview.damage ? "" : " help"}`} aria-live="polite">
     <SkillDetails {...props} />
+    {"judgment" in preview.skill && preview.skill.judgment && <div>Store +{props.user.judgment}</div>}
     {removed && <div>{removed.length ? "Breaks: " + removed.join(", ") : "Nothing to break"}</div>}
     {"pin" in preview.skill && preview.skill.pin && <div>Pins the target</div>}
     <BurnRow hits={[preview]} user={props.user} rule={props.state.rules.defeat_rule} />
@@ -235,6 +236,7 @@ export function DownPanel({ unit, state }: { unit: BattleUnit; state: BattleStat
   return (
     <div className="attack-preview fallen" aria-live="polite">
       <strong>{label(unit.name)} · Down · {count} {count === 1 ? "turn" : "turns"} left</strong>
+      {state.units.some(u => u.vigil === unit.id) && <div className="magic-note">Vigil · revives next turn</div>}
       <div>Facing {unit.facing}</div>
       <CarriedItems unit={unit} />
       {unit.faction === "ally"

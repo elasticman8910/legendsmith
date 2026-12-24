@@ -30,10 +30,10 @@ function clock(before: BattleState, scale = 1) {
   return { view, frame, scroll };
 }
 
-test("all 31 active entries validate before fallback and use named presentation effects", () => {
-  expect(data.schema_version).toBe("1.22");
-  const active = data.skills.filter(s => !["backstab", "hold_fast", "retaliate"].includes(s.effect.type));
-  expect(active).toHaveLength(31);
+test("all 32 active entries validate before fallback and use named presentation effects", () => {
+  expect(data.schema_version).toBe("1.23");
+  const active = data.skills.filter(s => !["backstab", "devotion", "hold_fast", "retaliate"].includes(s.effect.type));
+  expect(active).toHaveLength(32);
   for (const skill of active) {
     expect(presentationSchema.parse(skill.presentation)).toEqual(skill.presentation);
     expect(presentations.get(skill.id)).toEqual(skill.presentation);

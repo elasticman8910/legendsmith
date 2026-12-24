@@ -1,3 +1,4 @@
+import { stepUnits, type Stat } from "../src/engine/core/focus";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test, vi } from "vitest";
 import { ClassTree } from "../components/ClassTree";
@@ -54,7 +55,7 @@ test("stat steps use the starting class, including variants, with independent ov
   const step = { [key]: {13:"defense",22:"attack"} };
   const user = fieldLineup(base,4,[fighter],30,focus,[key],{},undefined,undefined,step).units[0];
   expect(user.stats.attack).toBe(Math.round(19 * 217 / 60));
-  expect(user.stats.defense).toBe(Math.round(6 * 217 / 60));
+  expect(user.stats.defense).toBe(Math.round((6 * 205 + 114) / 60));
   expect(eligiblePromotions({promotions:[key],steps:step},10,{unit_fighter:["attack"]},base)).toEqual([]);
   expect(treeSteps(knight,20).map(s=>s.reached)).toEqual([true,true,true,false]);
 });
@@ -78,7 +79,7 @@ test("all six rows, buttons only on reached choices, pure class placeholders and
   const render = (rule:typeof knight,level:number) => renderToStaticMarkup(
     <ClassTree level={level} rule={rule} base={classes.get(fighter)!.stats} editor={{steps:{},change:vi.fn()}} />);
   const html = render(knight,20);
-  for (const text of ["10 · Reached","Attack +4","Defense +1","Retaliate","Shieldbreaker","22 · Locked","25 · Locked"]) {
+  for (const text of ["10 · Reached","Attack +4","Defense +2","Retaliate","Shieldbreaker","22 · Locked","25 · Locked"]) {
     expect(html).toContain(text);
   }
   expect(html.match(/<button/g)).toHaveLength(2);
@@ -86,4 +87,41 @@ test("all six rows, buttons only on reached choices, pure class placeholders and
   const pure = render(selectedPromotion(fighter,[fighter])!,40);
   expect(pure.match(/Not yet available/g)).toHaveLength(2);
   expect(pure).not.toContain("<button");
+});
+
+const origins = [
+  ["unit_fighter", "knight", { attack:3.8, defense:1.9 }],
+  ["unit_guard", "knight", { defense:1.8, attack:3.2 }],
+  ["unit_guard", "sentinel", { defense:1.8, hp:12 }],
+  ["unit_monk", "sentinel", { hp:18, defense:1.8 }],
+  ["unit_guard", "paladin", { defense:1.8, resistance:1.2 }],
+  ["unit_acolyte", "paladin", { resistance:1.8, defense:1.2 }],
+  ["unit_class_mage", "runeknight", { magic:3.8, defense:1.9 }],
+  ["unit_guard", "runeknight", { defense:1.8, magic:3.2 }],
+  ["unit_fighter", "battlemage", { attack:3.8, magic:3.2 }],
+  ["unit_class_mage", "battlemage", { magic:3.8, attack:3.2 }],
+  ["unit_scout", "trickster", { speed:1.8, magic:3.2 }],
+  ["unit_class_mage", "trickster", { magic:3.8, speed:1.9 }],
+  ["unit_class_mage", "sage", { magic:3.8, resistance:1.9 }],
+  ["unit_acolyte", "sage", { magic:3.2, resistance:1.8 }],
+  ["unit_class_mage", "summoner", { magic:3.8, hp:10 }],
+  ["unit_monk", "summoner", { magic:3.2, hp:18 }],
+] as const;
+
+test.each(origins)("%s to %s balances both choices for either variant", (id,hybrid,expected) => {
+  const rule = selectedPromotion(id,[id+":"+hybrid])!;
+  const pair = rule.needs.stats.map(n => n.stat);
+  for (const roster of [id,rule.variant]) {
+    const entry = classes.get(roster)!;
+    for (const stat of pair) {
+      const amount = (expected as Partial<Record<Stat, number>>)[stat]!;
+      expect(stepUnits(entry.stats,stat,pair)/60).toBe(amount);
+      const choice = roster+":"+hybrid;
+      const saved = savedSteps({steps:{[choice]:{13:stat,22:stat}}},[choice]);
+      const unit = fieldLineup(base,4,[roster],30,{[roster]:pair},[choice],{},undefined,undefined,saved).units[0];
+      const exact = entry.stats[stat]*205/60 + amount*2;
+      expect(unit.stats[stat]).toBe(Math.round(exact));
+      if (stat==="speed") expect(unit.exactSpeed).toBeCloseTo(exact);
+    }
+  }
 });

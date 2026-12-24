@@ -1,3 +1,4 @@
+import { devotion } from "./paladin";
 import { endGroup, groupId, ownerOf } from "./creatures";
 import { canUseAction } from "./ice";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
@@ -125,7 +126,8 @@ function countsCompletion(state: BattleState, caster: BattleUnit) {
 
 export function finishUnusedTurns(state: BattleState): BattleState {
   // End turn implicitly waits every remaining standing unit in board-list order.
-  if (state.units.some(u => u.chill || u.pinned || u.marks || (u.creature && isInBattle(u)) || countsCompletion(state, u))) {
+  if (state.units.some(u => u.chill || u.pinned || u.marks || u.skills.some(s => s.effect.type === "devotion")
+    || (u.creature && isInBattle(u)) || countsCompletion(state, u))) {
     for (const { id } of state.units) {
       const unit = state.units.find(u => u.id === id)!;
       if (unit.faction === state.phase && !unit.hasActed && isInBattle(unit)) state = finishUnitTurn(state, id);
@@ -154,7 +156,7 @@ export function finishUnitTurn(state: BattleState, id: string): BattleState {
     const units = state.units.map(u => u.id === owner.id ? { ...u, hasAttacked: true, hasActed: true } : u);
     state = { ...state, units };
   }
-  return advanceChannels(state, owner.id);
+  return advanceChannels(devotion(state, unit), owner.id);
 }
 
 export function advanceChannels(state: BattleState, completedId?: string): BattleState {

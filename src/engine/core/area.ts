@@ -164,6 +164,7 @@ function charge(state: BattleState, user: BattleUnit, plan: PathPlan, updates: M
     targetHpAfter: next.hp, defeated: next.defeated,
     ...(target.downCount !== next.downCount && { downCount: next.downCount }) });
   const fire = hits.find(h => h.hit.id === target.id)!;
+  if (sword.prevented) fire.prevented = [...fire.prevented ?? [], ...sword.prevented];
   if (sword.holdFast) fire.holdFast = true;
   fire.secondDamage = sword.damage;
   fire.targetHpAfter = next.hp;

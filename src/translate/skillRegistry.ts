@@ -36,6 +36,7 @@ const skill = z.strictObject({
   push: z.literal(1).optional(),
   guard: z.number().positive().max(1).optional(),
   break_guard: z.literal(true).optional(),
+  judgment: z.literal(true).optional(),
   pin: z.literal(true).optional(),
   sunder: z.literal(true).optional(),
   silence: z.literal(true).optional(),
@@ -50,6 +51,7 @@ const skill = z.strictObject({
     z.strictObject({ type: z.literal("damage"), magic: z.literal(true), power: z.int().nonnegative(), multiplier: z.number().positive().optional() }),
     z.strictObject({ type: z.literal("damage"), fraction: z.number().positive().max(1) }),
     z.strictObject({ type: z.literal("heal"), scale: z.literal("magic") }),
+    z.strictObject({ type: z.literal("devotion"), fraction: z.number().positive().max(1) }),
     z.strictObject({ type: z.literal("hold_fast") }),
     z.strictObject({ type: z.literal("retaliate"), bonus: z.number().positive() }),
     z.strictObject({ type: z.literal("backstab"), bonus: z.number().positive() }),
@@ -71,6 +73,7 @@ const skill = z.strictObject({
 }).refine(s => !(s.weapon && s.requires), "Use one form of equipment requirement")
   .refine(s => !s.area || s.effect.type === "damage", "Only damage skills can have an area")
   .refine(s => !(s.effect.type === "aegis" || s.effect.type === "summon") || s.range === 1, "Requires range 1")
+  .refine(s => !s.judgment || (s.effect.type === "damage" && !s.area && !s.channel), "Judgment needs one direct hit")
   .refine(s => !(s.pin || s.break_guard) || (s.effect.type === "damage" && s.contact === "melee" &&
     !s.area && s.range === 1 && !(s.pin && s.break_guard)), "Requires one adjacent melee hit")
   .refine(s => !s.guard || (s.effect.type === "damage" && "bonus" in s.effect && !s.area && s.range === 1),
@@ -97,19 +100,19 @@ const skill = z.strictObject({
   .refine(s => s.area?.shape === "adjacent" || s.end_turn || s.effect.type === "ice_illusion" || s.effect.type === "elemental_shield" || isPassive(s.effect.type) || s.effect.type === "fortify" || s.effect.type === "recovery" || s.effect.type === "stealth"
     ? s.range === 0 : s.range > 0 || s.effect.type === "heal", "Invalid range for skill effect");
 
-export function isPassive(type: string): type is "backstab" | "retaliate" | "hold_fast" {
-  return type === "backstab" || type === "retaliate" || type === "hold_fast";
+export function isPassive(type: string): type is "devotion" | "backstab" | "retaliate" | "hold_fast" {
+  return type === "devotion" || type === "backstab" || type === "retaliate" || type === "hold_fast";
 }
 
 export type Skill = z.infer<typeof skill>;
 export const skillsSchema = z.strictObject({
-  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22"]),
+  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23"]),
   skills: z.array(skill).min(1).refine(list => new Set(list.map(s => s.id)).size === list.length,
     "Skill ids must be unique"),
-}).refine(data => !["1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22"].includes(data.schema_version) ||
+}).refine(data => !["1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23"].includes(data.schema_version) ||
   data.skills.every(s => s.effect.type !== "damage" || s.contact), "Damage skills need contact");
 
-export const skillRegistry = skillsSchema.safeExtend({ schema_version: z.literal("1.22") })
+export const skillRegistry = skillsSchema.safeExtend({ schema_version: z.literal("1.23") })
   .refine(({ skills }) => ["fire", "ice"].every(element =>
     skills.filter(s => s.summoner_cost && s.element === element).length === 1),
   "Each creature needs exactly one spell").parse(data);
@@ -137,11 +140,15 @@ export function gearReason(skill: Skill, weapon?: Weapon, equipment: string[] = 
 
 export function equippedSkills(learned: Skill[], weapon?: Weapon, equipment?: string[]) {
   // Legacy battles without loadouts keep the roster skills as written.
-  if (!weapon && !equipment) return { skills: learned };
+  if (!weapon && !equipment && !learned.some(s => s.judgment)) return { skills: learned };
   const skills: Skill[] = [];
   const unavailableSkills: Skill[] = [];
   for (const skill of learned) {
     if (gearReason(skill, weapon, equipment)) unavailableSkills.push(skill);
+    else if (skill.judgment && weapon) skills.push({
+      ...skill, range: weapon.range, contact: weapon.contact,
+      effect: weapon.attack_type === "magic" ? { type: "damage", magic: true, power: 0 } : skill.effect,
+    });
     else skills.push(skill);
   }
   return { skills, ...(unavailableSkills.length > 0 && { unavailableSkills }) };

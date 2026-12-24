@@ -7,6 +7,25 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
   const event = state.log.at(state.log.at(-1)?.type === "outcome" ? -2 : -1);
   if (!event || event.type === "outcome") return null;
   const name = (id: string) => label(state.units.find(unit => unit.id === id)!.name);
+  function judgmentText(hit: Extract<BattleState["log"][number], { type: "attack" }>) {
+    const note = hit.stopped ? " · Shield stops this hit" : hit.burn ? " · Took " + hit.burn + " back" :
+      hit.holdFast ? " · Hold Fast" : "";
+    return skillText(name(hit.attackerId), hit.skill!, name(hit.targetId), false) + ": " + hit.damage + " damage" + note;
+  }
+  if (event.type === "devotion") {
+    const messages = [];
+    const previous = state.log.at(-2);
+    if (previous?.type === "attack" && previous.skill === "Judgment Strike" &&
+        previous.turn === event.turn && previous.attackerId === event.unitId) {
+      messages.push(judgmentText(previous));
+    }
+    if (event.targetId) messages.push("Devotion: " + name(event.targetId) + " +" + event.healed);
+    if (event.vigil) messages.push("Keeping vigil over " + name(event.vigil));
+    return messages.join(" · ");
+  }
+  if (event.type === "revive" && event.skill === "Devotion") {
+    return "Devotion: " + name(event.targetId) + " revived with " + event.hpAfter + " HP";
+  }
   if (event.type === "form") return name(event.unitId) + " entered " + (event.element === "fire" ? "Fire" : "Ice") + " form";
   if (event.type === "leave_form") return name(event.unitId) + " left creature form and went down";
   if (event.type === "summon") {
@@ -26,6 +45,7 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
     if (entry.type !== "attack" && entry.type !== "cast") break;
     const hits = entry.type === "attack" ? [entry] : entry.hits;
     const who = name(entry.type === "attack" ? entry.attackerId : entry.casterId);
+    if (entry.type === "attack" && entry.skill === "Judgment Strike") return judgmentText(entry);
     const held = hits.filter(h => h.holdFast).map(h => name(h.targetId));
     if (hits.some(h => h.burnHeld)) held.push(who);
     if (held.length) {

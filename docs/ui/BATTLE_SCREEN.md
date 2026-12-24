@@ -69,6 +69,10 @@ Paladin (PA) and Runeknight (RK) keep the starting class’s equipment and skill
 - Elemental Shield targets the caster. Show an orange shield and “Elemental Shield · Burns melee attackers, stops one ranged hit”. An unused shield becomes a flame with “Fire charge · Adds Magic damage to the next attack”.
 - In attack, approach and skill previews use the same engine values for the hit rows and HP bars. Show “Shield stops this hit” and zero for a blocked strike. Keep a second strike separate. Show “You take N back” with the attacker’s HP row for a burn. Each charged hit row lists its extra magic damage on its own line. Latest names the attacker and the block or burn.
 
+At level 16 the Paladin lists Devotion as a passive. Show “Devotion · 8%” using the rounded personal percentage. Latest reports the name and HP gained, and “Keeping vigil over <name>” when a vigil begins. A gold star beside the down count and “Vigil · revives next turn” on the downed ally’s panel identify the target. Undoing Wait restores the previous marks and HP. A successful vigil reports the revival and HP.
+
+At 19 show the current and maximum store as “Judgment · 23 / 41”. Choose Skills → Judgment Strike, then use the ordinary single-target preview and confirmation. Show “Store +23” with the damage and HP bar. The sword reaches one square and the staff reaches two. Latest names the skill and damage, including a stopped hit.
+
 A promoted Knight or Sentinel lists its level 16 passive in Skills without a button or cooldown. At 19, use normal single-target confirmation for Shieldbreaker or Pin. Both have cooldown 2.
 
 - Selecting a Knight marks each attacker it can retaliate against with gold chevrons. The panel lists the names under Retaliate. Show “Retaliate +25%” on affected attack and skill rows. Marks clear when the Knight finishes its turn.

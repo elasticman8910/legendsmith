@@ -1,3 +1,4 @@
+import { checkVigils, resolveVigils } from "./paladin";
 import { checkBonds } from "./creatures";
 import { chillNames } from "./ice";
 import { isInBattle } from "./resolution";
@@ -79,10 +80,12 @@ export function clearOnFall(state: BattleState) {
     }
     if (unit.pinned || unit.marks) state = { ...state, units: state.units.map(u => u.id === unit.id
       ? { ...u, pinned: undefined, marks: undefined } : u) };
+    if (unit.judgment || unit.vigil) state = { ...state, units: state.units.map(u => u.id === unit.id
+      ? { ...u, judgment: 0, vigil: undefined } : u) };
     if (unit.channel) state = endChannel(state, unit.id, "caster_down");
     if (unit.silencePhases) state = clearSilence(state, unit.id);
   }
-  return checkBonds(state);
+  return checkVigils(checkBonds(state));
 }
 
 export function canTarget(user: BattleUnit, target: BattleUnit) {
@@ -101,7 +104,7 @@ export function startStatuses(state: BattleState): BattleState {
     if (unit.illusion || unit.iced || unit.iceMove !== undefined || unit.walked || unit.beforeIceMove) {
       unit = { ...clearIce(unit), chill: unit.chill };
     }
-    if (unit.aegis) unit = { ...unit, aegis: undefined };
+    if (unit.aegis) unit = { ...unit, aegis: undefined, aegisSources: undefined };
     if (unit.elementalShield) unit = { ...unit, elementalShield: undefined, fireCharge: true };
     if (unit.sanctuary) unit = { ...unit, sanctuary: undefined };
     if (unit.fortifyBonus || unit.castFortify) unit = { ...unit, fortifyBonus: undefined, castFortify: undefined };
@@ -113,7 +116,7 @@ export function startStatuses(state: BattleState): BattleState {
     if (healed) log.push({ type: "recovered", turn: state.turn, unitId: unit.id, healed });
     return { ...unit, hp: unit.hp + healed, recovery: unit.recovery / 2 };
   });
-  return { ...state, units, log };
+  return resolveVigils({ ...state, units, log });
 }
 
 export function endStatuses(state: BattleState): BattleState {

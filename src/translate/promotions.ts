@@ -119,7 +119,7 @@ export function promoteUnit(unit: BattleUnit, chosen: string[], choices: WeaponC
   const base = entry.weapons;
   const weapon = base && promotionWeapon(base, rule, choices[unit.rosterRef]);
   const gains = earned(rule, unit.level, steps?.[rule.key]);
-  const { stats, exactSpeed } = statsAtLevel(entry, unit.level, unit.statMods, focus, weapon, gains.stats);
+  const { stats, exactSpeed } = statsAtLevel(entry, unit.level, unit.statMods, focus, weapon, gains.stats, rule.needs.stats.map(n => n.stat));
   const learned = [...unit.skills, ...(unit.unavailableSkills ?? []), ...rule.skills, ...gains.skills];
   const { skills, unavailableSkills } = equippedSkills(learned, weapon, unit.equipment);
   return {
@@ -127,6 +127,7 @@ export function promoteUnit(unit: BattleUnit, chosen: string[], choices: WeaponC
     stats: { ...stats, range: weapon?.range ?? stats.range }, hp: stats.hp, maxHp: stats.hp, exactSpeed,
     ...(weapon && { weapon, attackType: weapon.attack_type }),
     name: unit.name.replace(rule.original, rule.name),
+    ...(skills.some(s => s.judgment) && { judgment: 0 }),
     promotedLetters: rule.letters,
     skills, unavailableSkills,
   };
