@@ -147,7 +147,6 @@ export function equippedSkills(learned: Skill[], weapon?: Weapon, equipment?: st
     if (gearReason(skill, weapon, equipment)) unavailableSkills.push(skill);
     else if (skill.judgment && weapon) skills.push({
       ...skill, range: weapon.range, contact: weapon.contact,
-      effect: weapon.attack_type === "magic" ? { type: "damage", magic: true, power: 0 } : skill.effect,
     });
     else skills.push(skill);
   }

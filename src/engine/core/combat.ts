@@ -1,4 +1,4 @@
-import { credit, judgmentCap } from "./paladin";
+import { credit } from "./paladin";
 import { holdsFast, markAttacker, withoutGuard } from "./treeCombat";
 import { normalForm, ownerOf } from "./creatures";
 import { atIllusion, breakIllusions, isTrickster } from "./ice";
@@ -184,10 +184,7 @@ function applyHit(state: BattleState, attackerId: string, aimedId: string,
   let updated = struckUnit(state, preview, attackerId);
   if (skill?.break_guard) updated = withoutGuard(updated);
   if (skill?.pin && targetHpAfter) updated.pinned = true;
-  if (!preview.stopped && skill?.sunder) {
-    updated.sunderedUntil = state.phase;
-    if (updated.judgment) updated.judgment = Math.min(updated.judgment, judgmentCap(updated));
-  }
+  if (!preview.stopped && skill?.sunder) updated.sunderedUntil = state.phase;
   const push = !preview.stopped && skill?.push && targetHpAfter > 0
     ? pushPlan(state, state.units.find(u => u.id === attackerId)!, hit) : null;
   if (push && !push.blocked) {

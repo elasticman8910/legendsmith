@@ -15,7 +15,8 @@ export function ClassTree({ rule, level, base, editor }: {
   const picks = editor?.steps[rule.key];
   function name(g: Grant) {
     if ("skill" in g) return skillsById.get(g.skill)!.name;
-    return statNames[g.stat] + " +" + Math.round(stepUnits(base, g.stat, rule.needs.stats.map(n => n.stat)) / 60);
+    const amount = stepUnits(base, g.stat, rule.needs.stats.map(n => n.stat)) / 60;
+    return statNames[g.stat] + " +" + (Number.isInteger(amount) ? amount : amount.toFixed(1));
   }
   return <section className="class-tree">
     <h2>Tree <small>{rule.name}</small></h2>

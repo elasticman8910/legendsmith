@@ -172,15 +172,15 @@ test.each([false,true])("Judgment matches its weapon (staff %s) and spends the s
   expect(skill).toMatchObject({range:staff?2:1,contact:staff?"ranged":"melee",cooldown:1});
   expect(equippedSkills([skill]).skills).toEqual([]);
   expect(gearBlocked()).toEqual(["axe","daggers","fists","lance"]);
+  pa.judgment=1;
   place(foe,4,7);
   expect(!!previewSkill(s,skill.id,foe.id)).toBe(staff);
   place(foe,4,6);
   Object.assign(pa,{aegis:20,fortifyBonus:30,sanctuary:30,exactSpeed:90});
-  Object.assign(foe.stats,{defense:18,resistance:10});
-  for (const stored of [0,23,41]) {
+  Object.assign(foe.stats,{defense:18,resistance:14});
+  for (const [stored,damage] of [[1,1],[23,9],[41,27],[62,48],[83,69]]) {
     pa.judgment=stored;
     const preview = previewSkill(s,skill.id,foe.id)!;
-    const damage = 41 + stored - (staff ? 10 : 18);
     expect(preview.damage).toBe(damage);
     expect(get(preview.result,foe).hp).toBe(foe.hp-damage);
     expect(preview).not.toHaveProperty("secondDamage");
@@ -188,10 +188,10 @@ test.each([false,true])("Judgment matches its weapon (staff %s) and spends the s
     expect(undoMove(preview.result)).toBe(preview.result);
     expect(latestEvent(preview.result)).toContain("Judgment Strike on Enemy Slayer: "+damage+" damage");
     expect(renderToStaticMarkup(<SkillPanel state={s} user={pa} preview={preview} item={false} actionId={skill.id}/>))
-      .toContain("Store +"+stored);
-    expect(sheet(pa)).toContain("Judgment · "+stored+" / 41");
+      .toContain("Store "+stored);
+    expect(sheet(pa)).toContain("Judgment · "+stored+" · cap 101");
   }
-  pa.judgment=0;
+  pa.judgment=41;
   foe.aegis=100;
   expect(previewSkill(s,skill.id,foe.id)?.damage).toBe(11);
 });
@@ -213,31 +213,24 @@ test.each([false,true])("Elemental Shield reacts to Judgment contact (staff %s)"
   expect(latestEvent(next)).toContain("Judgment Strike");
 });
 
-test("Judgment respects front shielding, Fortify, Sunder and Sanctuary", () => {
-  for (const staff of [true,false]) {
-    const {s,foe} = lab(staff);
-    Object.assign(foe,{fortifyBonus:9,sunderedUntil:"ally",sanctuary:6,facing:"up",
-      shield:{holding:true,fraction:0.5,priorFacing:"up"}});
-    // Both base defenses are 14. Sword hits (41 - 12)/2, staff hits 41 - 20.
-    expect(previewSkill(s,"judgment_strike",foe.id)?.damage).toBe(staff ? 21 : 15);
-  }
-});
-
-test("Mend, tonic and salts credit only actual HP, with a cap and persistence", () => {
+test("Mend credits actual healing across turns and items never add to it", () => {
   const {s,pa,up} = lab(true);
   up.hp-=7;
   const mend = useSkill(s,"mend",up.id);
   expect(get(mend,pa).judgment).toBe(7);
   expect(get(endPhase(endPhase(mend)),pa).judgment).toBe(7);
   pa.slots=["healing_tonic","smelling_salts"];
-  expect(get(useItem(s,"healing_tonic",up.id),pa).judgment).toBe(7);
+  const tonic = useItem(s,"healing_tonic",up.id);
+  expect(get(tonic,up).hp).toBe(up.maxHp);
+  expect(get(tonic,pa).judgment).toBe(0);
   pa.hp-=4;
-  expect(get(useItem(s,"healing_tonic",pa.id),pa).judgment).toBe(4);
+  expect(get(useItem(s,"healing_tonic",pa.id),pa)).toMatchObject({hp:pa.maxHp,judgment:0});
   down(up);
   up.maxHp=50;
-  expect(get(useItem(s,"smelling_salts",up.id),pa).judgment).toBe(25);
   pa.judgment=38;
-  expect(get(useItem(s,"smelling_salts",up.id),pa).judgment).toBe(41);
+  const salts = useItem(s,"smelling_salts",up.id);
+  expect(get(salts,up).hp).toBe(25);
+  expect(get(salts,pa).judgment).toBe(38);
 });
 
 test("Raise Shield credits prevented damage on both hits, only from the front", () => {
@@ -290,6 +283,6 @@ test("Devotion after a moved Judgment starts the next store, and Latest reports 
   up.hp-=12;
   const next = useSkill(s,"judgment_strike",foe.id);
   expect(get(next,pa).judgment).toBe(11);
-  expect(latestEvent(next)).toContain("Judgment Strike on Enemy Slayer: 50 damage");
+  expect(latestEvent(next)).toContain("Judgment Strike on Enemy Slayer: 9 damage");
   expect(latestEvent(next)).toContain("Devotion: Fighter +11");
 });

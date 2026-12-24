@@ -1,20 +1,22 @@
 import type { BattleState, BattleUnit } from "./battleState";
-import { distance, effectiveDefense } from "./impact";
+import { distance, effectiveDefense, effectiveResistance } from "./impact";
 import { neighbors } from "./reachability";
 import { isInBattle, onBoard } from "./resolution";
 
-// The same personal values power Aegis and Judgment. Sunder still applies.
+// Aegis reads personal Defense before temporary bonuses. Sunder still applies.
 export function ownDefense(user: BattleUnit) {
   return effectiveDefense({ ...user, fortifyBonus: undefined, aegis: undefined });
 }
 
 export function judgmentCap(unit: BattleUnit) {
-  return ownDefense(unit) + unit.stats.resistance;
+  return effectiveDefense(unit) + effectiveResistance(unit);
 }
 
 export function credit(unit: BattleUnit, amount: number) {
   if (amount <= 0 || unit.judgment === undefined || !isInBattle(unit)) return unit;
-  return { ...unit, judgment: Math.min(judgmentCap(unit), unit.judgment + amount) };
+  const cap = judgmentCap(unit);
+  if (unit.judgment >= cap) return unit;
+  return { ...unit, judgment: Math.min(cap, unit.judgment + amount) };
 }
 
 function devotionSkill(unit: BattleUnit) {

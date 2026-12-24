@@ -309,9 +309,9 @@
     },
     {
       "id": "judgment_strike", "name": "Judgment Strike",
-      "description": "Strike with Defense plus Resistance, plus what you have protected and healed",
+      "description": "Strike with what you have protected and healed. Magic damage.",
       "range": 1, "requires": ["sword", "staff"], "contact": "melee", "judgment": true,
-      "effect": { "type": "damage", "bonus": 0 }, "cooldown": 1,
+      "effect": { "type": "damage", "magic": true, "power": 0 }, "cooldown": 1,
       "presentation": { "pose": "strike", "effects": [{"type": "burst", "color": "gold"}] }
     }
   ]

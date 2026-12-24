@@ -135,7 +135,7 @@ export function SkillPanel(props: SkillPanelProps) {
   const removed = "break_guard" in preview.skill && preview.skill.break_guard && breaks(preview.hit);
   return <div className={`attack-preview single-preview skill-preview${preview.friendly ? " warning" : preview.damage ? "" : " help"}`} aria-live="polite">
     <SkillDetails {...props} />
-    {"judgment" in preview.skill && preview.skill.judgment && <div>Store +{props.user.judgment}</div>}
+    {"judgment" in preview.skill && preview.skill.judgment && <div>Store {props.user.judgment}</div>}
     {removed && <div>{removed.length ? "Breaks: " + removed.join(", ") : "Nothing to break"}</div>}
     {"pin" in preview.skill && preview.skill.pin && <div>Pins the target</div>}
     <BurnRow hits={[preview]} user={props.user} rule={props.state.rules.defeat_rule} />

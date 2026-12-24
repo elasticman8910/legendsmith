@@ -79,7 +79,7 @@ test("all six rows, buttons only on reached choices, pure class placeholders and
   const render = (rule:typeof knight,level:number) => renderToStaticMarkup(
     <ClassTree level={level} rule={rule} base={classes.get(fighter)!.stats} editor={{steps:{},change:vi.fn()}} />);
   const html = render(knight,20);
-  for (const text of ["10 · Reached","Attack +4","Defense +2","Retaliate","Shieldbreaker","22 · Locked","25 · Locked"]) {
+  for (const text of ["10 · Reached","Attack +3.8","Defense +1.9","Retaliate","Shieldbreaker","22 · Locked","25 · Locked"]) {
     expect(html).toContain(text);
   }
   expect(html.match(/<button/g)).toHaveLength(2);
@@ -87,6 +87,7 @@ test("all six rows, buttons only on reached choices, pure class placeholders and
   const pure = render(selectedPromotion(fighter,[fighter])!,40);
   expect(pure.match(/Not yet available/g)).toHaveLength(2);
   expect(pure).not.toContain("<button");
+  expect(pure.match(/Attack \+3\.8</g)).toHaveLength(2);
 });
 
 const origins = [
@@ -113,9 +114,13 @@ test.each(origins)("%s to %s balances both choices for either variant", (id,hybr
   const pair = rule.needs.stats.map(n => n.stat);
   for (const roster of [id,rule.variant]) {
     const entry = classes.get(roster)!;
+    const tree = renderToStaticMarkup(<ClassTree level={30} rule={rule} base={entry.stats}
+      editor={{steps:{},change:vi.fn()}} />);
     for (const stat of pair) {
       const amount = (expected as Partial<Record<Stat, number>>)[stat]!;
       expect(stepUnits(entry.stats,stat,pair)/60).toBe(amount);
+      const label = stat === "hp" ? "HP" : stat[0].toUpperCase() + stat.slice(1);
+      expect(tree.split(">" + label + " +" + amount + "</button>")).toHaveLength(3);
       const choice = roster+":"+hybrid;
       const saved = savedSteps({steps:{[choice]:{13:stat,22:stat}}},[choice]);
       const unit = fieldLineup(base,4,[roster],30,{[roster]:pair},[choice],{},undefined,undefined,saved).units[0];
