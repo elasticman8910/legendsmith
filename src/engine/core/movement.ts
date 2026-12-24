@@ -1,7 +1,7 @@
 import { iceOnRoute, moveLeft } from "./ice";
 import { inventory } from "./carriedItems";
 import { canUndoChannel, endChannel } from "./channel";
-import { itemOptions, skillOptions } from "./skills";
+import { dispelTargets, itemOptions, skillOptions } from "./skills";
 import { attackTargets, distance } from "./combat";
 import { canUndoMove, isInBattle, waitUnitById } from "./battleState";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
@@ -34,15 +34,17 @@ export function moveUnitById(state: BattleState, unitId: string, { column, row }
 
 function applyMove(state: BattleState, unit: BattleUnit, route: Tile[], facing: Facing) {
   const { column, row } = route.at(-1)!;
-  const moved = replaceUnit(state, {
+  const walker = {
     ...unit, ...iceOnRoute(state, unit, route), column, row, hasMoved: true, facing, facingBeforeMove: unit.facing,
     movedFrom: { column: unit.column, row: unit.row },
-  });
+  };
+  const moved = replaceUnit(state, walker);
   if (unit.faction !== "ally") return moved;
 
   const next = { ...moved, selectedUnitId: unit.id, undoableUnitId: null };
   if ((unit.hasAttacked && !hasWaitChoice(unit)) || unit.channel) return waitUnitById(next, unit.id);
   if (!hasWaitChoice(unit) && !attackTargets(next, unit.id).length && !unit.skills.some(skill =>
+    (skill.effect.type === "dispel" && dispelTargets(next, walker, skill).length) ||
     (skill.area && unit.iceMove === undefined && !unit.silencePhases && !Object.hasOwn(unit.cooldowns, skill.id) &&
       (skill.area.shape !== "path" || pathTargets(next, unit, skill).length)) ||
     skillOptions(next, unit.id, skill.id).some(({ hit }) => skill.effect.type !== "damage" || hit.faction !== unit.faction)

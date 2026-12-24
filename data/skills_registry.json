@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.17",
+  "schema_version": "1.18",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -242,6 +242,15 @@
       "presentation": {
         "pose": "cast",
         "effects": [{"type": "pulse", "on": "user", "color": "steel"}]
+      }
+    },
+    {
+      "id": "dispel", "name": "Dispel",
+      "description": "Clear harmful effects on allies, helpful effects on enemies and ice illusions · range 3",
+      "range": 3, "effect": { "type": "dispel" }, "cooldown": 1,
+      "presentation": {
+        "pose": "cast",
+        "effects": [{"type": "burst", "color": "arcane"}]
       }
     }
   ]

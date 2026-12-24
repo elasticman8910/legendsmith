@@ -29,7 +29,7 @@ export function HitRow({ preview, rule, own, path }: { preview: Hit; rule: Defea
       {preview.stopped && <div className="magic-note">{path ? "Elemental Shield stops the Fire" : "Shield stops this hit"}</div>}
       {preview.melt && <div className="magic-note">Melt +{preview.melt}%</div>}
       {preview.iceDamage && <div className="ice-note">{damage} physical + {preview.iceDamage} magic
-        {preview.secondIceDamage && <div>{secondDamage} physical + {preview.secondIceDamage} magic</div>}</div>}
+        {secondDamage && <div>{secondDamage} physical{preview.secondIceDamage && ` + ${preview.secondIceDamage} magic`}</div>}</div>}
       {preview.chillHits && <div className="ice-note">{preview.chillHits === 2 ? "+1 Chill · +1 Chill" : "+1 Chill"}
         {hp > 0 && " · " + chillNames[Math.min(3, (hit.chill ?? 0) + preview.chillHits)]}</div>}
       {preview.fireDamage && <div className="magic-note">Fire charge · −{preview.fireDamage} Magic damage</div>}

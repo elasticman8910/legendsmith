@@ -9,7 +9,7 @@ import { recoveryAmount } from "../src/engine/core/status";
 import Link from "next/link";
 import type { BattleState, BattleUnit } from "../src/engine/core/battleState";
 import { itemsById } from "../src/translate/itemRegistry";
-import { itemStatus, previewSkill, skillStatus, fortifyBonus, fortifyGroup } from "../src/engine/core/skills";
+import { itemStatus, previewDispel, previewSkill, skillStatus, fortifyBonus, fortifyGroup } from "../src/engine/core/skills";
 import { ShieldNote } from "./Shield";
 import { Icon } from "./BattleIcon";
 
@@ -70,6 +70,15 @@ export function cooldownText(turns: number | undefined) {
   if (turns === undefined) return "";
   if (turns === 0) return "Ready again next turn.";
   return `Unavailable for ${turns} ${turns === 1 ? "turn" : "turns"} after this.`;
+}
+
+export function DispelPanel({ preview }: { preview: NonNullable<ReturnType<typeof previewDispel>> }) {
+  const { target, square, removed, skill } = preview;
+  return <div className="attack-preview help" aria-live="polite">
+    <b>{skill.name} · {target?.name ?? `Square (${square.column + 1}, ${square.row + 1})`}</b>
+    <div>Removes: {removed.join(", ")}</div>
+    <div>{cooldownText(skill.cooldown)}</div>
+  </div>;
 }
 
 type SkillPanelProps = {

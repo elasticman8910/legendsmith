@@ -4,7 +4,7 @@ import { crosshair, drawAreaAim, drawAreaTargets } from "./areaArt";
 import { castingMoves } from "../core/actionReach";
 import type { Facing } from "../core/facing";
 import { markTarget, showHolds, shieldFront, shieldArrows, tintTiles, highlightArea, atTile, drawNotch, drawRoute } from "./tileArt";
-import { itemOptions, skillOptions } from "../core/skills";
+import { dispelTargets, itemOptions, skillOptions } from "../core/skills";
 import { inspectionArea } from "../core/boardReach";
 import Phaser from "phaser";
 import { lineTiles } from "../core/thrust";
@@ -23,7 +23,7 @@ type Context = CanvasRenderingContext2D;
 
 export type ActionFocus = { beforeMove?: BattleState } & (
   | { kind: "area"; actionId: string; centre: Tile | null; landing?: Tile; ask?: string; follow?: string; id: null }
-  | { kind: "skill" | "item"; actionId: string; id: string | null });
+  | { kind: "skill" | "item"; actionId: string; id: string | null; square?: Tile });
 
 export type UnitFocus =
   | { kind: "illusion"; id: string }
@@ -238,6 +238,14 @@ class BattleScene extends Phaser.Scene {
       }
       if (spell && focus?.kind === "area") {
         drawAreaTargets(ctx, this.pulse, state, selected, spell, focus);
+        this.board.refresh();
+        return;
+      }
+      if (focus?.kind === "skill" && action?.effect.type === "dispel") {
+        for (const { square, target } of dispelTargets(state, selected, action)) {
+          atTile(ctx, square, () => markTarget(ctx, !target || target.faction === selected.faction, true));
+        }
+        if (focus.square) crosshair(this.pulse, focus.square);
         this.board.refresh();
         return;
       }

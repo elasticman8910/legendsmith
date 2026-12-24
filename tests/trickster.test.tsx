@@ -118,12 +118,15 @@ test.each([false,true])("iced daggers split each hit, with Stealth %s and a fron
   const ready = cast(s);
   const hit = previewAttack(ready,"scout",foe)!;
   const magic = stealth ? 27 : 18;
+  // Speed 15.75 against 8 gives 0.96875 strength. Round 17.4375 before Stealth.
+  const secondMagic = stealth ? 26 : 17;
   const physical = stealth ? 12 : 8;
-  expect(hit).toMatchObject({ damage:physical, secondDamage:physical, iceDamage:magic, secondIceDamage:magic });
+  expect(hit).toMatchObject({ damage:physical, secondDamage:physical, iceDamage:magic, secondIceDamage:secondMagic });
   const html = renderToStaticMarkup(<HitRow preview={hit} rule="downed" />);
   expect(html).toContain(physical + " physical + " + magic + " magic");
   const result = unit(attackUnit(ready,foe),foe);
-  expect(result.hp).toBe(200 - 2*(magic+physical));
+  expect(html).toContain(physical + " physical + " + secondMagic + " magic");
+  expect(result.hp).toBe(200 - 2 * physical - magic - secondMagic);
   expect(result.chill).toBeUndefined();
 });
 

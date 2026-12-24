@@ -1,6 +1,28 @@
+import { chillNames } from "./ice";
 import { isInBattle } from "./resolution";
 import type { BattleState, BattleUnit } from "./battleState";
 import { endChannel } from "./channel";
+
+// Only timed effects with a disposition participate. Stances and channels have their own lifetimes.
+const statusEffects = [
+  { field: "silencePhases", disposition: "harmful", name: "Silence" },
+  { field: "sunderedUntil", disposition: "harmful", name: "Sunder" },
+  { field: "chill", disposition: "harmful", name: (u: BattleUnit) => chillNames[u.chill!] },
+  { field: "fortifyBonus", disposition: "helpful", name: "Fortify" },
+  { field: "sanctuary", disposition: "helpful", name: "Sanctuary" },
+  { field: "aegis", disposition: "helpful", name: "Aegis" },
+  { field: "elementalShield", disposition: "helpful", name: "Elemental Shield" },
+  { field: "fireCharge", disposition: "helpful", name: "Fire charge" },
+  { field: "iced", disposition: "helpful", name: "Iced weapon" },
+  { field: "stealth", disposition: "helpful", name: "Stealth" },
+] as const satisfies readonly {
+  field: keyof BattleUnit; disposition: "harmful" | "helpful"; name: string | ((u: BattleUnit) => string);
+}[];
+
+export function activeEffects(unit: BattleUnit, disposition: "helpful" | "harmful") {
+  return statusEffects.filter(effect => effect.disposition === disposition && unit[effect.field])
+    .map(({ field, name }) => ({ field, name: typeof name === "string" ? name : name(unit) }));
+}
 
 export type StatusEvent =
   | { type: "recovery" | "stealth"; turn: number; unitId: string }

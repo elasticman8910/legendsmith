@@ -1,9 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { ItemList, SkillList, SkillPanel, DownPanel, GameOver, keyDeath } from "./BattleSkills";
+import { ItemList, SkillList, SkillPanel, DispelPanel, DownPanel, GameOver, keyDeath } from "./BattleSkills";
 import { BattleActions, remainingActions } from "./BattleActions";
-import { previewItem, previewSkill } from "../src/engine/core/skills";
+import { previewDispel, previewItem, previewSkill } from "../src/engine/core/skills";
 import { BattleMenu, useBattleSettings } from "./BattleBack";
 import { Cursor, DirectionPad, useCursor } from "./DirectionPad";
 import { Badge, Icon } from "./BattleIcon";
@@ -79,6 +79,8 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   const cast = state && selected && focus?.kind === "area" && focus.centre
     ? previewArea(state, selected.id, focus.actionId, focus.centre, focus.follow, focus.landing) : null;
   const actionId = focus?.kind === "skill" || focus?.kind === "item" ? focus.actionId : null;
+  const dispel = state && focus?.kind === "skill" && focus.square
+    ? previewDispel(state, focus.actionId, focus.square) : null;
   const previewAction = focus?.kind === "item" ? previewItem : previewSkill;
   const actionPreview = state && actionId && focused ? previewAction(state, actionId, focused.id) : null;
   const List = focus?.kind === "items" ? ItemList : SkillList;
@@ -94,7 +96,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   const finished = state?.phase === "ally" && !state.outcome && allAlliesFinished(state);
   const event = state?.log.at(state.outcome ? -2 : -1);
   const actorId = event?.type === "cast" ? event.casterId : event?.type === "attack" ? event.attackerId
-    : event?.type === "stealth" || event?.type === "recovery" || event?.type === "recovered"
+    : event?.type === "dispel" || event?.type === "stealth" || event?.type === "recovery" || event?.type === "recovered"
     || event?.type === "fled" || (event?.type === "heal" && event.healed !== undefined) ? event.unitId : null;
   const actor = state?.units.find(unit => unit.id === actorId);
   function apply(next: BattleState | null) {
@@ -241,7 +243,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                 ) : approach && selected && focused && preview ? (
                   <ApproachBox rule={state.rules.defeat_rule} user={selected} target={focused} preview={preview}
                     attack={() => apply(attackUnit(state, focused.id))} back={() => apply(beforeApproach.current)} />
-                ) : area ? <AreaPanel skill={area} preview={cast} /> : actionId && selected ? (
+                ) : area ? <AreaPanel skill={area} preview={cast} /> : dispel ? <DispelPanel preview={dispel} /> : actionId && selected ? (
                   <SkillPanel state={state} user={selected} item={focus?.kind === "item"} actionId={actionId} preview={actionPreview} />
                 ) : mark && !aiming && !shown ? (
                   <ChannelInfo mark={mark} state={state} />
@@ -261,7 +263,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                 )}
                 {approach || ask ? null : aiming ? (
                   <div className="actions">
-                    <button className={cast?.friendly || preview?.friendly || actionPreview?.friendly ? "caution" : "primary"} disabled={!direction && !cast && !preview && !actionPreview}
+                    <button className={cast?.friendly || preview?.friendly || actionPreview?.friendly ? "caution" : "primary"} disabled={!direction && !dispel && !cast && !preview && !actionPreview}
                       onClick={() => action ? updateAction(confirmAction(state, action))
                         : apply(direction ? raiseShield(state, direction, state.selectedUnitId, hold) : attackUnit(state, focused!.id))}>
                       <Icon name="confirm" />Confirm

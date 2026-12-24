@@ -4,7 +4,7 @@ import { inventory } from "../src/engine/core/carriedItems";
 import { canRaiseShield, hasWaitChoice } from "../src/engine/core/shield";
 import { endPhase, waitUnit, type BattleUnit, type BattleState } from "../src/engine/core/battleState";
 import { reachableTiles, undoableUnit, undoMove } from "../src/engine/core/movement";
-import { itemOptions, skillOptions } from "../src/engine/core/skills";
+import { itemOptions, skillOptions, skillStatus } from "../src/engine/core/skills";
 import type { UnitFocus } from "../src/engine/scene/battle";
 import { Icon } from "./BattleIcon";
 
@@ -27,7 +27,9 @@ export function remainingActions(state: BattleState, unit: BattleUnit, canAttack
   }
   if (!reachableTiles(state, unit.id).length) {
     if (canAttack) return "Can attack";
-    return unit.skills.some(s => skillOptions(state, unit.id, s.id).length) ? "Can use skill" : "Can wait";
+    const available = unit.skills.some(s => s.effect.type === "dispel"
+      ? skillStatus(state, unit, s) === "Ready" : skillOptions(state, unit.id, s.id).length);
+    return available ? "Can use skill" : "Can wait";
   }
   return unit.hasAttacked ? "Can move" : "Move + act";
 }
