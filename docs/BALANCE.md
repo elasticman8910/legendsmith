@@ -164,6 +164,7 @@ Rejected along the way: a push on the axe (it moved to Shield Bash), and two ear
 | Defense + Resistance | Paladin | **Aegis** protects the caster and optionally one adjacent ally. | Level 10. Guard needs Defense 16 and Resistance 11. Acolyte needs Resistance 16 and Defense 11. |
 | Magic + Defense | Runeknight | **Elemental Shield** reacts to one hit from any direction. | Level 10. Mage needs Magic 33 and Defense 11. Guard needs Defense 16 and Magic 28. |
 | Attack + Magic | Battlemage | **Spellstrike** hits a line with Fire. A sword adds a charge and one physical hit. | Level 10. Fighter needs Attack 33 and Magic 28. Mage needs Magic 33 and Attack 28. |
+| Speed + Magic | Trickster | **Ice Illusion** leaves a decoy and ices the next ordinary attack. | Level 10. Scout needs Speed 16 and Magic 28. Mage needs Magic 33 and Speed 11. |
 
 Variants follow the same requirements. The two-stat focus for a pair meets both thresholds at level 10. Promotion keeps stats, weapon and starting skills. A Fighter keeps Sweep, a Monk keeps Recovery, an Acolyte keeps Mend, a Mage keeps Flame Cross and only a Guard keeps Shield Bash and the Raise Shield choice. Expiring a shield or Confront never skips Recovery or a Stealth reveal.
 
@@ -172,6 +173,22 @@ Aegis and Elemental Shield use the action with cooldown 1. A Guard starter may s
 - Aegis grants both Defense and Resistance until the caster’s next turn. Use half the sum of the caster’s own Defense and Resistance, rounded halves up. At level 10, 16 and 11 give +14 to each.
 - Elemental Shield stops a ranged hit including its effects. A melee hit still lands and burns the attacker for one normal magic hit, even if the Runeknight falls. Raise Shield applies independently. Only the first hit meets Elemental Shield.
 - An untouched shield becomes one Fire charge at the next own turn. Keep it until the next damaging action. Add one magic hit per damaged unit, once even on doubles. Staff attacks and spells are ranged at any distance. A lance thrust is melee even at range 2.
+
+### Trickster, chill and Melt
+
+A Scout starts with daggers and keeps Stealth with them. A Mage starts with a staff and keeps Flame Cross with it. Either can switch weapons on Prepare. Only players can choose the hybrid.
+
+Ice Illusion has cooldown 1. Cast it before spending the action, even after walking. It leaves a visible floor mark. The Trickster can use its remaining Move once, passing through opponents but respecting Hold the Line and Confront, and make one ordinary attack in either order. The mark expires on a hit to the square, the caster falling or the start of its next turn. Opponents walking in gain a stack and can always stop there if vacant. Further steps must fit within the reduced allowance for the whole path.
+
+An allied Trickster on the mark ices its next ordinary attack until the start of its next turn. Iced daggers add a full magic hit to each physical hit. Stealth boosts both parts. An iced staff adds one chill per landed hit. Elemental Shield treats daggers as melee and a staff as ranged.
+
+| Stacks | Status | Limit | Fire damage |
+|---|---|---|---|
+| 1 | Chilled | Half Move rounded down, minimum 1 | 150% |
+| 2 | Frostbound | Cannot move | 200% |
+| 3 | Frozen | Cannot move or act | 250% |
+
+Stacks cap at three. They clear on falling or completing the unit's turn. Skipped turns count at phase end, including for pending spells. Melt consumes all stacks on the first Fire hit that lands, including friendly fire, a Fire charge or Elemental Shield retaliation. A stopped hit leaves them intact.
 
 ## Weapons
 
@@ -224,7 +241,7 @@ The Priest’s existing adjacent support check runs first. Otherwise an enemy he
 ## Still open
 
 1. Final names for Fighter, Guard and Scout.
-4. Names, abilities and weapons for the other ten hybrids.
+4. Names, abilities and weapons for the other nine hybrids.
 6. Whether the HP and Speed hybrid differs by road (Scout: 75 HP, Move 5. Monk: 90 HP, Move 3).
 7. Enemy stat lines and a rebalance of the eight existing battles on the new scale.
 8. Cast speed numbers under the ratio rule.

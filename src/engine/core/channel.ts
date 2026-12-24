@@ -1,3 +1,4 @@
+import { canUseAction } from "./ice";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
 import { areaTiles, resolveArea } from "./area";
 import { canTarget } from "./status";
@@ -53,7 +54,7 @@ export function opponentTurns(state: BattleState, caster: BattleUnit) {
 export function beginChannel(state: BattleState, casterId: string, skillId: string, target: ChannelTarget): BattleState {
   const user = state.units.find(u => u.id === casterId);
   const skill = user?.skills.find(s => s.id === skillId);
-  if (!user || !skill?.channel || !skill.area || state.outcome || !isInBattle(user) ||
+  if (!user || !canUseAction(user) || !skill?.channel || !skill.area || state.outcome || !isInBattle(user) ||
       user.faction !== state.phase || user.hasActed || user.hasAttacked || user.channel ||
       user.silencePhases || Object.hasOwn(user.cooldowns, skillId) ||
       (user.faction === "ally" && state.selectedUnitId !== casterId)) return state;
@@ -123,7 +124,7 @@ function countsCompletion(state: BattleState, caster: BattleUnit) {
 
 export function finishUnusedTurns(state: BattleState): BattleState {
   // End turn implicitly waits every remaining standing unit in board-list order.
-  if (state.units.some(u => countsCompletion(state, u))) {
+  if (state.units.some(u => u.chill || countsCompletion(state, u))) {
     for (const { id } of state.units) {
       const unit = state.units.find(u => u.id === id)!;
       if (unit.faction === state.phase && !unit.hasActed && isInBattle(unit)) state = finishUnitTurn(state, id);
@@ -136,8 +137,11 @@ export function finishUnusedTurns(state: BattleState): BattleState {
 export function finishUnitTurn(state: BattleState, id: string): BattleState {
   const unit = state.units.find(u => u.id === id)!;
   if (!isInBattle(unit)) return state;
+  if (unit.chill) {
+    state = { ...state, units: state.units.map(u => u === unit ? { ...u, chill: undefined } : u) };
+  }
   if (releasesOnFinish(state, unit)) {
-    const units = state.units.map(u => u === unit ? { ...u, hasAttacked: true, hasActed: true } : u);
+    const units = state.units.map(u => u.id === id ? { ...u, hasAttacked: true, hasActed: true } : u);
     state = { ...state, units };
   }
   return advanceChannels(state, id);

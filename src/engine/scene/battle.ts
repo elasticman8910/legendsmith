@@ -1,3 +1,5 @@
+import { drawIllusion } from "./iceArt";
+import { classLabel } from "./token";
 import { crosshair, drawAreaAim, drawAreaTargets } from "./areaArt";
 import { castingMoves } from "../core/actionReach";
 import type { Facing } from "../core/facing";
@@ -24,6 +26,7 @@ export type ActionFocus = { beforeMove?: BattleState } & (
   | { kind: "skill" | "item"; actionId: string; id: string | null });
 
 export type UnitFocus =
+  | { kind: "illusion"; id: string }
   | { kind: "wait"; id: string }
   | { kind: "shield"; id: string; facing: Facing; hold?: import("../core/shield").GuardChoice }
   | { kind: "formation"; id: string | null; zone: Tile[] }
@@ -192,6 +195,7 @@ class BattleScene extends Phaser.Scene {
       confronting: focus.hold === "confront" ? { priorFacing: selected.facing } : undefined,
     } : undefined);
     if (focus?.kind === "approach" && selected?.movedFrom) atTile(ctx, selected.movedFrom, () => origin(ctx));
+    for (const u of state.units) if (u.illusion) drawIllusion(ctx, u, classLabel(u.rosterRef, u.name, u.promotedLetters) ?? u.name);
     this.motion.view.draw(ctx, this.notches, state, inspection, forming, marks.map(m => m.centre),
       directing ? focus.facing : undefined);
     for (const mark of marks) {
@@ -247,7 +251,7 @@ class BattleScene extends Phaser.Scene {
       const targets = focus?.kind === "item" ? itemOptions : skillOptions;
       const options = skill ? targets(state, selected.id, focus.actionId) : attackOptions(state, selected.id);
       const chosen = aiming && options.find(option => option.aimed.id === focus.id);
-      const self = action?.effect.type === "fortify" || action?.effect.type === "recovery" || action?.effect.type === "stealth";
+      const self = action?.effect.type === "ice_illusion" || action?.effect.type === "fortify" || action?.effect.type === "recovery" || action?.effect.type === "stealth";
       for (const { aimed } of options) {
         if (self || aimed.stealth?.hidden) continue;
         const friendly = aimed.faction === selected.faction;

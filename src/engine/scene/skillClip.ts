@@ -30,7 +30,7 @@ export function starts(before: BattleState, after: BattleState) {
     const old = before.units.find(u => u.id === user.id);
     if (!old) continue;
     for (const skill of user.skills) {
-      if (["fortify", "aegis", "elemental_shield"].includes(skill.effect.type) && Object.hasOwn(user.cooldowns, skill.id) && !Object.hasOwn(old.cooldowns, skill.id)) {
+      if (["fortify", "aegis", "elemental_shield", "ice_illusion"].includes(skill.effect.type) && Object.hasOwn(user.cooldowns, skill.id) && !Object.hasOwn(old.cooldowns, skill.id)) {
         clips.push({ user, presentation: lookup(skill.id) });
       }
     }

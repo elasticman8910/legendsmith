@@ -91,6 +91,15 @@ Fortify previews the bonus and names the recipients. A guard pose and simultaneo
 
 Use the promoted name throughout formation and battle, including the Enemy prefix. Slayer uses SL, Speed Slayer SLs, Juggernaut JU and Defense Juggernaut JUd. Sundered units have a cracked shield badge and a “Sundered · Defense halved” line with the effective Defense shown in the stats. The ordinary single-target hit row previews each strike. Sunder and Body Slam strike with a steel burst on the target and a light or strong shake respectively.
 
+## Trickster, chill and Melt
+
+Choose Skills → Ice Illusion → Confirm. The Trickster stays visible. Show the remaining Move and allow a move and an ordinary attack in either order. Disable Skills and Items. The second move uses normal taps, drag and Undo. Undo cannot cross the cast.
+
+- A pale, dashed crystal with the caster’s letters marks the floor. Tap it to read “Ice Illusion · Chills enemies that step here · Ends at <Trickster>'s next turn”. A legal move takes precedence on a reachable tile. Occupants remain selectable. The mark blocks neither movement nor shots.
+- A snowflake and “Iced weapon · Next attack” identify an iced weapon. Show physical and magic damage separately on each dagger hit. Show “+1 Chill” for each staff hit that will land and the resulting status for a survivor. A stopped hit adds nothing.
+- Show one to three ice pips and the matching line “Chilled · Move halved”, “Frostbound · Cannot move” or “Frozen · Cannot move or act”. Movement and Reach reflect the reduced allowance, including entry onto ice partway through a path. Disable a Frozen unit’s actions. End turn still passes its turn and advances pending spells.
+- Show “Melt +50%”, “Melt +100%” or “Melt +150%” on the affected hit row, including damage back from Elemental Shield. Use the same HP result as the confirmed action.
+
 ## Battlemage and Spellstrike
 
 A Battlemage (BM) keeps its chosen weapon for the fight. Show its original skill disabled with “Needs the sword” or “Needs the staff” when necessary. Spellstrike has cooldown 1. Mark only direct targets, up to four straight or exact diagonal steps away. A first double tap previews. Confirm or a second double tap on the aim square casts.

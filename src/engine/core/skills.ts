@@ -1,3 +1,4 @@
+import { canUseAction, leaveIllusion } from "./ice";
 import { pathTargets } from "./spellstrike";
 import { inventory } from "./carriedItems";
 import { itemsById, type Item } from "../../translate/itemRegistry";
@@ -22,12 +23,12 @@ export function fortifyBonus(user: BattleUnit, fraction: number, stat?: "resista
 export function skillOptions(state: BattleState, userId: string, skillId: string) {
   const user = state.units.find(unit => unit.id === userId);
   const skill = user?.skills.find(s => s.id === skillId);
-  if (!user || !skill || skill.effect.type === "backstab" || skill.end_turn || skill.area || state.phase !== user.faction || user.channel || user.silencePhases || state.outcome ||
+  if (!user || !canUseAction(user) || !skill || skill.effect.type === "backstab" || skill.end_turn || skill.area || state.phase !== user.faction || user.channel || user.silencePhases || state.outcome ||
     !isInBattle(user) || user.hasActed || user.hasAttacked || Object.hasOwn(user.cooldowns, skillId)) return [];
 
   if (skill.effect.type === "recovery" && user.recovery) return [];
   if (skill.effect.type === "aegis") return fortifyGroup(state, user).map(hit => ({ aimed: hit, hit }));
-  if (skill.effect.type === "elemental_shield" || skill.effect.type === "fortify" || skill.effect.type === "recovery" || skill.effect.type === "stealth") return [{ aimed: user, hit: user }];
+  if (skill.effect.type === "ice_illusion" || skill.effect.type === "elemental_shield" || skill.effect.type === "fortify" || skill.effect.type === "recovery" || skill.effect.type === "stealth") return [{ aimed: user, hit: user }];
   if (skill.effect.type === "damage") {
     const enemyOnly = skill.guard || skill.silence || skill.sunder || "current_hp" in skill.effect;
     return attackOptions(state, userId, skill.range)
@@ -53,7 +54,7 @@ export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) 
     const turns = user.cooldowns[skill.id];
     return turns === 0 ? "Ready next turn" : `Ready in ${turns + 1} turns`;
   }
-  if (user.hasActed || user.hasAttacked) return "Already acted";
+  if (!canUseAction(user) || user.hasActed || user.hasAttacked) return "Already acted";
   if (skill.area?.shape === "path" && !pathTargets(state, user, skill).length) return "No target in range";
   if (skill.area || skillOptions(state, user.id, skill.id).length) return "Ready";
   if (skill.effect.type === "heal" && !("scale" in skill.effect) && isInBattle(user) && user.hp === user.maxHp) {
@@ -75,6 +76,10 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
   const { aimed, hit } = option;
   const effect = skill.effect;
   if (effect.type === "shield" || effect.type === "confront" || effect.type === "backstab") return null;
+  if (effect.type === "ice_illusion") {
+    const result = leaveIllusion(state, user, skill.id, skill.cooldown!);
+    return { skill, user, aimed, hit, targetHpAfter: user.hp, damage: 0, defeats: false, friendly: false, result };
+  }
   if (effect.type === "aegis" || effect.type === "elemental_shield") {
     const bonus = effect.type === "aegis"
       ? Math.round((ownDefense(user) + user.stats.resistance) * effect.fraction) : 0;
@@ -97,7 +102,7 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
     return { skill, user, aimed, hit, targetHpAfter: user.hp, damage: 0, defeats: false, friendly: false, result };
   }
   if (effect.type === "damage") {
-    const impact = skillImpact(user, hit, effect, aimed, skill.contact);
+    const impact = skillImpact(user, hit, effect, aimed, skill.contact, skill.element);
     // Include resolution so a last defender dying or a target fleeing is visible before Confirm.
     const result = dealDamage(state, user.id, aimedId, impact, skill);
     return { skill, user, aimed, ...impact, result };
@@ -159,14 +164,14 @@ export function useSkill(state: BattleState, skillId: string, aimedId: string): 
 export function itemOptions(state: BattleState, userId: string, itemId: string) {
   const user = state.units.find(unit => unit.id === userId);
   const item = itemsById.get(itemId);
-  if (!user || user.channel || !item || !inventory(state, user).some(stack => stack.id === itemId && stack.count > 0) ||
+  if (!user || !canUseAction(user) || user.channel || !item || !inventory(state, user).some(stack => stack.id === itemId && stack.count > 0) ||
     state.phase !== "ally" || user.faction !== "ally" || state.outcome ||
     !isInBattle(user) || user.hasActed || user.hasAttacked) return [];
   return supportOptions(state, user, item);
 }
 
 export function itemStatus(state: BattleState, user: BattleUnit, item: Item) {
-  if (user.channel || user.hasActed || user.hasAttacked) return "Already acted";
+  if (!canUseAction(user) || user.channel || user.hasActed || user.hasAttacked) return "Already acted";
   if (itemOptions(state, user.id, item.id).length) return "Ready";
   const allies = state.units.filter(unit => unit.faction === user.faction);
   if (item.effect.type === "revive" && !allies.some(unit => unit.downed)) return "No one is down";

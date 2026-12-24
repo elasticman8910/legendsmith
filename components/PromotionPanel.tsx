@@ -54,7 +54,7 @@ function PromotionRow({ promotion, level, stats, choice, ready, sole }: {
 }
 
 export function WeaponPanel({ weapon, options, equip, hybrid }: {
-  weapon: Weapon; hybrid?: boolean; options: string[]; equip?: (id: string) => void;
+  weapon: Weapon; hybrid?: string; options: string[]; equip?: (id: string) => void;
 }) {
   return <section>
     <h2>Weapon</h2>
@@ -63,7 +63,9 @@ export function WeaponPanel({ weapon, options, equip, hybrid }: {
         {options.map(id => <button key={id} aria-pressed={weapon.id === id}
           onClick={() => equip?.(id)}>{weaponsById.get(id)!.name}</button>)}
       </div>
-      <p aria-live="polite">{hybrid ? weapon.contact === "melee"
+      <p aria-live="polite">{hybrid === "trickster" ? weapon.contact === "melee"
+        ? "Iced daggers add Magic damage to each hit" : "Iced staff adds 1 Chill per hit"
+        : hybrid ? weapon.contact === "melee"
         ? "Spellstrike charges and strikes" : "Spellstrike casts a line of Fire" : weapon.note}</p>
     </>}
   </section>;

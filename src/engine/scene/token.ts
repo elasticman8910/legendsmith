@@ -1,3 +1,4 @@
+import { iceMarks } from "./iceArt";
 import { protectionMarks, recoveryGreen, stanceBadge } from "./stanceBadges";
 import { roundedRect } from "./roundedRect";
 import { isInBattle, selectionLocked, type BattleState, type BattleUnit } from "../core/battleState";
@@ -160,6 +161,7 @@ export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, ins
     return;
   }
   tokenBody(ctx, unit, finished, inspected);
+  iceMarks(ctx, unit);
   if (unit.sanctuary || unit.fortifyBonus || unit.aegis || unit.elementalShield || unit.fireCharge) {
     protectionMarks(ctx, unit);
   }

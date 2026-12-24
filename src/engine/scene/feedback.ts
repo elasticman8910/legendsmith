@@ -89,6 +89,8 @@ export function feedbackSince(previous: BattleState, state: BattleState,
           const id = event.type === "attack" ? event.attackerId : event.casterId;
           pops.push({ unit: state.units.find(u => u.id === id)!, amount: -hit.burn, delay: 0 });
         }
+        if (hit.iceDamage) pops.push({ unit, amount: -hit.iceDamage, delay: 120 });
+        if (hit.secondIceDamage) pops.push({ unit, amount: -hit.secondIceDamage, delay: 370 });
         if (hit.fireDamage) pops.push({ unit, amount: -hit.fireDamage, delay: 120 });
         if ("secondDamage" in hit && hit.secondDamage) {
           pops.push({ unit, amount: -hit.secondDamage, delay: 250 });

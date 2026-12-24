@@ -1,3 +1,4 @@
+import { moveLeft } from "../src/engine/core/ice";
 import { itemsById } from "../src/translate/itemRegistry";
 import type { BattleState, BattleUnit } from "../src/engine/core/battleState";
 import { label, objectName } from "../src/translate/battleWords";
@@ -18,7 +19,7 @@ export function CarriedItems({ unit }: { unit: BattleUnit }) {
 }
 
 export function UnitDetails({ unit, inspecting, phase, actions }: Props) {
-  const { attack, magic, speed, move, range } = unit.stats;
+  const { attack, magic, speed, range } = unit.stats;
   const showLevel = unit.level > 1;
   const name = showLevel ? unit.name : label(unit.name);
   return <>
@@ -30,11 +31,13 @@ export function UnitDetails({ unit, inspecting, phase, actions }: Props) {
       </div>
       <div className="unit-stats">
         Atk <b>{attack}</b> · Def <b>{effectiveDefense(unit)}</b> · Mag <b>{magic}</b> · Res <b>{effectiveResistance(unit)}</b><br />
-        Spd <b>{speed}</b> · Move <b>{move}</b> · Range <b>{range}</b>{unit.weapon && " · " + unit.weapon.name}
+        Spd <b>{speed}</b> · Move <b>{moveLeft(unit)}</b> · Range <b>{range}</b>{unit.weapon && " · " + unit.weapon.name}
       </div>
       <CarriedItems unit={unit} />
       {actions && <div className="remaining">{actions}{unit.hasMoved && " · Moved"}</div>}
       <div>{showLevel && inspecting && "Inspecting · "}Facing {unit.facing}</div>
+      {!!unit.chill && <div className="ice-note">{["", "Chilled · Move halved", "Frostbound · Cannot move", "Frozen · Cannot move or act"][unit.chill]}</div>}
+      {unit.iced && <div className="ice-note">Iced weapon · Next attack</div>}
       {unit.aegis && <div>Aegis · Def +{unit.aegis} · Res +{unit.aegis}</div>}
       {unit.elementalShield && <div>Elemental Shield · Burns melee attackers, stops one ranged hit</div>}
       {unit.fireCharge && <div>Fire charge · Adds Magic damage to the next attack</div>}

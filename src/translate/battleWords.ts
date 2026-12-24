@@ -19,7 +19,10 @@ export function attackText(name: string, aimed: string, hit: string, intercepted
   return `${name} ${name === "You" ? "attack" : "attacks"} ${objectName(aimed)}`;
 }
 
-export function attackDamageText({ damage, secondDamage }: { damage: number; secondDamage?: number }) {
+export function attackDamageText({ damage, secondDamage, iceDamage, secondIceDamage }: {
+  damage: number; secondDamage?: number; iceDamage?: number; secondIceDamage?: number;
+}) {
+  if (iceDamage) return (damage + iceDamage + (secondDamage ?? 0) + (secondIceDamage ?? 0)) + " damage";
   return secondDamage ? `${damage} + ${secondDamage} damage` : `${damage} damage`;
 }
 

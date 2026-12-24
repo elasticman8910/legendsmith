@@ -1,3 +1,4 @@
+import { moveLeft } from "./ice";
 import { healAlly, priestSupport } from "./enemySupport";
 import { inAttackRange } from "./thrust";
 import { previewSkillById, skillOptions, fortifyGroup } from "./skills";
@@ -8,7 +9,7 @@ import { chooseCast, unsafeBurn } from "./enemyArea";
 import { castArea } from "./area";
 import { walkingDistances } from "./reachability";
 import { isInBattle, type BattleState, type BattleUnit, type Tile } from "./battleState";
-import { previewAttack, attackOptions, attackUnitById, distance, hitResult, pushPlan, skillImpact, dealDamage } from "./combat";
+import { canStrikeIllusion, strikeIllusion, previewAttack, attackOptions, attackUnitById, distance, hitResult, pushPlan, skillImpact, dealDamage } from "./combat";
 import { movementOptions, moveUnitById } from "./movement";
 
 type Position = Tile & { steps: number };
@@ -112,6 +113,15 @@ function canFollowUp(state: BattleState, slayer: BattleUnit, attack: Candidate) 
   });
 }
 
+function illusionTarget(state: BattleState, enemy: BattleUnit, positions: Position[]) {
+  for (const owner of state.units) {
+    const illusion = owner.illusion;
+    if (!illusion || owner.faction === enemy.faction) continue;
+    const tile = positions.find(p => canStrikeIllusion(state, { ...enemy, ...p }, illusion));
+    if (tile) return { tile, illusion };
+  }
+}
+
 function chooseAction(state: BattleState, enemy: BattleUnit) {
   const standing = state.units.filter(unit => unit.faction === "ally" && isInBattle(unit));
   const allies = standing.filter(unit => !unit.stealth?.hidden);
@@ -125,9 +135,9 @@ function chooseAction(state: BattleState, enemy: BattleUnit) {
     const positions = safePositions(state, enemy, [origin, ...movementOptions(state, enemy.id)]);
     const walking = walkingDistances(state, enemy, tile => distance(tile, closest) === 1);
     const tile = approach(positions[0], positions.slice(1), option => walking(option) ?? distance(option, closest));
-    return { tile };
+    return illusionTarget(state, enemy, positions) ?? { tile };
   }
-  const alert = enemy.hp < enemy.maxHp || nearest(origin, allies) <= enemy.stats.move + enemy.stats.range;
+  const alert = enemy.hp < enemy.maxHp || nearest(origin, allies) <= moveLeft(enemy) + enemy.stats.range;
   const reachable = enemy.behavior === "hold_ground" && !alert ? [] : movementOptions(state, enemy.id);
   const positions = safePositions(state, enemy, [origin, ...reachable]);
   const moves = positions.filter(tile => tile.steps > 0);
@@ -167,6 +177,10 @@ function chooseAction(state: BattleState, enemy: BattleUnit) {
     const tile = approach(start, moves, option => nearest(option, keys));
     return attacks.find(attack => attack.tile === tile) ?? { tile };
   }
+  if (!attacks.some(a => a.damage || a.secondDamage)) {
+    const target = illusionTarget(state, enemy, positions);
+    if (target) return target;
+  }
   if (attacks.length) return attacks[0];
 
   const target = preferredTarget(enemy, allies, keys, state.rules.second_hit);
@@ -198,7 +212,7 @@ function guardAttack(state: BattleState, id: string, attack: Candidate) {
 export function nextEnemyAction(state: BattleState): BattleState {
   if (state.phase !== "enemy" || state.outcome) return state;
   const enemy = state.units.find(unit =>
-    unit.faction === "enemy" && isInBattle(unit) && !unit.hasActed
+    unit.faction === "enemy" && unit.chill !== 3 && isInBattle(unit) && !unit.hasActed
   );
   if (!enemy) return state;
 
@@ -210,8 +224,11 @@ export function nextEnemyAction(state: BattleState): BattleState {
     if (healed) return finishTurn(healed, enemy.id);
   }
   const moved = action.tile.steps ? moveUnitById(state, enemy.id, action.tile) : state;
+  if (moved.units.find(u => u.id === enemy.id)!.chill === 3) return moved;
   let result: BattleState;
-  if ("shot" in action && action.shot && action.shot.effect.type === "damage") {
+  if ("illusion" in action && action.illusion) {
+    result = strikeIllusion(moved, enemy.id, action.illusion);
+  } else if ("shot" in action && action.shot && action.shot.effect.type === "damage") {
     const target = moved.units.find(u => u.id === action.targetId)!;
     const user = moved.units.find(u => u.id === enemy.id)!;
     const impact = skillImpact(user, target, action.shot.effect, target, action.shot.contact);

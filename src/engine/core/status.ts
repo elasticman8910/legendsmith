@@ -39,11 +39,19 @@ function expireSilences(state: BattleState) {
   return state;
 }
 
+function clearIce(unit: BattleUnit) {
+  return { ...unit, chill: undefined, illusion: undefined, iced: undefined,
+    walked: undefined, iceMove: undefined, beforeIceMove: undefined };
+}
+
 export function clearOnFall(state: BattleState) {
   for (const unit of state.units) {
     if (!unit.downed && !unit.defeated) continue;
+    if (unit.chill || unit.illusion || unit.iced || unit.iceMove !== undefined || unit.walked) {
+      state = { ...state, units: state.units.map(u => u === unit ? clearIce(u) : u) };
+    }
     if (unit.recovery || unit.stealth || unit.shield || unit.confronting) {
-      state = { ...state, units: state.units.map(u => u === unit ? { ...u, recovery: undefined, stealth: undefined, shield: undefined, confronting: undefined } : u) };
+      state = { ...state, units: state.units.map(u => u.id === unit.id ? { ...u, recovery: undefined, stealth: undefined, shield: undefined, confronting: undefined } : u) };
     }
     if (unit.channel) state = endChannel(state, unit.id, "caster_down");
     if (unit.silencePhases) state = clearSilence(state, unit.id);
@@ -64,6 +72,9 @@ export function startStatuses(state: BattleState): BattleState {
   const units = state.units.map(unit => {
     if (unit.sunderedUntil === state.phase) unit = { ...unit, sunderedUntil: undefined };
     if (unit.faction !== state.phase) return unit;
+    if (unit.illusion || unit.iced || unit.iceMove !== undefined || unit.walked || unit.beforeIceMove) {
+      unit = { ...clearIce(unit), chill: unit.chill };
+    }
     if (unit.aegis) unit = { ...unit, aegis: undefined };
     if (unit.elementalShield) unit = { ...unit, elementalShield: undefined, fireCharge: true };
     if (unit.sanctuary) unit = { ...unit, sanctuary: undefined };

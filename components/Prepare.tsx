@@ -70,7 +70,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, back 
       : <FocusPicker {...editor} preset={role.focus} />)}
     {choice && level && <PromotionPanel id={member.unit} stats={grown} level={level} choice={choice} />}
     {base && weapon && <WeaponPanel weapon={weapon} options={[...base, ...(promoted?.weapons ?? [])]}
-      hybrid={!!promoted?.hybrid} equip={choice.equip} />}
+      hybrid={promoted?.hybrid} equip={choice.equip} />}
     {supplies && <ItemSlots supplies={supplies} id={member.id} />}
     <section>
       <h2>Skills</h2>

@@ -1,3 +1,4 @@
+import { canUseAction } from "./ice";
 import { areaCentres } from "./area";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
 import { distance } from "./combat";
@@ -16,7 +17,7 @@ function better(target: Tile, a: CastingMove["from"], b: CastingMove["from"]) {
 // waits, occupied destinations and action availability match the real tap.
 export function castingMoves(state: BattleState, id: string, item = false): CastingMove[] {
   const user = state.units.find(u => u.id === state.selectedUnitId);
-  if (!user || state.phase !== "ally" || user.hasMoved || user.hasAttacked || user.channel) return [];
+  if (!user || !canUseAction(user) || state.phase !== "ally" || user.hasMoved || user.hasAttacked || user.channel) return [];
   const skill = item ? undefined : user.skills.find(s => s.id === id);
   if (!item && (!skill || skill.area?.shape === "front" || skill.area?.shape === "path" || !skill.range || user.silencePhases ||
     Object.hasOwn(user.cooldowns, id))) return [];

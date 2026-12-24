@@ -1,3 +1,4 @@
+import { iceOnRoute, moveLeft } from "./ice";
 import { inventory } from "./carriedItems";
 import { canUndoChannel, endChannel } from "./channel";
 import { itemOptions, skillOptions } from "./skills";
@@ -23,17 +24,18 @@ export function moveUnit(state: BattleState, column: number, row: number): Battl
 export function moveUnitById(state: BattleState, unitId: string, { column, row }: Tile): BattleState {
   const unit = state.units.find(unit => unit.id === unitId);
   if (!unit) return state;
-  const reachable = reachableTiles(state, unit.id);
-  if (!reachable.some(tile => tile.column === column && tile.row === row)) return state;
-
+  if (state.outcome || unit.faction !== state.phase || !isInBattle(unit) || unit.hasMoved || unit.hasActed) return state;
   const end = { column, row };
-  const facing = facingAfterMove(unit, end, state.units) ?? faceToward(shortestRoute(state, unit, end).at(-2)!, end);
-  return applyMove(state, unit, end, facing);
+  const route = shortestRoute(state, unit, end);
+  if (route.length < 2) return state;
+  const facing = facingAfterMove(unit, end, state.units) ?? faceToward(route.at(-2)!, end);
+  return applyMove(state, unit, route, facing);
 }
 
-function applyMove(state: BattleState, unit: BattleUnit, { column, row }: Tile, facing: Facing) {
+function applyMove(state: BattleState, unit: BattleUnit, route: Tile[], facing: Facing) {
+  const { column, row } = route.at(-1)!;
   const moved = replaceUnit(state, {
-    ...unit, column, row, hasMoved: true, facing, facingBeforeMove: unit.facing,
+    ...unit, ...iceOnRoute(state, unit, route), column, row, hasMoved: true, facing, facingBeforeMove: unit.facing,
     movedFrom: { column: unit.column, row: unit.row },
   });
   if (unit.faction !== "ally") return moved;
@@ -41,7 +43,7 @@ function applyMove(state: BattleState, unit: BattleUnit, { column, row }: Tile, 
   const next = { ...moved, selectedUnitId: unit.id, undoableUnitId: null };
   if ((unit.hasAttacked && !hasWaitChoice(unit)) || unit.channel) return waitUnitById(next, unit.id);
   if (!hasWaitChoice(unit) && !attackTargets(next, unit.id).length && !unit.skills.some(skill =>
-    (skill.area && !unit.silencePhases && !Object.hasOwn(unit.cooldowns, skill.id) &&
+    (skill.area && unit.iceMove === undefined && !unit.silencePhases && !Object.hasOwn(unit.cooldowns, skill.id) &&
       (skill.area.shape !== "path" || pathTargets(next, unit, skill).length)) ||
     skillOptions(next, unit.id, skill.id).some(({ hit }) => skill.effect.type !== "damage" || hit.faction !== unit.faction)
   ) && !inventory(next, unit).some(stack => itemOptions(next, unit.id, stack.id).length)) return waitUnitById(next, unit.id);
@@ -78,7 +80,9 @@ export function undoMove(state: BattleState): BattleState {
     return { ...restored, selectedUnitId: unit.id, undoableUnitId: null };
   }
   const restored = replaceUnit(state, {
-    ...lowered, ...unit.movedFrom, hasMoved: false, hasActed: false, movedFrom: null,
+    ...lowered, ...unit.movedFrom,
+    ...(unit.movedFrom && unit.beforeIceMove && { ...unit.beforeIceMove, beforeIceMove: undefined }),
+    hasMoved: false, hasActed: false, movedFrom: null,
     facing: unit.facingBeforeMove ?? lowered.facing, facingBeforeMove: undefined,
   });
   return { ...restored, selectedUnitId: unit.id, undoableUnitId: null };
@@ -96,7 +100,7 @@ export function extendRoute(state: BattleState, unit: BattleUnit, route: Tile[],
   const earlier = route.findIndex(step => sameTile(step, tile));
   if (earlier >= 0) return route.slice(0, earlier + 1);
   if (route.length > 1 && heldByOpponent(state, unit, last)) return route;
-  if (route.length > unit.stats.move || distance(last, tile) !== 1 ||
+  if (route.length > moveLeft(unit, iceOnRoute(state, unit, route).chill) || distance(last, tile) !== 1 ||
       stepAccess(state, unit, tile) === "blocked") return route;
   return [...route, tile];
 }
@@ -114,5 +118,5 @@ export function dragMove(state: BattleState, route: Tile[], release: Tile): Batt
     if (next.length !== path.length + 1) return state;
     path = next;
   }
-  return applyMove(state, unit, release, faceToward(route.at(-2)!, release));
+  return applyMove(state, unit, route, faceToward(route.at(-2)!, release));
 }

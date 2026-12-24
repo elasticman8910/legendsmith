@@ -28,3 +28,4 @@
 .shield-choice .guardian-options button:last-child { grid-column: 1 / -1; flex-direction: row; }
 .skill-list .passive { padding: 8px 10px; font-size: 14px; }
 .skill-list .passive small { display: block; color: var(--muted); font-size: 13px; }
+.ice-note { color: #a3edff; font: 600 12px/1.3 var(--sans); }

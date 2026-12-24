@@ -1,3 +1,4 @@
+import { chillOnEntry, moveLeft } from "./ice";
 import { isInBattle, onBoard, type BattleState, type BattleUnit, type Tile } from "./battleState";
 import { heldTiles } from "./facing";
 import { GRID } from "./placeUnits";
@@ -27,7 +28,7 @@ export function movementOptions(state: BattleState, unitId: string): MoveOption[
     return [];
   }
 
-  return walk(state, unit, [unit], unit.stats.move).filter(tile => tile.steps > 0);
+  return walk(state, unit, [unit], moveLeft(unit)).filter(tile => tile.steps > 0);
 }
 
 // A tile can be crossed without being a legal destination.
@@ -36,7 +37,7 @@ export function stepAccess(state: BattleState, unit: BattleUnit, { column, row }
       column < 0 || column >= GRID.columns || row < 0 || row >= GRID.rows) return "blocked";
   const other = state.units.find(u => u.id !== unit.id && u.column === column && u.row === row && onBoard(u));
   if (!other) return "stop";
-  if (other.downed || other.faction === unit.faction || (unit.stealth && !unit.stealth.hidden)) return "pass";
+  if (other.downed || other.faction === unit.faction || unit.iceMove !== undefined || (unit.stealth && !unit.stealth.hidden)) return "pass";
   return "blocked";
 }
 
@@ -69,42 +70,49 @@ function index(tile: Tile) {
 }
 
 function walk(state: BattleState, unit: BattleUnit, starts: Tile[], limit: number,
-  trace?: { previous: Map<number, Tile>; verticalLast: boolean }): MoveOption[] {
+  trace?: { previous: Map<Tile, Tile>; verticalLast: boolean }): MoveOption[] {
   const stops = starts.map(({ column, row }) => ({ column, row, steps: 0 }));
-  const visited = new Set(starts.map(index));
-  let frontier = starts;
+  const initial = unit.chill ?? 0;
+  const visited = new Map(starts.map(tile => [index(tile), initial]));
+  let frontier = starts.map(tile => ({ tile, stacks: initial }));
+  const hazards = limit !== Infinity && state.units.some(u => u.illusion && u.faction !== unit.faction);
 
-  // Expanding one step at a time finds the shortest route around blockers.
-  for (let step = 0; step < limit && frontier.length; step++) {
-    const next: Tile[] = [];
-    for (const from of frontier) for (const tile of neighbors(from, trace?.verticalLast)) {
+  // A longer, warmer route to a visited tile can still reach beyond a short icy route.
+  for (let step = 1; step <= limit && frontier.length; step++) {
+    const next: typeof frontier = [];
+    for (const from of frontier) for (const tile of neighbors(from.tile, trace?.verticalLast)) {
       const key = index(tile);
-      if (visited.has(key)) continue;
+      const seen = visited.get(key);
+      if (seen !== undefined && seen <= from.stacks) continue;
       const access = stepAccess(state, unit, tile);
       if (access === "blocked") continue;
-      visited.add(key);
-      trace?.previous.set(key, from);
-      // A hold ends this move. The reverse, unlimited search measures later progress too.
-      if (limit === Infinity || !heldByOpponent(state, unit, tile)) next.push(tile);
-      if (access === "stop") stops.push({ ...tile, steps: step + 1 });
+      const stacks = hazards ? chillOnEntry(state, unit, tile, from.stacks) : from.stacks;
+      if (seen !== undefined && seen <= stacks) continue;
+      visited.set(key, stacks);
+      const position = { ...tile, steps: step };
+      trace?.previous.set(position, from.tile);
+      // An illusion can cut off the next step, never the legal step onto it.
+      if (limit === Infinity || (step < moveLeft(unit, stacks) && !heldByOpponent(state, unit, tile))) {
+        next.push({ tile: position, stacks });
+      }
+      if (seen === undefined && access === "stop") stops.push(position);
     }
     frontier = next;
   }
   return stops;
 }
 
-// Trace one shortest route for the last-step fallback when no opponent stands.
+// Trace the same path used by the movement preview, including any icy crossings.
 export function shortestRoute(state: BattleState, unit: BattleUnit, end: Tile) {
   const start = { column: unit.column, row: unit.row };
-  const previous = new Map<number, Tile>();
+  const previous = new Map<Tile, Tile>();
   const verticalLast = Math.abs(end.row - start.row) >= Math.abs(end.column - start.column);
-  const stops = walk(state, unit, [start], unit.stats.move, { previous, verticalLast });
-  if (!stops.some(tile => tile.column === end.column && tile.row === end.row)) return [];
-  const path = [end];
-  let tile = previous.get(index(end));
+  const stops = walk(state, unit, [start], moveLeft(unit), { previous, verticalLast });
+  let tile: Tile | undefined = stops.find(t => t.column === end.column && t.row === end.row);
+  const path: Tile[] = [];
   while (tile) {
-    path.unshift(tile);
-    tile = previous.get(index(tile));
+    path.unshift({ column: tile.column, row: tile.row });
+    tile = previous.get(tile);
   }
   return path;
 }

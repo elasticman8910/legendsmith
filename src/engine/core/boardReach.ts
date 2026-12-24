@@ -7,6 +7,7 @@ import { movementOptions, reachableTiles } from "./reachability";
 export function inspectionArea(state: BattleState, unitId: string) {
   const unit = state.units.find(other => other.id === unitId);
   if (!unit || !isInBattle(unit)) return null;
+  if (unit.chill === 3) return { move: [], attack: [] };
 
   // Inspect a fresh turn while keeping every unit in its current position.
   const units = state.units.map(other => other === unit
