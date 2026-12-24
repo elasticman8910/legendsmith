@@ -20,7 +20,10 @@ function crystal(ctx: Context, x: number, y: number, size: number) {
 export function iceMarks(ctx: Context, unit: BattleUnit) {
   if (unit.chill) {
     const x = unit.facing === "left" ? 107 : 13;
-    for (let i = 0; i < unit.chill; i++) crystal(ctx, x, 19 + i * 29, 13);
+    for (let i = 0; i < unit.chill; i++) {
+      if (unit.channel) crystal(ctx, x, 46 + i * 19, 9);
+      else crystal(ctx, x, 19 + i * 29, 13);
+    }
   }
   if (unit.iced) {
     ctx.save();

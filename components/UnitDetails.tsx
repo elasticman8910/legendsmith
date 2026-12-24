@@ -25,11 +25,13 @@ export function UnitDetails({ unit, inspecting, phase, actions, state }: Props) 
   const showLevel = (unit.level ?? 1) > 1;
   const owner = state && unit.creature && ownerOf(state, unit);
   const bodies = state ? creatures(state, unit.id) : [];
-  const name = showLevel ? unit.name : label(unit.name);
+  const element = (unit.form ?? unit.creature)?.element;
+  const elementName = element === "fire" ? "Fire" : "Ice";
+  const name = unit.form ? unit.name + " · " + elementName + " form" : showLevel ? unit.name : label(unit.name);
   return <>
     <Badge unit={unit} />
     <div className="unit-details">
-      <div className={unit.creature ? "unit-heading bound" : showLevel ? "unit-heading leveled" : "unit-heading"}>
+      <div className={unit.creature || unit.form ? "unit-heading bound" : showLevel ? "unit-heading leveled" : "unit-heading"}>
         <span>{inspecting && !showLevel ? "Inspecting " + objectName(name) : name}</span>
         {showLevel && ` · Lv ${unit.level}`} · HP {unit.hp}/{unit.maxHp}{owner && " · Bound to " + owner.name}
       </div>
@@ -37,9 +39,9 @@ export function UnitDetails({ unit, inspecting, phase, actions, state }: Props) 
         Atk <b>{attack}</b> · Def <b>{effectiveDefense(unit)}</b> · Mag <b>{owner?.stats.magic ?? magic}</b> · Res <b>{effectiveResistance(unit)}</b><br />
         Spd <b>{speed}</b> · Move <b>{moveLeft(unit)}</b> · Range <b>{range}</b>{unit.weapon && " · " + unit.weapon.name}
       </div>
-      {unit.creature && <div>Attacks with {unit.creature.element === "fire" ? "Fire" : "Ice"} · range {range} · Leash {unit.creature.leash}</div>}
+      {element && <div>Attacks with {elementName} · range {range} · Leash {(unit.form ?? unit.creature)?.leash}</div>}
       {bodies.map(body => <div key={body.id}>{body.name} · HP {body.hp}/{body.maxHp}</div>)}
-      <CarriedItems unit={unit} />
+      {!unit.form && <CarriedItems unit={unit} />}
       {actions && <div className="remaining">{actions}{unit.hasMoved && " · Moved"}</div>}
       <div>{showLevel && inspecting && "Inspecting · "}Facing {unit.facing}</div>
       {!!unit.chill && <div className="ice-note">{["", "Chilled · Move halved", "Frostbound · Cannot move", "Frozen · Cannot move or act"][unit.chill]}</div>}

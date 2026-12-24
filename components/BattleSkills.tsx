@@ -1,7 +1,8 @@
 import { useState } from "react";
 import type { ActionFocus } from "./actionTap";
-import { ElementChoice } from "./Summon";
-import { summonOptions } from "../src/engine/core/summon";
+import { ElementChoice, FormConfirmation } from "./Summon";
+import type { Element } from "../src/engine/core/creatures";
+import { leaveForm, previewForm, summonOptions } from "../src/engine/core/summon";
 import { gearReason } from "../src/translate/skillRegistry";
 import { skillDescription } from "../src/engine/core/area";
 import { inventory } from "../src/engine/core/carriedItems";
@@ -22,27 +23,36 @@ type ListProps = {
   state: BattleState; user: BattleUnit; choose: (id: string) => void; cancel: () => void;
 };
 
-export function ActionSheet({ state, user, items, setFocus }: Pick<ListProps, "user" | "state"> & {
-  items: boolean; setFocus: (focus: ActionFocus | null) => void;
+export function ActionSheet({ state, user, items, setFocus, apply }: Pick<ListProps, "user" | "state"> & {
+  items: boolean; apply: (state: BattleState) => void; setFocus: (focus: ActionFocus | null) => void;
 }) {
   const [summonId, setSummonId] = useState<string | null>(null);
+  const [form, setForm] = useState<Element | "leave" | null>(null);
+  if (form === "leave") return <FormConfirmation cancel={() => setForm(null)}
+    confirm={() => apply(leaveForm(state))} />;
+  const offer = form && previewForm(state, form);
+  if (offer) return <FormConfirmation offer={offer} cancel={() => setForm(null)} confirm={() => apply(offer.result)} />;
   const summon = user.skills.find(s => s.id === summonId);
   if (summon) {
-    return <ElementChoice elements={summonOptions(state, user, summon)!.elements}
+    const options = summonOptions(state, user, summon)!;
+    return <ElementChoice elements={options.elements} form={options.form}
       cancel={() => setSummonId(null)}
-      choose={element => setFocus({ kind: "skill", element, actionId: summon.id, id: null })} />;
+      choose={element => options.form ? setForm(element) : setFocus({ kind: "skill", element, actionId: summon.id, id: null })} />;
   }
 
   function choose(actionId: string) {
     if (items) return setFocus({ kind: "item", id: null, actionId });
     const skill = user.skills.find(s => s.id === actionId);
     if (skill?.effect.type === "summon") return setSummonId(actionId);
-    if (skill?.area) return setFocus({ kind: "area", id: null, actionId, centre: null });
+    if (skill?.area) {
+      const centre = skill.area.shape === "adjacent" ? { column: user.column, row: user.row } : null;
+      return setFocus({ kind: "area", id: null, actionId, centre });
+    }
     const self = skill && ["ice_illusion", "fortify", "recovery", "stealth"].includes(skill.effect.type);
     setFocus({ kind: "skill", id: self ? user.id : null, actionId });
   }
   const List = items ? ItemList : SkillList;
-  return <List user={user} state={state} cancel={() => setFocus(null)} choose={choose} />;
+  return <List leave={() => setForm("leave")} user={user} state={state} cancel={() => setFocus(null)} choose={choose} />;
 }
 
 export function ItemList({ state, user, choose, cancel }: ListProps) {
@@ -66,7 +76,7 @@ export function ItemList({ state, user, choose, cancel }: ListProps) {
   );
 }
 
-export function SkillList({ state, user, choose, cancel }: ListProps) {
+export function SkillList({ state, user, choose, cancel, leave }: ListProps & { leave?: () => void }) {
   return (
     <section className="skill-list" aria-label="Skills">
       <h2><span>{skillsTitle(user.name)}</span> <small>One action each turn</small></h2>
@@ -78,17 +88,22 @@ export function SkillList({ state, user, choose, cancel }: ListProps) {
         if (skill.effect.type === "backstab") return <div className="passive" key={skill.id}>
           <b>{skill.name}</b><small>{skillDescription(skill, user.weapon)}</small>
         </div>;
+        const formOffer = skill.effect.type === "summon" && summonOptions(state, user, skill)?.form;
         const status = !skill.area && castingMoves(state, skill.id).length ? "Ready" : skillStatus(state, user, skill);
         return (
           <button key={skill.id} disabled={status !== "Ready"} onClick={() => choose(skill.id)}>
             <Icon name="skills" />
-            <span><b>{skill.name}</b><small>{skillDescription(skill, user.weapon)}
-              {skill.area && skill.area.shape !== "front" && skill.area.shape !== "path" && (skill.area.shape === "cross" ? " · cross" : " · " + skill.area.size + " tiles around")}
+            <span><b>{skill.name}</b><small>{formOffer ? "Take creature form with your remaining HP" : skillDescription(skill, user.weapon)}
+              {skill.area?.shape === "cross" && " · cross"}
+              {skill.area?.shape === "radius" && " · " + skill.area.size + " tiles around"}
             </small></span>
             <strong>{status}</strong>
           </button>
         );
       })}
+      {user.form && <button onClick={leave} disabled={user.hasAttacked || user.hasActed}>
+        <Icon name="warning" /><b>Leave creature form</b>
+      </button>}
       <button className="close" onClick={cancel}><Icon name="cancel" />Cancel</button>
     </section>
   );

@@ -4,9 +4,26 @@ import { isInBattle } from "./resolution";
 
 export type Element = "fire" | "ice";
 export type Bond = { ownerId: string; element: Element; leash: number; vanished?: true };
+export type CreatureForm = Pick<BattleUnit, "skills" | "weapon" | "attackType"> & {
+  element: Element; range: number; leash: number;
+};
 export type CreatureEvent =
+  | { type: "form" | "leave_form"; unitId: string; turn: number; element: Element }
   | { type: "summon"; unitId: string; turn: number; square: Tile; creatureId: string; hp: number }
   | { type: "vanish"; unitId: string; turn: number; reason: "defeated" | "out of reach" | "Summoner down" };
+
+export function normalForm(unit: BattleUnit): BattleUnit {
+  if (!unit.form) return unit;
+  const { skills, weapon, attackType, range } = unit.form;
+  return { ...unit, form: undefined, skills, weapon, attackType, stats: { ...unit.stats, range } };
+}
+
+export function spellPayment(state: BattleState, unit: BattleUnit, skill: BattleUnit["skills"][number]) {
+  if (!skill.summoner_cost) return;
+  const owner = ownerOf(state, unit)!;
+  const cost = Math.round(owner.maxHp * skill.summoner_cost);
+  return { owner, cost, hpAfter: owner.hp - cost };
+}
 
 export function groupId(unit: BattleUnit) {
   return unit.creature?.ownerId ?? unit.id;

@@ -1,4 +1,4 @@
-import { ownerOf } from "./creatures";
+import { normalForm, ownerOf } from "./creatures";
 import { atIllusion, breakIllusions, isTrickster } from "./ice";
 import { inAttackRange, inLine, lineTiles } from "./thrust";
 import { finishUnitTurn } from "./channel";
@@ -113,6 +113,7 @@ export function attackUnitById(state: BattleState, attackerId: string, aimedId: 
 }
 
 export function damagedUnit(state: BattleState, hit: BattleUnit, hp: number): BattleUnit {
+  if (!hp) hit = normalForm(hit);
   const fall = !hit.creature && hp === 0 && state.rules.defeat_rule === "downed";
   const downCount = fall ? hit.downCount! - 1 : hit.downCount;
   const downed = fall && downCount! > 0;

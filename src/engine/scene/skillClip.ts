@@ -51,6 +51,11 @@ export function starts(before: BattleState, after: BattleState) {
 }
 
 export function eventClip(before: BattleState, after: BattleState, event: Event): Clip | null {
+  if (event.type === "form") {
+    const user = before.units.find(u => u.id === event.unitId)!;
+    return { user, event, presentation: lookup(user.skills.find(s => s.effect.type === "summon")?.id),
+      centre: user, tiles: [user] };
+  }
   if (event.type === "dispel" || event.type === "summon") {
     const user = after.units.find(u => u.id === event.unitId)!;
     const skill = user.skills.find(s => s.effect.type === event.type);

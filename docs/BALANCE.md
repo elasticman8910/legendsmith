@@ -180,7 +180,14 @@ Aegis and Elemental Shield use the action with cooldown 1. A Guard starter may s
 
 The player can summon one creature of each element. Each costs an action and half maximum HP, rounded half up, and must leave at least 1 HP. No cooldown. A level 10 Mage with Magic and HP focus pays 44 of 88 HP. A Monk pays 79 of 158. The new body starts at that price in HP and can move and attack immediately. Against Resistance 10 the two examples deal 23 and 18 damage respectively.
 
-Creatures snapshot the caster’s defenses, Speed and equipped Move. Their single-target ranged attacks use the owner’s current Magic at range 2, with ordinary second hits. Fire Melts and Ice adds no stacks. They can be healed. Each can move, attack and wait once within the shared turn. The group counts once for countdown spells. A creature must finish its move within three steps of its owner. Check for separation only at group completion, allowing time to recover after a push or a Summoner move.
+Creatures copy the owner’s own Defense and Resistance before temporary bonuses or cuts, plus Speed and equipped Move. Effects applied to a creature afterwards work normally. Their single-target ranged attacks use the owner’s current Magic at range 2, with ordinary second hits. Fire Melts and Ice adds no stacks. They can be healed. Each can move and take one action within the shared turn. The group counts once for countdown spells. A creature must finish its move within three steps of its owner. Check for separation only at group completion, allowing time to recover after a push or a Summoner move.
+
+A creature can spend its action on a spell with no cooldown. The owner pays 10% of maximum HP, rounded half up, and must have more than that amount. Payment happens before friendly fire. The creature uses its own ability to act and the owner’s current Magic. Both spells hit allies, skip the caster and count as ranged against Elemental Shield.
+
+- Flare hits the four orthogonal neighbours for full magic damage and Melts chill.
+- Ice Spike hits one square ahead and both squares one step farther and one to either side. It deals 75% of each normal magic hit, rounded half up. Each unstopped hit adds one chill stack.
+
+At or below the summon price, the Summoner can spend its action to take an unused element’s form for free, even if surrounded. This occupies one of the two creature slots. The owner remains a party member with the same HP, stats, statuses, down count and leash. It gains the creature’s attack and only its spell, paying from its own HP. Allies may heal it. It cannot use items. Dispel leaves the form intact. Leaving voluntarily or reaching zero HP applies normal downed rules and dismisses any companion. Revival restores the original Summoner.
 
 At zero HP, on losing the owner or on failing the leash check, the creature vanishes without a refund. Revival restores only the owner. Creatures have no party slot or gold cost and cannot keep an eliminated side in battle.
 

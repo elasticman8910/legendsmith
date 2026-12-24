@@ -1,11 +1,22 @@
 import type { BattleState, BattleUnit, Tile } from "./battleState";
-import type { Skill } from "../../translate/skillRegistry";
+import { skillRules, type Skill } from "../../translate/skillRegistry";
 import { creatures, type Element } from "./creatures";
-import { distance, effectiveDefense, effectiveResistance } from "./impact";
+import { distance } from "./impact";
 import { neighbors, stepAccess } from "./reachability";
-import { spendAction } from "./combat";
+import { damagedUnit, spendAction } from "./combat";
 import { canUseAction } from "./ice";
-import { isInBattle } from "./resolution";
+import { isInBattle, resolveBattle } from "./resolution";
+import { clearOnFall } from "./status";
+import { advanceChannels } from "./channel";
+
+function creatureSpell(element: Element) {
+  return skillRules.skills.find(s => s.summoner_cost && s.element === element)!;
+}
+
+function ready(state: BattleState, unit: BattleUnit) {
+  return !state.outcome && state.phase === "ally" && unit.faction === state.phase && isInBattle(unit)
+    && canUseAction(unit) && !unit.channel && !unit.silencePhases && !unit.hasAttacked && !unit.hasActed;
+}
 
 export function summonOptions(state: BattleState, user: BattleUnit, skill: Skill) {
   const effect = skill.effect;
@@ -13,18 +24,16 @@ export function summonOptions(state: BattleState, user: BattleUnit, skill: Skill
   const cost = Math.round(user.maxHp * effect.cost);
   const active = creatures(state, user.id);
   const elements = effect.elements.filter(e => !active.some(u => u.creature!.element === e));
-  const tiles = neighbors(user).filter(t => stepAccess(state, user, t) === "stop");
-  const status = user.hp <= cost ? "Needs more than " + cost + " HP"
-    : !elements.length ? "Both creatures summoned" : !tiles.length ? "No free square" : "Ready";
-  return { cost, elements, tiles, status };
+  const form = user.hp <= cost;
+  const tiles = form ? [] : neighbors(user).filter(t => stepAccess(state, user, t) === "stop");
+  const status = !elements.length ? "Both creatures summoned" : !form && !tiles.length ? "No free square" : "Ready";
+  return { cost, elements, tiles, status, form };
 }
 
 export function previewSummon(state: BattleState, element: Element, square: Tile) {
   const user = state.units.find(u => u.id === state.selectedUnitId);
   const skill = user?.skills.find(s => s.effect.type === "summon");
-  if (!user || !skill || skill.effect.type !== "summon" || state.outcome || state.phase !== "ally" ||
-      user.faction !== state.phase || !isInBattle(user) || !canUseAction(user) || user.channel ||
-      user.silencePhases || user.hasAttacked || user.hasActed) return null;
+  if (!user || !skill || skill.effect.type !== "summon" || !ready(state, user)) return null;
   const options = summonOptions(state, user, skill)!;
   const tile = options.tiles.find(t => distance(t, square) === 0);
   if (options.status !== "Ready" || !options.elements.includes(element) || !tile) return null;
@@ -35,9 +44,9 @@ export function previewSummon(state: BattleState, element: Element, square: Tile
     creature: { element, ownerId: user.id, leash: skill.effect.leash },
     role: "caster", rosterRef: "creature", faction: user.faction, ...tile, facing: user.facing,
     hp, maxHp: hp, exactSpeed: user.exactSpeed, attackType: "magic",
-    stats: { ...user.stats, hp, defense: effectiveDefense(user), resistance: effectiveResistance(user),
-      range: skill.effect.attack_range },
-    skills: [], cooldowns: {}, hasActed: false, hasAttacked: false, hasMoved: false,
+    // Temporary bonuses and cuts stay on their recipient.
+    stats: { ...user.stats, hp, range: skill.effect.attack_range },
+    skills: [creatureSpell(element)], cooldowns: {}, hasActed: false, hasAttacked: false, hasMoved: false,
     movedFrom: null, downed: false, saved: false, defeated: false, fled: false,
   };
   const hpAfter = user.hp - hp;
@@ -47,4 +56,37 @@ export function previewSummon(state: BattleState, element: Element, square: Tile
     log: [...state.log, { type: "summon", turn: state.turn, unitId: user.id, creatureId: creature.id, square: tile, hp }],
   }, user.id, user, skill);
   return { user, creature, cost: hp, hpAfter, result };
+}
+
+// Form is a change of kit on the party member, never an extra body.
+export function previewForm(state: BattleState, element: Element) {
+  const user = state.units.find(u => u.id === state.selectedUnitId);
+  const skill = user?.skills.find(s => s.effect.type === "summon");
+  if (!user || !skill || skill.effect.type !== "summon" || !ready(state, user)) return null;
+  const options = summonOptions(state, user, skill)!;
+  if (!options.form || !options.elements.includes(element)) return null;
+  const { weapon, attackType, skills, stats } = user;
+  const changed: BattleUnit = {
+    ...user, form: { element, weapon, attackType, skills, range: stats.range, leash: skill.effect.leash },
+    weapon: undefined, attackType: "magic", skills: [creatureSpell(element)],
+    stats: { ...stats, range: skill.effect.attack_range },
+  };
+  const result = spendAction({
+    ...state, units: state.units.map(u => u === user ? changed : u),
+    log: [...state.log, { type: "form", turn: state.turn, unitId: user.id, element }],
+  }, user.id, user, skill);
+  return { user, cost: options.cost, element, result };
+}
+
+export function leaveForm(state: BattleState) {
+  const user = state.units.find(u => u.id === state.selectedUnitId);
+  if (!user?.form || !ready(state, user)) return state;
+  const fallen = damagedUnit(state, user, 0);
+  const next: BattleState = {
+    ...state, selectedUnitId: null, undoableUnitId: null, beforeWaitTick: undefined,
+    units: state.units.map(u => u === user ? { ...fallen, hasActed: true, movedFrom: null } : u),
+    log: [...state.log, { type: "leave_form", turn: state.turn, unitId: user.id, element: user.form.element }],
+  };
+  if (fallen.defeated) next.log.push({ type: "died", turn: state.turn, unitId: user.id });
+  return advanceChannels(resolveBattle(clearOnFall(next)), user.id);
 }

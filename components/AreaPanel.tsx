@@ -31,6 +31,14 @@ export default function AreaPanel({ skill, preview }: {
       {preview.friendly && <div className="own-hit">Your units will be hit</div>}
     </div>;
   }
+  if ("payment" in preview) {
+    const { owner, hpAfter, cost } = preview.payment;
+    return <div className="attack-preview area-preview" aria-live="polite">
+      <b>{castText(user.name, skill.name, hits.length)}</b>
+      <div>{owner.name} HP {owner.hp} → {hpAfter} · Cost {cost} HP</div>
+      {preview.friendly && <div className="own-hit">Your units will be hit</div>}
+    </div>;
+  }
   const reach = crossReach(skill, user.weapon);
   const facing = "event" in preview && preview.event.facing;
   return <div className="attack-preview area-preview" aria-live="polite">

@@ -12,6 +12,8 @@ export const supportEffect = z.union([
 const area = z.discriminatedUnion("shape", [
   z.strictObject({ shape: z.literal("path"), charge_weapon: weaponId }),
   z.strictObject({ shape: z.literal("front") }),
+  z.strictObject({ shape: z.literal("adjacent") }),
+  z.strictObject({ shape: z.literal("spike") }),
   z.strictObject({ shape: z.literal("cross"), staff_reach: z.literal(true).optional() }),
   z.strictObject({ shape: z.literal("radius"), size: z.int().positive() }),
 ]);
@@ -36,6 +38,8 @@ const skill = z.strictObject({
   sunder: z.literal(true).optional(),
   silence: z.literal(true).optional(),
   presentation: presentationSchema.catch(fallback).optional(),
+  summoner_cost: z.number().positive().lt(1).optional(),
+  chill: z.literal(1).optional(),
   cooldown: z.int().nonnegative().optional(),
   effect: z.union([
     z.strictObject({ type: z.literal("damage"), current_hp: z.number().positive().max(1) }),
@@ -76,20 +80,29 @@ const skill = z.strictObject({
   .refine(s => s.area?.shape !== "front" || (s.range === 1 && !s.channel),
     "A front area requires an instant skill with range 1")
   .refine(s => !!s.end_turn === (s.effect.type === "shield" || s.effect.type === "confront"), "Invalid end-of-turn choice")
-  .refine(s => (s.effect.type === "backstab" || s.effect.type === "summon") === (s.cooldown === undefined),
-    "Only passive skills and Summon omit cooldown")
-  .refine(s => s.end_turn || s.effect.type === "ice_illusion" || s.effect.type === "elemental_shield" || s.effect.type === "backstab" || s.effect.type === "fortify" || s.effect.type === "recovery" || s.effect.type === "stealth"
+  .refine(s => !s.chill || (s.summoner_cost && s.element === "ice"), "Only ice creature spells add chill")
+  .refine(s => !!s.summoner_cost === (s.area?.shape === "adjacent" || s.area?.shape === "spike"),
+    "Creature spells require a Summoner HP cost")
+  .refine(s => !s.summoner_cost || (!s.channel && s.contact === "ranged" && "magic" in s.effect &&
+    (s.area?.shape === "adjacent" ? s.element === "fire" : s.element === "ice" && s.range === 1)),
+    "Creature spells require instant ranged magic and the matching element")
+  .refine(s => (s.effect.type === "backstab" || s.effect.type === "summon" || !!s.summoner_cost) === (s.cooldown === undefined),
+    "Only passives, Summon and creature spells omit cooldown")
+  .refine(s => s.area?.shape === "adjacent" || s.end_turn || s.effect.type === "ice_illusion" || s.effect.type === "elemental_shield" || s.effect.type === "backstab" || s.effect.type === "fortify" || s.effect.type === "recovery" || s.effect.type === "stealth"
     ? s.range === 0 : s.range > 0 || s.effect.type === "heal", "Invalid range for skill effect");
 
 export type Skill = z.infer<typeof skill>;
 export const skillsSchema = z.strictObject({
-  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19", "1.20"]),
+  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21"]),
   skills: z.array(skill).min(1).refine(list => new Set(list.map(s => s.id)).size === list.length,
     "Skill ids must be unique"),
-}).refine(data => !["1.15", "1.16", "1.17", "1.18", "1.19", "1.20"].includes(data.schema_version) ||
+}).refine(data => !["1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21"].includes(data.schema_version) ||
   data.skills.every(s => s.effect.type !== "damage" || s.contact), "Damage skills need contact");
 
-export const skillRegistry = skillsSchema.safeExtend({ schema_version: z.literal("1.20") }).parse(data);
+export const skillRegistry = skillsSchema.safeExtend({ schema_version: z.literal("1.21") })
+  .refine(({ skills }) => ["fire", "ice"].every(element =>
+    skills.filter(s => s.summoner_cost && s.element === element).length === 1),
+  "Each creature needs exactly one spell").parse(data);
 export const presentations = new Map(skillRegistry.skills.map(s => [s.id, s.presentation ?? fallback]));
 
 // Battle state and the rules registry keep the 1.8 contract without visual metadata.

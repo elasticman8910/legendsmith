@@ -27,7 +27,7 @@ export function remainingActions(state: BattleState, unit: BattleUnit, canAttack
   }
   if (!reachableTiles(state, unit.id).length) {
     if (canAttack) return "Can attack";
-    const available = unit.skills.some(s => s.effect.type === "dispel" || s.effect.type === "summon"
+    const available = unit.skills.some(s => s.summoner_cost || s.effect.type === "dispel" || s.effect.type === "summon"
       ? skillStatus(state, unit, s) === "Ready" : skillOptions(state, unit.id, s.id).length);
     return available ? "Can use skill" : "Can wait";
   }

@@ -93,11 +93,15 @@ Use the promoted name throughout formation and battle, including the Enemy prefi
 
 ## Summoner and creatures
 
-Choose Skills → Summon, then Fire or Ice. Only elements this caster has free appear. The skill shows “Needs more than N HP” at or below the cost, “No free square” when surrounded, or “Both creatures summoned” at capacity. Tap a marked orthogonal neighbour to preview the cost, resulting HP and creature HP. A fresh double tap only previews. Confirm or double tap the previewed square to spend the action. Undo cannot refund it.
+Choose Skills → Summon, then Fire or Ice. Only elements this caster has free appear. At capacity show “Both creatures summoned”. If the caster can pay but is surrounded show “No free square”. Tap a marked orthogonal neighbour to preview the cost, resulting HP and creature HP. A fresh double tap only previews. Confirm or double tap the previewed square to spend the action. Undo cannot refund it.
 
 A round blue piece shows a flame or snowflake and an HP bar. Select it to see its owner, stats, element, range and leash. Select the Summoner to see each living creature’s HP. Both show the same mint three-step leash. A move that would leave a creature outside opens a warning for each affected creature with Move and Cancel. The creature can still return before the group finishes.
 
-Switch between unfinished bodies by tapping them. Other unfinished allies dim until the group finishes. Wait ends just the selected body. End turn finishes all remaining bodies. Creatures may attack on arrival and cannot use items or skills. Latest names the creature and HP on summoning and gives the reason when it vanishes.
+Skills → Flare opens the four-neighbour preview immediately. For Ice Spike, tap one orthogonal neighbour to preview that direction and the two squares diagonally beyond it. Show the owner’s HP before and after paying, the friendly-fire warning when needed, and one HP bar per target. If the owner also gets hit, its bar starts after payment. Show “Summoner needs more than N HP” when the cost would exhaust it.
+
+At or below half maximum HP rounded up, Skills → Summon offers creature form for any unused element. Confirm the cost warning and retained HP or cancel. The round token keeps a small SU tag. The panel names the form, attack element, range and leash. Skills offers the matching spell and Leave creature form. Confirming the latter downs the owner. Cancel keeps the form.
+
+Switch between unfinished bodies by tapping them. Other unfinished allies dim until the group finishes. Wait ends just the selected body. End turn finishes all remaining bodies. Creatures may attack or use their skill on arrival. They cannot use items. Latest names the creature and HP on summoning and gives the reason when it vanishes.
 
 ## Sage and Dispel
 
@@ -121,7 +125,7 @@ Choose Skills → Ice Illusion → Confirm. The Trickster stays visible. Show th
 A Battlemage (BM) keeps its chosen weapon for the fight. A Fighter starter on a staff sees Sweep disabled with “Needs the sword”. A Mage starter can always cast Flame Cross. Spellstrike has cooldown 1. Mark only direct targets, up to four straight or exact diagonal steps away. A first double tap previews. Confirm or a second double tap on the aim square casts.
 
 - Staff can aim at empty ground. Highlight the path in orange and keep the caster in place.
-- Sword marks eligible enemies with brackets. Show the chosen landing in gold and the other free orthogonal neighbours with dashed teal edges. On a held landing square, draw the landing outline inside the red dashed edge so both marks remain visible. Tap another landing to update the preview without casting. A held empty square can cut the path short. Show “Stopped by” with the holder’s name and mark the actual stop in gold.
+- Sword marks eligible enemies with brackets. Show the chosen landing in gold and the other free orthogonal neighbours with dashed teal edges. On a held landing square, draw the landing outline inside the red dashed edge so both marks remain visible. A single tap on a landing changes the preview. Double tap a marked landing to choose it and cast there. Double tapping the target or pressing Confirm casts with the current choice. A held empty square can cut the path short. Show “Stopped by” with the holder’s name and mark the actual stop in gold.
 - List one HP bar per affected unit. Show Fire and sword amounts separately with the combined HP change. Warn about allies and use caution Confirm. A stopped charge or a target downed by Fire has no sword amount. Show Elemental Shield blocking Fire and judge Raise Shield from the chosen landing.
 - Play the Fire burst before sliding to the landing and striking. Latest names the targets and both amounts where applicable.
 
@@ -225,8 +229,8 @@ Use tab A of docs/ui/reference/battle-mechanics-mockup.html with the existing un
 Use tabs B, C, D, F and G of docs/ui/reference/battle-mechanics-mockup.html. Keep the unit tokens and omit the tab strip.
 
 - Skills shows “· channeled” and the normal cooldown. Mark centres in range. Preview the area first. If a standing unit can be followed there, Confirm or a new double tap opens “Aim Firestorm at…” with equal plain Follow and This area buttons, explanatory lines and Cancel. Keep the board visible. Show who is in the area now. Follow or This area starts the chosen channel. Cancel returns to aiming and rolls back any automatic approach. Use caution Confirm for friendly hits.
-- Hatch friendly areas in amber and hostile areas in red. Put turns remaining on the centre, a dashed ring around a followed unit and a matching hourglass on the caster. Update the area as its target moves. Inspect the caster, target or marked ground to see the spell, target, release phase or remaining unit turns and risk or counter.
-- Preview Silencing Shot with the actual damage, interception, silence and any channel broken. A crossed speech bubble replaces the hourglass while silenced. Show the affected turn in the panel and disable Skills. Latest reports starts, releases and hit counts, loss, interruption, silence, expiry and fizzles.
+- Hatch friendly areas in amber and hostile areas in red. Put turns remaining on the centre, a dashed ring around a followed unit and a matching numbered badge on the caster. On both sides, update the badge with the remaining unit turns or whole turns and remove it when the channel ends. Update the area as its target moves. Inspect the caster, target or marked ground to see the spell, target, release phase or remaining unit turns and risk or counter.
+- Preview Silencing Shot with the actual damage, interception, silence and any channel broken. A crossed speech bubble replaces the countdown badge while silenced. Show the affected turn in the panel and disable Skills. Latest reports starts, releases and hit counts, loss, interruption, silence, expiry and fizzles.
 - Only a double-tap approach opens “Attack from this position?” Mark the starting square with dashes. Show the damage, gold Attack and plain Go back. Go back restores the starting tile, move and selection.
 
 ## Area hit list and enemy Reach

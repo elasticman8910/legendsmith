@@ -1,3 +1,4 @@
+import { spellPayment } from "./creatures";
 import { breakIllusions, canUseAction } from "./ice";
 import { faceToward, frontTiles } from "./facing";
 import { beginChannel } from "./channel";
@@ -7,7 +8,7 @@ import type { Skill } from "../../translate/skillRegistry";
 import { isInBattle, type BattleState, type BattleUnit, type CastEvent, type Tile } from "./battleState";
 import { pathPlan, ray, type PathPlan } from "./spellstrike";
 import { extras, hitResult, orderedImpacts, type Impact } from "./impact";
-import { struckUnit, afterImpacts, distance, skillImpact, spendAction } from "./combat";
+import { attackSource, struckUnit, afterImpacts, distance, skillImpact, spendAction } from "./combat";
 import { GRID } from "./placeUnits";
 
 export type Area = NonNullable<Skill["area"]>;
@@ -34,7 +35,7 @@ export function areaCentres(user: Origin, skill: Skill) {
     return tilesWithin(user, skill.range * 2).filter(t => ray(user, t, skill.range).length);
   }
   const tiles = tilesWithin(user, skill.range);
-  if (skill.area?.shape === "front" || shortCross(skill.area, user.weapon)) {
+  if (skill.area?.shape === "front" || skill.area?.shape === "spike" || shortCross(skill.area, user.weapon)) {
     return tiles.filter(t => distance(t, user) === 1);
   }
   return tiles;
@@ -42,6 +43,16 @@ export function areaCentres(user: Origin, skill: Skill) {
 
 export function areaTiles(centre: Tile, area: Area, user?: Origin) {
   if (area.shape === "path") return user ? ray(user, centre, Infinity) : [];
+  if (area.shape === "adjacent") return tilesWithin(centre, 1).filter(t => distance(t, centre) === 1);
+  if (area.shape === "spike") {
+    if (!user || distance(user, centre) !== 1) return [];
+    const dx = centre.column - user.column, dy = centre.row - user.row;
+    const wings = [-1, 1].map(side => ({
+      column: centre.column + dx + side * dy,
+      row: centre.row + dy + side * dx,
+    })).filter(t => t.column >= 0 && t.column < GRID.columns && t.row >= 0 && t.row < GRID.rows);
+    return [{ column: centre.column, row: centre.row }, ...wings];
+  }
   if (area.shape === "front") {
     if (!user || distance(user, centre) !== 1) return [];
     return frontTiles({ column: user.column, row: user.row, facing: faceToward(user, centre) });
@@ -70,8 +81,11 @@ export function areaHits(state: BattleState, user: BattleUnit, skill: Skill, cen
   const targets = state.units.filter(unit => isInBattle(unit) && tiles.some(t => distance(unit, t) === 0) &&
       (state.rules.friendly_fire || unit.faction !== user.faction))
     .sort((a, b) => a.row - b.row || a.column - b.column);
-  return orderedImpacts(user, targets, (source, unit) =>
-    skillImpact(source, unit, effect, unit, skill.contact, skill.element));
+  return orderedImpacts(attackSource(state, user), targets, (source, unit) => {
+    const hit = skillImpact(source, unit, effect, unit, skill.contact, skill.element);
+    if (skill.chill && !hit.stopped) hit.chillHits = skill.chill;
+    return hit;
+  });
 }
 
 export function previewArea(state: BattleState, casterId: string, skillId: string, centre: Tile, follow?: string, landing?: Tile) {
@@ -87,7 +101,7 @@ export function previewArea(state: BattleState, casterId: string, skillId: strin
   const { column, row } = centre;
   if (!Number.isInteger(column) || !Number.isInteger(row) || column < 0 || column >= GRID.columns ||
       row < 0 || row >= GRID.rows || distance(user, centre) > skill.range ||
-      ((skill.area.shape === "front" || shortCross(skill.area, user.weapon)) && distance(user, centre) !== 1)) return null;
+      ((skill.area.shape === "front" || skill.area.shape === "spike" || shortCross(skill.area, user.weapon)) && distance(user, centre) !== 1)) return null;
 
   if (skill.channel) {
     const target = follow ? { kind: "unit" as const, unitId: follow } : { kind: "area" as const, centre };
@@ -97,7 +111,12 @@ export function previewArea(state: BattleState, casterId: string, skillId: strin
     const friendly = hits.some(h => h.friendly) || state.units.some(u => u.id === follow && u.faction === user.faction);
     return { user, skill, hits, friendly, result, follow };
   }
-  return resolveArea(state, user, skill, centre, false);
+  const payment = spellPayment(state, user, skill);
+  if (!payment) return resolveArea(state, user, skill, centre, false);
+  if (payment.hpAfter <= 0) return null;
+  // Pay before resolving the area. The owner can also be a friendly-fire target.
+  const units = state.units.map(u => u === payment.owner ? { ...u, hp: payment.hpAfter } : u);
+  return { ...resolveArea({ ...state, units }, user, skill, centre, false), payment };
 }
 
 export function resolveArea(state: BattleState, user: BattleUnit, skill: Skill, centre: Tile, released: boolean, plan?: PathPlan) {

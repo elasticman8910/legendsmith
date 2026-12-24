@@ -85,7 +85,7 @@ function drawWeapon(ctx: Context, unit: BattleUnit, ally: boolean, finished: boo
   const icon = weaponIcon(unit.rosterRef, unit.stats.range);
   const size = number === null ? (unit.facing === "up" ? 58 : 67) : icon === "axe" ? 63 : 54;
   const x = number === null ? 60 : unit.facing === "left" ? 46 : 39;
-  const y = ally && unit.facing !== "up" ? 42 : 51;
+  const y = unit.channel ? 57 : ally && unit.facing !== "up" ? 42 : 51;
   ctx.save();
   ctx.translate(x - size / 2, y - size / 2);
   ctx.scale(size / 24, size / 24);
@@ -170,7 +170,7 @@ export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, ins
     ctx.save();
     // Leave the upper left check visible when the unit also has a stance.
     const checked = finished && (unit.recovery || unit.stealth?.bonus || unit.confronting || unit.shield);
-    ctx.translate(17, checked ? 72 : 16);
+    ctx.translate(17, checked || unit.channel ? 72 : 16);
     ctx.scale(.76, .76);
     ctx.fillStyle = "#ffab72";
     ctx.strokeStyle = "#19151d";
@@ -201,7 +201,7 @@ export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, ins
 
 function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected: boolean) {
   const ally = unit.faction === "ally";
-  const shape = new Path2D(unit.creature ? "M60 7A42 42 0 1 1 60 91A42 42 0 1 1 60 7Z" : ally
+  const shape = new Path2D(unit.creature || unit.form ? "M60 7A42 42 0 1 1 60 91A42 42 0 1 1 60 7Z" : ally
     ? "M12 8H108V55L60 90 12 55Z"
     : "M12 7L33 18H87L108 7V55L87 88H33L12 55Z");
   const gradient = ctx.createLinearGradient(0, 8, 0, 90);
@@ -234,12 +234,22 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
   else if (finished) ctx.globalAlpha = 0.7;
   const letters = classLabel(unit.rosterRef, unit.name, unit.promotedLetters);
   const variant = classCodes.get(unit.rosterRef)?.length === 3;
-  if (unit.creature) drawElement(ctx, unit.creature.element);
+  if (unit.form) {
+    drawElement(ctx, unit.form.element);
+    ctx.font = "900 33px Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineWidth = 9;
+    ctx.strokeStyle = "#09172d";
+    ctx.fillStyle = "#fff";
+    ctx.strokeText("SU", 32, 75);
+    ctx.fillText("SU", 32, 75);
+  } else if (unit.creature) drawElement(ctx, unit.creature.element);
   else if (letters) {
     // Keep longer labels above the shield point, with room for the check.
-    const baseline = variant ? (finished || unit.facing === "up" ? 47 : 37) : (finished ? 59 : ally ? 46 : 54);
+    const baseline = unit.channel ? 56 : variant ? (finished || unit.facing === "up" ? 47 : 37) : (finished ? 59 : ally ? 46 : 54);
     const width = variant && finished ? 72 : unit.facing === "left" || unit.facing === "right" ? 78 : 88;
-    ctx.font = variant ? "bold 50px Arial, sans-serif" : "bold 56px Arial, sans-serif";
+    ctx.font = unit.channel ? "bold 46px Arial, sans-serif" : variant ? "bold 50px Arial, sans-serif" : "bold 56px Arial, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.strokeStyle = "#101522";
@@ -251,7 +261,7 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
       // A small equipment crest sits below the letters, above the HP strip.
       const path = new Path2D(weapons[unit.weapon.id as keyof typeof weapons]);
       ctx.save();
-      ctx.translate(45, 62);
+      ctx.translate(45, unit.channel ? 68 : 62);
       ctx.scale(1.25, 1.25);
       ctx.lineWidth = 3;
       ctx.stroke(path);
@@ -275,9 +285,11 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
   ctx.globalAlpha = 1;
   if (finished) {
     ctx.save();
-    if (unit.recovery && unit.confronting) ctx.translate(0, 47);
-    else if (unit.recovery || unit.stealth?.bonus || unit.confronting || unit.shield) ctx.translate(-73, 0);
-    if (variant) {
+    if (!unit.channel) {
+      if (unit.recovery && unit.confronting) ctx.translate(0, 47);
+      else if (unit.recovery || unit.stealth?.bonus || unit.confronting || unit.shield) ctx.translate(-73, 0);
+    }
+    if (variant || unit.channel) {
       ctx.translate(32, 0);
       ctx.scale(.72, .72);
     }

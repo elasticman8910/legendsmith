@@ -167,7 +167,7 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
   Impact {
   const magic = attacker.attackType === "magic";
   const strike = (base: number) => applyShield(target, Math.round(base * (1 + bonus)), fraction);
-  const fire = attacker.creature?.element === "fire";
+  const fire = (attacker.creature ?? attacker.form)?.element === "fire";
   const melt = fire && !target.elementalShield ? (target.chill ?? 0) / 2 : 0;
   const raw = damageBeforeChannel(attacker, target, magic
     ? { type: "damage", magic: true, power: 0 } : { type: "damage", bonus: 0 });
