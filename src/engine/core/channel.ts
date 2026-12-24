@@ -1,3 +1,4 @@
+import { endGroup, groupId, ownerOf } from "./creatures";
 import { canUseAction } from "./ice";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
 import { areaTiles, resolveArea } from "./area";
@@ -43,7 +44,7 @@ export function channelMarks(state: BattleState) {
 }
 
 export function opponentTurns(state: BattleState, caster: BattleUnit) {
-  const opponents = state.units.filter(u => u.faction !== caster.faction && isInBattle(u));
+  const opponents = state.units.filter(u => !u.creature && u.faction !== caster.faction && isInBattle(u));
   // Compare in whole sixtieths so equality at either threshold survives decimal growth.
   const speedUnits = (unit: BattleUnit) => Math.round(unit.exactSpeed * 60);
   const total = opponents.reduce((sum, unit) => sum + speedUnits(unit), 0);
@@ -124,7 +125,7 @@ function countsCompletion(state: BattleState, caster: BattleUnit) {
 
 export function finishUnusedTurns(state: BattleState): BattleState {
   // End turn implicitly waits every remaining standing unit in board-list order.
-  if (state.units.some(u => u.chill || countsCompletion(state, u))) {
+  if (state.units.some(u => u.chill || (u.creature && isInBattle(u)) || countsCompletion(state, u))) {
     for (const { id } of state.units) {
       const unit = state.units.find(u => u.id === id)!;
       if (unit.faction === state.phase && !unit.hasActed && isInBattle(unit)) state = finishUnitTurn(state, id);
@@ -140,11 +141,20 @@ export function finishUnitTurn(state: BattleState, id: string): BattleState {
   if (unit.chill) {
     state = { ...state, units: state.units.map(u => u === unit ? { ...u, chill: undefined } : u) };
   }
-  if (releasesOnFinish(state, unit)) {
-    const units = state.units.map(u => u.id === id ? { ...u, hasAttacked: true, hasActed: true } : u);
+  // Explicit waits already set hasActed. End turn must also finish each body in order.
+  const owner = ownerOf(state, unit)!;
+  if (unit.creature || state.units.some(u => u.creature?.ownerId === id && isInBattle(u))) {
+    if (!unit.hasActed) {
+      state = { ...state, units: state.units.map(u => u.id === id ? { ...u, hasActed: true } : u) };
+    }
+    if (state.units.some(u => groupId(u) === owner.id && isInBattle(u) && !u.hasActed)) return state;
+    state = endGroup(state, owner);
+  }
+  if (releasesOnFinish(state, owner)) {
+    const units = state.units.map(u => u.id === owner.id ? { ...u, hasAttacked: true, hasActed: true } : u);
     state = { ...state, units };
   }
-  return advanceChannels(state, id);
+  return advanceChannels(state, owner.id);
 }
 
 export function advanceChannels(state: BattleState, completedId?: string): BattleState {

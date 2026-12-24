@@ -15,7 +15,7 @@ export function AttackPanel({ selected, focused, preview, downed, rule = downed 
         {attackText(label(selected.name), label(focused.name), label(preview.hit.name), preview.hit !== focused)}
         {`: ${attackDamageText(preview)}`}
         {preview.defeats
-          ? ", " + lethalText(selected.name, preview.hit.name, downed, preview.hit.downCount)
+          ? preview.hit.creature ? ", vanishes" : ", " + lethalText(selected.name, preview.hit.name, downed, preview.hit.downCount!)
           : null}
         <ShieldNote amount={preview.unshieldedDamage} />
       </div>

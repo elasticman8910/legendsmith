@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.3",
+  "schema_version": "1.4",
   "promotions": [
     {
       "base": "unit_fighter", "variant": "unit_fighter_speed",
@@ -100,6 +100,16 @@
       "base": "unit_acolyte", "variant": "unit_acolyte_magic", "hybrid": "sage",
       "name": "Sage", "letters": "SG", "skills": ["dispel"],
       "needs": {"level": 10, "stats": [{"stat": "resistance", "value": 16}, {"stat": "magic", "value": 28}]}
+    },
+    {
+      "base": "unit_class_mage", "variant": "unit_mage_speed", "hybrid": "summoner",
+      "name": "Summoner", "letters": "SU", "skills": ["summon"],
+      "needs": {"level": 10, "stats": [{"stat": "magic", "value": 33}, {"stat": "hp", "value": 88}]}
+    },
+    {
+      "base": "unit_monk", "variant": "unit_monk_defense", "hybrid": "summoner",
+      "name": "Summoner", "letters": "SU", "skills": ["summon"],
+      "needs": {"level": 10, "stats": [{"stat": "hp", "value": 155}, {"stat": "magic", "value": 28}]}
     }
   ]
 }

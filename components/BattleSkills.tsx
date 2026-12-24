@@ -1,3 +1,7 @@
+import { useState } from "react";
+import type { ActionFocus } from "./actionTap";
+import { ElementChoice } from "./Summon";
+import { summonOptions } from "../src/engine/core/summon";
 import { gearReason } from "../src/translate/skillRegistry";
 import { skillDescription } from "../src/engine/core/area";
 import { inventory } from "../src/engine/core/carriedItems";
@@ -17,6 +21,29 @@ import { Icon } from "./BattleIcon";
 type ListProps = {
   state: BattleState; user: BattleUnit; choose: (id: string) => void; cancel: () => void;
 };
+
+export function ActionSheet({ state, user, items, setFocus }: Pick<ListProps, "user" | "state"> & {
+  items: boolean; setFocus: (focus: ActionFocus | null) => void;
+}) {
+  const [summonId, setSummonId] = useState<string | null>(null);
+  const summon = user.skills.find(s => s.id === summonId);
+  if (summon) {
+    return <ElementChoice elements={summonOptions(state, user, summon)!.elements}
+      cancel={() => setSummonId(null)}
+      choose={element => setFocus({ kind: "skill", element, actionId: summon.id, id: null })} />;
+  }
+
+  function choose(actionId: string) {
+    if (items) return setFocus({ kind: "item", id: null, actionId });
+    const skill = user.skills.find(s => s.id === actionId);
+    if (skill?.effect.type === "summon") return setSummonId(actionId);
+    if (skill?.area) return setFocus({ kind: "area", id: null, actionId, centre: null });
+    const self = skill && ["ice_illusion", "fortify", "recovery", "stealth"].includes(skill.effect.type);
+    setFocus({ kind: "skill", id: self ? user.id : null, actionId });
+  }
+  const List = items ? ItemList : SkillList;
+  return <List user={user} state={state} cancel={() => setFocus(null)} choose={choose} />;
+}
 
 export function ItemList({ state, user, choose, cancel }: ListProps) {
   const title = user.slots ? "Items" : "Party bag";
@@ -183,7 +210,7 @@ function SkillDetails({ state, user, actionId, item, preview }: SkillPanelProps)
 }
 
 export function DownPanel({ unit, state }: { unit: BattleUnit; state: BattleState }) {
-  const count = unit.downCount;
+  const count = unit.downCount!;
   const phasePassed = unit.faction === state.firstMover && state.phase !== state.firstMover;
   const deadline = state.turn + count - 1 + Number(phasePassed);
   return (

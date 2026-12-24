@@ -1,3 +1,4 @@
+import { summonOptions } from "./summon";
 import { canUseAction, leaveIllusion, atIllusion, breakIllusions } from "./ice";
 import { activeEffects } from "./status";
 import { onBoard } from "./resolution";
@@ -64,6 +65,7 @@ export function skillOptions(state: BattleState, userId: string, skillId: string
   const user = state.units.find(unit => unit.id === userId);
   const skill = user?.skills.find(s => s.id === skillId);
   if (!user || !skill || !ready(state, user, skill) || skill.effect.type === "backstab" || skill.end_turn || skill.area) return [];
+  if (skill.effect.type === "summon") return [];
   if (skill.effect.type === "dispel") {
     return dispelTargets(state, user, skill).flatMap(({ target }) => target ? [{ aimed: target, hit: target }] : []);
   }
@@ -97,6 +99,7 @@ export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) 
     return turns === 0 ? "Ready next turn" : `Ready in ${turns + 1} turns`;
   }
   if (!canUseAction(user) || user.hasActed || user.hasAttacked) return "Already acted";
+  if (skill.effect.type === "summon") return summonOptions(state, user, skill)!.status;
   if (skill.effect.type === "dispel") return dispelTargets(state, user, skill).length ? "Ready" : "No target in range";
   if (skill.area?.shape === "path" && !pathTargets(state, user, skill).length) return "No target in range";
   if (skill.area || skillOptions(state, user.id, skill.id).length) return "Ready";
@@ -118,7 +121,7 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
   if (!option) return null;
   const { aimed, hit } = option;
   const effect = skill.effect;
-  if (effect.type === "shield" || effect.type === "confront" || effect.type === "backstab") return null;
+  if (effect.type === "summon" || effect.type === "shield" || effect.type === "confront" || effect.type === "backstab") return null;
   if (effect.type === "dispel") {
     const preview = userId === state.selectedUnitId && previewDispel(state, skillId, aimed);
     return preview ? { ...preview, aimed, hit, damage: 0, defeats: false, friendly: false, targetHpAfter: hit.hp } : null;

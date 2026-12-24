@@ -9,7 +9,7 @@ import { equippedSkills, skillsById } from "./skillRegistry";
 const units = new Map(loadRegistries().roster.units.map(u => [u.id, u]));
 const rosterId = z.string().refine(id => units.has(id), "Unknown promotion class");
 export const promotionSchema = z.strictObject({
-  schema_version: z.literal("1.3"),
+  schema_version: z.literal("1.4"),
   promotions: z.array(z.strictObject({
     hybrid: z.string().regex(/^[a-z_]+$/).optional(),
     weapons: weaponList.optional(),
@@ -87,7 +87,7 @@ export function promotionWeapon(base: string[], rule?: ReturnType<typeof promoti
 
 export function promoteUnit(unit: BattleUnit, chosen: string[], choices: Record<string, string> = {}) {
   const rule = unit.faction === "ally" ? selectedPromotion(unit.rosterRef, chosen) : promotionFor(unit.rosterRef);
-  if (!rule || !qualifies(rule.needs, unit.level, unit.stats) || unit.promotedLetters) return unit;
+  if (!rule || !unit.level || !qualifies(rule.needs, unit.level, unit.stats) || unit.promotedLetters) return unit;
   const entry = units.get(unit.rosterRef)!;
   const base = entry.weapons;
   const weapon = base && promotionWeapon(base, rule, choices[unit.rosterRef]);

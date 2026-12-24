@@ -1,3 +1,4 @@
+import { checkBonds } from "./creatures";
 import { chillNames } from "./ice";
 import { isInBattle } from "./resolution";
 import type { BattleState, BattleUnit } from "./battleState";
@@ -78,7 +79,7 @@ export function clearOnFall(state: BattleState) {
     if (unit.channel) state = endChannel(state, unit.id, "caster_down");
     if (unit.silencePhases) state = clearSilence(state, unit.id);
   }
-  return state;
+  return checkBonds(state);
 }
 
 export function canTarget(user: BattleUnit, target: BattleUnit) {

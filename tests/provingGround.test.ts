@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { expect, test } from "vitest";
+import { previewSummon } from "../src/engine/core/summon";
 import { castArea } from "../src/engine/core/area";
 import { endPhase, selectUnit, waitUnit, type BattleState } from "../src/engine/core/battleState";
 import { attackUnit } from "../src/engine/core/combat";
@@ -17,7 +18,7 @@ const party = defaultTicks(base);
 type Square = [number, number];
 // Act in order. A square target is Sweep or Flame Cross. The optional last square is the move before acting.
 type Action = [unit: string, target: string | Square, move?: Square];
-type Route = { hybrid?: "knight" | "sentinel" | "paladin" | "runeknight" | "battlemage" | "trickster" | "sage"; idle?: number; enemies?: string[]; monk?: boolean; level: number; formation: Square[]; turns: Action[][] };
+type Route = { hybrid?: "knight" | "sentinel" | "paladin" | "runeknight" | "battlemage" | "trickster" | "sage" | "summoner"; idle?: number; enemies?: string[]; monk?: boolean; level: number; formation: Square[]; turns: Action[][] };
 
 const routes: Route[] = [
   { level: 1, formation: [[2, 8], [4, 8], [6, 8], [5, 9]], turns: [
@@ -223,6 +224,15 @@ const routes: Route[] = [
     [["mage", "enemy_monk", [7, 6]], ["scout", "enemy_monk", [5, 5]], ["guard", "enemy_monk", [6, 6]], ["fighter", "cut enemy_monk", [7, 5]]],
     [["mage", [6, 4], [7, 3]], ["scout", "enemy_monk", [6, 4]]],
   ] },
+  { hybrid: "summoner", level: 10, formation: [[7, 9], [3, 9], [3, 8], [4, 9]], turns: [
+    [["mage", "summon 4 8"], ["fire", "wait"]],
+    [["guard", "fortify"], ["mage", [5, 3], [4, 6]], ["fire", "wait"], ["scout", "hide"]],
+    [["guard", "enemy_scout", [4, 8]], ["scout", "enemy_mage", [3, 4]], ["fighter", "cut enemy_scout", [5, 7]], ["mage", "enemy_scout", [2, 7]]],
+    [["fighter", "revive mage", [2, 8]], ["scout", "enemy_fighter", [2, 5]], ["mage", [3, 6], [3, 9]], ["guard", "enemy_fighter", [2, 7]]],
+    [["fighter", "cut enemy_fighter"], ["mage", "enemy_guard", [2, 9]], ["guard", "enemy_guard", [3, 9]], ["scout", "enemy_monk", [2, 3]]],
+    [["scout", "enemy_monk", [1, 5]], ["mage", "enemy_guard", [4, 8]], ["guard", "enemy_guard", [4, 7]], ["fighter", "enemy_guard", [3, 6]]],
+    [["fighter", "cut enemy_monk", [1, 8]], ["mage", [2, 7]], ["scout", "enemy_monk", [2, 9]]],
+  ] },
 ];
 
 function nextTurn(state: BattleState) {
@@ -237,6 +247,7 @@ function nextTurn(state: BattleState) {
 }
 
 function act(state: BattleState, [id, target, move]: Action) {
+  if (id === "fire") id = state.units.find(u => u.creature?.element === "fire")!.id;
   state = selectUnit(state, id);
   expect(state.selectedUnitId).toBe(id);
   if (move) {
@@ -247,6 +258,12 @@ function act(state: BattleState, [id, target, move]: Action) {
   let next: BattleState;
   if (typeof target !== "string") {
     next = castArea(state, id, id === "fighter" ? "sweep" : "flame_cross", { column: target[0], row: target[1] });
+  } else if (target.startsWith("summon ")) {
+    const [, column, row] = target.split(" ").map(Number);
+    next = previewSummon(state, "fire", { column, row })!.result;
+    expect(next.log.at(-1)).toMatchObject({ type: "summon", hp: 44 });
+  } else if (target === "wait") {
+    next = waitUnit(state);
   } else if (target.startsWith("dispel ")) {
     next = useSkill(state, "dispel", target.slice(7));
     expect(next.log.at(-1)).toMatchObject({ type: "dispel", removed: ["Stealth"] });
@@ -306,6 +323,7 @@ test.each(routes)("winning route $level $hybrid (Monk instead of Mage: $monk) $e
   const slots = Object.fromEntries(team.map(id => [id, [null, null]])) as import("../src/engine/core/carriedItems").Loadout;
   for (const id of carriers) slots[id][slots[id].indexOf(null)] = "smelling_salts";
   const focus: import("../src/engine/core/focus").PartyFocus = hybrid === "knight" ? { unit_fighter: ["attack", "defense"] as const }
+    : hybrid === "summoner" ? { unit_class_mage: ["magic", "hp"] as const }
     : hybrid === "sage" ? { unit_class_mage: ["magic", "resistance"] as const }
     : hybrid === "trickster" ? { unit_scout: ["speed", "magic"] as const }
     : hybrid === "battlemage" ? { unit_fighter: ["attack", "magic"] as const }

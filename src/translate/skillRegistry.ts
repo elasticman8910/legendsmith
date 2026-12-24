@@ -48,6 +48,10 @@ const skill = z.strictObject({
     z.strictObject({ type: z.literal("fortify"), stat: z.literal("resistance").optional(), fraction: z.number().positive().max(1) }),
     z.strictObject({ type: z.literal("aegis"), fraction: z.number().positive().max(1) }),
     z.strictObject({ type: z.literal("dispel") }),
+    z.strictObject({
+      type: z.literal("summon"), elements: z.tuple([z.literal("fire"), z.literal("ice")]),
+      cost: z.number().positive().lt(1), leash: amount, attack_range: amount,
+    }),
     z.strictObject({ type: z.literal("ice_illusion") }),
     z.strictObject({ type: z.literal("elemental_shield") }),
     z.strictObject({ type: z.literal("confront") }),
@@ -58,7 +62,7 @@ const skill = z.strictObject({
   ]),
 }).refine(s => !(s.weapon && s.requires), "Use one form of equipment requirement")
   .refine(s => !s.area || s.effect.type === "damage", "Only damage skills can have an area")
-  .refine(s => s.effect.type !== "aegis" || s.range === 1, "Aegis requires range 1")
+  .refine(s => !(s.effect.type === "aegis" || s.effect.type === "summon") || s.range === 1, "Requires range 1")
   .refine(s => !s.guard || (s.effect.type === "damage" && "bonus" in s.effect && !s.area && s.range === 1),
     "Guarding requires an adjacent physical strike")
   .refine(s => !s.sunder || (s.effect.type === "damage" && "bonus" in s.effect && !s.area && s.range === 1),
@@ -72,19 +76,20 @@ const skill = z.strictObject({
   .refine(s => s.area?.shape !== "front" || (s.range === 1 && !s.channel),
     "A front area requires an instant skill with range 1")
   .refine(s => !!s.end_turn === (s.effect.type === "shield" || s.effect.type === "confront"), "Invalid end-of-turn choice")
-  .refine(s => (s.effect.type === "backstab") === (s.cooldown === undefined), "Only passive skills omit cooldown")
+  .refine(s => (s.effect.type === "backstab" || s.effect.type === "summon") === (s.cooldown === undefined),
+    "Only passive skills and Summon omit cooldown")
   .refine(s => s.end_turn || s.effect.type === "ice_illusion" || s.effect.type === "elemental_shield" || s.effect.type === "backstab" || s.effect.type === "fortify" || s.effect.type === "recovery" || s.effect.type === "stealth"
     ? s.range === 0 : s.range > 0 || s.effect.type === "heal", "Invalid range for skill effect");
 
 export type Skill = z.infer<typeof skill>;
 export const skillsSchema = z.strictObject({
-  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19"]),
+  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19", "1.20"]),
   skills: z.array(skill).min(1).refine(list => new Set(list.map(s => s.id)).size === list.length,
     "Skill ids must be unique"),
-}).refine(data => !["1.15", "1.16", "1.17", "1.18", "1.19"].includes(data.schema_version) ||
+}).refine(data => !["1.15", "1.16", "1.17", "1.18", "1.19", "1.20"].includes(data.schema_version) ||
   data.skills.every(s => s.effect.type !== "damage" || s.contact), "Damage skills need contact");
 
-export const skillRegistry = skillsSchema.safeExtend({ schema_version: z.literal("1.19") }).parse(data);
+export const skillRegistry = skillsSchema.safeExtend({ schema_version: z.literal("1.20") }).parse(data);
 export const presentations = new Map(skillRegistry.skills.map(s => [s.id, s.presentation ?? fallback]));
 
 // Battle state and the rules registry keep the 1.8 contract without visual metadata.

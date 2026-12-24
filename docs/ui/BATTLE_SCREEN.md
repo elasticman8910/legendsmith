@@ -91,6 +91,14 @@ Fortify previews the bonus and names the recipients. A guard pose and simultaneo
 
 Use the promoted name throughout formation and battle, including the Enemy prefix. Slayer uses SL, Speed Slayer SLs, Juggernaut JU and Defense Juggernaut JUd. Sundered units have a cracked shield badge and a “Sundered · Defense halved” line with the effective Defense shown in the stats. The ordinary single-target hit row previews each strike. Sunder and Body Slam strike with a steel burst on the target and a light or strong shake respectively.
 
+## Summoner and creatures
+
+Choose Skills → Summon, then Fire or Ice. Only elements this caster has free appear. The skill shows “Needs more than N HP” at or below the cost, “No free square” when surrounded, or “Both creatures summoned” at capacity. Tap a marked orthogonal neighbour to preview the cost, resulting HP and creature HP. A fresh double tap only previews. Confirm or double tap the previewed square to spend the action. Undo cannot refund it.
+
+A round blue piece shows a flame or snowflake and an HP bar. Select it to see its owner, stats, element, range and leash. Select the Summoner to see each living creature’s HP. Both show the same mint three-step leash. A move that would leave a creature outside opens a warning for each affected creature with Move and Cancel. The creature can still return before the group finishes.
+
+Switch between unfinished bodies by tapping them. Other unfinished allies dim until the group finishes. Wait ends just the selected body. End turn finishes all remaining bodies. Creatures may attack on arrival and cannot use items or skills. Latest names the creature and HP on summoning and gives the reason when it vanishes.
+
 ## Sage and Dispel
 
 Choose Skills → Dispel. Mark only squares within three steps that have a removable effect or an ice illusion. This includes the Sage’s own square and hidden enemies. Green brackets mark allies and empty illusions, red brackets mark opponents. With no legal square show “No target in range”. Move first to reach a more distant square.

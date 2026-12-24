@@ -1,3 +1,5 @@
+import { ownerOf } from "./creatures";
+import { distance } from "./impact";
 import { chillOnEntry, moveLeft } from "./ice";
 import { isInBattle, onBoard, type BattleState, type BattleUnit, type Tile } from "./battleState";
 import { heldTiles } from "./facing";
@@ -36,6 +38,8 @@ export function stepAccess(state: BattleState, unit: BattleUnit, { column, row }
   if (!Number.isInteger(column) || !Number.isInteger(row) ||
       column < 0 || column >= GRID.columns || row < 0 || row >= GRID.rows) return "blocked";
   const other = state.units.find(u => u.id !== unit.id && u.column === column && u.row === row && onBoard(u));
+  // A displaced creature may cross outlying tiles on its way back, but cannot end there.
+  if (!other && unit.creature && distance(ownerOf(state, unit)!, { column, row }) > unit.creature.leash) return "pass";
   if (!other) return "stop";
   if (other.downed || other.faction === unit.faction || unit.iceMove !== undefined || (unit.stealth && !unit.stealth.hidden)) return "pass";
   return "blocked";

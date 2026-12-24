@@ -1,7 +1,7 @@
 import type Phaser from "phaser";
 import { anchor, height, squareToScreen } from "./projection";
 import { GRID } from "../core/placeUnits";
-import { rearBonus, hitResult, pushPlan, skillImpact } from "../core/combat";
+import { attackSource, rearBonus, hitResult, pushPlan, skillImpact } from "../core/combat";
 import { onBoard, type BattleState, type BattleUnit } from "../core/battleState";
 import type { Skill } from "../../translate/skillRegistry";
 import { roundedRect } from "./roundedRect";
@@ -10,7 +10,8 @@ type Context = CanvasRenderingContext2D;
 
 export function doubleTargets(state: BattleState, user: BattleUnit, hits: BattleUnit[]) {
   if (!state.rules.second_hit) return [];
-  return [...new Set(hits)].filter(hit => !hit.stealth?.hidden && hitResult(user, hit, true).secondDamage);
+  const source = attackSource(state, user);
+  return [...new Set(hits)].filter(hit => !hit.stealth?.hidden && hitResult(source, hit, true).secondDamage);
 }
 
 export function rearTargets(user: BattleUnit, options: { aimed: BattleUnit; hit: BattleUnit }[]) {

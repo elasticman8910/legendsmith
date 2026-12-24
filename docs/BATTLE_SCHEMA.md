@@ -185,7 +185,7 @@ Place enemies in test party order with the ordinary centred placement. Retain th
 
 ### Promotions in The Proving Ground
 
-`data/promotions.json` version 1.3 lists the choices for each starting class. Each entry names `base` and `variant` roster IDs, a promoted `name`, two uppercase `letters`, a nonempty list of distinct registry IDs in `skills` and optional `weapons`. A roster ID can appear once per promotion. The pure entry omits `hybrid`. Hybrid entries identify the choice with `hybrid` (for example `knight`).
+`data/promotions.json` version 1.4 lists the choices for each starting class. Each entry names `base` and `variant` roster IDs, a promoted `name`, two uppercase `letters`, a nonempty list of distinct registry IDs in `skills` and optional `weapons`. A roster ID can appear once per promotion. The pure entry omits `hybrid`. Hybrid entries identify the choice with `hybrid` (for example `knight`).
 
 `needs` contains a minimum `level` and a `stats` array of distinct growing stats, each with a `stat` and minimum `value`. A pure promotion checks one stat and a hybrid checks two. All thresholds must pass after focus growth, rounding and modifiers. Keep the roster ID, variant prefix and suffix, starting weapon, skills and stats. Append grants in order, then filter skills by equipped weapon.
 
@@ -211,6 +211,8 @@ Place enemies in test party order with the ordinary centred placement. Retain th
 | Mage | Trickster (TR) | Level 10, Magic 33, Speed 11 | Ice Illusion and dagger access |
 | Mage | Sage (SG) | Level 10, Magic 33, Resistance 11 | Dispel |
 | Acolyte | Sage (SG) | Level 10, Resistance 16, Magic 28 | Dispel |
+| Mage | Summoner (SU) | Level 10, Magic 33, HP 88 | Summon |
+| Monk | Summoner (SU) | Level 10, HP 155, Magic 28 | Summon |
 
 The lineup preference’s `promotions` list defaults to empty and includes unselected members. A bare roster ID still means the pure promotion. A hybrid uses `<roster ID>:<hybrid>`, for example `unit_guard:sentinel`, `unit_guard:paladin` or `unit_class_mage:runeknight`. Keep only the first eligible choice per unit. Recheck on load and every level or focus change. Players choose explicitly, including after regaining eligibility. Enemies automatically take only their pure promotion.
 
@@ -304,7 +306,7 @@ or they will drift apart.
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` (1.12) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.1) — unique id, name, single-line description, range and heal or revive effect. All four items have range one. Healing Tonic uses `{"type":"heal","fraction":0.3}`. A heal fraction must be positive and at most one. Multiply by target maximum HP, round halves up and cap at full HP. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.19) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Only passive Backstab omits cooldown. Optional `element` accepts `"fire"` or `"ice"`. Flame Cross, both Firestorms and Spellstrike deal Fire. Ice Illusion grants the ice attack for the equipped weapon.
+- `data/skills_registry.json` (1.20) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Backstab and Summon omit cooldown. Optional `element` accepts `"fire"` or `"ice"`. Flame Cross, both Firestorms and Spellstrike deal Fire. Ice Illusion grants the ice attack for the equipped weapon.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -368,6 +370,7 @@ the effect to the actual hit unit and resolve goals just as for attacks.
 | `backstab` | Positive additive `bonus` | Backstab, 0.5, passive |
 | `recovery` | `fraction` above zero through one of maximum HP | Monk and Defense Monk use `recovery` with 0.2, cooldown 0 |
 | `ice_illusion` | Leave a floor mark and ice the next ordinary attack | Trickster on either weapon, cooldown 1 |
+| `summon` | Pay half maximum HP to place a Fire or Ice creature on a free adjacent square | Summoner, range 1, no cooldown |
 | `dispel` | Clear tagged effects on one square and remove ice illusions there | Sage, range 3 including self, cooldown 1 |
 | `stealth` | Positive `bonus` applied to each ordinary hit | Scout and Attack Scout use `stealth` with 0.5, cooldown 1 |
 | `revive` | `fraction` above zero through one of a downed ally's max HP, rounded to nearest integer with halves up and a minimum of 1 | Every original ally has Field Dressing at 25%, range 1, cooldown 1 |
@@ -414,6 +417,16 @@ Weapons and damaging skills declare `contact`. A staff, spells and arrow skills 
 - Melee contact consumes the shield after taking the hit with all modifiers and effects, including a frontal shield, push or Sunder. Even if the Runeknight falls, the attacker takes a magic hit using the Runeknight’s Magic against the attacker’s Resistance and the usual quarter floor.
 - An unspent shield expires at the start of the next own phase and grants one Fire charge. The charge persists until an attack or skill deals damage. It adds a separate magic hit per damaged unit on the first strike only. Healing, items, empty casts and fully stopped hits leave the charge available. Charges never stack. The extra magic damage does not trigger another reaction.
 - The engine passes optional `stopped`, `burn` and `fireDamage` values from impact calculation to internal attack events and area hits. The summary format stays unchanged. Enemies score actual damage minus the burn. They reject a lethal burn unless the strike also downs the protected target.
+
+### Summoner and creatures
+
+Summon uses `{"type":"summon","elements":["fire","ice"],"cost":0.5,"leash":3,"attack_range":2}`. It takes the action, needs no gear and has no cooldown entry. Round the cost half up and require current HP strictly above it. The preview and cast share the same result. Only a free orthogonal neighbour and an element absent from this caster’s living creatures are valid.
+
+The battle adds a fresh unit with a unique ID and a `creature` bond containing `ownerId`, `element` and `leash`. It starts facing the owner with HP and maximum HP equal to the price, copies the current effective Defense and Resistance, Speed (including exact Speed) and equipped Move, and reads the owner’s Magic on each ranged attack. Fire can Melt. Ice adds no chill. Normal interception, shields, second hits, friendly fire, healing, movement and targeting apply. It has no level, down count, inventory, equipment, skills or independent progression.
+
+Each body spends movement and action independently and clears chill on completion. The first commitment locks selection to the group. On the last completion, including implicit waits at End turn, remove bodies beyond the leash and count one turn for pending spells. Count the owner once for countdown Speed. A creature may cross distant squares to return but may only stop within three orthogonal steps. Pushes never check the leash.
+
+The local log records `summon` with caster, creature ID, square and HP, and `vanish` with creature ID and reason (`defeated`, `out of reach` or `Summoner down`). Vanished bodies retain their last position for playback and followed spells. They cannot be revived. Exclude creatures from opening Speed, party size, side elimination, gold losses and summary fates. The outbound summary and lineup storage formats stay unchanged.
 
 ### Sage and Dispel
 
@@ -495,7 +508,7 @@ A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a
 
 ### Skill presentation
 
-The 1.19 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
+The 1.20 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
 
 For an example, add this object to the registry’s `skills` array to define a single-target magic skill using the existing damage and targeting rules. Give its id to a unit in the roster to make it available. The scene finds the skill by the event name among that unit’s skills, so give it a distinct name within the unit’s list.
 

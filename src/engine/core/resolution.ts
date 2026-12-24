@@ -10,11 +10,11 @@ export function isInBattle(unit: BattleUnit) {
 
 function settleDowned(state: BattleState, tick: boolean, outcome?: Outcome): BattleState {
   if (!state.units.some(unit => unit.downed)) return state;
-  const standing = new Set(state.units.filter(isInBattle).map(unit => unit.faction));
+  const standing = new Set(state.units.filter(u => !u.creature && isInBattle(u)).map(unit => unit.faction));
   const log = [...state.log];
   const units = state.units.map(unit => {
     if (!unit.downed) return unit;
-    const downCount = tick && unit.faction === state.phase ? unit.downCount - 1 : unit.downCount;
+    const downCount = tick && unit.faction === state.phase ? unit.downCount! - 1 : unit.downCount!;
     if (!outcome && downCount > 0 && standing.has(unit.faction)) return { ...unit, downCount };
     if (outcome === "victory" && unit.faction === "ally") {
       return { ...unit, downed: false, saved: true };
@@ -68,7 +68,7 @@ function checkOutcome(state: BattleState): Outcome | null {
     return objective.type === "unit_dies" && target.defeated;
   }
 
-  const active = state.units.filter(isInBattle);
+  const active = state.units.filter(u => !u.creature && isInBattle(u));
   if (state.objectives.lose.some(met) || !active.some(unit => unit.faction === "ally")) {
     return "defeat";
   }

@@ -1,3 +1,4 @@
+import { creatures, ownerOf } from "../src/engine/core/creatures";
 import { moveLeft } from "../src/engine/core/ice";
 import { itemsById } from "../src/translate/itemRegistry";
 import type { BattleState, BattleUnit } from "../src/engine/core/battleState";
@@ -9,6 +10,7 @@ import { Badge } from "./BattleIcon";
 type Props = {
   unit: BattleUnit;
   inspecting: boolean;
+  state?: BattleState;
   phase?: BattleState["phase"];
   actions?: string;
 };
@@ -18,21 +20,25 @@ export function CarriedItems({ unit }: { unit: BattleUnit }) {
   return <div>Items: {unit.slots.map(id => id ? itemsById.get(id)!.name : "Empty").join(" · ")}</div>;
 }
 
-export function UnitDetails({ unit, inspecting, phase, actions }: Props) {
+export function UnitDetails({ unit, inspecting, phase, actions, state }: Props) {
   const { attack, magic, speed, range } = unit.stats;
-  const showLevel = unit.level > 1;
+  const showLevel = (unit.level ?? 1) > 1;
+  const owner = state && unit.creature && ownerOf(state, unit);
+  const bodies = state ? creatures(state, unit.id) : [];
   const name = showLevel ? unit.name : label(unit.name);
   return <>
     <Badge unit={unit} />
     <div className="unit-details">
-      <div className={showLevel ? "unit-heading leveled" : "unit-heading"}>
+      <div className={unit.creature ? "unit-heading bound" : showLevel ? "unit-heading leveled" : "unit-heading"}>
         <span>{inspecting && !showLevel ? "Inspecting " + objectName(name) : name}</span>
-        {showLevel && ` · Lv ${unit.level}`} · HP {unit.hp}/{unit.maxHp}
+        {showLevel && ` · Lv ${unit.level}`} · HP {unit.hp}/{unit.maxHp}{owner && " · Bound to " + owner.name}
       </div>
       <div className="unit-stats">
-        Atk <b>{attack}</b> · Def <b>{effectiveDefense(unit)}</b> · Mag <b>{magic}</b> · Res <b>{effectiveResistance(unit)}</b><br />
+        Atk <b>{attack}</b> · Def <b>{effectiveDefense(unit)}</b> · Mag <b>{owner?.stats.magic ?? magic}</b> · Res <b>{effectiveResistance(unit)}</b><br />
         Spd <b>{speed}</b> · Move <b>{moveLeft(unit)}</b> · Range <b>{range}</b>{unit.weapon && " · " + unit.weapon.name}
       </div>
+      {unit.creature && <div>Attacks with {unit.creature.element === "fire" ? "Fire" : "Ice"} · range {range} · Leash {unit.creature.leash}</div>}
+      {bodies.map(body => <div key={body.id}>{body.name} · HP {body.hp}/{body.maxHp}</div>)}
       <CarriedItems unit={unit} />
       {actions && <div className="remaining">{actions}{unit.hasMoved && " · Moved"}</div>}
       <div>{showLevel && inspecting && "Inspecting · "}Facing {unit.facing}</div>
@@ -52,7 +58,7 @@ export function UnitDetails({ unit, inspecting, phase, actions }: Props) {
         {inspecting && <div>It cannot be targeted. Area attacks still hit it.</div>}
       </>}
       {unit.silencePhases && <div>Silenced: no skills {phase === unit.faction ? "this" : "next"} turn</div>}
-      {unit.downCount < 3 && <div>Down count {unit.downCount} of 3{unit.downCount === 1 && " · next fall is death"}</div>}
+      {unit.downCount !== undefined && unit.downCount < 3 && <div>Down count {unit.downCount} of 3{unit.downCount === 1 && " · next fall is death"}</div>}
     </div>
   </>;
 }

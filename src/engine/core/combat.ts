@@ -1,3 +1,4 @@
+import { ownerOf } from "./creatures";
 import { atIllusion, breakIllusions, isTrickster } from "./ice";
 import { inAttackRange, inLine, lineTiles } from "./thrust";
 import { finishUnitTurn } from "./channel";
@@ -69,6 +70,11 @@ export function attackUnit(state: BattleState, aimedId: string): BattleState {
   return attackUnitById(state, state.selectedUnitId, aimedId);
 }
 
+export function attackSource(state: BattleState, unit: BattleUnit) {
+  if (!unit.creature) return unit;
+  return { ...unit, stats: { ...unit.stats, magic: ownerOf(state, unit)!.stats.magic } };
+}
+
 export function previewAttack(state: BattleState, attackerId: string, aimedId: string) {
   const attacker = state.units.find(unit => unit.id === attackerId);
   if (!attacker) return null;
@@ -77,7 +83,7 @@ export function previewAttack(state: BattleState, attackerId: string, aimedId: s
   const hits = attacker.weapon?.pattern === "line"
     ? orderedImpacts(attacker, inLine(state, attacker, option.aimed),
         (source, target) => hitResult(source, target, state.rules.second_hit))
-    : [hitResult(attacker, option.hit, state.rules.second_hit, option.aimed)];
+    : [hitResult(attackSource(state, attacker), option.hit, state.rules.second_hit, option.aimed)];
   const primary = hits.find(h => h.hit === option.hit)!;
   return { ...primary, ...(hits.length > 1 && { hits }), friendly: hits.some(h => h.friendly) };
 }
@@ -107,9 +113,9 @@ export function attackUnitById(state: BattleState, attackerId: string, aimedId: 
 }
 
 export function damagedUnit(state: BattleState, hit: BattleUnit, hp: number): BattleUnit {
-  const fall = hp === 0 && state.rules.defeat_rule === "downed";
-  const downCount = fall ? hit.downCount - 1 : hit.downCount;
-  const downed = fall && downCount > 0;
+  const fall = !hit.creature && hp === 0 && state.rules.defeat_rule === "downed";
+  const downCount = fall ? hit.downCount! - 1 : hit.downCount;
+  const downed = fall && downCount! > 0;
   return { ...hit, hp, downCount, downed, defeated: hp === 0 && !downed };
 }
 
@@ -176,7 +182,7 @@ function applyHit(state: BattleState, attackerId: string, aimedId: string,
   };
   const units = state.units.map(unit => unit.id !== hit.id ? unit : updated);
   const log = [...state.log, event];
-  if (defeated && state.rules.defeat_rule !== "fainted") {
+  if (!hit.creature && defeated && state.rules.defeat_rule !== "fainted") {
     log.push({ type: "died", unitId: hit.id, turn: state.turn });
   }
   let damaged = clearOnFall(afterImpacts({ ...state, units, log }, attackerId, [preview]));

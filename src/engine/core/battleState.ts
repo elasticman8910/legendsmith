@@ -1,3 +1,4 @@
+import { committedGroup, groupId } from "./creatures";
 import { exactStat, growingStats, growthStep, validFocus, type Focus } from "./focus";
 import { faceOpponents, type Facing } from "./facing";
 import { advanceChannels, finishUnusedTurns, finishWait, type Channel, type ChannelEvent } from "./channel";
@@ -25,7 +26,8 @@ export type BattleUnit = {
   behavior?: string;
   column: number;
   row: number;
-  readonly level: number;
+  readonly level?: number;
+  creature?: import("./creatures").Bond;
   readonly exactSpeed: number;
   readonly statMods?: BattleConfig["units"][number]["stat_mods"];
   stats: Roster["units"][number]["stats"];
@@ -57,7 +59,7 @@ export type BattleUnit = {
   // An entry blocks this phase. Its value counts additional unavailable own turns.
   cooldowns: Record<string, number>;
   downed: boolean;
-  downCount: number;
+  downCount?: number;
   saved: boolean;
   hp: number;
   maxHp: number;
@@ -115,7 +117,7 @@ export type CastEvent = {
   hits: (ImpactExtras & { sword?: true } & Pick<AttackEvent, "targetId" | "damage" | "targetHpAfter" | "defeated" | "downCount">)[];
 };
 type BattleEvent =
-  | ChannelEvent | StatusEvent
+  | ChannelEvent | StatusEvent | import("./creatures").CreatureEvent
   | { type: "dispel"; turn: number; unitId: string; targetId?: string; square: Tile; removed: string[] }
   | CastEvent
   | AttackEvent
@@ -154,7 +156,7 @@ export type BattleState = {
 
 export function openingSide(units: BattleUnit[]) {
   function average(side: BattleState["phase"]) {
-    const team = units.filter(unit => unit.faction === side);
+    const team = units.filter(unit => !unit.creature && unit.faction === side);
     return team.reduce((total, unit) => total + unit.stats.speed, 0) / team.length;
   }
   return average("enemy") > average("ally") ? "enemy" : "ally";
@@ -265,7 +267,9 @@ export function canUndoMove(unit: BattleUnit) {
   return unit.hasMoved && !unit.hasAttacked && !unit.hasActed && unit.movedFrom !== null;
 }
 
-export function selectionLocked(state: BattleState) {
+export function selectionLocked(state: BattleState, next?: BattleUnit) {
+  const group = committedGroup(state);
+  if (group) return !next || groupId(next) !== group;
   const selected = state.units.find(unit => unit.id === state.selectedUnitId);
   if (!selected || selected.hasActed) return false;
   return state.rules.unit_commitment
@@ -279,8 +283,8 @@ export function deselect(state: BattleState): BattleState {
 }
 
 export function selectUnit(state: BattleState, unitId: string): BattleState {
-  if (state.outcome || state.phase !== "ally" || selectionLocked(state)) return state;
   const unit = state.units.find(unit => unit.id === unitId);
+  if (state.outcome || state.phase !== "ally" || selectionLocked(state, unit)) return state;
   if (!unit || !isInBattle(unit) || unit.faction !== "ally" || unit.hasActed) return state;
   if (state.selectedUnitId === unitId) return deselect(state);
   return { ...state, selectedUnitId: unitId };
@@ -292,8 +296,8 @@ export function waitUnit(state: BattleState): BattleState {
 
 export function waitUnitById(state: BattleState, id: string): BattleState {
   if (state.outcome || state.phase !== "ally") return state;
-  if (state.selectedUnitId !== id && selectionLocked(state)) return state;
   const ally = state.units.find(unit => unit.id === id);
+  if (state.selectedUnitId !== id && selectionLocked(state, ally)) return state;
   if (!ally || ally.faction !== "ally" || !isInBattle(ally) || ally.hasActed || ally.chill === 3) return state;
   const units = state.units.map(unit => unit === ally ? { ...unit, hasActed: true } : unit);
   return finishWait({ ...state, selectedUnitId: null, undoableUnitId: id, units }, id);
