@@ -110,15 +110,23 @@ A round blue piece shows a flame or snowflake and an HP bar. Select it to see it
 
 Skills → Flare opens the four-neighbour preview immediately. For Ice Spike, tap one orthogonal neighbour to preview that direction and the two squares diagonally beyond it. Show the owner’s HP before and after paying, the friendly-fire warning when needed, and one HP bar per target. If the owner also gets hit, its bar starts after payment. Show “Summoner needs more than N HP” when the cost would exhaust it.
 
-At or below half maximum HP rounded up, Skills → Summon offers creature form for any unused element. Confirm the cost warning and retained HP or cancel. The round token keeps a small SU tag. The panel names the form, attack element, range and leash. Skills offers the matching spell and Leave creature form. Confirming the latter downs the owner. Cancel keeps the form.
+At or below half maximum HP rounded up, Skills → Summon offers creature form for any unused element. Confirm the cost warning and retained HP or cancel. The round token keeps a small SU tag. The panel names the form, attack element, range and leash. Skills offers the form’s spells and Leave creature form. Confirming the latter downs the owner. Cancel keeps the form.
+
+From level 16 the owner’s panel includes “Tether · +5% per creature”, including in creature form. Show actual healing in Latest, for example “Tether: Summoner +14”.
+
+From level 19 show a second spell in each creature’s Skills list and in the corresponding form. Both open a centred preview with the 20% cost and the owner’s HP before and after payment. Detonate highlights the radius of two, lists each victim’s damage and warns about allies. Show “The creature will be destroyed” or, in form, “The Summoner will be downed”. Frost Nova highlights the eight surrounding squares and shows only enemies with the resulting Frostbound or Frozen status. Use the usual Confirm and Cancel controls.
 
 Switch between unfinished bodies by tapping them. Other unfinished allies dim until the group finishes. Wait ends just the selected body. End turn finishes all remaining bodies. Creatures may attack or use their skill on arrival. They cannot use items. Latest names the creature and HP on summoning and gives the reason when it vanishes.
 
 ## Sage and Dispel
 
-Choose Skills → Dispel. Mark only squares within three steps that have a removable effect or an ice illusion. This includes the Sage’s own square and hidden enemies. Green brackets mark allies and empty illusions, red brackets mark opponents. With no legal square show “No target in range”. Move first to reach a more distant square.
+Choose Skills → Dispel. Mark squares within three steps that have a removable effect or an ice illusion. From level 16 also mark hurt standing allies other than the Sage. This includes the Sage’s own square and hidden enemies. Green brackets mark allies and empty illusions, red brackets mark opponents. With no legal square show “No target in range”. Move first to reach a more distant square.
 
 Tap or double tap to preview. Show a crosshair, the occupant’s name or the square’s column and row counted from 1, and the removal list, for example “Removes: Silence, Frostbound”. Include “Ice Illusion” even under an occupant. Confirm or double tap the previewed square to cast. Cancel stays available until casting. There is no Undo for the cast.
+
+Show “Purify · dispels heal, heals dispel” on the Sage’s panel from level 16. For Dispel show the HP gain beside the removal list or “Nothing to remove”. For Mend and healing items show “Clears” with the effects removed. Latest includes healing and removals together.
+
+At level 19 aim Cleansing Fire at a square or a unit. Use the Firestorm countdown, marked area and follow choice. The clipped 3 by 3 preview lists damage and removals per enemy. Allies show “Cleansed”, effects cleared and actual healing, without a friendly-fire warning.
 
 An arcane burst marks the square. Latest reports the same effects, for example “Sage dispelled Stealth from Enemy Assassin”. Update target marks and action availability immediately. Dispel has no damage row.
 

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.24",
+  "schema_version": "1.25",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -336,6 +336,43 @@
         "effects": [{"type": "pulse", "color": "arcane", "on": "user"}],
         "release": [{"type": "burst", "color": "arcane"}]
       }
+    },
+    {
+      "id": "purify", "name": "Purify", "range": 0,
+      "description": "Dispels heal allies for half your Magic. Heals clear harmful effects.",
+      "effect": { "type": "purify", "fraction": 0.5 }
+    },
+    {
+      "id": "cleansing_fire", "name": "Cleansing Fire", "range": 4,
+      "description": "Fire on a 3 by 3 square after a countdown · burns enemies, cleanses allies",
+      "area": { "shape": "square", "staff_reach": true },
+      "channel": { "opponent_turns": true }, "cooldown": 2,
+      "effect": { "type": "damage", "magic": true, "power": 0 },
+      "element": "fire", "contact": "ranged", "cleanse": true,
+      "presentation": {
+        "pose": "cast", "effects": [{"type": "pulse", "color": "fire", "on": "user"}],
+        "release": [{"type": "burst", "color": "fire"}, {"type": "shake", "style": "strong"}]
+      }
+    },
+    {
+      "id": "tether", "name": "Tether", "range": 0,
+      "description": "Regain 5% of max HP per creature at the start of your turn.",
+      "effect": { "type": "tether", "fraction": 0.05 }
+    },
+    {
+      "id": "detonate", "name": "Detonate", "range": 0,
+      "description": "Explode in Fire within 2 squares · the creature is destroyed · costs 20% of Summoner max HP",
+      "summoner_cost": 0.2, "sacrifice": true, "area": { "shape": "radius", "size": 2 },
+      "effect": { "type": "damage", "magic": true, "power": 0 },
+      "element": "fire", "contact": "ranged",
+      "presentation": { "pose": "cast", "effects": [{"type": "burst", "color": "fire"}, {"type": "shake", "style": "strong"}] }
+    },
+    {
+      "id": "frost_nova", "name": "Frost Nova", "range": 0,
+      "description": "2 Chill to every enemy around the creature · costs 20% of Summoner max HP",
+      "summoner_cost": 0.2, "area": { "shape": "square" },
+      "effect": { "type": "chill", "stacks": 2 }, "element": "ice",
+      "presentation": { "pose": "cast", "effects": [{"type": "burst", "color": "arcane"}] }
     }
   ]
 }

@@ -279,9 +279,9 @@ test("a charge animates Fire, movement and the sword hit in order", async () => 
   expect(view.state).toBe(after);
 });
 
-test("Fire metadata covers both Firestorms, Flame Cross, Flare and Spellstrike", () => {
+test("Fire metadata covers both Firestorms, Flame Cross, Flare, Spellstrike, Cleansing Fire and Detonate", () => {
   expect([...skillsById.values()].filter(s => s.element === "fire").map(s => s.id).sort())
-    .toEqual(["archmage_firestorm", "firestorm", "flame_cross", "flare", "spellstrike"]);
+    .toEqual(["archmage_firestorm", "cleansing_fire", "detonate", "firestorm", "flame_cross", "flare", "spellstrike"]);
   const registry = { schema_version: "1.16", skills: [spell] };
   expect(skillsSchema.safeParse(registry).success).toBe(true);
   for (const change of [{ element: "unknown" }, { contact: "melee" }, { channel: { turns: 1 } },

@@ -72,7 +72,7 @@ function keyEvents(state: BattleState) {
   // Reuse the summary's hit ordering without expanding the actual battle log.
   const eventsForSummary = state.log.flatMap<BattleState["log"][number]>(entry => {
     if (entry.type !== "cast") return [entry];
-    return entry.hits.map(hit => ({
+    return entry.hits.filter(hit => !hit.cleansed && !hit.statusOnly).map(hit => ({
       ...hit, type: "attack" as const, turn: entry.turn, attackerId: entry.casterId,
       // A final down count consumed by this hit is an immediate kill.
       downCount: hit.defeated ? undefined : hit.downCount,

@@ -4,7 +4,7 @@ import { moveLeft } from "../src/engine/core/ice";
 import { itemsById } from "../src/translate/itemRegistry";
 import type { BattleState, BattleUnit } from "../src/engine/core/battleState";
 import { label, objectName } from "../src/translate/battleWords";
-import { recoveryAmount } from "../src/engine/core/status";
+import { recoveryAmount, tether } from "../src/engine/core/status";
 import { effectiveDefense, effectiveResistance } from "../src/engine/core/combat";
 import { Badge } from "./BattleIcon";
 
@@ -47,6 +47,8 @@ export function UnitDetails({ unit, inspecting, phase, actions, state }: Props) 
       {actions && <div className="remaining">{actions}{unit.hasMoved && " · Moved"}</div>}
       <div>{showLevel && inspecting && "Inspecting · "}Facing {unit.facing}</div>
       {!!unit.chill && <div className="ice-note">{["", "Chilled · Move halved", "Frostbound · Cannot move", "Frozen · Cannot move or act"][unit.chill]}</div>}
+      {unit.skills.some(s => s.effect.type === "purify") && <div>Purify · dispels heal, heals dispel</div>}
+      {!!tether(unit) && <div>Tether · +{tether(unit) * 100}% per creature</div>}
       {unit.skills.some(s => s.effect.type === "chill_step") && <div>Chill Step · chills enemies you move through</div>}
       {unit.skills.some(s => s.effect.type === "arcane_edge") && !unit.edge && <div>Arcane Edge · not primed</div>}
       {unit.edge?.weapon && <div>Arcane Edge · next weapon hit +{unit.edge.weapon * 100}%</div>}

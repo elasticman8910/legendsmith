@@ -101,7 +101,8 @@ export type Impact = ImpactExtras & {
 
 export function extras(hit: ImpactExtras): ImpactExtras {
   const { stopped, burn, fireDamage, melt, burnMelt, iceDamage, secondIceDamage, chillHits } = hit;
-  return { ...(hit.holdFast && { holdFast: true }), ...(hit.burnHeld && { burnHeld: true }),
+  return { ...(hit.cleansed && { cleansed: true, healed: hit.healed }), ...(hit.cleared && { cleared: hit.cleared }),
+    ...(hit.statusOnly && { statusOnly: true }), ...(hit.holdFast && { holdFast: true }), ...(hit.burnHeld && { burnHeld: true }),
     ...(stopped && { stopped }), ...(burn && { burn }), ...(fireDamage && { fireDamage }),
     ...(melt && { melt }), ...(burnMelt && { burnMelt }), ...(iceDamage && { iceDamage }),
     ...(secondIceDamage && { secondIceDamage }), ...(chillHits && { chillHits }) };

@@ -1,5 +1,5 @@
 import type { BattleState, BattleUnit, Tile } from "./battleState";
-import { skillRules, type Skill } from "../../translate/skillRegistry";
+import { skillRules, startingSpell, type Skill } from "../../translate/skillRegistry";
 import { creatures, type Element } from "./creatures";
 import { distance } from "./impact";
 import { neighbors, stepAccess } from "./reachability";
@@ -9,8 +9,10 @@ import { isInBattle, resolveBattle } from "./resolution";
 import { clearOnFall } from "./status";
 import { advanceChannels } from "./channel";
 
-function creatureSpell(element: Element) {
-  return skillRules.skills.find(s => s.summoner_cost && s.element === element)!;
+function creatureSpells(user: BattleUnit, element: Element) {
+  const first = skillRules.skills.find(s => startingSpell(s) && s.element === element)!;
+  const second = user.creatureSkills?.find(s => s.element === element);
+  return second ? [first, second] : [first];
 }
 
 function ready(state: BattleState, unit: BattleUnit) {
@@ -46,7 +48,7 @@ export function previewSummon(state: BattleState, element: Element, square: Tile
     hp, maxHp: hp, exactSpeed: user.exactSpeed, attackType: "magic",
     // Temporary bonuses and cuts stay on their recipient.
     stats: { ...user.stats, hp, range: skill.effect.attack_range },
-    skills: [creatureSpell(element)], cooldowns: {}, hasActed: false, hasAttacked: false, hasMoved: false,
+    skills: creatureSpells(user, element), cooldowns: {}, hasActed: false, hasAttacked: false, hasMoved: false,
     movedFrom: null, downed: false, saved: false, defeated: false, fled: false,
   };
   const hpAfter = user.hp - hp;
@@ -68,7 +70,7 @@ export function previewForm(state: BattleState, element: Element) {
   const { weapon, attackType, skills, stats } = user;
   const changed: BattleUnit = {
     ...user, form: { element, weapon, attackType, skills, range: stats.range, leash: skill.effect.leash },
-    weapon: undefined, attackType: "magic", skills: [creatureSpell(element)],
+    weapon: undefined, attackType: "magic", skills: creatureSpells(user, element),
     stats: { ...stats, range: skill.effect.attack_range },
   };
   const result = spendAction({

@@ -12,6 +12,7 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
       hit.holdFast ? " · Hold Fast" : "";
     return skillText(name(hit.attackerId), hit.skill!, name(hit.targetId), false) + ": " + hit.damage + " damage" + note;
   }
+  if (event.type === "tether") return "Tether: " + name(event.unitId) + " +" + event.healed;
   if (event.type === "chill_step") {
     return "Chill Step: " + event.gains.map(g => name(g.targetId) + " +" + g.amount).join(", ");
   }
@@ -39,7 +40,8 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
   if (event.type === "dispel") {
     const target = event.targetId ? objectName(name(event.targetId))
       : `square (${event.square.column + 1}, ${event.square.row + 1})`;
-    return name(event.unitId) + " dispelled " + event.removed.join(", ") + " from " + target;
+    const action = event.removed.length ? " dispelled " + event.removed.join(", ") + " from " : " used Dispel on ";
+    return name(event.unitId) + action + target + (event.healed ? " · +" + event.healed + " HP" : "");
   }
   // An impact can be followed by a fall or the end of the battle.
   for (let i = state.log.length - 1; i >= 0; i--) {
@@ -110,7 +112,12 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
     const user = name(event.unitId);
     const suffix = user === "You" ? "" : "s";
     if (event.type === "stealth") return `${user} slip${suffix} into stealth`;
-    if (event.type === "recovered") return `${user} recover${suffix} ${event.healed} HP`;
+    if (event.type === "recovered") {
+      const previous = state.log.at(-2);
+      const tether = previous?.type === "tether" && previous.turn === event.turn && previous.unitId === event.unitId
+        ? `Tether: ${user} +${previous.healed} · ` : "";
+      return tether + `${user} recover${suffix} ${event.healed} HP`;
+    }
     return `${user} enter${suffix} Recovery`;
   }
   if (event.type === "channel_began") {
@@ -127,12 +134,14 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
   if (event.type === "item") {
     const item = itemsById.get(event.itemId)!;
     const action = skillText(name(event.unitId), item.name, name(event.targetId), event.unitId === event.targetId);
+    if (event.cleared) return action + " · +" + event.healed + " HP · Clears: " + event.cleared.join(", ");
     return action + " · " + event.hpAfter + " HP";
   }
   if (event.type === "died") return `${name(event.unitId)} died`;
   if (event.type === "revive") return `${name(event.unitId)} revived ${objectName(name(event.targetId))} with ${event.hpAfter} HP`;
   if (event.type === "heal" && event.healed !== undefined) {
-    return mendText(name(event.unitId), event.skill, name(event.targetId)) + ` · Heals ${event.healed} HP`;
+    return mendText(name(event.unitId), event.skill, name(event.targetId)) + ` · Heals ${event.healed} HP`
+      + (event.cleared ? " · Clears: " + event.cleared.join(", ") : "");
   }
   if (event.type === "heal") return `${name(event.targetId)} healed to ${event.hpAfter} HP with ${event.skill}`;
   if (event.type !== "attack") return null;

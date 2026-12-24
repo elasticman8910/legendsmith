@@ -1,8 +1,19 @@
 import { z } from "zod";
 import { growingStats, type Stat } from "../engine/core/focus";
-import { skillsById, isPassive, type Skill } from "./skillRegistry";
+import { skillsById, isPassive, startingSpell, type Skill } from "./skillRegistry";
 
+function secondSpell(element: string) {
+  return z.string().refine(id => {
+    const skill = skillsById.get(id);
+    return skill?.summoner_cost && skill.element === element && !startingSpell(skill);
+  }, "Unknown second creature skill");
+}
+
+const creatureSkills = z.strictObject({
+  creature_skills: z.tuple([secondSpell("fire"), secondSpell("ice")]),
+});
 const grant = z.union([
+  creatureSkills,
   z.strictObject({ stat: z.enum(growingStats) }),
   z.strictObject({ skill: z.string().refine(id => skillsById.has(id), "Unknown tree skill") }),
 ]);
@@ -14,11 +25,13 @@ export function options(row: z.infer<typeof step>) {
 }
 
 export function grantId(grant: Grant) {
+  if ("creature_skills" in grant) return "creature_skills";
   return "stat" in grant ? grant.stat : grant.skill;
 }
 
 const stats = step.refine(s => options(s).every(g => "stat" in g));
 const ability = (passive: boolean) => step.refine(s => options(s).every(g => {
+  if ("creature_skills" in g) return !passive && !("choose" in s);
   const skill = "skill" in g && skillsById.get(g.skill);
   return skill && isPassive(skill.effect.type) === passive;
 }));
@@ -45,10 +58,12 @@ export function treeSteps(rule: Rule, level: number, choices: StepChoices = {}) 
 
 export function earned(rule: Rule | undefined, level: number, choices?: StepChoices) {
   const stats: Stat[] = [], skills: Skill[] = [];
+  const creatureSkills: Skill[] = [];
   for (const step of rule ? treeSteps(rule, level, choices) : []) {
     if (!step.reached || !step.selected) continue;
     if ("stat" in step.selected) stats.push(step.selected.stat);
+    else if ("creature_skills" in step.selected) creatureSkills.push(...step.selected.creature_skills.map(id => skillsById.get(id)!));
     else skills.push(skillsById.get(step.selected.skill)!);
   }
-  return { stats, skills };
+  return { stats, skills, ...(creatureSkills.length && { creatureSkills }) };
 }

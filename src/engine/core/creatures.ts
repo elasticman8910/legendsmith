@@ -41,10 +41,10 @@ export function ownerOf(state: BattleState, unit: BattleUnit) {
 export function committedGroup(state: BattleState) {
   if (state.phase !== "ally" || !state.rules.unit_commitment) return;
   for (const body of state.units) {
-    if (!body.creature || !isInBattle(body)) continue;
+    if (!body.creature || (!isInBattle(body) && !body.hasActed)) continue;
     const id = body.creature.ownerId;
     const group = state.units.filter(u => groupId(u) === id && isInBattle(u));
-    if (group.some(u => u.hasMoved || u.hasAttacked || u.hasActed) &&
+    if ((body.hasActed || group.some(u => u.hasMoved || u.hasAttacked || u.hasActed)) &&
         group.some(u => !u.hasActed && u.chill !== 3)) return id;
   }
 }

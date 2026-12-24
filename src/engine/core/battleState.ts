@@ -36,6 +36,7 @@ export type BattleUnit = {
   weapon?: Weapon;
   equipment?: string[];
   skills: Skill[];
+  creatureSkills?: Skill[];
   unavailableSkills?: Skill[];
   channel?: Channel;
   chill?: number;
@@ -83,6 +84,10 @@ export type BattleUnit = {
 };
 
 export type ImpactExtras = {
+  cleansed?: true;
+  cleared?: string[];
+  healed?: number;
+  statusOnly?: true;
   holdFast?: true;
   burnHeld?: true;
   stopped?: boolean;
@@ -131,11 +136,11 @@ type BattleEvent =
   | ChannelEvent | StatusEvent | import("./creatures").CreatureEvent
   | { type: "chill_step"; afterIce: boolean; turn: number; unitId: string; gains: { targetId: string; amount: number }[] }
   | { type: "devotion"; turn: number; unitId: string; healed: number; targetId?: string; vigil?: string }
-  | { type: "dispel"; turn: number; unitId: string; targetId?: string; square: Tile; removed: string[] }
+  | { type: "dispel"; turn: number; unitId: string; targetId?: string; square: Tile; removed: string[]; healed?: number }
   | CastEvent
   | AttackEvent
-  | { type: "item"; turn: number; unitId: string; targetId: string; hpAfter: number; itemId: string }
-  | { type: "heal" | "revive"; turn: number; unitId: string; targetId: string; hpAfter: number; healed?: number; skill: string }
+  | { type: "item"; turn: number; unitId: string; targetId: string; hpAfter: number; itemId: string; cleared?: string[]; healed?: number }
+  | { type: "heal" | "revive"; turn: number; unitId: string; targetId: string; hpAfter: number; healed?: number; cleared?: string[]; skill: string }
   | { type: "died"; turn: number; unitId: string }
   | { type: "fled"; turn: number; unitId: string; hpAfter: number }
   | { type: "outcome"; turn: number; outcome: Outcome };
