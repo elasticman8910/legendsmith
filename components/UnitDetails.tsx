@@ -51,7 +51,7 @@ export function UnitDetails({ unit, inspecting, phase, actions, state }: Props) 
         .filter(target => unit.marks?.includes(target.id)).map(target => target.name).join(", ") || "No marks"}</div>}
       {unit.skills.some(s => s.effect.type === "hold_fast") && <div>Hold Fast · {unit.holdFastUsed ? "Used" : "Ready"}</div>}
       {percent !== undefined && <div>Devotion · {Math.round(percent)}%</div>}
-      {unit.judgment !== undefined && <div>Judgment · {unit.judgment} / {judgmentCap(unit)}</div>}
+      {unit.judgment !== undefined && <div>Judgment · {unit.judgment} · cap {judgmentCap(unit)}</div>}
       {unit.pinned && <div>Pinned · Cannot move</div>}
       {unit.iced && <div className="ice-note">Iced weapon · Next attack</div>}
       {unit.aegis && <div>Aegis · Def +{unit.aegis} · Res +{unit.aegis}</div>}

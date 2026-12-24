@@ -71,7 +71,7 @@ Paladin (PA) and Runeknight (RK) keep the starting class’s equipment and skill
 
 At level 16 the Paladin lists Devotion as a passive. Show “Devotion · 8%” using the rounded personal percentage. Latest reports the name and HP gained, and “Keeping vigil over <name>” when a vigil begins. A gold star beside the down count and “Vigil · revives next turn” on the downed ally’s panel identify the target. Undoing Wait restores the previous marks and HP. A successful vigil reports the revival and HP.
 
-At 19 show the current and maximum store as “Judgment · 23 / 41”. Choose Skills → Judgment Strike, then use the ordinary single-target preview and confirmation. Show “Store +23” with the damage and HP bar. The sword reaches one square and the staff reaches two. Latest names the skill and damage, including a stopped hit.
+At 19 show the store and its current limit for gains as “Judgment · 69 · cap 41”. The store can stay above the cap. Disable Judgment Strike with “Nothing stored” when empty. With a positive store choose Skills → Judgment Strike, then use the ordinary single-target preview and confirmation. Show “Store 69” with the damage and HP bar. Both weapons deal magic damage. The sword reaches one square with melee contact and the staff reaches two with ranged contact. Latest names the skill and damage, including a stopped hit.
 
 A promoted Knight or Sentinel lists its level 16 passive in Skills without a button or cooldown. At 19, use normal single-target confirmation for Shieldbreaker or Pin. Both have cooldown 2.
 

@@ -1,4 +1,4 @@
-import { ownDefense, judgmentCap, credit, revive, checkVigils } from "./paladin";
+import { ownDefense, credit, revive, checkVigils } from "./paladin";
 import { spellPayment } from "./creatures";
 import { summonOptions } from "./summon";
 import { canUseAction, leaveIllusion, atIllusion, breakIllusions } from "./ice";
@@ -68,6 +68,7 @@ export function skillOptions(state: BattleState, userId: string, skillId: string
     return dispelTargets(state, user, skill).flatMap(({ target }) => target ? [{ aimed: target, hit: target }] : []);
   }
 
+  if (skill.judgment && !user.judgment) return [];
   if (skill.effect.type === "recovery" && user.recovery) return [];
   if (skill.effect.type === "aegis") return fortifyGroup(state, user).map(hit => ({ aimed: hit, hit }));
   if (skill.effect.type === "ice_illusion" || skill.effect.type === "elemental_shield" || skill.effect.type === "fortify" || skill.effect.type === "recovery" || skill.effect.type === "stealth") return [{ aimed: user, hit: user }];
@@ -89,6 +90,7 @@ function supportOptions(state: BattleState, user: BattleUnit, skill: Skill | Ite
 }
 
 export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) {
+  if (skill.judgment && !user.judgment) return "Nothing stored";
   if (skill.effect.type === "recovery" && user.recovery) return "In Recovery";
   if (user.silencePhases) return "Silenced";
   if (user.channel) return "Channeling";
@@ -132,7 +134,7 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
   }
   if (effect.type === "aegis" || effect.type === "elemental_shield") {
     const bonus = effect.type === "aegis"
-      ? Math.round(judgmentCap(user) * effect.fraction) : 0;
+      ? Math.round((ownDefense(user) + user.stats.resistance) * effect.fraction) : 0;
     const units = state.units.map(u => {
       if (u !== user && u !== hit) return u;
       const protection = effect.type === "aegis"
@@ -152,10 +154,7 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
     return { skill, user, aimed, hit, targetHpAfter: user.hp, damage: 0, defeats: false, friendly: false, result };
   }
   if (effect.type === "damage") {
-    const stat = "magic" in effect ? "magic" : "attack";
-    const source = skill.judgment ? { ...user, stats: {
-      ...user.stats, [stat]: Math.round(judgmentCap(user) + (user.judgment ?? 0)),
-    } } : user;
+    const source = skill.judgment ? { ...user, stats: { ...user.stats, magic: user.judgment ?? 0 } } : user;
     const impact = skillImpact(source, hit, effect, aimed, skill.contact, skill.element, skill.break_guard);
     // Include resolution so a last defender dying or a target fleeing is visible before Confirm.
     const result = dealDamage(state, user.id, aimedId, impact, skill);
@@ -188,7 +187,7 @@ function previewSupport(state: BattleState, user: BattleUnit, hit: BattleUnit, s
   const type = effect.type;
   const units = state.units.map(unit => {
     const updated = unit !== hit ? unit : type === "revive" ? revive(unit, targetHpAfter) : { ...unit, hp: targetHpAfter };
-    return unit === user ? credit(updated, targetHpAfter - hit.hp) : updated;
+    return unit === user && skill.id === "mend" ? credit(updated, targetHpAfter - hit.hp) : updated;
   });
   if (!("cooldown" in skill) && user.slots && !state.bag.length) {
     const slots: typeof user.slots = [...user.slots];
