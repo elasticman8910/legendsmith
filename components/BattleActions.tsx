@@ -1,3 +1,4 @@
+import { releasesOnFinish } from "../src/engine/core/channel";
 import { inventory } from "../src/engine/core/carriedItems";
 import { canRaiseShield, hasWaitChoice } from "../src/engine/core/shield";
 import { endPhase, waitUnit, type BattleUnit, type BattleState } from "../src/engine/core/battleState";
@@ -7,6 +8,10 @@ import type { UnitFocus } from "../src/engine/scene/battle";
 import { Icon } from "./BattleIcon";
 
 export function remainingActions(state: BattleState, unit: BattleUnit, canAttack: boolean) {
+  if (releasesOnFinish(state, unit)) {
+    const spell = unit.skills.find(skill => skill.id === unit.channel!.skillId)!;
+    return "Ending this unit's turn casts " + spell.name + " now";
+  }
   if (!canAttack && inventory(state, unit).some(i => itemOptions(state, unit.id, i.id).length)) {
     return unit.hasMoved || !reachableTiles(state, unit.id).length ? "Can use item" : "Move + act";
   }

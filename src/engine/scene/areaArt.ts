@@ -5,7 +5,8 @@ import { areaHits, areaTiles, areaCentres } from "../core/area";
 import { pathPlan, pathTargets, type PathPlan } from "../core/spellstrike";
 import type { ActionFocus } from "./battle";
 import { atTile, highlightArea, markTarget, tintTiles } from "./tileArt";
-import { tileCentre } from "./projection";
+import { heldByOpponent } from "../core/reachability";
+import { tileCentre, tileSize } from "./projection";
 
 type Context = CanvasRenderingContext2D;
 type Aim = Extract<ActionFocus, { kind: "area" }>;
@@ -18,7 +19,7 @@ export function drawAreaAim(ctx: Context, state: BattleState, user: BattleUnit, 
   if (!aim.centre) return;
   const plan = path && pathPlan(state, user, skill, aim.centre, aim.landing);
   highlightArea(ctx, plan ? plan.tiles : areaTiles(aim.centre, skill.area, user));
-  if (plan && plan.landing) markLandings(ctx, plan);
+  if (plan && plan.landing) markLandings(ctx, plan, state, user);
 }
 
 // Brackets and the crosshair sit above the tokens. Keep hidden bystanders unmarked.
@@ -37,7 +38,7 @@ export function drawAreaTargets(ctx: Context, pulse: Phaser.GameObjects.Graphics
   crosshair(pulse, aim.centre);
 }
 
-function markLandings(ctx: Context, plan: PathPlan) {
+function markLandings(ctx: Context, plan: PathPlan, state: BattleState, user: BattleUnit) {
   const tiles = plan.stoppedBy ? [...plan.choices, plan.landing!] : plan.choices;
   for (const tile of tiles) atTile(ctx, tile, () => {
     const chosen = tile === plan.landing;
@@ -46,7 +47,9 @@ function markLandings(ctx: Context, plan: PathPlan) {
     ctx.fillStyle = chosen ? "rgba(251,191,67,.43)" : "rgba(64,210,187,.18)";
     ctx.fillRect(6, 6, 108, 108);
     if (!chosen) ctx.setLineDash([20, 8]);
-    ctx.strokeRect(7, 7, 106, 106);
+    // Leave the outer edge for the red stance mark.
+    const inset = heldByOpponent(state, user, tile) ? 19 : 7;
+    ctx.strokeRect(inset, inset, tileSize - 2 * inset, tileSize - 2 * inset);
     if (chosen) {
       ctx.fillStyle = "#fff3b3";
       ctx.fill(new Path2D("M60 31L89 60L60 89L31 60Z"));

@@ -250,5 +250,5 @@ function finishTurn(moved: BattleState, id: string): BattleState {
   const units = moved.units.map(unit =>
     unit.id === id ? { ...unit, hasActed: true, movedFrom: null } : unit
   );
-  return finishUnitTurn({ ...moved, units });
+  return finishUnitTurn({ ...moved, units }, id);
 }

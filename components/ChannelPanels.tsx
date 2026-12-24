@@ -1,8 +1,8 @@
-import { BurnRow, HitList, HitRow, type DefeatRule } from "./AreaHits";
+import { AreaHits, BurnRow, HitList, HitRow, type DefeatRule } from "./AreaHits";
 import { ShieldNote } from "./Shield";
 import { areaTiles } from "../src/engine/core/area";
-import type { BattleState, BattleUnit } from "../src/engine/core/battleState";
-import type { channelMarks } from "../src/engine/core/channel";
+import { isInBattle, type BattleState, type BattleUnit } from "../src/engine/core/battleState";
+import { releasePreview, releasesOnFinish, type channelMarks } from "../src/engine/core/channel";
 import type { previewAttack } from "../src/engine/core/combat";
 import type { Skill } from "../src/translate/skillRegistry";
 import { label, objectName, attackDamageText, attackText } from "../src/translate/battleWords";
@@ -46,6 +46,24 @@ export function ApproachBox({ user, target, preview, attack, back, rule = "faint
   </section>;
 }
 
+export function countdownText(state: BattleState, caster: BattleUnit, turns: number) {
+  const name = caster.name;
+  if (releasesOnFinish(state, caster)) {
+    const side = caster.faction === "ally" ? "your" : "the enemy's";
+    return `Lands after ${turns} more of ${side} units' turns, or when ${name} ends its turn.`;
+  }
+  const standing = state.units.filter(u => u.faction !== caster.faction && isInBattle(u)
+    && (u.faction !== state.phase || !u.hasActed)).length;
+  const count = turns + (turns === 1 ? " turn" : " turns");
+  if (caster.faction === "enemy") {
+    if (standing >= turns) return "Your units have " + count + " before impact.";
+    const left = standing === 1 ? "1 turn" : standing + " turns";
+    return "Your " + left + " will not finish it. It lands in the enemy's turn, at the latest when " + name + " acts.";
+  }
+  if (standing >= turns) return "Lands after " + turns + (turns === 1 ? " enemy turn." : " enemy turns.");
+  return "Lands after " + count + ": " + standing + " enemy, then your own. At the latest when " + name + " ends its next turn.";
+}
+
 export function ChannelInfo({ state, mark }: { state: BattleState; mark: ReturnType<typeof channelMarks>[number] }) {
   const { caster, skill, turns, followed } = mark;
   const enemy = caster.faction === "enemy";
@@ -53,13 +71,20 @@ export function ChannelInfo({ state, mark }: { state: BattleState; mark: ReturnT
   const name = label(caster.name);
   const startsThisTurn = state.phase === state.firstMover && caster.faction !== state.phase;
   const turn = state.turn + turns - Number(startsThisTurn);
-  return <div className={"attack-preview channel-info" + (enemy ? " danger" : "")} aria-live="polite">
-    <b>{name} {name === "You" ? "are" : "is"} channeling {skill.name} on {target ? objectName(label(target.name)) : "this area"}</b>
-    {caster.channel?.opponentTurns
-      ? <div>{enemy ? `Your units have ${turns} turn${turns === 1 ? "" : "s"} before impact.`
-        : `Lands after ${turns} enemy turn${turns === 1 ? "" : "s"}.`}</div>
-      : <div>Goes off at the start of {enemy ? "enemy" : "your"} turn {turn}.</div>}
-    <div>{enemy ? "Bring it down or silence it to stop the spell." :
-      "Caster takes 50% more damage. Spell lost if downed or silenced."}</div>
-  </div>;
+  const releasing = state.selectedUnitId === caster.id && releasesOnFinish(state, caster);
+  const preview = releasing && releasePreview(state, caster);
+  return <>
+    <div className={"attack-preview channel-info" + (enemy ? " danger" : "")} aria-live="polite">
+      <b>{name} {name === "You" ? "are" : "is"} channeling {skill.name} on {target ? objectName(label(target.name)) : "this area"}</b>
+      {caster.channel?.opponentTurns
+        ? <div>{countdownText(state, caster, turns)}</div>
+        : <div>Goes off at the start of {enemy ? "enemy" : "your"} turn {turn}.</div>}
+      <div>{enemy ? "Bring it down or silence it to stop the spell." :
+        "Caster takes 50% more damage. Spell lost if downed or silenced."}</div>
+      {preview && !preview.hits.length && <div>Hits no one</div>}
+      {preview && preview.friendly && <strong className="own-hit">Your units will be hit</strong>}
+      {releasing && !preview && <div>Out of range. The spell will fizzle.</div>}
+    </div>
+    {preview && <AreaHits preview={preview} />}
+  </>;
 }

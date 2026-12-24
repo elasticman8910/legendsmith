@@ -73,7 +73,13 @@ Knight (KN) keeps its sword and starting skills. In Skills, show Guarded Strike 
 
 Sentinel (SN) adds Confront to Wait. For a Guard starter put Raise Shield and Confront above a full-width Wait. For a Monk starter put Confront beside Wait. Keep each button at least 44px tall. Use the shield direction arrows and confirmation gestures. Preview and maintain dashed held-square marks on all four neighbours, without the blue shield arc. Play a guard pose and steel pulse. Show the steel badge alongside any Recovery badge and “Confronting · Enemies stop beside this unit” in the panel. The four stops expire together.
 
-Archmage (AR) and Speed Archmage (ARs) use the existing Firestorm aim and follow controls. Preview “Lands after 4 enemy turns” with the actual count and the “Standing in the area now” hit list. The centre number counts opposing units finishing their turns. Inspect the mark for the remaining count. Use the cast pose and fire pulse at the start, then a fire burst on all affected tiles and a strong shake at impact.
+Archmage (AR) and Speed Archmage (ARs) use the existing Firestorm aim and follow controls. Show the remaining count on the centre mark and the “Standing in the area now” list during preview. Use the cast pose and fire pulse at the start, then a fire burst on all affected tiles and a strong shake at impact.
+
+Inspecting a countdown explains when it lands. Before the opposing phase, count all standing opponents. During it, count only those still to finish.
+
+- If there are enough, show “Lands after 4 enemy turns.” or “Your units have 4 turns before impact.” Use the actual count.
+- Otherwise show the split, for example “Lands after 4 turns: 2 enemy, then your own. At the latest when Archmage ends its next turn.” For an enemy spell show “Your 2 turns will not finish it. It lands in the enemy's turn, at the latest when Enemy Archmage acts.”
+- Once the caster’s phase returns, show “Lands after 2 more of your units' turns, or when Archmage ends its turn.” Selecting that caster shows “Ending this unit's turn casts Firestorm now” in its action line. Show the friendly-fire warning when needed and the current area hit list with HP bars and damage. Wait or move to release immediately. Latest reports the normal landing. Undo restores the countdown and hit list.
 
 Priest (PR) and Magic Priest (PRm) preview Sanctuary like Fortify, showing the Resistance bonus and recipients. Use a cast pose and arcane pulses on all recipients. Show a violet diamond on each token, updated Res and a Sanctuary line on the unit panel. Previews include active Resistance bonuses.
 
@@ -90,7 +96,7 @@ Use the promoted name throughout formation and battle, including the Enemy prefi
 A Battlemage (BM) keeps its chosen weapon for the fight. Show its original skill disabled with “Needs the sword” or “Needs the staff” when necessary. Spellstrike has cooldown 1. Mark only direct targets, up to four straight or exact diagonal steps away. A first double tap previews. Confirm or a second double tap on the aim square casts.
 
 - Staff can aim at empty ground. Highlight the path in orange and keep the caster in place.
-- Sword marks eligible enemies with brackets. Show the chosen landing in gold and the other free orthogonal neighbours with dashed teal edges. Tap another landing to update the preview without casting. A held empty square can cut the path short. Show “Stopped by” with the holder’s name and mark the actual stop in gold.
+- Sword marks eligible enemies with brackets. Show the chosen landing in gold and the other free orthogonal neighbours with dashed teal edges. On a held landing square, draw the landing outline inside the red dashed edge so both marks remain visible. Tap another landing to update the preview without casting. A held empty square can cut the path short. Show “Stopped by” with the holder’s name and mark the actual stop in gold.
 - List one HP bar per affected unit. Show Fire and sword amounts separately with the combined HP change. Warn about allies and use caution Confirm. A stopped charge or a target downed by Fire has no sword amount. Show Elemental Shield blocking Fire and judge Raise Shield from the chosen landing.
 - Play the Fire burst before sliding to the landing and striking. Latest names the targets and both amounts where applicable.
 
