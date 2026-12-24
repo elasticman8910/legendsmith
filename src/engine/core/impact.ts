@@ -94,6 +94,8 @@ export type Impact = ImpactExtras & {
   hit: BattleUnit; damage: number; targetHpAfter: number; defeats: boolean; friendly: boolean;
   prevented?: Prevention[];
   retaliate?: number;
+  edge?: number;
+  swordEdge?: number;
   secondDamage?: number; unshieldedDamage?: number;
 };
 
@@ -150,21 +152,23 @@ export function orderedImpacts(user: BattleUnit, targets: BattleUnit[],
 }
 
 export function skillImpact(user: BattleUnit, hit: BattleUnit, effect: DamageEffect, aim: Tile = hit,
-  contact?: Skill["contact"], element?: Skill["element"], breakGuard = false): Impact {
+  contact?: Skill["contact"], element?: Skill["element"], breakGuard = false, edge = 0): Impact {
   return withPrevention(user, hit, (source, target) =>
-    skillStrike(source, target, effect, aim, contact, element, breakGuard));
+    skillStrike(source, target, effect, aim, contact, element, breakGuard, edge));
 }
 
 function skillStrike(user: BattleUnit, hit: BattleUnit, effect: DamageEffect, aim: Tile,
-  contact?: Skill["contact"], element?: Skill["element"], breakGuard = false): Impact {
+  contact?: Skill["contact"], element?: Skill["element"], breakGuard = false, edge = 0): Impact {
   const defense = breakGuard ? withoutGuard(hit) : hit;
-  const bonus = rearBonus(user, hit, aim) + retaliate(user, hit);
-  const base = Math.round(damageBeforeChannel(user, defense, effect) * (1 + bonus));
+  const bonus = rearBonus(user, hit, aim) + retaliate(user, hit) + edge;
+  const raw = damageBeforeChannel(user, defense, effect);
+  const base = Math.round(raw * (1 + bonus));
   const fraction = "magic" in effect ? 1 : shieldFraction(user, defense, aim);
   const fire = element === "fire";
-  const damage = applyShield(hit, fire ? Math.round(base * (1 + (hit.chill ?? 0) / 2)) : base, fraction);
+  const melt = fire ? (hit.chill ?? 0) / 2 : 0;
+  const damage = applyShield(hit, edge ? Math.round(raw * (1 + bonus + melt)) : Math.round(base * (1 + melt)), fraction);
   const comparison = fraction < 1 ? { unshieldedDamage: applyChannelPenalty(hit, base) } : {};
-  return { ...comparison, ...firstHit(user, hit, damage, contact ?? ("magic" in effect ? "ranged" : "melee"), fire) };
+  return { ...(edge && { edge }), ...comparison, ...firstHit(user, hit, damage, contact ?? ("magic" in effect ? "ranged" : "melee"), fire) };
 }
 
 export function secondHitStrength(speed: number, targetSpeed: number) {
@@ -177,9 +181,11 @@ export function hitResult(attacker: BattleUnit, target: BattleUnit, secondHit = 
 
 function ordinary(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, aim: Tile): Impact {
   const fraction = attacker.attackType === "magic" ? 1 : shieldFraction(attacker, target, aim);
-  const bonus = rearBonus(attacker, target, aim) + retaliate(attacker, target) +
+  const edge = attacker.edge?.weapon;
+  const bonus = (edge ?? 0) + rearBonus(attacker, target, aim) + retaliate(attacker, target) +
     (attacker.stealth && !attacker.stealth.hidden ? attacker.stealth.bonus : 0);
   const result = strikes(attacker, target, secondHit, fraction, bonus);
+  if (edge) result.edge = edge;
   if (fraction === 1) return result;
   const normal = strikes(attacker, target, secondHit, 1, bonus);
   return { ...result, unshieldedDamage: normal.damage + (normal.secondDamage ?? 0) + (normal.fireDamage ?? 0)

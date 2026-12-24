@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import data from "../data/skills_registry.json";
 import { fallback, presentationSchema, type Presentation } from "../src/translate/presentation";
-import { presentations, skillsById, skillsSchema } from "../src/translate/skillRegistry";
+import { isPassive, presentations, skillsById, skillsSchema } from "../src/translate/skillRegistry";
 import { prepareBattle } from "../src/translate/prepareBattle";
 import { castArea } from "../src/engine/core/area";
 import { selectUnit, type BattleState } from "../src/engine/core/battleState";
@@ -30,10 +30,10 @@ function clock(before: BattleState, scale = 1) {
   return { view, frame, scroll };
 }
 
-test("all 32 active entries validate before fallback and use named presentation effects", () => {
-  expect(data.schema_version).toBe("1.23");
-  const active = data.skills.filter(s => !["backstab", "devotion", "hold_fast", "retaliate"].includes(s.effect.type));
-  expect(active).toHaveLength(32);
+test("all 33 active entries validate before fallback and use named presentation effects", () => {
+  expect(data.schema_version).toBe("1.24");
+  const active = data.skills.filter(s => !isPassive(s.effect.type));
+  expect(active).toHaveLength(33);
   for (const skill of active) {
     expect(presentationSchema.parse(skill.presentation)).toEqual(skill.presentation);
     expect(presentations.get(skill.id)).toEqual(skill.presentation);

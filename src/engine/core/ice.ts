@@ -1,3 +1,4 @@
+import { isInBattle } from "./resolution";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
 
 export const chillNames = ["", "Chilled", "Frostbound", "Frozen"];
@@ -58,4 +59,48 @@ export function leaveIllusion(state: BattleState, user: BattleUnit, skillId: str
     beforeIceMove: undefined, cooldowns: { ...user.cooldowns, [skillId]: cooldown },
   });
   return { ...state, units, undoableUnitId: null };
+}
+
+export function passesEnemies(unit: BattleUnit) {
+  return unit.iceMove !== undefined || !!(unit.stealth && !unit.stealth.hidden);
+}
+
+export function chillStepActive(unit: BattleUnit) {
+  return passesEnemies(unit) && unit.skills.some(s => s.effect.type === "chill_step");
+}
+
+// Route visits, rather than distinct squares, determine the gains. Show only
+// stacks that fit, so the preview, actual change and undo use the same amounts.
+export function crossingGains(state: BattleState, unit: BattleUnit, route: Tile[]) {
+  const gains = new Map<BattleUnit, number>();
+  if (!chillStepActive(unit)) return gains;
+  for (const tile of route.slice(1)) {
+    const target = state.units.find(u => u.faction !== unit.faction && isInBattle(u)
+      && u.column === tile.column && u.row === tile.row);
+    if (!target) continue;
+    const added = gains.get(target) ?? 0;
+    if ((target.chill ?? 0) + added < 3) gains.set(target, added + 1);
+  }
+  return gains;
+}
+
+export function chillCrossings(state: BattleState, unit: BattleUnit, route: Tile[]): BattleState {
+  const changes = crossingGains(state, unit, route);
+  if (!changes.size) return state;
+  const gains = Array.from(changes, ([target, amount]) => ({ targetId: target.id, amount }));
+  const units = state.units.map(u => changes.has(u) ? { ...u, chill: (u.chill ?? 0) + changes.get(u)! } : u);
+  return { ...state, units, log: [...state.log, {
+    type: "chill_step", unitId: unit.id, turn: state.turn, afterIce: unit.iceMove !== undefined, gains,
+  }] };
+}
+
+export function undoCrossings(state: BattleState, unit: BattleUnit): BattleState {
+  const entry = state.log.at(-1);
+  if (!unit.movedFrom || entry?.type !== "chill_step" || entry.unitId !== unit.id ||
+      entry.turn !== state.turn || entry.afterIce !== (unit.iceMove !== undefined)) return state;
+  const units = state.units.map(u => {
+    const gain = entry.gains.find(g => g.targetId === u.id);
+    return gain ? { ...u, chill: (u.chill! - gain.amount) || undefined } : u;
+  });
+  return { ...state, units, log: state.log.slice(0, -1) };
 }

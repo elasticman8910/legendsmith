@@ -1,6 +1,6 @@
 import { spellPayment } from "./creatures";
 import { breakIllusions, canUseAction } from "./ice";
-import { faceToward, frontTiles } from "./facing";
+import { faceToward, frontTiles, type Facing } from "./facing";
 import { beginChannel } from "./channel";
 import { clearOnFall } from "./status";
 import { resolveBattle } from "./resolution";
@@ -20,6 +20,11 @@ function shortCross(area?: Area, weapon?: BattleUnit["weapon"]) {
   return area?.shape === "cross" && area.staff_reach && weapon && weapon.id !== "staff";
 }
 
+export function adjacentAim(area: Area, weapon?: BattleUnit["weapon"]) {
+  if (area.shape === "spike") return !area.staff_reach || weapon?.id !== "staff";
+  return area.shape === "front" || shortCross(area, weapon);
+}
+
 export function crossReach(skill: Skill, weapon?: BattleUnit["weapon"]) {
   if (skill.area?.shape !== "cross" || !skill.area.staff_reach || !weapon) return;
   return shortCross(skill.area, weapon) ? "adjacent squares" : "range " + skill.range;
@@ -35,18 +40,20 @@ export function areaCentres(user: Origin, skill: Skill) {
     return tilesWithin(user, skill.range * 2).filter(t => ray(user, t, skill.range).length);
   }
   const tiles = tilesWithin(user, skill.range);
-  if (skill.area?.shape === "front" || skill.area?.shape === "spike" || shortCross(skill.area, user.weapon)) {
+  if (skill.area && adjacentAim(skill.area, user.weapon)) {
     return tiles.filter(t => distance(t, user) === 1);
   }
   return tiles;
 }
 
-export function areaTiles(centre: Tile, area: Area, user?: Origin) {
+export function areaTiles(centre: Tile, area: Area, user?: Origin, direction?: Facing) {
   if (area.shape === "path") return user ? ray(user, centre, Infinity) : [];
   if (area.shape === "adjacent") return tilesWithin(centre, 1).filter(t => distance(t, centre) === 1);
   if (area.shape === "spike") {
-    if (!user || distance(user, centre) !== 1) return [];
-    const dx = centre.column - user.column, dy = centre.row - user.row;
+    if (!user || (!area.staff_reach && distance(user, centre) !== 1)) return [];
+    const facing = direction ?? faceToward(user, centre);
+    const dx = facing === "left" ? -1 : facing === "right" ? 1 : 0;
+    const dy = facing === "up" ? -1 : facing === "down" ? 1 : 0;
     const wings = [-1, 1].map(side => ({
       column: centre.column + dx + side * dy,
       row: centre.row + dy + side * dx,
@@ -72,17 +79,18 @@ export function tilesWithin(centre: Tile, range: number) {
   return tiles;
 }
 
-export function areaHits(state: BattleState, user: BattleUnit, skill: Skill, centre: Tile, plan?: PathPlan) {
+export function areaHits(state: BattleState, user: BattleUnit, skill: Skill, centre: Tile, plan?: PathPlan, direction?: Facing) {
   const { area, effect } = skill;
   if (!area || effect.type !== "damage") return [];
   const tiles = area.shape === "path"
     ? (plan ?? pathPlan(state, user, skill, centre))?.tiles ?? []
-    : areaTiles(centre, area, user);
+    : areaTiles(centre, area, user, direction ?? user.channel?.direction);
   const targets = state.units.filter(unit => isInBattle(unit) && tiles.some(t => distance(unit, t) === 0) &&
       (state.rules.friendly_fire || unit.faction !== user.faction))
     .sort((a, b) => a.row - b.row || a.column - b.column);
   return orderedImpacts(attackSource(state, user), targets, (source, unit) => {
-    const hit = skillImpact(source, unit, effect, unit, skill.contact, skill.element);
+    const edge = area.shape === "front" ? source.edge?.weapon : source.edge?.spell;
+    const hit = skillImpact(source, unit, effect, unit, skill.contact, skill.element, false, edge);
     if (skill.chill && !hit.stopped) hit.chillHits = skill.chill;
     return hit;
   });
@@ -101,7 +109,7 @@ export function previewArea(state: BattleState, casterId: string, skillId: strin
   const { column, row } = centre;
   if (!Number.isInteger(column) || !Number.isInteger(row) || column < 0 || column >= GRID.columns ||
       row < 0 || row >= GRID.rows || distance(user, centre) > skill.range ||
-      ((skill.area.shape === "front" || skill.area.shape === "spike" || shortCross(skill.area, user.weapon)) && distance(user, centre) !== 1)) return null;
+      (adjacentAim(skill.area, user.weapon) && distance(user, centre) !== 1)) return null;
 
   if (skill.channel) {
     const target = follow ? { kind: "unit" as const, unitId: follow } : { kind: "area" as const, centre };
@@ -119,16 +127,16 @@ export function previewArea(state: BattleState, casterId: string, skillId: strin
   return { ...resolveArea({ ...state, units }, user, skill, centre, false), payment };
 }
 
-export function resolveArea(state: BattleState, user: BattleUnit, skill: Skill, centre: Tile, released: boolean, plan?: PathPlan) {
+export function resolveArea(state: BattleState, user: BattleUnit, skill: Skill, centre: Tile, released: boolean, plan?: PathPlan, direction?: Facing) {
   const { column, row } = centre;
   const casterId = user.id;
-  const hits = areaHits(state, user, skill, centre, plan);
+  const hits = areaHits(state, user, skill, centre, plan, direction);
   const updates = new Map<string, BattleUnit>();
   const event: CastEvent = {
     type: "cast", ...(released && { released: true as const }), casterId, followUps: 0, turn: state.turn, skill: skill.name,
     ...(skill.area?.shape === "front" && { facing: faceToward(user, centre) }),
     origin: { column: user.column, row: user.row },
-    centre: { column, row }, tiles: plan?.tiles ?? areaTiles(centre, skill.area!, user),
+    centre: { column, row }, tiles: plan?.tiles ?? areaTiles(centre, skill.area!, user, direction),
     ...(plan && { path: true }),
     ...(plan?.landing && { landing: plan.landing }),
     ...(plan?.stoppedBy && { stoppedBy: plan.stoppedBy.id }),
@@ -166,6 +174,7 @@ function charge(state: BattleState, user: BattleUnit, plan: PathPlan, updates: M
   const fire = hits.find(h => h.hit.id === target.id)!;
   if (sword.prevented) fire.prevented = [...fire.prevented ?? [], ...sword.prevented];
   if (sword.holdFast) fire.holdFast = true;
+  if (sword.edge) fire.swordEdge = sword.edge;
   fire.secondDamage = sword.damage;
   fire.targetHpAfter = next.hp;
   fire.defeats = sword.defeats;

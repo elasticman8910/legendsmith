@@ -44,7 +44,8 @@ export function changes(before: BattleState, after: BattleState) {
     // A charge moves between two hits, inside the cast clip.
     if (events.some(e => e.type === "cast" && e.landing && e.casterId === next.id)) return false;
     const old = before.units.find(u => u.id === next.id);
-    return old && !sameTile(old, next) && next.hasMoved && !old.hasMoved;
+    const loop = next.movedFrom && next.walked; // A returning Trickster may have crossed no enemies.
+    return old && (!sameTile(old, next) || loop) && next.hasMoved && !old.hasMoved;
   });
   return { moves, events };
 }

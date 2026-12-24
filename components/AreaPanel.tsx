@@ -10,6 +10,8 @@ export default function AreaPanel({ skill, preview }: {
 }) {
   if (!preview) return <div className="attack-preview">{skill.name}<br />Choose a marked tile.</div>;
   const { user, hits, result } = preview;
+  const edge = skill.area?.shape === "front" ? user.edge?.weapon : user.edge?.spell;
+  const emptyBoost = !hits.length && edge && <div>Arcane Edge +{edge * 100}%</div>;
   if (skill.channel) {
     const pending = result.units.find(u => u.id === user.id)?.channel;
     const target = "follow" in preview && result.units.find(u => u.id === preview.follow);
@@ -26,6 +28,7 @@ export default function AreaPanel({ skill, preview }: {
     return <div className="attack-preview area-preview" aria-live="polite">
       <b>{plan.stoppedBy ? "Stopped by " + plan.stoppedBy.name :
         skill.name + (plan.landing ? " · Choose a landing square" : " · Fire")}</b>
+      {emptyBoost}
       <div>{plan.stoppedBy ? "Stops on the gold square" : plan.landing
         ? "Gold marks your landing" : "Cast without moving"}{!hits.length && " · Hits no one"}</div>
       {preview.friendly && <div className="own-hit">Your units will be hit</div>}
@@ -43,6 +46,7 @@ export default function AreaPanel({ skill, preview }: {
   const facing = "event" in preview && preview.event.facing;
   return <div className="attack-preview area-preview" aria-live="polite">
     <b>{facing ? useText(user.name, skill.name) + ", facing " + facing : castText(user.name, skill.name, hits.length)}{reach && " · " + reach}</b>
+    {emptyBoost}
     {facing && !hits.length && <div>Hits no one</div>}
     <div>{hits.map(({ hit, friendly, damage, fireDamage, unshieldedDamage }) => {
       const after = result.units.find(u => u.id === hit.id)!;

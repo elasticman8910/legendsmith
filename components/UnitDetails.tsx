@@ -47,6 +47,10 @@ export function UnitDetails({ unit, inspecting, phase, actions, state }: Props) 
       {actions && <div className="remaining">{actions}{unit.hasMoved && " · Moved"}</div>}
       <div>{showLevel && inspecting && "Inspecting · "}Facing {unit.facing}</div>
       {!!unit.chill && <div className="ice-note">{["", "Chilled · Move halved", "Frostbound · Cannot move", "Frozen · Cannot move or act"][unit.chill]}</div>}
+      {unit.skills.some(s => s.effect.type === "chill_step") && <div>Chill Step · chills enemies you move through</div>}
+      {unit.skills.some(s => s.effect.type === "arcane_edge") && !unit.edge && <div>Arcane Edge · not primed</div>}
+      {unit.edge?.weapon && <div>Arcane Edge · next weapon hit +{unit.edge.weapon * 100}%</div>}
+      {unit.edge?.spell && <div>Arcane Edge · next spell +{unit.edge.spell * 100}%</div>}
       {unit.skills.some(s => s.effect.type === "retaliate") && <div>Retaliate · {state?.units
         .filter(target => unit.marks?.includes(target.id)).map(target => target.name).join(", ") || "No marks"}</div>}
       {unit.skills.some(s => s.effect.type === "hold_fast") && <div>Hold Fast · {unit.holdFastUsed ? "Used" : "Ready"}</div>}

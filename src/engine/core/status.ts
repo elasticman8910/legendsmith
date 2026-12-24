@@ -78,8 +78,8 @@ export function clearOnFall(state: BattleState) {
     if (unit.recovery || unit.stealth || unit.shield || unit.confronting) {
       state = { ...state, units: state.units.map(u => u.id === unit.id ? { ...u, recovery: undefined, stealth: undefined, shield: undefined, confronting: undefined } : u) };
     }
-    if (unit.pinned || unit.marks) state = { ...state, units: state.units.map(u => u.id === unit.id
-      ? { ...u, pinned: undefined, marks: undefined } : u) };
+    if (unit.pinned || unit.marks || unit.edge) state = { ...state, units: state.units.map(u => u.id === unit.id
+      ? { ...u, pinned: undefined, marks: undefined, edge: undefined } : u) };
     if (unit.judgment || unit.vigil) state = { ...state, units: state.units.map(u => u.id === unit.id
       ? { ...u, judgment: 0, vigil: undefined } : u) };
     if (unit.channel) state = endChannel(state, unit.id, "caster_down");

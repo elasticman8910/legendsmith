@@ -124,6 +124,10 @@ An arcane burst marks the square. Latest reports the same effects, for example �
 
 ## Trickster, chill and Melt
 
+At level 16 the sheet says “Chill Step · chills enemies you move through”. While drawing a pass-through move, show the actual gain on each crossed enemy in ice blue, capped at three total stacks. On release show the usual chill pips and a Latest line such as “Chill Step: Enemy Guard +2”. Undo reverses the move and its gains.
+
+At level 19 choose Skills → Frost Shards. With a staff choose a centre within four squares. Otherwise aim next to the Trickster. Use the normal countdown preview, hit list, ally warning and follow-or-area choice. Hatch the centre and two far diagonals in ice blue and show the count on the caster and centre. The pattern follows a chosen unit without turning.
+
 Choose Skills → Ice Illusion → Confirm. The Trickster stays visible. Show the remaining Move and allow a move and an ordinary attack in either order. Disable Skills and Items. The second move uses normal taps, drag and Undo. Undo cannot cross the cast.
 
 - Tint the whole illusion square pale ice blue with a dashed inset border. On empty ground show a translucent head and shoulders with a dashed outline and a snowflake on the chest. When occupied, keep the floor and replace the silhouette with a snowflake in the top left. Tap it to read “Ice Illusion · Chills enemies that step here · Ends at <Trickster>'s next turn”. A legal move takes precedence on a reachable tile. Occupants remain selectable. The mark blocks neither movement nor shots.
@@ -132,6 +136,8 @@ Choose Skills → Ice Illusion → Confirm. The Trickster stays visible. Show th
 - Show “Melt +50%”, “Melt +100%” or “Melt +150%” on the affected hit row, including damage back from Elemental Shield. Use the same HP result as the confirmed action.
 
 ## Battlemage and Spellstrike
+
+At level 16 show “Arcane Edge · not primed” until a mark is ready. Then show “Arcane Edge · next weapon hit +25%” or “Arcane Edge · next spell +25%”, one line per held mark. Boosted hit rows show “Arcane Edge +25%” and the resulting damage. Label Fire and Sword separately in a charge preview.
 
 A Battlemage (BM) keeps its chosen weapon for the fight. A Fighter starter on a staff sees Sweep disabled with “Needs the sword”. A Mage starter can always cast Flame Cross. Spellstrike has cooldown 1. Mark only direct targets, up to four straight or exact diagonal steps away. A first double tap previews. Confirm or a second double tap on the aim square casts.
 
@@ -178,6 +184,7 @@ A tap, double tap, approach or enemy move faces the largest group of standing op
 
 - When a selected ally can move, drag from its tile by touch or mouse. Only a drag from that tile prevents scrolling. A press and release that stays there is a tap. Disable dragging during formation, enemy phases, targeting, lists, cards and prompts.
 - Draw dots as the route extends one legal orthogonal step at a time, up to Move. Ignore blocked or out-of-range steps. Revisiting any route tile trims the route to that point. Returning to the start clears it.
+- Exception for Chill Step after Ice Illusion or on emerging from Stealth. Each step extends the drawn route, including backtracking. You can stop on the vacated starting square. Use Undo after moving to correct the route.
 - Outline the last tile in gold if the unit can stop there or grey if it can only pass through. Show a notch pointing along the last step.
 - Release on the gold endpoint to move. Any other release cancels and keeps the selection. Clear the preview in either case. A drag never counts toward a double tap. Apply the same automatic Wait, end-of-turn prompt and Undo as for a tap.
 

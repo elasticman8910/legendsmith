@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.23",
+  "schema_version": "1.24",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -313,6 +313,29 @@
       "range": 1, "requires": ["sword", "staff"], "contact": "melee", "judgment": true,
       "effect": { "type": "damage", "magic": true, "power": 0 }, "cooldown": 1,
       "presentation": { "pose": "strike", "effects": [{"type": "burst", "color": "gold"}] }
+    },
+    {
+      "id": "arcane_edge", "name": "Arcane Edge",
+      "description": "A spell boosts your next weapon hit by 25%. A weapon hit boosts your next spell by 25%.",
+      "range": 0, "effect": { "type": "arcane_edge", "bonus": 0.25 }
+    },
+    {
+      "id": "chill_step", "name": "Chill Step",
+      "description": "Chills enemies you move through.",
+      "range": 0, "effect": { "type": "chill_step" }
+    },
+    {
+      "id": "frost_shards", "name": "Frost Shards",
+      "description": "Ice on three squares after a countdown · 75% · chills",
+      "range": 4, "area": { "shape": "spike", "staff_reach": true },
+      "element": "ice", "contact": "ranged", "chill": 1,
+      "effect": { "type": "damage", "magic": true, "power": 0, "multiplier": 0.75 },
+      "channel": { "opponent_turns": true }, "cooldown": 2,
+      "presentation": {
+        "pose": "cast",
+        "effects": [{"type": "pulse", "color": "arcane", "on": "user"}],
+        "release": [{"type": "burst", "color": "arcane"}]
+      }
     }
   ]
 }

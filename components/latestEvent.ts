@@ -12,6 +12,9 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
       hit.holdFast ? " · Hold Fast" : "";
     return skillText(name(hit.attackerId), hit.skill!, name(hit.targetId), false) + ": " + hit.damage + " damage" + note;
   }
+  if (event.type === "chill_step") {
+    return "Chill Step: " + event.gains.map(g => name(g.targetId) + " +" + g.amount).join(", ");
+  }
   if (event.type === "devotion") {
     const messages = [];
     const previous = state.log.at(-2);

@@ -59,6 +59,7 @@ export type BattleUnit = {
   fortifyBonus?: number;
   castFortify?: boolean;
   confronting?: { priorFacing: Facing };
+  edge?: { weapon?: number; spell?: number };
   marks?: string[];
   pinned?: true;
   holdFastUsed?: true;
@@ -128,6 +129,7 @@ export type CastEvent = {
 };
 type BattleEvent =
   | ChannelEvent | StatusEvent | import("./creatures").CreatureEvent
+  | { type: "chill_step"; afterIce: boolean; turn: number; unitId: string; gains: { targetId: string; amount: number }[] }
   | { type: "devotion"; turn: number; unitId: string; healed: number; targetId?: string; vigil?: string }
   | { type: "dispel"; turn: number; unitId: string; targetId?: string; square: Tile; removed: string[] }
   | CastEvent

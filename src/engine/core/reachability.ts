@@ -1,6 +1,6 @@
 import { ownerOf } from "./creatures";
 import { distance } from "./impact";
-import { chillOnEntry, moveLeft } from "./ice";
+import { chillOnEntry, moveLeft, passesEnemies } from "./ice";
 import { isInBattle, onBoard, type BattleState, type BattleUnit, type Tile } from "./battleState";
 import { heldTiles } from "./facing";
 import { GRID } from "./placeUnits";
@@ -41,7 +41,7 @@ export function stepAccess(state: BattleState, unit: BattleUnit, { column, row }
   // A displaced creature may cross outlying tiles on its way back, but cannot end there.
   if (!other && unit.creature && distance(ownerOf(state, unit)!, { column, row }) > unit.creature.leash) return "pass";
   if (!other) return "stop";
-  if (other.downed || other.faction === unit.faction || unit.iceMove !== undefined || (unit.stealth && !unit.stealth.hidden)) return "pass";
+  if (other.downed || other.faction === unit.faction || passesEnemies(unit)) return "pass";
   return "blocked";
 }
 

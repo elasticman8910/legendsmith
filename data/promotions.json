@@ -123,8 +123,8 @@
     "SN": {"13": {"choose": [{"stat": "defense"}, {"stat": "hp"}]}, "16": {"skill": "hold_fast"}, "19": {"skill": "pin"}, "22": {"choose": [{"stat": "defense"}, {"stat": "hp"}]}},
     "PA": {"13": {"choose": [{"stat": "defense"}, {"stat": "resistance"}]}, "16": {"skill": "devotion"}, "19": {"skill": "judgment_strike"}, "22": {"choose": [{"stat": "defense"}, {"stat": "resistance"}]}},
     "RK": {"13": {"choose": [{"stat": "magic"}, {"stat": "defense"}]}, "22": {"choose": [{"stat": "magic"}, {"stat": "defense"}]}},
-    "BM": {"13": {"choose": [{"stat": "attack"}, {"stat": "magic"}]}, "22": {"choose": [{"stat": "attack"}, {"stat": "magic"}]}},
-    "TR": {"13": {"choose": [{"stat": "speed"}, {"stat": "magic"}]}, "22": {"choose": [{"stat": "speed"}, {"stat": "magic"}]}},
+    "BM": {"13": {"choose": [{"stat": "attack"}, {"stat": "magic"}]}, "16": {"skill": "arcane_edge"}, "22": {"choose": [{"stat": "attack"}, {"stat": "magic"}]}},
+    "TR": {"13": {"choose": [{"stat": "speed"}, {"stat": "magic"}]}, "16": {"skill": "chill_step"}, "19": {"skill": "frost_shards"}, "22": {"choose": [{"stat": "speed"}, {"stat": "magic"}]}},
     "SG": {"13": {"choose": [{"stat": "magic"}, {"stat": "resistance"}]}, "22": {"choose": [{"stat": "magic"}, {"stat": "resistance"}]}},
     "SU": {"13": {"choose": [{"stat": "magic"}, {"stat": "hp"}]}, "22": {"choose": [{"stat": "magic"}, {"stat": "hp"}]}}
   }

@@ -9,7 +9,8 @@ import type { Skill } from "../src/translate/skillRegistry";
 import { label, objectName, attackDamageText, attackText } from "../src/translate/battleWords";
 import type { ActionFocus } from "./actionTap";
 
-export function TargetBox({ focus, skill, unit, choose, cancel }: {
+export function TargetBox({ focus, skill, unit, caster, choose, cancel }: {
+  caster: BattleUnit;
   focus: Extract<ActionFocus, {kind:"area"}>; skill: Skill; unit: BattleUnit; choose: (f: ActionFocus) => void; cancel: () => void;
 }) {
   const name = objectName(label(unit.name));
@@ -21,7 +22,7 @@ export function TargetBox({ focus, skill, unit, choose, cancel }: {
         <small>Moves with {name}. Cannot miss.</small>
       </button>
       <button onClick={() => choose(focus)}>This area
-        <small>Stays on these {areaTiles(focus.centre!, skill.area!).length} tiles.</small>
+        <small>Stays on these {areaTiles(focus.centre!, skill.area!, caster).length} tiles.</small>
       </button>
     </div>
     <div className="actions"><button onClick={cancel}>Cancel</button></div>
