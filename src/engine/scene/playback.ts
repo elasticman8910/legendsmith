@@ -41,6 +41,8 @@ export function changes(before: BattleState, after: BattleState) {
   const events = after.log.slice(before.log.length);
   // Moves have no log entry. Undo and cancellation restore hasMoved to false.
   const moves = after.units.filter(next => {
+    // A charge moves between two hits, inside the cast clip.
+    if (events.some(e => e.type === "cast" && e.landing && e.casterId === next.id)) return false;
     const old = before.units.find(u => u.id === next.id);
     return old && !sameTile(old, next) && next.hasMoved && !old.hasMoved;
   });

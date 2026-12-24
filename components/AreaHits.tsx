@@ -1,13 +1,14 @@
 import type { previewArea } from "../src/engine/core/area";
 import type { BattleRules, BattleUnit, ImpactExtras } from "../src/engine/core/battleState";
+import { ShieldNote } from "./Shield";
 import { Badge } from "./BattleIcon";
 
 const defeatWord = { downed: "Downed", fainted: "Fainted", death: "Defeated" };
 export type DefeatRule = BattleRules["defeat_rule"];
 
-type Hit = ImpactExtras & { hit: BattleUnit; damage: number; secondDamage?: number; targetHpAfter: number };
+type Hit = ImpactExtras & { hit: BattleUnit; damage: number; secondDamage?: number; unshieldedDamage?: number; targetHpAfter: number };
 
-export function HitRow({ preview, rule, own }: { preview: Hit; rule: DefeatRule; own?: boolean }) {
+export function HitRow({ preview, rule, own, path }: { preview: Hit; rule: DefeatRule; own?: boolean; path?: boolean }) {
   const { hit, targetHpAfter: hp, damage, secondDamage } = preview;
   const gain = hp - hit.hp;
   const change = damage || preview.stopped ? (damage ? "−" + damage : "0") + (secondDamage ? " −" + secondDamage : "")
@@ -22,7 +23,8 @@ export function HitRow({ preview, rule, own }: { preview: Hit; rule: DefeatRule;
           <strong className={gain > 0 ? "gain" : undefined}>{change}</strong>
         </span>
       </div>
-      {preview.stopped && <div className="magic-note">Shield stops this hit</div>}
+      {path && <div className="magic-note">{damage} Fire{secondDamage && " + " + secondDamage + " sword"}<ShieldNote amount={preview.unshieldedDamage} /></div>}
+      {preview.stopped && <div className="magic-note">{path ? "Elemental Shield stops the Fire" : "Shield stops this hit"}</div>}
       {preview.fireDamage && <div className="magic-note">Fire charge · −{preview.fireDamage} Magic damage</div>}
       <div className="damage-bar" aria-hidden="true">
         <span style={{ width: width(Math.min(hit.hp, hp)) }} />
@@ -45,13 +47,13 @@ export function AreaHits({ preview }: { preview: NonNullable<ReturnType<typeof p
   if (!preview.hits.length) return null;
   return <section className="panel area-hits" aria-label="Units hit">
     {preview.skill.channel && <h3>Standing in the area now</h3>}
-    <HitList hits={preview.hits} rule={preview.result.rules.defeat_rule} />
+    <HitList path={preview.skill.area?.shape === "path"} hits={preview.hits} rule={preview.result.rules.defeat_rule} />
     <BurnRow hits={preview.hits} user={preview.user} rule={preview.result.rules.defeat_rule} />
   </section>;
 }
 
-export function HitList({ hits, rule }: { hits: (Hit & { friendly: boolean })[]; rule: DefeatRule }) {
+export function HitList({ hits, rule, path }: { path?: boolean; hits: (Hit & { friendly: boolean })[]; rule: DefeatRule }) {
   return [...hits].sort((a, b) => Number(a.friendly) - Number(b.friendly)
     || a.hit.row - b.hit.row || a.hit.column - b.hit.column)
-    .map(hit => <HitRow key={hit.hit.id} preview={hit} own={hit.friendly} rule={rule} />);
+    .map(hit => <HitRow key={hit.hit.id} preview={hit} own={hit.friendly} path={path} rule={rule} />);
 }

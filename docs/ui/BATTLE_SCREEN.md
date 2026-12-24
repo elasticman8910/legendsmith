@@ -85,6 +85,15 @@ Fortify previews the bonus and names the recipients. A guard pose and simultaneo
 
 Use the promoted name throughout formation and battle, including the Enemy prefix. Slayer uses SL, Speed Slayer SLs, Juggernaut JU and Defense Juggernaut JUd. Sundered units have a cracked shield badge and a “Sundered · Defense halved” line with the effective Defense shown in the stats. The ordinary single-target hit row previews each strike. Sunder and Body Slam strike with a steel burst on the target and a light or strong shake respectively.
 
+## Battlemage and Spellstrike
+
+A Battlemage (BM) keeps its chosen weapon for the fight. Show its original skill disabled with “Needs the sword” or “Needs the staff” when necessary. Spellstrike has cooldown 1. Mark only direct targets, up to four straight or exact diagonal steps away. A first double tap previews. Confirm or a second double tap on the aim square casts.
+
+- Staff can aim at empty ground. Highlight the path in orange and keep the caster in place.
+- Sword marks eligible enemies with brackets. Show the chosen landing in gold and the other free orthogonal neighbours with dashed teal edges. Tap another landing to update the preview without casting. A held empty square can cut the path short. Show “Stopped by” with the holder’s name and mark the actual stop in gold.
+- List one HP bar per affected unit. Show Fire and sword amounts separately with the combined HP change. Warn about allies and use caution Confirm. A stopped charge or a target downed by Fire has no sword amount. Show Elemental Shield blocking Fire and judge Raise Shield from the chosen landing.
+- Play the Fire burst before sliding to the landing and striking. Latest names the targets and both amounts where applicable.
+
 ## Equipped weapons
 
 In The Proving Ground show the equipped weapon beside Range in formation and battle, for example “Range 2 · Lance”. The token keeps its class letters and shows the weapon below them, including a curved axe or a pointed lance for a Slayer. Equipment cannot change here.

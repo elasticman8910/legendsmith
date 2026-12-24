@@ -1,11 +1,11 @@
 {
-  "schema_version": "1.2",
+  "schema_version": "1.3",
   "weapons": [
-    { "id": "sword", "name": "Sword", "note": "Sweep", "range": 1, "pattern": "single", "contact": "melee" },
-    { "id": "axe", "name": "Axe", "note": "Sunder", "range": 1, "pattern": "single", "contact": "melee" },
-    { "id": "lance", "name": "Lance", "note": "Reaches 2 squares in a straight line and hits both", "range": 2, "pattern": "line", "contact": "melee" },
-    { "id": "daggers", "name": "Daggers", "note": "One adjacent target", "range": 1, "pattern": "single", "contact": "melee" },
-    { "id": "staff", "name": "Staff", "note": "One target within 2 squares", "range": 2, "pattern": "single", "contact": "ranged" },
-    { "id": "fists", "name": "Fists", "note": "One adjacent target", "range": 1, "pattern": "single", "contact": "melee" }
+    { "id": "sword", "name": "Sword", "note": "Sweep", "range": 1, "pattern": "single", "attack_type": "physical", "contact": "melee" },
+    { "id": "axe", "name": "Axe", "note": "Sunder", "range": 1, "pattern": "single", "attack_type": "physical", "contact": "melee" },
+    { "id": "lance", "name": "Lance", "note": "Reaches 2 squares in a straight line and hits both", "range": 2, "pattern": "line", "attack_type": "physical", "contact": "melee" },
+    { "id": "daggers", "name": "Daggers", "note": "One adjacent target", "range": 1, "pattern": "single", "attack_type": "physical", "contact": "melee" },
+    { "id": "staff", "name": "Staff", "note": "One target within 2 squares", "range": 2, "pattern": "single", "attack_type": "magic", "contact": "ranged" },
+    { "id": "fists", "name": "Fists", "note": "One adjacent target", "range": 1, "pattern": "single", "attack_type": "physical", "contact": "melee" }
   ]
 }

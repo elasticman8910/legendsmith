@@ -45,15 +45,17 @@ Use tab E of `reference/story-start-mockup.html` for the growth tiles and tab G 
 
 The Proving Ground uses `reference/promotion-mockup.html`, tabs A–D. All six classes and their variants have a compact Focus row. Tap Change focus to expand the picker.
 
-- Between Focus and Weapon, list the available paths in registry order. Fighter offers Slayer and Knight. Guard offers Guardian, Knight, Sentinel, Paladin and Runeknight. Monk offers Juggernaut and Sentinel. Acolyte offers Priest and Paladin. Mage offers Archmage and Runeknight. Variants follow their starting class. Enemies show only their automatic pure promotion.
+- Between Focus and Weapon, list the available paths in registry order. Fighter offers Slayer, Knight and Battlemage. Guard offers Guardian, Knight, Sentinel, Paladin and Runeknight. Monk offers Juggernaut and Sentinel. Acolyte offers Priest and Paladin. Mage offers Archmage, Runeknight and Battlemage. Variants follow their starting class. Enemies show only their automatic pure promotion.
 - Keep the pure path first, followed by hybrids in data order. Each ready row shows “Gains” with the skill name and description, every requirement with a tick, and “Promote to X”. A locked row shows the name, grants and only unmet chips. Hide the button until all checks pass. Only one promotion may be active. Hide the other rows until Undo. Buttons must be at least 44px tall.
-- At level 10, choose Attack and Defense to qualify a Fighter or Guard for Knight. Choose Defense and HP to qualify a Guard or Monk for Sentinel. For Paladin choose Defense and Resistance on a Guard or Acolyte. For Runeknight choose Magic and Defense on a Mage or Guard. Any focus meeting the displayed thresholds works. A hybrid keeps the starter’s weapon and existing skills.
+- At level 10, choose Attack and Defense to qualify a Fighter or Guard for Knight. Choose Defense and HP to qualify a Guard or Monk for Sentinel. For Paladin choose Defense and Resistance on a Guard or Acolyte. For Runeknight choose Magic and Defense on a Mage or Guard. For Battlemage choose Attack and Magic on a Fighter or Mage. Any focus meeting the displayed thresholds works. A hybrid keeps the starter’s weapon and existing skills.
 - After promotion, show the new name, “Promoted from” with the original name and Undo. Tag each added skill “New”. The party row shows the new letters and name with a “Promoted” tag. Keep the current lineup selection.
 - Assassin needs level 10 and Speed 17 and grants Backstab. Guardian needs level 10 and Defense 17 and lists both Hold the Line and Fortify.
 - Archmage requires level 10 and Magic 35 and gains Firestorm. Priest requires level 10 and Resistance 17 and gains Sanctuary. Speed Mage and Magic Acolyte use those same checks.
 - Dropping below a requirement removes the promotion immediately. Start battle remembers choices with the lineup. Enemy chips show promotions at the selected level.
 
 ## Weapon
+
+A Battlemage (BM) can choose Sword or Staff. Show both in one row, with the starting weapon selected on first promotion. A Fighter starts with Sword and a Mage with Staff. The note below the buttons explains the charge or the stationary line of Fire. Refresh Range and Skills immediately. Display “Needs the sword” for a Fighter’s unavailable Sweep or “Needs the staff” for a Mage’s unavailable Flame Cross. Both have Spellstrike. Remember the choice per unit at battle start and clear it if the promotion is undone or lost.
 
 In The Proving Ground, show Weapon after Focus and Promotion and before Skills. Fixed equipment is plain text. Build the Slayer promotion text from its weapon list and granted skills. After promotion show Sword, Axe and Lance in one row of buttons at least 44px tall. Highlight the equipped weapon. Show the chosen weapon’s registry note below. Refresh Range and Skills immediately, including the party row’s range on return.
 

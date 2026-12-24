@@ -53,17 +53,18 @@ function PromotionRow({ promotion, level, stats, choice, ready, sole }: {
   </article>;
 }
 
-export function WeaponPanel({ weapon, options, equip }: {
-  weapon: Weapon; options: string[]; equip?: (id: string) => void;
+export function WeaponPanel({ weapon, options, equip, hybrid }: {
+  weapon: Weapon; hybrid?: boolean; options: string[]; equip?: (id: string) => void;
 }) {
   return <section>
     <h2>Weapon</h2>
     {options.length === 1 ? <p>{weapon.name}</p> : <>
-      <div className="level-choice weapon-choice" role="group" aria-label="Weapon">
+      <div className="level-choice weapon-choice" style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }} role="group" aria-label="Weapon">
         {options.map(id => <button key={id} aria-pressed={weapon.id === id}
           onClick={() => equip?.(id)}>{weaponsById.get(id)!.name}</button>)}
       </div>
-      <p aria-live="polite">{weapon.note}</p>
+      <p aria-live="polite">{hybrid ? weapon.contact === "melee"
+        ? "Spellstrike charges and strikes" : "Spellstrike casts a line of Fire" : weapon.note}</p>
     </>}
   </section>;
 }

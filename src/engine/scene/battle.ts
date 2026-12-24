@@ -1,7 +1,7 @@
+import { crosshair, drawAreaAim, drawAreaTargets } from "./areaArt";
 import { castingMoves } from "../core/actionReach";
 import type { Facing } from "../core/facing";
 import { markTarget, showHolds, shieldFront, shieldArrows, tintTiles, highlightArea, atTile, drawNotch, drawRoute } from "./tileArt";
-import { areaHits, areaTiles, areaCentres } from "../core/area";
 import { itemOptions, skillOptions } from "../core/skills";
 import { inspectionArea } from "../core/boardReach";
 import Phaser from "phaser";
@@ -20,7 +20,7 @@ import { motionScale, type Motion } from "./playback";
 type Context = CanvasRenderingContext2D;
 
 export type ActionFocus = { beforeMove?: BattleState } & (
-  | { kind: "area"; actionId: string; centre: Tile | null; ask?: string; follow?: string; id: null }
+  | { kind: "area"; actionId: string; centre: Tile | null; landing?: Tile; ask?: string; follow?: string; id: null }
   | { kind: "skill" | "item"; actionId: string; id: string | null });
 
 export type UnitFocus =
@@ -59,15 +59,6 @@ function shot(ctx: Context, from: Tile, to: Tile, color: string, dashed = false)
   ctx.lineTo(tileCentre(to).x, tileCentre(to).y);
   ctx.stroke();
   ctx.restore();
-}
-
-function crosshair(pulse: Phaser.GameObjects.Graphics, hit: Tile) {
-  const { x, y } = tileCentre(hit);
-  pulse.lineStyle(7, 0xffffff).strokeCircle(x, y, 48);
-  for (const sign of [-1, 1]) {
-    pulse.lineBetween(x + sign * 34, y, x + sign * 60, y);
-    pulse.lineBetween(x, y + sign * 34, x, y + sign * 60);
-  }
 }
 
 class BattleScene extends Phaser.Scene {
@@ -137,8 +128,7 @@ class BattleScene extends Phaser.Scene {
     const farther = selected && (skill || focus?.kind === "area")
       ? castingMoves(state, focus.actionId, focus.kind === "item") : [];
     if (spell && selected && focus?.kind === "area" && spell.area) {
-      tintTiles(ctx, areaCentres(selected, spell), "rgba(255,206,118,.24)");
-      if (focus.centre) highlightArea(ctx, areaTiles(focus.centre, spell.area, selected));
+      drawAreaAim(ctx, state, selected, spell, focus);
     }
     if (selected?.weapon?.pattern === "line" &&
       (focus?.kind === "attack" || focus?.kind === "shortcut" || focus?.kind === "approach")) {
@@ -243,12 +233,7 @@ class BattleScene extends Phaser.Scene {
         return;
       }
       if (spell && focus?.kind === "area") {
-        if (focus.centre) {
-          for (const { hit, friendly } of areaHits(state, selected, spell, focus.centre)) {
-            if (!hit.stealth?.hidden) atTile(ctx, hit, () => markTarget(ctx, friendly, false, true));
-          }
-          crosshair(this.pulse, focus.centre);
-        }
+        drawAreaTargets(ctx, this.pulse, state, selected, spell, focus);
         this.board.refresh();
         return;
       }

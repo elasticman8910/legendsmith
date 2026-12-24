@@ -1,3 +1,4 @@
+import { pathTargets } from "./spellstrike";
 import { inventory } from "./carriedItems";
 import { itemsById, type Item } from "../../translate/itemRegistry";
 import { isInBattle, type BattleState, type BattleUnit } from "./battleState";
@@ -53,6 +54,7 @@ export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) 
     return turns === 0 ? "Ready next turn" : `Ready in ${turns + 1} turns`;
   }
   if (user.hasActed || user.hasAttacked) return "Already acted";
+  if (skill.area?.shape === "path" && !pathTargets(state, user, skill).length) return "No target in range";
   if (skill.area || skillOptions(state, user.id, skill.id).length) return "Ready";
   if (skill.effect.type === "heal" && !("scale" in skill.effect) && isInBattle(user) && user.hp === user.maxHp) {
     return "Already at full HP";

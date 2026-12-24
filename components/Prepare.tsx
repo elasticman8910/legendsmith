@@ -6,9 +6,9 @@ import { useState } from "react";
 import { statsAtLevel, type BattleUnit } from "../src/engine/core/battleState";
 import { type Focus, type PartyFocus } from "../src/engine/core/focus";
 import { FocusPicker, growthLabel, statNames, type FocusEditor } from "./FocusPicker";
-import { equipped } from "../src/translate/weapons";
+import { weaponsById } from "../src/translate/weapons";
 import { PromotionPanel, WeaponPanel, type PromotionChoice } from "./PromotionPanel";
-import { promotionFor, selectedPromotion } from "../src/translate/promotions";
+import { promotionWeapon, promotionFor, selectedPromotion } from "../src/translate/promotions";
 import { LabPanels, type EnemyControls } from "./LabPanels";
 import { levelChoices } from "../src/translate/standaloneParty";
 import type { BattleInstruction, SavedStory, Story } from "../src/story/schema";
@@ -38,10 +38,10 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, back 
   const grown = statsAtLevel(role, level ?? 1, mods, editor?.focus).stats;
   const { move, range, ...stats } = grown;
   const base = choice && role.weapons;
-  const weapon = base && equipped(base, promoted?.weapons, choice.weapon);
+  const weapon = base && promotionWeapon(base, promoted, choice.weapon);
   const skills = [...role.skills, ...(promoted?.skills ?? []).map(s => s.id)].filter(id => {
     const need = skillsById.get(id)?.weapon;
-    return !weapon || !need || weapon.id === need;
+    return promoted?.hybrid || !weapon || !need || weapon.id === need;
   });
   return <main className="prepare">
     <header>
@@ -70,7 +70,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, back 
       : <FocusPicker {...editor} preset={role.focus} />)}
     {choice && level && <PromotionPanel id={member.unit} stats={grown} level={level} choice={choice} />}
     {base && weapon && <WeaponPanel weapon={weapon} options={[...base, ...(promoted?.weapons ?? [])]}
-      equip={choice.equip} />}
+      hybrid={!!promoted?.hybrid} equip={choice.equip} />}
     {supplies && <ItemSlots supplies={supplies} id={member.id} />}
     <section>
       <h2>Skills</h2>
@@ -78,7 +78,8 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, back 
         const skill = skillsById.get(id)!;
         if (skill.end_turn && role.skills.includes(id)) return null;
         return <div className="sheet-skill" key={id}><Icon name="skills" />
-          <span><b>{skill.name}{promoted && promoted.skills.some(s => s.id === id) && <i className="promotion-tag">New</i>}</b><small>{skill.description}</small></span>
+          <span><b>{skill.name}{promoted && promoted.skills.some(s => s.id === id) && <i className="promotion-tag">New</i>}</b><small>{weapon && skill.weapon && weapon.id !== skill.weapon
+            ? "Needs the " + weaponsById.get(skill.weapon)!.name.toLowerCase() : skill.description}</small></span>
         </div>;
       })}
       {!skills.length && <p>None</p>}
@@ -155,7 +156,7 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
         const promoted = side && selectedPromotion(id, side.promotions);
         const name = promoted?.name ?? member.name;
         const role = classes.get(member.unit)!;
-        const weapon = side && role.weapons && equipped(role.weapons, promoted?.weapons, side.weapons?.[id]);
+        const weapon = side && role.weapons && promotionWeapon(role.weapons, promoted, side.weapons?.[id]);
         const checked = chosen.includes(id);
         const detail = weapon ? `Move ${role.stats.move} · Range ${weapon.range}` : member.detail;
         const secondary = enemy ? "Focus: " + enemy.focus[id].map(stat => statNames[stat]).join(" + ") : detail;
