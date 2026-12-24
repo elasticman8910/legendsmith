@@ -9,7 +9,7 @@ export function drawLeash(ctx: Context, state: BattleState, selected: BattleUnit
   const owner = ownerOf(state, selected)!;
   const bond = creatures(state, owner.id)[0]?.creature;
   const effect = owner.skills.find(s => s.effect.type === "summon")?.effect;
-  const radius = bond?.leash ?? (effect?.type === "summon" ? effect.leash : 0);
+  const radius = owner.form?.leash ?? bond?.leash ?? (effect?.type === "summon" ? effect.leash : 0);
   if (!radius) return;
   const area = tilesWithin(owner, radius);
   tintTiles(ctx, area, "rgba(91,238,205,.19)");

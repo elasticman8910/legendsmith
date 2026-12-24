@@ -7,6 +7,8 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
   const event = state.log.at(state.log.at(-1)?.type === "outcome" ? -2 : -1);
   if (!event || event.type === "outcome") return null;
   const name = (id: string) => label(state.units.find(unit => unit.id === id)!.name);
+  if (event.type === "form") return name(event.unitId) + " entered " + (event.element === "fire" ? "Fire" : "Ice") + " form";
+  if (event.type === "leave_form") return name(event.unitId) + " left creature form and went down";
   if (event.type === "summon") {
     const creature = name(event.creatureId);
     return name(event.unitId) + " summoned " + (creature.startsWith("Ice") ? "an " : "a ") + creature + " (" + event.hp + " HP)";

@@ -16,7 +16,7 @@ export function counts(ids: (string | null)[]): Bag {
 }
 
 export function inventory(state: BattleState, unit: BattleUnit): Bag {
-  if (unit.creature || unit.faction !== "ally") return [];
+  if (unit.creature || unit.form || unit.faction !== "ally") return [];
   return state.bag.length || !unit.slots ? state.bag : counts(unit.slots);
 }
 

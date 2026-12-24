@@ -12,7 +12,7 @@ import { nextEnemyAction } from "../src/engine/core/enemy";
 import { moveUnit, reachableTiles, undoMove } from "../src/engine/core/movement";
 import { shortestRoute } from "../src/engine/core/reachability";
 import { previewSkillById, skillStatus, useItem, useSkill } from "../src/engine/core/skills";
-import { previewSummon, summonOptions } from "../src/engine/core/summon";
+import { previewForm, previewSummon, summonOptions } from "../src/engine/core/summon";
 import { summarizeBattle } from "../src/translate/battleSummary";
 import { prepareBattle } from "../src/translate/prepareBattle";
 import { eligiblePromotions } from "../src/translate/promotions";
@@ -62,7 +62,7 @@ test.each([["unit_class_mage", 44, 23], ["unit_monk", 79, 18]] as const)(
     const owner = get(s, s.selectedUnitId!);
     const [body] = creatures(s, owner.id);
     expect(owner).toMatchObject({ hp, maxHp: 2 * hp, hasAttacked: true, cooldowns: {} });
-    expect(body).toMatchObject({ hp, maxHp: hp, facing: owner.facing, skills: [], attackType: "magic",
+    expect(body).toMatchObject({ hp, maxHp: hp, facing: owner.facing, skills: [{ id: "flare" }], attackType: "magic",
       stats: { range: 2, move: owner.stats.move, speed: owner.stats.speed, defense: owner.stats.defense,
         resistance: owner.stats.resistance }, exactSpeed: owner.exactSpeed });
     for (const field of ["level", "weapon", "slots", "downCount"]) expect(body).not.toHaveProperty(field);
@@ -79,7 +79,8 @@ test("round half up, require more HP than the cost, reject blocked and diagonal 
   user.maxHp = 89;
   for (const hp of [44, 45]) {
     user.hp = hp;
-    expect(skillStatus(s, user, skill)).toBe("Needs more than 45 HP");
+    expect(skillStatus(s, user, skill)).toBe("Ready");
+    expect(previewForm(s, "fire")).toMatchObject({ cost: 45, user: { hp } });
     expect(previewSummon(s, "fire", at(5))).toBeNull();
   }
   user.hp = 46;
@@ -119,12 +120,12 @@ test("no repeated element or third body even after healing", () => {
   expect(previewSummon(s,"ice",at(4,4))).toBeNull();
 });
 
-test("a creature keeps the defensive snapshot but reads live Magic and Melts once", () => {
+test("a creature copies only permanent defenses but reads live Magic and Melts once", () => {
   const initial = setup();
-  get(initial,"mage").aegis = 8;
+  Object.assign(get(initial,"mage"), { aegis: 8, fortifyBonus: 16, sanctuary: 12, sunderedUntil: "enemy" });
   const s = cast("fire", initial);
   const [body] = creatures(s,"mage");
-  expect(body.stats).toMatchObject({ defense: 18, resistance: 18 });
+  expect(body.stats).toMatchObject({ defense: 10, resistance: 10 });
   get(s,"mage").stats.magic = 40;
   Object.assign(get(s,enemy), { chill: 2, exactSpeed: 4, facing: "left", shield: { fraction: .5 } });
   expect(previewAttack(s, body.id, enemy)).toMatchObject({ damage: 60, secondDamage: 30, melt: 100 });

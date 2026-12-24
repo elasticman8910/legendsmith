@@ -1,16 +1,32 @@
 import type { BattleState, BattleUnit, Tile } from "../src/engine/core/battleState";
 import { outOfReach, type Element } from "../src/engine/core/creatures";
-import type { previewSummon } from "../src/engine/core/summon";
+import type { previewForm, previewSummon } from "../src/engine/core/summon";
 import { Icon } from "./BattleIcon";
 
-export function ElementChoice({ elements, choose, cancel }: {
+export function ElementChoice({ elements, choose, cancel, form }: {
+  form?: boolean;
   elements: Element[]; choose: (element: Element) => void; cancel: () => void;
 }) {
   return <section className="decision shield-choice" role="dialog" aria-label="Summon">
-    <h2>Choose an element</h2>
+    <h2>{form ? "Choose creature form" : "Choose an element"}</h2>
     <button aria-label="Cancel" onClick={cancel}><Icon name="cancel" /></button>
     <div className="actions">
       {elements.map(e => <button key={e} onClick={() => choose(e)}>{e === "fire" ? "Fire" : "Ice"}</button>)}
+    </div>
+  </section>;
+}
+
+export function FormConfirmation({ offer, confirm, cancel }: {
+  offer?: NonNullable<ReturnType<typeof previewForm>>; confirm: () => void; cancel: () => void;
+}) {
+  return <section className="decision shield-choice" role="dialog" aria-label="Creature form">
+    <h2>{offer ? "Creature form" : "Leave creature form?"}</h2>
+    <p>{offer
+      ? `Cannot pay ${offer.cost} HP. The Summoner becomes the ${offer.element === "fire" ? "Fire" : "Ice"} creature with its ${offer.user.hp} HP.`
+      : "The Summoner will be downed."}</p>
+    <div className="actions">
+      <button className={offer ? "primary" : "caution"} onClick={confirm}>Confirm</button>
+      <button onClick={cancel}>Cancel</button>
     </div>
   </section>;
 }

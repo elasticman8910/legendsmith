@@ -1,12 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test, vi } from "vitest";
+import { badge } from "../src/engine/scene/channelArt";
 import AreaPanel from "../components/AreaPanel";
 import { remainingActions } from "../components/BattleActions";
 import { ChannelInfo } from "../components/ChannelPanels";
 import { latestEvent } from "../components/latestEvent";
 import { UnitDetails } from "../components/UnitDetails";
 import { endPhase, selectUnit, waitUnitById, type BattleState } from "../src/engine/core/battleState";
-import { beginChannel, channelMarks } from "../src/engine/core/channel";
+import { beginChannel, channelMarks, finishUnitTurn } from "../src/engine/core/channel";
 import { previewArea } from "../src/engine/core/area";
 import { nextEnemyAction } from "../src/engine/core/enemy";
 import { moveUnit, moveUnitById, undoMove } from "../src/engine/core/movement";
@@ -215,4 +216,31 @@ test("a held landing choice keeps a separate teal outline inside the red stance 
   } finally {
     vi.unstubAllGlobals();
   }
+});
+
+function badgeNumber(s: BattleState, id: string) {
+  const ctx = { translate: vi.fn(), beginPath: vi.fn(), arc: vi.fn(), fill: vi.fn(), stroke: vi.fn(), fillText: vi.fn() };
+  badge(ctx as unknown as CanvasRenderingContext2D, unit(s, id));
+  return ctx.fillText.mock.calls[0]?.[0];
+}
+
+test.each(["ally", "enemy"] as const)("%s caster badge follows each completion and vanishes on impact", side => {
+  const s = start(side, 4);
+  const id = side === "ally" ? "mage" : "enemy_mage";
+  expect(badgeNumber(s, id)).toBe("4");
+  let phase = endPhase(s);
+  const opponents = phase.units.filter(u => u.faction !== side);
+  for (const [index, opponent] of opponents.entries()) {
+    phase = finishUnitTurn(phase, opponent.id);
+    expect(badgeNumber(phase, id)).toBe(index === 3 ? undefined : String(3 - index));
+  }
+});
+
+test("the whole-turn Ember Circle channel uses the same badge and clears on release", () => {
+  const s = prepareBattle("the-ember-circle")!.initialState!;
+  const mage = unit(s, "mage");
+  s.selectedUnitId = mage.id;
+  const cast = beginChannel(s, mage.id, "firestorm", { kind: "area", centre: at(mage.column,mage.row - 2) });
+  expect(badgeNumber(cast, mage.id)).toBe("1");
+  expect(badgeNumber(round(cast), mage.id)).toBeUndefined();
 });

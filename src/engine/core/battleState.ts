@@ -28,6 +28,7 @@ export type BattleUnit = {
   row: number;
   readonly level?: number;
   creature?: import("./creatures").Bond;
+  form?: import("./creatures").CreatureForm;
   readonly exactSpeed: number;
   readonly statMods?: BattleConfig["units"][number]["stat_mods"];
   stats: Roster["units"][number]["stats"];

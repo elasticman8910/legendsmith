@@ -233,6 +233,14 @@ const routes: Route[] = [
     [["scout", "enemy_monk", [1, 5]], ["mage", "enemy_guard", [4, 8]], ["guard", "enemy_guard", [4, 7]], ["fighter", "enemy_guard", [3, 6]]],
     [["fighter", "cut enemy_monk", [1, 8]], ["mage", [2, 7]], ["scout", "enemy_monk", [2, 9]]],
   ] },
+  { hybrid: "summoner", level: 10, formation: [[7, 9], [3, 9], [3, 8], [4, 9]], turns: [
+    [["mage", "summon ice 4 8"], ["ice", "wait"], ["scout", "hide"]],
+    [["mage", [5, 4], [4, 7]], ["ice", "spike 4 5", [4, 6]], ["guard", "fortify"]],
+    [["scout", "enemy_mage", [3, 5]], ["fighter", "cut enemy_scout", [6, 6]], ["mage", "enemy_scout", [6, 7]]],
+    [["scout", "enemy_fighter", [4, 7]], ["guard", "enemy_fighter", [5, 8]], ["fighter", "enemy_guard", [7, 4]], ["mage", "enemy_guard", [6, 6]]],
+    [["fighter", "revive mage", [7, 6]], ["mage", [6, 4], [6, 7]], ["guard", "revive scout", [3, 7]], ["scout", "enemy_monk", [4, 5]]],
+    [["mage", "enemy_monk", [4, 8]], ["scout", "enemy_monk", [4, 7]], ["fighter", "cut enemy_monk", [5, 6]]],
+  ] },
 ];
 
 function nextTurn(state: BattleState) {
@@ -247,7 +255,7 @@ function nextTurn(state: BattleState) {
 }
 
 function act(state: BattleState, [id, target, move]: Action) {
-  if (id === "fire") id = state.units.find(u => u.creature?.element === "fire")!.id;
+  if (id === "fire" || id === "ice") id = state.units.find(u => u.creature?.element === id)!.id;
   state = selectUnit(state, id);
   expect(state.selectedUnitId).toBe(id);
   if (move) {
@@ -258,9 +266,13 @@ function act(state: BattleState, [id, target, move]: Action) {
   let next: BattleState;
   if (typeof target !== "string") {
     next = castArea(state, id, id === "fighter" ? "sweep" : "flame_cross", { column: target[0], row: target[1] });
-  } else if (target.startsWith("summon ")) {
+  } else if (target.startsWith("spike ")) {
     const [, column, row] = target.split(" ").map(Number);
-    next = previewSummon(state, "fire", { column, row })!.result;
+    next = castArea(state, id, "ice_spike", { column, row });
+    expect(next.log.slice(state.log.length)).toContainEqual(expect.objectContaining({ type: "cast", skill: "Ice Spike" }));
+  } else if (target.startsWith("summon ")) {
+    const [column, row] = target.split(" ").slice(-2).map(Number);
+    next = previewSummon(state, target.includes("ice") ? "ice" : "fire", { column, row })!.result;
     expect(next.log.at(-1)).toMatchObject({ type: "summon", hp: 44 });
   } else if (target === "wait") {
     next = waitUnit(state);

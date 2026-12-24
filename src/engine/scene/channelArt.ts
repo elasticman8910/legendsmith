@@ -54,9 +54,15 @@ export function clock(ctx: Context, mark: Mark, occupied: boolean) {
 }
 
 export function badge(ctx: Context, unit: BattleUnit) {
-  ctx.translate(23, 23);
-  if (unit.facing === "up") ctx.scale(.78, .78);
-  circle(ctx, 28);
+  if (!unit.channel && !unit.silencePhases) return;
+  if (unit.channel) {
+    ctx.translate(21, 20);
+    circle(ctx, 18);
+  } else {
+    ctx.translate(23, 23);
+    if (unit.facing === "up") ctx.scale(.78, .78);
+    circle(ctx, 28);
+  }
   ctx.fillStyle = color(unit.faction === "enemy");
   ctx.strokeStyle = "#0b0c11";
   ctx.lineWidth = 5;
@@ -64,7 +70,11 @@ export function badge(ctx: Context, unit: BattleUnit) {
   ctx.stroke();
   ctx.lineJoin = "round";
   if (unit.channel) {
-    ctx.stroke(new Path2D("M-13 -16H13V-11L-13 11V16H13V11L-13 -11Z"));
+    ctx.fillStyle = "#0b0c11";
+    ctx.font = "900 38px Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(unit.channel.remaining), 0, 2, 32);
   } else {
     ctx.stroke(new Path2D("M-16 -11H16V9H0L-9 16V9H-16Z"));
     const slash = new Path2D("M-15 -17L16 17");

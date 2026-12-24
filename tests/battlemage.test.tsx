@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test, vi } from "vitest";
-import { actionTap, type ActionFocus } from "../components/actionTap";
+import { actionTap, confirmAction, type ActionFocus } from "../components/actionTap";
 import { SkillList } from "../components/BattleSkills";
 import { AreaHits } from "../components/AreaHits";
 import AreaPanel from "../components/AreaPanel";
@@ -226,6 +226,21 @@ test.each(["sword", "staff"])("%s previews on the first double tap and casts on 
   expect(get(fourth.state, user.id).column).toBe(weapon === "sword" ? 9 : 4);
 });
 
+test("one landing tap selects, two cast there exactly like Confirm", () => {
+  const { s, user, target } = lab();
+  const focus: ActionFocus = { kind: "area", actionId: spell.id, centre: null, id: null };
+  const first = actionTap(s, focus, { ...tile(target.column, target.row), time: 0 });
+  const preview = actionTap(s, first.focus!, { ...tile(target.column, target.row), time: 50 }, first.previousTap);
+  const landing = tile(9, 4);
+  const one = actionTap(s, preview.focus!, { ...landing, time: 100 }, preview.previousTap);
+  expect(one.state).toBe(s);
+  expect(one.focus).toMatchObject({ landing });
+  const two = actionTap(s, one.focus!, { ...landing, time: 180 }, one.previousTap);
+  expect(two).toEqual(confirmAction(s, one.focus!));
+  expect(get(two.state, user.id)).toMatchObject({ ...landing, hasActed: true });
+  expect(two.previousTap).toBeNull();
+});
+
 test("a held landing is exempt, but the same square stops a charge to a different landing", () => {
   const { s, user, target, preview } = lab();
   Object.assign(get(s, "enemy_guard"), tile(7, 3), { confronting: { priorFacing: "left" } });
@@ -264,9 +279,9 @@ test("a charge animates Fire, movement and the sword hit in order", async () => 
   expect(view.state).toBe(after);
 });
 
-test("Fire metadata covers both Firestorms, Flame Cross and Spellstrike", () => {
+test("Fire metadata covers both Firestorms, Flame Cross, Flare and Spellstrike", () => {
   expect([...skillsById.values()].filter(s => s.element === "fire").map(s => s.id).sort())
-    .toEqual(["archmage_firestorm", "firestorm", "flame_cross", "spellstrike"]);
+    .toEqual(["archmage_firestorm", "firestorm", "flame_cross", "flare", "spellstrike"]);
   const registry = { schema_version: "1.16", skills: [spell] };
   expect(skillsSchema.safeParse(registry).success).toBe(true);
   for (const change of [{ element: "unknown" }, { contact: "melee" }, { channel: { turns: 1 } },

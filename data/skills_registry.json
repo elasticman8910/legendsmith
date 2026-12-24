@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.20",
+  "schema_version": "1.21",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -260,6 +260,22 @@
       "description": "Spend half your max HP to summon a Fire or Ice creature",
       "range": 1,
       "effect": { "type": "summon", "elements": ["fire", "ice"], "cost": 0.5, "leash": 3, "attack_range": 2 },
+      "presentation": { "pose": "cast", "effects": [{"type": "burst", "color": "arcane"}] }
+    },
+    {
+      "id": "flare", "name": "Flare",
+      "description": "Fire on the four adjacent squares · costs 10% of Summoner max HP",
+      "range": 0, "area": { "shape": "adjacent" },
+      "element": "fire", "contact": "ranged", "summoner_cost": 0.1,
+      "effect": { "type": "damage", "magic": true, "power": 0 },
+      "presentation": { "pose": "cast", "effects": [{"type": "burst", "color": "fire"}] }
+    },
+    {
+      "id": "ice_spike", "name": "Ice Spike",
+      "description": "75% magic damage and 1 Chill · costs 10% of Summoner max HP",
+      "range": 1, "area": { "shape": "spike" },
+      "element": "ice", "contact": "ranged", "summoner_cost": 0.1, "chill": 1,
+      "effect": { "type": "damage", "magic": true, "power": 0, "multiplier": 0.75 },
       "presentation": { "pose": "cast", "effects": [{"type": "burst", "color": "arcane"}] }
     }
   ]

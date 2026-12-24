@@ -306,7 +306,7 @@ or they will drift apart.
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` (1.12) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.1) — unique id, name, single-line description, range and heal or revive effect. All four items have range one. Healing Tonic uses `{"type":"heal","fraction":0.3}`. A heal fraction must be positive and at most one. Multiply by target maximum HP, round halves up and cap at full HP. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.20) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Backstab and Summon omit cooldown. Optional `element` accepts `"fire"` or `"ice"`. Flame Cross, both Firestorms and Spellstrike deal Fire. Ice Illusion grants the ice attack for the equipped weapon.
+- `data/skills_registry.json` (1.21) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Backstab, Summon, Flare and Ice Spike omit cooldown. Optional `element` accepts `"fire"` or `"ice"`. Flame Cross, both Firestorms, Flare and Spellstrike deal Fire. Ice Spike deals Ice. Ice Illusion grants the ice attack for the equipped weapon.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -370,7 +370,9 @@ the effect to the actual hit unit and resolve goals just as for attacks.
 | `backstab` | Positive additive `bonus` | Backstab, 0.5, passive |
 | `recovery` | `fraction` above zero through one of maximum HP | Monk and Defense Monk use `recovery` with 0.2, cooldown 0 |
 | `ice_illusion` | Leave a floor mark and ice the next ordinary attack | Trickster on either weapon, cooldown 1 |
-| `summon` | Pay half maximum HP to place a Fire or Ice creature on a free adjacent square | Summoner, range 1, no cooldown |
+| `summon` | Pay half maximum HP for an adjacent creature or take its form when unable to pay | Summoner, range 1, no cooldown |
+| `flare` | Fire magic on four neighbours | Fire creature or form, range 0, no cooldown |
+| `ice_spike` | 75% magic damage and one chill per landed hit | Ice creature or form, range 1, no cooldown |
 | `dispel` | Clear tagged effects on one square and remove ice illusions there | Sage, range 3 including self, cooldown 1 |
 | `stealth` | Positive `bonus` applied to each ordinary hit | Scout and Attack Scout use `stealth` with 0.5, cooldown 1 |
 | `revive` | `fraction` above zero through one of a downed ally's max HP, rounded to nearest integer with halves up and a minimum of 1 | Every original ally has Field Dressing at 25%, range 1, cooldown 1 |
@@ -422,7 +424,14 @@ Weapons and damaging skills declare `contact`. A staff, spells and arrow skills 
 
 Summon uses `{"type":"summon","elements":["fire","ice"],"cost":0.5,"leash":3,"attack_range":2}`. It takes the action, needs no gear and has no cooldown entry. Round the cost half up and require current HP strictly above it. The preview and cast share the same result. Only a free orthogonal neighbour and an element absent from this caster’s living creatures are valid.
 
-The battle adds a fresh unit with a unique ID and a `creature` bond containing `ownerId`, `element` and `leash`. It starts facing the owner with HP and maximum HP equal to the price, copies the current effective Defense and Resistance, Speed (including exact Speed) and equipped Move, and reads the owner’s Magic on each ranged attack. Fire can Melt. Ice adds no chill. Normal interception, shields, second hits, friendly fire, healing, movement and targeting apply. It has no level, down count, inventory, equipment, skills or independent progression.
+The battle adds a fresh unit with a unique ID and a `creature` bond containing `ownerId`, `element` and `leash`. It starts facing the owner with HP and maximum HP equal to the price, copies Defense and Resistance before temporary effects, Speed (including exact Speed) and equipped Move, and reads the owner’s Magic on each ranged attack. Fire can Melt. Ordinary Ice attacks add no chill. Normal interception, shields, second hits, friendly fire, healing, movement and targeting apply. It has no level, down count, inventory, equipment or independent progression.
+
+Each element maps to exactly one ranged magic skill with `summoner_cost: 0.1`. Check the acting body’s status, then require its owner’s current HP to exceed the rounded half-up cost based on maximum HP. Subtract the cost at confirmation before simultaneous hits. The preview uses the same calculation. An owner’s Silence or chill cannot disable a separate creature’s spell.
+
+- Flare uses `shape: "adjacent"` centred on the user. All four orthogonal neighbours take full magic damage, including Melt where applicable.
+- Ice Spike uses `shape: "spike"` aimed at an orthogonal neighbour. Turn toward that tile and hit it and the two flanking tiles one row farther in that direction, clipped at the board edge. Apply `multiplier: 0.75` after Resistance and the floor, rounding half up. Apply `chill: 1` only on contact. Both spells allow friendly fire and exclude the acting body.
+
+At or below the summon cost the action sets `form` on the owner instead of adding a body. It needs an unused element but no free tile. It spends no HP. The member keeps identity, health, defenses, movement, statuses, inventory and down count. Replace its attack with the creature’s ranged magic attack and its skills with the matching spell. Block item use. Keep the original kit in `form` for restoration on falling. The owner still anchors the leash and counts for defeat. Neither Dispel nor healing ends form. Voluntary exit uses the normal fall and bond checks. The local events `form` and `leave_form` identify the owner, element and turn. No form or spell can be undone.
 
 Each body spends movement and action independently and clears chill on completion. The first commitment locks selection to the group. On the last completion, including implicit waits at End turn, remove bodies beyond the leash and count one turn for pending spells. Count the owner once for countdown Speed. A creature may cross distant squares to return but may only stop within three orthogonal steps. Pushes never check the leash.
 
@@ -508,7 +517,7 @@ A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a
 
 ### Skill presentation
 
-The 1.20 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
+The 1.21 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
 
 For an example, add this object to the registry’s `skills` array to define a single-target magic skill using the existing damage and targeting rules. Give its id to a unit in the roster to make it available. The scene finds the skill by the event name among that unit’s skills, so give it a distinct name within the unit’s list.
 

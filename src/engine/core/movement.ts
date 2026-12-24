@@ -43,10 +43,10 @@ function applyMove(state: BattleState, unit: BattleUnit, route: Tile[], facing: 
 
   const next = { ...moved, selectedUnitId: unit.id, undoableUnitId: null };
   if ((unit.hasAttacked && !hasWaitChoice(unit)) || unit.channel) return waitUnitById(next, unit.id);
-  if (!hasWaitChoice(unit) && !attackTargets(next, unit.id).length && !unit.skills.some(skill =>
+  if (!(unit.form && !unit.silencePhases) && !hasWaitChoice(unit) && !attackTargets(next, unit.id).length && !unit.skills.some(skill =>
     (skill.effect.type === "summon" && skillStatus(next, walker, skill) === "Ready") ||
     (skill.effect.type === "dispel" && dispelTargets(next, walker, skill).length) ||
-    (skill.area && unit.iceMove === undefined && !unit.silencePhases && !Object.hasOwn(unit.cooldowns, skill.id) &&
+    (skill.area && (!skill.summoner_cost || skillStatus(next, walker, skill) === "Ready") && unit.iceMove === undefined && !unit.silencePhases && !Object.hasOwn(unit.cooldowns, skill.id) &&
       (skill.area.shape !== "path" || pathTargets(next, unit, skill).length)) ||
     skillOptions(next, unit.id, skill.id).some(({ hit }) => skill.effect.type !== "damage" || hit.faction !== unit.faction)
   ) && !inventory(next, unit).some(stack => itemOptions(next, unit.id, stack.id).length)) return waitUnitById(next, unit.id);

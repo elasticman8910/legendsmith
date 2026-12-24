@@ -308,7 +308,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
             aim={hold => setFocus({ kind: "shield", hold, id: selected.id, facing: selected.facing })} />
         )}
         {sheet && state && selected && (
-          <ActionSheet user={selected} state={state} items={focus.kind === "items"} setFocus={setFocus} />
+          <ActionSheet apply={apply} user={selected} state={state} items={focus.kind === "items"} setFocus={setFocus} />
         )}
       </div>
       {state && (
