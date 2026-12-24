@@ -93,32 +93,50 @@ export type Impact = ImpactExtras & {
   secondDamage?: number; unshieldedDamage?: number;
 };
 
-export function extras({ stopped, burn, fireDamage }: ImpactExtras): ImpactExtras {
-  return { ...(stopped && { stopped }), ...(burn && { burn }), ...(fireDamage && { fireDamage }) };
+export function extras(hit: ImpactExtras): ImpactExtras {
+  const { stopped, burn, fireDamage, melt, burnMelt, iceDamage, secondIceDamage, chillHits } = hit;
+  return { ...(stopped && { stopped }), ...(burn && { burn }), ...(fireDamage && { fireDamage }),
+    ...(melt && { melt }), ...(burnMelt && { burnMelt }), ...(iceDamage && { iceDamage }),
+    ...(secondIceDamage && { secondIceDamage }), ...(chillHits && { chillHits }) };
 }
 
-function magicHit(source: BattleUnit, target: BattleUnit) {
-  return applyChannelPenalty(target, damageBeforeChannel(source, target, { type: "damage", magic: true, power: 0 }));
+function magicHit(source: BattleUnit, target: BattleUnit, bonus = 0) {
+  const base = damageBeforeChannel(source, target, { type: "damage", magic: true, power: 0 });
+  return applyChannelPenalty(target, Math.round(base * (1 + bonus)));
 }
 
-// Only the opening hit meets the shield or carries a charge. Neither extra hit triggers another.
-function firstHit(user: BattleUnit, hit: BattleUnit, damage: number, contact: Skill["contact"]): Impact {
+// The first Fire component spends all stacks. A stopped hit spends none.
+function firstHit(user: BattleUnit, hit: BattleUnit, damage: number, contact: Skill["contact"], fire = false): Impact {
   const stopped = hit.elementalShield && contact === "ranged";
-  const burn = hit.elementalShield && !stopped ? magicHit(hit, user) : undefined;
-  const fireDamage = user.fireCharge && !stopped ? magicHit(user, hit) : undefined;
+  const retaliates = hit.elementalShield && !stopped;
+  const burnMelt = retaliates ? (user.chill ?? 0) * 50 : 0;
+  const burn = retaliates ? magicHit(hit, user, burnMelt / 100) : undefined;
+  const melt = !stopped && (fire || user.fireCharge) ? (hit.chill ?? 0) * 50 : 0;
+  const fireDamage = user.fireCharge && !stopped ? magicHit(user, hit, fire ? 0 : melt / 100) : undefined;
   if (stopped) damage = 0;
   const targetHpAfter = Math.max(0, hit.hp - damage - (fireDamage ?? 0));
   return { hit, damage, targetHpAfter, defeats: !targetHpAfter, friendly: hit.faction === user.faction,
-    ...extras({ stopped, burn, fireDamage }) };
+    ...extras({ stopped, burn, fireDamage, melt, burnMelt }) };
+}
+
+// Several shields may retaliate against one attack. Only the first can melt the attacker.
+export function orderedImpacts(user: BattleUnit, targets: BattleUnit[],
+  strike: (source: BattleUnit, target: BattleUnit) => Impact) {
+  return targets.map(target => {
+    const result = strike(user, target);
+    if (result.burnMelt) user = { ...user, chill: undefined };
+    return result;
+  });
 }
 
 export function skillImpact(user: BattleUnit, hit: BattleUnit, effect: DamageEffect, aim: Tile = hit,
-  contact?: Skill["contact"]): Impact {
+  contact?: Skill["contact"], element?: Skill["element"]): Impact {
   const base = Math.round(damageBeforeChannel(user, hit, effect) * (1 + rearBonus(user, hit, aim)));
   const fraction = "magic" in effect ? 1 : shieldFraction(user, hit, aim);
-  const damage = applyShield(hit, base, fraction);
+  const fire = element === "fire";
+  const damage = applyShield(hit, fire ? Math.round(base * (1 + (hit.chill ?? 0) / 2)) : base, fraction);
   const comparison = fraction < 1 ? { unshieldedDamage: applyChannelPenalty(hit, base) } : {};
-  return { ...comparison, ...firstHit(user, hit, damage, contact ?? ("magic" in effect ? "ranged" : "melee")) };
+  return { ...comparison, ...firstHit(user, hit, damage, contact ?? ("magic" in effect ? "ranged" : "melee"), fire) };
 }
 
 export function secondHitStrength(speed: number, targetSpeed: number) {
@@ -132,7 +150,8 @@ export function hitResult(attacker: BattleUnit, target: BattleUnit, secondHit = 
   const result = strikes(attacker, target, secondHit, fraction, bonus);
   if (fraction === 1) return result;
   const normal = strikes(attacker, target, secondHit, 1, bonus);
-  return { ...result, unshieldedDamage: normal.damage + (normal.secondDamage ?? 0) + (normal.fireDamage ?? 0) };
+  return { ...result, unshieldedDamage: normal.damage + (normal.secondDamage ?? 0) + (normal.fireDamage ?? 0)
+    + (normal.iceDamage ?? 0) + (normal.secondIceDamage ?? 0) };
 }
 
 function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, fraction: number, bonus: number):
@@ -143,6 +162,14 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
     ? { type: "damage", magic: true, power: 0 } : { type: "damage", bonus: 0 }));
   const contact = attacker.weapon?.contact ?? (magic || attacker.stats.range > 1 ? "ranged" : "melee");
   const first = firstHit(attacker, target, damage, contact);
+  if (attacker.iced && !first.stopped) {
+    if (magic) first.chillHits = 1;
+    else {
+      first.iceDamage = magicHit(attacker, target, bonus);
+      first.targetHpAfter = Math.max(0, first.targetHpAfter - first.iceDamage);
+      first.defeats = !first.targetHpAfter;
+    }
+  }
   if (!secondHit || first.defeats) return first;
 
   const strength = secondHitStrength(attacker.exactSpeed, target.exactSpeed);
@@ -151,6 +178,8 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
   const base = Math.round(strength * difference);
   if (base <= 0) return first;
   const secondDamage = strike(base);
-  const targetHpAfter = Math.max(0, first.targetHpAfter - secondDamage);
+  if (attacker.iced && magic) first.chillHits = (first.chillHits ?? 0) + 1;
+  if (first.iceDamage) first.secondIceDamage = first.iceDamage;
+  const targetHpAfter = Math.max(0, first.targetHpAfter - secondDamage - (first.secondIceDamage ?? 0));
   return { ...first, secondDamage, targetHpAfter, defeats: targetHpAfter === 0 };
 }

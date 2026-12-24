@@ -80,6 +80,16 @@
       "base": "unit_class_mage", "variant": "unit_mage_speed", "hybrid": "battlemage",
       "name": "Battlemage", "letters": "BM", "weapons": ["sword"], "skills": ["spellstrike"],
       "needs": {"level": 10, "stats": [{"stat": "magic", "value": 33}, {"stat": "attack", "value": 28}]}
+    },
+    {
+      "base": "unit_scout", "variant": "unit_scout_attack", "hybrid": "trickster",
+      "name": "Trickster", "letters": "TR", "weapons": ["staff"], "skills": ["ice_illusion"],
+      "needs": {"level": 10, "stats": [{"stat": "speed", "value": 16}, {"stat": "magic", "value": 28}]}
+    },
+    {
+      "base": "unit_class_mage", "variant": "unit_mage_speed", "hybrid": "trickster",
+      "name": "Trickster", "letters": "TR", "weapons": ["daggers"], "skills": ["ice_illusion"],
+      "needs": {"level": 10, "stats": [{"stat": "magic", "value": 33}, {"stat": "speed", "value": 11}]}
     }
   ]
 }

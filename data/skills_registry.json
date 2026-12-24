@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.16",
+  "schema_version": "1.17",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -95,7 +95,7 @@
       }
     },
     {
-      "id": "stealth", "name": "Stealth",
+      "id": "stealth", "weapon": "daggers", "name": "Stealth",
       "description": "Hide until your next turn, then strike harder",
       "range": 0, "effect": { "type": "stealth", "bonus": 0.5 }, "cooldown": 1,
       "presentation": {
@@ -233,6 +233,15 @@
       "presentation": {
         "pose": "cast",
         "effects": [{"type": "burst", "color": "fire"}]
+      }
+    },
+    {
+      "id": "ice_illusion", "name": "Ice Illusion", "element": "ice",
+      "description": "Leave an illusion, ice your weapon and pass through enemies with your remaining Move",
+      "range": 0, "effect": { "type": "ice_illusion" }, "cooldown": 1,
+      "presentation": {
+        "pose": "cast",
+        "effects": [{"type": "pulse", "on": "user", "color": "steel"}]
       }
     }
   ]

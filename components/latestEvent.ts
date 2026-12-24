@@ -98,6 +98,10 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
   const attacker = name(event.attackerId);
   const subject = event.aimedId ? shot(attacker, name(event.aimedId)) : attacker;
   const target = objectName(name(event.targetId));
+  if (event.iceDamage) {
+    const again = event.secondIceDamage ? ` and ${event.secondDamage} + ${event.secondIceDamage} Ice` : "";
+    return `${subject} hit ${target} for ${event.damage} + ${event.iceDamage} Ice${again}`;
+  }
   if (event.pushed !== undefined && event.skill) {
     const fall = event.downCount ? " · down count " + event.downCount : event.defeated ? " · defeated" : "";
     return skillText(attacker, event.skill, target, false) + ": " + pushText(event.damage, event.pushed) + fall;

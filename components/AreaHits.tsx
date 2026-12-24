@@ -1,6 +1,7 @@
 import type { previewArea } from "../src/engine/core/area";
 import type { BattleRules, BattleUnit, ImpactExtras } from "../src/engine/core/battleState";
 import { ShieldNote } from "./Shield";
+import { chillNames } from "../src/engine/core/ice";
 import { Badge } from "./BattleIcon";
 
 const defeatWord = { downed: "Downed", fainted: "Fainted", death: "Defeated" };
@@ -11,6 +12,7 @@ type Hit = ImpactExtras & { hit: BattleUnit; damage: number; secondDamage?: numb
 export function HitRow({ preview, rule, own, path }: { preview: Hit; rule: DefeatRule; own?: boolean; path?: boolean }) {
   const { hit, targetHpAfter: hp, damage, secondDamage } = preview;
   const gain = hp - hit.hp;
+  const daggerTotal = damage + (preview.iceDamage ?? 0) + (secondDamage ?? 0) + (preview.secondIceDamage ?? 0);
   const change = damage || preview.stopped ? (damage ? "−" + damage : "0") + (secondDamage ? " −" + secondDamage : "")
     : gain ? "+" + gain : "0";
   const width = (amount: number) => amount / hit.maxHp * 100 + "%";
@@ -20,11 +22,16 @@ export function HitRow({ preview, rule, own, path }: { preview: Hit; rule: Defea
       <div className="hit-values">
         <b className={own ? "own-hit" : undefined}>{hit.name}{own && " (yours)"}</b>
         <span>{hit.hp} → {hp}{hp === 0 && " " + defeatWord[rule]}
-          <strong className={gain > 0 ? "gain" : undefined}>{change}</strong>
+          <strong className={gain > 0 ? "gain" : undefined}>{preview.iceDamage ? "−" + daggerTotal : change}</strong>
         </span>
       </div>
       {path && <div className="magic-note">{damage} Fire{secondDamage && " + " + secondDamage + " sword"}<ShieldNote amount={preview.unshieldedDamage} /></div>}
       {preview.stopped && <div className="magic-note">{path ? "Elemental Shield stops the Fire" : "Shield stops this hit"}</div>}
+      {preview.melt && <div className="magic-note">Melt +{preview.melt}%</div>}
+      {preview.iceDamage && <div className="ice-note">{damage} physical + {preview.iceDamage} magic
+        {preview.secondIceDamage && <div>{secondDamage} physical + {preview.secondIceDamage} magic</div>}</div>}
+      {preview.chillHits && <div className="ice-note">{preview.chillHits === 2 ? "+1 Chill · +1 Chill" : "+1 Chill"}
+        {hp > 0 && " · " + chillNames[Math.min(3, (hit.chill ?? 0) + preview.chillHits)]}</div>}
       {preview.fireDamage && <div className="magic-note">Fire charge · −{preview.fireDamage} Magic damage</div>}
       <div className="damage-bar" aria-hidden="true">
         <span style={{ width: width(Math.min(hit.hp, hp)) }} />
@@ -37,8 +44,10 @@ export function HitRow({ preview, rule, own, path }: { preview: Hit; rule: Defea
 export function BurnRow({ hits, user, rule }: { hits: Hit[]; user: BattleUnit; rule: DefeatRule }) {
   const burn = hits.reduce((total, hit) => total + (hit.burn ?? 0), 0);
   if (!burn) return null;
+  const melt = hits.find(hit => hit.burnMelt)?.burnMelt;
   return <div className="burn-preview">
     <b>You take {burn} back</b>
+    {melt && <div className="magic-note">Melt +{melt}%</div>}
     <HitRow rule={rule} preview={{ hit: user, damage: burn, targetHpAfter: Math.max(0, user.hp - burn) }} />
   </div>;
 }

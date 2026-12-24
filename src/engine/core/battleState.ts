@@ -33,6 +33,13 @@ export type BattleUnit = {
   skills: Skill[];
   unavailableSkills?: Skill[];
   channel?: Channel;
+  chill?: number;
+  illusion?: Tile;
+  iced?: true;
+  walked?: number;
+  // Move already spent when Ice Illusion was cast. Cleared at the next own phase.
+  iceMove?: number;
+  beforeIceMove?: Pick<BattleUnit, "iced" | "chill" | "walked">;
   promotedLetters?: string;
   sunderedUntil?: BattleState["phase"];
   silencePhases?: number;
@@ -67,6 +74,11 @@ export type ImpactExtras = {
   stopped?: boolean;
   burn?: number;
   fireDamage?: number;
+  iceDamage?: number;
+  secondIceDamage?: number;
+  chillHits?: number;
+  melt?: number;
+  burnMelt?: number;
 };
 
 export type AttackEvent = ImpactExtras & {
@@ -253,7 +265,7 @@ export function selectionLocked(state: BattleState) {
   const selected = state.units.find(unit => unit.id === state.selectedUnitId);
   if (!selected || selected.hasActed) return false;
   return state.rules.unit_commitment
-    ? selected.hasMoved || selected.hasAttacked
+    ? selected.hasMoved || selected.hasAttacked || selected.iceMove !== undefined
     : canUndoMove(selected);
 }
 
@@ -278,14 +290,14 @@ export function waitUnitById(state: BattleState, id: string): BattleState {
   if (state.outcome || state.phase !== "ally") return state;
   if (state.selectedUnitId !== id && selectionLocked(state)) return state;
   const ally = state.units.find(unit => unit.id === id);
-  if (!ally || ally.faction !== "ally" || !isInBattle(ally) || ally.hasActed) return state;
+  if (!ally || ally.faction !== "ally" || !isInBattle(ally) || ally.hasActed || ally.chill === 3) return state;
   const units = state.units.map(unit => unit === ally ? { ...unit, hasActed: true } : unit);
   return finishWait({ ...state, selectedUnitId: null, undoableUnitId: id, units }, id);
 }
 
 export function allAlliesFinished(state: BattleState) {
   const allies = state.units.filter(unit => unit.faction === "ally" && isInBattle(unit));
-  return allies.length > 0 && allies.every(unit => unit.hasActed);
+  return allies.length > 0 && allies.every(unit => unit.hasActed || unit.chill === 3);
 }
 
 export function endPhase(state: BattleState): BattleState {

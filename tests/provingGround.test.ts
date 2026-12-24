@@ -17,7 +17,7 @@ const party = defaultTicks(base);
 type Square = [number, number];
 // Act in order. A square target is Sweep or Flame Cross. The optional last square is the move before acting.
 type Action = [unit: string, target: string | Square, move?: Square];
-type Route = { hybrid?: "knight" | "sentinel" | "paladin" | "runeknight" | "battlemage"; idle?: number; enemies?: string[]; monk?: boolean; level: number; formation: Square[]; turns: Action[][] };
+type Route = { hybrid?: "knight" | "sentinel" | "paladin" | "runeknight" | "battlemage" | "trickster"; idle?: number; enemies?: string[]; monk?: boolean; level: number; formation: Square[]; turns: Action[][] };
 
 const routes: Route[] = [
   { level: 1, formation: [[2, 8], [4, 8], [6, 8], [5, 9]], turns: [
@@ -204,6 +204,14 @@ const routes: Route[] = [
     [["scout", "enemy_monk", [4, 3]], ["guard", "revive mage", [3, 5]], ["fighter", "spell enemy_monk", [0, 3]]],
     [["mage", [2, 3], [4, 5]], ["guard", "enemy_scout", [1, 4]], ["scout", "enemy_scout", [2, 5]]],
   ] },
+  { hybrid: "trickster", level: 10, formation: [[5, 8], [4, 8], [5, 9], [2, 9]], turns: [
+    [["scout", "hide"], ["guard", "fortify"]],
+    [["mage", [2, 3], [2, 7]], ["guard", "raise"], ["scout", "ice enemy_mage", [5, 4]]],
+    [["fighter", "cut enemy_fighter", [4, 5]], ["scout", "enemy_fighter"], ["mage", "enemy_fighter", [2, 4]], ["guard", "enemy_scout", [2, 7]]],
+    [["guard", "revive mage", [2, 5]], ["fighter", "enemy_scout", [3, 3]], ["mage", "enemy_scout", [4, 5]], ["scout", "ice enemy_monk", [7, 3]]],
+    [["mage", [6, 4], [4, 6]], ["guard", "fortify"], ["fighter", "cut enemy_guard", [6, 4]], ["scout", "enemy_guard", [7, 5]]],
+    [["scout", "ice enemy_monk", [8, 3]], ["fighter", "enemy_monk", [8, 5]]],
+  ] },
 ];
 
 function nextTurn(state: BattleState) {
@@ -228,6 +236,11 @@ function act(state: BattleState, [id, target, move]: Action) {
   let next: BattleState;
   if (typeof target !== "string") {
     next = castArea(state, id, id === "fighter" ? "sweep" : "flame_cross", { column: target[0], row: target[1] });
+  } else if (target.startsWith("ice ")) {
+    const cast = useSkill(state, "ice_illusion", id);
+    expect(cast.units.find(u => u.id === id)?.iced).toBe(true);
+    next = attackUnit(cast, target.slice(4));
+    expect(next).not.toBe(cast);
   } else if (target.startsWith("spell ")) {
     next = castArea(state, id, "spellstrike", state.units.find(u => u.id === target.slice(6))!);
   } else if (target === "confront") {
@@ -279,6 +292,7 @@ test.each(routes)("winning route $level $hybrid (Monk instead of Mage: $monk) $e
   const slots = Object.fromEntries(team.map(id => [id, [null, null]])) as import("../src/engine/core/carriedItems").Loadout;
   for (const id of carriers) slots[id][slots[id].indexOf(null)] = "smelling_salts";
   const focus: import("../src/engine/core/focus").PartyFocus = hybrid === "knight" ? { unit_fighter: ["attack", "defense"] as const }
+    : hybrid === "trickster" ? { unit_scout: ["speed", "magic"] as const }
     : hybrid === "battlemage" ? { unit_fighter: ["attack", "magic"] as const }
     : hybrid === "paladin" ? { unit_guard: ["defense", "resistance"] as const }
     : hybrid === "runeknight" ? { unit_guard: ["defense", "magic"] as const }
@@ -286,7 +300,7 @@ test.each(routes)("winning route $level $hybrid (Monk instead of Mage: $monk) $e
   const choices = promoted.map(id => Object.hasOwn(focus, id) ? id + ":" + hybrid : id);
   const initial = fieldLineup(base, 4, team, level, focus, choices, {}, enemy, hybrid ? undefined : slots);
   const fighterHybrid = hybrid === "knight" || hybrid === "battlemage";
-  if (hybrid) expect(initial.units[fighterHybrid ? 0 : 1].name).toBe(hybrid[0].toUpperCase() + hybrid.slice(1));
+  if (hybrid) expect(initial.units[fighterHybrid ? 0 : hybrid === "trickster" ? 2 : 1].name).toBe(hybrid[0].toUpperCase() + hybrid.slice(1));
   for (const unit of initial.units.filter(u => u.rosterRef === "unit_fighter")) {
     expect(unit.weapon?.id).toBe(level >= 10 && !(fighterHybrid && unit.faction === "ally") ? "axe" : "sword");
   }

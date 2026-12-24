@@ -1,3 +1,4 @@
+import { breakIllusions, canUseAction } from "./ice";
 import { faceToward, frontTiles } from "./facing";
 import { beginChannel } from "./channel";
 import { clearOnFall } from "./status";
@@ -5,7 +6,7 @@ import { resolveBattle } from "./resolution";
 import type { Skill } from "../../translate/skillRegistry";
 import { isInBattle, type BattleState, type BattleUnit, type CastEvent, type Tile } from "./battleState";
 import { pathPlan, ray, type PathPlan } from "./spellstrike";
-import { extras, hitResult, type Impact } from "./impact";
+import { extras, hitResult, orderedImpacts, type Impact } from "./impact";
 import { struckUnit, afterImpacts, distance, skillImpact, spendAction } from "./combat";
 import { GRID } from "./placeUnits";
 
@@ -45,16 +46,17 @@ export function areaHits(state: BattleState, user: BattleUnit, skill: Skill, cen
   const tiles = area.shape === "path"
     ? (plan ?? pathPlan(state, user, skill, centre))?.tiles ?? []
     : areaTiles(centre, area, user);
-  return state.units.filter(unit => isInBattle(unit) && tiles.some(t => distance(unit, t) === 0) &&
+  const targets = state.units.filter(unit => isInBattle(unit) && tiles.some(t => distance(unit, t) === 0) &&
       (state.rules.friendly_fire || unit.faction !== user.faction))
-    .sort((a, b) => a.row - b.row || a.column - b.column)
-    .map(unit => skillImpact(user, unit, effect, unit, skill.contact));
+    .sort((a, b) => a.row - b.row || a.column - b.column);
+  return orderedImpacts(user, targets, (source, unit) =>
+    skillImpact(source, unit, effect, unit, skill.contact, skill.element));
 }
 
 export function previewArea(state: BattleState, casterId: string, skillId: string, centre: Tile, follow?: string, landing?: Tile) {
   const user = state.units.find(unit => unit.id === casterId);
   const skill = user?.skills.find(s => s.id === skillId);
-  if (!user || !skill?.area || state.outcome || !isInBattle(user) || user.faction !== state.phase ||
+  if (!user || !canUseAction(user) || !skill?.area || state.outcome || !isInBattle(user) || user.faction !== state.phase ||
       user.channel || user.silencePhases || user.hasActed || user.hasAttacked || Object.hasOwn(user.cooldowns, skillId) ||
       (user.faction === "ally" && user.id !== state.selectedUnitId)) return null;
   if (skill.area.shape === "path") {
@@ -101,7 +103,8 @@ export function resolveArea(state: BattleState, user: BattleUnit, skill: Skill, 
   if (plan?.landing) charge(state, user, plan, updates, hits, event);
   // Resolve side elimination and goals only after every hit has landed.
   const units = state.units.map(unit => updates.get(unit.id) ?? unit);
-  const damaged = clearOnFall(afterImpacts({ ...state, units, log: [...state.log, event] }, casterId, hits));
+  const impacted = clearOnFall(afterImpacts({ ...state, units, log: [...state.log, event] }, casterId, hits));
+  const damaged = breakIllusions(impacted, hits.some(h => h.burn) ? [...event.tiles, user] : event.tiles);
   const result = released ? resolveBattle(damaged) : spendAction(damaged, casterId, centre, skill);
   event.followUps = result.log.length - state.log.length - 1;
   return { user, skill, hits, event, plan, friendly: hits.some(h => h.friendly), result };

@@ -82,7 +82,7 @@ export function SkillPanel(props: SkillPanelProps) {
   return <div className={`attack-preview single-preview skill-preview${preview.friendly ? " warning" : preview.damage ? "" : " help"}`} aria-live="polite">
     <SkillDetails {...props} />
     <BurnRow hits={[preview]} user={props.user} rule={props.state.rules.defeat_rule} />
-    {!["aegis", "elemental_shield", "fortify"].includes(preview.skill.effect.type) && <HitRow preview={preview} rule={props.state.rules.defeat_rule} />}
+    {!["ice_illusion", "aegis", "elemental_shield", "fortify"].includes(preview.skill.effect.type) && <HitRow preview={preview} rule={props.state.rules.defeat_rule} />}
   </div>;
 }
 
@@ -90,6 +90,10 @@ function SkillDetails({ state, user, actionId, item, preview }: SkillPanelProps)
   const skill = item ? itemsById.get(actionId)! : user.skills.find(s => s.id === actionId)!;
   if (!preview) return <div className="attack-preview help">{skill.name}<br />Choose a marked target.</div>;
   const { hit, aimed, friendly, damage, targetHpAfter, result } = preview;
+  if ("cooldown" in skill && skill.effect.type === "ice_illusion") {
+    return <div><b>Ice Illusion</b><div>{skill.description}. Only an ordinary attack remains.</div>
+      <div>{cooldownText(skill.cooldown)}</div></div>;
+  }
   if ("cooldown" in skill && (skill.effect.type === "recovery" || skill.effect.type === "stealth")) {
     return <div>
       <b>{skill.name}</b>

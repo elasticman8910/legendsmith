@@ -104,10 +104,10 @@ export class Playback {
           if (this.stopped) return;
           await view.strike(user, target, ranged, async () => {
             if (this.stopped) return;
-            hp = index === count - 1 ? event.targetHpAfter : hp - event.damage - (event.fireDamage ?? 0);
-            if (index === 0) {
-              for (let i = 0; i <= pops.length - count; i++) view.numbers(pops, i);
-            } else view.numbers(pops, pops.length - 1);
+            hp = index === count - 1 ? event.targetHpAfter : hp - event.damage - (event.fireDamage ?? 0) - (event.iceDamage ?? 0);
+            pops.forEach((pop, i) => {
+              if (Number(pop.delay >= 250) === index) view.numbers(pops, i);
+            });
             await Promise.all([
               index || !event.stopped ? view.hurt(target, hp) : undefined,
               !index && event.burn ? view.hurt(user, user.hp) : undefined,

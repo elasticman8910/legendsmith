@@ -20,6 +20,7 @@ import { attackDestination } from "../src/engine/core/boardReach";
 import { useEnemyTurn } from "./useEnemyTurn";
 import { actionTap, attackTap, cancelAction, confirmAction, type TargetTap } from "./actionTap";
 import { ApproachBox, ChannelInfo, TargetBox } from "./ChannelPanels";
+import { atIllusion } from "../src/engine/core/ice";
 import { channelMarks } from "../src/engine/core/channel";
 import { UnitDetails } from "./UnitDetails";
 import { AreaHits } from "./AreaHits";
@@ -66,6 +67,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   const focused = state?.units.find(unit => unit.id === focus?.id);
   const inspecting = focus?.kind === "inspect";
   const shown = inspecting ? focused : selected;
+  const ice = focus?.kind === "illusion" ? focused : shown && state?.units.find(u => atIllusion(u, shown));
   const marks = state ? channelMarks(state) : [];
   const mark = marks.find(m => m.caster.id === (focus?.kind === "mark" ? focus.id : shown?.id)) ??
     marks.find(m => m.followed === shown?.id) ??
@@ -165,6 +167,8 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
       const moved = moveUnit(state, column, row);
       const touched = marks.find(m => m.tiles.some(t => t.column === column && t.row === row));
       if (moved !== state) return apply(moved);
+      const owner = state.units.find(u => atIllusion(u, tap));
+      if (owner) return setFocus({ kind: "illusion", id: owner.id });
       if (touched) return setFocus({ kind: "mark", id: touched.caster.id });
       return apply(deselect(state));
     }
@@ -270,6 +274,9 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                   <BattleActions state={state} selected={selected} sheet={sheet || focus?.kind === "wait"}
                     canAttack={!!options.length} setFocus={setFocus} apply={apply} />
                 )}
+                {ice?.illusion && !aiming && <div className="attack-preview ice-note">
+                  Ice Illusion · Chills enemies that step here · Ends at {ice.name}'s next turn
+                </div>}
                 {mark && !aiming && shown && <ChannelInfo mark={mark} state={state} />}
               </>
             )}
@@ -283,7 +290,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
           <List user={selected} state={state} cancel={() => setFocus(null)}
             choose={actionId => {
               const skill = focus.kind === "skills" ? selected.skills.find(s => s.id === actionId) : undefined;
-              if (skill?.effect.type === "fortify" || skill?.effect.type === "recovery" || skill?.effect.type === "stealth") {
+              if (skill?.effect.type === "ice_illusion" || skill?.effect.type === "fortify" || skill?.effect.type === "recovery" || skill?.effect.type === "stealth") {
                 return setFocus({ kind: "skill", id: selected.id, actionId });
               }
               if (skill?.area) {

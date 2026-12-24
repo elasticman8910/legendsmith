@@ -1,7 +1,8 @@
-import { inAttackRange, inLine } from "./thrust";
+import { atIllusion, breakIllusions, isTrickster } from "./ice";
+import { inAttackRange, inLine, lineTiles } from "./thrust";
 import { finishUnitTurn } from "./channel";
 import { faceToward } from "./facing";
-import { distance, shotPath, hitResult, extras, type Impact } from "./impact";
+import { distance, shotPath, hitResult, extras, orderedImpacts, type Impact } from "./impact";
 export { distance, shotPath, hitResult, skillImpact, effectiveDefense, effectiveResistance, secondHitStrength, rearBonus } from "./impact";
 import { canTarget, silence, clearOnFall } from "./status";
 import type { Item } from "../../translate/itemRegistry";
@@ -26,7 +27,7 @@ function hitUnit(state: BattleState, attacker: BattleUnit, aimed: BattleUnit) {
 export function attackOptions(state: BattleState, unitId: string, range?: number) {
   const attacker = state.units.find(unit => unit.id === unitId);
   if (state.outcome || !attacker || !isInBattle(attacker)) return [];
-  if (attacker.channel || attacker.hasAttacked || attacker.hasActed || attacker.faction !== state.phase) return [];
+  if (attacker.chill === 3 || attacker.channel || attacker.hasAttacked || attacker.hasActed || attacker.faction !== state.phase) return [];
 
   const line = range === undefined && attacker.weapon?.pattern === "line";
   const options: { aimed: BattleUnit; hit: BattleUnit }[] = [];
@@ -46,6 +47,23 @@ export function attackTargets(state: BattleState, unitId: string): BattleUnit[] 
   return state.units.filter(unit => unit.faction !== state.phase && hits.has(unit));
 }
 
+// Illusions are empty targets, never interceptors or substitute battle units.
+export function canStrikeIllusion(state: BattleState, user: BattleUnit, tile: Tile) {
+  return !state.outcome && user.faction === state.phase && isInBattle(user) && !user.hasActed &&
+    !user.hasAttacked && !user.channel && user.chill !== 3 && inAttackRange(user, user, tile) &&
+    state.units.some(owner => owner.faction !== user.faction && atIllusion(owner, tile)) &&
+    !state.units.some(u => onBoard(u) && distance(u, tile) === 0) &&
+    (user.weapon?.pattern === "line" || !state.rules.line_of_sight ||
+      !shotPath(user, tile).some(t => state.units.some(u => u.id !== user.id && isInBattle(u) &&
+        !u.stealth?.hidden && distance(u, t) === 0)));
+}
+
+export function strikeIllusion(state: BattleState, userId: string, tile: Tile) {
+  const user = state.units.find(u => u.id === userId);
+  if (!user || !canStrikeIllusion(state, user, tile)) return state;
+  return spendAction(breakIllusions(state, [tile]), userId, tile);
+}
+
 export function attackUnit(state: BattleState, aimedId: string): BattleState {
   if (!state.selectedUnitId) return state;
   return attackUnitById(state, state.selectedUnitId, aimedId);
@@ -56,16 +74,21 @@ export function previewAttack(state: BattleState, attackerId: string, aimedId: s
   if (!attacker) return null;
   const option = attackOptions(state, attackerId).find(({ aimed }) => aimed.id === aimedId);
   if (!option) return null;
-  const primary = hitResult(attacker, option.hit, state.rules.second_hit, option.aimed);
   const hits = attacker.weapon?.pattern === "line"
-    ? inLine(state, attacker, option.aimed).map(target => hitResult(attacker, target, state.rules.second_hit))
-    : [primary];
+    ? orderedImpacts(attacker, inLine(state, attacker, option.aimed),
+        (source, target) => hitResult(source, target, state.rules.second_hit))
+    : [hitResult(attacker, option.hit, state.rules.second_hit, option.aimed)];
+  const primary = hits.find(h => h.hit === option.hit)!;
   return { ...primary, ...(hits.length > 1 && { hits }), friendly: hits.some(h => h.friendly) };
 }
 
 export function attackUnitById(state: BattleState, attackerId: string, aimedId: string): BattleState {
   const preview = previewAttack(state, attackerId, aimedId);
   if (!preview) return state;
+  const user = state.units.find(u => u.id === attackerId)!;
+  if (user.weapon?.pattern === "line") {
+    state = breakIllusions(state, lineTiles(user, state.units.find(u => u.id === aimedId)!));
+  }
   if (!preview.hits) return dealDamage(state, attackerId, aimedId, preview);
 
   // Keep ordinary attack events in impact order, but spend and resolve only once.
@@ -93,6 +116,8 @@ export function damagedUnit(state: BattleState, hit: BattleUnit, hp: number): Ba
 // Consume a ward on contact, including a stopped shot. Resolve retaliation before checking goals.
 export function struckUnit(state: BattleState, impact: Impact) {
   const next = damagedUnit(state, impact.hit, impact.targetHpAfter);
+  if (impact.melt) delete next.chill;
+  if (impact.chillHits) next.chill = Math.min(3, (next.chill ?? 0) + impact.chillHits);
   if (next.elementalShield) delete next.elementalShield;
   return next;
 }
@@ -104,6 +129,7 @@ export function afterImpacts(state: BattleState, attackerId: string, impacts: Im
   const units = state.units.map(unit => {
     if (unit.id !== attackerId) return unit;
     const next = burn ? damagedUnit(state, unit, Math.max(0, unit.hp - burn)) : { ...unit };
+    if (burn) delete next.chill;
     if (spent) delete next.fireCharge;
     return next;
   });
@@ -131,7 +157,12 @@ function applyHit(state: BattleState, attackerId: string, aimedId: string,
   if (!preview.stopped && skill?.sunder) updated.sunderedUntil = state.phase;
   const push = !preview.stopped && skill?.push && targetHpAfter > 0
     ? pushPlan(state, state.units.find(u => u.id === attackerId)!, hit) : null;
-  if (push && !push.blocked) Object.assign(updated, push.tile);
+  if (push && !push.blocked) {
+    Object.assign(updated, push.tile);
+    if (isTrickster(updated) && state.units.some(u => u.faction === updated.faction && atIllusion(u, updated))) {
+      updated.iced = true;
+    }
+  }
   const { defeated, downCount } = updated;
   const fall = downCount !== hit.downCount;
   const event: AttackEvent = {
@@ -143,12 +174,13 @@ function applyHit(state: BattleState, attackerId: string, aimedId: string,
     ...(fall && { downCount }),
     ...extras(preview), damage, targetHpAfter, defeated,
   };
-  const units = state.units.map(unit => unit !== hit ? unit : updated);
+  const units = state.units.map(unit => unit.id !== hit.id ? unit : updated);
   const log = [...state.log, event];
   if (defeated && state.rules.defeat_rule !== "fainted") {
     log.push({ type: "died", unitId: hit.id, turn: state.turn });
   }
   let damaged = clearOnFall(afterImpacts({ ...state, units, log }, attackerId, [preview]));
+  damaged = breakIllusions(damaged, preview.burn ? [hit, state.units.find(u => u.id === attackerId)!] : [hit]);
   if (!preview.stopped && skill?.silence) damaged = silence(damaged, attackerId, hit.id);
   return damaged;
 }
@@ -166,6 +198,7 @@ export function spendAction(state: BattleState, attackerId: string, aim: Tile, a
     ? { ...unit, facing: faceToward(unit, aim, unit.facing), cooldowns, hasAttacked: true, hasActed: finished, movedFrom: null,
       ...(guard && isInBattle(attacker) && { shield: { fraction: guard, priorFacing: unit.facing } }),
       ...(unit.recovery && { recovery: undefined }),
+      ...(!action && unit.iced && { iced: undefined }),
       ...(!action && unit.stealth && { stealth: { ...unit.stealth, bonus: 0 } }) }
     : unit);
   const selectedUnitId = finished ? null : state.selectedUnitId;

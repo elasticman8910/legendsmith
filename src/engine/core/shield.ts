@@ -1,3 +1,4 @@
+import { canUseAction } from "./ice";
 import { isInBattle, waitUnit, type BattleState, type BattleUnit } from "./battleState";
 import { finishUnitTurn } from "./channel";
 import { nearestFacing, type Facing } from "./facing";
@@ -10,7 +11,7 @@ export function shieldSkill(unit: BattleUnit, hold: boolean) {
 export type GuardChoice = boolean | "confront";
 
 export function hasWaitChoice(unit: BattleUnit) {
-  return isInBattle(unit) && !unit.hasActed && (!unit.hasAttacked || !!unit.castFortify) && !unit.silencePhases && !unit.channel &&
+  return isInBattle(unit) && canUseAction(unit) && !unit.hasActed && (!unit.hasAttacked || !!unit.castFortify) && !unit.silencePhases && !unit.channel &&
     unit.skills.some(s => s.end_turn && !Object.hasOwn(unit.cooldowns, s.id));
 }
 

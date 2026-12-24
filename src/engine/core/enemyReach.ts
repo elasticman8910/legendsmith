@@ -11,7 +11,7 @@ export function enemyReach(state: BattleState): Tile[] {
     covered.set(tile.row * GRID.columns + tile.column, tile);
   }
   for (const unit of state.units) {
-    if (unit.faction !== "enemy" || !isInBattle(unit)) continue;
+    if (unit.faction !== "enemy" || unit.chill === 3 || !isInBattle(unit)) continue;
     const origins = [unit, ...inspectionArea(state, unit.id)!.move];
     let range = 0;
     for (const skill of unit.skills) {
