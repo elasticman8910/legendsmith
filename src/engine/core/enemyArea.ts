@@ -25,7 +25,7 @@ export function chooseCast(state: BattleState, enemy: BattleUnit, positions: Pos
     const caster = { ...enemy, column: tile.column, row: tile.row };
     const units = state.units.map(u => u === enemy ? caster : u);
     for (const skill of ready) {
-      for (const centre of areaCentres(tile, skill)) {
+      for (const centre of areaCentres(caster, skill)) {
         const hits = areaHits({ ...state, units }, caster, skill, centre);
         if (unsafeBurn(enemy, hits)) continue;
         if (hits.filter(h => h.friendly).length * 2 > hits.length) continue;

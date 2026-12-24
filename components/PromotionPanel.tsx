@@ -1,4 +1,5 @@
-import { weaponsById, type Weapon } from "../src/translate/weapons";
+import { requiredGear } from "../src/translate/skillRegistry";
+import { equipmentById, weaponsById, type Weapon } from "../src/translate/weapons";
 import { promotionFor, promotionsFor, qualifies } from "../src/translate/promotions";
 import type { BattleUnit } from "../src/engine/core/battleState";
 import { statNames } from "./FocusPicker";
@@ -31,7 +32,7 @@ function PromotionRow({ promotion, level, stats, choice, ready, sole }: {
   const { name, skills, needs } = promotion;
   const equipment = promotion.weapons?.map(key => {
     const weapon = weaponsById.get(key)!;
-    const grants = skills.filter(s => s.weapon === key).map(s => s.name);
+    const grants = skills.filter(s => requiredGear(s).includes(key)).map(s => s.name);
     return weapon.name + (grants.length ? " (" + grants.join(", ") + ")" : "");
   });
   function chip(label: string, value: number, minimum: number) {
@@ -53,20 +54,28 @@ function PromotionRow({ promotion, level, stats, choice, ready, sole }: {
   </article>;
 }
 
-export function WeaponPanel({ weapon, options, equip, hybrid }: {
-  weapon: Weapon; hybrid?: string; options: string[]; equip?: (id: string) => void;
+function penalty(item: { move_penalty?: number }) {
+  return item.move_penalty ? " · Move −" + item.move_penalty : "";
+}
+
+export function WeaponPanel({ weapon, equipment, options, equip, hybrid }: {
+  weapon: Weapon; equipment?: string[]; hybrid?: string; options: string[]; equip?: (id: string) => void;
 }) {
   return <section>
     <h2>Weapon</h2>
-    {options.length === 1 ? <p>{weapon.name}</p> : <>
+    {options.length === 1 ? <p>{weapon.name}{penalty(weapon)}</p> : <>
       <div className="level-choice weapon-choice" style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }} role="group" aria-label="Weapon">
         {options.map(id => <button key={id} aria-pressed={weapon.id === id}
           onClick={() => equip?.(id)}>{weaponsById.get(id)!.name}</button>)}
       </div>
       <p aria-live="polite">{hybrid === "trickster" ? weapon.contact === "melee"
-        ? "Iced daggers add Magic damage to each hit" : "Iced staff adds 1 Chill per hit"
+        ? "Iced daggers add half a magic hit" : "Iced staff adds 1 Chill per hit"
         : hybrid ? weapon.contact === "melee"
-        ? "Spellstrike charges and strikes" : "Spellstrike casts a line of Fire" : weapon.note}</p>
+        ? "Spellstrike charges and strikes" : "Spellstrike casts a line of Fire" : weapon.note}{penalty(weapon)}</p>
     </>}
+    {equipment?.map(id => {
+      const item = equipmentById.get(id)!;
+      return <p key={id}>{item.name}{penalty(item)}</p>;
+    })}
   </section>;
 }

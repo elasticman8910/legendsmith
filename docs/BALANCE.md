@@ -53,7 +53,7 @@ Defense does nothing against magic and Resistance does nothing against physical.
 
 Each is the shared body with 3 class points in its main stat. **One starting weapon per class.**
 
-| Starter | Main stat at level 1 | With matching training | HP | Move | Weapon |
+| Starter | Main stat at level 1 | With matching training | HP | Starting Move after equipment | Weapon |
 |---|---|---|---|---|---|
 | Fighter | 19 Attack | 22 | 60 | 4 | Sword |
 | Mage | 19 Magic | 22 | 50 | 3 | Staff (basic attack 2) |
@@ -119,7 +119,7 @@ Some classes get an extra button beside Wait. These are not abilities and have n
 | Class | Skill | What it does | Cooldown |
 |---|---|---|---|
 | Fighter | Sweep | Hits the 3 squares across the Fighter's front for 75% of a normal hit each, worked out after armor. Allies in the line are hit too. | 1 |
-| Mage | Flame Cross | Instant fire on a cross of five squares (already in the game). | 1 |
+| Mage | Flame Cross | Instant Fire on a cross of five squares with a staff, four without one. Clip to the board. | 1 |
 | Guard | Shield Bash | Hits an adjacent enemy for half a normal hit (worked out after armor) and pushes it 1 square directly away. If a unit or the map edge is behind the target, it takes the damage and stays put. Units with Raise Shield or Hold the Line up cannot be pushed. It is an attack, so the Guard cannot raise its shield that turn. | 1 |
 | Acolyte | Mend | Heals one ally at range 1 for the Acolyte's Magic. | 1 |
 | Scout | Stealth | Entering uses the action. While stealthed the Scout cannot be targeted, but area attacks still hit it. It lasts one turn. On its next turn the Scout can move through units (stopping only on an empty square) and its next attack deals 50% extra damage on each hit. Shown as a translucent unit with a stealth status icon. | Stance |
@@ -183,11 +183,11 @@ Dispel has no impact damage or retaliation. It leaves stances, channels, cooldow
 
 ### Trickster, chill and Melt
 
-A Scout starts with daggers and keeps Stealth with them. A Mage starts with a staff and keeps Flame Cross with it. Either can switch weapons on Prepare. Only players can choose the hybrid.
+A Scout starts with daggers and keeps Stealth with either weapon. Its first attack after hiding gets the usual bonus even with an iced staff. A Mage starts with a staff and keeps Flame Cross with either weapon. Either can switch weapons on Prepare. Only players can choose the hybrid.
 
 Ice Illusion has cooldown 1. Cast it before spending the action, even after walking. It leaves a visible floor mark. The Trickster can use its remaining Move once, passing through opponents but respecting Hold the Line and Confront, and make one ordinary attack in either order. The mark expires on a hit to the square, the caster falling or the start of its next turn. Opponents walking in gain a stack and can always stop there if vacant. Further steps must fit within the reduced allowance for the whole path.
 
-An allied Trickster on the mark ices its next ordinary attack until the start of its next turn. Iced daggers add a normal magic hit to the first strike. Scale the second strike’s magic by the same exact Speed strength as its physical damage. Multiply Magic minus Resistance by that strength and round halves up, with no minimum. Apply Stealth to both parts after rounding. Raise Shield only halves the physical part. At level 10 against a Guardian, 9 physical + 18 magic followed by 6 physical + 12 magic totals 45. An iced staff adds one chill per landed hit. Elemental Shield treats daggers as melee and a staff as ranged.
+An allied Trickster on the mark ices its next ordinary attack until the start of its next turn. Iced daggers add half a normal magic hit to the first strike, including the quarter floor before halving. On the second strike, multiply Magic minus Resistance by the exact Speed strength, round halves up with no minimum, then halve. Round halves up again on both strikes and omit any zero magic part. Apply Stealth after rounding. Raise Shield halves only the physical part. At level 10 against Defense 17 and Resistance 10, 9 physical + 9 magic followed by 6 physical + 6 magic totals 30. Against Defense 10 the same attack deals 16 + 9 then 10 + 6 for 41. An iced staff adds one chill per landed hit. Elemental Shield treats daggers as melee and a staff as ranged.
 
 | Stacks | Status | Limit | Fire damage |
 |---|---|---|---|
@@ -201,7 +201,11 @@ Stacks cap at three. They clear on falling or completing the unit's turn. Skippe
 
 In The Proving Ground, Fighters and Guards carry swords, Scouts daggers, Monks fists, and Mages and Acolytes staves. Variants follow their class. Staves target one unit at range 2. Swords, axes, daggers and fists target one at range 1. Choose one weapon before battle and keep it for the fight.
 
-A Battlemage starts with the weapon of its original class and can choose a sword or staff on Prepare. Only a Fighter starter knows Sweep and it needs a sword. Only a Mage starter knows Flame Cross and it needs a staff. The weapon sets the ordinary attack type and reach.
+Base Move is 4 for Fighter, Guard, Mage and Acolyte, 5 for Scout and 3 for Monk. Each staff and each shield subtracts 1. Every Guard starter carries a shield throughout promotion. Nobody else carries one. Apply chill and remaining movement after equipment. A staff gives a Scout Trickster Move 4 and a Fighter Battlemage Move 3. Switching away from a staff gives either Mage hybrid Move 4.
+
+Sweep and Guarded Strike need a sword, Sunder an axe and Backstab daggers. Shield Bash, Raise Shield and Hold the Line need a shield. All other skills work regardless of gear. With a staff, Flame Cross reaches range 4. Without one, aim at an adjacent orthogonal square. Hit the centre and the squares beyond and beside it, excluding the caster. Friendly fire and ranged spell protection still apply.
+
+A Battlemage starts with the weapon of its original class and can choose a sword or staff on Prepare. Only a Fighter starter knows Sweep and it needs a sword. Only a Mage starter knows Flame Cross and either weapon allows it. The weapon sets the ordinary attack type and reach.
 
 Spellstrike costs one action and has cooldown 1. Count up to four straight or diagonal steps. Each standing unit on the path takes a normal magic hit, including allies. With a staff, choose any such square and stay put. With a sword, aim at a visible enemy, land beside it and strike once if it survives. The charge ends the turn. A held empty square before the target stops the charge and cuts the Fire short unless it is the chosen landing. No sword hit follows a stop. Against Defense 10 and Resistance 10 at level 10 with paired focus, a Fighter starter deals 18 Fire plus 23 physical and a Mage starter deals 23 Fire plus 18 physical.
 

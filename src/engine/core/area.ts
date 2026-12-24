@@ -12,21 +12,42 @@ import { GRID } from "./placeUnits";
 
 export type Area = NonNullable<Skill["area"]>;
 
-export function areaCentres(user: Tile, skill: Skill) {
+type Origin = Tile & Pick<BattleUnit, "weapon">;
+
+function shortCross(area?: Area, weapon?: BattleUnit["weapon"]) {
+  // Legacy casters without a loadout keep the full spell.
+  return area?.shape === "cross" && area.staff_reach && weapon && weapon.id !== "staff";
+}
+
+export function crossReach(skill: Skill, weapon?: BattleUnit["weapon"]) {
+  if (skill.area?.shape !== "cross" || !skill.area.staff_reach || !weapon) return;
+  return shortCross(skill.area, weapon) ? "adjacent squares" : "range " + skill.range;
+}
+
+export function skillDescription(skill: Skill, weapon?: BattleUnit["weapon"]) {
+  const reach = crossReach(skill, weapon);
+  return reach ? skill.description.replace("range " + skill.range, reach) : skill.description;
+}
+
+export function areaCentres(user: Origin, skill: Skill) {
   if (skill.area?.shape === "path") {
     return tilesWithin(user, skill.range * 2).filter(t => ray(user, t, skill.range).length);
   }
   const tiles = tilesWithin(user, skill.range);
-  return skill.area?.shape === "front" ? tiles.filter(t => distance(t, user) === 1) : tiles;
+  if (skill.area?.shape === "front" || shortCross(skill.area, user.weapon)) {
+    return tiles.filter(t => distance(t, user) === 1);
+  }
+  return tiles;
 }
 
-export function areaTiles(centre: Tile, area: Area, user?: Tile) {
+export function areaTiles(centre: Tile, area: Area, user?: Origin) {
   if (area.shape === "path") return user ? ray(user, centre, Infinity) : [];
   if (area.shape === "front") {
     if (!user || distance(user, centre) !== 1) return [];
     return frontTiles({ column: user.column, row: user.row, facing: faceToward(user, centre) });
   }
-  return tilesWithin(centre, area.shape === "cross" ? 1 : area.size);
+  const tiles = tilesWithin(centre, area.shape === "cross" ? 1 : area.size);
+  return user && shortCross(area, user.weapon) ? tiles.filter(t => distance(t, user) !== 0) : tiles;
 }
 
 export function tilesWithin(centre: Tile, range: number) {
@@ -66,7 +87,7 @@ export function previewArea(state: BattleState, casterId: string, skillId: strin
   const { column, row } = centre;
   if (!Number.isInteger(column) || !Number.isInteger(row) || column < 0 || column >= GRID.columns ||
       row < 0 || row >= GRID.rows || distance(user, centre) > skill.range ||
-      (skill.area.shape === "front" && distance(user, centre) !== 1)) return null;
+      ((skill.area.shape === "front" || shortCross(skill.area, user.weapon)) && distance(user, centre) !== 1)) return null;
 
   if (skill.channel) {
     const target = follow ? { kind: "unit" as const, unitId: follow } : { kind: "area" as const, centre };

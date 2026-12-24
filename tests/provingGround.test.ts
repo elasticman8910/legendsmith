@@ -211,7 +211,7 @@ const routes: Route[] = [
     [["guard", "revive mage", [2, 5]], ["fighter", "enemy_scout", [3, 3]], ["mage", "enemy_scout", [4, 5]], ["scout", "ice enemy_monk", [7, 3]]],
     [["mage", [6, 4], [4, 6]], ["guard", "fortify"], ["fighter", "cut enemy_guard", [6, 4]], ["scout", "enemy_guard", [7, 5]]],
     [["scout", "ice enemy_monk", [8, 3]], ["fighter", "enemy_monk", [8, 5]]],
-    [["mage", "enemy_monk", [4, 5]]],
+    [["mage", "enemy_monk", [4, 5]], ["fighter", "enemy_monk", [6, 4]]],
   ] },
   { hybrid: "sage", level: 10, formation: [[7, 9], [3, 9], [3, 8], [4, 9]], turns: [
     [],

@@ -5,8 +5,8 @@ import { startStatuses, endStatuses, type StatusEvent } from "./status";
 import type { Bag } from "../../translate/itemRegistry";
 import type { BattleConfig } from "../../translate/battleConfig";
 import type { loadRegistries } from "../../translate/registries";
-import { equipped, type Weapon } from "../../translate/weapons";
-import { skillsById, type Skill } from "../../translate/skillRegistry";
+import { equipped, equippedMove, type Weapon } from "../../translate/weapons";
+import { equippedSkills, skillsById, type Skill } from "../../translate/skillRegistry";
 import { tickDowned, finishBattle, isInBattle } from "./resolution";
 export { finishBattle, isInBattle, onBoard } from "./resolution";
 import type { Positions } from "./placeUnits";
@@ -30,6 +30,7 @@ export type BattleUnit = {
   readonly statMods?: BattleConfig["units"][number]["stat_mods"];
   stats: Roster["units"][number]["stats"];
   weapon?: Weapon;
+  equipment?: string[];
   skills: Skill[];
   unavailableSkills?: Skill[];
   channel?: Channel;
@@ -159,14 +160,15 @@ export function openingSide(units: BattleUnit[]) {
   return average("enemy") > average("ally") ? "enemy" : "ally";
 }
 
-type ClassLine = Pick<Roster["units"][number], "stats" | "focus">;
+type ClassLine = Pick<Roster["units"][number], "stats" | "focus" | "weapons" | "equipment">;
 
-export function statsAtLevel(entry: ClassLine, level: number, mods?: BattleUnit["statMods"], focus: Focus | undefined = entry.focus) {
+export function statsAtLevel(entry: ClassLine, level: number, mods?: BattleUnit["statMods"], focus: Focus | undefined = entry.focus,
+  weapon = entry.weapons && equipped(entry.weapons)) {
   if (!Number.isInteger(level) || level < 1 || level > 40) {
     throw new RangeError("Level must be a whole number from 1 to 40.");
   }
   if (focus && (!entry.focus || !validFocus(focus))) throw new RangeError("Invalid focus.");
-  const exact = { ...entry.stats };
+  const exact = { ...entry.stats, move: equippedMove(entry.stats.move, weapon, entry.equipment) };
   for (const key of growingStats) {
     const total = (level - 1) * growthStep(key, focus);
     exact[key] = exactStat(entry.stats[key], total);
@@ -201,8 +203,10 @@ export function createUnits(config: Pick<BattleConfig, "units">, positions: Posi
     const { stats, exactSpeed } = statsAtLevel(entry, level, unit.stat_mods);
     const weapon = entry.weapons && equipped(entry.weapons);
     if (weapon) stats.range = weapon.range;
+    const learned = skills.map(id => structuredClone(skillsById.get(id)!));
     return {
       ...(weapon && { weapon }),
+      ...(entry.equipment && { equipment: [...entry.equipment] }),
       id: unit.id,
       attackType: weapon?.attack_type ?? attack_type ?? "physical",
       role,
@@ -214,8 +218,7 @@ export function createUnits(config: Pick<BattleConfig, "units">, positions: Posi
       behavior: unit.behavior,
       ...positions[unit.id],
       stats,
-      skills: skills.map(id => structuredClone(skillsById.get(id)!))
-        .filter(s => !weapon || !s.weapon || s.weapon === weapon.id),
+      ...equippedSkills(learned, weapon, entry.equipment),
       cooldowns: {},
       downed: false,
       downCount: 3,

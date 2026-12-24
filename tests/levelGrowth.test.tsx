@@ -33,7 +33,8 @@ test("the whole roster keeps its level 1 stats and never gains Move or Range", (
     const { stats } = entry;
     const baseStats = { ...stats };
     expect(statsAtLevel({ stats }, 1).stats).toEqual(baseStats);
-    expect(statsAtLevel(entry, 40).stats).toMatchObject({ move: baseStats.move, range: baseStats.range });
+    const move = entry.equipment || entry.weapons?.includes("staff") ? 3 : baseStats.move;
+    expect(statsAtLevel(entry, 40).stats).toMatchObject({ move, range: baseStats.range });
     expect(stats).toEqual(baseStats);
   }
   for (const entry of loadBattleIndex()) {

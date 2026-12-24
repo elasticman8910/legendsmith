@@ -4,7 +4,7 @@ import data from "../../data/promotions.json";
 import { statsAtLevel, type BattleState, type BattleUnit } from "../engine/core/battleState";
 import { growingStats, type PartyFocus } from "../engine/core/focus";
 import { loadRegistries } from "./registries";
-import { skillsById } from "./skillRegistry";
+import { equippedSkills, skillsById } from "./skillRegistry";
 
 const units = new Map(loadRegistries().roster.units.map(u => [u.id, u]));
 const rosterId = z.string().refine(id => units.has(id), "Unknown promotion class");
@@ -88,17 +88,18 @@ export function promotionWeapon(base: string[], rule?: ReturnType<typeof promoti
 export function promoteUnit(unit: BattleUnit, chosen: string[], choices: Record<string, string> = {}) {
   const rule = unit.faction === "ally" ? selectedPromotion(unit.rosterRef, chosen) : promotionFor(unit.rosterRef);
   if (!rule || !qualifies(rule.needs, unit.level, unit.stats) || unit.promotedLetters) return unit;
-  const base = units.get(unit.rosterRef)!.weapons;
+  const entry = units.get(unit.rosterRef)!;
+  const base = entry.weapons;
   const weapon = base && promotionWeapon(base, rule, choices[unit.rosterRef]);
-  const learned = [...unit.skills, ...rule.skills];
-  const unavailable = learned.filter(s => s.weapon && s.weapon !== weapon?.id);
+  const move = statsAtLevel(entry, unit.level, unit.statMods, undefined, weapon).stats.move;
+  const learned = [...unit.skills, ...(unit.unavailableSkills ?? []), ...rule.skills];
+  const { skills, unavailableSkills } = equippedSkills(learned, weapon, unit.equipment);
   return {
     ...unit,
-    ...(weapon && { weapon, attackType: weapon.attack_type, stats: { ...unit.stats, range: weapon.range } }),
+    ...(weapon && { weapon, attackType: weapon.attack_type, stats: { ...unit.stats, move, range: weapon.range } }),
     name: unit.name.replace(rule.original, rule.name),
     promotedLetters: rule.letters,
-    skills: learned.filter(s => !unavailable.includes(s)),
-    ...(rule.hybrid && unavailable.length && { unavailableSkills: unavailable }),
+    skills, unavailableSkills,
   };
 }
 

@@ -1,5 +1,5 @@
-import { drawIllusion } from "./iceArt";
-import { classLabel } from "./token";
+import { cornerSnowflake, frostedFloor } from "./iceArt";
+import { atIllusion } from "../core/ice";
 import { crosshair, drawAreaAim, drawAreaTargets } from "./areaArt";
 import { castingMoves } from "../core/actionReach";
 import type { Facing } from "../core/facing";
@@ -195,9 +195,16 @@ class BattleScene extends Phaser.Scene {
       confronting: focus.hold === "confront" ? { priorFacing: selected.facing } : undefined,
     } : undefined);
     if (focus?.kind === "approach" && selected?.movedFrom) atTile(ctx, selected.movedFrom, () => origin(ctx));
-    for (const u of state.units) if (u.illusion) drawIllusion(ctx, u, classLabel(u.rosterRef, u.name, u.promotedLetters) ?? u.name);
+    const occupiedIce: Tile[] = [];
+    for (const owner of state.units) {
+      if (!owner.illusion) continue;
+      const occupied = state.units.some(u => onBoard(u) && atIllusion(owner, u));
+      frostedFloor(ctx, owner.illusion, occupied);
+      if (occupied) occupiedIce.push(owner.illusion);
+    }
     this.motion.view.draw(ctx, this.notches, state, inspection, forming, marks.map(m => m.centre),
       directing ? focus.facing : undefined);
+    for (const square of occupiedIce) cornerSnowflake(ctx, square);
     for (const mark of marks) {
       const occupied = state.units.some(u => onBoard(u) && u.column === mark.centre.column && u.row === mark.centre.row);
       atTile(ctx, mark.centre, () => clock(ctx, mark, occupied));

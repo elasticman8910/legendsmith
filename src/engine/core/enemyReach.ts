@@ -22,8 +22,9 @@ export function enemyReach(state: BattleState): Tile[] {
         continue;
       }
       for (const origin of origins) {
-        for (const centre of areaCentres(origin, skill)) {
-          areaTiles(centre, skill.area, origin).forEach(add);
+        const caster = { ...origin, weapon: unit.weapon };
+        for (const centre of areaCentres(caster, skill)) {
+          areaTiles(centre, skill.area, caster).forEach(add);
         }
       }
     }

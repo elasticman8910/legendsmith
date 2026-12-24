@@ -1,6 +1,6 @@
 import { frontTiles, rearTiles } from "./facing";
 import type { BattleUnit, ImpactExtras, Tile } from "./battleState";
-import type { Skill } from "../../translate/skillRegistry";
+import { skillRules, type Skill } from "../../translate/skillRegistry";
 
 export function distance(a: Tile, b: Tile) {
   return Math.abs(a.column - b.column) + Math.abs(a.row - b.row);
@@ -100,9 +100,18 @@ export function extras(hit: ImpactExtras): ImpactExtras {
     ...(secondIceDamage && { secondIceDamage }), ...(chillHits && { chillHits }) };
 }
 
-function magicHit(source: BattleUnit, target: BattleUnit, bonus = 0) {
+function infusionShare(effect: "ice_illusion" | "elemental_shield") {
+  const infusion = skillRules.skills.find(s => s.effect.type === effect)?.infusion;
+  return (infusion?.percent ?? 100) / 100;
+}
+
+const iceShare = infusionShare("ice_illusion");
+const fireShare = infusionShare("elemental_shield");
+
+function magicHit(source: BattleUnit, target: BattleUnit, bonus = 0, share = 1) {
   const base = damageBeforeChannel(source, target, { type: "damage", magic: true, power: 0 });
-  return applyChannelPenalty(target, Math.round(base * (1 + bonus)));
+  const infused = Math.round(base * share);
+  return applyChannelPenalty(target, Math.round(infused * (1 + bonus)));
 }
 
 // The first Fire component spends all stacks. A stopped hit spends none.
@@ -112,7 +121,7 @@ function firstHit(user: BattleUnit, hit: BattleUnit, damage: number, contact: Sk
   const burnMelt = retaliates ? (user.chill ?? 0) * 50 : 0;
   const burn = retaliates ? magicHit(hit, user, burnMelt / 100) : undefined;
   const melt = !stopped && (fire || user.fireCharge) ? (hit.chill ?? 0) * 50 : 0;
-  const fireDamage = user.fireCharge && !stopped ? magicHit(user, hit, fire ? 0 : melt / 100) : undefined;
+  const fireDamage = user.fireCharge && !stopped ? magicHit(user, hit, fire ? 0 : melt / 100, fireShare) : undefined;
   if (stopped) damage = 0;
   const targetHpAfter = Math.max(0, hit.hp - damage - (fireDamage ?? 0));
   return { hit, damage, targetHpAfter, defeats: !targetHpAfter, friendly: hit.faction === user.faction,
@@ -165,7 +174,7 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
   if (attacker.iced && !first.stopped) {
     if (magic) first.chillHits = 1;
     else {
-      first.iceDamage = magicHit(attacker, target, bonus);
+      first.iceDamage = magicHit(attacker, target, bonus, iceShare);
       first.targetHpAfter = Math.max(0, first.targetHpAfter - first.iceDamage);
       first.defeats = !first.targetHpAfter;
     }
@@ -180,7 +189,8 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
   const secondDamage = strike(base);
   if (attacker.iced && magic) first.chillHits = (first.chillHits ?? 0) + 1;
   if (first.iceDamage) {
-    const ice = Math.round(strength * (attacker.stats.magic - effectiveResistance(target)));
+    const scaled = Math.round(strength * (attacker.stats.magic - effectiveResistance(target)));
+    const ice = Math.round(scaled * iceShare);
     if (ice > 0) first.secondIceDamage = applyChannelPenalty(target, Math.round(ice * (1 + bonus)));
   }
   const targetHpAfter = Math.max(0, first.targetHpAfter - secondDamage - (first.secondIceDamage ?? 0));

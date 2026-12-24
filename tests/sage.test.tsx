@@ -214,9 +214,9 @@ function icedDuel() {
 }
 
 test.each([
-  [false,false,9,18,6,12],
-  [true,false,14,27,9,18],
-  [false,true,5,18,3,12],
+  [false,false,9,9,6,6],
+  [true,false,14,14,9,9],
+  [false,true,5,9,3,6],
 ] as const)("iced second hit scales before Stealth %s and directional shield %s",
   (stealth, shield, physical, magic, second, ice) => {
     const {s,attacker,target} = icedDuel();
@@ -243,12 +243,12 @@ test("rounding to zero suppresses only the second magic amount, including in Lat
   Object.assign(target,{exactSpeed:14});
   target.stats.resistance = 27;
   const preview = previewAttack(s,attacker.id,target.id)!;
-  expect(preview).toMatchObject({damage:9,iceDamage:7,secondDamage:1});
+  expect(preview).toMatchObject({damage:9,iceDamage:4,secondDamage:1});
   expect(preview.secondIceDamage).toBeUndefined();
   const html = renderToStaticMarkup(<AttackPanel preview={preview} selected={attacker} focused={target} downed />);
   expect(html).toContain("1 physical");
   expect(html).not.toContain("0 magic");
   const result = attackUnit(s,target.id);
-  expect(latestEvent(result)).toMatch(/9 \+ 7 Ice and 1$/);
-  expect(get(result,target.id).hp).toBe(target.hp - 17);
+  expect(latestEvent(result)).toMatch(/9 \+ 4 Ice and 1$/);
+  expect(get(result,target.id).hp).toBe(target.hp - 14);
 });

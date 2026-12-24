@@ -103,14 +103,14 @@ An arcane burst marks the square. Latest reports the same effects, for example �
 
 Choose Skills → Ice Illusion → Confirm. The Trickster stays visible. Show the remaining Move and allow a move and an ordinary attack in either order. Disable Skills and Items. The second move uses normal taps, drag and Undo. Undo cannot cross the cast.
 
-- A pale, dashed crystal with the caster’s letters marks the floor. Tap it to read “Ice Illusion · Chills enemies that step here · Ends at <Trickster>'s next turn”. A legal move takes precedence on a reachable tile. Occupants remain selectable. The mark blocks neither movement nor shots.
-- A snowflake and “Iced weapon · Next attack” identify an iced weapon. Show physical and magic damage separately on each dagger hit. The second magic amount scales with Speed. Omit it when it rounds to zero and keep the physical amount. For example, show 9 physical + 18 magic followed by 6 physical + 12 magic, with 45 damage overall. Latest reports both strikes. Show “+1 Chill” for each staff hit that will land and the resulting status for a survivor. A stopped hit adds nothing.
+- Tint the whole illusion square pale ice blue with a dashed inset border. On empty ground show a translucent head and shoulders with a dashed outline and a snowflake on the chest. When occupied, keep the floor and replace the silhouette with a snowflake in the top left. Tap it to read “Ice Illusion · Chills enemies that step here · Ends at <Trickster>'s next turn”. A legal move takes precedence on a reachable tile. Occupants remain selectable. The mark blocks neither movement nor shots.
+- A snowflake and “Iced weapon · Next attack” identify an iced weapon. Show physical and magic damage separately on each dagger hit. Both magic amounts are halved and rounded before Stealth. Scale and round the second by Speed before halving. Omit it when it rounds to zero and keep the physical amount. For example, show 9 physical + 9 magic followed by 6 physical + 6 magic, with 30 damage overall. Latest reports both strikes. Show “+1 Chill” for each staff hit that will land and the resulting status for a survivor. A stopped hit adds nothing.
 - Show one to three ice pips and the matching line “Chilled · Move halved”, “Frostbound · Cannot move” or “Frozen · Cannot move or act”. Movement and Reach reflect the reduced allowance, including entry onto ice partway through a path. Disable a Frozen unit’s actions. End turn still passes its turn and advances pending spells.
 - Show “Melt +50%”, “Melt +100%” or “Melt +150%” on the affected hit row, including damage back from Elemental Shield. Use the same HP result as the confirmed action.
 
 ## Battlemage and Spellstrike
 
-A Battlemage (BM) keeps its chosen weapon for the fight. Show its original skill disabled with “Needs the sword” or “Needs the staff” when necessary. Spellstrike has cooldown 1. Mark only direct targets, up to four straight or exact diagonal steps away. A first double tap previews. Confirm or a second double tap on the aim square casts.
+A Battlemage (BM) keeps its chosen weapon for the fight. A Fighter starter on a staff sees Sweep disabled with “Needs the sword”. A Mage starter can always cast Flame Cross. Spellstrike has cooldown 1. Mark only direct targets, up to four straight or exact diagonal steps away. A first double tap previews. Confirm or a second double tap on the aim square casts.
 
 - Staff can aim at empty ground. Highlight the path in orange and keep the caster in place.
 - Sword marks eligible enemies with brackets. Show the chosen landing in gold and the other free orthogonal neighbours with dashed teal edges. On a held landing square, draw the landing outline inside the red dashed edge so both marks remain visible. Tap another landing to update the preview without casting. A held empty square can cut the path short. Show “Stopped by” with the holder’s name and mark the actual stop in gold.
@@ -118,6 +118,10 @@ A Battlemage (BM) keeps its chosen weapon for the fight. Show its original skill
 - Play the Fire burst before sliding to the landing and striking. Latest names the targets and both amounts where applicable.
 
 ## Equipped weapons
+
+Show Move after equipment and chill. List blocked skills in grey with their reason, even when every learned skill needs different gear. A Scout Trickster can hide with either weapon and keeps the attack bonus with a staff.
+
+Flame Cross shows “range 4” in the skill row and preview on a staff, and “adjacent squares” with a sword or daggers. For the short form, mark the four orthogonal neighbours on the board. A faded centre requires a move first and must be adjacent to the resulting casting position. Highlight the centre and its neighbours except the caster’s tile. Keep the usual ally warning, HP rows and ranged Elemental Shield result.
 
 In The Proving Ground show the equipped weapon beside Range in formation and battle, for example “Range 2 · Lance”. The token keeps its class letters and shows the weapon below them, including a curved axe or a pointed lance for a Slayer. Equipment cannot change here.
 
@@ -197,7 +201,7 @@ Use tab A of docs/ui/reference/battle-mechanics-mockup.html with the existing un
 - Mark all possible centres. Tap a tile to preview an orange area with a white crosshair on its centre. Bracket enemies in red and affected allies in amber.
 - Show the caster, skill, count and damage per unit. Mark falls and deaths. Use amber and “(yours)” for friendly hits. Empty areas say “Hits no one” and allow Confirm.
 - Tap or double-tap a new valid tile or unit to preview or re-aim a skill or item. A single tap on the preview does nothing. Confirm or a fresh double tap on that preview uses the action, including empty areas and friendly hits. Keep the caution Confirm style for friendly damage. Pair taps on the same tile less than 350 ms apart and consume the pair, so three quick taps from a new target only preview. These taps never start a wait or movement gesture. Self-use reads “on itself” or “on yourself” for You.
-- Keep the usual marks for current targets. Before moving, also show targets available from a legal stopping tile with the same marks at 45% opacity and a dashed outline. Enable the skill or item in its list even when only these targets are available. Include area centres and channels, excluding front shapes such as Sweep.
+- Keep the usual marks for current targets. Before moving, also show targets available from a legal stopping tile with the same marks at 45% opacity and a dashed outline. Enable the skill or item in its list even when only these targets are available. Include area centres and channels, excluding front shapes such as Sweep and Spellstrike paths.
 - A tap or double tap on a pale mark moves and previews. Prefer the greatest casting distance, then the fewest steps, lowest row and lowest column. Cancel restores the previous position and facing and returns to aiming the same skill or item.
 - Briefly flash an enemy’s area before applying the visible result. Skip this for reduced motion. Latest names the cast and hit count.
 

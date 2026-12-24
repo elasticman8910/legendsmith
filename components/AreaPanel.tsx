@@ -1,5 +1,5 @@
 import type { Skill } from "../src/translate/skillRegistry";
-import type { previewArea } from "../src/engine/core/area";
+import { crossReach, type previewArea } from "../src/engine/core/area";
 import { countdownText } from "./ChannelPanels";
 import { cooldownText } from "./BattleSkills";
 import { ShieldNote } from "./Shield";
@@ -31,9 +31,10 @@ export default function AreaPanel({ skill, preview }: {
       {preview.friendly && <div className="own-hit">Your units will be hit</div>}
     </div>;
   }
+  const reach = crossReach(skill, user.weapon);
   const facing = "event" in preview && preview.event.facing;
   return <div className="attack-preview area-preview" aria-live="polite">
-    <b>{facing ? useText(user.name, skill.name) + ", facing " + facing : castText(user.name, skill.name, hits.length)}</b>
+    <b>{facing ? useText(user.name, skill.name) + ", facing " + facing : castText(user.name, skill.name, hits.length)}{reach && " · " + reach}</b>
     {facing && !hits.length && <div>Hits no one</div>}
     <div>{hits.map(({ hit, friendly, damage, fireDamage, unshieldedDamage }) => {
       const after = result.units.find(u => u.id === hit.id)!;
