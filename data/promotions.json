@@ -90,6 +90,16 @@
       "base": "unit_class_mage", "variant": "unit_mage_speed", "hybrid": "trickster",
       "name": "Trickster", "letters": "TR", "weapons": ["daggers"], "skills": ["ice_illusion"],
       "needs": {"level": 10, "stats": [{"stat": "magic", "value": 33}, {"stat": "speed", "value": 11}]}
+    },
+    {
+      "base": "unit_class_mage", "variant": "unit_mage_speed", "hybrid": "sage",
+      "name": "Sage", "letters": "SG", "skills": ["dispel"],
+      "needs": {"level": 10, "stats": [{"stat": "magic", "value": 33}, {"stat": "resistance", "value": 11}]}
+    },
+    {
+      "base": "unit_acolyte", "variant": "unit_acolyte_magic", "hybrid": "sage",
+      "name": "Sage", "letters": "SG", "skills": ["dispel"],
+      "needs": {"level": 10, "stats": [{"stat": "resistance", "value": 16}, {"stat": "magic", "value": 28}]}
     }
   ]
 }

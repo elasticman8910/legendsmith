@@ -1,8 +1,11 @@
-import { canUseAction, leaveIllusion } from "./ice";
+import { canUseAction, leaveIllusion, atIllusion, breakIllusions } from "./ice";
+import { activeEffects } from "./status";
+import { onBoard } from "./resolution";
+import { tilesWithin } from "./area";
 import { pathTargets } from "./spellstrike";
 import { inventory } from "./carriedItems";
 import { itemsById, type Item } from "../../translate/itemRegistry";
-import { isInBattle, type BattleState, type BattleUnit } from "./battleState";
+import { isInBattle, type BattleState, type BattleUnit, type Tile } from "./battleState";
 import { attackOptions, dealDamage, distance, effectiveDefense, skillImpact, spendAction } from "./combat";
 import type { Skill } from "../../translate/skillRegistry";
 
@@ -20,11 +23,50 @@ export function fortifyBonus(user: BattleUnit, fraction: number, stat?: "resista
   return Math.round(own * fraction);
 }
 
+function ready(state: BattleState, user: BattleUnit, skill: Skill) {
+  return canUseAction(user) && !state.outcome && state.phase === user.faction && isInBattle(user)
+    && !user.channel && !user.silencePhases && !user.hasActed && !user.hasAttacked
+    && !Object.hasOwn(user.cooldowns, skill.id);
+}
+
+// The occupant and the floor are independent. Targeting a square bypasses Stealth and interception.
+export function dispelTargets(state: BattleState, user: BattleUnit, skill: Skill) {
+  if (skill.effect.type !== "dispel" || !user.skills.some(s => s.id === skill.id) || !ready(state, user, skill)) return [];
+  return tilesWithin(user, skill.range).flatMap(square => {
+    const target = state.units.find(u => onBoard(u) && distance(u, square) === 0);
+    const disposition = target?.faction === user.faction ? "harmful" : "helpful";
+    const effects = target ? activeEffects(target, disposition) : [];
+    const removed = effects.map(effect => effect.name);
+    if (state.units.some(u => atIllusion(u, square))) removed.push("Ice Illusion");
+    return removed.length ? [{ square, target, effects, removed }] : [];
+  });
+}
+
+export function previewDispel(state: BattleState, skillId: string, tile: Tile) {
+  const user = state.units.find(u => u.id === state.selectedUnitId);
+  const skill = user?.skills.find(s => s.id === skillId);
+  if (!user || !skill) return null;
+  const option = dispelTargets(state, user, skill).find(o => distance(o.square, tile) === 0);
+  if (!option) return null;
+  const { square, target, effects, removed } = option;
+  const units = state.units.map(u => {
+    if (u !== target || !effects.length) return u;
+    const cleared = { ...u };
+    for (const effect of effects) delete cleared[effect.field];
+    return cleared;
+  });
+  const event = { type: "dispel" as const, turn: state.turn, unitId: user.id, targetId: target?.id, square, removed };
+  const cleared = breakIllusions({ ...state, units, log: [...state.log, event] }, [square]);
+  return { skill, user, target, square, removed, result: spendAction(cleared, user.id, square, skill) };
+}
+
 export function skillOptions(state: BattleState, userId: string, skillId: string) {
   const user = state.units.find(unit => unit.id === userId);
   const skill = user?.skills.find(s => s.id === skillId);
-  if (!user || !canUseAction(user) || !skill || skill.effect.type === "backstab" || skill.end_turn || skill.area || state.phase !== user.faction || user.channel || user.silencePhases || state.outcome ||
-    !isInBattle(user) || user.hasActed || user.hasAttacked || Object.hasOwn(user.cooldowns, skillId)) return [];
+  if (!user || !skill || !ready(state, user, skill) || skill.effect.type === "backstab" || skill.end_turn || skill.area) return [];
+  if (skill.effect.type === "dispel") {
+    return dispelTargets(state, user, skill).flatMap(({ target }) => target ? [{ aimed: target, hit: target }] : []);
+  }
 
   if (skill.effect.type === "recovery" && user.recovery) return [];
   if (skill.effect.type === "aegis") return fortifyGroup(state, user).map(hit => ({ aimed: hit, hit }));
@@ -55,6 +97,7 @@ export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) 
     return turns === 0 ? "Ready next turn" : `Ready in ${turns + 1} turns`;
   }
   if (!canUseAction(user) || user.hasActed || user.hasAttacked) return "Already acted";
+  if (skill.effect.type === "dispel") return dispelTargets(state, user, skill).length ? "Ready" : "No target in range";
   if (skill.area?.shape === "path" && !pathTargets(state, user, skill).length) return "No target in range";
   if (skill.area || skillOptions(state, user.id, skill.id).length) return "Ready";
   if (skill.effect.type === "heal" && !("scale" in skill.effect) && isInBattle(user) && user.hp === user.maxHp) {
@@ -76,6 +119,10 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
   const { aimed, hit } = option;
   const effect = skill.effect;
   if (effect.type === "shield" || effect.type === "confront" || effect.type === "backstab") return null;
+  if (effect.type === "dispel") {
+    const preview = userId === state.selectedUnitId && previewDispel(state, skillId, aimed);
+    return preview ? { ...preview, aimed, hit, damage: 0, defeats: false, friendly: false, targetHpAfter: hit.hp } : null;
+  }
   if (effect.type === "ice_illusion") {
     const result = leaveIllusion(state, user, skill.id, skill.cooldown!);
     return { skill, user, aimed, hit, targetHpAfter: user.hp, damage: 0, defeats: false, friendly: false, result };

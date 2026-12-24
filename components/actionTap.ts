@@ -3,7 +3,7 @@ import { attackUnit } from "../src/engine/core/combat";
 import { canTarget } from "../src/engine/core/status";
 import { onBoard, type BattleState, type Tile } from "../src/engine/core/battleState";
 import { previewArea } from "../src/engine/core/area";
-import { previewItem, previewSkill } from "../src/engine/core/skills";
+import { previewDispel, previewItem, previewSkill } from "../src/engine/core/skills";
 import { castingMoves } from "../src/engine/core/actionReach";
 import { moveUnit, sameTile } from "../src/engine/core/movement";
 import { DOUBLE_TAP_MS, isDoubleTap, type GridTap } from "./gridTap";
@@ -47,6 +47,10 @@ export function confirmAction(state: BattleState, focus: ActionFocus): Result {
     if (standing) return { ...idle, focus: { ...focus, ask: standing.id } };
     return { ...idle, state: preview.result, focus: null };
   }
+  if (focus.square) {
+    const preview = previewDispel(state, focus.actionId, focus.square);
+    return preview ? { ...idle, state: preview.result, focus: null } : idle;
+  }
   const action = focus.kind === "item" ? previewItem : previewSkill;
   const preview = focus.id && action(state, focus.actionId, focus.id);
   return preview ? { ...idle, state: preview.result, focus: null } : idle;
@@ -59,7 +63,8 @@ export function actionTap(state: BattleState, focus: ActionFocus, tile: Tile & {
   const { time, ...position } = tile;
   const tap = time === undefined ? null : { ...position, time };
   const target = state.units.find(u => onBoard(u) && sameTile(u, tile));
-  const same = focus.kind === "area" ? !!focus.centre && sameTile(focus.centre, tile) : focus.id === target?.id;
+  const square = focus.kind === "area" ? focus.centre : focus.square;
+  const same = square ? sameTile(square, tile) : focus.id === target?.id;
   const { confirm, previousTap } = targetGesture(same, tap, previous);
   if (confirm) return confirmAction(state, focus);
   if (same) return { state, focus, previousTap };
@@ -69,6 +74,10 @@ export function actionTap(state: BattleState, focus: ActionFocus, tile: Tile & {
     if (skill?.area?.shape === "path" && pathPlan(state, user, skill, focus.centre, position)?.landing) {
       return { state, focus: { ...focus, landing: position }, previousTap: null };
     }
+  }
+  if (focus.kind === "skill" && user.skills.some(s => s.id === focus.actionId && s.effect.type === "dispel")) {
+    const preview = previewDispel(state, focus.actionId, position);
+    return { state, focus: { ...focus, square: preview?.square }, previousTap };
   }
   const move = castingMoves(state, focus.actionId, focus.kind === "item").find(m => sameTile(m.target, tile));
   if (move) {

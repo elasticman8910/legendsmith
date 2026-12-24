@@ -115,6 +115,7 @@ export type CastEvent = {
 };
 type BattleEvent =
   | ChannelEvent | StatusEvent
+  | { type: "dispel"; turn: number; unitId: string; targetId?: string; square: Tile; removed: string[] }
   | CastEvent
   | AttackEvent
   | { type: "item"; turn: number; unitId: string; targetId: string; hpAfter: number; itemId: string }

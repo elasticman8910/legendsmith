@@ -17,7 +17,7 @@ const party = defaultTicks(base);
 type Square = [number, number];
 // Act in order. A square target is Sweep or Flame Cross. The optional last square is the move before acting.
 type Action = [unit: string, target: string | Square, move?: Square];
-type Route = { hybrid?: "knight" | "sentinel" | "paladin" | "runeknight" | "battlemage" | "trickster"; idle?: number; enemies?: string[]; monk?: boolean; level: number; formation: Square[]; turns: Action[][] };
+type Route = { hybrid?: "knight" | "sentinel" | "paladin" | "runeknight" | "battlemage" | "trickster" | "sage"; idle?: number; enemies?: string[]; monk?: boolean; level: number; formation: Square[]; turns: Action[][] };
 
 const routes: Route[] = [
   { level: 1, formation: [[2, 8], [4, 8], [6, 8], [5, 9]], turns: [
@@ -211,6 +211,17 @@ const routes: Route[] = [
     [["guard", "revive mage", [2, 5]], ["fighter", "enemy_scout", [3, 3]], ["mage", "enemy_scout", [4, 5]], ["scout", "ice enemy_monk", [7, 3]]],
     [["mage", [6, 4], [4, 6]], ["guard", "fortify"], ["fighter", "cut enemy_guard", [6, 4]], ["scout", "enemy_guard", [7, 5]]],
     [["scout", "ice enemy_monk", [8, 3]], ["fighter", "enemy_monk", [8, 5]]],
+    [["mage", "enemy_monk", [4, 5]]],
+  ] },
+  { hybrid: "sage", level: 10, formation: [[7, 9], [3, 9], [3, 8], [4, 9]], turns: [
+    [],
+    [["guard", "fortify"], ["mage", "dispel enemy_scout", [4, 7]], ["scout", "enemy_scout", [4, 4]]],
+    [["mage", [4, 2], [4, 6]], ["fighter", "cut enemy_scout", [5, 8]], ["scout", "enemy_mage", [4, 2]], ["guard", "enemy_scout", [3, 8]]],
+    [["scout", "enemy_mage", [5, 4]], ["guard", "revive mage", [4, 7]], ["fighter", "enemy_scout", [7, 8]], ["mage", "enemy_fighter", [6, 5]]],
+    [["fighter", "cut enemy_fighter", [5, 6]], ["mage", [7, 2], [7, 5]]],
+    [["fighter", "revive scout", [5, 3]], ["guard", "fortify"], ["scout", "enemy_guard", [7, 3]], ["mage", "enemy_guard"]],
+    [["mage", "enemy_monk", [7, 6]], ["scout", "enemy_monk", [5, 5]], ["guard", "enemy_monk", [6, 6]], ["fighter", "cut enemy_monk", [7, 5]]],
+    [["mage", [6, 4], [7, 3]], ["scout", "enemy_monk", [6, 4]]],
   ] },
 ];
 
@@ -236,6 +247,9 @@ function act(state: BattleState, [id, target, move]: Action) {
   let next: BattleState;
   if (typeof target !== "string") {
     next = castArea(state, id, id === "fighter" ? "sweep" : "flame_cross", { column: target[0], row: target[1] });
+  } else if (target.startsWith("dispel ")) {
+    next = useSkill(state, "dispel", target.slice(7));
+    expect(next.log.at(-1)).toMatchObject({ type: "dispel", removed: ["Stealth"] });
   } else if (target.startsWith("ice ")) {
     const cast = useSkill(state, "ice_illusion", id);
     expect(cast.units.find(u => u.id === id)?.iced).toBe(true);
@@ -292,6 +306,7 @@ test.each(routes)("winning route $level $hybrid (Monk instead of Mage: $monk) $e
   const slots = Object.fromEntries(team.map(id => [id, [null, null]])) as import("../src/engine/core/carriedItems").Loadout;
   for (const id of carriers) slots[id][slots[id].indexOf(null)] = "smelling_salts";
   const focus: import("../src/engine/core/focus").PartyFocus = hybrid === "knight" ? { unit_fighter: ["attack", "defense"] as const }
+    : hybrid === "sage" ? { unit_class_mage: ["magic", "resistance"] as const }
     : hybrid === "trickster" ? { unit_scout: ["speed", "magic"] as const }
     : hybrid === "battlemage" ? { unit_fighter: ["attack", "magic"] as const }
     : hybrid === "paladin" ? { unit_guard: ["defense", "resistance"] as const }
@@ -300,7 +315,10 @@ test.each(routes)("winning route $level $hybrid (Monk instead of Mage: $monk) $e
   const choices = promoted.map(id => Object.hasOwn(focus, id) ? id + ":" + hybrid : id);
   const initial = fieldLineup(base, 4, team, level, focus, choices, {}, enemy, hybrid ? undefined : slots);
   const fighterHybrid = hybrid === "knight" || hybrid === "battlemage";
-  if (hybrid) expect(initial.units[fighterHybrid ? 0 : hybrid === "trickster" ? 2 : 1].name).toBe(hybrid[0].toUpperCase() + hybrid.slice(1));
+  if (hybrid) {
+    const member = initial.units.find(u => u.faction === "ally" && Object.hasOwn(focus, u.rosterRef))!;
+    expect(member.name).toBe(hybrid[0].toUpperCase() + hybrid.slice(1));
+  }
   for (const unit of initial.units.filter(u => u.rosterRef === "unit_fighter")) {
     expect(unit.weapon?.id).toBe(level >= 10 && !(fighterHybrid && unit.faction === "ally") ? "axe" : "sword");
   }

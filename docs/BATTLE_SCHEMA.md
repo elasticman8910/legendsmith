@@ -209,6 +209,8 @@ Place enemies in test party order with the ordinary centred placement. Retain th
 | Mage | Battlemage (BM) | Level 10, Magic 33, Attack 28 | Spellstrike and sword access |
 | Scout | Trickster (TR) | Level 10, Speed 16, Magic 28 | Ice Illusion and staff access |
 | Mage | Trickster (TR) | Level 10, Magic 33, Speed 11 | Ice Illusion and dagger access |
+| Mage | Sage (SG) | Level 10, Magic 33, Resistance 11 | Dispel |
+| Acolyte | Sage (SG) | Level 10, Resistance 16, Magic 28 | Dispel |
 
 The lineup preference’s `promotions` list defaults to empty and includes unselected members. A bare roster ID still means the pure promotion. A hybrid uses `<roster ID>:<hybrid>`, for example `unit_guard:sentinel`, `unit_guard:paladin` or `unit_class_mage:runeknight`. Keep only the first eligible choice per unit. Recheck on load and every level or focus change. Players choose explicitly, including after regaining eligibility. Enemies automatically take only their pure promotion.
 
@@ -298,7 +300,7 @@ or they will drift apart.
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` (1.11) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.1) — unique id, name, single-line description, range and heal or revive effect. All four items have range one. Healing Tonic uses `{"type":"heal","fraction":0.3}`. A heal fraction must be positive and at most one. Multiply by target maximum HP, round halves up and cap at full HP. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.17) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Only passive Backstab omits cooldown. Optional `element` accepts `"fire"` or `"ice"`. Flame Cross, both Firestorms and Spellstrike deal Fire. Ice Illusion grants the ice attack for the equipped weapon.
+- `data/skills_registry.json` (1.18) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Only passive Backstab omits cooldown. Optional `element` accepts `"fire"` or `"ice"`. Flame Cross, both Firestorms and Spellstrike deal Fire. Ice Illusion grants the ice attack for the equipped weapon.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -362,6 +364,7 @@ the effect to the actual hit unit and resolve goals just as for attacks.
 | `backstab` | Positive additive `bonus` | Backstab, 0.5, passive |
 | `recovery` | `fraction` above zero through one of maximum HP | Monk and Defense Monk use `recovery` with 0.2, cooldown 0 |
 | `ice_illusion` | Leave a floor mark and ice the next ordinary attack | Trickster on either weapon, cooldown 1 |
+| `dispel` | Clear tagged effects on one square and remove ice illusions there | Sage, range 3 including self, cooldown 1 |
 | `stealth` | Positive `bonus` applied to each ordinary hit | Scout and Attack Scout use `stealth` with 0.5, cooldown 1 |
 | `revive` | `fraction` above zero through one of a downed ally's max HP, rounded to nearest integer with halves up and a minimum of 1 | Every original ally has Field Dressing at 25%, range 1, cooldown 1 |
 
@@ -408,6 +411,15 @@ Weapons and damaging skills declare `contact`. A staff, spells and arrow skills 
 - An unspent shield expires at the start of the next own phase and grants one Fire charge. The charge persists until an attack or skill deals damage. It adds a separate magic hit per damaged unit on the first strike only. Healing, items, empty casts and fully stopped hits leave the charge available. Charges never stack. The extra magic damage does not trigger another reaction.
 - The engine passes optional `stopped`, `burn` and `fireDamage` values from impact calculation to internal attack events and area hits. The summary format stays unchanged. Enemies score actual damage minus the burn. They reject a lethal burn unless the strike also downs the protected target.
 
+### Sage and Dispel
+
+The Proving Ground uses the existing hybrid keys such as `unit_class_mage:sage` and `unit_acolyte:sage`. Both variants qualify like their starters. Retain the staff, stats and Flame Cross or Mend respectively. Only players choose hybrids.
+
+- `dispel` targets a square within three orthogonal steps. The caster’s tile counts. Ignore interception and Stealth. Only offer squares with something removable.
+- Status definitions in `status.ts` carry a field, a display name and a disposition. Clear `harmful` effects on the caster’s side (Silence, Sunder and any level of chill) and `helpful` ones on opponents (Fortify, Sanctuary, Aegis, Elemental Shield, Fire charge, iced weapon and Stealth in either phase). Resolve the ground separately. Clear every ice illusion there, even on an occupied square.
+- Dispel spends the action and starts cooldown 1. It causes no damage, consumes no Fire charge and triggers no shield reaction. Removing a restriction restores access to remaining actions without granting another turn. Stances, channels, vulnerability, cooldowns, down state, down count and base stats stay intact.
+- The internal `dispel` event records `turn`, `unitId`, `square`, optional `targetId` and the `removed` names. The preview and event share that list. The outbound battle summary stays unchanged.
+
 ### Trickster and Ice Illusion
 
 The Proving Ground stores a Trickster promotion by origin, for example `unit_scout:trickster`, with the weapon in the existing per-unit map. Variants inherit the same offer. Scouts keep daggers by default and need them for Stealth. Mages keep staves by default and need them for Flame Cross. Either can equip the other weapon. Enemies still promote only to pure classes.
@@ -415,7 +427,7 @@ The Proving Ground stores a Trickster promotion by origin, for example `unit_sco
 - `ice_illusion` is a range-zero skill with cooldown 1. Before using the action the caster may leave an `illusion` tile at its current position and gain an `iced` weapon. This commits the cast. Only one ordinary attack and one move remain, in either order. Deduct steps actually walked, including dragged detours. The move can be undone, passes through opponents and still stops at opposing held squares. End on an empty tile.
 - An illusion has no occupancy or interception. Any damaging attack or skill striking its square removes it, including an area hit on empty ground. An opponent can attack a vacant illusion directly, removing only the mark. Enemy AI does this only if it cannot damage a player unit. The caster falling or beginning its next turn also removes the mark.
 - Allied Tricksters gain ice on entry. Opposing walkers gain one chill per mark on entry. Recalculate the limit for the entire route at each step. Entry itself is allowed even beyond the new limit. Movement, inspection, Reach and enemy planning use the same search, including paths around the ice.
-- Ice expires on the next ordinary attack or the start of the unit's next turn. Each dagger hit adds a separate Magic hit against Resistance. Apply Stealth to both amounts and directional shielding only to physical damage. A staff adds one stack per hit that lands. Elemental Shield still retaliates against daggers and stops one staff hit.
+- Ice expires on the next ordinary attack or the start of the unit's next turn. The first iced dagger hit adds a separate normal Magic hit against Resistance. For an existing second physical hit, round `secondHitStrength × (Magic − effective Resistance)` halves up. Omit the second magic amount when it is zero or negative. Apply Stealth after rounding and directional shielding only to physical damage. A staff adds one stack per hit that lands. Elemental Shield still retaliates against daggers and stops one staff hit.
 - `chill` caps at three. Chilled halves Move rounded down with minimum 1. Frostbound has zero Move. Frozen has zero Move and no actions. Falling or completing the turn clears all stacks. End turn completes skipped units in order. They remain standing for channel countdowns, including the caster deadline.
 - Melt increases the first landed Fire component by 50% per stack, rounds halves up and clears the stacks. Apply channel vulnerability afterwards. This includes friendly hits, Elemental Shield retaliation and Fire charges. A stopped Fire component cannot melt. Attack feedback can carry `iceDamage`, `secondIceDamage`, `chillHits`, `melt` and `burnMelt` for the affected hits.
 
@@ -479,7 +491,7 @@ A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a
 
 ### Skill presentation
 
-The 1.17 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
+The 1.18 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
 
 For an example, add this object to the registry’s `skills` array to define a single-target magic skill using the existing damage and targeting rules. Give its id to a unit in the roster to make it available. The scene finds the skill by the event name among that unit’s skills, so give it a distinct name within the unit’s list.
 

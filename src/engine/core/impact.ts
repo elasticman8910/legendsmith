@@ -179,7 +179,10 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
   if (base <= 0) return first;
   const secondDamage = strike(base);
   if (attacker.iced && magic) first.chillHits = (first.chillHits ?? 0) + 1;
-  if (first.iceDamage) first.secondIceDamage = first.iceDamage;
+  if (first.iceDamage) {
+    const ice = Math.round(strength * (attacker.stats.magic - effectiveResistance(target)));
+    if (ice > 0) first.secondIceDamage = applyChannelPenalty(target, Math.round(ice * (1 + bonus)));
+  }
   const targetHpAfter = Math.max(0, first.targetHpAfter - secondDamage - (first.secondIceDamage ?? 0));
   return { ...first, secondDamage, targetHpAfter, defeats: targetHpAfter === 0 };
 }

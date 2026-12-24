@@ -51,6 +51,11 @@ export function starts(before: BattleState, after: BattleState) {
 }
 
 export function eventClip(before: BattleState, after: BattleState, event: Event): Clip | null {
+  if (event.type === "dispel") {
+    const user = after.units.find(u => u.id === event.unitId)!;
+    const skill = user.skills.find(s => s.effect.type === event.type);
+    return { user, event, presentation: lookup(skill?.id), centre: event.square, tiles: [event.square] };
+  }
   if (event.type !== "cast" && event.type !== "attack" && event.type !== "heal" &&
       event.type !== "revive" && event.type !== "item" && event.type !== "recovered") return null;
   if (event.type === "attack" && !event.skill) return null;

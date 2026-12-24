@@ -7,6 +7,11 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
   const event = state.log.at(state.log.at(-1)?.type === "outcome" ? -2 : -1);
   if (!event || event.type === "outcome") return null;
   const name = (id: string) => label(state.units.find(unit => unit.id === id)!.name);
+  if (event.type === "dispel") {
+    const target = event.targetId ? objectName(name(event.targetId))
+      : `square (${event.square.column + 1}, ${event.square.row + 1})`;
+    return name(event.unitId) + " dispelled " + event.removed.join(", ") + " from " + target;
+  }
   // An impact can be followed by a fall or the end of the battle.
   for (let i = state.log.length - 1; i >= 0; i--) {
     const entry = state.log[i];
@@ -55,7 +60,7 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
     const hits = [...damage].reverse().map(([id, amount]) => objectName(name(id)) + " for " + amount);
     return name(attackerId) + " hit " + hits.join(" and ") + (thrustBurn ? " · took " + thrustBurn + " back" : "");
   }
-  if (attackerId && thrustBurn) return name(attackerId) + " took " + thrustBurn + " back";
+  if (attackerId && thrustBurn && !(event.type === "attack" && event.iceDamage)) return name(attackerId) + " took " + thrustBurn + " back";
   // Keep the cast visible through the exits and deaths it resolved.
   for (let i = state.log.length - 1; i >= 0; i--) {
     const entry = state.log[i];
@@ -99,8 +104,10 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
   const subject = event.aimedId ? shot(attacker, name(event.aimedId)) : attacker;
   const target = objectName(name(event.targetId));
   if (event.iceDamage) {
-    const again = event.secondIceDamage ? ` and ${event.secondDamage} + ${event.secondIceDamage} Ice` : "";
-    return `${subject} hit ${target} for ${event.damage} + ${event.iceDamage} Ice${again}`;
+    const ice = event.secondIceDamage ? ` + ${event.secondIceDamage} Ice` : "";
+    const again = event.secondDamage ? ` and ${event.secondDamage}${ice}` : "";
+    const burn = event.burn ? ` · took ${event.burn} back` : "";
+    return `${subject} hit ${target} for ${event.damage} + ${event.iceDamage} Ice${again}${burn}`;
   }
   if (event.pushed !== undefined && event.skill) {
     const fall = event.downCount ? " · down count " + event.downCount : event.defeated ? " · defeated" : "";
