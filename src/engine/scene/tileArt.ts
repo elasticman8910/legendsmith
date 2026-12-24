@@ -2,6 +2,7 @@ import { frontTiles, heldTiles, faceToward, type Facing } from "../core/facing";
 import { tilesWithin } from "../core/area";
 import type Phaser from "phaser";
 import type { BattleUnit, BattleState, Tile } from "../core/battleState";
+import { crossingGains } from "../core/ice";
 import { stepAccess } from "../core/reachability";
 
 import { squareToScreen, tileSize } from "./projection";
@@ -38,6 +39,15 @@ export function drawRoute(ctx: Context, layer: Phaser.GameObjects.Graphics, stat
       }
     });
   }
+  for (const [enemy, amount] of crossingGains(state, unit, route)) atTile(ctx, enemy, () => {
+    ctx.fillStyle = "#0b3049";
+    const top = enemy.row ? -14 : 0;
+    ctx.fillRect(2, top, 62, 44);
+    ctx.fillStyle = "#91f4ff";
+    ctx.font = "bold 46px system-ui";
+    ctx.textAlign = "center";
+    ctx.fillText("+" + amount, 33, top + 37, 59);
+  });
   const facing = faceToward(route.at(-2)!, destination);
   drawNotch(layer, { facing, downed: false }, destination, false);
 }

@@ -100,7 +100,7 @@ Each unit has a runtime `facing` of `up` (toward row 0), `down`, `left` or `righ
 
 - At battle start, after any reveal, face the nearest standing opponent by column plus row distance. Break ties in unit order. Turn along the larger axis, vertically on a tie. With no opponent, allies face up and enemies down.
 - Taps, double taps, approaches and enemy moves take a shortest legal route. From the destination, count each standing opponent in one direction along the larger axis, vertically on a tie. Face the largest group. Break ties by the nearest member’s column plus row distance, then by up, down, left, right. With no standing opponents, face along the last step.
-- An ally can instead follow a drawn route of up to Move orthogonal steps. Use normal passage rules, including allies, downed units and passing through opponents after Stealth. Revisiting a tile trims the route to that point. A valid release on the final empty tile moves the unit and faces it along the final step. Both ways of moving use the same action, automatic Wait and Undo rules. Undo restores position and facing.
+- An ally can instead follow a drawn route of up to Move orthogonal steps. Use normal passage rules, including allies, downed units and passing through opponents after Stealth. Revisiting a tile trims the route to that point except during a Chill Step pass-through move. A valid release on the final empty tile moves the unit and faces it along the final step. Both ways of moving use the same action, automatic Wait and Undo rules. Undo restores position and facing.
 - Attacks, skills and items face the aimed unit or tile at use time, even on interception. Use the larger axis and keep the current axis on exact diagonals. Self-use, waiting, taking a hit, being pushed or receiving an effect preserve facing. Sweep uses the front tiles for its arc. Raise Shield protects against physical hits arriving through those tiles.
 
 ### Team turns
@@ -314,7 +314,7 @@ or they will drift apart.
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` (1.12) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.1) — unique id, name, single-line description, range and heal or revive effect. All four items have range one. Healing Tonic uses `{"type":"heal","fraction":0.3}`. A heal fraction must be positive and at most one. Multiply by target maximum HP, round halves up and cap at full HP. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.23) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon, Flare and Ice Spike omit cooldown. Optional `element` accepts `"fire"` or `"ice"`. Flame Cross, both Firestorms, Flare and Spellstrike deal Fire. Ice Spike deals Ice. Ice Illusion grants the ice attack for the equipped weapon.
+- `data/skills_registry.json` (1.24) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon, Flare and Ice Spike omit cooldown. Optional `element` accepts `"fire"` or `"ice"`. Flame Cross, both Firestorms, Flare and Spellstrike deal Fire. Ice Spike and Frost Shards deal Ice. Ice Illusion grants the ice attack for the equipped weapon.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -375,6 +375,8 @@ the effect to the actual hit unit and resolve goals just as for attacks.
 | `confront` | Range 0 and `end_turn: true` | Sentinel, cooldown 0 |
 | `fortify` | With `stat: "resistance"`, a positive Resistance fraction up to one | Sanctuary, fraction 0.5, cooldown 1 |
 | `fortify` | Positive Defense `fraction` up to one | Fortify, fraction 0.5, cooldown 1 |
+| `arcane_edge` | Positive additive `bonus` | Battlemage passive, 0.25 |
+| `chill_step` | No parameters | Trickster passive, one stack per crossing |
 | `retaliate` | Positive additive `bonus` | Knight passive, 0.25 |
 | `devotion` | Positive `fraction` up to 1 | Paladin passive, 0.5 of personal Resistance as a percentage |
 | `hold_fast` | No parameters | Sentinel passive, once per battle |
@@ -479,6 +481,10 @@ The Proving Ground uses the existing hybrid keys such as `unit_class_mage:sage` 
 
 The Proving Ground stores a Trickster promotion by origin, for example `unit_scout:trickster`, with the weapon in the existing per-unit map. Variants inherit the same offer. Scouts start with daggers and retain Stealth on a staff, including its attack bonus after hiding. Mages start with staves and retain Flame Cross on daggers. Either can equip the other weapon. Enemies still promote only to pure classes.
 
+- Level 16 grants `chill_step`. Only a move already allowed through opponents by Ice Illusion or Stealth can revisit squares in a drawn route. Each orthogonal visit costs one step, even returning to the vacated start. The endpoint must be free. Hold the Line and Confront still stop movement. Automatic paths use the usual shortest route.
+- Count each visit to a standing opponent on the actual route, including hidden enemies without revealing them. Apply one chill per visit up to three. The internal `chill_step` log records the mover, turn, whether the move followed Ice Illusion and actual gains by target. Undo reverses only that move's gains and log entry.
+- Level 19 grants `frost_shards`, a ranged Ice spell with cooldown 2 and `{"shape":"spike","staff_reach":true}`. Use range 4 with a staff or the four adjacent centres otherwise. Use the Archmage's unit or area countdown, cancellation, vulnerability, deadline and enemy reactions. Store the direction at cast time along the longer axis, vertical on a tie and up for the caster's tile. A followed centre moves without rotating the pattern.
+- At release strike the centre and the two diagonally beyond it, dropping off-board tiles. Clear illusions there. Deal 75% of each ordinary magic hit rounded half up and add one chill per landed hit, including allies. An Elemental Shield stops both effects on that unit.
 - `ice_illusion` is a range-zero skill with cooldown 1. Before using the action the caster may leave an `illusion` tile at its current position and gain an `iced` weapon. This commits the cast. Only one ordinary attack and one move remain, in either order. Deduct steps actually walked, including dragged detours. The move can be undone, passes through opponents and still stops at opposing held squares. End on an empty tile.
 - An illusion has no occupancy or interception. Any damaging attack or skill striking its square removes it, including an area hit on empty ground. An opponent can attack a vacant illusion directly, removing only the mark. Enemy AI does this only if it cannot damage a player unit. The caster falling or beginning its next turn also removes the mark.
 - Allied Tricksters gain ice on entry. Opposing walkers gain one chill per mark on entry. Recalculate the limit for the entire route at each step. Entry itself is allowed even beyond the new limit. Movement, inspection, Reach and enemy planning use the same search, including paths around the ice.
@@ -487,6 +493,10 @@ The Proving Ground stores a Trickster promotion by origin, for example `unit_sco
 - Melt increases the first landed Fire component by 50% per stack, rounds halves up and clears the stacks. Apply channel vulnerability afterwards. This includes friendly hits, Elemental Shield retaliation and Fire charges. A stopped Fire component cannot melt. Attack feedback can carry `iceDamage`, `secondIceDamage`, `chillHits`, `melt` and `burnMelt` for the affected hits.
 
 ### Battlemage and Spellstrike
+
+At level 16, `arcane_edge` keeps independent `weapon` and `spell` marks on the Battlemage. Ordinary attacks with either weapon, Sweep and the sword part of Spellstrike use the weapon mark. Flame Cross and either Spellstrike's Fire use the spell mark. Each adds 0.25 to other damage bonuses before rounding on every affected hit, including a second hit, allies and all area targets.
+
+Spend the applicable marks from the start of the action. On resolution, even with zero damage, weapon actions prime spell and spell actions prime weapon. Sword Spellstrike primes both for the next action. Marks persist through movement, items, stances and Wait. Falling clears both. Level 19 has no grant.
 
 Only allies in The Proving Ground can choose Battlemage. Spellstrike (`spellstrike`) is instant ranged magic with power 0, range 4, cooldown 1 and area `{"shape":"path","charge_weapon":"sword"}`. The caster spends its action and cannot undo it. There is no Speed hit.
 
@@ -519,7 +529,7 @@ A damage skill may add one of these strict `area` objects alongside its `effect`
 
 - `{"shape":"front"}` requires an instant skill at range 1. Aim at an on-board orthogonal neighbour. Turn toward it and hit the three front tiles, including hidden units. Fighter and Speed Fighter use `sweep` with physical fraction 0.75 and cooldown 0, ready again next turn.
 - `{"shape":"path","charge_weapon":"sword"}` requires instant ranged magic. See Battlemage and Spellstrike above.
-- `{"shape":"cross"}` covers the centre and the four orthogonal neighbours. Flame Cross alone sets `"staff_reach":true` inside this object. A staff keeps the full range of 4. With another equipped weapon, require an orthogonally adjacent centre and omit the caster’s square from both the preview and the resolved area. The spell remains ranged.
+- `{"shape":"cross"}` covers the centre and the four orthogonal neighbours. Flame Cross sets `"staff_reach":true` inside this object. A staff keeps the full range of 4. With another equipped weapon, require an orthogonally adjacent centre and omit the caster’s square from both the preview and the resolved area. The spell remains ranged.
 - `{"shape":"radius","size":2}` covers tiles whose column and row distances sum to at most two (13 tiles away from edges, including the centre). Size is a positive integer.
 
 Clip to the board. A standard cross or radius accepts any centre within range, including an empty tile or the caster’s tile. Ignore sight and interception. Apply the skill’s damage effect to every standing unit in the shape, including the caster. With friendly fire off, skip the caster’s whole side. Ignore downed units. Record one cast with hits ordered by row then column. Apply all HP changes together before resolving exits, deaths and objectives once. The summary uses the existing fate and key event fields. The cast spends the usual action and cooldown even when it hits nobody.
@@ -546,7 +556,7 @@ A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a
 
 ### Skill presentation
 
-The 1.23 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
+The 1.24 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
 
 For an example, add this object to the registry’s `skills` array to define a single-target magic skill using the existing damage and targeting rules. Give its id to a unit in the roster to make it available. The scene finds the skill by the event name among that unit’s skills, so give it a distinct name within the unit’s list.
 

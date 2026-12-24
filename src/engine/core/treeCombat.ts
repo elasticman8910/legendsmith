@@ -1,3 +1,5 @@
+import type { Skill } from "../../translate/skillRegistry";
+import type { Item } from "../../translate/itemRegistry";
 import type { BattleUnit } from "./battleState";
 
 export function retaliate(user: BattleUnit, target: BattleUnit) {
@@ -33,4 +35,16 @@ export function withoutGuard(unit: BattleUnit) {
   delete copy.aegis;
   delete copy.aegisSources;
   return copy;
+}
+
+// Only update after the entire action. Both halves of a charge read the old marks.
+export function primeEdge(user: BattleUnit, action?: Skill | Item) {
+  const edge = user.skills.find(s => s.effect.type === "arcane_edge")?.effect;
+  if (!user.hp || edge?.type !== "arcane_edge") return {};
+  const area = action && "area" in action ? action.area : undefined;
+  const spell = area?.shape === "cross" || area?.shape === "path";
+  const weapon = !action || area?.shape === "front" ||
+    (area?.shape === "path" && area.charge_weapon === user.weapon?.id);
+  if (!spell && !weapon) return {};
+  return { edge: { ...(spell && { weapon: edge.bonus }), ...(weapon && { spell: edge.bonus }) } };
 }

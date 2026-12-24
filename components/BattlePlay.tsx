@@ -114,7 +114,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   const finished = state?.phase === "ally" && !state.outcome && allAlliesFinished(state);
   const event = state?.log.at(state.outcome ? -2 : -1);
   const actorId = event?.type === "cast" ? event.casterId : event?.type === "attack" ? event.attackerId
-    : event?.type === "devotion" || event?.type === "summon" || event?.type === "vanish" || event?.type === "dispel" || event?.type === "stealth" || event?.type === "recovery" || event?.type === "recovered"
+    : event?.type === "chill_step" || event?.type === "devotion" || event?.type === "summon" || event?.type === "vanish" || event?.type === "dispel" || event?.type === "stealth" || event?.type === "recovery" || event?.type === "recovered"
     || event?.type === "fled" || (event?.type === "heal" && event.healed !== undefined) ? event.unitId : null;
   const actor = state?.units.find(unit => unit.id === actorId);
   function apply(next: BattleState | null) {
@@ -257,7 +257,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
             ) : (
               <>
                 {direction && selected ? <ShieldAim hold={hold} unit={selected} facing={direction} /> : ask && area && focus?.kind === "area" ? (
-                  <TargetBox focus={focus} skill={area} unit={ask} choose={choice => updateAction(confirmAction(state, choice))}
+                  <TargetBox caster={selected!} focus={focus} skill={area} unit={ask} choose={choice => updateAction(confirmAction(state, choice))}
                     cancel={() => focus.beforeMove ? updateAction(cancelAction(state, focus)) : setFocus({ ...focus, ask: undefined, centre: null })} />
                 ) : approach && selected && focused && preview ? (
                   <ApproachBox rule={state.rules.defeat_rule} user={selected} target={focused} preview={preview}

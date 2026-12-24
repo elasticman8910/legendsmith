@@ -1,4 +1,4 @@
-import { iceOnRoute, moveLeft } from "./ice";
+import { chillCrossings, chillStepActive, iceOnRoute, moveLeft, undoCrossings } from "./ice";
 import { inventory } from "./carriedItems";
 import { canUndoChannel, endChannel } from "./channel";
 import { dispelTargets, itemOptions, skillOptions, skillStatus } from "./skills";
@@ -38,7 +38,7 @@ function applyMove(state: BattleState, unit: BattleUnit, route: Tile[], facing: 
     ...unit, ...iceOnRoute(state, unit, route), column, row, hasMoved: true, facing, facingBeforeMove: unit.facing,
     movedFrom: { column: unit.column, row: unit.row },
   };
-  const moved = replaceUnit(state, walker);
+  const moved = chillCrossings(replaceUnit(state, walker), unit, route);
   if (unit.faction !== "ally") return moved;
 
   const next = { ...moved, selectedUnitId: unit.id, undoableUnitId: null };
@@ -79,6 +79,7 @@ export function undoMove(state: BattleState): BattleState {
   if (canUndoChannel(state, unit) && state.undoableUnitId !== unit.id) {
     return endChannel(state, unit.id, "undone");
   }
+  state = undoCrossings(state, unit);
   const lowered = undoShield(unit);
   if (unit.castFortify && !unit.movedFrom) {
     const restored = replaceUnit(state, { ...lowered, hasActed: false });
@@ -97,13 +98,13 @@ export function sameTile(a: Tile, b: Tile) {
   return a.column === b.column && a.row === b.row;
 }
 
-// The first tile is the origin. Backtracking is allowed even at the Move limit.
+// The first tile is the origin. Only Chill Step spends another step when backtracking.
 export function extendRoute(state: BattleState, unit: BattleUnit, route: Tile[], tile: Tile) {
   const last = route.at(-1);
   if (!last) return route;
   if (sameTile(last, tile)) return route;
   const earlier = route.findIndex(step => sameTile(step, tile));
-  if (earlier >= 0) return route.slice(0, earlier + 1);
+  if (earlier >= 0 && !chillStepActive(unit)) return route.slice(0, earlier + 1);
   if (route.length > 1 && heldByOpponent(state, unit, last)) return route;
   if (route.length > moveLeft(unit, iceOnRoute(state, unit, route).chill) || distance(last, tile) !== 1 ||
       stepAccess(state, unit, tile) === "blocked") return route;

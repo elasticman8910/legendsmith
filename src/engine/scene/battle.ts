@@ -188,7 +188,7 @@ class BattleScene extends Phaser.Scene {
     }
     const marks = channelMarks(state);
     for (const mark of marks) {
-      for (const tile of mark.tiles) atTile(ctx, tile, () => hatch(ctx, mark.caster.faction === "enemy"));
+      for (const tile of mark.tiles) atTile(ctx, tile, () => hatch(ctx, mark));
     }
     const viewed = state.units.find(u => u.id === (inspection ?? focus?.id));
     if (directing && selected && focus.hold !== "confront") shieldFront(ctx, selected, focus.facing);

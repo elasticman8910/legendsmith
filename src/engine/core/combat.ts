@@ -1,5 +1,5 @@
 import { credit } from "./paladin";
-import { holdsFast, markAttacker, withoutGuard } from "./treeCombat";
+import { holdsFast, markAttacker, primeEdge, withoutGuard } from "./treeCombat";
 import { normalForm, ownerOf } from "./creatures";
 import { atIllusion, breakIllusions, isTrickster } from "./ice";
 import { inAttackRange, inLine, lineTiles } from "./thrust";
@@ -225,7 +225,7 @@ export function spendAction(state: BattleState, attackerId: string, aim: Tile, a
   const cooldowns = action && "cooldown" in action && action.cooldown !== undefined
     ? { ...attacker.cooldowns, [action.id]: action.cooldown } : attacker.cooldowns;
   const units = state.units.map(unit => unit === attacker
-    ? { ...unit, facing: faceToward(unit, aim, unit.facing), cooldowns, hasAttacked: true, hasActed: finished, movedFrom: null,
+    ? { ...unit, ...primeEdge(unit, action), facing: faceToward(unit, aim, unit.facing), cooldowns, hasAttacked: true, hasActed: finished, movedFrom: null,
       ...(guard && isInBattle(attacker) && { shield: { strike: true as const, fraction: guard, priorFacing: unit.facing } }),
       ...(action && "judgment" in action && action.judgment && { judgment: 0 }),
       ...(unit.recovery && { recovery: undefined }),

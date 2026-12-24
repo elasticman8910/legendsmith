@@ -8,8 +8,12 @@ function color(enemy: boolean) {
   return enemy ? "#ff6b57" : "#ffb35c";
 }
 
-export function hatch(ctx: Context, enemy: boolean) {
-  ctx.strokeStyle = ctx.fillStyle = color(enemy);
+function areaColor(mark: Mark) {
+  return mark.skill.element === "ice" ? "#91f4ff" : color(mark.caster.faction === "enemy");
+}
+
+export function hatch(ctx: Context, mark: Mark) {
+  ctx.strokeStyle = ctx.fillStyle = areaColor(mark);
   ctx.lineWidth = 7;
   ctx.strokeRect(5, 5, 110, 110);
   ctx.beginPath();
@@ -34,7 +38,7 @@ function circle(ctx: Context, radius: number) {
 
 export function clock(ctx: Context, mark: Mark, occupied: boolean) {
   ctx.translate(60, 60);
-  ctx.strokeStyle = color(mark.caster.faction === "enemy");
+  ctx.strokeStyle = areaColor(mark);
   ctx.lineWidth = 6;
   if (mark.followed) {
     circle(ctx, 55);

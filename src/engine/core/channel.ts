@@ -2,7 +2,8 @@ import { devotion } from "./paladin";
 import { endGroup, groupId, ownerOf } from "./creatures";
 import { canUseAction } from "./ice";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
-import { areaTiles, resolveArea } from "./area";
+import { faceToward, type Facing } from "./facing";
+import { adjacentAim, areaTiles, resolveArea } from "./area";
 import { canTarget } from "./status";
 import { distance, spendAction } from "./combat";
 import { GRID } from "./placeUnits";
@@ -14,6 +15,7 @@ export type Channel = {
   target: ChannelTarget;
   remaining: number;
   opponentTurns?: true;
+  direction?: Facing;
   started: number;
   order: number;
   priorMove: Tile | null;
@@ -40,7 +42,7 @@ export function channelMarks(state: BattleState) {
     const skill = caster.skills.find(s => s.id === channel.skillId)!;
     const centre = channelCentre(state, channel.target);
     const followed = channel.target.kind === "unit" ? channel.target.unitId : null;
-    return [{ caster, skill, centre, followed, turns: channel.remaining, tiles: areaTiles(centre, skill.area!) }];
+    return [{ caster, skill, centre, followed, turns: channel.remaining, tiles: areaTiles(centre, skill.area!, caster, channel.direction) }];
   });
 }
 
@@ -66,11 +68,13 @@ export function beginChannel(state: BattleState, casterId: string, skillId: stri
   if (!Number.isInteger(column) || !Number.isInteger(row) || column < 0 || column >= GRID.columns ||
     row < 0 || row >= GRID.rows || distance(user, centre) > skill.range) return state;
 
+  if (adjacentAim(skill.area, user.weapon) && distance(user, centre) !== 1) return state;
+  const direction = skill.area.shape === "spike" ? faceToward(user, centre) : undefined;
   const counted = "opponent_turns" in skill.channel;
   const turns = "turns" in skill.channel ? skill.channel.turns : opponentTurns(state, user);
   const event: ChannelEvent = { type: "channel_began", casterId, skill: skill.name, turn: state.turn,
-    target, tiles: areaTiles(centre, skill.area), turns };
-  const channel = { skillId, target, remaining: turns, ...(counted && { opponentTurns: true as const }), started: state.turn,
+    target, tiles: areaTiles(centre, skill.area, user, direction), turns };
+  const channel = { skillId, target, ...(direction && { direction }), remaining: turns, ...(counted && { opponentTurns: true as const }), started: state.turn,
     order: state.log.length, priorMove: user.movedFrom, priorFacing: user.facing };
   const units = state.units.map(u => u === user ? { ...user, channel } : u);
   return spendAction({ ...state, units, log: [...state.log, event] }, casterId, centre, skill, false);
@@ -189,5 +193,5 @@ export function releasePreview(state: BattleState, user: BattleUnit) {
     return null;
   }
   const released = endChannel(state, user.id, "resolved");
-  return resolveArea(released, released.units.find(u => u.id === user.id)!, skill, centre, true);
+  return resolveArea(released, released.units.find(u => u.id === user.id)!, skill, centre, true, undefined, channel.direction);
 }

@@ -7,7 +7,7 @@ import { Badge } from "./BattleIcon";
 const defeatWord = { downed: "Downed", fainted: "Fainted", death: "Defeated" };
 export type DefeatRule = BattleRules["defeat_rule"];
 
-type Hit = ImpactExtras & { retaliate?: number; hit: BattleUnit; damage: number; secondDamage?: number; unshieldedDamage?: number; targetHpAfter: number };
+type Hit = ImpactExtras & { edge?: number; swordEdge?: number; retaliate?: number; hit: BattleUnit; damage: number; secondDamage?: number; unshieldedDamage?: number; targetHpAfter: number };
 
 export function HitRow({ preview, rule, own, path }: { preview: Hit; rule: DefeatRule; own?: boolean; path?: boolean }) {
   const { hit, targetHpAfter: hp, damage, secondDamage } = preview;
@@ -25,6 +25,8 @@ export function HitRow({ preview, rule, own, path }: { preview: Hit; rule: Defea
           <strong className={gain > 0 ? "gain" : undefined}>{preview.iceDamage ? "−" + daggerTotal : change}</strong>
         </span>
       </div>
+      {preview.edge && <div className="magic-note">{path && "Fire · "}Arcane Edge +{preview.edge * 100}%</div>}
+      {preview.swordEdge && <div className="magic-note">Sword · Arcane Edge +{preview.swordEdge * 100}%</div>}
       {preview.retaliate && <div className="magic-note">Retaliate +{preview.retaliate * 100}%</div>}
       {preview.holdFast && <div className="magic-note">Hold Fast</div>}
       {path && <div className="magic-note">{damage} Fire{secondDamage && " + " + secondDamage + " sword"}<ShieldNote amount={preview.unshieldedDamage} /></div>}
