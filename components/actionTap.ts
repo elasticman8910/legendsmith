@@ -1,3 +1,4 @@
+import { pathPlan } from "../src/engine/core/spellstrike";
 import { attackUnit } from "../src/engine/core/combat";
 import { canTarget } from "../src/engine/core/status";
 import { onBoard, type BattleState, type Tile } from "../src/engine/core/battleState";
@@ -39,7 +40,7 @@ export function confirmAction(state: BattleState, focus: ActionFocus): Result {
   if (!state.selectedUnitId) return idle;
   if (focus.kind === "area") {
     if (!focus.centre) return idle;
-    const preview = previewArea(state, state.selectedUnitId, focus.actionId, focus.centre, focus.follow);
+    const preview = previewArea(state, state.selectedUnitId, focus.actionId, focus.centre, focus.follow, focus.landing);
     if (!preview) return idle;
     const standing = preview.skill.channel && !focus.ask && state.units.find(u =>
       canTarget(preview.user, u) && sameTile(u, focus.centre!));
@@ -63,6 +64,12 @@ export function actionTap(state: BattleState, focus: ActionFocus, tile: Tile & {
   if (confirm) return confirmAction(state, focus);
   if (same) return { state, focus, previousTap };
 
+  if (focus.kind === "area" && focus.centre) {
+    const skill = user.skills.find(s => s.id === focus.actionId);
+    if (skill?.area?.shape === "path" && pathPlan(state, user, skill, focus.centre, position)?.landing) {
+      return { state, focus: { ...focus, landing: position }, previousTap: null };
+    }
+  }
   const move = castingMoves(state, focus.actionId, focus.kind === "item").find(m => sameTile(m.target, tile));
   if (move) {
     focus = { ...focus, beforeMove: state };
@@ -70,7 +77,7 @@ export function actionTap(state: BattleState, focus: ActionFocus, tile: Tile & {
   }
   if (focus.kind === "area") {
     const valid = previewArea(state, user.id, focus.actionId, position);
-    return { state, focus: { ...focus, centre: valid ? position : null, ask: undefined }, previousTap };
+    return { state, focus: { ...focus, centre: valid ? position : null, landing: undefined, ask: undefined }, previousTap };
   }
   const effect = focus.kind === "skill" && user.skills.find(s => s.id === focus.actionId)?.effect.type;
   if (effect === "fortify" || effect === "recovery" || effect === "stealth") return { state, focus, previousTap: null };

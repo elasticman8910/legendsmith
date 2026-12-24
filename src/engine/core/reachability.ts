@@ -2,7 +2,7 @@ import { isInBattle, onBoard, type BattleState, type BattleUnit, type Tile } fro
 import { heldTiles } from "./facing";
 import { GRID } from "./placeUnits";
 
-function neighbors({ column, row }: Tile, horizontalFirst = false): Tile[] {
+export function neighbors({ column, row }: Tile, horizontalFirst = false): Tile[] {
   const vertical = [
     { column, row: row - 1 },
     { column, row: row + 1 },
@@ -56,7 +56,11 @@ export function walkingDistances(state: BattleState, unit: BattleUnit, inRange: 
 }
 
 export function heldByOpponent(state: BattleState, unit: BattleUnit, tile: Tile) {
-  return state.units.some(u => u.faction !== unit.faction && (u.shield?.holding || u.confronting) && isInBattle(u)
+  return !!holderAt(state, unit, tile);
+}
+
+export function holderAt(state: BattleState, unit: BattleUnit, tile: Tile) {
+  return state.units.find(u => u.faction !== unit.faction && (u.shield?.holding || u.confronting) && isInBattle(u)
     && heldTiles(u).some(t => index(t) === index(tile)));
 }
 

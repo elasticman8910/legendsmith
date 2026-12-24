@@ -1,3 +1,4 @@
+import { weaponsById } from "../src/translate/weapons";
 import { inventory } from "../src/engine/core/carriedItems";
 import { CarriedItems } from "./UnitDetails";
 import { effectiveDefense, effectiveResistance } from "../src/engine/core/combat";
@@ -41,6 +42,10 @@ export function SkillList({ state, user, choose, cancel }: ListProps) {
   return (
     <section className="skill-list" aria-label="Skills">
       <h2><span>{skillsTitle(user.name)}</span> <small>One action each turn</small></h2>
+      {user.unavailableSkills?.map(skill => <button key={skill.id} disabled>
+        <Icon name="skills" /><b>{skill.name}</b>
+        <strong>Needs the {weaponsById.get(skill.weapon!)!.name.toLowerCase()}</strong>
+      </button>)}
       {user.skills.filter(s => !s.end_turn).map(skill => {
         if (skill.effect.type === "backstab") return <div className="passive" key={skill.id}>
           <b>{skill.name}</b><small>{skill.description}</small>
@@ -50,7 +55,7 @@ export function SkillList({ state, user, choose, cancel }: ListProps) {
           <button key={skill.id} disabled={status !== "Ready"} onClick={() => choose(skill.id)}>
             <Icon name="skills" />
             <span><b>{skill.name}</b><small>{skill.description}
-              {skill.area && skill.area.shape !== "front" && (skill.area.shape === "cross" ? " · cross" : " · " + skill.area.size + " tiles around")}
+              {skill.area && skill.area.shape !== "front" && skill.area.shape !== "path" && (skill.area.shape === "cross" ? " · cross" : " · " + skill.area.size + " tiles around")}
             </small></span>
             <strong>{status}</strong>
           </button>

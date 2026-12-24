@@ -78,17 +78,27 @@ export function eligiblePromotions(saved: unknown, level: number, focus: PartyFo
   });
 }
 
+export function promotionWeapon(base: string[], rule?: ReturnType<typeof promotionFor>, choice?: string) {
+  // Hybrids learn an alternative, while the pure Slayer equips the first new weapon.
+  const fallback = rule?.hybrid ? base[0] : undefined;
+  const valid = choice && (base.includes(choice) || rule?.weapons?.includes(choice));
+  return equipped(base, rule?.weapons, valid ? choice : fallback);
+}
+
 export function promoteUnit(unit: BattleUnit, chosen: string[], choices: Record<string, string> = {}) {
   const rule = unit.faction === "ally" ? selectedPromotion(unit.rosterRef, chosen) : promotionFor(unit.rosterRef);
   if (!rule || !qualifies(rule.needs, unit.level, unit.stats) || unit.promotedLetters) return unit;
   const base = units.get(unit.rosterRef)!.weapons;
-  const weapon = base && equipped(base, rule.weapons, choices[unit.rosterRef]);
+  const weapon = base && promotionWeapon(base, rule, choices[unit.rosterRef]);
+  const learned = [...unit.skills, ...rule.skills];
+  const unavailable = learned.filter(s => s.weapon && s.weapon !== weapon?.id);
   return {
     ...unit,
-    ...(weapon && { weapon, stats: { ...unit.stats, range: weapon.range } }),
+    ...(weapon && { weapon, attackType: weapon.attack_type, stats: { ...unit.stats, range: weapon.range } }),
     name: unit.name.replace(rule.original, rule.name),
     promotedLetters: rule.letters,
-    skills: [...unit.skills, ...rule.skills].filter(s => !s.weapon || s.weapon === weapon?.id),
+    skills: learned.filter(s => !unavailable.includes(s)),
+    ...(rule.hybrid && unavailable.length && { unavailableSkills: unavailable }),
   };
 }
 
@@ -99,12 +109,13 @@ const storedWeapons = z.object({ weapons: z.record(z.string(), z.unknown()) });
 export function weaponsFor(saved: unknown, promoted: string[]): WeaponChoices {
   const choices = storedWeapons.safeParse(saved).data?.weapons;
   const result: WeaponChoices = {};
-  for (const id of promoted) {
-    const extra = promotionFor(id)?.weapons;
+  for (const key of promoted) {
+    const id = key.split(":")[0];
+    const rule = selectedPromotion(id, [key]);
     const base = units.get(id)?.weapons;
-    if (!extra || !base) continue;
+    if (!rule?.weapons || !base) continue;
     const choice = choices?.[id];
-    result[id] = equipped(base, extra, typeof choice === "string" ? choice : undefined).id;
+    result[id] = promotionWeapon(base, rule, typeof choice === "string" ? choice : undefined).id;
   }
   return result;
 }

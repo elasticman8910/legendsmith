@@ -14,6 +14,14 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
     if (entry.type !== "attack" && entry.type !== "cast") break;
     const hits = entry.type === "attack" ? [entry] : entry.hits;
     const who = name(entry.type === "attack" ? entry.attackerId : entry.casterId);
+    if (entry.type === "cast" && entry.path) {
+      const sword = entry.hits.find(h => h.sword);
+      const amounts = entry.hits.filter(h => !h.sword).map(h => objectName(name(h.targetId)) +
+        " for " + h.damage + " Fire" + (sword?.targetId === h.targetId ? " + " + sword.damage : ""));
+      const result = amounts.length ? "hit " + amounts.join(" and ") : "hit no one";
+      return (who === "You" ? "Your" : who + "'s") + " " + entry.skill + " " + result
+        + (entry.stoppedBy ? " · Stopped by " + name(entry.stoppedBy) : "");
+    }
     const burn = hits.reduce((total, h) => total + (h.burn ?? 0), 0);
     if (burn && (entry.type === "cast" || entry.skill)) return who + " took " + burn + " back";
     if (hits.some(h => h.stopped)) {

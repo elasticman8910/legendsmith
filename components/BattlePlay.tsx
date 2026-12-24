@@ -75,7 +75,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   const sheet = focus?.kind === "skills" || focus?.kind === "items";
   const area = focus?.kind === "area" && selected?.skills.find(skill => skill.id === focus.actionId);
   const cast = state && selected && focus?.kind === "area" && focus.centre
-    ? previewArea(state, selected.id, focus.actionId, focus.centre, focus.follow) : null;
+    ? previewArea(state, selected.id, focus.actionId, focus.centre, focus.follow, focus.landing) : null;
   const actionId = focus?.kind === "skill" || focus?.kind === "item" ? focus.actionId : null;
   const previewAction = focus?.kind === "item" ? previewItem : previewSkill;
   const actionPreview = state && actionId && focused ? previewAction(state, actionId, focused.id) : null;

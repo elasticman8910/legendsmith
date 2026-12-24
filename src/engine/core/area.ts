@@ -4,18 +4,23 @@ import { clearOnFall } from "./status";
 import { resolveBattle } from "./resolution";
 import type { Skill } from "../../translate/skillRegistry";
 import { isInBattle, type BattleState, type BattleUnit, type CastEvent, type Tile } from "./battleState";
-import { extras } from "./impact";
+import { pathPlan, ray, type PathPlan } from "./spellstrike";
+import { extras, hitResult, type Impact } from "./impact";
 import { struckUnit, afterImpacts, distance, skillImpact, spendAction } from "./combat";
 import { GRID } from "./placeUnits";
 
 export type Area = NonNullable<Skill["area"]>;
 
 export function areaCentres(user: Tile, skill: Skill) {
+  if (skill.area?.shape === "path") {
+    return tilesWithin(user, skill.range * 2).filter(t => ray(user, t, skill.range).length);
+  }
   const tiles = tilesWithin(user, skill.range);
   return skill.area?.shape === "front" ? tiles.filter(t => distance(t, user) === 1) : tiles;
 }
 
 export function areaTiles(centre: Tile, area: Area, user?: Tile) {
+  if (area.shape === "path") return user ? ray(user, centre, Infinity) : [];
   if (area.shape === "front") {
     if (!user || distance(user, centre) !== 1) return [];
     return frontTiles({ column: user.column, row: user.row, facing: faceToward(user, centre) });
@@ -34,22 +39,28 @@ export function tilesWithin(centre: Tile, range: number) {
   return tiles;
 }
 
-export function areaHits(state: BattleState, user: BattleUnit, skill: Skill, centre: Tile) {
+export function areaHits(state: BattleState, user: BattleUnit, skill: Skill, centre: Tile, plan?: PathPlan) {
   const { area, effect } = skill;
   if (!area || effect.type !== "damage") return [];
-  const tiles = areaTiles(centre, area, user);
+  const tiles = area.shape === "path"
+    ? (plan ?? pathPlan(state, user, skill, centre))?.tiles ?? []
+    : areaTiles(centre, area, user);
   return state.units.filter(unit => isInBattle(unit) && tiles.some(t => distance(unit, t) === 0) &&
       (state.rules.friendly_fire || unit.faction !== user.faction))
     .sort((a, b) => a.row - b.row || a.column - b.column)
     .map(unit => skillImpact(user, unit, effect, unit, skill.contact));
 }
 
-export function previewArea(state: BattleState, casterId: string, skillId: string, centre: Tile, follow?: string) {
+export function previewArea(state: BattleState, casterId: string, skillId: string, centre: Tile, follow?: string, landing?: Tile) {
   const user = state.units.find(unit => unit.id === casterId);
   const skill = user?.skills.find(s => s.id === skillId);
   if (!user || !skill?.area || state.outcome || !isInBattle(user) || user.faction !== state.phase ||
       user.channel || user.silencePhases || user.hasActed || user.hasAttacked || Object.hasOwn(user.cooldowns, skillId) ||
       (user.faction === "ally" && user.id !== state.selectedUnitId)) return null;
+  if (skill.area.shape === "path") {
+    const plan = pathPlan(state, user, skill, centre, landing);
+    return plan ? resolveArea(state, user, skill, centre, false, plan) : null;
+  }
   const { column, row } = centre;
   if (!Number.isInteger(column) || !Number.isInteger(row) || column < 0 || column >= GRID.columns ||
       row < 0 || row >= GRID.rows || distance(user, centre) > skill.range ||
@@ -66,16 +77,19 @@ export function previewArea(state: BattleState, casterId: string, skillId: strin
   return resolveArea(state, user, skill, centre, false);
 }
 
-export function resolveArea(state: BattleState, user: BattleUnit, skill: Skill, centre: Tile, released: boolean) {
+export function resolveArea(state: BattleState, user: BattleUnit, skill: Skill, centre: Tile, released: boolean, plan?: PathPlan) {
   const { column, row } = centre;
   const casterId = user.id;
-  const hits = areaHits(state, user, skill, centre);
+  const hits = areaHits(state, user, skill, centre, plan);
   const updates = new Map<string, BattleUnit>();
   const event: CastEvent = {
     type: "cast", ...(released && { released: true as const }), casterId, followUps: 0, turn: state.turn, skill: skill.name,
     ...(skill.area?.shape === "front" && { facing: faceToward(user, centre) }),
     origin: { column: user.column, row: user.row },
-    centre: { column, row }, tiles: areaTiles(centre, skill.area!, user),
+    centre: { column, row }, tiles: plan?.tiles ?? areaTiles(centre, skill.area!, user),
+    ...(plan && { path: true }),
+    ...(plan?.landing && { landing: plan.landing }),
+    ...(plan?.stoppedBy && { stoppedBy: plan.stoppedBy.id }),
     hits: hits.map(impact => {
       const { hit, damage, targetHpAfter } = impact;
       const next = struckUnit(state, impact);
@@ -84,14 +98,35 @@ export function resolveArea(state: BattleState, user: BattleUnit, skill: Skill, 
         ...(hit.downCount !== next.downCount && { downCount: next.downCount }) };
     }),
   };
+  if (plan?.landing) charge(state, user, plan, updates, hits, event);
   // Resolve side elimination and goals only after every hit has landed.
   const units = state.units.map(unit => updates.get(unit.id) ?? unit);
   const damaged = clearOnFall(afterImpacts({ ...state, units, log: [...state.log, event] }, casterId, hits));
   const result = released ? resolveBattle(damaged) : spendAction(damaged, casterId, centre, skill);
   event.followUps = result.log.length - state.log.length - 1;
-  return { user, skill, hits, event, friendly: hits.some(h => h.friendly), result };
+  return { user, skill, hits, event, plan, friendly: hits.some(h => h.friendly), result };
 }
 
-export function castArea(state: BattleState, casterId: string, skillId: string, centre: Tile) {
-  return previewArea(state, casterId, skillId, centre)?.result ?? state;
+// Keep the two impacts separate in the log, but give the preview one final HP bar.
+function charge(state: BattleState, user: BattleUnit, plan: PathPlan, updates: Map<string, BattleUnit>,
+  hits: Impact[], event: CastEvent) {
+  const moved = { ...user, ...plan.landing, hasMoved: true };
+  updates.set(user.id, moved);
+  const target = plan.target && updates.get(plan.target.id);
+  if (!target || !isInBattle(target)) return;
+  const sword = hitResult(moved, target, false);
+  const next = struckUnit(state, sword);
+  updates.set(target.id, next);
+  event.hits.push({ sword: true, targetId: target.id, damage: sword.damage,
+    targetHpAfter: next.hp, defeated: next.defeated,
+    ...(target.downCount !== next.downCount && { downCount: next.downCount }) });
+  const fire = hits.find(h => h.hit.id === target.id)!;
+  fire.secondDamage = sword.damage;
+  fire.targetHpAfter = next.hp;
+  fire.defeats = sword.defeats;
+  fire.unshieldedDamage = sword.unshieldedDamage;
+}
+
+export function castArea(state: BattleState, casterId: string, skillId: string, centre: Tile, landing?: Tile) {
+  return previewArea(state, casterId, skillId, centre, undefined, landing)?.result ?? state;
 }

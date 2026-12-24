@@ -19,6 +19,16 @@ export default function AreaPanel({ skill, preview }: {
       ) : "no one"}</div>
     </div>;
   }
+  if ("plan" in preview && preview.plan) {
+    const { plan } = preview;
+    return <div className="attack-preview area-preview" aria-live="polite">
+      <b>{plan.stoppedBy ? "Stopped by " + plan.stoppedBy.name :
+        skill.name + (plan.landing ? " · Choose a landing square" : " · Fire")}</b>
+      <div>{plan.stoppedBy ? "Stops on the gold square" : plan.landing
+        ? "Gold marks your landing" : "Cast without moving"}{!hits.length && " · Hits no one"}</div>
+      {preview.friendly && <div className="own-hit">Your units will be hit</div>}
+    </div>;
+  }
   const facing = "event" in preview && preview.event.facing;
   return <div className="attack-preview area-preview" aria-live="polite">
     <b>{facing ? useText(user.name, skill.name) + ", facing " + facing : castText(user.name, skill.name, hits.length)}</b>

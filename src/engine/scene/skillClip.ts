@@ -83,14 +83,16 @@ export async function playClip(view: Required<UnitView>, clip: Clip, before: Bat
   const aim = clip.centre ?? target ?? user;
   const current = (id: string) => after.units.find(u => u.id === id)!;
   const hits = event?.type === "attack" ? [event] : event?.type === "cast" ? event.hits : [];
-  const pops = event ? feedbackSince(before, after, [event]) : [];
+  const sword = event?.type === "cast" && event.hits.find(h => h.sword);
+  const fire = event?.type === "cast" && sword ? { ...event, hits: event.hits.filter(h => !h.sword) } : event;
+  const pops = fire ? feedbackSince(before, after, [fire]) : [];
   let reaction: Promise<void> | undefined;
 
   async function react() {
     if (pops.length) view.numbers(pops);
     await Promise.all(hits.map(async hit => {
       const victim = current(hit.targetId);
-      if (hit.stopped) return;
+      if (hit.stopped || hit === sword) return;
       await view.hurt(victim, hit.targetHpAfter);
       if (!stopped() && !hit.targetHpAfter) await view.fall(victim);
     }));
@@ -157,4 +159,16 @@ export async function playClip(view: Required<UnitView>, clip: Clip, before: Bat
     else await view.cast(user, color);
   }
   if (!stopped()) await sequence();
+  if (stopped() || event?.type !== "cast" || !event.landing) return;
+  if (event.origin.column !== user.column || event.origin.row !== user.row) {
+    await view.walk(user, [event.origin, event.landing], true);
+  }
+  if (stopped() || !sword) return;
+  const victim = current(sword.targetId);
+  await view.strike(user, victim, false, async () => {
+    if (stopped()) return;
+    view.numbers([{ unit: victim, amount: -sword.damage, delay: 0 }]);
+    await view.hurt(victim, sword.targetHpAfter);
+    if (!stopped() && !sword.targetHpAfter) await view.fall(victim);
+  }, true);
 }

@@ -205,14 +205,18 @@ Place enemies in test party order with the ordinary centred placement. Retain th
 | Acolyte | Paladin (PA) | Level 10, Resistance 16, Defense 11 | Aegis |
 | Mage | Runeknight (RK) | Level 10, Magic 33, Defense 11 | Elemental Shield |
 | Guard | Runeknight (RK) | Level 10, Defense 16, Magic 28 | Elemental Shield |
+| Fighter | Battlemage (BM) | Level 10, Attack 33, Magic 28 | Spellstrike and staff access |
+| Mage | Battlemage (BM) | Level 10, Magic 33, Attack 28 | Spellstrike and sword access |
 
 The lineup preference’s `promotions` list defaults to empty and includes unselected members. A bare roster ID still means the pure promotion. A hybrid uses `<roster ID>:<hybrid>`, for example `unit_guard:sentinel`, `unit_guard:paladin` or `unit_class_mage:runeknight`. Keep only the first eligible choice per unit. Recheck on load and every level or focus change. Players choose explicitly, including after regaining eligibility. Enemies automatically take only their pure promotion.
 
 ### Weapons in The Proving Ground
 
-`data/weapons.json` version 1.2 contains a nonempty `weapons` array. Each entry has a unique `id`, a display `name`, nonempty `note` for Prepare, `contact` of `melee` or `ranged`, positive integer `range` and `pattern` of `single` or `line`. Reject unknown fields. Optional roster and promotion `weapons` arrays contain distinct registered IDs. The first roster weapon is the default. The first additional weapon becomes the default on promotion. A skill with an optional `weapon` ID requires that weapon. Units without a weapon list keep their existing behavior.
+`data/weapons.json` version 1.3 contains a nonempty `weapons` array. Each entry has a unique `id`, a display `name`, nonempty `note` for Prepare, `attack_type` of `physical` or `magic`, `contact` of `melee` or `ranged`, positive integer `range` and `pattern` of `single` or `line`. Reject unknown fields. Optional roster and promotion `weapons` arrays contain distinct registered IDs. The first roster weapon is the default. A pure promotion defaults to the first additional weapon if present. A hybrid defaults to its starting weapon. A skill with an optional `weapon` ID requires that weapon. Units without a weapon list keep their existing behavior.
 
 Fighters and Guards use swords, Scouts daggers, Monks fists and both caster classes staves. This includes variants. A Slayer may keep the sword (Sweep), take the default axe (Sunder) or use a lance (neither). Enemy Slayers default to axes and can use the same choices. The lineup preference includes a `weapons` map from player roster ID to weapon ID. Ignore invalid choices, use defaults for missing entries and discard a choice when the promotion is lost. Equipment is fixed at battle start.
+
+For example, store `unit_fighter:battlemage` in `promotions` and `"unit_fighter":"staff"` in `weapons`. Both origins can equip sword or staff. A weapon supplies ordinary attack type, contact, range and pattern. Sword uses Attack against Defense and staff uses Magic against Resistance. Keep the roster attack type for units without equipment. A Battlemage retains its original learned skill, usable with the matching weapon only. Sweep requires a sword and Flame Cross requires a staff. Legacy units without equipment keep all their skills.
 
 A single weapon targets one unit at range 1, or 2 for a staff. A line weapon projects its range in one cardinal direction. The lance covers the first two squares, clipped to the board. Aim at a standing, visible legal target on either square. Ignore interception. Hit all standing occupants including hidden bystanders, skipping allies when friendly fire is off. Each target uses its own ordinary physical damage, shield, Defense modifiers and Speed check. Resolve first hits nearest first, then surviving targets’ second hits in the same order. A multi-target thrust emits ordinary attack events in impact order and spends one action. Resolve the outcome once.
 
@@ -292,7 +296,7 @@ or they will drift apart.
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` (1.11) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.1) — unique id, name, single-line description, range and heal or revive effect. All four items have range one. Healing Tonic uses `{"type":"heal","fraction":0.3}`. A heal fraction must be positive and at most one. Multiply by target maximum HP, round halves up and cap at full HP. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.15) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Only passive Backstab omits cooldown.
+- `data/skills_registry.json` (1.16) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Only passive Backstab omits cooldown. Optional `element` accepts `"fire"` on the skill. Flame Cross, both Firestorm entries and Spellstrike carry this descriptive field. No rule reads it.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -317,7 +321,7 @@ Keep the unrounded Speed as `exactSpeed` for the second hit. For displayed stats
 
 Each roster unit requires all eight integer stats listed under `stat_mods`, with the same minima. Speed determines the opening side for Team turns. The Bandit Scout is a melee unit with Speed 9 and no skills.
 
-Roster version 1.4 adds optional `attack_type`. An ordinary attack uses Attack against Defense for `"physical"` (the default) or Magic against Resistance for `"magic"`. Range, interception, friendly fire and the damage floor apply to both types.
+Roster version 1.4 adds optional `attack_type`. Without equipment an ordinary attack uses Attack against Defense for `"physical"` (the default) or Magic against Resistance for `"magic"`. Range, interception, friendly fire and the damage floor apply to both types.
 
 A physical skill uses `max(1, Attack + bonus)`. It uses Defense as D. A magical skill uses Magic + power as X and Resistance as D. For ordinary attacks X and D are the corresponding attacking and defending stats. For each hit, deal `max(1, X - D, ceil(X / 4))`. Flat damage uses its amount directly, ignoring both defenses and the floor. For all forms, multiply the result by 1.5 and round up if the hit unit is channeling. Previews, enemy decisions and actual hits use this calculation for each target.
 
@@ -401,6 +405,16 @@ Weapons and damaging skills declare `contact`. A staff, spells and arrow skills 
 - An unspent shield expires at the start of the next own phase and grants one Fire charge. The charge persists until an attack or skill deals damage. It adds a separate magic hit per damaged unit on the first strike only. Healing, items, empty casts and fully stopped hits leave the charge available. Charges never stack. The extra magic damage does not trigger another reaction.
 - The engine passes optional `stopped`, `burn` and `fireDamage` values from impact calculation to internal attack events and area hits. The summary format stays unchanged. Enemies score actual damage minus the burn. They reject a lethal burn unless the strike also downs the protected target.
 
+### Battlemage and Spellstrike
+
+Only allies in The Proving Ground can choose Battlemage. Spellstrike (`spellstrike`) is instant ranged magic with power 0, range 4, cooldown 1 and area `{"shape":"path","charge_weapon":"sword"}`. The caster spends its action and cannot undo it. There is no Speed hit.
+
+- Count one to four steps along one of eight rays. Both coordinates must change by equal amounts on a diagonal. Exclude the caster’s square and include the aim square. Units do not intercept. Apply the normal magic floor and Resistance separately to each standing unit, including hidden bystanders and allies under friendly fire.
+- With a staff, aim at any such square, including empty ground. The caster keeps its position and any unused move.
+- With a sword, aim at a standing, visible enemy with a free orthogonal neighbour. The caster’s square is free. Occupied squares, including downed units, cannot be landings. Choose the nearest free neighbour by movement distance, breaking ties up, down, left, right from the target. The player may choose another.
+- Scan the intervening empty squares in order, skipping the chosen landing. The first opposing Hold the Line or Confront square stops the charge there. Only units before it take Fire. Otherwise, apply Fire along the full path, move to the landing, face the enemy and make one physical hit from there if it survived. Elemental Shield consumes the Fire and leaves the sword unopposed by that ward. Raise Shield checks the landing side. Either charge uses up movement and finishes the turn, even after a prior move.
+- A path cast records `path`, the traversed tiles and the Fire hits. A charge records its actual `landing`, optional `stoppedBy` unit ID and, when applicable, one final hit marked `sword`. Resolve the outcome once. The outbound summary keeps its existing format.
+
 ### Raise Shield
 
 Shield skills and Confront carry `end_turn`. A Guard with an unused action and the skill available can choose a facing and raise its shield instead of waiting. This finishes the unit and uses the normal Wait undo window. Undo lowers the shield and restores the previous facing, including the starting tile and facing if the Guard moved. A fall or the start of its next own phase removes the shield. Recovery healing and Stealth reveal still run at that phase start.
@@ -423,6 +437,7 @@ Both skills target the user and spend its action. At each own phase start apply 
 A damage skill may add one of these strict `area` objects alongside its `effect`.
 
 - `{"shape":"front"}` requires an instant skill at range 1. Aim at an on-board orthogonal neighbour. Turn toward it and hit the three front tiles, including hidden units. Fighter and Speed Fighter use `sweep` with physical fraction 0.75 and cooldown 0, ready again next turn.
+- `{"shape":"path","charge_weapon":"sword"}` requires instant ranged magic. See Battlemage and Spellstrike above.
 - `{"shape":"cross"}` covers the centre and the four orthogonal neighbours.
 - `{"shape":"radius","size":2}` covers tiles whose column and row distances sum to at most two (13 tiles away from edges, including the centre). Size is a positive integer.
 
@@ -448,7 +463,7 @@ A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a
 
 ### Skill presentation
 
-The 1.15 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
+The 1.16 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
 
 For an example, add this object to the registry’s `skills` array to define a single-target magic skill using the existing damage and targeting rules. Give its id to a unit in the roster to make it available. The scene finds the skill by the event name among that unit’s skills, so give it a distinct name within the unit’s list.
 

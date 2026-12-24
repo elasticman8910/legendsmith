@@ -163,10 +163,11 @@ Rejected along the way: a push on the axe (it moved to Shield Bash), and two ear
 | HP + Defense | Sentinel | **Confront** is a Wait choice. Opponents starting beside the Sentinel may leave. Pushes do not trigger it. | Level 10. Guard needs Defense 16 and HP 105. Monk needs HP 155 and Defense 11. |
 | Defense + Resistance | Paladin | **Aegis** protects the caster and optionally one adjacent ally. | Level 10. Guard needs Defense 16 and Resistance 11. Acolyte needs Resistance 16 and Defense 11. |
 | Magic + Defense | Runeknight | **Elemental Shield** reacts to one hit from any direction. | Level 10. Mage needs Magic 33 and Defense 11. Guard needs Defense 16 and Magic 28. |
+| Attack + Magic | Battlemage | **Spellstrike** hits a line with Fire. A sword adds a charge and one physical hit. | Level 10. Fighter needs Attack 33 and Magic 28. Mage needs Magic 33 and Attack 28. |
 
 Variants follow the same requirements. The two-stat focus for a pair meets both thresholds at level 10. Promotion keeps stats, weapon and starting skills. A Fighter keeps Sweep, a Monk keeps Recovery, an Acolyte keeps Mend, a Mage keeps Flame Cross and only a Guard keeps Shield Bash and the Raise Shield choice. Expiring a shield or Confront never skips Recovery or a Stealth reveal.
 
-Both new skills use the action with cooldown 1. A Guard starter may still finish with Raise Shield.
+Aegis and Elemental Shield use the action with cooldown 1. A Guard starter may still finish with Raise Shield.
 
 - Aegis grants both Defense and Resistance until the caster’s next turn. Use half the sum of the caster’s own Defense and Resistance, rounded halves up. At level 10, 16 and 11 give +14 to each.
 - Elemental Shield stops a ranged hit including its effects. A melee hit still lands and burns the attacker for one normal magic hit, even if the Runeknight falls. Raise Shield applies independently. Only the first hit meets Elemental Shield.
@@ -175,6 +176,10 @@ Both new skills use the action with cooldown 1. A Guard starter may still finish
 ## Weapons
 
 In The Proving Ground, Fighters and Guards carry swords, Scouts daggers, Monks fists, and Mages and Acolytes staves. Variants follow their class. Staves target one unit at range 2. Swords, axes, daggers and fists target one at range 1. Choose one weapon before battle and keep it for the fight.
+
+A Battlemage starts with the weapon of its original class and can choose a sword or staff on Prepare. Only a Fighter starter knows Sweep and it needs a sword. Only a Mage starter knows Flame Cross and it needs a staff. The weapon sets the ordinary attack type and reach.
+
+Spellstrike costs one action and has cooldown 1. Count up to four straight or diagonal steps. Each standing unit on the path takes a normal magic hit, including allies. With a staff, choose any such square and stay put. With a sword, aim at a visible enemy, land beside it and strike once if it survives. The charge ends the turn. A held empty square before the target stops the charge and cuts the Fire short unless it is the chosen landing. No sword hit follows a stop. Against Defense 10 and Resistance 10 at level 10 with paired focus, a Fighter starter deals 18 Fire plus 23 physical and a Mage starter deals 23 Fire plus 18 physical.
 
 A Slayer starts with an axe for Sunder and may choose a sword for Sweep or a lance for neither. Aim a lance at a legal visible unit on either of the next two squares in a straight cardinal line. There is no interception. Hit every standing unit there, including hidden units and allies when friendly fire is on. Skip downed units. Apply ordinary physical modifiers and Speed separately per target. First hits land nearest first, then second hits.
 
@@ -219,7 +224,7 @@ The Priest’s existing adjacent support check runs first. Otherwise an enemy he
 ## Still open
 
 1. Final names for Fighter, Guard and Scout.
-4. Names, abilities and weapons for the other eleven hybrids.
+4. Names, abilities and weapons for the other ten hybrids.
 6. Whether the HP and Speed hybrid differs by road (Scout: 75 HP, Move 5. Monk: 90 HP, Move 3).
 7. Enemy stat lines and a rebalance of the eight existing battles on the new scale.
 8. Cast speed numbers under the ratio rule.

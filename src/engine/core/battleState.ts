@@ -31,6 +31,7 @@ export type BattleUnit = {
   stats: Roster["units"][number]["stats"];
   weapon?: Weapon;
   skills: Skill[];
+  unavailableSkills?: Skill[];
   channel?: Channel;
   promotedLetters?: string;
   sunderedUntil?: BattleState["phase"];
@@ -87,6 +88,9 @@ export type Outcome = "victory" | "defeat";
 export type CastEvent = {
   type: "cast";
   released?: true;
+  path?: true;
+  landing?: Tile;
+  stoppedBy?: string;
   turn: number;
   casterId: string;
   followUps: number;
@@ -95,7 +99,7 @@ export type CastEvent = {
   origin: Tile;
   centre: Tile;
   tiles: Tile[];
-  hits: (ImpactExtras & Pick<AttackEvent, "targetId" | "damage" | "targetHpAfter" | "defeated" | "downCount">)[];
+  hits: (ImpactExtras & { sword?: true } & Pick<AttackEvent, "targetId" | "damage" | "targetHpAfter" | "defeated" | "downCount">)[];
 };
 type BattleEvent =
   | ChannelEvent | StatusEvent
@@ -187,7 +191,7 @@ export function createUnits(config: Pick<BattleConfig, "units">, positions: Posi
     return {
       ...(weapon && { weapon }),
       id: unit.id,
-      attackType: attack_type ?? "physical",
+      attackType: weapon?.attack_type ?? attack_type ?? "physical",
       role,
       rosterRef: unit.roster_ref,
       level, exactSpeed,

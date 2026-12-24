@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.15",
+  "schema_version": "1.16",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -38,7 +38,7 @@
       }
     },
     {
-      "id": "flame_cross", "contact": "ranged", "name": "Flame Cross",
+      "id": "flame_cross", "weapon": "staff", "element": "fire", "contact": "ranged", "name": "Flame Cross",
       "description": "Magic damage · range 4",
       "range": 4, "effect": { "type": "damage", "magic": true, "power": 0 },
       "area": { "shape": "cross" }, "cooldown": 1,
@@ -48,7 +48,7 @@
       }
     },
     {
-      "id": "firestorm", "contact": "ranged", "name": "Firestorm",
+      "id": "firestorm", "contact": "ranged", "name": "Firestorm", "element": "fire",
       "description": "Magic damage + 2 · range 4 · channeled",
       "range": 4, "effect": { "type": "damage", "magic": true, "power": 2 },
       "area": { "shape": "radius", "size": 2 }, "channel": { "turns": 1 }, "cooldown": 2,
@@ -168,7 +168,7 @@
       }
     },
     {
-      "id": "archmage_firestorm", "contact": "ranged", "name": "Firestorm",
+      "id": "archmage_firestorm", "contact": "ranged", "name": "Firestorm", "element": "fire",
       "description": "150% magic damage · range 4 · channeled",
       "range": 4, "effect": { "type": "damage", "magic": true, "power": 0, "multiplier": 1.5 },
       "area": { "shape": "radius", "size": 2 }, "channel": { "opponent_turns": true }, "cooldown": 2,
@@ -223,6 +223,16 @@
       "presentation": {
         "pose": "guard",
         "effects": [{"type": "pulse", "on": "user", "color": "fire"}]
+      }
+    },
+    {
+      "id": "spellstrike", "name": "Spellstrike", "element": "fire", "contact": "ranged",
+      "description": "Fire in a straight line or diagonal · range 4",
+      "range": 4, "effect": { "type": "damage", "magic": true, "power": 0 },
+      "area": { "shape": "path", "charge_weapon": "sword" }, "cooldown": 1,
+      "presentation": {
+        "pose": "cast",
+        "effects": [{"type": "burst", "color": "fire"}]
       }
     }
   ]
