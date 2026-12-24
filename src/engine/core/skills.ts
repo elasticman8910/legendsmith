@@ -1,3 +1,4 @@
+import { ownDefense, judgmentCap, credit, revive, checkVigils } from "./paladin";
 import { spellPayment } from "./creatures";
 import { summonOptions } from "./summon";
 import { canUseAction, leaveIllusion, atIllusion, breakIllusions } from "./ice";
@@ -8,16 +9,11 @@ import { pathTargets } from "./spellstrike";
 import { inventory } from "./carriedItems";
 import { itemsById, type Item } from "../../translate/itemRegistry";
 import { isInBattle, type BattleState, type BattleUnit, type Tile } from "./battleState";
-import { attackOptions, dealDamage, distance, effectiveDefense, skillImpact, spendAction } from "./combat";
+import { attackOptions, dealDamage, distance, skillImpact, spendAction } from "./combat";
 import { isPassive, type Skill } from "../../translate/skillRegistry";
 
 export function fortifyGroup(state: BattleState, user: BattleUnit) {
   return state.units.filter(u => u.faction === user.faction && isInBattle(u) && distance(user, u) <= 1);
-}
-
-// A prior group bonus cannot amplify the next cast. Sunder still applies.
-function ownDefense(user: BattleUnit) {
-  return effectiveDefense({ ...user, fortifyBonus: undefined, aegis: undefined });
 }
 
 export function fortifyBonus(user: BattleUnit, fraction: number, stat?: "resistance") {
@@ -55,6 +51,7 @@ export function previewDispel(state: BattleState, skillId: string, tile: Tile) {
     if (u !== target || !effects.length) return u;
     const cleared = { ...u };
     for (const effect of effects) delete cleared[effect.field];
+    if (!cleared.aegis) delete cleared.aegisSources;
     return cleared;
   });
   const event = { type: "dispel" as const, turn: state.turn, unitId: user.id, targetId: target?.id, square, removed };
@@ -135,11 +132,11 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
   }
   if (effect.type === "aegis" || effect.type === "elemental_shield") {
     const bonus = effect.type === "aegis"
-      ? Math.round((ownDefense(user) + user.stats.resistance) * effect.fraction) : 0;
+      ? Math.round(judgmentCap(user) * effect.fraction) : 0;
     const units = state.units.map(u => {
       if (u !== user && u !== hit) return u;
       const protection = effect.type === "aegis"
-        ? { aegis: Math.max(u.aegis ?? 0, bonus) } : { elementalShield: true };
+        ? { aegis: Math.max(u.aegis ?? 0, bonus), aegisSources: { ...u.aegisSources, [user.id]: bonus } } : { elementalShield: true };
       return { ...u, ...protection, ...(u === user && { castFortify: true }) };
     });
     const result = spendAction({ ...state, units }, userId, aimed, skill);
@@ -155,7 +152,11 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
     return { skill, user, aimed, hit, targetHpAfter: user.hp, damage: 0, defeats: false, friendly: false, result };
   }
   if (effect.type === "damage") {
-    const impact = skillImpact(user, hit, effect, aimed, skill.contact, skill.element, skill.break_guard);
+    const stat = "magic" in effect ? "magic" : "attack";
+    const source = skill.judgment ? { ...user, stats: {
+      ...user.stats, [stat]: Math.round(judgmentCap(user) + (user.judgment ?? 0)),
+    } } : user;
+    const impact = skillImpact(source, hit, effect, aimed, skill.contact, skill.element, skill.break_guard);
     // Include resolution so a last defender dying or a target fleeing is visible before Confirm.
     const result = dealDamage(state, user.id, aimedId, impact, skill);
     return { skill, user, aimed, ...impact, result };
@@ -185,14 +186,10 @@ function restoredHp(user: BattleUnit, hit: BattleUnit, effect: Support) {
 function previewSupport(state: BattleState, user: BattleUnit, hit: BattleUnit, skill: Skill | Item, effect: Support) {
   const targetHpAfter = restoredHp(user, hit, effect);
   const type = effect.type;
-  const units = state.units.map(unit => unit === hit ? {
-    ...unit, hp: targetHpAfter,
-    ...(type === "revive" && {
-      ...(hit.castFortify && { castFortify: undefined }),
-      downed: false, hasActed: false, hasMoved: false, hasAttacked: false, movedFrom: null,
-      facingBeforeMove: undefined,
-    }),
-  } : unit);
+  const units = state.units.map(unit => {
+    const updated = unit !== hit ? unit : type === "revive" ? revive(unit, targetHpAfter) : { ...unit, hp: targetHpAfter };
+    return unit === user ? credit(updated, targetHpAfter - hit.hp) : updated;
+  });
   if (!("cooldown" in skill) && user.slots && !state.bag.length) {
     const slots: typeof user.slots = [...user.slots];
     slots[slots.indexOf(skill.id)] = null;
@@ -207,7 +204,7 @@ function previewSupport(state: BattleState, user: BattleUnit, hit: BattleUnit, s
   const bag = isSkill ? state.bag : state.bag
     .map(stack => stack.id === skill.id ? { ...stack, count: stack.count - 1 } : stack)
     .filter(stack => stack.count > 0);
-  const result = spendAction({ ...state, bag, units, log: [...state.log, event] }, user.id, hit, skill);
+  const result = spendAction(checkVigils({ ...state, bag, units, log: [...state.log, event] }), user.id, hit, skill);
   return { skill, user, aimed: hit, hit, targetHpAfter, damage: 0, defeats: false, friendly: false, result };
 }
 

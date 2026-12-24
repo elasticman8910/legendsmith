@@ -1,4 +1,4 @@
-import { statStep } from "../src/engine/core/focus";
+import { stepUnits } from "../src/engine/core/focus";
 import { grantId, treeSteps, type Grant, type PartySteps } from "../src/translate/classTree";
 import type { promotionFor } from "../src/translate/promotions";
 import type { BattleUnit } from "../src/engine/core/battleState";
@@ -15,7 +15,7 @@ export function ClassTree({ rule, level, base, editor }: {
   const picks = editor?.steps[rule.key];
   function name(g: Grant) {
     if ("skill" in g) return skillsById.get(g.skill)!.name;
-    return statNames[g.stat] + " +" + Math.round(base[g.stat] * statStep / 60);
+    return statNames[g.stat] + " +" + Math.round(stepUnits(base, g.stat, rule.needs.stats.map(n => n.stat)) / 60);
   }
   return <section className="class-tree">
     <h2>Tree <small>{rule.name}</small></h2>

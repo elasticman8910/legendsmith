@@ -42,7 +42,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
   const base = choice && role.weapons;
   const weapon = base && promotionWeapon(base, promoted, choice.weapon);
   const gains = earned(promoted, level ?? 1, promoted && tree?.steps[promoted.key]);
-  const grown = statsAtLevel(role, level ?? 1, mods, editor?.focus, weapon, gains.stats).stats;
+  const grown = statsAtLevel(role, level ?? 1, mods, editor?.focus, weapon, gains.stats, promoted?.needs.stats.map(n => n.stat)).stats;
   const { move, range, ...stats } = grown;
   const skills = [...role.skills, ...(promoted?.skills ?? []).map(s => s.id), ...gains.skills.map(s => s.id)];
   return <main className="prepare">

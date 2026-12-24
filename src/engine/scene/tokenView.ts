@@ -188,6 +188,14 @@ export class TokenView implements BoardView {
       });
       const clockHere = clocks.some(c => c.column === unit.column && c.row === unit.row);
       if (!pose?.tip) drawNotch(notches, previewing ? { ...unit, facing: direction } : unit, unit, clockHere, opacity);
+      if (unit.downed && state.units.some(u => u.vigil === unit.id)) atTile(ctx, unit, () => {
+        const star = new Path2D("M24 0L31 16L48 23L31 30L24 46L17 30L0 23L17 16Z");
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = "#161328";
+        ctx.fillStyle = "#ffe590";
+        ctx.stroke(star);
+        ctx.fill(star);
+      });
       if (unit.pinned || marks?.includes(unit.id)) atTile(ctx, unit, () => {
         ctx.lineWidth = 7;
         ctx.strokeStyle = "#131620";

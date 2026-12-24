@@ -220,7 +220,7 @@ The lineup preference’s `promotions` list defaults to empty and includes unsel
 
 The promotion file maps class letters to a single tree in `trees`, shared across origins and variants. The promotion grants its signature skills at 10. Keys `13` and `22` are required stat steps. Optional keys `16` and `19` reference a passive and an active skill respectively. A fixed grant has a `stat` or a registry `skill` ID. A choice wraps at least two grants of the appropriate kind in `choose`. Only hybrid stat grants currently use choices. The level 25 row has no grant.
 
-Check promotion eligibility on ordinary growth first. Only promoted units receive grants at or below their level. Each stat grant adds 12 sixtieths of the starting class's level-one value to that stat before rounding or applying battle modifiers. Keep exact Speed for second hits. This also applies to automatically promoted enemies. Reached skills use the normal equipment checks.
+Check promotion eligibility on ordinary growth first. Only promoted units receive grants at or below their level. A fixed stat grant adds 12 sixtieths of the starting class's level-one value. For a hybrid, compare both grants in points (5 HP equals 1 point). If one is below half the other, raise it to half, converting back to HP where appropriate. Keep amounts as whole sixtieths of a stat point, rounding a fractional sixtieth upward. Add both earned amounts to exact growth before rounding or applying battle modifiers. Saves keep stat names so previous choices get the corrected amounts automatically. Keep exact Speed for second hits. This also applies to automatically promoted enemies. Reached skills use the normal equipment checks.
 
 The optional lineup field `steps` maps promotion keys to independent choices by level, for example `{"unit_fighter:knight":{"13":"defense","22":"attack"}}`. Missing or invalid choices use the starting class's pure stat, even for variants. Ignore locked grants, and drop choices when their promotion is removed.
 
@@ -314,7 +314,7 @@ or they will drift apart.
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` (1.12) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.1) — unique id, name, single-line description, range and heal or revive effect. All four items have range one. Healing Tonic uses `{"type":"heal","fraction":0.3}`. A heal fraction must be positive and at most one. Multiply by target maximum HP, round halves up and cap at full HP. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.22) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon, Flare and Ice Spike omit cooldown. Optional `element` accepts `"fire"` or `"ice"`. Flame Cross, both Firestorms, Flare and Spellstrike deal Fire. Ice Spike deals Ice. Ice Illusion grants the ice attack for the equipped weapon.
+- `data/skills_registry.json` (1.23) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon, Flare and Ice Spike omit cooldown. Optional `element` accepts `"fire"` or `"ice"`. Flame Cross, both Firestorms, Flare and Spellstrike deal Fire. Ice Spike deals Ice. Ice Illusion grants the ice attack for the equipped weapon.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -376,6 +376,7 @@ the effect to the actual hit unit and resolve goals just as for attacks.
 | `fortify` | With `stat: "resistance"`, a positive Resistance fraction up to one | Sanctuary, fraction 0.5, cooldown 1 |
 | `fortify` | Positive Defense `fraction` up to one | Fortify, fraction 0.5, cooldown 1 |
 | `retaliate` | Positive additive `bonus` | Knight passive, 0.25 |
+| `devotion` | Positive `fraction` up to 1 | Paladin passive, 0.5 of personal Resistance as a percentage |
 | `hold_fast` | No parameters | Sentinel passive, once per battle |
 | `backstab` | Positive additive `bonus` | Backstab, 0.5, passive |
 | `recovery` | `fraction` above zero through one of maximum HP | Monk and Defense Monk use `recovery` with 0.2, cooldown 0 |
@@ -422,6 +423,16 @@ At 16, Retaliate records distinct attacker IDs on the Knight when an attack or s
 At 16, Hold Fast sets the Sentinel's HP to 1 on the first lethal blow of the battle. Check each hit separately, including friendly fire and reflected damage. Record use across revives. At 19, Pin uses `pin: true` and `fraction: 0.75`. Pinned is harmful and removable by Dispel. It prevents voluntary movement, including Ice Illusion movement and sword Spellstrike, until the target finishes its next turn. Attacking, casting other skills, using items, choosing stances and being pushed still work.
 
 Both new active skills use one action, target one adjacent enemy, have melee contact and cooldown 2, and allow neither a second hit nor Undo.
+
+### Paladin steps
+
+**Devotion, level 16.** On every turn completion including automatic Wait, a stance and End turn, check the standing Paladin’s four orthogonal neighbours. Silence has no effect. Heal the standing wounded ally with the lowest current-to-maximum HP ratio, including creatures. Break ties by lower current HP. Separately keep vigil over the downed ally with the lowest down count. Resolve remaining ties up, down, left, right. Both amounts are the target’s maximum HP times personal Resistance times 0.5%, rounded half up, at least 1 and capped at maximum HP. The local `devotion` event identifies the source, any healed target and actual HP gained, and any vigil target. Undoing a Wait restores the units and log together.
+
+The down count ticks normally. Cancel a vigil on separation, the Paladin falling, death or another revival. At the next own phase start, revive a still-adjacent, still-downed target under normal revival rules, restore one down count up to 3 and record a revival. Multiple vigils can revive a given unit only once.
+
+**Judgment Strike, level 19.** The `judgment` flag on this cooldown-1 damage skill uses the equipped weapon’s range, contact and damage type. Require sword or staff. Resolve one ordinary physical melee hit at range 1 or a magic ranged hit at range 2, respectively. Replace the attacking stat with rounded personal Defense plus Resistance plus the store. Keep ordinary mitigation, the quarter floor and shield reactions. A stopped strike still spends the action and store.
+
+Only a Paladin with Judgment Strike has a store. Start at zero, retain it across turns and clear it on a fall. Its cap uses the same personal Defense and Resistance sum as Aegis, excluding temporary bonuses and respecting Sunder. Credit actual HP restored by Devotion, Mend and items, including revivals. For each hit, remove only the Paladin’s own Raise Shield or only its contribution to Aegis and compare damage using the same strike. Leave all other protections in place, including the next highest applicable bonus on either covered unit. Each positive difference goes to its source once. The store is battle state only.
 
 ### Paladin and Runeknight
 
@@ -533,7 +544,7 @@ A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a
 
 ### Skill presentation
 
-The 1.22 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
+The 1.23 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
 
 For an example, add this object to the registry’s `skills` array to define a single-target magic skill using the existing damage and targeting rules. Give its id to a unit in the roster to make it available. The scene finds the skill by the event name among that unit’s skills, so give it a distinct name within the unit’s list.
 

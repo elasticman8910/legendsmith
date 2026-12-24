@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.22",
+  "schema_version": "1.23",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -301,6 +301,18 @@
       "range": 1, "contact": "melee", "pin": true,
       "effect": { "type": "damage", "fraction": 0.75 }, "cooldown": 2,
       "presentation": { "pose": "strike", "effects": [{"type": "burst", "color": "steel"}] }
+    },
+    {
+      "id": "devotion", "name": "Devotion",
+      "description": "Heal a wounded adjacent ally and keep vigil over a downed one at turn end.",
+      "range": 0, "effect": { "type": "devotion", "fraction": 0.5 }
+    },
+    {
+      "id": "judgment_strike", "name": "Judgment Strike",
+      "description": "Strike with Defense plus Resistance, plus what you have protected and healed",
+      "range": 1, "requires": ["sword", "staff"], "contact": "melee", "judgment": true,
+      "effect": { "type": "damage", "bonus": 0 }, "cooldown": 1,
+      "presentation": { "pose": "strike", "effects": [{"type": "burst", "color": "gold"}] }
     }
   ]
 }

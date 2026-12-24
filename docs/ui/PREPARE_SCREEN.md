@@ -55,9 +55,9 @@ The Proving Ground uses `reference/promotion-mockup.html`, tabs A–D. All six c
 
 ### Tree
 
-Show the Tree between Promotion and Weapon only on promoted sheets. Each row shows its level and Reached or Locked. Level 10 lists the signature grants. Levels 16 and 19 show the passive and second skill with descriptions when reached. Only Knight and Sentinel have these grants so far. Use “Not yet available” for missing grants and keep Final form locked at 25.
+Show the Tree between Promotion and Weapon only on promoted sheets. Each row shows its level and Reached or Locked. Level 10 lists the signature grants. Levels 16 and 19 show the passive and second skill with descriptions when reached. Knight, Sentinel and Paladin have these grants. Both Paladin origins show Devotion at 16 and Judgment Strike at 19, keeping their starting weapon. Use “Not yet available” for missing grants and keep Final form locked at 25.
 
-At levels 13 and 22, pure classes show their automatic increase. Each reached hybrid row has two separate stat buttons at least 44px tall. Highlight the selected one and update the stats above immediately. Button amounts round 20% of the starting stat for display. The total includes the exact increase before rounding, so the visible change can differ by one. Level 20 opens one choice and levels 30 and 40 open both. Default each to the starter's pure stat and remember choices with the lineup. Earlier saves use these defaults. Undoing or losing the promotion removes its choices.
+At levels 13 and 22, pure classes show their automatic increase. Each reached hybrid row has two separate stat buttons at least 44px tall. Highlight the selected one and update the stats above immediately. Compare both 20% increases with 5 HP worth one point. Raise the smaller to half the larger if it falls below that threshold. Round the button labels only after applying this minimum. A Fighter-born Knight shows “Attack +4” and “Defense +2”. Saved selections use the new amounts without reselecting. The total includes the exact increase before rounding, so the visible change can differ by one. Level 20 opens one choice and levels 30 and 40 open both. Default each to the starter's pure stat and remember choices with the lineup. Earlier saves use these defaults. Undoing or losing the promotion removes its choices.
 
 ## Weapon
 

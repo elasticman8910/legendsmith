@@ -97,6 +97,9 @@ export function feedbackSince(previous: BattleState, state: BattleState,
           pops.push({ unit, amount: -hit.secondDamage, delay: 250 });
         }
       }
+    } else if (event.type === "devotion" && event.targetId) {
+      const unit = state.units.find(u => u.id === event.targetId)!;
+      pops.push({ unit, amount: event.healed, delay: 0 });
     } else if (event.type === "recovered") {
       const unit = state.units.find(u => u.id === event.unitId)!;
       pops.push({ unit, amount: event.healed, delay: 0 });

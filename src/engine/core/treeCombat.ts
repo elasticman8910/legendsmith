@@ -31,5 +31,6 @@ export function withoutGuard(unit: BattleUnit) {
   delete copy.confronting;
   delete copy.fortifyBonus;
   delete copy.aegis;
+  delete copy.aegisSources;
   return copy;
 }

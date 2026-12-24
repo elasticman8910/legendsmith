@@ -1,3 +1,4 @@
+import { credit, judgmentCap } from "./paladin";
 import { holdsFast, markAttacker, withoutGuard } from "./treeCombat";
 import { normalForm, ownerOf } from "./creatures";
 import { atIllusion, breakIllusions, isTrickster } from "./ice";
@@ -111,7 +112,7 @@ export function attackUnitById(state: BattleState, attackerId: string, aimedId: 
       if (!held) delete extra.holdFast;
       else extra.holdFast = true;
       const targetHpAfter = held ? 1 : Math.max(0, remaining);
-      next = applyHit(next, attackerId, hit.id, { ...extra, hit, damage, friendly: result.friendly,
+      next = applyHit(next, attackerId, hit.id, { ...extra, prevented: second ? undefined : result.prevented, hit, damage, friendly: result.friendly,
         defeats: !targetHpAfter, targetHpAfter });
     }
   }
@@ -140,6 +141,11 @@ export function struckUnit(state: BattleState, impact: Impact, source: string) {
 export function afterImpacts(state: BattleState, attackerId: string, impacts: Impact[]) {
   const burn = impacts.reduce((sum, hit) => sum + (hit.burn ?? 0), 0);
   const spent = impacts.some(hit => hit.fireDamage);
+  for (const impact of impacts) {
+    for (const { source, amount } of impact.prevented ?? []) {
+      state = { ...state, units: state.units.map(u => u.id === source ? credit(u, amount) : u) };
+    }
+  }
   if (!burn && !spent) return state;
   const units = state.units.map(unit => {
     if (unit.id !== attackerId) return unit;
@@ -178,7 +184,10 @@ function applyHit(state: BattleState, attackerId: string, aimedId: string,
   let updated = struckUnit(state, preview, attackerId);
   if (skill?.break_guard) updated = withoutGuard(updated);
   if (skill?.pin && targetHpAfter) updated.pinned = true;
-  if (!preview.stopped && skill?.sunder) updated.sunderedUntil = state.phase;
+  if (!preview.stopped && skill?.sunder) {
+    updated.sunderedUntil = state.phase;
+    if (updated.judgment) updated.judgment = Math.min(updated.judgment, judgmentCap(updated));
+  }
   const push = !preview.stopped && skill?.push && targetHpAfter > 0
     ? pushPlan(state, state.units.find(u => u.id === attackerId)!, hit) : null;
   if (push && !push.blocked) {
@@ -221,6 +230,7 @@ export function spendAction(state: BattleState, attackerId: string, aim: Tile, a
   const units = state.units.map(unit => unit === attacker
     ? { ...unit, facing: faceToward(unit, aim, unit.facing), cooldowns, hasAttacked: true, hasActed: finished, movedFrom: null,
       ...(guard && isInBattle(attacker) && { shield: { strike: true as const, fraction: guard, priorFacing: unit.facing } }),
+      ...(action && "judgment" in action && action.judgment && { judgment: 0 }),
       ...(unit.recovery && { recovery: undefined }),
       ...(!action && unit.iced && { iced: undefined }),
       ...(!action && unit.stealth && { stealth: { ...unit.stealth, bonus: 0 } }) }

@@ -1,3 +1,4 @@
+import { withPrevention, type Prevention } from "./protection";
 import { holdsFast, retaliate, withoutGuard } from "./treeCombat";
 import { frontTiles, rearTiles } from "./facing";
 import type { BattleUnit, ImpactExtras, Tile } from "./battleState";
@@ -91,6 +92,7 @@ function applyShield(target: BattleUnit, base: number, fraction: number) {
 
 export type Impact = ImpactExtras & {
   hit: BattleUnit; damage: number; targetHpAfter: number; defeats: boolean; friendly: boolean;
+  prevented?: Prevention[];
   retaliate?: number;
   secondDamage?: number; unshieldedDamage?: number;
 };
@@ -149,6 +151,12 @@ export function orderedImpacts(user: BattleUnit, targets: BattleUnit[],
 
 export function skillImpact(user: BattleUnit, hit: BattleUnit, effect: DamageEffect, aim: Tile = hit,
   contact?: Skill["contact"], element?: Skill["element"], breakGuard = false): Impact {
+  return withPrevention(user, hit, (source, target) =>
+    skillStrike(source, target, effect, aim, contact, element, breakGuard));
+}
+
+function skillStrike(user: BattleUnit, hit: BattleUnit, effect: DamageEffect, aim: Tile,
+  contact?: Skill["contact"], element?: Skill["element"], breakGuard = false): Impact {
   const defense = breakGuard ? withoutGuard(hit) : hit;
   const bonus = rearBonus(user, hit, aim) + retaliate(user, hit);
   const base = Math.round(damageBeforeChannel(user, defense, effect) * (1 + bonus));
@@ -164,6 +172,10 @@ export function secondHitStrength(speed: number, targetSpeed: number) {
 }
 
 export function hitResult(attacker: BattleUnit, target: BattleUnit, secondHit = false, aim: Tile = target) {
+  return withPrevention(attacker, target, (source, hit) => ordinary(source, hit, secondHit, aim));
+}
+
+function ordinary(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, aim: Tile): Impact {
   const fraction = attacker.attackType === "magic" ? 1 : shieldFraction(attacker, target, aim);
   const bonus = rearBonus(attacker, target, aim) + retaliate(attacker, target) +
     (attacker.stealth && !attacker.stealth.hidden ? attacker.stealth.bonus : 0);
