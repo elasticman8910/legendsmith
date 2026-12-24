@@ -43,13 +43,14 @@ export function BattleActions({ state, selected, sheet, canAttack, setFocus, app
   apply: (next: BattleState) => void;
 }) {
   const locked = !selected || !canUseAction(selected);
+  const hasSkills = selected?.skills.some(s => !s.end_turn) || selected?.unavailableSkills?.length;
   const waitChoice = selected && hasWaitChoice(selected);
   return (
     <div className="actions battle-actions" inert={sheet}>
       <button className={!sheet && canAttack ? "primary" : ""} disabled={!canAttack || selected?.chill === 3} onClick={() => setFocus({ kind: "attack", id: null })}>
         <Icon name="attack" />Attack
       </button>
-      <button disabled={locked || !selected?.skills.some(s => !s.end_turn) || !!selected.silencePhases || !!selected.channel} onClick={() => setFocus({ kind: "skills", id: null })}>
+      <button disabled={locked || !hasSkills || !!selected.silencePhases || !!selected.channel} onClick={() => setFocus({ kind: "skills", id: null })}>
         <Icon name="skills" />Skills
       </button>
       <button disabled={locked || !!selected.channel || !inventory(state, selected).length} onClick={() => setFocus({ kind: "items", id: null })}>

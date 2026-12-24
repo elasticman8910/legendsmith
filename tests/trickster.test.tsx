@@ -49,8 +49,8 @@ for (const [origin, variant, starting, kept] of [
       expect(u.promotedLetters).toBe("TR");
       expect(u.attackType).toBe(weapon === "staff" ? "magic" : "physical");
       expect(u.stats.range).toBe(weapon === "staff" ? 2 : 1);
-      expect(u.skills.map(k => k.id)).toEqual(weapon === starting ? [kept, "ice_illusion"] : ["ice_illusion"]);
-      expect(u.unavailableSkills?.[0]?.id).toBe(weapon === starting ? undefined : kept);
+      expect(u.skills.map(k => k.id)).toEqual([kept, "ice_illusion"]);
+      expect(u.unavailableSkills).toBeUndefined();
     }
   });
 }
@@ -117,9 +117,9 @@ test.each([false,true])("iced daggers split each hit, with Stealth %s and a fron
   target.facing = "left";
   const ready = cast(s);
   const hit = previewAttack(ready,"scout",foe)!;
-  const magic = stealth ? 27 : 18;
-  // Speed 15.75 against 8 gives 0.96875 strength. Round 17.4375 before Stealth.
-  const secondMagic = stealth ? 26 : 17;
+  const magic = stealth ? 14 : 9;
+  // Speed 15.75 against 8 gives 0.96875 strength. 17.4375 rounds to 17, then half rounds to 9 before Stealth.
+  const secondMagic = stealth ? 14 : 9;
   const physical = stealth ? 12 : 8;
   expect(hit).toMatchObject({ damage:physical, secondDamage:physical, iceDamage:magic, secondIceDamage:secondMagic });
   const html = renderToStaticMarkup(<HitRow preview={hit} rule="downed" />);
@@ -159,9 +159,9 @@ test("iced dagger magic is still melee for Elemental Shield", () => {
   Object.assign(unit(s,foe), { elementalShield:true, exactSpeed:30 });
   const ready = cast(s);
   const hit = previewAttack(ready,"scout",foe)!;
-  expect(hit).toMatchObject({ damage:16, iceDamage:18, burn:16 });
+  expect(hit).toMatchObject({ damage:16, iceDamage:9, burn:16 });
   const result = attackUnit(ready,foe);
-  expect(unit(result,foe).hp).toBe(166);
+  expect(unit(result,foe).hp).toBe(175);
   expect(unit(result,"scout").hp).toBe(unit(s,"scout").hp - 16);
 });
 

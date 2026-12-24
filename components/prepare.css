@@ -63,6 +63,7 @@
 .prepare dd { margin: 3px 0 0; color: #f6efdc; font-size: 18px; }
 .prepare p b { color: #f6efdc; }
 .sheet-skill, .supplies { padding: 7px; }
+.sheet-skill[aria-disabled] :is(b, svg) { color: var(--muted); }
 .supplies { font-weight: 600; min-height: 0; }
 .prepare section svg { flex: none; color: var(--gold); }
 @media (max-height: 625px) {

@@ -1,3 +1,4 @@
+import { weaponsById } from "../src/translate/weapons";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { actionTap, cancelAction, confirmAction, type ActionFocus } from "../components/actionTap";
@@ -19,6 +20,7 @@ function setup(actionId: string, range = 1): Step {
   Object.assign(user, tile(4, 6), { facing: "right" });
   Object.assign(unit(state, "enemy_scout"), tile(9, 0));
   const skill = skillsById.get(actionId);
+  if (actionId === "flame_cross") user.weapon = weaponsById.get("staff");
   user.skills = skill ? [skill] : [];
   const target = unit(state, actionId === "guard_bash" ? "enemy_guard" : "guard");
   if (!skill?.area) Object.assign(target, tile(4, 6 - range), { hp: 1 });

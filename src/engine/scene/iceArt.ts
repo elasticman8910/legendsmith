@@ -1,4 +1,4 @@
-import type { BattleUnit } from "../core/battleState";
+import type { BattleUnit, Tile } from "../core/battleState";
 import { atTile } from "./tileArt";
 
 type Context = CanvasRenderingContext2D;
@@ -37,26 +37,47 @@ export function iceMarks(ctx: Context, unit: BattleUnit) {
   }
 }
 
-// A hollow, faceted floor mark stays beneath any occupant. No token silhouette or HP strip.
-export function drawIllusion(ctx: Context, owner: BattleUnit, letters: string) {
-  if (!owner.illusion) return;
-  atTile(ctx, owner.illusion, () => {
-    const outline = new Path2D("M60 5L108 26L114 80L60 115L6 80L12 26Z");
-    ctx.fillStyle = "rgba(131,224,252,.28)";
-    ctx.fill(outline);
+function snowflake(ctx: Context, x: number, y: number) {
+  ctx.translate(x, y);
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
+    ctx.rotate(Math.PI / 3);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -17);
+    ctx.moveTo(-6, -13);
+    ctx.lineTo(0, -8);
+    ctx.lineTo(6, -13);
+  }
+  ctx.strokeStyle = "#06192e";
+  ctx.lineWidth = 10;
+  ctx.stroke();
+  ctx.strokeStyle = "#d5fbff";
+  ctx.lineWidth = 5;
+  ctx.stroke();
+}
+
+export function frostedFloor(ctx: Context, square: Tile, occupied: boolean) {
+  atTile(ctx, square, () => {
+    ctx.fillStyle = "rgba(146,224,255,.30)";
+    ctx.fillRect(0, 0, 120, 120);
     ctx.strokeStyle = "#a4eeff";
-    ctx.lineWidth = 5;
-    ctx.setLineDash([14, 6]);
-    ctx.stroke(outline);
+    ctx.lineWidth = 4;
+    ctx.setLineDash([10, 6]);
+    ctx.strokeRect(4, 4, 112, 112);
+    if (occupied) return;
+    const ghost = new Path2D("M19 99Q20 72 48 64V57C23 39 40 16 60 16S97 39 72 57V64Q100 72 101 99");
+    ctx.fillStyle = "rgba(204,248,255,.30)";
+    ctx.fill(ghost);
+    ctx.strokeStyle = "rgba(207,250,255,.9)";
+    ctx.stroke(ghost);
     ctx.setLineDash([]);
-    ctx.stroke(new Path2D("M21 28L60 7L99 28M21 86L60 111L99 86"));
-    ctx.font = "bold 49px Arial, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.strokeStyle = "#12344e";
-    ctx.lineWidth = 7;
-    ctx.strokeText(letters, 60, 62, 87);
-    ctx.fillStyle = "#ddfbff";
-    ctx.fillText(letters, 60, 62, 87);
+    snowflake(ctx, 60, 83);
+  });
+}
+
+export function cornerSnowflake(ctx: Context, square: Tile) {
+  atTile(ctx, square, () => {
+    ctx.scale(1.13, 1.13);
+    snowflake(ctx, 20, 20);
   });
 }

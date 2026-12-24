@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.11",
+  "schema_version": "1.12",
   "units": [
     {
       "id": "unit_hero_swordsman",
@@ -86,10 +86,10 @@
       "stats": {"hp": 60, "attack": 19, "defense": 6, "move": 4, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
     },
     {
-      "id": "unit_guard", "weapons": ["sword"], "name": "Guard", "role": "melee",
+      "id": "unit_guard", "weapons": ["sword"], "equipment": ["shield"], "name": "Guard", "role": "melee",
       "attack_type": "physical", "skills": ["guard_bash", "raise_shield"],
       "focus": ["defense"],
-      "stats": {"hp": 60, "attack": 16, "defense": 9, "move": 3, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
+      "stats": {"hp": 60, "attack": 16, "defense": 9, "move": 4, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
     },
     {
       "id": "unit_scout", "weapons": ["daggers"], "name": "Scout", "role": "melee",
@@ -101,13 +101,13 @@
       "id": "unit_class_mage", "weapons": ["staff"], "name": "Mage", "role": "caster",
       "attack_type": "magic", "skills": ["flame_cross"],
       "focus": ["magic"],
-      "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 3, "range": 2, "magic": 19, "resistance": 6, "speed": 6}
+      "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 4, "range": 2, "magic": 19, "resistance": 6, "speed": 6}
     },
     {
       "id": "unit_acolyte", "weapons": ["staff"], "name": "Acolyte", "role": "caster",
       "attack_type": "magic", "skills": ["mend"],
       "focus": ["resistance"],
-      "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 3, "range": 2, "magic": 16, "resistance": 9, "speed": 6}
+      "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 4, "range": 2, "magic": 16, "resistance": 9, "speed": 6}
     },
     {
       "id": "unit_monk", "weapons": ["fists"], "name": "Monk", "role": "melee",
@@ -122,10 +122,10 @@
       "stats": {"hp": 60, "attack": 19, "defense": 6, "move": 4, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
     },
     {
-      "id": "unit_guard_hp", "weapons": ["sword"], "name": "HP Guard", "role": "melee",
+      "id": "unit_guard_hp", "weapons": ["sword"], "equipment": ["shield"], "name": "HP Guard", "role": "melee",
       "attack_type": "physical", "skills": ["guard_bash", "raise_shield"],
       "focus": ["hp"],
-      "stats": {"hp": 60, "attack": 16, "defense": 9, "move": 3, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
+      "stats": {"hp": 60, "attack": 16, "defense": 9, "move": 4, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
     },
     {
       "id": "unit_scout_attack", "weapons": ["daggers"], "name": "Attack Scout", "role": "melee",
@@ -137,13 +137,13 @@
       "id": "unit_mage_speed", "weapons": ["staff"], "name": "Speed Mage", "role": "caster",
       "attack_type": "magic", "skills": ["flame_cross"],
       "focus": ["speed"],
-      "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 3, "range": 2, "magic": 19, "resistance": 6, "speed": 6}
+      "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 4, "range": 2, "magic": 19, "resistance": 6, "speed": 6}
     },
     {
       "id": "unit_acolyte_magic", "weapons": ["staff"], "name": "Magic Acolyte", "role": "caster",
       "attack_type": "magic", "skills": ["mend"],
       "focus": ["magic"],
-      "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 3, "range": 2, "magic": 16, "resistance": 9, "speed": 6}
+      "stats": {"hp": 50, "attack": 16, "defense": 6, "move": 4, "range": 2, "magic": 16, "resistance": 9, "speed": 6}
     },
     {
       "id": "unit_monk_defense", "weapons": ["fists"], "name": "Defense Monk", "role": "melee",

@@ -1,3 +1,4 @@
+import { weaponsById } from "../src/translate/weapons";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { actionTap } from "../components/actionTap";
@@ -278,6 +279,7 @@ test("either side can lose a stance to a fall before revival", () => {
   Object.assign(enemy, { column: 4, row: 7, hp: 1, stealth: { hidden: true, bonus: .5 } });
   const own = endPhase(s);
   Object.assign(own, { rules: { ...own.rules, defeat_rule: "fainted" } });
+  unit(own, "scout").weapon = weaponsById.get("staff");
   unit(own, "scout").skills = [skill("flame_cross")];
   const cast = castArea(selectUnit(own, "scout"), "scout", "flame_cross", enemy);
   expect(unit(cast, enemy.id).defeated).toBe(true);

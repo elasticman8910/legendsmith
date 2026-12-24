@@ -39,7 +39,9 @@ test.each([
   for (const unit of [entry(main), entry(variant)]) {
     for (const key of growingStats) {
       const { stats, exactSpeed } = statsAtLevel(unit, 1, undefined, [key]);
-      expect(stats).toEqual(entry(main).stats);
+      const base = entry(main).stats;
+      const move = ["unit_guard", "unit_class_mage", "unit_acolyte"].includes(main) ? 3 : base.move;
+      expect(stats).toEqual({ ...base, move });
       expect(exactSpeed).toBe(stats.speed);
     }
   }

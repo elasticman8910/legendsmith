@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { presentationSchema, fallback } from "./presentation";
-import { weaponId } from "./weapons";
+import { equipmentById, gearList, weaponId, weaponsById, type Weapon } from "./weapons";
 import data from "../../data/skills_registry.json";
 
 const label = z.string().trim().min(1).regex(/^[^\r\n]+$/);
@@ -12,13 +12,16 @@ export const supportEffect = z.union([
 const area = z.discriminatedUnion("shape", [
   z.strictObject({ shape: z.literal("path"), charge_weapon: weaponId }),
   z.strictObject({ shape: z.literal("front") }),
-  z.strictObject({ shape: z.literal("cross") }),
+  z.strictObject({ shape: z.literal("cross"), staff_reach: z.literal(true).optional() }),
   z.strictObject({ shape: z.literal("radius"), size: z.int().positive() }),
 ]);
 const skill = z.strictObject({
   element: z.enum(["fire", "ice"]).optional(),
   contact: z.enum(["melee", "ranged"]).optional(),
-  weapon: weaponId.optional(),
+  weapon: weaponId.optional(), // Legacy single-weapon requirement.
+  requires: gearList.optional(),
+  cannot_use_with: gearList.optional(),
+  infusion: z.strictObject({ element: z.enum(["fire", "ice"]), percent: z.int().positive() }).optional(),
   id: label, name: label, description: label,
   range: z.int().nonnegative(),
   area: area.optional(),
@@ -53,7 +56,8 @@ const skill = z.strictObject({
     z.strictObject({ type: z.literal("stealth"), bonus: z.number().positive() }),
     supportEffect,
   ]),
-}).refine(s => !s.area || s.effect.type === "damage", "Only damage skills can have an area")
+}).refine(s => !(s.weapon && s.requires), "Use one form of equipment requirement")
+  .refine(s => !s.area || s.effect.type === "damage", "Only damage skills can have an area")
   .refine(s => s.effect.type !== "aegis" || s.range === 1, "Aegis requires range 1")
   .refine(s => !s.guard || (s.effect.type === "damage" && "bonus" in s.effect && !s.area && s.range === 1),
     "Guarding requires an adjacent physical strike")
@@ -74,13 +78,13 @@ const skill = z.strictObject({
 
 export type Skill = z.infer<typeof skill>;
 export const skillsSchema = z.strictObject({
-  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18"]),
+  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19"]),
   skills: z.array(skill).min(1).refine(list => new Set(list.map(s => s.id)).size === list.length,
     "Skill ids must be unique"),
-}).refine(data => !["1.15", "1.16", "1.17", "1.18"].includes(data.schema_version) ||
+}).refine(data => !["1.15", "1.16", "1.17", "1.18", "1.19"].includes(data.schema_version) ||
   data.skills.every(s => s.effect.type !== "damage" || s.contact), "Damage skills need contact");
 
-export const skillRegistry = skillsSchema.safeExtend({ schema_version: z.literal("1.18") }).parse(data);
+export const skillRegistry = skillsSchema.safeExtend({ schema_version: z.literal("1.19") }).parse(data);
 export const presentations = new Map(skillRegistry.skills.map(s => [s.id, s.presentation ?? fallback]));
 
 // Battle state and the rules registry keep the 1.8 contract without visual metadata.
@@ -89,3 +93,28 @@ export const skillRules = {
   skills: skillRegistry.skills.map(({ presentation, ...rules }) => rules),
 };
 export const skillsById = new Map<string, Skill>(skillRules.skills.map(skill => [skill.id, skill]));
+
+export function requiredGear(skill: Skill) {
+  return skill.requires ?? (skill.weapon ? [skill.weapon] : []);
+}
+
+export function gearReason(skill: Skill, weapon?: Weapon, equipment: string[] = []) {
+  const has = (id: string) => weapon?.id === id || equipment.includes(id);
+  const name = (id: string) => (weaponsById.get(id) ?? equipmentById.get(id))!.name.toLowerCase();
+  const blocked = skill.cannot_use_with?.find(has);
+  if (blocked) return "Cannot use with the " + name(blocked);
+  const needs = requiredGear(skill);
+  if (needs.length && !needs.some(has)) return "Needs the " + needs.map(name).join(" or ");
+}
+
+export function equippedSkills(learned: Skill[], weapon?: Weapon, equipment?: string[]) {
+  // Legacy battles without loadouts keep the roster skills as written.
+  if (!weapon && !equipment) return { skills: learned };
+  const skills: Skill[] = [];
+  const unavailableSkills: Skill[] = [];
+  for (const skill of learned) {
+    if (gearReason(skill, weapon, equipment)) unavailableSkills.push(skill);
+    else skills.push(skill);
+  }
+  return { skills, ...(unavailableSkills.length > 0 && { unavailableSkills }) };
+}

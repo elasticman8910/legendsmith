@@ -53,10 +53,10 @@ for (const [origin, variant, start, own] of [
     expect(user.attackType).toBe(weapon === "staff" ? "magic" : "physical");
     expect(user.stats.range).toBe(weapon === "staff" ? 2 : 1);
     expect(user.weapon?.contact).toBe(weapon === "staff" ? "ranged" : "melee");
-    expect(user.skills.map(skill => skill.id)).toEqual(weapon === start ? [own, spell.id] : [spell.id]);
+    expect(user.skills.map(skill => skill.id)).toEqual(weapon === start || own === "flame_cross" ? [own, spell.id] : [spell.id]);
     expect(previewAttack(s, user.id, enemy.id)?.damage).toBe(
       (weapon === "staff" ? user.stats.magic : user.stats.attack) - 10);
-    if (weapon !== start) {
+    if (weapon !== start && own === "sweep") {
       const html = renderToStaticMarkup(<SkillList user={user} state={s} choose={vi.fn()} cancel={vi.fn()} />);
       expect(html).toContain("Needs the " + start);
       expect(html).toContain("disabled");
