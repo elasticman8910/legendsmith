@@ -1,6 +1,7 @@
 import { AreaHits, BurnRow, HitList, HitRow, type DefeatRule } from "./AreaHits";
 import { ShieldNote } from "./Shield";
 import { areaTiles } from "../src/engine/core/area";
+import { groupId } from "../src/engine/core/creatures";
 import { isInBattle, type BattleState, type BattleUnit } from "../src/engine/core/battleState";
 import { releasePreview, releasesOnFinish, type channelMarks } from "../src/engine/core/channel";
 import type { previewAttack } from "../src/engine/core/combat";
@@ -52,8 +53,8 @@ export function countdownText(state: BattleState, caster: BattleUnit, turns: num
     const side = caster.faction === "ally" ? "your" : "the enemy's";
     return `Lands after ${turns} more of ${side} units' turns, or when ${name} ends its turn.`;
   }
-  const standing = state.units.filter(u => u.faction !== caster.faction && isInBattle(u)
-    && (u.faction !== state.phase || !u.hasActed)).length;
+  const standing = new Set(state.units.filter(u => u.faction !== caster.faction && isInBattle(u)
+    && (u.faction !== state.phase || !u.hasActed)).map(groupId)).size;
   const count = turns + (turns === 1 ? " turn" : " turns");
   if (caster.faction === "enemy") {
     if (standing >= turns) return "Your units have " + count + " before impact.";

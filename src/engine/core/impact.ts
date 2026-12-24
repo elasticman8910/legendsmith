@@ -167,10 +167,13 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
   Impact {
   const magic = attacker.attackType === "magic";
   const strike = (base: number) => applyShield(target, Math.round(base * (1 + bonus)), fraction);
-  const damage = strike(damageBeforeChannel(attacker, target, magic
-    ? { type: "damage", magic: true, power: 0 } : { type: "damage", bonus: 0 }));
+  const fire = attacker.creature?.element === "fire";
+  const melt = fire && !target.elementalShield ? (target.chill ?? 0) / 2 : 0;
+  const raw = damageBeforeChannel(attacker, target, magic
+    ? { type: "damage", magic: true, power: 0 } : { type: "damage", bonus: 0 });
+  const damage = strike(Math.round(raw * (1 + melt)));
   const contact = attacker.weapon?.contact ?? (magic || attacker.stats.range > 1 ? "ranged" : "melee");
-  const first = firstHit(attacker, target, damage, contact);
+  const first = firstHit(attacker, target, damage, contact, fire);
   if (attacker.iced && !first.stopped) {
     if (magic) first.chillHits = 1;
     else {
@@ -186,7 +189,9 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
     : attacker.stats.attack - effectiveDefense(target);
   const base = Math.round(strength * difference);
   if (base <= 0) return first;
-  const secondDamage = strike(base);
+  const secondMelt = fire && first.stopped ? (target.chill ?? 0) / 2 : 0;
+  if (secondMelt) first.melt = secondMelt * 100;
+  const secondDamage = strike(Math.round(base * (1 + secondMelt)));
   if (attacker.iced && magic) first.chillHits = (first.chillHits ?? 0) + 1;
   if (first.iceDamage) {
     const scaled = Math.round(strength * (attacker.stats.magic - effectiveResistance(target)));

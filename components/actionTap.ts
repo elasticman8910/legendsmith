@@ -1,3 +1,4 @@
+import { previewSummon } from "../src/engine/core/summon";
 import { pathPlan } from "../src/engine/core/spellstrike";
 import { attackUnit } from "../src/engine/core/combat";
 import { canTarget } from "../src/engine/core/status";
@@ -48,7 +49,7 @@ export function confirmAction(state: BattleState, focus: ActionFocus): Result {
     return { ...idle, state: preview.result, focus: null };
   }
   if (focus.square) {
-    const preview = previewDispel(state, focus.actionId, focus.square);
+    const preview = focus.element ? previewSummon(state, focus.element, focus.square) : previewDispel(state, focus.actionId, focus.square);
     return preview ? { ...idle, state: preview.result, focus: null } : idle;
   }
   const action = focus.kind === "item" ? previewItem : previewSkill;
@@ -74,6 +75,10 @@ export function actionTap(state: BattleState, focus: ActionFocus, tile: Tile & {
     if (skill?.area?.shape === "path" && pathPlan(state, user, skill, focus.centre, position)?.landing) {
       return { state, focus: { ...focus, landing: position }, previousTap: null };
     }
+  }
+  if (focus.kind === "skill" && focus.element) {
+    const preview = previewSummon(state, focus.element, position);
+    return { state, focus: { ...focus, square: preview ? position : undefined }, previousTap };
   }
   if (focus.kind === "skill" && user.skills.some(s => s.id === focus.actionId && s.effect.type === "dispel")) {
     const preview = previewDispel(state, focus.actionId, position);

@@ -1,3 +1,4 @@
+import { drawElement } from "./creatureArt";
 import { iceMarks } from "./iceArt";
 import { protectionMarks, recoveryGreen, stanceBadge } from "./stanceBadges";
 import { roundedRect } from "./roundedRect";
@@ -59,7 +60,7 @@ type Context = CanvasRenderingContext2D;
 export function tokenOpacity(state: BattleState, unit: BattleUnit, forming: boolean) {
   if (forming || state.phase !== "ally" || state.outcome || unit.faction !== "ally" ||
       unit.hasActed || !isInBattle(unit) || unit.id === state.selectedUnitId) return 1;
-  return selectionLocked(state) ? 0.45 : 1;
+  return selectionLocked(state, unit) ? 0.45 : 1;
 }
 
 // Composite once so overlapping parts of the token fade together.
@@ -143,7 +144,7 @@ export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, ins
     for (let i = 0; i < 3; i++) {
       ctx.fillStyle = "#07080b";
       ctx.fillRect(9 + i * 35, 97, 33, 20);
-      ctx.fillStyle = i < unit.downCount ? "#ff6b57" : "#25242d";
+      ctx.fillStyle = i < unit.downCount! ? "#ff6b57" : "#25242d";
       ctx.fillRect(12 + i * 35, 100, 27, 14);
     }
     ctx.beginPath();
@@ -200,7 +201,7 @@ export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, ins
 
 function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected: boolean) {
   const ally = unit.faction === "ally";
-  const shape = new Path2D(ally
+  const shape = new Path2D(unit.creature ? "M60 7A42 42 0 1 1 60 91A42 42 0 1 1 60 7Z" : ally
     ? "M12 8H108V55L60 90 12 55Z"
     : "M12 7L33 18H87L108 7V55L87 88H33L12 55Z");
   const gradient = ctx.createLinearGradient(0, 8, 0, 90);
@@ -233,7 +234,8 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
   else if (finished) ctx.globalAlpha = 0.7;
   const letters = classLabel(unit.rosterRef, unit.name, unit.promotedLetters);
   const variant = classCodes.get(unit.rosterRef)?.length === 3;
-  if (letters) {
+  if (unit.creature) drawElement(ctx, unit.creature.element);
+  else if (letters) {
     // Keep longer labels above the shield point, with room for the check.
     const baseline = variant ? (finished || unit.facing === "up" ? 47 : 37) : (finished ? 59 : ally ? 46 : 54);
     const width = variant && finished ? 72 : unit.facing === "left" || unit.facing === "right" ? 78 : 88;

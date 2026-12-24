@@ -1,3 +1,5 @@
+import { drawLeash } from "./creatureArt";
+import { summonOptions } from "../core/summon";
 import { cornerSnowflake, frostedFloor } from "./iceArt";
 import { atIllusion } from "../core/ice";
 import { crosshair, drawAreaAim, drawAreaTargets } from "./areaArt";
@@ -23,7 +25,7 @@ type Context = CanvasRenderingContext2D;
 
 export type ActionFocus = { beforeMove?: BattleState } & (
   | { kind: "area"; actionId: string; centre: Tile | null; landing?: Tile; ask?: string; follow?: string; id: null }
-  | { kind: "skill" | "item"; actionId: string; id: string | null; square?: Tile });
+  | { kind: "skill" | "item"; actionId: string; id: string | null; square?: Tile; element?: import("../core/creatures").Element });
 
 export type UnitFocus =
   | { kind: "illusion"; id: string }
@@ -165,6 +167,7 @@ class BattleScene extends Phaser.Scene {
         tintTiles(ctx, area.attack, "rgba(217,85,58,.50)");
       }
     }
+    if (selected && !forming) drawLeash(ctx, state, selected);
     const action = focus?.kind === "skill" ? selected?.skills.find(s => s.id === focus.actionId) : undefined;
     const mend = action && "scale" in action.effect;
     if (selected && mend) {
@@ -245,6 +248,14 @@ class BattleScene extends Phaser.Scene {
       }
       if (spell && focus?.kind === "area") {
         drawAreaTargets(ctx, this.pulse, state, selected, spell, focus);
+        this.board.refresh();
+        return;
+      }
+      if (focus?.kind === "skill" && action?.effect.type === "summon") {
+        const { tiles } = summonOptions(state, selected, action)!;
+        tintTiles(ctx, tiles, "rgba(255,206,118,.35)");
+        for (const tile of tiles) atTile(ctx, tile, () => markTarget(ctx, true, true));
+        if (focus.square) crosshair(this.pulse, focus.square);
         this.board.refresh();
         return;
       }

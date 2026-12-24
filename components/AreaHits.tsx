@@ -21,7 +21,7 @@ export function HitRow({ preview, rule, own, path }: { preview: Hit; rule: Defea
     <div className="hit-details">
       <div className="hit-values">
         <b className={own ? "own-hit" : undefined}>{hit.name}{own && " (yours)"}</b>
-        <span>{hit.hp} → {hp}{hp === 0 && " " + defeatWord[rule]}
+        <span>{hit.hp} → {hp}{hp === 0 && " " + (hit.creature ? "Vanishes" : defeatWord[rule])}
           <strong className={gain > 0 ? "gain" : undefined}>{preview.iceDamage ? "−" + daggerTotal : change}</strong>
         </span>
       </div>

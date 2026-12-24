@@ -135,6 +135,8 @@ header h1 { margin-inline: 78px; }
   background: linear-gradient(var(--ally-hi),var(--ally-lo));
 }
 .mini b { transform: translateY(-14%); }
+.mini.creature { height: 30px; clip-path: circle(); }
+.mini.creature b { transform: none; position: relative; font-size: 18px; }
 .mini.enemy {
   clip-path: polygon(0 0,22% 14%,78% 14%,100% 0,100% 57%,78% 100%,22% 100%,0 57%);
   background: var(--enemy-rim);

@@ -1,5 +1,6 @@
 .unit-details { min-width: 0; font: 500 12px/1.35 var(--sans); }
 .unit-heading { display: flex; white-space: pre; font-size: 14px; font-weight: 650; }
+.unit-heading.bound { display: block; white-space: normal; }
 .unit-heading span { overflow: hidden; text-overflow: ellipsis; }
 .unit-stats { margin-top: 2px; color: var(--muted); font: 13px/1.35 var(--sans); font-variant-numeric: tabular-nums; }
 .unit-stats b { color: #e4dcc8; font-weight: 600; }

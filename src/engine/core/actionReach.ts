@@ -19,7 +19,7 @@ export function castingMoves(state: BattleState, id: string, item = false): Cast
   const user = state.units.find(u => u.id === state.selectedUnitId);
   if (!user || !canUseAction(user) || state.phase !== "ally" || user.hasMoved || user.hasAttacked || user.channel) return [];
   const skill = item ? undefined : user.skills.find(s => s.id === id);
-  if (!item && (!skill || skill.effect.type === "dispel" ||
+  if (!item && (!skill || skill.effect.type === "summon" || skill.effect.type === "dispel" ||
     skill.area?.shape === "front" || skill.area?.shape === "path" ||
     !skill.range || user.silencePhases || Object.hasOwn(user.cooldowns, id))) return [];
 

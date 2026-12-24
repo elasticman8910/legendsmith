@@ -32,7 +32,7 @@ export default function BattleSummary({ state, result }: { state: BattleState; r
       </ul>
       <h4>Unit fates</h4>
       <dl>
-        {state.units.map(unit => (
+        {state.units.filter(unit => !unit.creature).map(unit => (
           <div key={unit.id}>
             <dt>{unit.name}</dt>
             <dd>{summary.unit_fates[unit.id].replaceAll("_", " ")}</dd>

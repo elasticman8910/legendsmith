@@ -166,6 +166,7 @@ Rejected along the way: a push on the axe (it moved to Shield Bash), and two ear
 | Attack + Magic | Battlemage | **Spellstrike** hits a line with Fire. A sword adds a charge and one physical hit. | Level 10. Fighter needs Attack 33 and Magic 28. Mage needs Magic 33 and Attack 28. |
 | Speed + Magic | Trickster | **Ice Illusion** leaves a decoy and ices the next ordinary attack. | Level 10. Scout needs Speed 16 and Magic 28. Mage needs Magic 33 and Speed 11. |
 | Magic + Resistance | Sage | **Dispel** clears harmful effects on allies, helpful effects on enemies and ice illusions. | Level 10. Mage needs Magic 33 and Resistance 11. Acolyte needs Resistance 16 and Magic 28. |
+| Magic + HP | Summoner | **Summon** spends half maximum HP to bind a Fire or Ice creature. | Level 10. Mage needs Magic 33 and HP 88. Monk needs HP 155 and Magic 28. |
 
 Variants follow the same requirements. The two-stat focus for a pair meets both thresholds at level 10. Promotion keeps stats, weapon and starting skills. A Fighter keeps Sweep, a Monk keeps Recovery, an Acolyte keeps Mend, a Mage keeps Flame Cross and only a Guard keeps Shield Bash and the Raise Shield choice. Expiring a shield or Confront never skips Recovery or a Stealth reveal.
 
@@ -174,6 +175,14 @@ Aegis and Elemental Shield use the action with cooldown 1. A Guard starter may s
 - Aegis grants both Defense and Resistance until the caster’s next turn. Use half the sum of the caster’s own Defense and Resistance, rounded halves up. At level 10, 16 and 11 give +14 to each.
 - Elemental Shield stops a ranged hit including its effects. A melee hit still lands and burns the attacker for one normal magic hit, even if the Runeknight falls. Raise Shield applies independently. Only the first hit meets Elemental Shield.
 - An untouched shield becomes one Fire charge at the next own turn. Keep it until the next damaging action. Add one magic hit per damaged unit, once even on doubles. Staff attacks and spells are ranged at any distance. A lance thrust is melee even at range 2.
+
+### Summoner
+
+The player can summon one creature of each element. Each costs an action and half maximum HP, rounded half up, and must leave at least 1 HP. No cooldown. A level 10 Mage with Magic and HP focus pays 44 of 88 HP. A Monk pays 79 of 158. The new body starts at that price in HP and can move and attack immediately. Against Resistance 10 the two examples deal 23 and 18 damage respectively.
+
+Creatures snapshot the caster’s defenses, Speed and equipped Move. Their single-target ranged attacks use the owner’s current Magic at range 2, with ordinary second hits. Fire Melts and Ice adds no stacks. They can be healed. Each can move, attack and wait once within the shared turn. The group counts once for countdown spells. A creature must finish its move within three steps of its owner. Check for separation only at group completion, allowing time to recover after a push or a Summoner move.
+
+At zero HP, on losing the owner or on failing the leash check, the creature vanishes without a refund. Revival restores only the owner. Creatures have no party slot or gold cost and cannot keep an eliminated side in battle.
 
 ### Sage and Dispel
 

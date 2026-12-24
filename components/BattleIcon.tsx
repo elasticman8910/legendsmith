@@ -28,7 +28,10 @@ export function Icon({ name }: { name: keyof typeof paths }) {
   );
 }
 
-export function Badge({ unit }: { unit: Pick<BattleUnit, "name" | "faction" | "rosterRef" | "promotedLetters"> }) {
+export function Badge({ unit }: { unit: Pick<BattleUnit, "name" | "faction" | "rosterRef" | "promotedLetters" | "creature"> }) {
+  if (unit.creature) return <span aria-hidden="true" className="mini creature">
+    <b>{unit.creature.element === "fire" ? "🔥" : "❄"}</b>
+  </span>;
   const words = unit.name.split(" ");
   const initials = words.length === 1 ? unit.name.slice(0, 2) : words.slice(0, 3).map(word => word[0]).join("");
   return <span aria-hidden="true" className={`mini ${unit.faction}`}><b>{classLabel(unit.rosterRef, unit.name, unit.promotedLetters) ?? initials.toUpperCase()}</b></span>;
