@@ -7,7 +7,7 @@ import { loadStandaloneLineup, saveStandaloneLineup } from "../src/story/storage
 import {
   enemyFor, enemyLimit, enemyPromotions, focusForParty, candidates, defaultTicks, fieldLineup, preferencesFor, togglePick,
 } from "../src/translate/standaloneParty";
-import { eligiblePromotions, weaponsFor, type WeaponChoices } from "../src/translate/promotions";
+import { changePromotion, eligiblePromotions, weaponsFor, type WeaponChoices } from "../src/translate/promotions";
 import { shuffleEnemy } from "./LabPanels";
 import FormationScreen from "./FormationScreen";
 import { PrepareView } from "./Prepare";
@@ -72,8 +72,8 @@ export default function StandalonePrepare({ id, screen, max }: Props) {
       },
       level, focus,
       promotions, weapons, chooseWeapon: (id, weapon) => setWeapons({ ...weapons, [id]: weapon }),
-      togglePromotion(unit) {
-        const next = promotions.includes(unit) ? promotions.filter(id => id !== unit) : [...promotions, unit];
+      togglePromotion(unit, key) {
+        const next = changePromotion(promotions, unit, key);
         changePromotions(eligiblePromotions({ promotions: next }, level, focus, initial));
       },
       setLevel(value) {

@@ -23,7 +23,7 @@ export function skillOptions(state: BattleState, userId: string, skillId: string
   if (skill.effect.type === "recovery" && user.recovery) return [];
   if (skill.effect.type === "fortify" || skill.effect.type === "recovery" || skill.effect.type === "stealth") return [{ aimed: user, hit: user }];
   if (skill.effect.type === "damage") {
-    const enemyOnly = skill.silence || skill.sunder || "current_hp" in skill.effect;
+    const enemyOnly = skill.guard || skill.silence || skill.sunder || "current_hp" in skill.effect;
     return attackOptions(state, userId, skill.range)
       .filter(o => !enemyOnly || o.aimed.faction !== user.faction);
   }
@@ -67,7 +67,7 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
   if (!option) return null;
   const { aimed, hit } = option;
   const effect = skill.effect;
-  if (effect.type === "shield" || effect.type === "backstab") return null;
+  if (effect.type === "shield" || effect.type === "confront" || effect.type === "backstab") return null;
   if (effect.type === "fortify") {
     const bonus = fortifyBonus(user, effect.fraction, effect.stat);
     const key = effect.stat ? "sanctuary" : "fortifyBonus";

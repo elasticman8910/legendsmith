@@ -25,7 +25,7 @@ export type ActionFocus = { beforeMove?: BattleState } & (
 
 export type UnitFocus =
   | { kind: "wait"; id: string }
-  | { kind: "shield"; id: string; facing: Facing; hold?: boolean }
+  | { kind: "shield"; id: string; facing: Facing; hold?: import("../core/shield").GuardChoice }
   | { kind: "formation"; id: string | null; zone: Tile[] }
   | { kind: "inspect" | "shortcut"; id: string }
   | { kind: "attack" | "skills" | "items"; id: string | null }
@@ -195,9 +195,12 @@ class BattleScene extends Phaser.Scene {
       for (const tile of mark.tiles) atTile(ctx, tile, () => hatch(ctx, mark.caster.faction === "enemy"));
     }
     const viewed = state.units.find(u => u.id === (inspection ?? focus?.id));
-    if (directing && selected) shieldFront(ctx, selected, focus.facing);
+    if (directing && selected && focus.hold !== "confront") shieldFront(ctx, selected, focus.facing);
     else if (viewed?.shield) shieldFront(ctx, viewed, viewed.facing);
-    showHolds(ctx, state, directing && focus.hold && selected ? { ...selected, facing: focus.facing } : undefined);
+    showHolds(ctx, state, directing && focus.hold && selected ? {
+      ...selected, facing: focus.facing,
+      confronting: focus.hold === "confront" ? { priorFacing: selected.facing } : undefined,
+    } : undefined);
     if (focus?.kind === "approach" && selected?.movedFrom) atTile(ctx, selected.movedFrom, () => origin(ctx));
     this.motion.view.draw(ctx, this.notches, state, inspection, forming, marks.map(m => m.centre),
       directing ? focus.facing : undefined);

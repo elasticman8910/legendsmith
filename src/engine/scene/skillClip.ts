@@ -34,7 +34,10 @@ export function starts(before: BattleState, after: BattleState) {
         clips.push({ user, presentation: lookup(skill.id) });
       }
     }
-    const effect = user.shield && !old.shield ? "shield"
+    // A guarded strike already plays through its logged attack.
+    const guardedHit = user.skills.some(s => s.guard && Object.hasOwn(user.cooldowns, s.id) && !Object.hasOwn(old.cooldowns, s.id));
+    const effect = user.confronting && !old.confronting ? "confront"
+      : user.shield && !old.shield && !guardedHit ? "shield"
       : user.recovery && !old.recovery ? "recovery"
       : user.stealth?.hidden && !old.stealth?.hidden ? "stealth" : null;
     if (effect) {

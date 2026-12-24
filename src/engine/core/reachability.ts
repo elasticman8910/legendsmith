@@ -56,7 +56,7 @@ export function walkingDistances(state: BattleState, unit: BattleUnit, inRange: 
 }
 
 export function heldByOpponent(state: BattleState, unit: BattleUnit, tile: Tile) {
-  return state.units.some(u => u.faction !== unit.faction && u.shield?.holding && isInBattle(u)
+  return state.units.some(u => u.faction !== unit.faction && (u.shield?.holding || u.confronting) && isInBattle(u)
     && heldTiles(u).some(t => index(t) === index(tile)));
 }
 

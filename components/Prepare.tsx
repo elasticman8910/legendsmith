@@ -8,7 +8,7 @@ import { type Focus, type PartyFocus } from "../src/engine/core/focus";
 import { FocusPicker, growthLabel, statNames, type FocusEditor } from "./FocusPicker";
 import { equipped } from "../src/translate/weapons";
 import { PromotionPanel, WeaponPanel, type PromotionChoice } from "./PromotionPanel";
-import { promotionFor } from "../src/translate/promotions";
+import { promotionFor, selectedPromotion } from "../src/translate/promotions";
 import { LabPanels, type EnemyControls } from "./LabPanels";
 import { levelChoices } from "../src/translate/standaloneParty";
 import type { BattleInstruction, SavedStory, Story } from "../src/story/schema";
@@ -32,7 +32,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, back 
 }) {
   const [editing, setEditing] = useState(false);
   const rule = choice && promotionFor(member.unit);
-  const promoted = choice?.active ? rule : undefined;
+  const promoted = choice?.active ? choice.promotion ?? rule : undefined;
   const name = (choice?.enemy ? "Enemy " : "") + (promoted?.name ?? member.name);
   const role = classes.get(member.unit)!;
   const grown = statsAtLevel(role, level ?? 1, mods, editor?.focus).stats;
@@ -109,7 +109,7 @@ type ViewProps = {
   levelChoice?: {
     enemy: EnemyControls; supplies?: Supplies;
     weapons?: Record<string,string>; chooseWeapon?: (id: string, weapon: string) => void;
-    promotions: string[]; togglePromotion: (id: string) => void;
+    promotions: string[]; togglePromotion: (id: string, key?: string) => void;
     level: number; setLevel: (level: number) => void;
     focus: PartyFocus; chooseFocus: (id: string, focus: Focus) => void;
   };
@@ -134,10 +134,11 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
       focus: side.focus[sheet.unit],
       change: (stats: Focus) => side.chooseFocus(sheet.unit, stats),
     } : undefined;
+    const promotion = side && selectedPromotion(sheet.id, side.promotions);
     const choice = side && {
       enemy: !!enemy,
       weapon: side.weapons?.[sheet.id], equip: (id: string) => side.chooseWeapon?.(sheet.id, id),
-      active: side.promotions.includes(sheet.id), toggle: () => levelChoice?.togglePromotion(sheet.id),
+      active: !!promotion, promotion, toggle: (key?: string) => levelChoice?.togglePromotion(sheet.id, key),
     };
     return <UnitSheet supplies={enemy ? undefined : levelChoice?.supplies} choice={choice} member={sheet} level={side?.level} mods={original?.statMods} editor={editor}
       back={() => setSheet(null)} />;
@@ -151,7 +152,7 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
       <h2>{enemy ? "Who you face" : "Who comes"} <small aria-live="polite">{chosen.length} chosen · up to {max}</small></h2>
       {rows.map(member => {
         const { id, locked } = member;
-        const promoted = side?.promotions.includes(id) ? promotionFor(id) : undefined;
+        const promoted = side && selectedPromotion(id, side.promotions);
         const name = promoted?.name ?? member.name;
         const role = classes.get(member.unit)!;
         const weapon = side && role.weapons && equipped(role.weapons, promoted?.weapons, side.weapons?.[id]);

@@ -5,7 +5,7 @@ import { attackTargets, distance } from "./combat";
 import { canUndoMove, isInBattle, waitUnitById } from "./battleState";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
 import { heldByOpponent, reachableTiles, shortestRoute, stepAccess } from "./reachability";
-import { canRaiseShield, undoShield } from "./shield";
+import { hasWaitChoice, undoShield } from "./shield";
 import { faceToward, facingAfterMove, type Facing } from "./facing";
 
 export { reachableTiles, movementOptions } from "./reachability";
@@ -38,8 +38,8 @@ function applyMove(state: BattleState, unit: BattleUnit, { column, row }: Tile, 
   if (unit.faction !== "ally") return moved;
 
   const next = { ...moved, selectedUnitId: unit.id, undoableUnitId: null };
-  if ((unit.hasAttacked && !canRaiseShield(unit)) || unit.channel) return waitUnitById(next, unit.id);
-  if (!canRaiseShield(unit) && !attackTargets(next, unit.id).length && !unit.skills.some(skill =>
+  if ((unit.hasAttacked && !hasWaitChoice(unit)) || unit.channel) return waitUnitById(next, unit.id);
+  if (!hasWaitChoice(unit) && !attackTargets(next, unit.id).length && !unit.skills.some(skill =>
     (skill.area && !unit.silencePhases && !Object.hasOwn(unit.cooldowns, skill.id)) ||
     skillOptions(next, unit.id, skill.id).some(({ hit }) => skill.effect.type !== "damage" || hit.faction !== unit.faction)
   ) && !inventory(next, unit).some(stack => itemOptions(next, unit.id, stack.id).length)) return waitUnitById(next, unit.id);

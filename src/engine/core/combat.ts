@@ -263,11 +263,13 @@ function applyHit(state: BattleState, attackerId: string, aimedId: string,
 export function spendAction(state: BattleState, attackerId: string, aim: Tile, action?: Skill | Item, resolve = true): BattleState {
   const attacker = state.units.find(unit => unit.id === attackerId)!;
   const fortify = action?.effect.type === "fortify" && !action.effect.stat;
-  const finished = !fortify && (attacker.hasMoved || state.rules.action_order === "move_then_attack");
+  const guard = action && "guard" in action && action.guard;
+  const finished = !fortify && (!!guard || attacker.hasMoved || state.rules.action_order === "move_then_attack");
   const cooldowns = action && "cooldown" in action && action.cooldown !== undefined
     ? { ...attacker.cooldowns, [action.id]: action.cooldown } : attacker.cooldowns;
   const units = state.units.map(unit => unit === attacker
     ? { ...unit, facing: faceToward(unit, aim, unit.facing), cooldowns, hasAttacked: true, hasActed: finished, movedFrom: null,
+      ...(guard && { shield: { fraction: guard, priorFacing: unit.facing } }),
       ...(unit.recovery && { recovery: undefined }),
       ...(!action && unit.stealth && { stealth: { ...unit.stealth, bonus: 0 } }) }
     : unit);

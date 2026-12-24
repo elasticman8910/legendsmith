@@ -39,6 +39,7 @@ export type BattleUnit = {
   sanctuary?: number;
   fortifyBonus?: number;
   castFortify?: boolean;
+  confronting?: { priorFacing: Facing };
   shield?: { holding?: boolean; fraction: number; priorFacing: Facing };
   stealth?: { hidden: boolean; bonus: number };
   // An entry blocks this phase. Its value counts additional unavailable own turns.

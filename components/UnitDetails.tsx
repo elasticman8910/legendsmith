@@ -38,6 +38,7 @@ export function UnitDetails({ unit, inspecting, phase, actions }: Props) {
       {unit.sanctuary && <div>Sanctuary · +{unit.sanctuary} Resistance</div>}
       {unit.fortifyBonus && <div>Fortify · +{unit.fortifyBonus} Defense</div>}
       {unit.sunderedUntil && <div>Sundered · Defense halved</div>}
+      {unit.confronting && <div>Confronting · Enemies stop beside this unit</div>}
       {unit.shield && <div>{unit.shield.holding ? "Holding the line" : "Shield raised"}: halves physical attacks from its front</div>}
       {unit.recovery && <div className="recovering">In Recovery: heals {recoveryAmount(unit.maxHp, unit.recovery)} at the start of its next turn</div>}
       {unit.stealth?.hidden && <>

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.13",
+  "schema_version": "1.14",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -185,6 +185,26 @@
       "presentation": {
         "pose": "cast",
         "effects": [{"type": "pulse", "color": "arcane", "on": "group"}]
+      }
+    },
+    {
+      "id": "guarded_strike", "weapon": "sword", "name": "Guarded Strike",
+      "description": "Strike once and raise your shield toward the target",
+      "range": 1, "effect": { "type": "damage", "bonus": 0 },
+      "guard": 0.5, "cooldown": 1,
+      "presentation": {
+        "pose": "strike",
+        "effects": [{"type": "burst", "color": "steel"}, {"type": "pulse", "on": "user", "color": "steel"}]
+      }
+    },
+    {
+      "id": "confront", "name": "Confront",
+      "description": "Stop enemies entering any of the four adjacent squares",
+      "range": 0, "effect": { "type": "confront" },
+      "end_turn": true, "cooldown": 0,
+      "presentation": {
+        "pose": "guard",
+        "effects": [{"type": "pulse", "on": "user", "color": "steel"}]
       }
     }
   ]

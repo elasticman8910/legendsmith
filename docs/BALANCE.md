@@ -108,7 +108,7 @@ Some classes get an extra button beside Wait. These are not abilities and have n
 | Wait | Everyone | Nothing | – |
 | Raise Shield | Guard, Guardian, and any unit that started as a Guard | Physical attacks arriving through the front three squares do half damage, melee or ranged. Magic is not reduced. The unit cannot be pushed or displaced. Lasts until its next turn. | The shielded front |
 | Hold the Line | Guardian | Everything Raise Shield does. Also, enemy movement ends on the square in front of the Guardian and the two squares directly beside it. Enemies can land there but cannot carry on past. Attacks from the sides are not reduced. | The shielded front and the held squares |
-| Confront | The HP and Defense hybrid | Enemy movement ends on any of the four squares next to the unit. No damage reduction. It stops stealthed units too. | Facing only (where its rear is). All four squares are held whichever way it faces. |
+| Confront | Sentinel | Opponents stop on entering any of the four adjacent squares, even after Stealth. They can still act. No damage reduction. Lasts until the next own phase. | Facing only. All four squares are held whichever way it faces. |
 
 - Hold the Line is a separate choice and does not replace Raise Shield, so a Guardian can guard its front and still let enemies slip past when that suits the plan.
 - Using an ability that takes the action but is not an attack still allows one of these to end the turn.
@@ -132,7 +132,7 @@ Some classes get an extra button beside Wait. These are not abilities and have n
 
 ## Promotion
 
-- **First promotion at level 10** (about 11 battles). The stat that received the most training decides: the class's own stat gives the pure class, another stat gives the hybrid of the two, and a tie lets the player choose.
+- **First promotion from level 10.** In The Proving Ground the player can choose any one promotion whose level and shown stats are met, or wait. Undo before choosing another. Enemies take only their pure promotion.
 - A later mastery tier around level 25 is the Lead's suggestion. The Director said to start with level 10 and go from there.
 - **Hybrids cross over.** A pair of stats gives the same promoted class whichever starter the unit began as (15 possible pairs). A unit keeps the skills from its starter tree and gains the promoted class's tree. Hybrids are balanced classes with modest abilities.
 - The Director wants to design all of the promoted classes.
@@ -160,7 +160,10 @@ Rejected along the way: a push on the axe (it moved to Shield Bash), and two ear
 
 | Pair | Name | Gains | Status |
 |---|---|---|---|
-| HP + Defense | Not named (Warden or Sentinel suggested) | **Confront** (above). About 90 HP and 9 Defense at level 1 values. A Guard who trained HP arrives with Raise Shield and Shield Bash. A Monk who trained Defense arrives with Recovery. | Confront agreed |
+| Attack + Defense | Knight | **Guarded Strike** makes one adjacent sword hit, then raises a shield toward the target and ends the turn. Cooldown 1. | Level 10. Fighter needs Attack 33 and Defense 11. Guard needs Defense 16 and Attack 28. |
+| HP + Defense | Sentinel | **Confront** is a Wait choice. Opponents starting beside the Sentinel may leave. Pushes do not trigger it. | Level 10. Guard needs Defense 16 and HP 105. Monk needs HP 155 and Defense 11. |
+
+Variants follow the same requirements. The two-stat focus for a pair meets both thresholds at level 10. Promotion keeps stats, weapon and starting skills. A Fighter keeps Sweep, a Monk keeps Recovery and only a Guard keeps Shield Bash and the Raise Shield choice. Expiring a shield or Confront never skips Recovery or a Stealth reveal.
 
 ## Weapons
 
@@ -209,8 +212,7 @@ The Priest’s existing adjacent support check runs first. Otherwise an enemy he
 ## Still open
 
 1. Final names for Fighter, Guard and Scout.
-2. Name for the HP and Defense hybrid.
-4. The other fourteen hybrid promotions: names, abilities, weapons learned.
+4. Names, abilities and weapons for the other thirteen hybrids.
 5. How a Defense bonus and a Defense cut combine on one unit.
 6. Whether the HP and Speed hybrid differs by road (Scout: 75 HP, Move 5. Monk: 90 HP, Move 3).
 7. Enemy stat lines and a rebalance of the eight existing battles on the new scale.
@@ -270,5 +272,4 @@ The eight older battles still run on the old stat lines and are untouched. They 
 - The facing notch is small. To be judged on a real phone.
 - A shielded Guard takes 4 a turn from a Scout and 5 from a Fighter through its front, 8 and 10 from the side, and 16 from a Mage anywhere.
 - With Sweep in, The Proving Ground is an idle loss on turn 5 and the tested win takes 9 turns.
-- Known flaw to fix: when a shield drops at the start of a turn, that unit's Recovery heal and Stealth reveal are skipped that turn. No current unit has both.
 - The Director has not yet given impressions of how the new numbers feel.

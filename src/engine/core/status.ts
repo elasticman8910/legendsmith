@@ -42,8 +42,8 @@ function expireSilences(state: BattleState) {
 export function clearOnFall(state: BattleState) {
   for (const unit of state.units) {
     if (!unit.downed && !unit.defeated) continue;
-    if (unit.recovery || unit.stealth || unit.shield) {
-      state = { ...state, units: state.units.map(u => u === unit ? { ...u, recovery: undefined, stealth: undefined, shield: undefined } : u) };
+    if (unit.recovery || unit.stealth || unit.shield || unit.confronting) {
+      state = { ...state, units: state.units.map(u => u === unit ? { ...u, recovery: undefined, stealth: undefined, shield: undefined, confronting: undefined } : u) };
     }
     if (unit.channel) state = endChannel(state, unit.id, "caster_down");
     if (unit.silencePhases) state = clearSilence(state, unit.id);
@@ -67,7 +67,7 @@ export function startStatuses(state: BattleState): BattleState {
     if (unit.sanctuary) unit = { ...unit, sanctuary: undefined };
     if (unit.fortifyBonus || unit.castFortify) unit = { ...unit, fortifyBonus: undefined, castFortify: undefined };
     if (!isInBattle(unit)) return unit;
-    if (unit.shield) unit = { ...unit, shield: undefined };
+    if (unit.shield || unit.confronting) unit = { ...unit, shield: undefined, confronting: undefined };
     if (unit.stealth?.hidden) unit = { ...unit, stealth: { ...unit.stealth, hidden: false } };
     if (!unit.recovery) return unit;
     const healed = Math.min(unit.maxHp - unit.hp, recoveryAmount(unit.maxHp, unit.recovery));
