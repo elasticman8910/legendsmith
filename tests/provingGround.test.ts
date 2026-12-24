@@ -17,7 +17,7 @@ const party = defaultTicks(base);
 type Square = [number, number];
 // Act in order. A square target is Sweep or Flame Cross. The optional last square is the move before acting.
 type Action = [unit: string, target: string | Square, move?: Square];
-type Route = { idle?: number; enemies?: string[]; monk?: boolean; level: number; formation: Square[]; turns: Action[][] };
+type Route = { hybrid?: "knight" | "sentinel"; idle?: number; enemies?: string[]; monk?: boolean; level: number; formation: Square[]; turns: Action[][] };
 
 const routes: Route[] = [
   { level: 1, formation: [[2, 8], [4, 8], [6, 8], [5, 9]], turns: [
@@ -130,6 +130,57 @@ const routes: Route[] = [
     [["fighter", "revive scout", [7, 6]], ["guard", "enemy_unit_acolyte", [5, 7]], ["scout", "enemy_unit_acolyte", [4, 6]], ["mage", "enemy_unit_acolyte", [4, 7]]],
     [["fighter", "cut enemy_guard", [5, 5]], ["scout", "enemy_guard", [4, 4]], ["guard", "enemy_guard", [4, 6]], ["mage", [3, 5], [2, 7]]],
   ] },
+  { hybrid: "knight", level: 10, formation: [[7, 9], [3, 9], [3, 8], [4, 9]], turns: [
+    [["scout", "hide"], ["guard", "fortify"]],
+    [["guard", "hold"], ["mage", [4, 3], [4, 7]]],
+    [["scout", "enemy_mage", [4, 6]], ["mage", "enemy_mage", [5, 6]], ["fighter", [6, 5], [6, 6]]],
+    [["guard", "enemy_scout", [4, 8]], ["scout", "enemy_fighter", [2, 6]], ["fighter", "strike enemy_scout", [4, 6]], ["mage", [3, 7], [5, 9]]],
+    [["guard", "revive scout", [3, 6]], ["fighter", "enemy_scout", [6, 8]], ["mage", "enemy_guard"], ["scout", "enemy_guard", [3, 9]]],
+    [["fighter", "revive mage", [5, 8]], ["mage", "enemy_fighter", [4, 7]], ["scout", "enemy_monk", [5, 7]], ["guard", "enemy_monk", [6, 6]]],
+    [["guard", "enemy_monk"], ["mage", [7, 7], [6, 8]], ["scout", "enemy_monk", [7, 7]], ["fighter", "strike enemy_monk", [5, 7]]],
+  ] },
+  { hybrid: "knight", level: 20, formation: [[4, 8], [5, 9], [6, 8], [5, 8]], turns: [
+    [["scout", "hide"], ["mage", [5, 1], [5, 5]], ["guard", "fortify"]],
+    [["scout", "enemy_monk", [6, 4]], ["mage", "enemy_mage", [4, 3]], ["fighter", [5, 4], [4, 4]]],
+    [["mage", [3, 3], [4, 5]], ["guard", "fortify"], ["fighter", "strike enemy_scout", [2, 4]], ["scout", "enemy_scout", [3, 5]]],
+    [["guard", "enemy_monk", [5, 6]], ["fighter", "revive mage", [4, 6]], ["mage", "enemy_guard", [2, 5]], ["scout", "enemy_fighter", [4, 3]]],
+    [["guard", "revive mage", [3, 5]], ["mage", [1, 4], [2, 7]], ["fighter", "strike enemy_monk", [5, 4]], ["scout", "enemy_monk", [6, 3]]],
+    [["guard", "enemy_monk"], ["mage", "enemy_guard", [2, 8]], ["fighter", "enemy_guard", [2, 5]], ["scout", "enemy_monk", [4, 6]]],
+  ] },
+  { hybrid: "knight", level: 40, formation: [[5, 8], [2, 8], [2, 9], [5, 9]], turns: [
+    [["scout", "hide"], ["guard", "fortify"]],
+    [["fighter", "enemy_mage", [5, 4]], ["mage", [4, 3], [5, 6]]],
+    [["fighter", "strike enemy_monk", [6, 3]], ["guard", "enemy_scout", [4, 7]], ["scout", "enemy_scout", [5, 8]]],
+    [["fighter", "revive mage", [6, 6]], ["guard", "enemy_scout", [4, 9]], ["scout", "enemy_fighter", [7, 8]], ["mage", [6, 9], [5, 8]]],
+    [["guard", "enemy_guard", [4, 7]], ["fighter", "strike enemy_guard", [6, 7]], ["scout", "enemy_guard", [5, 6]], ["mage", "enemy_guard", [4, 8]]],
+    [["scout", "enemy_monk", [5, 4]], ["guard", "enemy_monk", [4, 5]], ["mage", "enemy_monk", [4, 6]], ["fighter", "enemy_monk", [6, 5]]],
+    [["mage", [5, 6], [3, 7]], ["guard", "revive scout", [6, 4]], ["scout", "enemy_monk", [5, 7]]],
+  ] },
+  { hybrid: "sentinel", level: 10, formation: [[7, 9], [6, 9], [6, 8], [4, 9]], turns: [
+    [],
+    [["scout", "enemy_monk", [6, 4]], ["mage", [4, 5], [5, 7]]],
+    [["fighter", "cut enemy_scout", [5, 9]], ["guard", "enemy_scout", [4, 8]], ["mage", "enemy_scout", [4, 7]], ["scout", "enemy_mage", [4, 3]]],
+    [["fighter", "revive mage", [3, 7]], ["guard", "enemy_fighter", [5, 6]], ["mage", [5, 3], [5, 5]], ["scout", "enemy_fighter", [4, 5]]],
+    [["fighter", "enemy_guard", [3, 4]], ["guard", "revive scout", [3, 5]], ["mage", "enemy_guard", [5, 3]], ["scout", "enemy_guard", [4, 3]]],
+    [["mage", [5, 4], [5, 2]], ["fighter", "cut enemy_monk", [5, 3]], ["scout", "enemy_monk", [7, 3]]],
+    [["fighter", "enemy_monk"], ["mage", "enemy_monk", [5, 4]]],
+  ] },
+  { hybrid: "sentinel", level: 20, formation: [[5, 8], [2, 8], [2, 9], [5, 9]], turns: [
+    [["scout", "hide"], ["guard", "confront"]],
+    [["mage", [4, 3], [4, 7]], ["guard", "confront"], ["fighter", "cut enemy_mage", [5, 4]]],
+    [["guard", "revive mage", [3, 7]], ["mage", "enemy_scout", [6, 8]], ["scout", "enemy_scout", [4, 9]], ["fighter", "enemy_scout", [5, 8]]],
+    [["scout", "enemy_fighter", [6, 6]], ["fighter", "cut enemy_fighter", [5, 7]], ["guard", "enemy_guard", [4, 6]], ["mage", [7, 7], [7, 9]]],
+    [["fighter", "revive mage", [6, 9]], ["guard", "enemy_guard", [5, 7]], ["scout", "enemy_monk", [7, 7]], ["mage", "enemy_guard", [5, 8]]],
+    [["mage", [5, 8], [2, 8]], ["guard", "enemy_monk", [6, 7]], ["fighter", "cut enemy_monk", [5, 8]], ["scout", "enemy_monk", [6, 9]]],
+  ] },
+  { hybrid: "sentinel", level: 40, formation: [[5, 8], [2, 8], [2, 9], [5, 9]], turns: [
+    [["scout", "hide"], ["guard", "confront"]],
+    [["mage", [4, 3], [4, 7]], ["guard", "confront"], ["fighter", "cut enemy_mage", [5, 4]]],
+    [["guard", "revive mage", [3, 7]], ["mage", "enemy_scout", [6, 8]], ["scout", "enemy_scout", [4, 9]], ["fighter", "enemy_scout", [5, 8]]],
+    [["mage", [6, 6], [4, 7]], ["guard", "enemy_fighter", [5, 7]], ["scout", "enemy_fighter", [7, 7]], ["fighter", "cut enemy_monk", [6, 6]]],
+    [["fighter", "revive mage", [4, 8]], ["mage", "enemy_guard", [5, 5]], ["guard", "enemy_monk", [6, 6]], ["scout", "enemy_monk", [8, 6]]],
+    [["scout", "enemy_monk", [7, 5]], ["mage", [6, 4], [7, 6]], ["fighter", "cut enemy_guard", [4, 6]], ["guard", "enemy_guard", [5, 7]]],
+  ] },
 ];
 
 function nextTurn(state: BattleState) {
@@ -154,6 +205,10 @@ function act(state: BattleState, [id, target, move]: Action) {
   let next: BattleState;
   if (typeof target !== "string") {
     next = castArea(state, id, id === "fighter" ? "sweep" : "flame_cross", { column: target[0], row: target[1] });
+  } else if (target === "confront") {
+    next = raiseShield(state, "up", id, "confront");
+  } else if (target.startsWith("strike ")) {
+    next = useSkill(state, "guarded_strike", target.slice(7));
   } else if (target === "raise") {
     next = raiseShield(state, "up");
   } else if (target === "fortify" || target === "hold") {
@@ -182,7 +237,7 @@ function act(state: BattleState, [id, target, move]: Action) {
 
 const promoted = ["unit_fighter", "unit_monk", "unit_guard", "unit_scout", "unit_class_mage"];
 
-test.each(routes)("winning route $level (Monk instead of Mage: $monk) $enemies", ({ level, formation, turns, monk, enemies }) => {
+test.each(routes)("winning route $level $hybrid (Monk instead of Mage: $monk) $enemies", ({ level, formation, turns, monk, enemies, hybrid }) => {
   const team = monk ? [...party.slice(0, 3), "unit_monk"] : party;
   const enemy = enemyFor(base, level);
   if (enemies) enemy.chosen = enemies;
@@ -192,9 +247,13 @@ test.each(routes)("winning route $level (Monk instead of Mage: $monk) $enemies",
     : !monk && level === 40 ? ["unit_guard", "unit_scout"] : ["unit_fighter", "unit_guard"];
   const slots = Object.fromEntries(team.map(id => [id, [null, null]])) as import("../src/engine/core/carriedItems").Loadout;
   for (const id of carriers) slots[id][slots[id].indexOf(null)] = "smelling_salts";
-  const initial = fieldLineup(base, 4, team, level, {}, promoted, {}, enemy, slots);
+  const focus: import("../src/engine/core/focus").PartyFocus = hybrid === "knight" ? { unit_fighter: ["attack", "defense"] as const }
+    : hybrid === "sentinel" ? { unit_guard: ["defense", "hp"] as const } : {};
+  const choices = promoted.map(id => Object.hasOwn(focus, id) ? id + ":" + hybrid : id);
+  const initial = fieldLineup(base, 4, team, level, focus, choices, {}, enemy, hybrid ? undefined : slots);
+  if (hybrid) expect(initial.units[hybrid === "knight" ? 0 : 1].name).toBe(hybrid === "knight" ? "Knight" : "Sentinel");
   for (const unit of initial.units.filter(u => u.rosterRef === "unit_fighter")) {
-    expect(unit.weapon?.id).toBe(level >= 10 ? "axe" : "sword");
+    expect(unit.weapon?.id).toBe(level >= 10 && !(hybrid === "knight" && unit.faction === "ally") ? "axe" : "sword");
   }
   let placing = openFormation(initial);
   formation.forEach(([column, row], i) => {

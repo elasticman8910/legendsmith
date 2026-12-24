@@ -1,5 +1,5 @@
 import type { Focus } from "../src/engine/core/focus";
-import { promotionFor } from "../src/translate/promotions";
+import { selectedPromotion } from "../src/translate/promotions";
 import { candidates, type EnemyLineup } from "../src/translate/standaloneParty";
 import { classes } from "../src/story/lineupBattle";
 import { Badge } from "./BattleIcon";
@@ -28,7 +28,7 @@ export function LabPanels({ enemy, open, ...party }: Side & {
       <h2>{red ? "Enemy" : "Your party"} <small>{side.chosen.length} chosen · up to {side.max}</small></h2>
       <div className="lineup-chips">
         {side.chosen.map(id => {
-          const promotion = side.promotions.includes(id) ? promotionFor(id) : undefined;
+          const promotion = selectedPromotion(id, side.promotions);
           const name = promotion?.name ?? classes.get(id)!.name;
           return <span key={id} className={faction}>
             <Badge unit={{ rosterRef: id, name, faction, promotedLetters: promotion?.letters }} />{name}

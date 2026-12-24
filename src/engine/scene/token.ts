@@ -182,7 +182,7 @@ export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, ins
   if (unit.sunderedUntil) {
     ctx.save();
     // Leave the upper left check visible when the unit also has a stance.
-    const checked = finished && (unit.recovery || unit.stealth?.bonus || unit.shield);
+    const checked = finished && (unit.recovery || unit.stealth?.bonus || unit.confronting || unit.shield);
     ctx.translate(17, checked ? 72 : 16);
     ctx.scale(.76, .76);
     ctx.fillStyle = "#ffab72";
@@ -203,7 +203,13 @@ export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, ins
     ctx.stroke();
     ctx.setLineDash([]);
   }
-  if (unit.recovery || unit.stealth?.bonus || unit.shield || shieldPreview) stanceBadge(ctx, unit);
+  if (unit.recovery || unit.stealth?.bonus || unit.confronting || unit.shield || shieldPreview) stanceBadge(ctx, unit);
+  if (unit.confronting && unit.recovery) {
+    ctx.save();
+    ctx.translate(unit.column === 9 ? -65 : -80, 0);
+    stanceBadge(ctx, { ...unit, recovery: undefined });
+    ctx.restore();
+  }
 }
 
 function stanceBadge(ctx: Context, unit: BattleUnit) {
@@ -304,7 +310,8 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
   ctx.globalAlpha = 1;
   if (finished) {
     ctx.save();
-    if (unit.recovery || unit.stealth?.bonus || unit.shield) ctx.translate(-73, 0);
+    if (unit.recovery && unit.confronting) ctx.translate(0, 47);
+    else if (unit.recovery || unit.stealth?.bonus || unit.confronting || unit.shield) ctx.translate(-73, 0);
     if (variant) {
       ctx.translate(32, 0);
       ctx.scale(.72, .72);

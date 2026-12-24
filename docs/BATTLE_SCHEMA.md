@@ -185,7 +185,9 @@ Place enemies in test party order with the ordinary centred placement. Retain th
 
 ### Promotions in The Proving Ground
 
-`data/promotions.json` version 1.2 lists promotions. Each entry has a unique pair of roster IDs (`base` and `variant`), a promoted `name`, two uppercase `letters`, a nonempty list of distinct registry IDs in `skills` and `needs` with minimum `level`, growing `stat` and minimum displayed `value`. Check after applying focus growth, rounding and modifiers. Keep the original roster ID, variant prefix and suffix and class stats. Append grants in order, then filter skills by equipped weapon.
+`data/promotions.json` version 1.3 lists the choices for each starting class. Each entry names `base` and `variant` roster IDs, a promoted `name`, two uppercase `letters`, a nonempty list of distinct registry IDs in `skills` and optional `weapons`. A roster ID can appear once per promotion. The pure entry omits `hybrid`. Hybrid entries identify the choice with `hybrid` (for example `knight`).
+
+`needs` contains a minimum `level` and a `stats` array of distinct growing stats, each with a `stat` and minimum `value`. A pure promotion checks one stat and a hybrid checks two. All thresholds must pass after focus growth, rounding and modifiers. Keep the roster ID, variant prefix and suffix, starting weapon, skills and stats. Append grants in order, then filter skills by equipped weapon.
 
 | Class | Promotion | Needs | Skill |
 |---|---|---|---|
@@ -195,8 +197,12 @@ Place enemies in test party order with the ordinary centred placement. Retain th
 | Mage | Archmage (AR) | Level 10, Magic 35 | Firestorm (`archmage_firestorm`) |
 | Acolyte | Priest (PR) | Level 10, Resistance 17 | Sanctuary |
 | Monk | Juggernaut (JU) | Level 10, HP 165 | Body Slam |
+| Fighter | Knight (KN) | Level 10, Attack 33, Defense 11 | Guarded Strike |
+| Guard | Knight (KN) | Level 10, Defense 16, Attack 28 | Guarded Strike |
+| Guard | Sentinel (SN) | Level 10, Defense 16, HP 105 | Confront |
+| Monk | Sentinel (SN) | Level 10, HP 155, Defense 11 | Confront |
 
-The lineup preference’s `promotions` is a list of promoted player roster IDs, including unselected members. Default to an empty list. Discard ineligible choices on load and on every level or focus change. Reaching the threshold again lets the player choose again. Enemies always promote when eligible.
+The lineup preference’s `promotions` list defaults to empty and includes unselected members. A bare roster ID still means the pure promotion. A hybrid uses `<roster ID>:<hybrid>`, for example `unit_guard:sentinel`. Keep only the first eligible choice per unit. Recheck on load and every level or focus change. Players choose explicitly, including after regaining eligibility. Enemies automatically take only their pure promotion.
 
 ### Weapons in The Proving Ground
 
@@ -282,7 +288,7 @@ or they will drift apart.
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` (1.11) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.1) — unique id, name, single-line description, range and heal or revive effect. All four items have range one. Healing Tonic uses `{"type":"heal","fraction":0.3}`. A heal fraction must be positive and at most one. Multiply by target maximum HP, round halves up and cap at full HP. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.13) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Only passive Backstab omits cooldown.
+- `data/skills_registry.json` (1.14) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Only passive Backstab omits cooldown.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -338,6 +344,7 @@ the effect to the actual hit unit and resolve goals just as for attacks.
 | `heal` | Positive integer `amount` for an injured standing ally, capped at max HP | Hero's Second Wind heals self for 8, cooldown 2 |
 | `shield` | Damage multiplier `fraction` above zero through one, with `"end_turn": true` on the skill | Guard and HP Guard use `raise_shield` with 0.5, cooldown 0 |
 | `shield` | Add `hold: true` to the shield effect | Hold the Line, fraction 0.5, cooldown 0 |
+| `confront` | Range 0 and `end_turn: true` | Sentinel, cooldown 0 |
 | `fortify` | With `stat: "resistance"`, a positive Resistance fraction up to one | Sanctuary, fraction 0.5, cooldown 1 |
 | `fortify` | Positive Defense `fraction` up to one | Fortify, fraction 0.5, cooldown 1 |
 | `backstab` | Positive additive `bonus` | Backstab, 0.5, passive |
@@ -369,9 +376,15 @@ Fortify spends the action. Take half the caster’s own Defense at cast time, ex
 
 Sanctuary spends the Priest’s action and has cooldown 1. Snapshot half the Priest’s own Resistance without other Sanctuary bonuses, rounded halves up. Give it to the Priest and standing allies one orthogonal step away. Moving does not change recipients. Keep only the highest bonus until the next start of that side’s phase. It affects magic, including second hits and spells, and leaves physical damage unchanged. Enemy Priests with touching allies prefer a ready Mend on the injured neighbour with the lowest HP fraction, otherwise they cast ready Sanctuary.
 
+### Knight and Sentinel
+
+Guarded Strike requires a sword. The Knight can move first. Resolve one adjacent physical hit against an enemy using `bonus: 0`, without a second hit. The optional skill field `guard` is a positive multiplier up to 1 for adjacent physical strikes. Here `guard: 0.5` raises the usual shield toward the target after the hit, including push protection. The attack ends the turn and cannot be undone. Cooldown 1. Only a Guard starter has a separate Raise Shield choice.
+
+Confront uses the Wait direction and Undo rules. It marks all four orthogonal neighbours regardless of facing. Opponents entering one by movement stop and may still act, including after Stealth. The starting square does not stop departure. A push has no extra effect. Use the same stop checks as Hold the Line in paths, attack approaches, Reach and enemy planning. Confront neither reduces damage nor blocks pushes. A fall or the next own phase clears it. Recovery and Stealth still process at that phase start.
+
 ### Raise Shield
 
-Only a shield skill carries `end_turn`. A Guard with an unused action and the skill available can choose a facing and raise its shield instead of waiting. This finishes the unit and uses the normal Wait undo window. Undo lowers the shield and restores the previous facing, including the starting tile and facing if the Guard moved. A fall or the start of its next own phase removes the shield. Recovery healing and Stealth reveal still run at that phase start.
+Shield skills and Confront carry `end_turn`. A Guard with an unused action and the skill available can choose a facing and raise its shield instead of waiting. This finishes the unit and uses the normal Wait undo window. Undo lowers the shield and restores the previous facing, including the starting tile and facing if the Guard moved. A fall or the start of its next own phase removes the shield. Recovery healing and Stealth reveal still run at that phase start.
 
 An adjacent attacker, including a diagonal one, strikes from its tile. For longer shots use the last tile on the shot path before the actual hit, including interceptions. If that tile is in the defender’s front three, halve each physical hit separately after skill or Stealth adjustments and before channeling vulnerability. Round halves up with a minimum of 1. This includes Sweep and both Shield Bash skills. Magic attacks and spells bypass the shield. A raised shield prevents pushes from any direction.
 
@@ -416,7 +429,7 @@ A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a
 
 ### Skill presentation
 
-The 1.13 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
+The 1.14 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
 
 For an example, add this object to the registry’s `skills` array to define a single-target magic skill using the existing damage and targeting rules. Give its id to a unit in the roster to make it available. The scene finds the skill by the event name among that unit’s skills, so give it a distinct name within the unit’s list.
 

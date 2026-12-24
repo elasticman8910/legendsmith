@@ -1,35 +1,55 @@
 {
-  "schema_version": "1.2",
+  "schema_version": "1.3",
   "promotions": [
     {
       "base": "unit_fighter", "variant": "unit_fighter_speed",
       "name": "Slayer", "letters": "SL", "weapons": ["axe", "lance"], "skills": ["sunder"],
-      "needs": { "level": 10, "stat": "attack", "value": 35 }
+      "needs": {"level": 10, "stats": [{"stat": "attack", "value": 35}]}
     },
     {
       "base": "unit_monk", "variant": "unit_monk_defense",
       "name": "Juggernaut", "letters": "JU", "skills": ["body_slam"],
-      "needs": { "level": 10, "stat": "hp", "value": 165 }
+      "needs": {"level": 10, "stats": [{"stat": "hp", "value": 165}]}
     },
     {
       "base": "unit_scout", "variant": "unit_scout_attack",
       "name": "Assassin", "letters": "AS", "skills": ["backstab"],
-      "needs": { "level": 10, "stat": "speed", "value": 17 }
+      "needs": {"level": 10, "stats": [{"stat": "speed", "value": 17}]}
     },
     {
       "base": "unit_guard", "variant": "unit_guard_hp",
       "name": "Guardian", "letters": "GD", "skills": ["hold_the_line", "fortify"],
-      "needs": { "level": 10, "stat": "defense", "value": 17 }
+      "needs": {"level": 10, "stats": [{"stat": "defense", "value": 17}]}
     },
     {
       "base": "unit_class_mage", "variant": "unit_mage_speed",
       "name": "Archmage", "letters": "AR", "skills": ["archmage_firestorm"],
-      "needs": { "level": 10, "stat": "magic", "value": 35 }
+      "needs": {"level": 10, "stats": [{"stat": "magic", "value": 35}]}
     },
     {
       "base": "unit_acolyte", "variant": "unit_acolyte_magic",
       "name": "Priest", "letters": "PR", "skills": ["sanctuary"],
-      "needs": { "level": 10, "stat": "resistance", "value": 17 }
+      "needs": {"level": 10, "stats": [{"stat": "resistance", "value": 17}]}
+    },
+    {
+      "base": "unit_fighter", "variant": "unit_fighter_speed", "hybrid": "knight",
+      "name": "Knight", "letters": "KN", "skills": ["guarded_strike"],
+      "needs": {"level": 10, "stats": [{"stat": "attack", "value": 33}, {"stat": "defense", "value": 11}]}
+    },
+    {
+      "base": "unit_guard", "variant": "unit_guard_hp", "hybrid": "knight",
+      "name": "Knight", "letters": "KN", "skills": ["guarded_strike"],
+      "needs": {"level": 10, "stats": [{"stat": "defense", "value": 16}, {"stat": "attack", "value": 28}]}
+    },
+    {
+      "base": "unit_guard", "variant": "unit_guard_hp", "hybrid": "sentinel",
+      "name": "Sentinel", "letters": "SN", "skills": ["confront"],
+      "needs": {"level": 10, "stats": [{"stat": "defense", "value": 16}, {"stat": "hp", "value": 105}]}
+    },
+    {
+      "base": "unit_monk", "variant": "unit_monk_defense", "hybrid": "sentinel",
+      "name": "Sentinel", "letters": "SN", "skills": ["confront"],
+      "needs": {"level": 10, "stats": [{"stat": "hp", "value": 155}, {"stat": "defense", "value": 11}]}
     }
   ]
 }

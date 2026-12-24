@@ -133,6 +133,7 @@ function SkillDetails({ state, user, actionId, item, preview }: SkillPanelProps)
       {friendly && <strong>Warning: an ally will be hit!</strong>}
       <b>{skillText(label(user.name), skill.name, label(aimed.name), user === aimed)}</b>
       <div>{hit !== aimed && `Hits ${objectName(label(hit.name))} instead · `}{effect}{shield}</div>
+      {"guard" in skill && skill.guard && <div>Shield raised toward the target</div>}
       {result.outcome ? <div>{result.outcome === "victory" ? "Victory" : "Defeat"}</div> :
         <>
           {skill.effect.type === "revive" && <div>Keeps down count {hit.downCount} of 3. Can act this turn.</div>}

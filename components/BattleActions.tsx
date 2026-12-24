@@ -1,5 +1,5 @@
 import { inventory } from "../src/engine/core/carriedItems";
-import { canRaiseShield } from "../src/engine/core/shield";
+import { canRaiseShield, hasWaitChoice } from "../src/engine/core/shield";
 import { endPhase, waitUnit, type BattleUnit, type BattleState } from "../src/engine/core/battleState";
 import { reachableTiles, undoableUnit, undoMove } from "../src/engine/core/movement";
 import { itemOptions, skillOptions } from "../src/engine/core/skills";
@@ -11,7 +11,7 @@ export function remainingActions(state: BattleState, unit: BattleUnit, canAttack
     return unit.hasMoved || !reachableTiles(state, unit.id).length ? "Can use item" : "Move + act";
   }
   if (unit.hasMoved) {
-    if (!canAttack && canRaiseShield(unit)) return "Can raise shield";
+    if (!canAttack && hasWaitChoice(unit)) return canRaiseShield(unit) ? "Can raise shield" : "Can confront";
     return canAttack ? "Can act" : "Can use skill";
   }
   if (!reachableTiles(state, unit.id).length) {
@@ -29,7 +29,7 @@ export function BattleActions({ state, selected, sheet, canAttack, setFocus, app
   setFocus: (next: UnitFocus) => void;
   apply: (next: BattleState) => void;
 }) {
-  const waitChoice = selected && canRaiseShield(selected);
+  const waitChoice = selected && hasWaitChoice(selected);
   return (
     <div className="actions battle-actions" inert={sheet}>
       <button className={!sheet && canAttack ? "primary" : ""} disabled={!canAttack} onClick={() => setFocus({ kind: "attack", id: null })}>

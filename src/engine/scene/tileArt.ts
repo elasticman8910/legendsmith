@@ -79,7 +79,7 @@ export function highlightArea(ctx: Context, tiles: Tile[]) {
 }
 
 export function showHolds(ctx: Context, state: BattleState, preview?: BattleUnit) {
-  const holders = state.units.filter(u => u.shield?.holding);
+  const holders = state.units.filter(u => u.shield?.holding || u.confronting);
   if (preview) holders.push(preview);
   for (const holder of holders) {
     for (const tile of heldTiles(holder)) atTile(ctx, tile, () => {

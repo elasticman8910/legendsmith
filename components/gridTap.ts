@@ -1,7 +1,7 @@
 import { selectUnit, waitUnitById, type BattleState, type BattleUnit } from "../src/engine/core/battleState";
 import { distance } from "../src/engine/core/combat";
 import { faceToward, type Facing } from "../src/engine/core/facing";
-import { canRaiseShield, raiseShield } from "../src/engine/core/shield";
+import { type GuardChoice, hasWaitChoice, raiseShield } from "../src/engine/core/shield";
 
 export const DOUBLE_TAP_MS = 350;
 export type GridTap = { column: number; row: number; time: number };
@@ -13,7 +13,7 @@ export function isDoubleTap(previous: GridTap | null, current: GridTap, windowMs
 }
 
 export function allyDoubleTap(state: BattleState, unit: BattleUnit) {
-  if (canRaiseShield(unit)) {
+  if (hasWaitChoice(unit)) {
     // The first tap can have deselected an already selected Guard.
     const next = state.selectedUnitId === unit.id ? state : selectUnit(state, unit.id);
     if (next.selectedUnitId !== unit.id) return null;
@@ -24,7 +24,7 @@ export function allyDoubleTap(state: BattleState, unit: BattleUnit) {
 }
 
 export function shieldTap(state: BattleState, unit: BattleUnit, chosen: Facing,
-  previous: GridTap | null, tap: GridTap, hold = false) {
+  previous: GridTap | null, tap: GridTap, hold: GuardChoice = false) {
   if (distance(unit, tap) > 1) return null;
   const facing = faceToward(unit, tap, chosen);
   if (isDoubleTap(previous, tap, DOUBLE_TAP_MS)) {

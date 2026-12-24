@@ -1,42 +1,54 @@
 import { weaponsById, type Weapon } from "../src/translate/weapons";
-import { promotionFor, qualifies } from "../src/translate/promotions";
+import { promotionFor, promotionsFor, qualifies } from "../src/translate/promotions";
 import type { BattleUnit } from "../src/engine/core/battleState";
 import { statNames } from "./FocusPicker";
 
-export type PromotionChoice = { active: boolean; enemy?: boolean; toggle?: () => void; weapon?: string; equip?: (weapon: string) => void };
+export type PromotionChoice = { active: boolean; enemy?: boolean; promotion?: ReturnType<typeof promotionFor>; toggle?: (key?: string) => void; weapon?: string; equip?: (weapon: string) => void };
 
 export function PromotionPanel({ id, stats, level, choice }: {
   id: string; stats: BattleUnit["stats"]; level: number; choice: PromotionChoice;
 }) {
-  const promotion = promotionFor(id);
+  const promotion = choice.promotion ?? promotionFor(id);
   if (!promotion) return null;
-  const { name, skills, needs, original } = promotion;
+  const { name, original } = promotion;
+  const options = choice.enemy ? [promotion] : promotionsFor(id);
+  const ready = options.filter(option => qualifies(option.needs, level, stats));
+  return <section className="promotion">
+    <h2>Promotion</h2>
+    {choice.active ? <div>
+      <span><b>{name}</b><small>{choice.enemy ? "Enemies promote by themselves when they qualify" :
+        "Promoted from " + original}</small></span>
+      {!choice.enemy && <button onClick={() => choice.toggle?.()}>Undo</button>}
+    </div> : options.map(option => <PromotionRow key={option.key} promotion={option}
+      level={level} stats={stats} choice={choice} ready={ready.includes(option)} sole={ready.length === 1} />)}
+  </section>;
+}
+
+function PromotionRow({ promotion, level, stats, choice, ready, sole }: {
+  ready: boolean; sole: boolean;
+  promotion: ReturnType<typeof promotionsFor>[number]; level: number; stats: BattleUnit["stats"]; choice: PromotionChoice;
+}) {
+  const { name, skills, needs } = promotion;
   const equipment = promotion.weapons?.map(key => {
     const weapon = weaponsById.get(key)!;
     const grants = skills.filter(s => s.weapon === key).map(s => s.name);
     return weapon.name + (grants.length ? " (" + grants.join(", ") + ")" : "");
   });
   function chip(label: string, value: number, minimum: number) {
-    return <span className={value >= minimum ? "met" : ""}>
+    return <span key={label} className={value >= minimum ? "met" : ""}>
       {label} {value} <small>needs {minimum}</small>{value >= minimum && " ✓"}
     </span>;
   }
-  return <section className="promotion">
-    <h2>Promotion</h2>
-    {choice.active ? <div>
-      <span><b>{name}</b><small>{choice.enemy ? "Enemies promote by themselves when they qualify" :
-        "Promoted from " + original}</small></span>
-      {!choice.enemy && <button onClick={choice.toggle}>Undo</button>}
-    </div> : <>
+  return <article>
       <b>{name}</b>
-      {equipment ? <p>Can carry {equipment.join(" or ")}.</p> : skills.map(skill => <p key={skill.id}>Gains <b>{skill.name}</b> · {skill.description}</p>)}
+      {equipment ? <p>Can carry {equipment.join(" or ")}.</p> : skills.map(skill => <p key={skill.id}>Gains <b>{skill.name}</b>{!promotion.hybrid && " · " + skill.description}</p>)}
       <div className="requirements">
         {chip("Level", level, needs.level)}
-        {chip(statNames[needs.stat], stats[needs.stat], needs.value)}
+        {needs.stats.map(({ stat, value }) => chip(statNames[stat], stats[stat], value))}
       </div>
-      {!choice.enemy && <button disabled={!qualifies(needs, level, stats)} onClick={choice.toggle}>Promote to {name}</button>}
-    </>}
-  </section>;
+      {!choice.enemy && (ready || !promotion.hybrid) &&
+        <button className={sole && ready ? "primary" : undefined} disabled={!ready} onClick={() => choice.toggle?.(promotion.key)}>Promote to {name}</button>}
+  </article>;
 }
 
 export function WeaponPanel({ weapon, options, equip }: {
