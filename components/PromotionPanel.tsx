@@ -35,19 +35,21 @@ function PromotionRow({ promotion, level, stats, choice, ready, sole }: {
     return weapon.name + (grants.length ? " (" + grants.join(", ") + ")" : "");
   });
   function chip(label: string, value: number, minimum: number) {
+    if (!ready && value >= minimum) return null;
     return <span key={label} className={value >= minimum ? "met" : ""}>
       {label} {value} <small>needs {minimum}</small>{value >= minimum && " ✓"}
     </span>;
   }
   return <article>
       <b>{name}</b>
-      {equipment ? <p>Can carry {equipment.join(" or ")}.</p> : skills.map(skill => <p key={skill.id}>Gains <b>{skill.name}</b>{!promotion.hybrid && " · " + skill.description}</p>)}
+      {skills.map(skill => <p key={skill.id}>Gains <b>{skill.name}</b>{ready && " · " + skill.description}</p>)}
+      {(ready || choice.enemy) && equipment && <p>Can carry {equipment.join(" or ")}.</p>}
       <div className="requirements">
         {chip("Level", level, needs.level)}
         {needs.stats.map(({ stat, value }) => chip(statNames[stat], stats[stat], value))}
       </div>
-      {!choice.enemy && (ready || !promotion.hybrid) &&
-        <button className={sole && ready ? "primary" : undefined} disabled={!ready} onClick={() => choice.toggle?.(promotion.key)}>Promote to {name}</button>}
+      {!choice.enemy && ready &&
+        <button className={sole ? "primary" : undefined} onClick={() => choice.toggle?.(promotion.key)}>Promote to {name}</button>}
   </article>;
 }
 

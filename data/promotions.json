@@ -50,6 +50,26 @@
       "base": "unit_monk", "variant": "unit_monk_defense", "hybrid": "sentinel",
       "name": "Sentinel", "letters": "SN", "skills": ["confront"],
       "needs": {"level": 10, "stats": [{"stat": "hp", "value": 155}, {"stat": "defense", "value": 11}]}
+    },
+    {
+      "base": "unit_guard", "variant": "unit_guard_hp", "hybrid": "paladin",
+      "name": "Paladin", "letters": "PA", "skills": ["aegis"],
+      "needs": {"level": 10, "stats": [{"stat": "defense", "value": 16}, {"stat": "resistance", "value": 11}]}
+    },
+    {
+      "base": "unit_acolyte", "variant": "unit_acolyte_magic", "hybrid": "paladin",
+      "name": "Paladin", "letters": "PA", "skills": ["aegis"],
+      "needs": {"level": 10, "stats": [{"stat": "resistance", "value": 16}, {"stat": "defense", "value": 11}]}
+    },
+    {
+      "base": "unit_class_mage", "variant": "unit_mage_speed", "hybrid": "runeknight",
+      "name": "Runeknight", "letters": "RK", "skills": ["elemental_shield"],
+      "needs": {"level": 10, "stats": [{"stat": "magic", "value": 33}, {"stat": "defense", "value": 11}]}
+    },
+    {
+      "base": "unit_guard", "variant": "unit_guard_hp", "hybrid": "runeknight",
+      "name": "Runeknight", "letters": "RK", "skills": ["elemental_shield"],
+      "needs": {"level": 10, "stats": [{"stat": "defense", "value": 16}, {"stat": "magic", "value": 28}]}
     }
   ]
 }

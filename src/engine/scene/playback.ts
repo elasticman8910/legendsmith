@@ -97,16 +97,23 @@ export class Playback {
         const target = old(event.targetId);
         const ranged = user.weapon?.pattern !== "line" && distance(user, target) > 1;
         let hp = target.hp;
-        for (const [index, pop] of pops.entries()) {
+        const count = event.secondDamage ? 2 : 1;
+        for (let index = 0; index < count; index++) {
           if (this.stopped) return;
           await view.strike(user, target, ranged, async () => {
             if (this.stopped) return;
-            hp = index === pops.length - 1 ? event.targetHpAfter : hp + pop.amount;
-            view.numbers(pops, index);
-            await view.hurt(target, hp);
+            hp = index === count - 1 ? event.targetHpAfter : hp - event.damage - (event.fireDamage ?? 0);
+            if (index === 0) {
+              for (let i = 0; i <= pops.length - count; i++) view.numbers(pops, i);
+            } else view.numbers(pops, pops.length - 1);
+            await Promise.all([
+              index || !event.stopped ? view.hurt(target, hp) : undefined,
+              !index && event.burn ? view.hurt(user, user.hp) : undefined,
+            ]);
           });
         }
         if (this.stopped) return;
+        if (event.burn && !user.hp) await view.fall(user);
         if (!hp) await view.fall(current(target.id));
         else if (event.pushed) await view.walk(target, [target, current(target.id)], true);
       } else if (event.type === "cast") {

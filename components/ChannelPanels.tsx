@@ -1,4 +1,4 @@
-import { HitList, HitRow, type DefeatRule } from "./AreaHits";
+import { BurnRow, HitList, HitRow, type DefeatRule } from "./AreaHits";
 import { ShieldNote } from "./Shield";
 import { areaTiles } from "../src/engine/core/area";
 import type { BattleState, BattleUnit } from "../src/engine/core/battleState";
@@ -38,6 +38,7 @@ export function ApproachBox({ user, target, preview, attack, back, rule = "faint
         : {attackDamageText(preview)}<ShieldNote amount={preview.unshieldedDamage} /></p>
       <HitRow preview={preview} rule={rule} />
     </>}
+    <BurnRow hits={preview.hits ?? [preview]} user={user} rule={rule} />
     <div className="actions">
       <button className={preview.hits && preview.friendly ? "caution" : "primary"} onClick={attack}>Attack</button>
       <button onClick={back}>Go back</button>

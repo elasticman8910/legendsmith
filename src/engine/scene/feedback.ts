@@ -49,7 +49,7 @@ export function doubleBadge(ctx: Context, unit: BattleUnit) {
 }
 
 export function markPush(ctx: Context, state: BattleState, user: BattleUnit, hit: BattleUnit, skill: Skill) {
-  if (skill.effect.type !== "damage" || skillImpact(user, hit, skill.effect).defeats) return;
+  if (skill.effect.type !== "damage" || skillImpact(user, hit, skill.effect, hit, skill.contact).defeats) return;
   const { tile, offBoard, blocked } = pushPlan(state, user, hit);
   const landing = offBoard ? hit : tile;
   ctx.save();
@@ -85,6 +85,11 @@ export function feedbackSince(previous: BattleState, state: BattleState,
       for (const hit of event.type === "cast" ? event.hits : [event]) {
         const unit = state.units.find(u => u.id === hit.targetId)!;
         pops.push({ unit, amount: -hit.damage, delay: 0 });
+        if (hit.burn) {
+          const id = event.type === "attack" ? event.attackerId : event.casterId;
+          pops.push({ unit: state.units.find(u => u.id === id)!, amount: -hit.burn, delay: 0 });
+        }
+        if (hit.fireDamage) pops.push({ unit, amount: -hit.fireDamage, delay: 120 });
         if ("secondDamage" in hit && hit.secondDamage) {
           pops.push({ unit, amount: -hit.secondDamage, delay: 250 });
         }

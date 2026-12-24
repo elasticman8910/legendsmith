@@ -36,6 +36,9 @@ export type BattleUnit = {
   sunderedUntil?: BattleState["phase"];
   silencePhases?: number;
   recovery?: number;
+  aegis?: number;
+  elementalShield?: boolean;
+  fireCharge?: boolean;
   sanctuary?: number;
   fortifyBonus?: number;
   castFortify?: boolean;
@@ -59,7 +62,13 @@ export type BattleUnit = {
   hasActed: boolean;
 };
 
-export type AttackEvent = {
+export type ImpactExtras = {
+  stopped?: boolean;
+  burn?: number;
+  fireDamage?: number;
+};
+
+export type AttackEvent = ImpactExtras & {
   type: "attack";
   turn: number;
   attackerId: string;
@@ -86,7 +95,7 @@ export type CastEvent = {
   origin: Tile;
   centre: Tile;
   tiles: Tile[];
-  hits: Pick<AttackEvent, "targetId" | "damage" | "targetHpAfter" | "defeated" | "downCount">[];
+  hits: (ImpactExtras & Pick<AttackEvent, "targetId" | "damage" | "targetHpAfter" | "defeated" | "downCount">)[];
 };
 type BattleEvent =
   | ChannelEvent | StatusEvent

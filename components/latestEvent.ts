@@ -7,10 +7,32 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
   const event = state.log.at(state.log.at(-1)?.type === "outcome" ? -2 : -1);
   if (!event || event.type === "outcome") return null;
   const name = (id: string) => label(state.units.find(unit => unit.id === id)!.name);
+  // An impact can be followed by a fall or the end of the battle.
+  for (let i = state.log.length - 1; i >= 0; i--) {
+    const entry = state.log[i];
+    if (entry.type === "died" || entry.type === "fled" || entry.type === "outcome") continue;
+    if (entry.type !== "attack" && entry.type !== "cast") break;
+    const hits = entry.type === "attack" ? [entry] : entry.hits;
+    const who = name(entry.type === "attack" ? entry.attackerId : entry.casterId);
+    const burn = hits.reduce((total, h) => total + (h.burn ?? 0), 0);
+    if (burn && (entry.type === "cast" || entry.skill)) return who + " took " + burn + " back";
+    if (hits.some(h => h.stopped)) {
+      const second = entry.type === "attack" && entry.secondDamage;
+      return (who === "You" ? "Your" : who + "'s") + " hit was stopped by the Elemental Shield"
+        + (second ? " · Second hit for " + second : "");
+    }
+    if (hits.some(h => h.fireDamage)) {
+      return who + " hit " + hits.map(h => objectName(name(h.targetId)) + " for " + h.damage
+        + (h.fireDamage ? " + " + h.fireDamage + " Fire" : "")
+        + ("secondDamage" in h && h.secondDamage ? " + " + h.secondDamage : "")).join(" and ");
+    }
+    break;
+  }
   // A thrust records ordinary impacts nearest first, then any second hits.
   const damage = new Map<string, number>();
   let attackerId: string | undefined;
   let turn: number | undefined;
+  let thrustBurn = 0;
   for (let i = state.log.length - 1; i >= 0; i--) {
     const hit = state.log[i];
     if (hit.type === "died" || hit.type === "fled" || hit.type === "outcome") continue;
@@ -18,12 +40,14 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
     attackerId ??= hit.attackerId;
     turn ??= hit.turn;
     if (hit.attackerId !== attackerId || hit.turn !== turn) break;
+    thrustBurn += hit.burn ?? 0;
     damage.set(hit.targetId, (damage.get(hit.targetId) ?? 0) + hit.damage + (hit.secondDamage ?? 0));
   }
   if (attackerId && damage.size > 1) {
     const hits = [...damage].reverse().map(([id, amount]) => objectName(name(id)) + " for " + amount);
-    return name(attackerId) + " hit " + hits.join(" and ");
+    return name(attackerId) + " hit " + hits.join(" and ") + (thrustBurn ? " · took " + thrustBurn + " back" : "");
   }
+  if (attackerId && thrustBurn) return name(attackerId) + " took " + thrustBurn + " back";
   // Keep the cast visible through the exits and deaths it resolved.
   for (let i = state.log.length - 1; i >= 0; i--) {
     const entry = state.log[i];

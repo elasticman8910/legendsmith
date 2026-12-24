@@ -4,7 +4,8 @@ import { clearOnFall } from "./status";
 import { resolveBattle } from "./resolution";
 import type { Skill } from "../../translate/skillRegistry";
 import { isInBattle, type BattleState, type BattleUnit, type CastEvent, type Tile } from "./battleState";
-import { damagedUnit, distance, skillImpact, spendAction } from "./combat";
+import { extras } from "./impact";
+import { struckUnit, afterImpacts, distance, skillImpact, spendAction } from "./combat";
 import { GRID } from "./placeUnits";
 
 export type Area = NonNullable<Skill["area"]>;
@@ -40,7 +41,7 @@ export function areaHits(state: BattleState, user: BattleUnit, skill: Skill, cen
   return state.units.filter(unit => isInBattle(unit) && tiles.some(t => distance(unit, t) === 0) &&
       (state.rules.friendly_fire || unit.faction !== user.faction))
     .sort((a, b) => a.row - b.row || a.column - b.column)
-    .map(unit => skillImpact(user, unit, effect));
+    .map(unit => skillImpact(user, unit, effect, unit, skill.contact));
 }
 
 export function previewArea(state: BattleState, casterId: string, skillId: string, centre: Tile, follow?: string) {
@@ -75,16 +76,17 @@ export function resolveArea(state: BattleState, user: BattleUnit, skill: Skill, 
     ...(skill.area?.shape === "front" && { facing: faceToward(user, centre) }),
     origin: { column: user.column, row: user.row },
     centre: { column, row }, tiles: areaTiles(centre, skill.area!, user),
-    hits: hits.map(({ hit, damage, targetHpAfter }) => {
-      const next = damagedUnit(state, hit, targetHpAfter);
+    hits: hits.map(impact => {
+      const { hit, damage, targetHpAfter } = impact;
+      const next = struckUnit(state, impact);
       updates.set(hit.id, next);
-      return { targetId: hit.id, damage, targetHpAfter, defeated: next.defeated,
+      return { ...extras(impact), targetId: hit.id, damage, targetHpAfter, defeated: next.defeated,
         ...(hit.downCount !== next.downCount && { downCount: next.downCount }) };
     }),
   };
   // Resolve side elimination and goals only after every hit has landed.
   const units = state.units.map(unit => updates.get(unit.id) ?? unit);
-  const damaged = clearOnFall({ ...state, units, log: [...state.log, event] });
+  const damaged = clearOnFall(afterImpacts({ ...state, units, log: [...state.log, event] }, casterId, hits));
   const result = released ? resolveBattle(damaged) : spendAction(damaged, casterId, centre, skill);
   event.followUps = result.log.length - state.log.length - 1;
   return { user, skill, hits, event, friendly: hits.some(h => h.friendly), result };

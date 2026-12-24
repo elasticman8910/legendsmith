@@ -50,8 +50,8 @@ export function spellAction(state: BattleState, enemy: BattleUnit, positions: Po
     for (const skill of spells) {
       for (const centre of tilesWithin(tile, skill.range)) {
         const hits = areaHits(ready, caster, skill, centre);
-        const count = hits.filter(h => !h.friendly).length;
-        if (count < 2 || count * 2 < hits.length) continue;
+        const count = hits.filter(h => !h.friendly && !h.stopped).length;
+        if (count < 2 || count * 2 < hits.filter(h => !h.stopped).length) continue;
         const followed = hits.find(h => !h.friendly && canTarget(caster, h.hit) && !distance(h.hit, centre));
         if (best && (count < best.count || (count === best.count &&
           (!followed || best.target.kind === "unit")))) continue;

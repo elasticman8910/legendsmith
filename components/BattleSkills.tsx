@@ -1,6 +1,7 @@
 import { inventory } from "../src/engine/core/carriedItems";
 import { CarriedItems } from "./UnitDetails";
-import { HitRow } from "./AreaHits";
+import { effectiveDefense, effectiveResistance } from "../src/engine/core/combat";
+import { BurnRow, HitRow } from "./AreaHits";
 import { castingMoves } from "../src/engine/core/actionReach";
 import { mendText, pushText, label, objectName, skillsTitle, skillText, recovery, deathText } from "../src/translate/battleWords";
 import { recoveryAmount } from "../src/engine/core/status";
@@ -75,7 +76,8 @@ export function SkillPanel(props: SkillPanelProps) {
   const { preview } = props;
   return <div className={`attack-preview single-preview skill-preview${preview.friendly ? " warning" : preview.damage ? "" : " help"}`} aria-live="polite">
     <SkillDetails {...props} />
-    {preview.skill.effect.type !== "fortify" && <HitRow preview={preview} rule={props.state.rules.defeat_rule} />}
+    <BurnRow hits={[preview]} user={props.user} rule={props.state.rules.defeat_rule} />
+    {!["aegis", "elemental_shield", "fortify"].includes(preview.skill.effect.type) && <HitRow preview={preview} rule={props.state.rules.defeat_rule} />}
   </div>;
 }
 
@@ -91,6 +93,23 @@ function SkillDetails({ state, user, actionId, item, preview }: SkillPanelProps)
         : `Hide until next turn, then move through enemies and deal ${skill.effect.bonus * 100}% more on each ordinary hit.`}</div>
       <div>{cooldownText(skill.cooldown)}</div>
     </div>;
+  }
+  if ("cooldown" in skill && skill.effect.type === "aegis") {
+    return <div>
+      <b>Aegis · Until your next turn</b>
+      {(user === hit ? [user] : [user, hit]).map(member => {
+        const after = result.units.find(u => u.id === member.id)!;
+        return <div key={member.id}>{member.name} · Def {effectiveDefense(member)} → {effectiveDefense(after)}
+          {" · Res "}{effectiveResistance(member)} → {effectiveResistance(after)}</div>;
+      })}
+      <div>{cooldownText(skill.cooldown)}</div>
+    </div>;
+  }
+  if ("cooldown" in skill && skill.effect.type === "elemental_shield") {
+    return <div><b>{skill.name}</b><div>{skill.description}</div><div>{cooldownText(skill.cooldown)}</div></div>;
+  }
+  if ("stopped" in preview && preview.stopped) {
+    return <div>{skillText(label(user.name), skill.name, label(hit.name), false)} · 0 damage</div>;
   }
   if ("cooldown" in skill && skill.effect.type === "fortify") {
     return <div>

@@ -5,8 +5,13 @@ import type { hitResult } from "./combat";
 type Position = Tile & { steps: number };
 type Hit = ReturnType<typeof hitResult>;
 
+export function unsafeBurn(user: BattleUnit, hits: Hit[]) {
+  const cost = hits.reduce((sum, hit) => sum + (hit.burn ?? 0), 0);
+  return cost >= user.hp && !hits.some(hit => hit.burn && hit.defeats);
+}
+
 function value(hit: Hit) {
-  return hit.hit.hp - hit.targetHpAfter + (hit.defeats ? 20 : 0);
+  return hit.hit.hp - hit.targetHpAfter - (hit.burn ?? 0) + (hit.defeats ? 20 : 0);
 }
 
 export function chooseCast(state: BattleState, enemy: BattleUnit, positions: Position[], attacks: Hit[]) {
@@ -22,6 +27,7 @@ export function chooseCast(state: BattleState, enemy: BattleUnit, positions: Pos
     for (const skill of ready) {
       for (const centre of areaCentres(tile, skill)) {
         const hits = areaHits({ ...state, units }, caster, skill, centre);
+        if (unsafeBurn(enemy, hits)) continue;
         if (hits.filter(h => h.friendly).length * 2 > hits.length) continue;
         const net = hits.reduce((sum, h) => sum + (h.friendly ? -value(h) : value(h)), 0);
         if (net > score) {

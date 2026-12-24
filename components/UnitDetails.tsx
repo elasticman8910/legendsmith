@@ -35,6 +35,9 @@ export function UnitDetails({ unit, inspecting, phase, actions }: Props) {
       <CarriedItems unit={unit} />
       {actions && <div className="remaining">{actions}{unit.hasMoved && " · Moved"}</div>}
       <div>{showLevel && inspecting && "Inspecting · "}Facing {unit.facing}</div>
+      {unit.aegis && <div>Aegis · Def +{unit.aegis} · Res +{unit.aegis}</div>}
+      {unit.elementalShield && <div>Elemental Shield · Burns melee attackers, stops one ranged hit</div>}
+      {unit.fireCharge && <div>Fire charge · Adds Magic damage to the next attack</div>}
       {unit.sanctuary && <div>Sanctuary · +{unit.sanctuary} Resistance</div>}
       {unit.fortifyBonus && <div>Fortify · +{unit.fortifyBonus} Defense</div>}
       {unit.sunderedUntil && <div>Sundered · Defense halved</div>}
