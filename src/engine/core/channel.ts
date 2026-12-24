@@ -125,7 +125,7 @@ function countsCompletion(state: BattleState, caster: BattleUnit) {
 
 export function finishUnusedTurns(state: BattleState): BattleState {
   // End turn implicitly waits every remaining standing unit in board-list order.
-  if (state.units.some(u => u.chill || (u.creature && isInBattle(u)) || countsCompletion(state, u))) {
+  if (state.units.some(u => u.chill || u.pinned || u.marks || (u.creature && isInBattle(u)) || countsCompletion(state, u))) {
     for (const { id } of state.units) {
       const unit = state.units.find(u => u.id === id)!;
       if (unit.faction === state.phase && !unit.hasActed && isInBattle(unit)) state = finishUnitTurn(state, id);
@@ -138,8 +138,8 @@ export function finishUnusedTurns(state: BattleState): BattleState {
 export function finishUnitTurn(state: BattleState, id: string): BattleState {
   const unit = state.units.find(u => u.id === id)!;
   if (!isInBattle(unit)) return state;
-  if (unit.chill) {
-    state = { ...state, units: state.units.map(u => u === unit ? { ...u, chill: undefined } : u) };
+  if (unit.chill || unit.pinned || unit.marks) {
+    state = { ...state, units: state.units.map(u => u === unit ? { ...u, chill: undefined, pinned: undefined, marks: undefined } : u) };
   }
   // Explicit waits already set hasActed. End turn must also finish each body in order.
   const owner = ownerOf(state, unit)!;

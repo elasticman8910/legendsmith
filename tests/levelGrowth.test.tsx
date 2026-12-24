@@ -60,7 +60,7 @@ test("unit modifiers multiply the rounded grown stat, including when preparing a
 test("both sides start at full grown HP and retry keeps the chosen level and lineup", () => {
   const lineup = fieldLineup(base, 4, ["unit_monk_defense", "unit_scout"], 40);
   const playing = startBattle(lineup, openFormation(lineup))!;
-  expect(playing.units.map(u => u.maxHp)).toEqual([180, 324, 216, 216, 180, 180, 441]);
+  expect(playing.units.map(u => u.maxHp)).toEqual([180, 324, 216, 216, 180, 180, 477]);
   for (const unit of playing.units) {
     expect(unit).toMatchObject({ level: 40, hp: unit.stats.hp, maxHp: unit.stats.hp });
   }

@@ -185,7 +185,7 @@ Place enemies in test party order with the ordinary centred placement. Retain th
 
 ### Promotions in The Proving Ground
 
-`data/promotions.json` version 1.4 lists the choices for each starting class. Each entry names `base` and `variant` roster IDs, a promoted `name`, two uppercase `letters`, a nonempty list of distinct registry IDs in `skills` and optional `weapons`. A roster ID can appear once per promotion. The pure entry omits `hybrid`. Hybrid entries identify the choice with `hybrid` (for example `knight`).
+`data/promotions.json` version 1.5 lists the choices for each starting class. Each entry names `base` and `variant` roster IDs, a promoted `name`, two uppercase `letters`, a nonempty list of distinct registry IDs in `skills` and optional `weapons`. A roster ID can appear once per promotion. The pure entry omits `hybrid`. Hybrid entries identify the choice with `hybrid` (for example `knight`).
 
 `needs` contains a minimum `level` and a `stats` array of distinct growing stats, each with a `stat` and minimum `value`. A pure promotion checks one stat and a hybrid checks two. All thresholds must pass after focus growth, rounding and modifiers. Keep the roster ID, variant prefix and suffix, starting weapon, skills and stats. Append grants in order, then filter skills by equipped weapon.
 
@@ -215,6 +215,14 @@ Place enemies in test party order with the ordinary centred placement. Retain th
 | Monk | Summoner (SU) | Level 10, HP 155, Magic 28 | Summon |
 
 The lineup preference’s `promotions` list defaults to empty and includes unselected members. A bare roster ID still means the pure promotion. A hybrid uses `<roster ID>:<hybrid>`, for example `unit_guard:sentinel`, `unit_guard:paladin` or `unit_class_mage:runeknight`. Keep only the first eligible choice per unit. Recheck on load and every level or focus change. Players choose explicitly, including after regaining eligibility. Enemies automatically take only their pure promotion.
+
+#### Class trees in The Proving Ground
+
+The promotion file maps class letters to a single tree in `trees`, shared across origins and variants. The promotion grants its signature skills at 10. Keys `13` and `22` are required stat steps. Optional keys `16` and `19` reference a passive and an active skill respectively. A fixed grant has a `stat` or a registry `skill` ID. A choice wraps at least two grants of the appropriate kind in `choose`. Only hybrid stat grants currently use choices. The level 25 row has no grant.
+
+Check promotion eligibility on ordinary growth first. Only promoted units receive grants at or below their level. Each stat grant adds 12 sixtieths of the starting class's level-one value to that stat before rounding or applying battle modifiers. Keep exact Speed for second hits. This also applies to automatically promoted enemies. Reached skills use the normal equipment checks.
+
+The optional lineup field `steps` maps promotion keys to independent choices by level, for example `{"unit_fighter:knight":{"13":"defense","22":"attack"}}`. Missing or invalid choices use the starting class's pure stat, even for variants. Ignore locked grants, and drop choices when their promotion is removed.
 
 ### Weapons in The Proving Ground
 
@@ -306,7 +314,7 @@ or they will drift apart.
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` (1.12) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.1) — unique id, name, single-line description, range and heal or revive effect. All four items have range one. Healing Tonic uses `{"type":"heal","fraction":0.3}`. A heal fraction must be positive and at most one. Multiply by target maximum HP, round halves up and cap at full HP. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.21) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Backstab, Summon, Flare and Ice Spike omit cooldown. Optional `element` accepts `"fire"` or `"ice"`. Flame Cross, both Firestorms, Flare and Spellstrike deal Fire. Ice Spike deals Ice. Ice Illusion grants the ice attack for the equipped weapon.
+- `data/skills_registry.json` (1.22) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon, Flare and Ice Spike omit cooldown. Optional `element` accepts `"fire"` or `"ice"`. Flame Cross, both Firestorms, Flare and Spellstrike deal Fire. Ice Spike deals Ice. Ice Illusion grants the ice attack for the equipped weapon.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -367,6 +375,8 @@ the effect to the actual hit unit and resolve goals just as for attacks.
 | `confront` | Range 0 and `end_turn: true` | Sentinel, cooldown 0 |
 | `fortify` | With `stat: "resistance"`, a positive Resistance fraction up to one | Sanctuary, fraction 0.5, cooldown 1 |
 | `fortify` | Positive Defense `fraction` up to one | Fortify, fraction 0.5, cooldown 1 |
+| `retaliate` | Positive additive `bonus` | Knight passive, 0.25 |
+| `hold_fast` | No parameters | Sentinel passive, once per battle |
 | `backstab` | Positive additive `bonus` | Backstab, 0.5, passive |
 | `recovery` | `fraction` above zero through one of maximum HP | Monk and Defense Monk use `recovery` with 0.2, cooldown 0 |
 | `ice_illusion` | Leave a floor mark and ice the next ordinary attack | Trickster on either weapon, cooldown 1 |
@@ -406,6 +416,12 @@ Sanctuary spends the Priest’s action and has cooldown 1. Snapshot half the Pri
 Guarded Strike requires a sword. The Knight can move first. Resolve one adjacent physical hit against an enemy using `bonus: 0`, without a second hit. The optional skill field `guard` is a positive multiplier up to 1 for adjacent physical strikes. Here `guard: 0.5` raises the usual shield toward the target after the hit, including push protection. The attack ends the turn and cannot be undone. Cooldown 1. Only a Guard starter has a separate Raise Shield choice.
 
 Confront uses the Wait direction and Undo rules. It marks all four orthogonal neighbours regardless of facing. Opponents entering one by movement stop and may still act, including after Stealth. The starting square does not stop departure. A push has no extra effect. Use the same stop checks as Hold the Line in paths, attack approaches, Reach and enemy planning. Confront neither reduces damage nor blocks pushes. A fall or the next own phase clears it. Recovery and Stealth still process at that phase start.
+
+At 16, Retaliate records distinct attacker IDs on the Knight when an attack or skill hits, including area, reduced and stopped hits. Add 25 percentage points against each marked source on each ordinary hit and skill until the Knight finishes its turn. At 19, Shieldbreaker requires a sword and uses `break_guard: true` with an ordinary strike. Ignore then remove Raise Shield, Guarded Strike's shield, Hold the Line, Confront, Fortify and Aegis. Keep all other protections and statuses subject to their normal reactions, including an Elemental Shield burn.
+
+At 16, Hold Fast sets the Sentinel's HP to 1 on the first lethal blow of the battle. Check each hit separately, including friendly fire and reflected damage. Record use across revives. At 19, Pin uses `pin: true` and `fraction: 0.75`. Pinned is harmful and removable by Dispel. It prevents voluntary movement, including Ice Illusion movement and sword Spellstrike, until the target finishes its next turn. Attacking, casting other skills, using items, choosing stances and being pushed still work.
+
+Both new active skills use one action, target one adjacent enemy, have melee contact and cooldown 2, and allow neither a second hit nor Undo.
 
 ### Paladin and Runeknight
 
@@ -517,7 +533,7 @@ A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a
 
 ### Skill presentation
 
-The 1.21 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
+The 1.22 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
 
 For an example, add this object to the registry’s `skills` array to define a single-target magic skill using the existing damage and targeting rules. Give its id to a unit in the roster to make it available. The scene finds the skill by the event name among that unit’s skills, so give it a distinct name within the unit’s list.
 

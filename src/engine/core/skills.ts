@@ -9,7 +9,7 @@ import { inventory } from "./carriedItems";
 import { itemsById, type Item } from "../../translate/itemRegistry";
 import { isInBattle, type BattleState, type BattleUnit, type Tile } from "./battleState";
 import { attackOptions, dealDamage, distance, effectiveDefense, skillImpact, spendAction } from "./combat";
-import type { Skill } from "../../translate/skillRegistry";
+import { isPassive, type Skill } from "../../translate/skillRegistry";
 
 export function fortifyGroup(state: BattleState, user: BattleUnit) {
   return state.units.filter(u => u.faction === user.faction && isInBattle(u) && distance(user, u) <= 1);
@@ -65,7 +65,7 @@ export function previewDispel(state: BattleState, skillId: string, tile: Tile) {
 export function skillOptions(state: BattleState, userId: string, skillId: string) {
   const user = state.units.find(unit => unit.id === userId);
   const skill = user?.skills.find(s => s.id === skillId);
-  if (!user || !skill || !ready(state, user, skill) || skill.effect.type === "backstab" || skill.end_turn || skill.area) return [];
+  if (!user || !skill || !ready(state, user, skill) || isPassive(skill.effect.type) || skill.end_turn || skill.area) return [];
   if (skill.effect.type === "summon") return [];
   if (skill.effect.type === "dispel") {
     return dispelTargets(state, user, skill).flatMap(({ target }) => target ? [{ aimed: target, hit: target }] : []);
@@ -75,7 +75,7 @@ export function skillOptions(state: BattleState, userId: string, skillId: string
   if (skill.effect.type === "aegis") return fortifyGroup(state, user).map(hit => ({ aimed: hit, hit }));
   if (skill.effect.type === "ice_illusion" || skill.effect.type === "elemental_shield" || skill.effect.type === "fortify" || skill.effect.type === "recovery" || skill.effect.type === "stealth") return [{ aimed: user, hit: user }];
   if (skill.effect.type === "damage") {
-    const enemyOnly = skill.guard || skill.silence || skill.sunder || "current_hp" in skill.effect;
+    const enemyOnly = skill.pin || skill.break_guard || skill.guard || skill.silence || skill.sunder || "current_hp" in skill.effect;
     return attackOptions(state, userId, skill.range)
       .filter(o => !enemyOnly || o.aimed.faction !== user.faction);
   }
@@ -124,7 +124,7 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
   if (!option) return null;
   const { aimed, hit } = option;
   const effect = skill.effect;
-  if (effect.type === "summon" || effect.type === "shield" || effect.type === "confront" || effect.type === "backstab") return null;
+  if (effect.type === "summon" || effect.type === "shield" || effect.type === "confront") return null;
   if (effect.type === "dispel") {
     const preview = userId === state.selectedUnitId && previewDispel(state, skillId, aimed);
     return preview ? { ...preview, aimed, hit, damage: 0, defeats: false, friendly: false, targetHpAfter: hit.hp } : null;
@@ -155,7 +155,7 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
     return { skill, user, aimed, hit, targetHpAfter: user.hp, damage: 0, defeats: false, friendly: false, result };
   }
   if (effect.type === "damage") {
-    const impact = skillImpact(user, hit, effect, aimed, skill.contact, skill.element);
+    const impact = skillImpact(user, hit, effect, aimed, skill.contact, skill.element, skill.break_guard);
     // Include resolution so a last defender dying or a target fleeing is visible before Confirm.
     const result = dealDamage(state, user.id, aimedId, impact, skill);
     return { skill, user, aimed, ...impact, result };
@@ -169,7 +169,8 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
     const result: BattleState = { ...spent, units, log: [...spent.log, event] };
     return { skill, user, aimed, hit, targetHpAfter: user.hp, damage: 0, defeats: false, friendly: false, result };
   }
-  return previewSupport(state, user, hit, skill, effect);
+  if (effect.type === "heal" || effect.type === "revive") return previewSupport(state, user, hit, skill, effect);
+  return null;
 }
 
 type Support = Item["effect"] | Extract<Skill["effect"], { type: "heal" | "revive" }>;

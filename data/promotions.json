@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.4",
+  "schema_version": "1.5",
   "promotions": [
     {
       "base": "unit_fighter", "variant": "unit_fighter_speed",
@@ -111,5 +111,21 @@
       "name": "Summoner", "letters": "SU", "skills": ["summon"],
       "needs": {"level": 10, "stats": [{"stat": "hp", "value": 155}, {"stat": "magic", "value": 28}]}
     }
-  ]
+  ],
+  "trees": {
+    "SL": {"13": {"stat": "attack"}, "22": {"stat": "attack"}},
+    "JU": {"13": {"stat": "hp"}, "22": {"stat": "hp"}},
+    "AS": {"13": {"stat": "speed"}, "22": {"stat": "speed"}},
+    "GD": {"13": {"stat": "defense"}, "22": {"stat": "defense"}},
+    "AR": {"13": {"stat": "magic"}, "22": {"stat": "magic"}},
+    "PR": {"13": {"stat": "resistance"}, "22": {"stat": "resistance"}},
+    "KN": {"13": {"choose": [{"stat": "attack"}, {"stat": "defense"}]}, "16": {"skill": "retaliate"}, "19": {"skill": "shieldbreaker"}, "22": {"choose": [{"stat": "attack"}, {"stat": "defense"}]}},
+    "SN": {"13": {"choose": [{"stat": "defense"}, {"stat": "hp"}]}, "16": {"skill": "hold_fast"}, "19": {"skill": "pin"}, "22": {"choose": [{"stat": "defense"}, {"stat": "hp"}]}},
+    "PA": {"13": {"choose": [{"stat": "defense"}, {"stat": "resistance"}]}, "22": {"choose": [{"stat": "defense"}, {"stat": "resistance"}]}},
+    "RK": {"13": {"choose": [{"stat": "magic"}, {"stat": "defense"}]}, "22": {"choose": [{"stat": "magic"}, {"stat": "defense"}]}},
+    "BM": {"13": {"choose": [{"stat": "attack"}, {"stat": "magic"}]}, "22": {"choose": [{"stat": "attack"}, {"stat": "magic"}]}},
+    "TR": {"13": {"choose": [{"stat": "speed"}, {"stat": "magic"}]}, "22": {"choose": [{"stat": "speed"}, {"stat": "magic"}]}},
+    "SG": {"13": {"choose": [{"stat": "magic"}, {"stat": "resistance"}]}, "22": {"choose": [{"stat": "magic"}, {"stat": "resistance"}]}},
+    "SU": {"13": {"choose": [{"stat": "magic"}, {"stat": "hp"}]}, "22": {"choose": [{"stat": "magic"}, {"stat": "hp"}]}}
+  }
 }

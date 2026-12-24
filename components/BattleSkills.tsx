@@ -1,9 +1,10 @@
+import { breaks } from "../src/engine/core/treeCombat";
 import { useState } from "react";
 import type { ActionFocus } from "./actionTap";
 import { ElementChoice, FormConfirmation } from "./Summon";
 import type { Element } from "../src/engine/core/creatures";
 import { leaveForm, previewForm, summonOptions } from "../src/engine/core/summon";
-import { gearReason } from "../src/translate/skillRegistry";
+import { gearReason, isPassive } from "../src/translate/skillRegistry";
 import { skillDescription } from "../src/engine/core/area";
 import { inventory } from "../src/engine/core/carriedItems";
 import { CarriedItems } from "./UnitDetails";
@@ -85,7 +86,7 @@ export function SkillList({ state, user, choose, cancel, leave }: ListProps & { 
         <strong>{gearReason(skill, user.weapon, user.equipment)}</strong>
       </button>)}
       {user.skills.filter(s => !s.end_turn).map(skill => {
-        if (skill.effect.type === "backstab") return <div className="passive" key={skill.id}>
+        if (isPassive(skill.effect.type)) return <div className="passive" key={skill.id}>
           <b>{skill.name}</b><small>{skillDescription(skill, user.weapon)}</small>
         </div>;
         const formOffer = skill.effect.type === "summon" && summonOptions(state, user, skill)?.form;
@@ -131,8 +132,11 @@ type SkillPanelProps = {
 export function SkillPanel(props: SkillPanelProps) {
   if (!props.preview) return <SkillDetails {...props} />;
   const { preview } = props;
+  const removed = "break_guard" in preview.skill && preview.skill.break_guard && breaks(preview.hit);
   return <div className={`attack-preview single-preview skill-preview${preview.friendly ? " warning" : preview.damage ? "" : " help"}`} aria-live="polite">
     <SkillDetails {...props} />
+    {removed && <div>{removed.length ? "Breaks: " + removed.join(", ") : "Nothing to break"}</div>}
+    {"pin" in preview.skill && preview.skill.pin && <div>Pins the target</div>}
     <BurnRow hits={[preview]} user={props.user} rule={props.state.rules.defeat_rule} />
     {!["ice_illusion", "aegis", "elemental_shield", "fortify"].includes(preview.skill.effect.type) && <HitRow preview={preview} rule={props.state.rules.defeat_rule} />}
   </div>;

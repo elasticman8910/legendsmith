@@ -69,6 +69,13 @@ Paladin (PA) and Runeknight (RK) keep the starting class’s equipment and skill
 - Elemental Shield targets the caster. Show an orange shield and “Elemental Shield · Burns melee attackers, stops one ranged hit”. An unused shield becomes a flame with “Fire charge · Adds Magic damage to the next attack”.
 - In attack, approach and skill previews use the same engine values for the hit rows and HP bars. Show “Shield stops this hit” and zero for a blocked strike. Keep a second strike separate. Show “You take N back” with the attacker’s HP row for a burn. Each charged hit row lists its extra magic damage on its own line. Latest names the attacker and the block or burn.
 
+A promoted Knight or Sentinel lists its level 16 passive in Skills without a button or cooldown. At 19, use normal single-target confirmation for Shieldbreaker or Pin. Both have cooldown 2.
+
+- Selecting a Knight marks each attacker it can retaliate against with gold chevrons. The panel lists the names under Retaliate. Show “Retaliate +25%” on affected attack and skill rows. Marks clear when the Knight finishes its turn.
+- Shieldbreaker previews use unprotected damage and show “Breaks” with the protections that will be removed, or “Nothing to break”.
+- Show “Hold Fast · Ready” or “Hold Fast · Used” on the Sentinel. A lethal preview shows Hold Fast and 1 HP unless another hit downs it. Latest reports when it triggers.
+- Pin previews say “Pins the target”. Show a blue pin on the token and “Pinned · Cannot move” in the panel. Remove voluntary movement options until the unit finishes its turn or Dispel frees it.
+
 Knight (KN) keeps its sword and starting skills. In Skills, show Guarded Strike and its cooldown. Use the normal single-target controls, hit row and the line “Shield raised toward the target”. Play a strike, a steel burst on the target and a steel pulse on the Knight. The turn ends facing the target with the usual raised shield badge. Only Guard starters have Raise Shield on Wait.
 
 Sentinel (SN) adds Confront to Wait. For a Guard starter put Raise Shield and Confront above a full-width Wait. For a Monk starter put Confront beside Wait. Keep each button at least 44px tall. Use the shield direction arrows and confirmation gestures. Preview and maintain dashed held-square marks on all four neighbours, without the blue shield arc. Play a guard pose and steel pulse. Show the steel badge alongside any Recovery badge and “Confronting · Enemies stop beside this unit” in the panel. The four stops expire together.

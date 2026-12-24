@@ -46,27 +46,29 @@ const routes: Route[] = [
     [["fighter", "revive mage", [7, 4]], ["scout", "enemy_fighter", [4, 4]], ["guard", "enemy_fighter", [5, 5]], ["mage", "enemy_monk"]],
     [["fighter", "cut enemy_monk", [6, 6]], ["scout", "enemy_monk", [7, 5]]],
   ] },
-  { level: 20, formation: [[7, 9], [3, 9], [3, 8], [4, 9]], turns: [
-    [],
-    [["mage", [3, 3], [4, 6]], ["guard", "fortify"], ["scout", "enemy_fighter", [3, 4]]],
-    [["mage", "enemy_scout", [5, 6]], ["fighter", "cut enemy_scout", [4, 8]], ["guard", "enemy_scout", [3, 7]], ["scout", "enemy_mage", [4, 4]]],
-    [["fighter", "revive mage", [5, 7]], ["guard", "enemy_scout", [4, 7]], ["mage", [3, 5], [6, 4]]],
-    [["guard", "revive scout", [4, 5]], ["mage", "enemy_monk", [5, 6]], ["fighter", "cut enemy_monk", [6, 4]], ["scout", "enemy_monk"]],
-  ] },
-  { level: 30, formation: [[7, 9], [3, 9], [3, 8], [4, 9]], turns: [
-    [],
-    [["mage", [3, 3], [4, 6]], ["guard", "fortify"], ["scout", "enemy_fighter", [3, 4]]],
-    [["scout", "enemy_monk", [5, 2]], ["fighter", "cut enemy_scout", [5, 7]], ["mage", "enemy_scout", [3, 7]], ["guard", "enemy_scout", [4, 8]]],
-    [["guard", "revive mage", [3, 8]], ["mage", [4, 4], [2, 5]], ["scout", "enemy_fighter", [4, 6]], ["fighter", "enemy_mage", [4, 4]]],
-    [["mage", "enemy_monk", [1, 4]], ["guard", "enemy_monk", [3, 5]], ["fighter", "cut enemy_monk"], ["scout", "enemy_monk", [3, 3]]],
-  ] },
-  { level: 40, formation: [[7, 9], [3, 9], [3, 8], [4, 9]], turns: [
+  { level: 20, formation: [[5, 8], [2, 8], [2, 9], [5, 9]], turns: [
     [["scout", "hide"], ["guard", "fortify"]],
-    [["guard", "hold"], ["mage", [4, 3], [4, 7]]],
-    [["mage", "enemy_monk", [5, 6]], ["scout", "enemy_mage", [3, 5]]],
-    [["guard", "revive scout", [3, 6]], ["mage", [5, 6], [7, 5]], ["scout", "enemy_scout", [5, 6]]],
-    [["scout", "revive mage", [8, 5]], ["fighter", "cut enemy_fighter", [6, 6]], ["mage", "enemy_fighter", [6, 4]], ["guard", "enemy_monk", [4, 5]]],
-    [["scout", "enemy_monk", [7, 4]], ["fighter", "enemy_monk", [7, 6]], ["mage", "enemy_monk", [8, 5]]],
+    [["mage", [4, 3], [4, 7]], ["fighter", "cut enemy_mage", [5, 4]]],
+    [["guard", "revive mage", [3, 7]], ["fighter", "enemy_scout", [5, 8]], ["scout", "enemy_scout", [4, 9]], ["mage", "enemy_scout", [3, 8]]],
+    [["fighter", "cut enemy_fighter", [2, 7]], ["scout", "enemy_fighter", [2, 9]], ["mage", [3, 5], [2, 6]], ["guard", "enemy_guard"]],
+    [["scout", "enemy_monk", [3, 5]], ["fighter", "revive mage", [2, 5]], ["mage", "enemy_guard", [1, 6]], ["guard", "enemy_monk"]],
+    [["guard", "enemy_monk", [3, 6]], ["scout", "enemy_monk", [2, 7]], ["fighter", "cut enemy_monk"], ["mage", "enemy_monk", [3, 7]]],
+  ] },
+  { level: 30, formation: [[4, 8], [5, 9], [6, 8], [5, 8]], turns: [
+    [["mage", [5, 1], [5, 5]], ["guard", "fortify"], ["scout", "hide"]],
+    [["mage", "enemy_mage", [4, 3]], ["fighter", "cut enemy_scout", [5, 5]], ["guard", "raise"], ["scout", "enemy_monk", [6, 4]]],
+    [["guard", "enemy_scout", [5, 7]], ["scout", "enemy_fighter", [3, 4]], ["fighter", "enemy_scout", [6, 6]]],
+    [["scout", "enemy_fighter", [6, 3]], ["fighter", "revive mage", [5, 3]], ["mage", [6, 5], [5, 4]], ["guard", "enemy_monk", [5, 5]]],
+    [["scout", "enemy_monk", [4, 5]], ["fighter", "cut enemy_monk", [5, 6]], ["guard", "enemy_monk", [3, 6]], ["mage", "enemy_monk", [3, 5]]],
+    [["guard", "enemy_guard", [4, 4]], ["mage", [5, 3], [2, 4]], ["scout", "enemy_guard", [5, 3]], ["fighter", "enemy_guard", [6, 4]]],
+  ] },
+  { level: 40, formation: [[5, 8], [2, 8], [2, 9], [5, 9]], turns: [
+    [["scout", "hide"], ["guard", "fortify"]],
+    [["mage", [4, 3], [4, 7]], ["guard", "raise"], ["fighter", "enemy_mage", [5, 4]]],
+    [["scout", "revive mage", [5, 7]], ["mage", "enemy_scout"], ["fighter", "cut enemy_scout", [5, 8]], ["guard", "enemy_scout", [4, 9]]],
+    [["mage", [4, 6], [3, 5]], ["scout", "enemy_fighter", [4, 5]], ["guard", "enemy_monk", [5, 7]], ["fighter", "enemy_monk", [6, 8]]],
+    [["scout", "enemy_monk", [6, 6]], ["fighter", "cut enemy_monk"], ["guard", "revive mage", [4, 5]], ["mage", "enemy_guard", [2, 5]]],
+    [["fighter", "enemy_monk", [5, 7]], ["scout", "enemy_monk"]],
   ] },
   { monk: true, level: 10, formation: [[6, 9], [3, 9], [5, 9], [7, 9]], turns: [
     [["guard", "fortify"], ["scout", "hide"]],
@@ -90,22 +92,23 @@ const routes: Route[] = [
     [["scout", "enemy_monk"], ["fighter", "cut enemy_monk"], ["guard", "enemy_monk", [6, 5]]],
   ] },
   { monk: true, level: 30, formation: [[6, 9], [3, 9], [5, 9], [7, 9]], turns: [
-    [["guard", "fortify"], ["scout", "hide"]],
     [],
-    [["unit_monk", "slam enemy_scout", [7, 8]], ["scout", "enemy_mage", [6, 6]], ["guard", "enemy_scout", [5, 8]], ["fighter", "cut enemy_fighter", [5, 6]]],
-    [["unit_monk", "enemy_scout", [8, 7]], ["guard", "revive fighter", [4, 6]], ["scout", "enemy_scout", [9, 8]], ["fighter", "enemy_fighter", [6, 6]]],
-    [["guard", "enemy_monk", [5, 7]], ["scout", "enemy_monk", [6, 8]], ["unit_monk", "slam enemy_monk", [7, 7]], ["fighter", "enemy_monk"]],
-    [["guard", "revive fighter", [6, 5]], ["fighter", "cut enemy_guard", [5, 8]], ["unit_monk", "enemy_monk"], ["scout", "enemy_guard", [4, 9]]],
-    [["unit_monk", "slam enemy_monk", [6, 9]], ["scout", "enemy_monk"], ["fighter", "enemy_monk"]],
+    [["scout", "enemy_mage", [5, 4]]],
+    [["fighter", "cut enemy_scout"], ["scout", "enemy_mage", [6, 4]], ["unit_monk", "slam enemy_scout", [7, 8]], ["guard", "enemy_scout", [5, 8]]],
+    [["fighter", "enemy_guard", [4, 7]], ["guard", "enemy_monk", [4, 6]], ["unit_monk", "enemy_guard", [6, 7]]],
+    [["guard", "revive scout", [5, 4]], ["fighter", "cut enemy_fighter", [5, 6]], ["scout", "enemy_fighter", [6, 5]], ["unit_monk", "slam enemy_guard"]],
+    [["scout", "enemy_monk", [3, 6]], ["guard", "revive fighter", [5, 5]], ["fighter", "enemy_monk", [4, 5]], ["unit_monk", "enemy_monk", [5, 6]]],
+    [["unit_monk", "slam enemy_monk"], ["guard", "enemy_monk", [4, 7]], ["fighter", "cut enemy_guard", [2, 7]], ["scout", "enemy_guard", [3, 8]]],
+    [["unit_monk", "enemy_monk", [3, 6]], ["fighter", "enemy_monk"], ["scout", "enemy_monk", [2, 5]]],
   ] },
   { monk: true, level: 40, formation: [[6, 9], [3, 9], [5, 9], [7, 9]], turns: [
-    [["guard", "fortify"], ["scout", "hide"]],
     [],
-    [["unit_monk", "slam enemy_scout", [7, 8]], ["fighter", "cut enemy_fighter", [5, 6]], ["scout", "enemy_fighter", [4, 5]], ["guard", "enemy_scout", [6, 9]]],
-    [["guard", "revive fighter", [5, 7]], ["fighter", "enemy_scout", [8, 7]], ["scout", "enemy_mage", [6, 4]], ["unit_monk", "enemy_scout"]],
-    [["fighter", "revive scout", [7, 4]], ["scout", "enemy_monk", [5, 5]], ["unit_monk", "enemy_monk", [6, 6]], ["guard", "enemy_monk"]],
-    [["fighter", "cut enemy_guard", [6, 4]], ["guard", "enemy_monk", [4, 6]], ["scout", "enemy_guard", [4, 4]], ["unit_monk", "enemy_monk", [5, 5]]],
-    [["guard", "enemy_monk", [6, 6]], ["fighter", "enemy_monk", [7, 5]], ["unit_monk", "enemy_monk"], ["scout", "enemy_monk", [6, 4]]],
+    [["scout", "enemy_mage", [5, 4]]],
+    [["guard", "enemy_scout", [5, 8]], ["scout", "enemy_mage", [7, 5]], ["fighter", "cut enemy_scout", [7, 8]], ["unit_monk", "slam enemy_scout", [6, 7]]],
+    [["guard", "enemy_monk", [4, 6]], ["fighter", "revive scout", [7, 6]], ["scout", "enemy_monk", [5, 5]], ["unit_monk", "enemy_monk", [5, 7]]],
+    [["guard", "revive scout", [4, 5]], ["fighter", "cut enemy_guard", [7, 4]], ["unit_monk", "slam enemy_guard", [6, 5]], ["scout", "enemy_guard", [6, 3]]],
+    [["fighter", "enemy_fighter", [4, 3]], ["guard", "enemy_fighter", [5, 4]], ["scout", "enemy_fighter", [5, 2]], ["unit_monk", "enemy_fighter", [6, 3]]],
+    [["guard", "enemy_monk", [7, 4]], ["fighter", "cut enemy_monk", [7, 2]], ["scout", "enemy_monk", [8, 3]], ["unit_monk", "slam enemy_monk"]],
   ] },
   { idle: 11, enemies: ["unit_fighter", "unit_guard", "unit_acolyte"],
     level: 10, formation: [[2, 8], [6, 8], [3, 8], [4, 8]], turns: [
@@ -140,22 +143,22 @@ const routes: Route[] = [
     [["fighter", "revive mage", [5, 8]], ["mage", "enemy_fighter", [4, 7]], ["scout", "enemy_monk", [5, 7]], ["guard", "enemy_monk", [6, 6]]],
     [["guard", "enemy_monk"], ["mage", [7, 7], [6, 8]], ["scout", "enemy_monk", [7, 7]], ["fighter", "strike enemy_monk", [5, 7]]],
   ] },
-  { hybrid: "knight", level: 20, formation: [[4, 8], [5, 9], [6, 8], [5, 8]], turns: [
-    [["scout", "hide"], ["mage", [5, 1], [5, 5]], ["guard", "fortify"]],
-    [["scout", "enemy_monk", [6, 4]], ["mage", "enemy_mage", [4, 3]], ["fighter", [5, 4], [4, 4]]],
-    [["mage", [3, 3], [4, 5]], ["guard", "fortify"], ["fighter", "strike enemy_scout", [2, 4]], ["scout", "enemy_scout", [3, 5]]],
-    [["guard", "enemy_monk", [5, 6]], ["fighter", "revive mage", [4, 6]], ["mage", "enemy_guard", [2, 5]], ["scout", "enemy_fighter", [4, 3]]],
-    [["guard", "revive mage", [3, 5]], ["mage", [1, 4], [2, 7]], ["fighter", "strike enemy_monk", [5, 4]], ["scout", "enemy_monk", [6, 3]]],
-    [["guard", "enemy_monk"], ["mage", "enemy_guard", [2, 8]], ["fighter", "enemy_guard", [2, 5]], ["scout", "enemy_monk", [4, 6]]],
+  { hybrid: "knight", level: 20, formation: [[5, 8], [2, 8], [2, 9], [5, 9]], turns: [
+    [["scout", "hide"], ["guard", "fortify"]],
+    [["mage", [4, 3], [4, 7]], ["guard", "raise"], ["fighter", "enemy_mage", [5, 4]]],
+    [["fighter", "strike enemy_scout", [5, 8]], ["scout", "enemy_fighter", [3, 6]], ["guard", "revive mage", [3, 7]]],
+    [["fighter", "revive mage", [4, 8]], ["mage", [2, 5]], ["scout", "enemy_scout", [1, 6]], ["guard", "enemy_fighter", [3, 6]]],
+    [["mage", "enemy_fighter", [6, 6]], ["scout", "enemy_monk", [3, 4]], ["fighter", "strike enemy_monk", [4, 5]], ["guard", "enemy_monk"]],
+    [["scout", "enemy_monk", [2, 8]], ["mage", [2, 5], [5, 5]], ["fighter", "enemy_guard", [2, 3]], ["guard", "enemy_monk", [3, 7]]],
+    [["guard", "enemy_monk"], ["scout", "enemy_monk", [1, 7]]],
   ] },
   { hybrid: "knight", level: 40, formation: [[5, 8], [2, 8], [2, 9], [5, 9]], turns: [
     [["scout", "hide"], ["guard", "fortify"]],
-    [["fighter", "enemy_mage", [5, 4]], ["mage", [4, 3], [5, 6]]],
-    [["fighter", "strike enemy_monk", [6, 3]], ["guard", "enemy_scout", [4, 7]], ["scout", "enemy_scout", [5, 8]]],
-    [["fighter", "revive mage", [6, 6]], ["guard", "enemy_scout", [4, 9]], ["scout", "enemy_fighter", [7, 8]], ["mage", [6, 9], [5, 8]]],
-    [["guard", "enemy_guard", [4, 7]], ["fighter", "strike enemy_guard", [6, 7]], ["scout", "enemy_guard", [5, 6]], ["mage", "enemy_guard", [4, 8]]],
-    [["scout", "enemy_monk", [5, 4]], ["guard", "enemy_monk", [4, 5]], ["mage", "enemy_monk", [4, 6]], ["fighter", "enemy_monk", [6, 5]]],
-    [["mage", [5, 6], [3, 7]], ["guard", "revive scout", [6, 4]], ["scout", "enemy_monk", [5, 7]]],
+    [["mage", [4, 3], [4, 7]], ["fighter", "strike enemy_mage", [5, 4]]],
+    [["guard", "revive mage", [3, 7]], ["mage", "enemy_scout", [2, 8]], ["scout", "enemy_scout", [4, 9]], ["fighter", "enemy_scout", [5, 8]]],
+    [["guard", "enemy_monk", [4, 6]], ["fighter", "strike enemy_fighter", [3, 7]], ["scout", "enemy_fighter", [1, 7]], ["mage", [3, 5]]],
+    [["fighter", "enemy_monk", [2, 6]], ["guard", "enemy_monk", [3, 7]], ["scout", "enemy_monk", [3, 5]], ["mage", "enemy_guard", [2, 5]]],
+    [["guard", "enemy_monk", [4, 5]], ["mage", [4, 3], [2, 4]], ["scout", "enemy_monk", [5, 4]]],
   ] },
   { hybrid: "sentinel", level: 10, formation: [[7, 9], [6, 9], [6, 8], [4, 9]], turns: [
     [],
@@ -241,6 +244,22 @@ const routes: Route[] = [
     [["fighter", "revive mage", [7, 6]], ["mage", [6, 4], [6, 7]], ["guard", "revive scout", [3, 7]], ["scout", "enemy_monk", [4, 5]]],
     [["mage", "enemy_monk", [4, 8]], ["scout", "enemy_monk", [4, 7]], ["fighter", "cut enemy_monk", [5, 6]]],
   ] },
+  { hybrid: "knight", level: 20, formation: [[4, 8], [5, 9], [6, 8], [5, 8]], turns: [
+    [["mage", [5, 1], [5, 5]], ["guard", "fortify"], ["scout", "hide"]],
+    [["mage", "enemy_mage", [6, 4]], ["scout", "enemy_scout", [5, 5]], ["fighter", "shieldbreaker enemy_scout", [4, 4]], ["guard", "raise"]],
+    [["mage", [5, 3]], ["fighter", "enemy_fighter"], ["scout", "enemy_fighter", [4, 2]]],
+    [["scout", "enemy_monk", [6, 2]], ["guard", "enemy_guard", [5, 6]], ["mage", "enemy_guard", [7, 5]]],
+    [["guard", "revive fighter", [4, 5]], ["fighter", "revive mage", [7, 4]], ["scout", "enemy_monk", [6, 4]], ["mage", "enemy_guard", [7, 6]]],
+    [["guard", "enemy_guard", [6, 5]], ["mage", [8, 5], [5, 6]], ["scout", "enemy_monk", [9, 4]], ["fighter", "shieldbreaker enemy_monk", [8, 5]]],
+  ] },
+  { hybrid: "sentinel", level: 20, formation: [[5, 8], [2, 8], [2, 9], [5, 9]], turns: [
+    [["scout", "hide"], ["guard", "confront"]],
+    [["mage", [4, 3], [4, 7]], ["guard", "confront"], ["fighter", "cut enemy_mage", [5, 4]]],
+    [["guard", "revive mage", [3, 7]], ["mage", "enemy_scout", [5, 8]], ["scout", "enemy_scout", [4, 9]], ["fighter", "enemy_scout", [4, 7]]],
+    [["guard", "pin enemy_guard", [4, 5]], ["scout", "enemy_monk", [7, 7]], ["fighter", "cut enemy_monk", [6, 8]], ["mage", [5, 6], [4, 9]]],
+    [["fighter", "revive mage", [4, 8]], ["mage", "enemy_guard", [5, 7]], ["guard", "enemy_monk", [6, 6]], ["scout", "enemy_fighter", [6, 9]]],
+    [["guard", "enemy_monk", [6, 8]], ["fighter", "cut enemy_monk"], ["mage", "enemy_monk", [4, 7]], ["scout", "enemy_monk", [5, 7]]],
+  ] },
 ];
 
 function nextTurn(state: BattleState) {
@@ -288,6 +307,12 @@ function act(state: BattleState, [id, target, move]: Action) {
     next = castArea(state, id, "spellstrike", state.units.find(u => u.id === target.slice(6))!);
   } else if (target === "confront") {
     next = raiseShield(state, "up", id, "confront");
+  } else if (target.startsWith("shieldbreaker ") || target.startsWith("pin ")) {
+    const [skill, victim] = target.split(" ");
+    next = useSkill(state, skill, victim);
+    expect(next.log.slice(state.log.length)).toContainEqual(expect.objectContaining({
+      type: "attack", skill: skill === "pin" ? "Pin" : "Shieldbreaker", targetId: victim,
+    }));
   } else if (target.startsWith("strike ")) {
     next = useSkill(state, "guarded_strike", target.slice(7));
   } else if (target.startsWith("aegis ") || target.startsWith("elemental_shield ")) {
@@ -324,7 +349,7 @@ function act(state: BattleState, [id, target, move]: Action) {
 
 const promoted = ["unit_fighter", "unit_monk", "unit_guard", "unit_scout", "unit_class_mage"];
 
-test.each(routes)("winning route $level $hybrid (Monk instead of Mage: $monk) $enemies", ({ level, formation, turns, monk, enemies, hybrid }) => {
+test.each(routes)("winning route %# at $level $hybrid (Monk instead of Mage: $monk) $enemies", ({ level, formation, turns, monk, enemies, hybrid }) => {
   const team = monk ? [...party.slice(0, 3), "unit_monk"] : party;
   const enemy = enemyFor(base, level);
   if (enemies) enemy.chosen = enemies;
@@ -370,7 +395,7 @@ test.each(routes)("winning route $level $hybrid (Monk instead of Mage: $monk) $e
   if (level === 1) expect(state.units.flatMap(u => u.slots ?? []).filter(Boolean)).toEqual([]);
 });
 
-test.each([[1,5],[5,5],[10,4],[20,5],[30,4],[40,4]])("idle loss at level %i", (level, turn) => {
+test.each([[1,5],[5,5],[10,4],[20,4],[30,4],[40,4]])("idle loss at level %i", (level, turn) => {
   let state = fieldLineup(base, 4, party, level, {}, promoted, {}, enemyFor(base, level));
   for (let i = 0; i < 20 && !state.outcome; i++) state = nextTurn(state);
   expect(state).toMatchObject({ outcome: "defeat", turn });
@@ -378,9 +403,9 @@ test.each([[1,5],[5,5],[10,4],[20,5],[30,4],[40,4]])("idle loss at level %i", (l
     1: "d4b8f7814cc4bc19a34e4d324894e75cf3738fc16d78045c64ab6bcdb4c16b3b",
     5: "977b3058b5a631a3abc0d771ff205f7da56a5547aa7efefe90655b31fdc5d29a",
     10: "3976f617e68b774187807af155cf007ddbb513cc7af462fa794f3663f75e82b0",
-    20: "ceeb19dcdbf6756dd544a38e0821b7059b3a419a056e589daf6e33f86089f270",
-    30: "979d06ed1cff5aaa2b042037cc2a8eee41e66b15265f0ee7c34703930cb7af8b",
-    40: "945407e89ea6838ff92187ed0e5a6e30ac3c06b75ba8a17217b65bb151c0df60",
+    20: "d84c3982e67a70776df28b55e8bf8b3b236e2ccf6d6a691374a99de061e03bd1",
+    30: "236a6d08c45a7d08bd4339d2e470cb14e280146df8bd7053d1956ab84eb0d261",
+    40: "38632ecef8d592c97122fdc5626d9cd8858eef3e0aa1ba28adfdcd3463483d81",
   };
   expect(createHash("sha256").update(JSON.stringify(state.log)).digest("hex")).toBe(hashes[level]);
 });

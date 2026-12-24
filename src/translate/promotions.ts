@@ -1,15 +1,17 @@
+import { treeSchema, grantId, options, stepLevels, type PartySteps, earned } from "./classTree";
 import { z } from "zod";
 import { equipped, weaponList } from "./weapons";
 import data from "../../data/promotions.json";
 import { statsAtLevel, type BattleState, type BattleUnit } from "../engine/core/battleState";
-import { growingStats, type PartyFocus } from "../engine/core/focus";
+import { growingStats, type Focus, type PartyFocus } from "../engine/core/focus";
 import { loadRegistries } from "./registries";
 import { equippedSkills, skillsById } from "./skillRegistry";
 
 const units = new Map(loadRegistries().roster.units.map(u => [u.id, u]));
 const rosterId = z.string().refine(id => units.has(id), "Unknown promotion class");
 export const promotionSchema = z.strictObject({
-  schema_version: z.literal("1.4"),
+  schema_version: z.literal("1.5"),
+  trees: z.record(z.string(), treeSchema),
   promotions: z.array(z.strictObject({
     hybrid: z.string().regex(/^[a-z_]+$/).optional(),
     weapons: weaponList.optional(),
@@ -24,19 +26,27 @@ export const promotionSchema = z.strictObject({
   }).refine(p => p.needs.stats.length === (p.hybrid ? 2 : 1), "Wrong number of stat requirements"))
     .refine(rows => new Set(rows.flatMap(row => [row.base, row.variant].map(id =>
       promotionKey(id, row.hybrid)))).size === rows.length * 2, "Duplicate promotion choice"),
-});
+}).refine(({ promotions, trees }) => promotions.every(p => {
+  const tree = trees[p.letters];
+  if (!tree || !promotions.some(base => base.base === p.base && !base.hybrid)) return false;
+  return [tree[13], tree[22]].every(step => {
+    const stats = options(step).map(grantId);
+    return stats.length === p.needs.stats.length && p.needs.stats.every(n => stats.includes(n.stat));
+  });
+}), "Each class needs both stat steps matching its promotion requirements");
 
 // Bare roster IDs retain their original meaning in existing saves.
 export function promotionKey(id: string, hybrid?: string) {
   return hybrid ? id + ":" + hybrid : id;
 }
 
-const { promotions } = promotionSchema.parse(data);
+const { promotions, trees } = promotionSchema.parse(data);
 
 export function promotionsFor(id: string) {
   return promotions.filter(p => p.base === id || p.variant === id).map(rule => {
     const original = units.get(id)!.name;
-    return { ...rule, original, key: promotionKey(id, rule.hybrid),
+    const mainStat = promotions.find(p => p.base === rule.base && !p.hybrid)!.needs.stats[0].stat;
+    return { ...rule, original, mainStat, tree: trees[rule.letters], key: promotionKey(id, rule.hybrid),
       name: original.replace(units.get(rule.base)!.name, rule.name),
       skills: rule.skills.map(skill => skillsById.get(skill)!) };
   });
@@ -85,18 +95,37 @@ export function promotionWeapon(base: string[], rule?: ReturnType<typeof promoti
   return equipped(base, rule?.weapons, valid ? choice : fallback);
 }
 
-export function promoteUnit(unit: BattleUnit, chosen: string[], choices: Record<string, string> = {}) {
+export function savedSteps(saved: unknown, promoted: string[]) {
+  const stored = z.object({ steps: z.record(z.string(), z.unknown()) }).safeParse(saved).data?.steps;
+  const result: PartySteps = {};
+  for (const key of promoted) {
+    const rule = selectedPromotion(key.split(":")[0], promoted);
+    const picks = z.record(z.string(), z.unknown()).safeParse(stored?.[key]).data;
+    if (!rule || !picks) continue;
+    for (const level of stepLevels) {
+      const step = rule.tree[level];
+      if (!step || !("choose" in step)) continue;
+      const grant = step.choose.find(g => grantId(g) === picks[level]);
+      if (grant) (result[key] ??= {})[level] = grantId(grant);
+    }
+  }
+  return result;
+}
+
+export function promoteUnit(unit: BattleUnit, chosen: string[], choices: WeaponChoices = {}, focus?: Focus, steps?: PartySteps) {
   const rule = unit.faction === "ally" ? selectedPromotion(unit.rosterRef, chosen) : promotionFor(unit.rosterRef);
   if (!rule || !unit.level || !qualifies(rule.needs, unit.level, unit.stats) || unit.promotedLetters) return unit;
   const entry = units.get(unit.rosterRef)!;
   const base = entry.weapons;
   const weapon = base && promotionWeapon(base, rule, choices[unit.rosterRef]);
-  const move = statsAtLevel(entry, unit.level, unit.statMods, undefined, weapon).stats.move;
-  const learned = [...unit.skills, ...(unit.unavailableSkills ?? []), ...rule.skills];
+  const gains = earned(rule, unit.level, steps?.[rule.key]);
+  const { stats, exactSpeed } = statsAtLevel(entry, unit.level, unit.statMods, focus, weapon, gains.stats);
+  const learned = [...unit.skills, ...(unit.unavailableSkills ?? []), ...rule.skills, ...gains.skills];
   const { skills, unavailableSkills } = equippedSkills(learned, weapon, unit.equipment);
   return {
     ...unit,
-    ...(weapon && { weapon, attackType: weapon.attack_type, stats: { ...unit.stats, move, range: weapon.range } }),
+    stats: { ...stats, range: weapon?.range ?? stats.range }, hp: stats.hp, maxHp: stats.hp, exactSpeed,
+    ...(weapon && { weapon, attackType: weapon.attack_type }),
     name: unit.name.replace(rule.original, rule.name),
     promotedLetters: rule.letters,
     skills, unavailableSkills,

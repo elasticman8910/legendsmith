@@ -1,0 +1,28 @@
+.class-tree > div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 5px 8px;
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+  font-size: 13px;
+}
+.class-tree > div:last-child { padding-bottom: 0; }
+.class-tree b { color: var(--gold); font-size: 12px; }
+.class-tree span { text-align: right; font-weight: 600; }
+.class-tree .locked, .class-tree .locked b { color: var(--muted); }
+.class-tree div small, .tree-choices { grid-column: 1 / -1; }
+.tree-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tree-choices button {
+  background: #242b3d;
+  border: 1px solid #515c72;
+  border-radius: 8px;
+  color: inherit;
+  font: 600 13px var(--sans);
+  min-height: 44px;
+}
+.tree-choices button[aria-pressed=true] {
+  background: #413521;
+  color: var(--gold);
+  border-color: currentColor;
+}

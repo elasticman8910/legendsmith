@@ -30,6 +30,7 @@ export function pathPlan(state: BattleState, user: BattleUnit, skill: Skill, aim
   const tiles = ray(user, aim, skill.range);
   if (!tiles.length) return null;
   if (user.weapon?.id !== skill.area.charge_weapon) return { tiles, choices: [] };
+  if (user.pinned) return null;
   const target = state.units.find(u => u.faction !== user.faction && canTarget(user, u) && distance(u, aim) === 0);
   if (!target) return null;
   const choices = neighbors(target).filter(t => stepAccess(state, user, t) === "stop")

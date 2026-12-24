@@ -7,7 +7,7 @@ import { Badge } from "./BattleIcon";
 const defeatWord = { downed: "Downed", fainted: "Fainted", death: "Defeated" };
 export type DefeatRule = BattleRules["defeat_rule"];
 
-type Hit = ImpactExtras & { hit: BattleUnit; damage: number; secondDamage?: number; unshieldedDamage?: number; targetHpAfter: number };
+type Hit = ImpactExtras & { retaliate?: number; hit: BattleUnit; damage: number; secondDamage?: number; unshieldedDamage?: number; targetHpAfter: number };
 
 export function HitRow({ preview, rule, own, path }: { preview: Hit; rule: DefeatRule; own?: boolean; path?: boolean }) {
   const { hit, targetHpAfter: hp, damage, secondDamage } = preview;
@@ -25,6 +25,8 @@ export function HitRow({ preview, rule, own, path }: { preview: Hit; rule: Defea
           <strong className={gain > 0 ? "gain" : undefined}>{preview.iceDamage ? "−" + daggerTotal : change}</strong>
         </span>
       </div>
+      {preview.retaliate && <div className="magic-note">Retaliate +{preview.retaliate * 100}%</div>}
+      {preview.holdFast && <div className="magic-note">Hold Fast</div>}
       {path && <div className="magic-note">{damage} Fire{secondDamage && " + " + secondDamage + " sword"}<ShieldNote amount={preview.unshieldedDamage} /></div>}
       {preview.stopped && <div className="magic-note">{path ? "Elemental Shield stops the Fire" : "Shield stops this hit"}</div>}
       {preview.melt && <div className="magic-note">Melt +{preview.melt}%</div>}
@@ -45,10 +47,11 @@ export function BurnRow({ hits, user, rule }: { hits: Hit[]; user: BattleUnit; r
   const burn = hits.reduce((total, hit) => total + (hit.burn ?? 0), 0);
   if (!burn) return null;
   const melt = hits.find(hit => hit.burnMelt)?.burnMelt;
+  const hp = hits.reduce((hp, h) => h.burnHeld ? 1 : Math.max(0, hp - (h.burn ?? 0)), user.hp);
   return <div className="burn-preview">
     <b>You take {burn} back</b>
     {melt && <div className="magic-note">Melt +{melt}%</div>}
-    <HitRow rule={rule} preview={{ hit: user, damage: burn, targetHpAfter: Math.max(0, user.hp - burn) }} />
+    <HitRow rule={rule} preview={{ hit: user, damage: burn, targetHpAfter: hp, holdFast: hits.find(h => h.burnHeld)?.burnHeld }} />
   </div>;
 }
 

@@ -37,7 +37,11 @@ test("level and shown stat both gate promotion, including variants and automatic
   expect(eligiblePromotions(picks, 10, { ...focus, unit_fighter: ["speed"] }, base)).toEqual(["unit_monk"]);
   const plain = fieldLineup(base, 4, team, 20);
   const promoted = lab(20);
-  expect(promoted.units.map(u => u.stats)).toEqual(plain.units.map(u => u.stats));
+  expect(promoted.units.map(u => u.stats)).toEqual(plain.units.map((u,i) => {
+    if (i < 2) return { ...u.stats, attack: u.stats.attack + 4 };
+    if (i < 4) return { ...u.stats, hp: u.stats.hp + 18 };
+    return u.stats;
+  }));
   expect(promoted.units.map(u => u.name)).toEqual(["Slayer", "Speed Slayer", "Juggernaut", "Defense Juggernaut",
     "Enemy Slayer", "Enemy Guardian", "Enemy Assassin", "Enemy Archmage", "Enemy Juggernaut"]);
   expect(promoted.units.slice(0,4).map(u => classLabel(u.rosterRef, u.name, u.promotedLetters)))
