@@ -1,4 +1,4 @@
-import { HitList, HitRow, type DefeatRule } from "./AreaHits";
+import { BurnRow, HitList, HitRow, type DefeatRule } from "./AreaHits";
 import type { BattleUnit } from "../src/engine/core/battleState";
 import type { previewAttack } from "../src/engine/core/combat";
 import { attackDamageText, attackText, label, lethalText } from "../src/translate/battleWords";
@@ -21,5 +21,6 @@ export function AttackPanel({ selected, focused, preview, downed, rule = downed 
       </div>
       <HitRow preview={preview} rule={rule} />
     </>}
+    <BurnRow hits={preview.hits ?? [preview]} user={selected} rule={rule} />
   </div>;
 }

@@ -8,9 +8,13 @@ export function fortifyGroup(state: BattleState, user: BattleUnit) {
   return state.units.filter(u => u.faction === user.faction && isInBattle(u) && distance(user, u) <= 1);
 }
 
+// A prior group bonus cannot amplify the next cast. Sunder still applies.
+function ownDefense(user: BattleUnit) {
+  return effectiveDefense({ ...user, fortifyBonus: undefined, aegis: undefined });
+}
+
 export function fortifyBonus(user: BattleUnit, fraction: number, stat?: "resistance") {
-  // A prior group bonus cannot amplify the next cast. Sunder still applies.
-  const own = stat === "resistance" ? user.stats.resistance : effectiveDefense({ ...user, fortifyBonus: undefined });
+  const own = stat === "resistance" ? user.stats.resistance : ownDefense(user);
   return Math.round(own * fraction);
 }
 
@@ -21,7 +25,8 @@ export function skillOptions(state: BattleState, userId: string, skillId: string
     !isInBattle(user) || user.hasActed || user.hasAttacked || Object.hasOwn(user.cooldowns, skillId)) return [];
 
   if (skill.effect.type === "recovery" && user.recovery) return [];
-  if (skill.effect.type === "fortify" || skill.effect.type === "recovery" || skill.effect.type === "stealth") return [{ aimed: user, hit: user }];
+  if (skill.effect.type === "aegis") return fortifyGroup(state, user).map(hit => ({ aimed: hit, hit }));
+  if (skill.effect.type === "elemental_shield" || skill.effect.type === "fortify" || skill.effect.type === "recovery" || skill.effect.type === "stealth") return [{ aimed: user, hit: user }];
   if (skill.effect.type === "damage") {
     const enemyOnly = skill.guard || skill.silence || skill.sunder || "current_hp" in skill.effect;
     return attackOptions(state, userId, skill.range)
@@ -68,6 +73,18 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
   const { aimed, hit } = option;
   const effect = skill.effect;
   if (effect.type === "shield" || effect.type === "confront" || effect.type === "backstab") return null;
+  if (effect.type === "aegis" || effect.type === "elemental_shield") {
+    const bonus = effect.type === "aegis"
+      ? Math.round((ownDefense(user) + user.stats.resistance) * effect.fraction) : 0;
+    const units = state.units.map(u => {
+      if (u !== user && u !== hit) return u;
+      const protection = effect.type === "aegis"
+        ? { aegis: Math.max(u.aegis ?? 0, bonus) } : { elementalShield: true };
+      return { ...u, ...protection, ...(u === user && { castFortify: true }) };
+    });
+    const result = spendAction({ ...state, units }, userId, aimed, skill);
+    return { skill, user, aimed, hit, targetHpAfter: hit.hp, damage: 0, defeats: false, friendly: false, result };
+  }
   if (effect.type === "fortify") {
     const bonus = fortifyBonus(user, effect.fraction, effect.stat);
     const key = effect.stat ? "sanctuary" : "fortifyBonus";
@@ -78,7 +95,7 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
     return { skill, user, aimed, hit, targetHpAfter: user.hp, damage: 0, defeats: false, friendly: false, result };
   }
   if (effect.type === "damage") {
-    const impact = skillImpact(user, hit, effect, aimed);
+    const impact = skillImpact(user, hit, effect, aimed, skill.contact);
     // Include resolution so a last defender dying or a target fleeing is visible before Confirm.
     const result = dealDamage(state, user.id, aimedId, impact, skill);
     return { skill, user, aimed, ...impact, result };

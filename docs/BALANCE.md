@@ -78,8 +78,7 @@ Each is the shared body with 3 class points in its main stat. **One starting wea
 ## Stacking (agreed 18 December)
 
 - **The same ability from two units does not stack.** An ally covered by both gets the higher value. (Director's rule.)
-- Different abilities combine, because they cover different things. (Lead's extension of the rule, not objected to.)
-- **Open:** the order in which a Defense bonus (Fortify) and a Defense cut (the Slayer's axe strike) apply when both are on one unit.
+- Take the highest single bonus per stat from Fortify, Sanctuary and Aegis. Sunder halves Defense after that bonus. None of those bonuses increases the strength of a later cast.
 
 ## Facing (new, for every unit)
 
@@ -162,8 +161,16 @@ Rejected along the way: a push on the axe (it moved to Shield Bash), and two ear
 |---|---|---|---|
 | Attack + Defense | Knight | **Guarded Strike** makes one adjacent sword hit, then raises a shield toward the target and ends the turn. Cooldown 1. | Level 10. Fighter needs Attack 33 and Defense 11. Guard needs Defense 16 and Attack 28. |
 | HP + Defense | Sentinel | **Confront** is a Wait choice. Opponents starting beside the Sentinel may leave. Pushes do not trigger it. | Level 10. Guard needs Defense 16 and HP 105. Monk needs HP 155 and Defense 11. |
+| Defense + Resistance | Paladin | **Aegis** protects the caster and optionally one adjacent ally. | Level 10. Guard needs Defense 16 and Resistance 11. Acolyte needs Resistance 16 and Defense 11. |
+| Magic + Defense | Runeknight | **Elemental Shield** reacts to one hit from any direction. | Level 10. Mage needs Magic 33 and Defense 11. Guard needs Defense 16 and Magic 28. |
 
-Variants follow the same requirements. The two-stat focus for a pair meets both thresholds at level 10. Promotion keeps stats, weapon and starting skills. A Fighter keeps Sweep, a Monk keeps Recovery and only a Guard keeps Shield Bash and the Raise Shield choice. Expiring a shield or Confront never skips Recovery or a Stealth reveal.
+Variants follow the same requirements. The two-stat focus for a pair meets both thresholds at level 10. Promotion keeps stats, weapon and starting skills. A Fighter keeps Sweep, a Monk keeps Recovery, an Acolyte keeps Mend, a Mage keeps Flame Cross and only a Guard keeps Shield Bash and the Raise Shield choice. Expiring a shield or Confront never skips Recovery or a Stealth reveal.
+
+Both new skills use the action with cooldown 1. A Guard starter may still finish with Raise Shield.
+
+- Aegis grants both Defense and Resistance until the caster’s next turn. Use half the sum of the caster’s own Defense and Resistance, rounded halves up. At level 10, 16 and 11 give +14 to each.
+- Elemental Shield stops a ranged hit including its effects. A melee hit still lands and burns the attacker for one normal magic hit, even if the Runeknight falls. Raise Shield applies independently. Only the first hit meets Elemental Shield.
+- An untouched shield becomes one Fire charge at the next own turn. Keep it until the next damaging action. Add one magic hit per damaged unit, once even on doubles. Staff attacks and spells are ranged at any distance. A lance thrust is melee even at range 2.
 
 ## Weapons
 
@@ -212,8 +219,7 @@ The Priest’s existing adjacent support check runs first. Otherwise an enemy he
 ## Still open
 
 1. Final names for Fighter, Guard and Scout.
-4. Names, abilities and weapons for the other thirteen hybrids.
-5. How a Defense bonus and a Defense cut combine on one unit.
+4. Names, abilities and weapons for the other eleven hybrids.
 6. Whether the HP and Speed hybrid differs by road (Scout: 75 HP, Move 5. Monk: 90 HP, Move 3).
 7. Enemy stat lines and a rebalance of the eight existing battles on the new scale.
 8. Cast speed numbers under the ratio rule.

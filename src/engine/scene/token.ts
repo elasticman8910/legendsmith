@@ -1,3 +1,4 @@
+import { protectionMarks, recoveryGreen, stanceBadge } from "./stanceBadges";
 import { roundedRect } from "./roundedRect";
 import { isInBattle, selectionLocked, type BattleState, type BattleUnit } from "../core/battleState";
 
@@ -76,7 +77,6 @@ export function drawDimmedToken(ctx: Context, unit: BattleUnit, inspected: boole
   ctx.globalAlpha = opacity;
   ctx.drawImage(buffer.canvas, -20, -20);
 }
-const recoveryGreen = "#6fd08a";
 
 function drawWeapon(ctx: Context, unit: BattleUnit, ally: boolean, finished: boolean) {
   const number = unitNumber(unit.name);
@@ -160,24 +160,8 @@ export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, ins
     return;
   }
   tokenBody(ctx, unit, finished, inspected);
-  if (unit.sanctuary) {
-    ctx.fillStyle = "#d5adff";
-    ctx.strokeStyle = "#101522";
-    ctx.lineWidth = 4;
-    const gem = new Path2D("M23 56L39 74L23 92L7 74Z");
-    ctx.fill(gem);
-    ctx.stroke(gem);
-  }
-  if (unit.fortifyBonus) {
-    ctx.save();
-    ctx.translate(96, 74);
-    ctx.fillStyle = "#a8d9ff";
-    ctx.strokeStyle = "#101522";
-    ctx.lineWidth = 4;
-    const fortifyBadge = new Path2D("M-18 14V-14H-9V-5H-4V-14H4V-5H9V-14H18V14Z");
-    ctx.fill(fortifyBadge);
-    ctx.stroke(fortifyBadge);
-    ctx.restore();
+  if (unit.sanctuary || unit.fortifyBonus || unit.aegis || unit.elementalShield || unit.fireCharge) {
+    protectionMarks(ctx, unit);
   }
   if (unit.sunderedUntil) {
     ctx.save();
@@ -210,29 +194,6 @@ export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, ins
     stanceBadge(ctx, { ...unit, recovery: undefined });
     ctx.restore();
   }
-}
-
-function stanceBadge(ctx: Context, unit: BattleUnit) {
-  ctx.save();
-  ctx.translate(unit.column === 9 ? 92 : 107, unit.row === 0 ? 26 : 4);
-  ctx.beginPath();
-  ctx.arc(0, 0, 24, 0, 2 * Math.PI);
-  ctx.fillStyle = unit.recovery ? recoveryGreen : unit.stealth?.bonus ? "#c9c2ff" : "#cfd6e6";
-  ctx.strokeStyle = "#0b0c11";
-  ctx.lineWidth = 5;
-  ctx.fill();
-  ctx.stroke();
-  ctx.lineCap = "round";
-  if (unit.recovery) {
-    ctx.lineWidth = 8;
-    ctx.stroke(new Path2D("M-12 0H12 M0 -12V12"));
-  } else if (!unit.stealth?.bonus) {
-    ctx.fillStyle = "#1a2233";
-    ctx.fill(new Path2D("M0 -17L14 -12V-2Q14 10 0 18Q-14 10 -14 -2V-12Z"));
-  } else {
-    ctx.stroke(new Path2D("M-16 0Q0 -19 16 0Q0 19 -16 0Z M-11 14L11 -14"));
-  }
-  ctx.restore();
 }
 
 function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected: boolean) {

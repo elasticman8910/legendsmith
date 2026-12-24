@@ -90,7 +90,7 @@ test("the sheet shows current needs, Undo and the new skill only for a promoted 
     return renderToStaticMarkup(<UnitSheet member={{ name: "Fighter", unit: id, id, detail: "" }}
       level={level} choice={{ active, toggle: vi.fn() }} editor={focus[id] && { focus: focus[id], change: vi.fn() }} back={vi.fn()} />);
   }
-  expect(sheet(false, 5)).toContain('disabled="">Promote to Slayer');
+  expect(sheet(false, 5)).not.toContain("Promote to Slayer");
   expect(sheet(false, 10)).toContain("Attack 36");
   expect(sheet(false, 10)).not.toContain("disabled");
   expect(sheet(true, 10)).toContain("Promoted from Fighter");

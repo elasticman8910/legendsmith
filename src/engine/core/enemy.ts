@@ -4,7 +4,7 @@ import { previewSkillById, skillOptions, fortifyGroup } from "./skills";
 import { shieldOnEnemyWait } from "./shield";
 import { safePositions, spellAction } from "./enemyChannel";
 import { beginChannel, finishUnitTurn } from "./channel";
-import { chooseCast } from "./enemyArea";
+import { chooseCast, unsafeBurn } from "./enemyArea";
 import { castArea } from "./area";
 import { walkingDistances } from "./reachability";
 import { isInBattle, type BattleState, type BattleUnit, type Tile } from "./battleState";
@@ -33,7 +33,7 @@ function nearest(tile: Tile, targets: BattleUnit[]) {
 type Hit = ReturnType<typeof hitResult>;
 
 function totalDamage(attack: Hit) {
-  return attack.damage + (attack.secondDamage ?? 0);
+  return attack.damage + (attack.secondDamage ?? 0) + (attack.fireDamage ?? 0) - (attack.burn ?? 0);
 }
 
 function priority(a: Hit, b: Hit) {
@@ -65,11 +65,14 @@ function candidates(state: BattleState, enemy: BattleUnit, positions: Position[]
       if (hit.faction !== "ally") continue;
       const line = attacker.weapon?.pattern === "line" ? previewAttack(ready, enemy.id, aimed.id) : null;
       if (line?.friendly) continue;
-      const lineDamage = line && (line.hits ?? [line]).reduce((sum, hit) => sum + totalDamage(hit), 0);
+      const strike = hitResult(attacker, hit, state.rules.second_hit, aimed);
+      const impacts = line?.hits ?? [strike];
+      if (unsafeBurn(attacker, impacts)) continue;
+      const lineDamage = line && impacts.reduce((sum, hit) => sum + totalDamage(hit), 0);
       const endGap = tile.steps ? gap : standingGap;
       attacks.push({
         tile, lineDamage: lineDamage ?? undefined, aimedId: aimed.id, direct: aimed === hit, key: keys.includes(hit),
-        ...hitResult(attacker, hit, state.rules.second_hit, aimed),
+        ...strike,
         clearance: enemy.behavior === "keep_distance" ? endGap : 0,
         hitOrder: allies.indexOf(hit),
       });
@@ -136,7 +139,7 @@ function chooseAction(state: BattleState, enemy: BattleUnit) {
   const attacks = enemy.hasAttacked ? [] :
     candidates(state, enemy, positions, allies, keys, nearest(fallback, allies));
 
-  if (attacks[0]?.lineDamage) return attacks[0];
+  if (attacks[0]?.lineDamage !== undefined) return attacks[0];
   if (!attacks.some(a => a.defeats)) {
     const special = spellAction(state, enemy, positions);
     if (special) return special;
@@ -150,8 +153,9 @@ function chooseAction(state: BattleState, enemy: BattleUnit) {
   if (best && special && !enemy.silencePhases && !Object.hasOwn(enemy.cooldowns, special.id)
     && special.effect.type === "damage") {
     const user = { ...enemy, ...best.tile };
-    const use = special.sunder ? canFollowUp(state, enemy, best)
-      : skillImpact(user, best.hit, special.effect).damage > totalDamage(best);
+    const impact = skillImpact(user, best.hit, special.effect, best.hit, special.contact);
+    const use = !unsafeBurn(user, [impact]) && (special.sunder ? canFollowUp(state, enemy, best)
+      : totalDamage(impact) > totalDamage(best));
     if (use) return { tile: best.tile, shot: special, targetId: best.hit.id };
   }
   const cast = chooseCast(state, enemy, positions, attacks);
@@ -185,7 +189,8 @@ function guardAttack(state: BattleState, id: string, attack: Candidate) {
       isInBattle(u) && distance(u, target) === 1) &&
     skillOptions(state, id, bash.id).some(o => o.aimed === target) &&
     !pushPlan(state, user, target).blocked) {
-    return dealDamage(state, id, target.id, skillImpact(user, target, bash.effect), bash);
+    const impact = skillImpact(user, target, bash.effect, target, bash.contact);
+    if (!unsafeBurn(user, [impact])) return dealDamage(state, id, target.id, impact, bash);
   }
   return attackUnitById(state, id, attack.aimedId);
 }
@@ -209,7 +214,7 @@ export function nextEnemyAction(state: BattleState): BattleState {
   if ("shot" in action && action.shot && action.shot.effect.type === "damage") {
     const target = moved.units.find(u => u.id === action.targetId)!;
     const user = moved.units.find(u => u.id === enemy.id)!;
-    const impact = skillImpact(user, target, action.shot.effect);
+    const impact = skillImpact(user, target, action.shot.effect, target, action.shot.contact);
     result = dealDamage(moved, enemy.id, target.id, impact, action.shot);
   } else if ("target" in action && action.target) {
     result = beginChannel(moved, enemy.id, action.skillId, action.target);

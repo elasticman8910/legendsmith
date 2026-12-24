@@ -1,0 +1,233 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { expect, test } from "vitest";
+import { AttackPanel } from "../components/AttackPanel";
+import { AreaHits } from "../components/AreaHits";
+import { latestEvent } from "../components/latestEvent";
+import { previewArea } from "../src/engine/core/area";
+import { endPhase, type BattleState } from "../src/engine/core/battleState";
+import { attackUnitById, hitResult, previewAttack } from "../src/engine/core/combat";
+import { nextEnemyAction } from "../src/engine/core/enemy";
+import { canRaiseShield, raiseShield } from "../src/engine/core/shield";
+import { previewSkillById, useItem, useSkill } from "../src/engine/core/skills";
+import { prepareBattle } from "../src/translate/prepareBattle";
+import { skillsById } from "../src/translate/skillRegistry";
+import { defaultTicks, fieldLineup } from "../src/translate/standaloneParty";
+import { weaponsById } from "../src/translate/weapons";
+
+const base = prepareBattle("the-proving-ground")!.initialState!;
+const get = (s: BattleState, id: string) => s.units.find(u => u.id === id)!;
+const pos = (column: number, row: number) => ({ column, row });
+
+function lab() {
+  const state = fieldLineup(base,4,defaultTicks(base),10,{
+    unit_guard:["defense","magic"], unit_class_mage:["defense","magic"],
+  },["unit_guard:runeknight","unit_class_mage:runeknight"]);
+  Object.assign(get(state,"guard"),pos(4,4));
+  state.phase = "ally";
+  state.selectedUnitId = "guard";
+  return state;
+}
+
+function defended(id = "enemy_fighter", raise = false) {
+  const cast = useSkill(lab(),"elemental_shield","guard");
+  const s = endPhase(raise ? raiseShield(cast,"up") : cast);
+  const rune = get(s,"guard"), attacker = get(s,id);
+  Object.assign(attacker,pos(4,3));
+  return { s, rune, attacker };
+}
+
+test("a melee strike still lands, burns once and may down both combatants", () => {
+  const { s, rune, attacker } = defended();
+  const preview = previewAttack(s,attacker.id,rune.id)!;
+  expect(preview).toMatchObject({ damage:20, burn:18 });
+  const html = renderToStaticMarkup(<AttackPanel selected={attacker} focused={rune} preview={preview} downed />);
+  expect(html).toContain("You take 18 back");
+  const result = attackUnitById(s,attacker.id,rune.id);
+  expect(get(result,rune.id).hp).toBe(rune.hp - 20);
+  expect(get(result,rune.id).elementalShield).toBeUndefined();
+  expect(get(result,attacker.id).hp).toBe(attacker.hp - 18);
+  expect(latestEvent(result)).toBe("Enemy Slayer took 18 back");
+  attacker.hp = rune.hp = 1;
+  const mutual = attackUnitById(s,attacker.id,rune.id);
+  expect(get(mutual,rune.id).downed).toBe(true);
+  expect(get(mutual,attacker.id).downed).toBe(true);
+});
+
+test("the frontal shield still halves melee damage, while Sunder and an unblocked push still work", () => {
+  const { s, rune, attacker } = defended("enemy_fighter",true);
+  const hit = previewSkillById(s,attacker.id,"sunder",rune.id)!;
+  expect(hit.damage).toBe(10);
+  expect(get(hit.result,attacker.id).hp).toBe(attacker.hp - 18);
+  expect(get(hit.result,rune.id).sunderedUntil).toBe("enemy");
+  const bash = defended("enemy_guard");
+  const pushed = previewSkillById(bash.s,bash.attacker.id,"guard_bash","guard")!.result;
+  expect(get(pushed,"guard")).toMatchObject(pos(4,5));
+  expect(get(pushed,bash.attacker.id).hp).toBeLessThan(bash.attacker.hp);
+});
+
+test("two-square thrust is melee and can hit another unit as well", () => {
+  const { s, rune, attacker } = defended();
+  Object.assign(attacker,pos(4,2),{weapon:weaponsById.get("lance"),stats:{...attacker.stats,range:2}});
+  Object.assign(get(s,"scout"),pos(4,3));
+  const result = attackUnitById(s,attacker.id,rune.id);
+  expect(get(result,rune.id).hp).toBe(rune.hp - 20);
+  expect(get(result,attacker.id).hp).toBe(attacker.hp - 18);
+  expect(get(result,"scout").hp).toBeLessThan(get(s,"scout").hp);
+});
+
+test("an adjacent staff is ranged, including a stopped first hit in a double", () => {
+  const { s, rune, attacker } = defended("enemy_mage");
+  Object.assign(attacker,{exactSpeed:2*rune.exactSpeed});
+  const preview = previewAttack(s,attacker.id,rune.id)!;
+  expect(preview).toMatchObject({stopped:true,damage:0,secondDamage:26});
+  const html = renderToStaticMarkup(<AttackPanel selected={attacker} focused={rune} preview={preview} downed />);
+  expect(html).toContain("Shield stops this hit");
+  expect(html).toContain("0 −26");
+  const result = attackUnitById(s,attacker.id,rune.id);
+  expect(get(result,rune.id).hp).toBe(rune.hp - 26);
+  expect(get(result,attacker.id).hp).toBe(attacker.hp);
+  expect(latestEvent(result)).toContain("stopped by the Elemental Shield");
+});
+
+test("a physical double burns only on the first hit, using the magic quarter floor", () => {
+  const { s, rune, attacker } = defended();
+  Object.assign(attacker,{exactSpeed:2*rune.exactSpeed,stats:{...attacker.stats,resistance:99}});
+  const result = attackUnitById(s,attacker.id,rune.id);
+  expect(get(result,rune.id).hp).toBe(rune.hp - 40);
+  expect(get(result,attacker.id).hp).toBe(attacker.hp - 7);
+});
+
+test("Silencing Shot cannot silence or harm the protected target", () => {
+  const { s, rune, attacker } = defended();
+  attacker.skills = [skillsById.get("silencing_shot")!];
+  const result = previewSkillById(s,attacker.id,"silencing_shot",rune.id)!.result;
+  const hit = get(result,rune.id);
+  expect(hit.hp).toBe(rune.hp);
+  expect(hit.silencePhases).toBeUndefined();
+  expect(hit.elementalShield).toBeUndefined();
+});
+
+test("a ranged burst stops only for its protected victim and consumes the shield", () => {
+  const { s, rune, attacker } = defended("enemy_mage");
+  const preview = previewArea(s,attacker.id,"flame_cross",rune)!;
+  expect(preview.hits.find(h => h.hit === rune)).toMatchObject({damage:0,stopped:true});
+  expect(get(preview.result,rune.id).hp).toBe(rune.hp);
+  expect(get(preview.result,rune.id).elementalShield).toBeUndefined();
+  expect(get(preview.result,attacker.id).hp).toBeLessThan(attacker.hp);
+});
+
+test("friendly fire triggers retaliation too", () => {
+  const { s, rune } = defended();
+  s.phase = "ally";
+  Object.assign(get(s,"fighter"),pos(3,4));
+  const result = attackUnitById(s,"fighter",rune.id);
+  expect(get(result,"fighter").hp).toBeLessThan(get(s,"fighter").hp);
+  expect(get(result,rune.id).hp).toBeLessThan(rune.hp);
+});
+
+test("an unspent shield becomes one charge, carried only on the first hit of a double", () => {
+  const s = lab();
+  const cast = useSkill(s,"elemental_shield","guard");
+  expect(canRaiseShield(get(cast,"guard"))).toBe(true);
+  expect(get(cast,"guard").cooldowns.elemental_shield).toBe(1);
+  const next = endPhase(endPhase(raiseShield(cast,"up")));
+  const rune = get(next,"guard");
+  expect(rune.fireCharge).toBe(true);
+  expect(rune.elementalShield).toBeUndefined();
+  const target = get(next,"enemy_fighter");
+  Object.assign(target,pos(4,3));
+  Object.assign(rune,{exactSpeed:target.exactSpeed*2});
+  const hit = hitResult(rune,target,true);
+  expect(hit).toMatchObject({damage:16,secondDamage:16,fireDamage:18});
+  const result = attackUnitById(next,rune.id,target.id);
+  expect(get(result,target.id).hp).toBe(target.hp-50);
+  expect(get(result,rune.id).fireCharge).toBeUndefined();
+});
+
+test("a charged Flame Cross adds separate damage to each victim, an empty one costs no charge", () => {
+  const s = lab();
+  s.selectedUnitId = "mage";
+  const mage = get(s,"mage");
+  Object.assign(mage,pos(4,7),{fireCharge:true});
+  Object.assign(get(s,"enemy_guard"),pos(4,3));
+  const empty = previewArea(s,mage.id,"flame_cross",pos(6,7))!;
+  expect(get(empty.result,mage.id).fireCharge).toBe(true);
+  const cast = previewArea(s,mage.id,"flame_cross",pos(4,4))!;
+  expect(cast.hits).toHaveLength(2);
+  expect(renderToStaticMarkup(<AreaHits preview={cast}/>).match(/Fire charge/g)).toHaveLength(2);
+  for (const hit of cast.hits) {
+    expect(hit.fireDamage).toBe(23);
+    expect(get(cast.result,hit.hit.id).hp).toBe(hit.hit.hp-46);
+  }
+  expect(get(cast.result,mage.id).fireCharge).toBeUndefined();
+});
+
+test("charge survives healing, item use, raising a shield and a second unused shield without stacking", () => {
+  const s = lab();
+  const user = get(s,"guard");
+  user.fireCharge = true;
+  user.skills.push(skillsById.get("mend")!);
+  const friend = get(s,"fighter");
+  Object.assign(friend,pos(5,4),{hp:5,elementalShield:true});
+  const heal = useSkill(s,"mend",friend.id);
+  const item = useItem(s,"healing_tonic",friend.id);
+  for (const result of [heal,item]) {
+    expect(get(result,friend.id).hp).toBeGreaterThan(5);
+    expect(get(result,friend.id).elementalShield).toBe(true);
+    expect(get(result,user.id).fireCharge).toBe(true);
+  }
+  const next = endPhase(endPhase(raiseShield(useSkill(s,"elemental_shield","guard"),"right")));
+  expect(get(next,user.id).fireCharge).toBe(true);
+  expect(hitResult(get(next,user.id),friend).fireDamage).toBe(18);
+});
+
+test("enemy avoids lethal retaliation unless its blow downs the Runeknight", () => {
+  const { s, rune, attacker } = defended();
+  attacker.hp = 1;
+  attacker.skills = [];
+  s.units = [attacker,rune,get(s,"scout")];
+  expect(get(nextEnemyAction(s),rune.id).hp).toBe(rune.hp);
+  rune.hp = 1;
+  expect(get(nextEnemyAction(s),rune.id).hp).toBe(0);
+});
+
+test.each(["enemy_mage","enemy_fighter"])("%s prefers real damage over a blocked or costly hit", id => {
+  const { s, rune, attacker } = defended(id);
+  const other = get(s,"scout");
+  Object.assign(other,pos(3,3),{stats:{...other.stats,defense:20,resistance:20}});
+  s.units = [attacker,rune,other];
+  attacker.skills = [];
+  expect(get(nextEnemyAction(s),other.id).hp).toBeLessThan(other.hp);
+});
+
+test("Sweep is melee, and the enemy avoids a lethal burn even on a multi-target Sweep", () => {
+  const { s, rune, attacker } = defended();
+  attacker.skills = [skillsById.get("sweep")!];
+  Object.assign(get(s,"scout"),pos(3,4));
+  const sweep = previewArea(s,attacker.id,"sweep",rune)!;
+  expect(get(sweep.result,attacker.id).hp).toBe(attacker.hp - 18);
+  expect(sweep.hits).toHaveLength(2);
+  attacker.hp = 1;
+  const planned = nextEnemyAction(s);
+  expect(get(planned,attacker.id).hp).toBe(1);
+  expect(get(planned,rune.id).hp).toBe(rune.hp);
+});
+
+test("a charge waits through a fully stopped spell, then adds damage to a bash without losing the push", () => {
+  const s = lab();
+  const mage = get(s,"mage");
+  const target = get(s,"enemy_monk");
+  Object.assign(mage,pos(7,5),{fireCharge:true});
+  Object.assign(target,pos(7,3),{elementalShield:true});
+  s.selectedUnitId = mage.id;
+  const stopped = previewArea(s,mage.id,"flame_cross",target)!;
+  expect(stopped.hits).toHaveLength(1);
+  expect(get(stopped.result,mage.id).fireCharge).toBe(true);
+  const guard = get(s,"guard");
+  guard.fireCharge = true;
+  Object.assign(target,pos(4,3),{elementalShield:false});
+  s.selectedUnitId = guard.id;
+  const result = useSkill(s,"guard_bash",target.id);
+  expect(get(result,target.id)).toMatchObject({row:2,hp:target.hp - 8 - 18});
+  expect(get(result,guard.id).fireCharge).toBeUndefined();
+});

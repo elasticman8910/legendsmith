@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.14",
+  "schema_version": "1.15",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -11,7 +11,7 @@
       }
     },
     {
-      "id": "shield_bash", "name": "Shield Bash",
+      "id": "shield_bash", "contact": "melee", "name": "Shield Bash",
       "description": "Deal 5 damage · range 1",
       "range": 1, "effect": { "type": "damage", "amount": 5 }, "cooldown": 1,
       "presentation": {
@@ -20,7 +20,7 @@
       }
     },
     {
-      "id": "aimed_shot", "name": "Aimed Shot",
+      "id": "aimed_shot", "contact": "ranged", "name": "Aimed Shot",
       "description": "Attack damage + 3 · range 5",
       "range": 5, "effect": { "type": "damage", "bonus": 3 }, "cooldown": 2,
       "presentation": {
@@ -38,7 +38,7 @@
       }
     },
     {
-      "id": "flame_cross", "name": "Flame Cross",
+      "id": "flame_cross", "contact": "ranged", "name": "Flame Cross",
       "description": "Magic damage · range 4",
       "range": 4, "effect": { "type": "damage", "magic": true, "power": 0 },
       "area": { "shape": "cross" }, "cooldown": 1,
@@ -48,7 +48,7 @@
       }
     },
     {
-      "id": "firestorm", "name": "Firestorm",
+      "id": "firestorm", "contact": "ranged", "name": "Firestorm",
       "description": "Magic damage + 2 · range 4 · channeled",
       "range": 4, "effect": { "type": "damage", "magic": true, "power": 2 },
       "area": { "shape": "radius", "size": 2 }, "channel": { "turns": 1 }, "cooldown": 2,
@@ -59,7 +59,7 @@
       }
     },
     {
-      "id": "silencing_shot", "name": "Silencing Shot",
+      "id": "silencing_shot", "contact": "ranged", "name": "Silencing Shot",
       "description": "Attack damage − 3 · silences · range 5",
       "range": 5, "effect": { "type": "damage", "bonus": -3 }, "silence": true, "cooldown": 2,
       "presentation": {
@@ -77,7 +77,7 @@
       }
     },
     {
-      "id": "guard_bash", "name": "Shield Bash",
+      "id": "guard_bash", "contact": "melee", "name": "Shield Bash",
       "description": "Half damage and push back 1 · range 1",
       "range": 1, "effect": { "type": "damage", "fraction": 0.5 }, "push": 1, "cooldown": 1,
       "presentation": {
@@ -104,7 +104,7 @@
       }
     },
     {
-      "id": "sweep", "weapon": "sword", "name": "Sweep",
+      "id": "sweep", "contact": "melee", "weapon": "sword", "name": "Sweep",
       "description": "Hit the three squares across your front for 75%",
       "range": 1, "effect": { "type": "damage", "fraction": 0.75 },
       "area": { "shape": "front" }, "cooldown": 0,
@@ -124,7 +124,7 @@
       }
     },
     {
-      "id": "sunder", "weapon": "axe", "name": "Sunder",
+      "id": "sunder", "contact": "melee", "weapon": "axe", "name": "Sunder",
       "description": "Strike and halve the target’s Defense until your next turn",
       "range": 1, "effect": { "type": "damage", "bonus": 0 },
       "sunder": true, "cooldown": 1,
@@ -134,7 +134,7 @@
       }
     },
     {
-      "id": "body_slam", "name": "Body Slam",
+      "id": "body_slam", "contact": "melee", "name": "Body Slam",
       "description": "Strike with 20% of your current HP as Attack",
       "range": 1, "effect": { "type": "damage", "current_hp": 0.2 },
       "cooldown": 1,
@@ -144,7 +144,7 @@
       }
     },
     {
-      "id": "backstab", "name": "Backstab",
+      "id": "backstab", "contact": "melee", "name": "Backstab",
       "description": "Passive · Deal 50% more damage from behind",
       "range": 0, "effect": { "type": "backstab", "bonus": 0.5 }
     },
@@ -168,7 +168,7 @@
       }
     },
     {
-      "id": "archmage_firestorm", "name": "Firestorm",
+      "id": "archmage_firestorm", "contact": "ranged", "name": "Firestorm",
       "description": "150% magic damage · range 4 · channeled",
       "range": 4, "effect": { "type": "damage", "magic": true, "power": 0, "multiplier": 1.5 },
       "area": { "shape": "radius", "size": 2 }, "channel": { "opponent_turns": true }, "cooldown": 2,
@@ -188,7 +188,7 @@
       }
     },
     {
-      "id": "guarded_strike", "weapon": "sword", "name": "Guarded Strike",
+      "id": "guarded_strike", "contact": "melee", "weapon": "sword", "name": "Guarded Strike",
       "description": "Strike once and raise your shield toward the target",
       "range": 1, "effect": { "type": "damage", "bonus": 0 },
       "guard": 0.5, "cooldown": 1,
@@ -205,6 +205,24 @@
       "presentation": {
         "pose": "guard",
         "effects": [{"type": "pulse", "on": "user", "color": "steel"}]
+      }
+    },
+    {
+      "id": "aegis", "name": "Aegis",
+      "description": "Raise Defense and Resistance for yourself and an adjacent ally",
+      "range": 1, "effect": { "type": "aegis", "fraction": 0.5 }, "cooldown": 1,
+      "presentation": {
+        "pose": "cast",
+        "effects": [{"type": "pulse", "on": "user", "color": "gold"}]
+      }
+    },
+    {
+      "id": "elemental_shield", "name": "Elemental Shield",
+      "description": "Burn a melee attacker or stop a ranged hit. If untouched, gain a Fire charge",
+      "range": 0, "effect": { "type": "elemental_shield" }, "cooldown": 1,
+      "presentation": {
+        "pose": "guard",
+        "effects": [{"type": "pulse", "on": "user", "color": "fire"}]
       }
     }
   ]

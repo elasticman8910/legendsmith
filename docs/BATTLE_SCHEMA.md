@@ -201,12 +201,16 @@ Place enemies in test party order with the ordinary centred placement. Retain th
 | Guard | Knight (KN) | Level 10, Defense 16, Attack 28 | Guarded Strike |
 | Guard | Sentinel (SN) | Level 10, Defense 16, HP 105 | Confront |
 | Monk | Sentinel (SN) | Level 10, HP 155, Defense 11 | Confront |
+| Guard | Paladin (PA) | Level 10, Defense 16, Resistance 11 | Aegis |
+| Acolyte | Paladin (PA) | Level 10, Resistance 16, Defense 11 | Aegis |
+| Mage | Runeknight (RK) | Level 10, Magic 33, Defense 11 | Elemental Shield |
+| Guard | Runeknight (RK) | Level 10, Defense 16, Magic 28 | Elemental Shield |
 
-The lineup preference’s `promotions` list defaults to empty and includes unselected members. A bare roster ID still means the pure promotion. A hybrid uses `<roster ID>:<hybrid>`, for example `unit_guard:sentinel`. Keep only the first eligible choice per unit. Recheck on load and every level or focus change. Players choose explicitly, including after regaining eligibility. Enemies automatically take only their pure promotion.
+The lineup preference’s `promotions` list defaults to empty and includes unselected members. A bare roster ID still means the pure promotion. A hybrid uses `<roster ID>:<hybrid>`, for example `unit_guard:sentinel`, `unit_guard:paladin` or `unit_class_mage:runeknight`. Keep only the first eligible choice per unit. Recheck on load and every level or focus change. Players choose explicitly, including after regaining eligibility. Enemies automatically take only their pure promotion.
 
 ### Weapons in The Proving Ground
 
-`data/weapons.json` version 1.1 contains a nonempty `weapons` array. Each entry has a unique `id`, a display `name`, nonempty `note` for Prepare, positive integer `range` and `pattern` of `single` or `line`. Reject unknown fields. Optional roster and promotion `weapons` arrays contain distinct registered IDs. The first roster weapon is the default. The first additional weapon becomes the default on promotion. A skill with an optional `weapon` ID requires that weapon. Units without a weapon list keep their existing behavior.
+`data/weapons.json` version 1.2 contains a nonempty `weapons` array. Each entry has a unique `id`, a display `name`, nonempty `note` for Prepare, `contact` of `melee` or `ranged`, positive integer `range` and `pattern` of `single` or `line`. Reject unknown fields. Optional roster and promotion `weapons` arrays contain distinct registered IDs. The first roster weapon is the default. The first additional weapon becomes the default on promotion. A skill with an optional `weapon` ID requires that weapon. Units without a weapon list keep their existing behavior.
 
 Fighters and Guards use swords, Scouts daggers, Monks fists and both caster classes staves. This includes variants. A Slayer may keep the sword (Sweep), take the default axe (Sunder) or use a lance (neither). Enemy Slayers default to axes and can use the same choices. The lineup preference includes a `weapons` map from player roster ID to weapon ID. Ignore invalid choices, use defaults for missing entries and discard a choice when the promotion is lost. Equipment is fixed at battle start.
 
@@ -288,7 +292,7 @@ or they will drift apart.
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` (1.11) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.1) — unique id, name, single-line description, range and heal or revive effect. All four items have range one. Healing Tonic uses `{"type":"heal","fraction":0.3}`. A heal fraction must be positive and at most one. Multiply by target maximum HP, round halves up and cap at full HP. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.14) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Only passive Backstab omits cooldown.
+- `data/skills_registry.json` (1.15) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Only passive Backstab omits cooldown.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -329,7 +333,7 @@ Spend one action and record one internal attack event with `damage` for the firs
 
 Damage effects require exactly one of the five field combinations below. Extra fields and mixed forms are invalid.
 
-Range and cooldown are nonnegative. Recovery, Stealth, both shield choices, Backstab, Fortify and Sanctuary require zero range. Healing may also use zero range for self.
+Range and cooldown are nonnegative. Recovery, Stealth, both shield choices, Backstab, Fortify, Sanctuary and Elemental Shield require zero range. Aegis requires range 1. Healing may also use zero range for self.
 Single-target damage follows attack range counting, interception and friendly fire. Apply
 the effect to the actual hit unit and resolve goals just as for attacks.
 
@@ -344,6 +348,8 @@ the effect to the actual hit unit and resolve goals just as for attacks.
 | `heal` | Positive integer `amount` for an injured standing ally, capped at max HP | Hero's Second Wind heals self for 8, cooldown 2 |
 | `shield` | Damage multiplier `fraction` above zero through one, with `"end_turn": true` on the skill | Guard and HP Guard use `raise_shield` with 0.5, cooldown 0 |
 | `shield` | Add `hold: true` to the shield effect | Hold the Line, fraction 0.5, cooldown 0 |
+| `aegis` | Positive `fraction` up to one | Aegis, fraction 0.5, cooldown 1 |
+| `elemental_shield` | Self only | Elemental Shield, cooldown 1 |
 | `confront` | Range 0 and `end_turn: true` | Sentinel, cooldown 0 |
 | `fortify` | With `stat: "resistance"`, a positive Resistance fraction up to one | Sanctuary, fraction 0.5, cooldown 1 |
 | `fortify` | Positive Defense `fraction` up to one | Fortify, fraction 0.5, cooldown 1 |
@@ -381,6 +387,19 @@ Sanctuary spends the Priest’s action and has cooldown 1. Snapshot half the Pri
 Guarded Strike requires a sword. The Knight can move first. Resolve one adjacent physical hit against an enemy using `bonus: 0`, without a second hit. The optional skill field `guard` is a positive multiplier up to 1 for adjacent physical strikes. Here `guard: 0.5` raises the usual shield toward the target after the hit, including push protection. The attack ends the turn and cannot be undone. Cooldown 1. Only a Guard starter has a separate Raise Shield choice.
 
 Confront uses the Wait direction and Undo rules. It marks all four orthogonal neighbours regardless of facing. Opponents entering one by movement stop and may still act, including after Stealth. The starting square does not stop departure. A push has no extra effect. Use the same stop checks as Hold the Line in paths, attack approaches, Reach and enemy planning. Confront neither reduces damage nor blocks pushes. A fall or the next own phase clears it. Recovery and Stealth still process at that phase start.
+
+### Paladin and Runeknight
+
+Both are player choices in The Proving Ground. Guard starters keep their sword, Shield Bash and Raise Shield. Acolytes keep their staff and Mend. Mages keep their staff and Flame Cross. Both new skills spend the action, start cooldown 1 and leave the turn open as Fortify does. A unit can still move if it has not moved, then Wait or use Raise Shield if available.
+
+Aegis covers the caster alone or the caster and one orthogonally adjacent standing ally. Snapshot half the sum of the caster’s own Defense and Resistance, rounded halves up. Exclude Fortify, Sanctuary and Aegis when computing the grant. Apply any existing Sunder to the caster’s own Defense as for Fortify. Keep the bonus on each recipient through moves until the next own phase. For each stat take the highest applicable grant, then apply Sunder to total Defense.
+
+Weapons and damaging skills declare `contact`. A staff, spells and arrow skills are ranged. Swords, axes, daggers, fists, lances and their physical skills are melee. Distance never changes the classification. Elemental Shield reacts to the first hit from any side, including friendly fire.
+
+- Ranged contact consumes the shield and prevents that hit’s damage and effects, including Silence. Other targets and a second strike resolve normally.
+- Melee contact consumes the shield after taking the hit with all modifiers and effects, including a frontal shield, push or Sunder. Even if the Runeknight falls, the attacker takes a magic hit using the Runeknight’s Magic against the attacker’s Resistance and the usual quarter floor.
+- An unspent shield expires at the start of the next own phase and grants one Fire charge. The charge persists until an attack or skill deals damage. It adds a separate magic hit per damaged unit on the first strike only. Healing, items, empty casts and fully stopped hits leave the charge available. Charges never stack. The extra magic damage does not trigger another reaction.
+- The engine passes optional `stopped`, `burn` and `fireDamage` values from impact calculation to internal attack events and area hits. The summary format stays unchanged. Enemies score actual damage minus the burn. They reject a lethal burn unless the strike also downs the protected target.
 
 ### Raise Shield
 
@@ -429,7 +448,7 @@ A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a
 
 ### Skill presentation
 
-The 1.14 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
+The 1.15 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
 
 For an example, add this object to the registry’s `skills` array to define a single-target magic skill using the existing damage and targeting rules. Give its id to a unit in the roster to make it available. The scene finds the skill by the event name among that unit’s skills, so give it a distinct name within the unit’s list.
 

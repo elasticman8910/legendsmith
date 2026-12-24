@@ -30,7 +30,7 @@ export function starts(before: BattleState, after: BattleState) {
     const old = before.units.find(u => u.id === user.id);
     if (!old) continue;
     for (const skill of user.skills) {
-      if (skill.effect.type === "fortify" && Object.hasOwn(user.cooldowns, skill.id) && !Object.hasOwn(old.cooldowns, skill.id)) {
+      if (["fortify", "aegis", "elemental_shield"].includes(skill.effect.type) && Object.hasOwn(user.cooldowns, skill.id) && !Object.hasOwn(old.cooldowns, skill.id)) {
         clips.push({ user, presentation: lookup(skill.id) });
       }
     }
@@ -90,9 +90,15 @@ export async function playClip(view: Required<UnitView>, clip: Clip, before: Bat
     if (pops.length) view.numbers(pops);
     await Promise.all(hits.map(async hit => {
       const victim = current(hit.targetId);
+      if (hit.stopped) return;
       await view.hurt(victim, hit.targetHpAfter);
       if (!stopped() && !hit.targetHpAfter) await view.fall(victim);
     }));
+    if (hits.some(hit => hit.burn) && !stopped()) {
+      const attacker = current(user.id);
+      await view.hurt(attacker, attacker.hp);
+      if (!stopped() && !attacker.hp) await view.fall(attacker);
+    }
   }
 
   function impact() {

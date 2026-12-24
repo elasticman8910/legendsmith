@@ -374,6 +374,8 @@ header h1 { margin-inline: 78px; }
 .hit-values .own-hit { color: #ffb35c; }
 .hit-values span { color: var(--muted); white-space: nowrap; }
 .hit-values strong { color: #ff9a8a; margin-left: 6px; font-weight: 800; }
+.magic-note, .burn-preview > b { font: 700 12px/1.3 var(--sans); color: #ffcc81; }
+.burn-preview { border-top: 1px solid var(--line); }
 .hit-row .damage-bar { margin-top: 4px; }
 
 .hit-values .gain { color: #a5ffba; }

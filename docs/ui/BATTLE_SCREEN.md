@@ -63,6 +63,12 @@ Keep silence and reduced down count visible together, with all six actions above
 
 ## Lab promotions
 
+Paladin (PA) and Runeknight (RK) keep the starting class’s equipment and skills. Choose Aegis or Elemental Shield from Skills, double-tap a valid target to preview and double-tap again to confirm, or press Confirm. Both leave Wait available. A Guard starter may still choose Raise Shield.
+
+- Aegis targets the Paladin or one adjacent ally. Preview each covered unit’s Defense and Resistance before and after the grant. Show a gold star and “Aegis · Def +N · Res +N” on the unit panel.
+- Elemental Shield targets the caster. Show an orange shield and “Elemental Shield · Burns melee attackers, stops one ranged hit”. An unused shield becomes a flame with “Fire charge · Adds Magic damage to the next attack”.
+- In attack, approach and skill previews use the same engine values for the hit rows and HP bars. Show “Shield stops this hit” and zero for a blocked strike. Keep a second strike separate. Show “You take N back” with the attacker’s HP row for a burn. Each charged hit row lists its extra magic damage on its own line. Latest names the attacker and the block or burn.
+
 Knight (KN) keeps its sword and starting skills. In Skills, show Guarded Strike and its cooldown. Use the normal single-target controls, hit row and the line “Shield raised toward the target”. Play a strike, a steel burst on the target and a steel pulse on the Knight. The turn ends facing the target with the usual raised shield badge. Only Guard starters have Raise Shield on Wait.
 
 Sentinel (SN) adds Confront to Wait. For a Guard starter put Raise Shield and Confront above a full-width Wait. For a Monk starter put Confront beside Wait. Keep each button at least 44px tall. Use the shield direction arrows and confirmation gestures. Preview and maintain dashed held-square marks on all four neighbours, without the blue shield arc. Play a guard pose and steel pulse. Show the steel badge alongside any Recovery badge and “Confronting · Enemies stop beside this unit” in the panel. The four stops expire together.
