@@ -144,6 +144,8 @@ Some classes get an extra button beside Wait. These are not abilities and have n
 - **Battlemage, level 16.** Arcane Edge alternates spells and weapon hits. Sword or staff attacks and Sweep prime the next spell. Flame Cross and Spellstrike Fire prime the next weapon hit. Sword Spellstrike does both. Read both marks before the action and set new ones only after it resolves, even if stopped. A mark adds 25 percentage points to every hit of that kind, including friendly fire, and waits until used or the caster falls.
 - **Trickster, level 16.** Chill Step adds one chill per pass through a standing enemy, including a hidden one. After Ice Illusion or on emerging from Stealth, a drawn route spends Move on every step, including the return path. Two passes through one enemy can leave it Frostbound. Held squares still stop movement.
 - **Trickster, level 19.** Frost Shards uses the Archmage's countdown and has cooldown 2. Aim at a unit or tile within 4 with a staff or an orthogonal neighbour otherwise. The centre and two diagonals beyond it take 75% of a normal magic hit and gain one chill each, including allies. The direction stays fixed at cast time.
+- **Sage.** Purify at 16 links healing and dispelling. Cleansing Fire at 19 burns enemies and cleanses allies.
+- **Summoner.** Tether at 16 heals the owner. At 19 the two creatures learn Detonate and Frost Nova.
 - Other level 16 and 19 grants are unavailable. Level 25 stays locked.
 - **Hybrids cross over.** A pair of stats gives the same promoted class whichever starter the unit began as (15 possible pairs). A unit keeps the skills from its starter tree and gains the promoted class's tree. Hybrids are balanced classes with modest abilities.
 - The Director wants to design all of the promoted classes.
@@ -194,18 +196,29 @@ The player can summon one creature of each element. Each costs an action and hal
 
 Creatures copy the owner’s own Defense and Resistance before temporary bonuses or cuts, plus Speed and equipped Move. Effects applied to a creature afterwards work normally. Their single-target ranged attacks use the owner’s current Magic at range 2, with ordinary second hits. Fire Melts and Ice adds no stacks. They can be healed. Each can move and take one action within the shared turn. The group counts once for countdown spells. A creature must finish its move within three steps of its owner. Check for separation only at group completion, allowing time to recover after a push or a Summoner move.
 
-A creature can spend its action on a spell with no cooldown. The owner pays 10% of maximum HP, rounded half up, and must have more than that amount. Payment happens before friendly fire. The creature uses its own ability to act and the owner’s current Magic. Both spells hit allies, skip the caster and count as ranged against Elemental Shield.
+A creature can spend its action on a spell with no cooldown. For Flare and Ice Spike the owner pays 10% of maximum HP, rounded half up, and must have more than that amount. Payment happens before friendly fire. The creature uses its own ability to act and the owner’s current Magic. Both spells hit allies, skip the caster and count as ranged against Elemental Shield.
 
 - Flare hits the four orthogonal neighbours for full magic damage and Melts chill.
 - Ice Spike hits one square ahead and both squares one step farther and one to either side. It deals 75% of each normal magic hit, rounded half up. Each unstopped hit adds one chill stack.
 
-At or below the summon price, the Summoner can spend its action to take an unused element’s form for free, even if surrounded. This occupies one of the two creature slots. The owner remains a party member with the same HP, stats, statuses, down count and leash. It gains the creature’s attack and only its spell, paying from its own HP. Allies may heal it. It cannot use items. Dispel leaves the form intact. Leaving voluntarily or reaching zero HP applies normal downed rules and dismisses any companion. Revival restores the original Summoner.
+At level 16, Tether restores 5% of maximum HP for each living bound creature, including the owner’s own creature form. At the start of the owner’s phase, count them together, round half up once and cap at maximum HP before Recovery heals. Silence has no effect. A downed owner receives nothing.
+
+At level 19 each element adds a second spell to the creature and the matching form. These use the same action and payment rules at 20% of the owner's maximum HP.
+
+- Detonate immediately deals a full Fire magic hit to every other standing unit within two orthogonal steps, including allies and the owner. Melt applies. Then the caster vanishes, freeing its slot. A caster in creature form goes down and loses its companion.
+- Frost Nova adds two chill stacks to every standing enemy on the eight surrounding tiles, capped at three. It deals no damage and leaves allies alone.
+
+At or below the summon price, the Summoner can spend its action to take an unused element’s form for free, even if surrounded. This occupies one of the two creature slots. The owner remains a party member with the same HP, stats, statuses, down count and leash. It gains the creature’s attack and spells, paying from its own HP. Allies may heal it. It cannot use items. Dispel leaves the form intact. Leaving voluntarily or reaching zero HP applies normal downed rules and dismisses any companion. Revival restores the original Summoner.
 
 At zero HP, on losing the owner or on failing the leash check, the creature vanishes without a refund. Revival restores only the owner. Creatures have no party slot or gold cost and cannot keep an eliminated side in battle.
 
 ### Sage and Dispel
 
-Both origins keep a staff and their starting skill. Dispel spends the action with cooldown 1. Aim at a square up to three steps away, including the caster’s square. It can reveal a hidden enemy. An ally loses Silence, Sunder and all chill. An enemy loses Fortify, Sanctuary, Aegis, Elemental Shield, Fire charge, an iced weapon and Stealth, including its follow-up benefits. Remove any ice illusion there as well, regardless of side or occupancy.
+Both origins keep a staff and their starting skill. Dispel spends the action with cooldown 1. Aim at a square up to three steps away, including the caster’s square. It can reveal a hidden enemy. An ally loses Silence, Sunder, Pinned and all chill. An enemy loses Fortify, Sanctuary, Aegis, Elemental Shield, Fire charge, an iced weapon and Stealth, including its follow-up benefits. Remove any ice illusion there as well, regardless of side or occupancy.
+
+At 16, Purify lets Dispel restore half the Sage’s Magic to another standing ally, rounded half up and capped at maximum HP. A hurt ally can be targeted even without an effect to remove. The Sage can clear its own square without healing itself. Mend and healing items also remove harmful effects from the recipient, including a Sage using an item on itself. Revival is unchanged.
+
+At 19, Cleansing Fire uses Firestorm’s unit countdown and targeting, with cooldown 2. Aim within four steps with a staff or at an adjacent tile without one. In the 3 by 3 square centred on the aim, each standing enemy takes a normal Fire magic hit before losing helpful effects. Melt and Elemental Shield apply first. Each standing ally including the caster loses harmful effects. Purify heals the other allies. Remove either side’s ice illusions and skip downed units. Flame Cross retains friendly fire.
 
 Dispel has no impact damage or retaliation. It leaves stances, channels, cooldowns, down counts and base stats alone. A freed ally can immediately use whatever movement and actions it had left.
 

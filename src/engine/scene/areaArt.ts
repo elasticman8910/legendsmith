@@ -32,8 +32,8 @@ export function drawAreaTargets(ctx: Context, pulse: Phaser.GameObjects.Graphics
     return;
   }
   const plan = pathPlan(state, user, skill, aim.centre, aim.landing);
-  for (const { hit, friendly } of areaHits(state, user, skill, aim.centre, plan ?? undefined)) {
-    if (!hit.stealth?.hidden) atTile(ctx, hit, () => markTarget(ctx, friendly, false, true));
+  for (const { hit, friendly, cleansed } of areaHits(state, user, skill, aim.centre, plan ?? undefined)) {
+    if (!hit.stealth?.hidden) atTile(ctx, hit, () => markTarget(ctx, friendly, !!cleansed, !cleansed));
   }
   crosshair(pulse, aim.centre);
 }

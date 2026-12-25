@@ -77,7 +77,8 @@ export function eventClip(before: BattleState, after: BattleState, event: Event)
     } };
   }
   // Both bashes share a display name. Resolve it within the caster's own loadout.
-  const presentation = lookup(user.skills.find(s => s.name === event.skill)?.id);
+  const original = before.units.find(u => u.id === id);
+  const presentation = lookup((user.skills.find(s => s.name === event.skill) ?? original?.skills.find(s => s.name === event.skill))?.id);
   return event.type === "cast"
     ? { user, event, presentation, centre: event.centre, tiles: event.tiles }
     : { user, event, presentation, target };
@@ -102,7 +103,7 @@ export async function playClip(view: Required<UnitView>, clip: Clip, before: Bat
     if (pops.length) view.numbers(pops);
     await Promise.all(hits.map(async hit => {
       const victim = current(hit.targetId);
-      if (hit.stopped || hit === sword) return;
+      if (hit.stopped || hit.statusOnly || hit.cleansed || hit === sword) return;
       await view.hurt(victim, hit.targetHpAfter);
       if (!stopped() && !hit.targetHpAfter) await view.fall(victim);
     }));

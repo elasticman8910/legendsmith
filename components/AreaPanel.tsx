@@ -19,7 +19,9 @@ export default function AreaPanel({ skill, preview }: {
       <b>{channelText(user.name, skill.name, target ? label(target.name) : undefined, target && target.id === user.id)}</b>
       {pending?.opponentTurns && <div>{countdownText(result, user, pending.remaining)}</div>}
       <div>In the area now: {hits.length ? hits.map(({hit, damage, friendly}) =>
-        <span key={hit.id} className={friendly ? "own-hit" : ""}>{label(hit.name)} −{damage}</span>
+        <span key={hit.id} className={friendly && !skill.cleanse ? "own-hit" : ""}>
+          {label(hit.name)} {friendly && skill.cleanse ? "Cleansed" : "−" + damage}
+        </span>
       ) : "no one"}</div>
     </div>;
   }
@@ -38,6 +40,7 @@ export default function AreaPanel({ skill, preview }: {
     const { owner, hpAfter, cost } = preview.payment;
     return <div className="attack-preview area-preview" aria-live="polite">
       <b>{castText(user.name, skill.name, hits.length)}</b>
+      {skill.sacrifice && <div className="own-hit">{user.form ? "The Summoner will be downed" : "The creature will be destroyed"}</div>}
       <div>{owner.name} HP {owner.hp} → {hpAfter} · Cost {cost} HP</div>
       {preview.friendly && <div className="own-hit">Your units will be hit</div>}
     </div>;

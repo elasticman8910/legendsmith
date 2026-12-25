@@ -22,9 +22,12 @@ export function HitRow({ preview, rule, own, path }: { preview: Hit; rule: Defea
       <div className="hit-values">
         <b className={own ? "own-hit" : undefined}>{hit.name}{own && " (yours)"}</b>
         <span>{hit.hp} → {hp}{hp === 0 && " " + (hit.creature ? "Vanishes" : defeatWord[rule])}
-          <strong className={gain > 0 ? "gain" : undefined}>{preview.iceDamage ? "−" + daggerTotal : change}</strong>
+          {(!preview.statusOnly && (!preview.cleansed || gain > 0)) &&
+            <strong className={gain > 0 ? "gain" : undefined}>{preview.iceDamage ? "−" + daggerTotal : change}</strong>}
         </span>
       </div>
+      {preview.cleansed && <div className="gain">Cleansed</div>}
+      {!!preview.cleared?.length && <div>{preview.cleansed || gain > 0 ? "Clears: " : "Removes: "}{preview.cleared.join(", ")}</div>}
       {preview.edge && <div className="magic-note">{path && "Fire · "}Arcane Edge +{preview.edge * 100}%</div>}
       {preview.swordEdge && <div className="magic-note">Sword · Arcane Edge +{preview.swordEdge * 100}%</div>}
       {preview.retaliate && <div className="magic-note">Retaliate +{preview.retaliate * 100}%</div>}
@@ -34,7 +37,7 @@ export function HitRow({ preview, rule, own, path }: { preview: Hit; rule: Defea
       {preview.melt && <div className="magic-note">Melt +{preview.melt}%</div>}
       {preview.iceDamage && <div className="ice-note">{damage} physical + {preview.iceDamage} magic
         {secondDamage && <div>{secondDamage} physical{preview.secondIceDamage && ` + ${preview.secondIceDamage} magic`}</div>}</div>}
-      {preview.chillHits && <div className="ice-note">{preview.chillHits === 2 ? "+1 Chill · +1 Chill" : "+1 Chill"}
+      {preview.chillHits && <div className="ice-note">{preview.statusOnly ? "+" + preview.chillHits + " Chill" : preview.chillHits === 2 ? "+1 Chill · +1 Chill" : "+1 Chill"}
         {hp > 0 && " · " + chillNames[Math.min(3, (hit.chill ?? 0) + preview.chillHits)]}</div>}
       {preview.fireDamage && <div className="magic-note">Fire charge · −{preview.fireDamage} Magic damage</div>}
       <div className="damage-bar" aria-hidden="true">
@@ -69,5 +72,5 @@ export function AreaHits({ preview }: { preview: NonNullable<ReturnType<typeof p
 export function HitList({ hits, rule, path }: { path?: boolean; hits: (Hit & { friendly: boolean })[]; rule: DefeatRule }) {
   return [...hits].sort((a, b) => Number(a.friendly) - Number(b.friendly)
     || a.hit.row - b.hit.row || a.hit.column - b.hit.column)
-    .map(hit => <HitRow key={hit.hit.id} preview={hit} own={hit.friendly} path={path} rule={rule} />);
+    .map(hit => <HitRow key={hit.hit.id} preview={hit} own={hit.friendly && !hit.cleansed} path={path} rule={rule} />);
 }

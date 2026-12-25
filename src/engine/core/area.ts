@@ -1,14 +1,15 @@
+import { cleanse, purification } from "./purify";
 import { spellPayment } from "./creatures";
 import { breakIllusions, canUseAction } from "./ice";
 import { faceToward, frontTiles, type Facing } from "./facing";
-import { beginChannel } from "./channel";
+import { beginChannel, finishSacrifice } from "./channel";
 import { clearOnFall } from "./status";
 import { resolveBattle } from "./resolution";
 import type { Skill } from "../../translate/skillRegistry";
 import { isInBattle, type BattleState, type BattleUnit, type CastEvent, type Tile } from "./battleState";
 import { pathPlan, ray, type PathPlan } from "./spellstrike";
 import { extras, hitResult, orderedImpacts, type Impact } from "./impact";
-import { attackSource, struckUnit, afterImpacts, distance, skillImpact, spendAction } from "./combat";
+import { damagedUnit, attackSource, struckUnit, afterImpacts, distance, skillImpact, spendAction } from "./combat";
 import { GRID } from "./placeUnits";
 
 export type Area = NonNullable<Skill["area"]>;
@@ -21,6 +22,7 @@ function shortCross(area?: Area, weapon?: BattleUnit["weapon"]) {
 }
 
 export function adjacentAim(area: Area, weapon?: BattleUnit["weapon"]) {
+  if (area.shape === "square") return area.staff_reach && weapon?.id !== "staff";
   if (area.shape === "spike") return !area.staff_reach || weapon?.id !== "staff";
   return area.shape === "front" || shortCross(area, weapon);
 }
@@ -48,6 +50,10 @@ export function areaCentres(user: Origin, skill: Skill) {
 
 export function areaTiles(centre: Tile, area: Area, user?: Origin, direction?: Facing) {
   if (area.shape === "path") return user ? ray(user, centre, Infinity) : [];
+  if (area.shape === "square") {
+    return tilesWithin(centre, 2).filter(t => Math.abs(t.column - centre.column) <= 1 && Math.abs(t.row - centre.row) <= 1
+      && (area.staff_reach || distance(t, centre) > 0));
+  }
   if (area.shape === "adjacent") return tilesWithin(centre, 1).filter(t => distance(t, centre) === 1);
   if (area.shape === "spike") {
     if (!user || (!area.staff_reach && distance(user, centre) !== 1)) return [];
@@ -81,16 +87,27 @@ export function tilesWithin(centre: Tile, range: number) {
 
 export function areaHits(state: BattleState, user: BattleUnit, skill: Skill, centre: Tile, plan?: PathPlan, direction?: Facing) {
   const { area, effect } = skill;
-  if (!area || effect.type !== "damage") return [];
+  if (!area || (effect.type !== "damage" && effect.type !== "chill")) return [];
   const tiles = area.shape === "path"
     ? (plan ?? pathPlan(state, user, skill, centre))?.tiles ?? []
     : areaTiles(centre, area, user, direction ?? user.channel?.direction);
   const targets = state.units.filter(unit => isInBattle(unit) && tiles.some(t => distance(unit, t) === 0) &&
-      (state.rules.friendly_fire || unit.faction !== user.faction))
+      !(skill.sacrifice && unit.id === user.id) &&
+      (unit.faction !== user.faction || skill.cleanse || (state.rules.friendly_fire && effect.type === "damage")))
     .sort((a, b) => a.row - b.row || a.column - b.column);
   return orderedImpacts(attackSource(state, user), targets, (source, unit) => {
+    if (effect.type === "chill") {
+      return { hit: unit, damage: 0, targetHpAfter: unit.hp, defeats: false, friendly: false,
+        statusOnly: true, chillHits: effect.stacks };
+    }
+    if (skill.cleanse && unit.faction === source.faction) {
+      const { cleared, healed } = purification(source, unit, "dispel");
+      return { hit: unit, damage: 0, targetHpAfter: unit.hp + healed, defeats: false, friendly: true,
+        cleansed: true, cleared, healed };
+    }
     const edge = area.shape === "front" ? source.edge?.weapon : source.edge?.spell;
     const hit = skillImpact(source, unit, effect, unit, skill.contact, skill.element, false, edge);
+    if (skill.cleanse) hit.cleared = purification(source, unit, "dispel").cleared;
     if (skill.chill && !hit.stopped) hit.chillHits = skill.chill;
     return hit;
   });
@@ -116,7 +133,7 @@ export function previewArea(state: BattleState, casterId: string, skillId: strin
     const result = beginChannel(state, casterId, skillId, target);
     if (result === state) return null;
     const hits = areaHits(state, user, skill, centre);
-    const friendly = hits.some(h => h.friendly) || state.units.some(u => u.id === follow && u.faction === user.faction);
+    const friendly = !skill.cleanse && (hits.some(h => h.friendly) || state.units.some(u => u.id === follow && u.faction === user.faction));
     return { user, skill, hits, friendly, result, follow };
   }
   const payment = spellPayment(state, user, skill);
@@ -142,7 +159,7 @@ export function resolveArea(state: BattleState, user: BattleUnit, skill: Skill, 
     ...(plan?.stoppedBy && { stoppedBy: plan.stoppedBy.id }),
     hits: hits.map(impact => {
       const { hit, damage, targetHpAfter } = impact;
-      const next = struckUnit(state, impact, casterId);
+      const next = affectedUnit(state, impact, casterId);
       updates.set(hit.id, next);
       return { ...extras(impact), targetId: hit.id, damage, targetHpAfter, defeated: next.defeated,
         ...(hit.downCount !== next.downCount && { downCount: next.downCount }) };
@@ -150,12 +167,26 @@ export function resolveArea(state: BattleState, user: BattleUnit, skill: Skill, 
   };
   if (plan?.landing) charge(state, user, plan, updates, hits, event);
   // Resolve side elimination and goals only after every hit has landed.
+  if (skill.sacrifice) {
+    // The blast uses the living caster. Remove it only once all other hits are known.
+    const fallen = damagedUnit(state, user, 0);
+    updates.set(user.id, { ...fallen, hasActed: true, hasAttacked: true, movedFrom: null });
+  }
   const units = state.units.map(unit => updates.get(unit.id) ?? unit);
   const impacted = clearOnFall(afterImpacts({ ...state, units, log: [...state.log, event] }, casterId, hits));
-  const damaged = breakIllusions(impacted, hits.some(h => h.burn) ? [...event.tiles, user] : event.tiles);
-  const result = released ? resolveBattle(damaged) : spendAction(damaged, casterId, centre, skill);
+  const damaged = skill.effect.type === "chill" ? impacted : breakIllusions(impacted, hits.some(h => h.burn) ? [...event.tiles, user] : event.tiles);
+  const result = skill.sacrifice ? finishSacrifice(resolveBattle(damaged), user)
+    : released ? resolveBattle(damaged) : spendAction(damaged, casterId, centre, skill);
   event.followUps = result.log.length - state.log.length - 1;
-  return { user, skill, hits, event, plan, friendly: hits.some(h => h.friendly), result };
+  return { user, skill, hits, event, plan, friendly: !skill.cleanse && hits.some(h => h.friendly), result };
+}
+
+function affectedUnit(state: BattleState, impact: Impact, casterId: string) {
+  const { hit, targetHpAfter } = impact;
+  if (impact.statusOnly) return { ...hit, chill: Math.min(3, (hit.chill ?? 0) + impact.chillHits!) };
+  if (impact.cleansed) return { ...cleanse(hit, "harmful"), hp: targetHpAfter };
+  const struck = struckUnit(state, impact, casterId);
+  return impact.cleared ? cleanse(struck, "helpful") : struck;
 }
 
 // Keep the two impacts separate in the log, but give the preview one final HP bar.

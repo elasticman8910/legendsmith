@@ -46,7 +46,7 @@ export function ActionSheet({ state, user, items, setFocus, apply }: Pick<ListPr
     const skill = user.skills.find(s => s.id === actionId);
     if (skill?.effect.type === "summon") return setSummonId(actionId);
     if (skill?.area) {
-      const centre = skill.area.shape === "adjacent" ? { column: user.column, row: user.row } : null;
+      const centre = skill.range === 0 ? { column: user.column, row: user.row } : null;
       return setFocus({ kind: "area", id: null, actionId, centre });
     }
     const self = skill && ["ice_illusion", "fortify", "recovery", "stealth"].includes(skill.effect.type);
@@ -96,7 +96,7 @@ export function SkillList({ state, user, choose, cancel, leave }: ListProps & { 
             <Icon name="skills" />
             <span><b>{skill.name}</b><small>{formOffer ? "Take creature form with your remaining HP" : skillDescription(skill, user.weapon)}
               {skill.area?.shape === "cross" && " · cross"}
-              {skill.area?.shape === "radius" && " · " + skill.area.size + " tiles around"}
+              {skill.area?.shape === "radius" && !skill.sacrifice && " · " + skill.area.size + " tiles around"}
             </small></span>
             <strong>{status}</strong>
           </button>
@@ -120,7 +120,9 @@ export function DispelPanel({ preview }: { preview: NonNullable<ReturnType<typeo
   const { target, square, removed, skill } = preview;
   return <div className="attack-preview help" aria-live="polite">
     <b>{skill.name} · {target?.name ?? `Square (${square.column + 1}, ${square.row + 1})`}</b>
-    <div>Removes: {removed.join(", ")}</div>
+    <div>{removed.length ? "Removes: " + removed.join(", ") : "Nothing to remove"}
+      {preview.healed > 0 && <strong className="gain"> · +{preview.healed} HP</strong>}
+    </div>
     <div>{cooldownText(skill.cooldown)}</div>
   </div>;
 }

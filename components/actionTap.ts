@@ -72,7 +72,7 @@ export function actionTap(state: BattleState, focus: ActionFocus, tile: Tile & {
 
   if (focus.kind === "area" && focus.centre) {
     const skill = user.skills.find(s => s.id === focus.actionId);
-    if (skill?.area?.shape === "adjacent") return { state, focus, previousTap: null };
+    if (skill?.area && skill.range === 0) return { state, focus, previousTap: null };
     if (skill?.area?.shape === "path" && pathPlan(state, user, skill, focus.centre, position)?.landing) {
       const chosen = { ...focus, landing: position };
       if (tap && focus.landing && sameTile(focus.landing, position) && isDoubleTap(previous, tap, DOUBLE_TAP_MS)) {

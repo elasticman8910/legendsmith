@@ -1,5 +1,5 @@
 import { checkVigils, resolveVigils } from "./paladin";
-import { checkBonds } from "./creatures";
+import { checkBonds, creatures } from "./creatures";
 import { chillNames } from "./ice";
 import { isInBattle } from "./resolution";
 import type { BattleState, BattleUnit } from "./battleState";
@@ -29,6 +29,7 @@ export function activeEffects(unit: BattleUnit, disposition: "helpful" | "harmfu
 
 export type StatusEvent =
   | { type: "recovery" | "stealth"; turn: number; unitId: string }
+  | { type: "tether"; turn: number; unitId: string; healed: number }
   | { type: "recovered"; turn: number; unitId: string; healed: number }
   | { type: "silenced"; turn: number; unitId: string; sourceId: string; broken?: string }
   | { type: "silence_ended"; turn: number; unitId: string };
@@ -96,6 +97,11 @@ export function recoveryAmount(maxHp: number, fraction: number) {
   return Math.max(1, Math.round(maxHp * fraction));
 }
 
+export function tether(unit: BattleUnit) {
+  const effect = (unit.form?.skills ?? unit.skills).find(s => s.effect.type === "tether")?.effect;
+  return effect?.type === "tether" ? effect.fraction : 0;
+}
+
 export function startStatuses(state: BattleState): BattleState {
   const log = [...state.log];
   const units = state.units.map(unit => {
@@ -111,6 +117,15 @@ export function startStatuses(state: BattleState): BattleState {
     if (!isInBattle(unit)) return unit;
     if (unit.shield || unit.confronting) unit = { ...unit, shield: undefined, confronting: undefined };
     if (unit.stealth?.hidden) unit = { ...unit, stealth: { ...unit.stealth, hidden: false } };
+    const share = tether(unit);
+    if (share) {
+      const count = creatures(state, unit.id).length + Number(!!unit.form);
+      const healed = Math.min(unit.maxHp - unit.hp, Math.round(unit.maxHp * share * count));
+      if (healed) {
+        log.push({ type: "tether", turn: state.turn, unitId: unit.id, healed });
+        unit = { ...unit, hp: unit.hp + healed };
+      }
+    }
     if (!unit.recovery) return unit;
     const healed = Math.min(unit.maxHp - unit.hp, recoveryAmount(unit.maxHp, unit.recovery));
     if (healed) log.push({ type: "recovered", turn: state.turn, unitId: unit.id, healed });

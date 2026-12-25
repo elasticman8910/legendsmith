@@ -163,6 +163,14 @@ export function finishUnitTurn(state: BattleState, id: string): BattleState {
   return advanceChannels(devotion(state, unit), owner.id);
 }
 
+// A sacrificed body is already off the board, so it cannot use the standing-unit finish path.
+export function finishSacrifice(state: BattleState, body: BattleUnit) {
+  state = { ...state, selectedUnitId: null, undoableUnitId: null, beforeWaitTick: undefined };
+  const owner = ownerOf(state, body)!;
+  if (state.outcome || state.units.some(u => groupId(u) === owner.id && isInBattle(u) && !u.hasActed)) return state;
+  return advanceChannels(endGroup(state, owner), owner.id);
+}
+
 export function advanceChannels(state: BattleState, completedId?: string): BattleState {
   const due = state.units.filter(u => u.channel && (completedId !== undefined
     ? countsCompletion(state, u)

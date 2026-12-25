@@ -13,6 +13,7 @@ const area = z.discriminatedUnion("shape", [
   z.strictObject({ shape: z.literal("path"), charge_weapon: weaponId }),
   z.strictObject({ shape: z.literal("front") }),
   z.strictObject({ shape: z.literal("adjacent") }),
+  z.strictObject({ shape: z.literal("square"), staff_reach: z.literal(true).optional() }),
   z.strictObject({ shape: z.literal("spike"), staff_reach: z.literal(true).optional() }),
   z.strictObject({ shape: z.literal("cross"), staff_reach: z.literal(true).optional() }),
   z.strictObject({ shape: z.literal("radius"), size: z.int().positive() }),
@@ -42,6 +43,8 @@ const skill = z.strictObject({
   silence: z.literal(true).optional(),
   presentation: presentationSchema.catch(fallback).optional(),
   summoner_cost: z.number().positive().lt(1).optional(),
+  cleanse: z.literal(true).optional(),
+  sacrifice: z.literal(true).optional(),
   chill: z.literal(1).optional(),
   cooldown: z.int().nonnegative().optional(),
   effect: z.union([
@@ -51,6 +54,9 @@ const skill = z.strictObject({
     z.strictObject({ type: z.literal("damage"), magic: z.literal(true), power: z.int().nonnegative(), multiplier: z.number().positive().optional() }),
     z.strictObject({ type: z.literal("damage"), fraction: z.number().positive().max(1) }),
     z.strictObject({ type: z.literal("heal"), scale: z.literal("magic") }),
+    z.strictObject({ type: z.literal("purify"), fraction: z.number().positive().max(1) }),
+    z.strictObject({ type: z.literal("tether"), fraction: z.number().positive().max(1) }),
+    z.strictObject({ type: z.literal("chill"), stacks: z.int().min(1).max(3) }),
     z.strictObject({ type: z.literal("devotion"), fraction: z.number().positive().max(1) }),
     z.strictObject({ type: z.literal("arcane_edge"), bonus: z.number().positive() }),
     z.strictObject({ type: z.literal("chill_step") }),
@@ -73,7 +79,7 @@ const skill = z.strictObject({
     supportEffect,
   ]),
 }).refine(s => !(s.weapon && s.requires), "Use one form of equipment requirement")
-  .refine(s => !s.area || s.effect.type === "damage", "Only damage skills can have an area")
+  .refine(s => !s.area || s.effect.type === "damage" || s.effect.type === "chill", "Invalid area effect")
   .refine(s => !(s.effect.type === "aegis" || s.effect.type === "summon") || s.range === 1, "Requires range 1")
   .refine(s => !s.judgment || (s.effect.type === "damage" && !s.area && !s.channel), "Judgment needs one direct hit")
   .refine(s => !(s.pin || s.break_guard) || (s.effect.type === "damage" && s.contact === "melee" &&
@@ -94,32 +100,43 @@ const skill = z.strictObject({
   .refine(s => !s.chill || (s.area?.shape === "spike" && s.element === "ice"), "Only ice spikes add chill")
   .refine(s => s.area?.shape !== "spike" || !s.area.staff_reach || (s.channel && "opponent_turns" in s.channel
     && s.chill && s.contact === "ranged" && "magic" in s.effect), "Staff spikes require a counted ice spell")
-  .refine(s => !!s.summoner_cost === (s.area?.shape === "adjacent" || (s.area?.shape === "spike" && !s.area.staff_reach)),
+  .refine(s => !!s.cleanse === (s.area?.shape === "square" && !!s.area.staff_reach) &&
+    (!s.cleanse || (s.element === "fire" && s.contact === "ranged" && "magic" in s.effect &&
+      s.channel && "opponent_turns" in s.channel)), "Cleansing requires a counted Fire square")
+  .refine(s => (s.effect.type === "chill") === (s.area?.shape === "square" && !s.area.staff_reach),
+    "Chill requires a centred square")
+  .refine(s => !!s.summoner_cost === (!!s.sacrifice || s.effect.type === "chill" ||
+    s.area?.shape === "adjacent" || (s.area?.shape === "spike" && !s.area.staff_reach)),
     "Creature spells require a Summoner HP cost")
-  .refine(s => !s.summoner_cost || (!s.channel && s.contact === "ranged" && "magic" in s.effect &&
-    (s.area?.shape === "adjacent" ? s.element === "fire" : s.element === "ice" && s.range === 1)),
-    "Creature spells require instant ranged magic and the matching element")
+  .refine(s => !s.summoner_cost || (!s.channel && (s.effect.type === "chill" ? s.element === "ice" && !s.sacrifice :
+    s.contact === "ranged" && "magic" in s.effect && (s.sacrifice ? s.area?.shape === "radius" && s.element === "fire"
+      : s.area?.shape === "adjacent" ? s.element === "fire" : s.element === "ice" && s.range === 1))),
+    "Creature spells require the matching element and area")
   .refine(s => (isPassive(s.effect.type) || s.effect.type === "summon" || !!s.summoner_cost) === (s.cooldown === undefined),
     "Only passives, Summon and creature spells omit cooldown")
-  .refine(s => s.area?.shape === "adjacent" || s.end_turn || s.effect.type === "ice_illusion" || s.effect.type === "elemental_shield" || isPassive(s.effect.type) || s.effect.type === "fortify" || s.effect.type === "recovery" || s.effect.type === "stealth"
+  .refine(s => s.sacrifice || s.effect.type === "chill" || s.area?.shape === "adjacent" || s.end_turn || s.effect.type === "ice_illusion" || s.effect.type === "elemental_shield" || isPassive(s.effect.type) || s.effect.type === "fortify" || s.effect.type === "recovery" || s.effect.type === "stealth"
     ? s.range === 0 : s.range > 0 || s.effect.type === "heal", "Invalid range for skill effect");
 
-export function isPassive(type: string): type is "arcane_edge" | "chill_step" | "devotion" | "backstab" | "retaliate" | "hold_fast" {
-  return type === "arcane_edge" || type === "chill_step" || type === "devotion" || type === "backstab" || type === "retaliate" || type === "hold_fast";
+export function isPassive(type: string): type is "purify" | "tether" | "arcane_edge" | "chill_step" | "devotion" | "backstab" | "retaliate" | "hold_fast" {
+  return type === "purify" || type === "tether" || type === "arcane_edge" || type === "chill_step" || type === "devotion" || type === "backstab" || type === "retaliate" || type === "hold_fast";
 }
 
 export type Skill = z.infer<typeof skill>;
 export const skillsSchema = z.strictObject({
-  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24"]),
+  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25"]),
   skills: z.array(skill).min(1).refine(list => new Set(list.map(s => s.id)).size === list.length,
     "Skill ids must be unique"),
-}).refine(data => !["1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24"].includes(data.schema_version) ||
+}).refine(data => !["1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25"].includes(data.schema_version) ||
   data.skills.every(s => s.effect.type !== "damage" || s.contact), "Damage skills need contact");
 
-export const skillRegistry = skillsSchema.safeExtend({ schema_version: z.literal("1.24") })
+export function startingSpell(skill: Skill) {
+  return !!skill.summoner_cost && (skill.area?.shape === "spike" || skill.area?.shape === "adjacent");
+}
+
+export const skillRegistry = skillsSchema.safeExtend({ schema_version: z.literal("1.25") })
   .refine(({ skills }) => ["fire", "ice"].every(element =>
-    skills.filter(s => s.summoner_cost && s.element === element).length === 1),
-  "Each creature needs exactly one spell").parse(data);
+    skills.filter(s => startingSpell(s) && s.element === element).length === 1),
+  "Each creature needs exactly one starting spell").parse(data);
 export const presentations = new Map(skillRegistry.skills.map(s => [s.id, s.presentation ?? fallback]));
 
 // Battle state and the rules registry keep the 1.8 contract without visual metadata.

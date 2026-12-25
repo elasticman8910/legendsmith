@@ -2,7 +2,7 @@ import { ownDefense, credit, revive, checkVigils } from "./paladin";
 import { spellPayment } from "./creatures";
 import { summonOptions } from "./summon";
 import { canUseAction, leaveIllusion, atIllusion, breakIllusions } from "./ice";
-import { activeEffects } from "./status";
+import { cleanse, purification } from "./purify";
 import { onBoard } from "./resolution";
 import { tilesWithin } from "./area";
 import { pathTargets } from "./spellstrike";
@@ -32,11 +32,9 @@ export function dispelTargets(state: BattleState, user: BattleUnit, skill: Skill
   if (skill.effect.type !== "dispel" || !user.skills.some(s => s.id === skill.id) || !ready(state, user, skill)) return [];
   return tilesWithin(user, skill.range).flatMap(square => {
     const target = state.units.find(u => onBoard(u) && distance(u, square) === 0);
-    const disposition = target?.faction === user.faction ? "harmful" : "helpful";
-    const effects = target ? activeEffects(target, disposition) : [];
-    const removed = effects.map(effect => effect.name);
+    const { healed, cleared: removed } = target ? purification(user, target, "dispel") : { healed: 0, cleared: [] };
     if (state.units.some(u => atIllusion(u, square))) removed.push("Ice Illusion");
-    return removed.length ? [{ square, target, effects, removed }] : [];
+    return removed.length || healed ? [{ square, target, healed, removed }] : [];
   });
 }
 
@@ -46,17 +44,13 @@ export function previewDispel(state: BattleState, skillId: string, tile: Tile) {
   if (!user || !skill) return null;
   const option = dispelTargets(state, user, skill).find(o => distance(o.square, tile) === 0);
   if (!option) return null;
-  const { square, target, effects, removed } = option;
-  const units = state.units.map(u => {
-    if (u !== target || !effects.length) return u;
-    const cleared = { ...u };
-    for (const effect of effects) delete cleared[effect.field];
-    if (!cleared.aegis) delete cleared.aegisSources;
-    return cleared;
-  });
-  const event = { type: "dispel" as const, turn: state.turn, unitId: user.id, targetId: target?.id, square, removed };
+  const { square, target, healed, removed } = option;
+  const units = state.units.map(u => u === target
+    ? { ...cleanse(u, u.faction === user.faction ? "harmful" : "helpful"), hp: u.hp + healed } : u);
+  const event = { type: "dispel" as const, turn: state.turn, unitId: user.id, targetId: target?.id, square, removed,
+    ...(healed && { healed }) };
   const cleared = breakIllusions({ ...state, units, log: [...state.log, event] }, [square]);
-  return { skill, user, target, square, removed, result: spendAction(cleared, user.id, square, skill) };
+  return { skill, user, target, square, removed, healed, result: spendAction(cleared, user.id, square, skill) };
 }
 
 export function skillOptions(state: BattleState, userId: string, skillId: string) {
@@ -84,6 +78,10 @@ function supportOptions(state: BattleState, user: BattleUnit, skill: Skill | Ite
   return state.units.filter(unit => {
     if (unit.faction !== user.faction || distance(user, unit) > skill.range) return false;
     if (skill.effect.type === "revive") return unit.downed;
+    if (skill.effect.type === "dispel") {
+      const { healed, cleared } = purification(user, unit, "dispel");
+      return isInBattle(unit) && (healed > 0 || cleared.length > 0);
+    }
     if ("scale" in skill.effect && unit === user) return false;
     return isInBattle(unit) && unit.hp < unit.maxHp;
   }).map(unit => ({ aimed: unit, hit: unit }));
@@ -126,7 +124,7 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
   if (effect.type === "summon" || effect.type === "shield" || effect.type === "confront") return null;
   if (effect.type === "dispel") {
     const preview = userId === state.selectedUnitId && previewDispel(state, skillId, aimed);
-    return preview ? { ...preview, aimed, hit, damage: 0, defeats: false, friendly: false, targetHpAfter: hit.hp } : null;
+    return preview ? { ...preview, aimed, hit, damage: 0, defeats: false, friendly: false, targetHpAfter: hit.hp + preview.healed } : null;
   }
   if (effect.type === "ice_illusion") {
     const result = leaveIllusion(state, user, skill.id, skill.cooldown!);
@@ -175,7 +173,7 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
 
 type Support = Item["effect"] | Extract<Skill["effect"], { type: "heal" | "revive" }>;
 
-function restoredHp(user: BattleUnit, hit: BattleUnit, effect: Support) {
+function restoredHp(user: BattleUnit, hit: BattleUnit, effect: Exclude<Support, { type: "dispel" }>) {
   if (effect.type === "revive") return Math.max(1, Math.round(hit.maxHp * effect.fraction));
   const amount = "scale" in effect ? user.stats.magic
     : "fraction" in effect ? Math.round(hit.maxHp * effect.fraction) : effect.amount;
@@ -183,10 +181,15 @@ function restoredHp(user: BattleUnit, hit: BattleUnit, effect: Support) {
 }
 
 function previewSupport(state: BattleState, user: BattleUnit, hit: BattleUnit, skill: Skill | Item, effect: Support) {
-  const targetHpAfter = restoredHp(user, hit, effect);
   const type = effect.type;
+  const { healed, cleared } = type === "revive" ? { healed: 0, cleared: [] } : purification(user, hit, type);
+  const targetHpAfter = type === "dispel" ? hit.hp + healed : restoredHp(user, hit, effect);
   const units = state.units.map(unit => {
-    const updated = unit !== hit ? unit : type === "revive" ? revive(unit, targetHpAfter) : { ...unit, hp: targetHpAfter };
+    let updated = unit;
+    if (unit === hit) {
+      const clean = cleared.length ? cleanse(hit, "harmful") : hit;
+      updated = type === "revive" ? revive(hit, targetHpAfter) : { ...clean, hp: targetHpAfter };
+    }
     return unit === user && skill.id === "mend" ? credit(updated, targetHpAfter - hit.hp) : updated;
   });
   if (!("cooldown" in skill) && user.slots && !state.bag.length) {
@@ -195,16 +198,17 @@ function previewSupport(state: BattleState, user: BattleUnit, hit: BattleUnit, s
     const index = units.findIndex(u => u.id === user.id);
     units[index] = { ...units[index], slots };
   }
-  const source = { turn: state.turn, unitId: user.id, targetId: hit.id, hpAfter: targetHpAfter };
+  const source = { turn: state.turn, unitId: user.id, targetId: hit.id, hpAfter: targetHpAfter,
+    ...(cleared.length && { cleared, healed: targetHpAfter - hit.hp }) };
   const isSkill = "cooldown" in skill;
   const healing = "scale" in effect ? { healed: targetHpAfter - hit.hp } : {};
-  const event = isSkill ? { ...source, type, skill: skill.name, ...healing }
+  const event = isSkill && type !== "dispel" ? { ...source, type, skill: skill.name, ...healing }
     : { ...source, type: "item" as const, itemId: skill.id };
   const bag = isSkill ? state.bag : state.bag
     .map(stack => stack.id === skill.id ? { ...stack, count: stack.count - 1 } : stack)
     .filter(stack => stack.count > 0);
   const result = spendAction(checkVigils({ ...state, bag, units, log: [...state.log, event] }), user.id, hit, skill);
-  return { skill, user, aimed: hit, hit, targetHpAfter, damage: 0, defeats: false, friendly: false, result };
+  return { skill, user, aimed: hit, hit, targetHpAfter, cleared, damage: 0, defeats: false, friendly: false, result };
 }
 
 export function useSkill(state: BattleState, skillId: string, aimedId: string): BattleState {

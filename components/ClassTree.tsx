@@ -14,6 +14,7 @@ export function ClassTree({ rule, level, base, editor }: {
 }) {
   const picks = editor?.steps[rule.key];
   function name(g: Grant) {
+    if ("creature_skills" in g) return "Creature skills";
     if ("skill" in g) return skillsById.get(g.skill)!.name;
     const amount = stepUnits(base, g.stat, rule.needs.stats.map(n => n.stat)) / 60;
     return statNames[g.stat] + " +" + (Number.isInteger(amount) ? amount : amount.toFixed(1));
@@ -32,6 +33,10 @@ export function ClassTree({ rule, level, base, editor }: {
               {name(grant)}
             </button>)}
           </div> : <span>{skill || grants.length === 1 ? name(selected) : "Stat choice"}</span>}
+        {reached && selected && "creature_skills" in selected && selected.creature_skills.map(id => {
+          const spell = skillsById.get(id)!;
+          return <small key={id}><b>{spell.name}</b> · {spell.description}</small>;
+        })}
         {reached && skill && <small>{skill.description}</small>}
       </div>;
     })}

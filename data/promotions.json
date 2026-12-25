@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.5",
+  "schema_version": "1.6",
   "promotions": [
     {
       "base": "unit_fighter", "variant": "unit_fighter_speed",
@@ -125,7 +125,7 @@
     "RK": {"13": {"choose": [{"stat": "magic"}, {"stat": "defense"}]}, "22": {"choose": [{"stat": "magic"}, {"stat": "defense"}]}},
     "BM": {"13": {"choose": [{"stat": "attack"}, {"stat": "magic"}]}, "16": {"skill": "arcane_edge"}, "22": {"choose": [{"stat": "attack"}, {"stat": "magic"}]}},
     "TR": {"13": {"choose": [{"stat": "speed"}, {"stat": "magic"}]}, "16": {"skill": "chill_step"}, "19": {"skill": "frost_shards"}, "22": {"choose": [{"stat": "speed"}, {"stat": "magic"}]}},
-    "SG": {"13": {"choose": [{"stat": "magic"}, {"stat": "resistance"}]}, "22": {"choose": [{"stat": "magic"}, {"stat": "resistance"}]}},
-    "SU": {"13": {"choose": [{"stat": "magic"}, {"stat": "hp"}]}, "22": {"choose": [{"stat": "magic"}, {"stat": "hp"}]}}
+    "SG": {"13": {"choose": [{"stat": "magic"}, {"stat": "resistance"}]}, "16": {"skill": "purify"}, "19": {"skill": "cleansing_fire"}, "22": {"choose": [{"stat": "magic"}, {"stat": "resistance"}]}},
+    "SU": {"13": {"choose": [{"stat": "magic"}, {"stat": "hp"}]}, "16": {"skill": "tether"}, "19": {"creature_skills": ["detonate", "frost_nova"]}, "22": {"choose": [{"stat": "magic"}, {"stat": "hp"}]}}
   }
 }

@@ -185,7 +185,7 @@ Place enemies in test party order with the ordinary centred placement. Retain th
 
 ### Promotions in The Proving Ground
 
-`data/promotions.json` version 1.5 lists the choices for each starting class. Each entry names `base` and `variant` roster IDs, a promoted `name`, two uppercase `letters`, a nonempty list of distinct registry IDs in `skills` and optional `weapons`. A roster ID can appear once per promotion. The pure entry omits `hybrid`. Hybrid entries identify the choice with `hybrid` (for example `knight`).
+`data/promotions.json` version 1.6 lists the choices for each starting class. Each entry names `base` and `variant` roster IDs, a promoted `name`, two uppercase `letters`, a nonempty list of distinct registry IDs in `skills` and optional `weapons`. A roster ID can appear once per promotion. The pure entry omits `hybrid`. Hybrid entries identify the choice with `hybrid` (for example `knight`).
 
 `needs` contains a minimum `level` and a `stats` array of distinct growing stats, each with a `stat` and minimum `value`. A pure promotion checks one stat and a hybrid checks two. All thresholds must pass after focus growth, rounding and modifiers. Keep the roster ID, variant prefix and suffix, starting weapon, skills and stats. Append grants in order, then filter skills by equipped weapon.
 
@@ -218,7 +218,7 @@ The lineup preference’s `promotions` list defaults to empty and includes unsel
 
 #### Class trees in The Proving Ground
 
-The promotion file maps class letters to a single tree in `trees`, shared across origins and variants. The promotion grants its signature skills at 10. Keys `13` and `22` are required stat steps. Optional keys `16` and `19` reference a passive and an active skill respectively. A fixed grant has a `stat` or a registry `skill` ID. A choice wraps at least two grants of the appropriate kind in `choose`. Only hybrid stat grants currently use choices. The level 25 row has no grant.
+The promotion file maps class letters to a single tree in `trees`, shared across origins and variants. The promotion grants its signature skills at 10. Keys `13` and `22` are required stat steps. Optional keys `16` and `19` reference a passive and an active skill respectively. A fixed grant normally has a `stat` or a registry `skill` ID. The Summoner's fixed step 19 instead has `"creature_skills": ["detonate", "frost_nova"]` in Fire, Ice order. Attach these to the promoted owner's `creatureSkills` for the corresponding creatures and forms only. A choice wraps at least two grants of the appropriate kind in `choose`. Only hybrid stat grants currently use choices. The level 25 row has no grant.
 
 Check promotion eligibility on ordinary growth first. Only promoted units receive grants at or below their level. A fixed stat grant adds 12 sixtieths of the starting class's level-one value. For a hybrid, compare both grants in points (5 HP equals 1 point). If one is below half the other, raise it to half, converting back to HP where appropriate. Keep amounts as whole sixtieths of a stat point, rounding a fractional sixtieth upward. Add both earned amounts to exact growth before rounding or applying battle modifiers. Saves keep stat names so previous choices get the corrected amounts automatically. Keep exact Speed for second hits. This also applies to automatically promoted enemies. Reached skills use the normal equipment checks.
 
@@ -313,8 +313,8 @@ or they will drift apart.
 
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` (1.12) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
-- `data/items_registry.json` (1.1) — unique id, name, single-line description, range and heal or revive effect. All four items have range one. Healing Tonic uses `{"type":"heal","fraction":0.3}`. A heal fraction must be positive and at most one. Multiply by target maximum HP, round halves up and cap at full HP. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.24) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon, Flare and Ice Spike omit cooldown. Optional `element` accepts `"fire"` or `"ice"`. Flame Cross, both Firestorms, Flare and Spellstrike deal Fire. Ice Spike and Frost Shards deal Ice. Ice Illusion grants the ice attack for the equipped weapon.
+- `data/items_registry.json` (1.2) — unique id, name, single-line description, range and a heal, revive or dispel effect. No current item dispels directly. All four items have range one. Healing Tonic uses `{"type":"heal","fraction":0.3}`. A heal fraction must be positive and at most one. Multiply by target maximum HP, round halves up and cap at full HP. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
+- `data/skills_registry.json` (1.25) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon and creature spells omit cooldown. Optional `element` accepts `"fire"` or `"ice"`. Flame Cross, both Firestorms, Flare, Detonate, Cleansing Fire and Spellstrike deal Fire. Ice Spike and Frost Shards deal Ice. Ice Illusion grants the ice attack for the equipped weapon.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -386,6 +386,11 @@ the effect to the actual hit unit and resolve goals just as for attacks.
 | `summon` | Pay half maximum HP for an adjacent creature or take its form when unable to pay | Summoner, range 1, no cooldown |
 | `flare` | Fire magic on four neighbours | Fire creature or form, range 0, no cooldown |
 | `ice_spike` | 75% magic damage and one chill per landed hit | Ice creature or form, range 1, no cooldown |
+| `tether` | Heal the owner for each creature | Summoner 16, passive |
+| `detonate` | Fire magic within two steps, then sacrifice | Fire creature or form at 19, range 0, no cooldown |
+| `frost_nova` | Two chill stacks around the caster | Ice creature or form at 19, range 0, no cooldown |
+| `purify` | Add healing to dispels and cleanse on heals | Sage 16, passive |
+| `cleansing_fire` | Counted Fire square with allied cleansing | Sage 19, staff range 4, cooldown 2 |
 | `dispel` | Clear tagged effects on one square and remove ice illusions there | Sage, range 3 including self, cooldown 1 |
 | `stealth` | Positive `bonus` applied to each ordinary hit | Scout and Attack Scout use `stealth` with 0.5, cooldown 1 |
 | `revive` | `fraction` above zero through one of a downed ally's max HP, rounded to nearest integer with halves up and a minimum of 1 | Every original ally has Field Dressing at 25%, range 1, cooldown 1 |
@@ -457,12 +462,16 @@ Summon uses `{"type":"summon","elements":["fire","ice"],"cost":0.5,"leash":3,"at
 
 The battle adds a fresh unit with a unique ID and a `creature` bond containing `ownerId`, `element` and `leash`. It starts facing the owner with HP and maximum HP equal to the price, copies Defense and Resistance before temporary effects, Speed (including exact Speed) and equipped Move, and reads the owner’s Magic on each ranged attack. Fire can Melt. Ordinary Ice attacks add no chill. Normal interception, shields, second hits, friendly fire, healing, movement and targeting apply. It has no level, down count, inventory, equipment or independent progression.
 
-Each element maps to exactly one ranged magic skill with `summoner_cost: 0.1`. Check the acting body’s status, then require its owner’s current HP to exceed the rounded half-up cost based on maximum HP. Subtract the cost at confirmation before simultaneous hits. The preview uses the same calculation. An owner’s Silence or chill cannot disable a separate creature’s spell.
+Each element maps to exactly one starting ranged magic skill with `summoner_cost: 0.1`. Check the acting body’s status, then require its owner’s current HP to exceed the rounded half-up cost based on maximum HP. Subtract the cost at confirmation before simultaneous hits. The preview uses the same calculation. An owner’s Silence or chill cannot disable a separate creature’s spell.
 
 - Flare uses `shape: "adjacent"` centred on the user. All four orthogonal neighbours take full magic damage, including Melt where applicable.
 - Ice Spike uses `shape: "spike"` aimed at an orthogonal neighbour. Turn toward that tile and hit it and the two flanking tiles one row farther in that direction, clipped at the board edge. Apply `multiplier: 0.75` after Resistance and the floor, rounding half up. Apply `chill: 1` only on contact. Both spells allow friendly fire and exclude the acting body.
 
-At or below the summon cost the action sets `form` on the owner instead of adding a body. It needs an unused element but no free tile. It spends no HP. The member keeps identity, health, defenses, movement, statuses, inventory and down count. Replace its attack with the creature’s ranged magic attack and its skills with the matching spell. Block item use. Keep the original kit in `form` for restoration on falling. The owner still anchors the leash and counts for defeat. Neither Dispel nor healing ends form. Voluntary exit uses the normal fall and bond checks. The local events `form` and `leave_form` identify the owner, element and turn. No form or spell can be undone.
+At the owner's phase start, `tether` with `fraction: 0.05` counts living bound bodies plus the owner's form. Multiply maximum HP by this combined share, round half up and cap at missing HP. Resolve before Recovery, even in Silence. Skip fallen owners. A positive heal logs a `tether` event with turn, unit ID and HP gained.
+
+Level 19 spells use `summoner_cost: 0.2` and centre on the caster. Detonate uses a radius of two, Fire magic and `sacrifice: true`. Pay first, resolve simultaneous hits on everyone else, then remove the caster under its normal fall rules. Check the group turn with the remaining bodies. Frost Nova uses `shape: "square"` around the centre and `{"type":"chill","stacks":2}`. Apply to standing enemies only, capped at Frozen. These status-only rows never count as damage.
+
+At or below the summon cost the action sets `form` on the owner instead of adding a body. It needs an unused element but no free tile. It spends no HP. The member keeps identity, health, defenses, movement, statuses, inventory and down count. Replace its attack with the creature’s ranged magic attack and its skills with the matching spells. Block item use. Keep the original kit in `form` for restoration on falling. The owner still anchors the leash and counts for defeat. Neither Dispel nor healing ends form. Voluntary exit uses the normal fall and bond checks. The local events `form` and `leave_form` identify the owner, element and turn. No form or spell can be undone.
 
 Each body spends movement and action independently and clears chill on completion. The first commitment locks selection to the group. On the last completion, including implicit waits at End turn, remove bodies beyond the leash and count one turn for pending spells. Count the owner once for countdown Speed. A creature may cross distant squares to return but may only stop within three orthogonal steps. Pushes never check the leash.
 
@@ -472,10 +481,12 @@ The local log records `summon` with caster, creature ID, square and HP, and `van
 
 The Proving Ground uses the existing hybrid keys such as `unit_class_mage:sage` and `unit_acolyte:sage`. Both variants qualify like their starters. Retain the staff, stats and Flame Cross or Mend respectively. Only players choose hybrids.
 
-- `dispel` targets a square within three orthogonal steps. The caster’s tile counts. Ignore interception and Stealth. Only offer squares with something removable.
-- Status definitions in `status.ts` carry a field, a display name and a disposition. Clear `harmful` effects on the caster’s side (Silence, Sunder and any level of chill) and `helpful` ones on opponents (Fortify, Sanctuary, Aegis, Elemental Shield, Fire charge, iced weapon and Stealth in either phase). Resolve the ground separately. Clear every ice illusion there, even on an occupied square.
+- `dispel` targets a square within three orthogonal steps. The caster’s tile counts. Ignore interception and Stealth. Offer squares with something removable or a legal Purify heal.
+- Status definitions in `status.ts` carry a field, a display name and a disposition. Clear `harmful` effects on the caster’s side (Silence, Sunder, Pinned and any level of chill) and `helpful` ones on opponents (Fortify, Sanctuary, Aegis, Elemental Shield, Fire charge, iced weapon and Stealth in either phase). Resolve the ground separately. Clear every ice illusion there, even on an occupied square.
 - Dispel spends the action and starts cooldown 1. It causes no damage, consumes no Fire charge and triggers no shield reaction. Removing a restriction restores access to remaining actions without granting another turn. Stances, channels, vulnerability, cooldowns, down state, down count and base stats stay intact.
-- The internal `dispel` event records `turn`, `unitId`, `square`, optional `targetId` and the `removed` names. The preview and event share that list. The outbound battle summary stays unchanged.
+- `purify` has `fraction: 0.5`. A dispel from a skill or item restores that share of Magic, rounded half up and capped at missing HP, on another standing ally. A heal from Mend or an item clears harmful effects on its recipient, including self. Healing events include any `cleared` names. Secondary effects do not trigger one another and revives are unchanged.
+- `cleansing_fire` uses `channel.opponent_turns`, `cleanse: true` and `{"shape":"square","staff_reach":true}` for a centred 3 by 3 area clipped at the board edge. Without a staff the centre must be orthogonally adjacent. Resolve normal Fire magic on standing enemies with current defenses, Melt and shield reactions before clearing helpful effects, even on a stopped hit. Allies receive a cleanse and any Purify healing without a hit. Skip fallen units and clear both sides’ illusions in the area. Cast rows carry the affected names and actual healing.
+- The internal `dispel` event records `turn`, `unitId`, `square`, optional `targetId` and the `removed` names. The preview and event share that list and any `healed` amount. The outbound battle summary stays unchanged.
 
 ### Trickster and Ice Illusion
 
@@ -556,7 +567,7 @@ A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a
 
 ### Skill presentation
 
-The 1.24 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
+The 1.25 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
 
 For an example, add this object to the registry’s `skills` array to define a single-target magic skill using the existing damage and targeting rules. Give its id to a unit in the roster to make it available. The scene finds the skill by the event name among that unit’s skills, so give it a distinct name within the unit’s list.
 

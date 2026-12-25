@@ -10,7 +10,7 @@ import { equippedSkills, skillsById } from "./skillRegistry";
 const units = new Map(loadRegistries().roster.units.map(u => [u.id, u]));
 const rosterId = z.string().refine(id => units.has(id), "Unknown promotion class");
 export const promotionSchema = z.strictObject({
-  schema_version: z.literal("1.5"),
+  schema_version: z.literal("1.6"),
   trees: z.record(z.string(), treeSchema),
   promotions: z.array(z.strictObject({
     hybrid: z.string().regex(/^[a-z_]+$/).optional(),
@@ -29,11 +29,13 @@ export const promotionSchema = z.strictObject({
 }).refine(({ promotions, trees }) => promotions.every(p => {
   const tree = trees[p.letters];
   if (!tree || !promotions.some(base => base.base === p.base && !base.hybrid)) return false;
+  if (tree[19] && "creature_skills" in tree[19] &&
+      !p.skills.some(id => skillsById.get(id)?.effect.type === "summon")) return false;
   return [tree[13], tree[22]].every(step => {
     const stats = options(step).map(grantId);
     return stats.length === p.needs.stats.length && p.needs.stats.every(n => stats.includes(n.stat));
   });
-}), "Each class needs both stat steps matching its promotion requirements");
+}), "Each class needs matching stat steps and only summoners can grant creature skills");
 
 // Bare roster IDs retain their original meaning in existing saves.
 export function promotionKey(id: string, hybrid?: string) {
@@ -128,6 +130,7 @@ export function promoteUnit(unit: BattleUnit, chosen: string[], choices: WeaponC
     ...(weapon && { weapon, attackType: weapon.attack_type }),
     name: unit.name.replace(rule.original, rule.name),
     ...(skills.some(s => s.judgment) && { judgment: 0 }),
+    ...(gains.creatureSkills && { creatureSkills: gains.creatureSkills }),
     promotedLetters: rule.letters,
     skills, unavailableSkills,
   };
