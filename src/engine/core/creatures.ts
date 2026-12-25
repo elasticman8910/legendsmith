@@ -2,7 +2,8 @@ import type { BattleState, BattleUnit, Tile } from "./battleState";
 import { distance } from "./impact";
 import { isInBattle } from "./resolution";
 
-export type Element = "fire" | "ice";
+export type Element = "fire" | "ice" | "lightning";
+export const elementNames = { fire: "Fire", ice: "Ice", lightning: "Lightning" };
 export type Bond = { ownerId: string; element: Element; leash: number; vanished?: true };
 export type CreatureForm = Pick<BattleUnit, "skills" | "weapon" | "attackType"> & {
   element: Element; range: number; leash: number;

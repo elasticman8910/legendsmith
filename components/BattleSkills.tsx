@@ -87,14 +87,14 @@ export function SkillList({ state, user, choose, cancel, leave }: ListProps & { 
       </button>)}
       {user.skills.filter(s => !s.end_turn).map(skill => {
         if (isPassive(skill.effect.type)) return <div className="passive" key={skill.id}>
-          <b>{skill.name}</b><small>{skillDescription(skill, user.weapon)}</small>
+          <b>{skill.name}</b><small>{skillDescription(skill, user.weapon, user.dazzled)}</small>
         </div>;
         const formOffer = skill.effect.type === "summon" && summonOptions(state, user, skill)?.form;
         const status = !skill.area && castingMoves(state, skill.id).length ? "Ready" : skillStatus(state, user, skill);
         return (
           <button key={skill.id} disabled={status !== "Ready"} onClick={() => choose(skill.id)}>
             <Icon name="skills" />
-            <span><b>{skill.name}</b><small>{formOffer ? "Take creature form with your remaining HP" : skillDescription(skill, user.weapon)}
+            <span><b>{skill.name}</b><small>{formOffer ? "Take creature form with your remaining HP" : skillDescription(skill, user.weapon, user.dazzled)}
               {skill.area?.shape === "cross" && " · cross"}
               {skill.area?.shape === "radius" && !skill.sacrifice && " · " + skill.area.size + " tiles around"}
             </small></span>

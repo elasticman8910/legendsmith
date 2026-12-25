@@ -1,3 +1,4 @@
+import { reach } from "./elements";
 import { moveLeft } from "./ice";
 import { healAlly, priestSupport } from "./enemySupport";
 import { inAttackRange } from "./thrust";
@@ -57,7 +58,7 @@ function candidates(state: BattleState, enemy: BattleUnit, positions: Position[]
   const attacks: Candidate[] = [];
   for (const tile of positions) {
     const gap = nearest(tile, allies);
-    if (gap > enemy.stats.range) continue;
+    if (gap > reach(enemy, enemy.stats.range)) continue;
     // Test sight from the proposed tile without leaving a blocker at the origin.
     const attacker = { ...enemy, column: tile.column, row: tile.row };
     const units = state.units.map(unit => unit === enemy ? attacker : unit);
@@ -106,7 +107,7 @@ function canFollowUp(state: BattleState, slayer: BattleUnit, attack: Candidate) 
   return units.some(u => {
     if (u.faction !== slayer.faction || u.id === slayer.id || !isInBattle(u) || u.hasActed || u.hasAttacked) return false;
     return [u, ...movementOptions(ready, u.id)].some(tile => {
-      if (distance(tile, attack.hit) > u.stats.range) return false;
+      if (distance(tile, attack.hit) > reach(u, u.stats.range)) return false;
       const placed = units.map(other => other === u ? { ...u, ...tile } : other);
       return attackOptions({ ...ready, units: placed }, u.id).some(option => option.hit.id === attack.hit.id);
     });
@@ -137,7 +138,7 @@ function chooseAction(state: BattleState, enemy: BattleUnit) {
     const tile = approach(positions[0], positions.slice(1), option => walking(option) ?? distance(option, closest));
     return illusionTarget(state, enemy, positions) ?? { tile };
   }
-  const alert = enemy.hp < enemy.maxHp || nearest(origin, allies) <= moveLeft(enemy) + enemy.stats.range;
+  const alert = enemy.hp < enemy.maxHp || nearest(origin, allies) <= moveLeft(enemy) + reach(enemy, enemy.stats.range);
   const reachable = enemy.behavior === "hold_ground" && !alert ? [] : movementOptions(state, enemy.id);
   const positions = safePositions(state, enemy, [origin, ...reachable]);
   const moves = positions.filter(tile => tile.steps > 0);
@@ -153,7 +154,7 @@ function chooseAction(state: BattleState, enemy: BattleUnit) {
   if (!attacks.some(a => a.defeats)) {
     const special = spellAction(state, enemy, positions);
     if (special) return special;
-    if (enemy.stats.range >= 2) {
+    if (reach(enemy, enemy.stats.range) >= 2) {
       const caster = attacks.find(a => a.hit.channel);
       if (caster) return caster;
     }
@@ -185,7 +186,7 @@ function chooseAction(state: BattleState, enemy: BattleUnit) {
 
   const target = preferredTarget(enemy, allies, keys, state.rules.second_hit);
   const walking = walkingDistances(state, enemy, tile => enemy.weapon?.pattern === "line"
-    ? inAttackRange(enemy, tile, target) : distance(tile, target) <= enemy.stats.range);
+    ? inAttackRange(enemy, tile, target) : distance(tile, target) <= reach(enemy, enemy.stats.range));
   // Every legal move is connected to the origin, so either all have a route or none do.
   const tile = approach(start, moves, option => walking(option) ?? distance(option, target));
   const stance = enemy.skills.find(s => s.effect.type === "stealth" ||

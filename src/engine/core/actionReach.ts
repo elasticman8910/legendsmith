@@ -17,10 +17,10 @@ function better(target: Tile, a: CastingMove["from"], b: CastingMove["from"]) {
 // waits, occupied destinations and action availability match the real tap.
 export function castingMoves(state: BattleState, id: string, item = false): CastingMove[] {
   const user = state.units.find(u => u.id === state.selectedUnitId);
-  if (!user || !canUseAction(user) || state.phase !== "ally" || user.hasMoved || user.hasAttacked || user.channel) return [];
+  if (!user || user.dazzled || !canUseAction(user) || state.phase !== "ally" || user.hasMoved || user.hasAttacked || user.channel) return [];
   const skill = item ? undefined : user.skills.find(s => s.id === id);
   if (!item && (!skill || skill.effect.type === "summon" || skill.effect.type === "dispel" ||
-    skill.summoner_cost || skill.area?.shape === "front" || skill.area?.shape === "path" ||
+    skill.summoner_cost || skill.area?.shape === "line" || skill.area?.shape === "front" || skill.area?.shape === "path" ||
     !skill.range || user.silencePhases || Object.hasOwn(user.cooldowns, id))) return [];
 
   const { id: userId, weapon } = user;

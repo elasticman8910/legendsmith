@@ -1,5 +1,5 @@
 import { devotionPercent, judgmentCap } from "../src/engine/core/paladin";
-import { creatures, ownerOf } from "../src/engine/core/creatures";
+import { elementNames, creatures, ownerOf } from "../src/engine/core/creatures";
 import { moveLeft } from "../src/engine/core/ice";
 import { itemsById } from "../src/translate/itemRegistry";
 import type { BattleState, BattleUnit } from "../src/engine/core/battleState";
@@ -28,8 +28,8 @@ export function UnitDetails({ unit, inspecting, phase, actions, state }: Props) 
   const owner = state && unit.creature && ownerOf(state, unit);
   const bodies = state ? creatures(state, unit.id) : [];
   const element = (unit.form ?? unit.creature)?.element;
-  const elementName = element === "fire" ? "Fire" : "Ice";
-  const name = unit.form ? unit.name + " · " + elementName + " form" : showLevel ? unit.name : label(unit.name);
+  const elementName = element && elementNames[element];
+  const name = unit.form ? unit.name + " · " + elementName + " form" : showLevel || unit.creature ? unit.name : label(unit.name);
   return <>
     <Badge unit={unit} />
     <div className="unit-details">
@@ -46,6 +46,8 @@ export function UnitDetails({ unit, inspecting, phase, actions, state }: Props) 
       {!unit.form && <CarriedItems unit={unit} />}
       {actions && <div className="remaining">{actions}{unit.hasMoved && " · Moved"}</div>}
       <div>{showLevel && inspecting && "Inspecting · "}Facing {unit.facing}</div>
+      {unit.dazzled && <div className="magic-note">Dazzled · adjacent squares only{unit.dazzled === 2 && " · 2 turns"}</div>}
+      {unit.blinded && <div>Blinded · cannot aim at units</div>}
       {!!unit.chill && <div className="ice-note">{["", "Chilled · Move halved", "Frostbound · Cannot move", "Frozen · Cannot move or act"][unit.chill]}</div>}
       {unit.skills.some(s => s.effect.type === "purify") && <div>Purify · dispels heal, heals dispel</div>}
       {!!tether(unit) && <div>Tether · +{tether(unit) * 100}% per creature</div>}

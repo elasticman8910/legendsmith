@@ -1,3 +1,4 @@
+import { applyConduct, conduct, reach } from "./elements";
 import { credit } from "./paladin";
 import { holdsFast, markAttacker, primeEdge, withoutGuard } from "./treeCombat";
 import { normalForm, ownerOf } from "./creatures";
@@ -30,12 +31,12 @@ function hitUnit(state: BattleState, attacker: BattleUnit, aimed: BattleUnit) {
 export function attackOptions(state: BattleState, unitId: string, range?: number) {
   const attacker = state.units.find(unit => unit.id === unitId);
   if (state.outcome || !attacker || !isInBattle(attacker)) return [];
-  if (attacker.chill === 3 || attacker.channel || attacker.hasAttacked || attacker.hasActed || attacker.faction !== state.phase) return [];
+  if (attacker.blinded || attacker.chill === 3 || attacker.channel || attacker.hasAttacked || attacker.hasActed || attacker.faction !== state.phase) return [];
 
   const line = range === undefined && attacker.weapon?.pattern === "line";
   const options: { aimed: BattleUnit; hit: BattleUnit }[] = [];
   for (const aimed of state.units) {
-    if (aimed === attacker || !canTarget(attacker, aimed) || distance(attacker, aimed) > (range ?? attacker.stats.range)) continue;
+    if (aimed === attacker || !canTarget(attacker, aimed) || distance(attacker, aimed) > reach(attacker, range ?? attacker.stats.range)) continue;
     if (!state.rules.friendly_fire && aimed.faction === attacker.faction) continue;
     if (line && (aimed.stealth?.hidden || !inAttackRange(attacker, attacker, aimed))) continue;
     const hit = line ? aimed : hitUnit(state, attacker, aimed);
@@ -53,7 +54,7 @@ export function attackTargets(state: BattleState, unitId: string): BattleUnit[] 
 // Illusions are empty targets, never interceptors or substitute battle units.
 export function canStrikeIllusion(state: BattleState, user: BattleUnit, tile: Tile) {
   return !state.outcome && user.faction === state.phase && isInBattle(user) && !user.hasActed &&
-    !user.hasAttacked && !user.channel && user.chill !== 3 && inAttackRange(user, user, tile) &&
+    !user.blinded && !user.hasAttacked && !user.channel && user.chill !== 3 && inAttackRange(user, user, tile) &&
     state.units.some(owner => owner.faction !== user.faction && atIllusion(owner, tile)) &&
     !state.units.some(u => onBoard(u) && distance(u, tile) === 0) &&
     (user.weapon?.pattern === "line" || !state.rules.line_of_sight ||
@@ -86,6 +87,7 @@ export function previewAttack(state: BattleState, attackerId: string, aimedId: s
     ? orderedImpacts(attacker, inLine(state, attacker, option.aimed),
         (source, target) => hitResult(source, target, state.rules.second_hit))
     : [hitResult(attackSource(state, attacker), option.hit, state.rules.second_hit, option.aimed)];
+  if ((attacker.creature ?? attacker.form)?.element === "lightning") conduct(state, hits);
   const primary = hits.find(h => h.hit === option.hit)!;
   return { ...primary, ...(hits.length > 1 && { hits }), friendly: hits.some(h => h.friendly) };
 }
@@ -130,6 +132,10 @@ export function damagedUnit(state: BattleState, hit: BattleUnit, hp: number): Ba
 // Consume a ward on contact, including a stopped shot. Resolve retaliation before checking goals.
 export function struckUnit(state: BattleState, impact: Impact, source: string) {
   const next = damagedUnit(state, impact.hit, impact.targetHpAfter);
+  if (impact.immune) return next;
+  if (impact.dazzles) next.dazzled ??= 1;
+  if (impact.blinds) next.blinded = true;
+  if (impact.extendsDazzle) next.dazzled = 2;
   markAttacker(next, source);
   if (impact.holdFast) next.holdFastUsed = true;
   if (impact.melt) delete next.chill;
@@ -139,8 +145,9 @@ export function struckUnit(state: BattleState, impact: Impact, source: string) {
 }
 
 export function afterImpacts(state: BattleState, attackerId: string, impacts: Impact[]) {
+  state = applyConduct(state, impacts);
   const burn = impacts.reduce((sum, hit) => sum + (hit.burn ?? 0), 0);
-  const spent = impacts.some(hit => hit.fireDamage);
+  const spent = impacts.some(hit => hit.fireDamage || hit.immuneFire);
   for (const impact of impacts) {
     for (const { source, amount } of impact.prevented ?? []) {
       state = { ...state, units: state.units.map(u => u.id === source ? credit(u, amount) : u) };
@@ -158,6 +165,7 @@ export function afterImpacts(state: BattleState, attackerId: string, impacts: Im
     const next = burn ? damagedUnit(state, unit, Math.max(0, hp)) : { ...unit };
     if (held) next.holdFastUsed = true;
     if (burn) delete next.chill;
+    if (impacts.some(h => h.burnBlinds)) next.blinded = true;
     if (spent) delete next.fireCharge;
     return next;
   });

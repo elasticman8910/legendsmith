@@ -30,7 +30,14 @@ export function drawLeash(ctx: Context, state: BattleState, selected: BattleUnit
 export function drawElement(ctx: Context, element: Element) {
   ctx.save();
   ctx.lineJoin = "round";
-  if (element === "fire") {
+  if (element === "lightning") {
+    const bolt = new Path2D("M61 16H87L67 42H83L40 85L51 56H36Z");
+    ctx.strokeStyle = "#261c14";
+    ctx.lineWidth = 8;
+    ctx.stroke(bolt);
+    ctx.fillStyle = "#ffed43";
+    ctx.fill(bolt);
+  } else if (element === "fire") {
     const flame = new Path2D("M58 16Q80 32 71 45L80 38C100 78 44 94 37 61Q34 50 47 36L48 49Q64 35 58 16Z");
     ctx.strokeStyle = "#402134";
     ctx.lineWidth = 7;

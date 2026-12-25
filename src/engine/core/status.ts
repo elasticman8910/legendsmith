@@ -7,6 +7,8 @@ import { endChannel } from "./channel";
 
 // Only timed effects with a disposition participate. Stances and channels have their own lifetimes.
 const statusEffects = [
+  { field: "dazzled", disposition: "harmful", name: "Dazzled" },
+  { field: "blinded", disposition: "harmful", name: "Blinded" },
   { field: "silencePhases", disposition: "harmful", name: "Silence" },
   { field: "sunderedUntil", disposition: "harmful", name: "Sunder" },
   { field: "pinned", disposition: "harmful", name: "Pinned" },
@@ -79,6 +81,8 @@ export function clearOnFall(state: BattleState) {
     if (unit.recovery || unit.stealth || unit.shield || unit.confronting) {
       state = { ...state, units: state.units.map(u => u.id === unit.id ? { ...u, recovery: undefined, stealth: undefined, shield: undefined, confronting: undefined } : u) };
     }
+    if (unit.dazzled || unit.blinded) state = { ...state, units: state.units.map(u => u.id === unit.id
+      ? { ...u, dazzled: undefined, blinded: undefined } : u) };
     if (unit.pinned || unit.marks || unit.edge) state = { ...state, units: state.units.map(u => u.id === unit.id
       ? { ...u, pinned: undefined, marks: undefined, edge: undefined } : u) };
     if (unit.judgment || unit.vigil) state = { ...state, units: state.units.map(u => u.id === unit.id

@@ -18,9 +18,9 @@ export default function AreaPanel({ skill, preview }: {
     return <div className="attack-preview area-preview channel-info" aria-live="polite">
       <b>{channelText(user.name, skill.name, target ? label(target.name) : undefined, target && target.id === user.id)}</b>
       {pending?.opponentTurns && <div>{countdownText(result, user, pending.remaining)}</div>}
-      <div>In the area now: {hits.length ? hits.map(({hit, damage, friendly}) =>
+      <div>In the area now: {hits.length ? hits.map(({hit, damage, friendly, immune}) =>
         <span key={hit.id} className={friendly && !skill.cleanse ? "own-hit" : ""}>
-          {label(hit.name)} {friendly && skill.cleanse ? "Cleansed" : "−" + damage}
+          {label(hit.name)} {immune ? "Immune" : friendly && skill.cleanse ? "Cleansed" : "−" + damage}
         </span>
       ) : "no one"}</div>
     </div>;
@@ -45,20 +45,20 @@ export default function AreaPanel({ skill, preview }: {
       {preview.friendly && <div className="own-hit">Your units will be hit</div>}
     </div>;
   }
-  const reach = crossReach(skill, user.weapon);
+  const reach = crossReach(skill, user.weapon, user.dazzled);
   const facing = "event" in preview && preview.event.facing;
   return <div className="attack-preview area-preview" aria-live="polite">
     <b>{facing ? useText(user.name, skill.name) + ", facing " + facing : castText(user.name, skill.name, hits.length)}{reach && " · " + reach}</b>
     {emptyBoost}
     {facing && !hits.length && <div>Hits no one</div>}
-    <div>{hits.map(({ hit, friendly, damage, fireDamage, unshieldedDamage }) => {
+    <div>{hits.map(({ hit, friendly, damage, immune, fireDamage, unshieldedDamage }) => {
       const after = result.units.find(u => u.id === hit.id)!;
       let effect = "";
       if (after.downed || after.saved) effect = " · down";
       if (after.defeated) effect = result.rules.defeat_rule === "fainted" ? " · defeated" : " · dead";
       if (after.fled) effect = " · fled";
       return <span key={hit.id} className={friendly ? "own-hit" : ""}>
-        {label(hit.name)} −{damage}{fireDamage && " −" + fireDamage}{effect}{friendly && " (yours)"}<ShieldNote amount={unshieldedDamage} />
+        {label(hit.name)} {immune ? "Immune" : "−" + damage}{fireDamage && " −" + fireDamage}{effect}{friendly && " (yours)"}<ShieldNote amount={unshieldedDamage} />
       </span>;
     })}</div>
     {facing && <div>{cooldownText(skill.cooldown)}</div>}

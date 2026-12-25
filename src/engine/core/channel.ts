@@ -62,13 +62,14 @@ export function beginChannel(state: BattleState, casterId: string, skillId: stri
       user.faction !== state.phase || user.hasActed || user.hasAttacked || user.channel ||
       user.silencePhases || Object.hasOwn(user.cooldowns, skillId) ||
       (user.faction === "ally" && state.selectedUnitId !== casterId)) return state;
+  if (target.kind === "unit" && user.blinded) return state;
   if (target.kind === "unit" && !state.units.some(u => u.id === target.unitId && canTarget(user, u))) return state;
   const centre = channelCentre(state, target);
   const { column, row } = centre;
   if (!Number.isInteger(column) || !Number.isInteger(row) || column < 0 || column >= GRID.columns ||
     row < 0 || row >= GRID.rows || distance(user, centre) > skill.range) return state;
 
-  if (adjacentAim(skill.area, user.weapon) && distance(user, centre) !== 1) return state;
+  if (adjacentAim(skill.area, user.weapon, user.dazzled) && distance(user, centre) !== 1) return state;
   const direction = skill.area.shape === "spike" ? faceToward(user, centre) : undefined;
   const counted = "opponent_turns" in skill.channel;
   const turns = "turns" in skill.channel ? skill.channel.turns : opponentTurns(state, user);
@@ -130,7 +131,7 @@ function countsCompletion(state: BattleState, caster: BattleUnit) {
 
 export function finishUnusedTurns(state: BattleState): BattleState {
   // End turn implicitly waits every remaining standing unit in board-list order.
-  if (state.units.some(u => u.chill || u.pinned || u.marks || u.skills.some(s => s.effect.type === "devotion")
+  if (state.units.some(u => u.dazzled || u.chill || u.pinned || u.marks || u.skills.some(s => s.effect.type === "devotion")
     || (u.creature && isInBattle(u)) || countsCompletion(state, u))) {
     for (const { id } of state.units) {
       const unit = state.units.find(u => u.id === id)!;
@@ -144,8 +145,12 @@ export function finishUnusedTurns(state: BattleState): BattleState {
 export function finishUnitTurn(state: BattleState, id: string): BattleState {
   const unit = state.units.find(u => u.id === id)!;
   if (!isInBattle(unit)) return state;
+  if (unit.dazzled || unit.blinded) {
+    state = { ...state, units: state.units.map(u => u.id === id
+      ? { ...u, dazzled: u.dazzled === 2 ? 1 as const : undefined, blinded: undefined } : u) };
+  }
   if (unit.chill || unit.pinned || unit.marks) {
-    state = { ...state, units: state.units.map(u => u === unit ? { ...u, chill: undefined, pinned: undefined, marks: undefined } : u) };
+    state = { ...state, units: state.units.map(u => u.id === id ? { ...u, chill: undefined, pinned: undefined, marks: undefined } : u) };
   }
   // Explicit waits already set hasActed. End turn must also finish each body in order.
   const owner = ownerOf(state, unit)!;

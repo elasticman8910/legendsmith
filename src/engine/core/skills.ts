@@ -1,3 +1,4 @@
+import { reach } from "./elements";
 import { ownDefense, credit, revive, checkVigils } from "./paladin";
 import { spellPayment } from "./creatures";
 import { summonOptions } from "./summon";
@@ -30,7 +31,7 @@ function ready(state: BattleState, user: BattleUnit, skill: Skill) {
 // The occupant and the floor are independent. Targeting a square bypasses Stealth and interception.
 export function dispelTargets(state: BattleState, user: BattleUnit, skill: Skill) {
   if (skill.effect.type !== "dispel" || !user.skills.some(s => s.id === skill.id) || !ready(state, user, skill)) return [];
-  return tilesWithin(user, skill.range).flatMap(square => {
+  return tilesWithin(user, reach(user, skill.range)).flatMap(square => {
     const target = state.units.find(u => onBoard(u) && distance(u, square) === 0);
     const { healed, cleared: removed } = target ? purification(user, target, "dispel") : { healed: 0, cleared: [] };
     if (state.units.some(u => atIllusion(u, square))) removed.push("Ice Illusion");
@@ -76,7 +77,7 @@ export function skillOptions(state: BattleState, userId: string, skillId: string
 
 function supportOptions(state: BattleState, user: BattleUnit, skill: Skill | Item) {
   return state.units.filter(unit => {
-    if (unit.faction !== user.faction || distance(user, unit) > skill.range) return false;
+    if (unit.faction !== user.faction || distance(user, unit) > reach(user, skill.range)) return false;
     if (skill.effect.type === "revive") return unit.downed;
     if (skill.effect.type === "dispel") {
       const { healed, cleared } = purification(user, unit, "dispel");
@@ -88,6 +89,8 @@ function supportOptions(state: BattleState, user: BattleUnit, skill: Skill | Ite
 }
 
 export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) {
+  if (user.blinded && skill.effect.type === "damage" &&
+      (!skill.area || (skill.area.shape === "path" && user.weapon?.id === skill.area.charge_weapon))) return "Blinded";
   if (skill.judgment && !user.judgment) return "Nothing stored";
   if (skill.effect.type === "recovery" && user.recovery) return "In Recovery";
   if (user.silencePhases) return "Silenced";

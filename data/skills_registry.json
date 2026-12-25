@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.25",
+  "schema_version": "1.26",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -257,9 +257,9 @@
     },
     {
       "id": "summon", "name": "Summon",
-      "description": "Spend half your max HP to summon a Fire or Ice creature",
+      "description": "Spend half your max HP to summon a Fire, Ice or Lightning creature",
       "range": 1,
-      "effect": { "type": "summon", "elements": ["fire", "ice"], "cost": 0.5, "leash": 3, "attack_range": 2 },
+      "effect": { "type": "summon", "elements": ["fire", "ice", "lightning"], "cost": 0.5, "leash": 3, "attack_range": 2 },
       "presentation": { "pose": "cast", "effects": [{"type": "burst", "color": "arcane"}] }
     },
     {
@@ -373,6 +373,22 @@
       "summoner_cost": 0.2, "area": { "shape": "square" },
       "effect": { "type": "chill", "stacks": 2 }, "element": "ice",
       "presentation": { "pose": "cast", "effects": [{"type": "burst", "color": "arcane"}] }
+    },
+    {
+      "id": "lightning_bolt", "name": "Lightning Bolt", "range": 1, "cooldown": 1,
+      "description": "Lightning on three squares in a line · 75% · Dazzles",
+      "area": { "shape": "line", "size": 3 },
+      "element": "lightning", "contact": "ranged",
+      "effect": { "type": "damage", "magic": true, "power": 0, "multiplier": 0.75 },
+      "presentation": { "pose": "cast", "effects": [{"type": "burst", "color": "gold"}] }
+    },
+    {
+      "id": "arc", "name": "Arc", "range": 1, "summoner_cost": 0.1,
+      "description": "Lightning on three squares in a line · 75% · Dazzles · costs 10% of Summoner max HP",
+      "area": { "shape": "line", "size": 3 },
+      "element": "lightning", "contact": "ranged",
+      "effect": { "type": "damage", "magic": true, "power": 0, "multiplier": 0.75 },
+      "presentation": { "pose": "cast", "effects": [{"type": "burst", "color": "gold"}] }
     }
   ]
 }

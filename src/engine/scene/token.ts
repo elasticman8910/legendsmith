@@ -247,7 +247,7 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
   } else if (unit.creature) drawElement(ctx, unit.creature.element);
   else if (letters) {
     // Keep longer labels above the shield point, with room for the check.
-    const baseline = unit.channel ? 56 : variant ? (finished || unit.facing === "up" ? 47 : 37) : (finished ? 59 : ally ? 46 : 54);
+    const baseline = unit.channel || unit.dazzled ? 56 : variant ? (finished || unit.facing === "up" ? 47 : 37) : (finished ? 59 : ally ? 46 : 54);
     const width = variant && finished ? 72 : unit.facing === "left" || unit.facing === "right" ? 78 : 88;
     ctx.font = unit.channel ? "bold 46px Arial, sans-serif" : variant ? "bold 50px Arial, sans-serif" : "bold 56px Arial, sans-serif";
     ctx.textAlign = "center";
@@ -285,11 +285,14 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
   ctx.globalAlpha = 1;
   if (finished) {
     ctx.save();
-    if (!unit.channel) {
+    if (unit.blinded) {
+      ctx.translate(-10, 66);
+      ctx.scale(.7, .7);
+    } else if (!unit.channel) {
       if (unit.recovery && unit.confronting) ctx.translate(0, 47);
       else if (unit.recovery || unit.stealth?.bonus || unit.confronting || unit.shield) ctx.translate(-73, 0);
     }
-    if (variant || unit.channel) {
+    if (!unit.blinded && (variant || unit.channel)) {
       ctx.translate(32, 0);
       ctx.scale(.72, .72);
     }

@@ -1,3 +1,4 @@
+import { immune } from "./elements";
 import { isInBattle } from "./resolution";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
 
@@ -26,6 +27,7 @@ export function breakIllusions(state: BattleState, tiles: Tile[]) {
 }
 
 export function chillOnEntry(state: BattleState, unit: BattleUnit, tile: Tile, stacks: number) {
+  if (immune(unit, "ice")) return stacks;
   for (const owner of state.units) {
     if (owner.faction !== unit.faction && atIllusion(owner, tile)) stacks = Math.min(3, stacks + 1);
   }
@@ -77,7 +79,7 @@ export function crossingGains(state: BattleState, unit: BattleUnit, route: Tile[
   for (const tile of route.slice(1)) {
     const target = state.units.find(u => u.faction !== unit.faction && isInBattle(u)
       && u.column === tile.column && u.row === tile.row);
-    if (!target) continue;
+    if (!target || immune(target, "ice")) continue;
     const added = gains.get(target) ?? 0;
     if ((target.chill ?? 0) + added < 3) gains.set(target, added + 1);
   }

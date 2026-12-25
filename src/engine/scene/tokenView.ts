@@ -212,7 +212,7 @@ export class TokenView implements BoardView {
           ctx.fill(arrows);
         }
       });
-      if (unit.channel || unit.silencePhases) atTile(ctx, unit, () => {
+      if (unit.dazzled || unit.channel || unit.silencePhases) atTile(ctx, unit, () => {
         ctx.globalAlpha = opacity;
         badge(ctx, unit);
       });

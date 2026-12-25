@@ -103,7 +103,7 @@ export async function playClip(view: Required<UnitView>, clip: Clip, before: Bat
     if (pops.length) view.numbers(pops);
     await Promise.all(hits.map(async hit => {
       const victim = current(hit.targetId);
-      if (hit.stopped || hit.statusOnly || hit.cleansed || hit === sword) return;
+      if (hit.immune || hit.stopped || hit.statusOnly || hit.cleansed || hit === sword) return;
       await view.hurt(victim, hit.targetHpAfter);
       if (!stopped() && !hit.targetHpAfter) await view.fall(victim);
     }));

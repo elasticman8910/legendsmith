@@ -1,5 +1,5 @@
 import type { BattleState, BattleUnit, Tile } from "../src/engine/core/battleState";
-import { outOfReach, type Element } from "../src/engine/core/creatures";
+import { elementNames, outOfReach, type Element } from "../src/engine/core/creatures";
 import type { previewForm, previewSummon } from "../src/engine/core/summon";
 import { Icon } from "./BattleIcon";
 
@@ -11,7 +11,7 @@ export function ElementChoice({ elements, choose, cancel, form }: {
     <h2>{form ? "Choose creature form" : "Choose an element"}</h2>
     <button aria-label="Cancel" onClick={cancel}><Icon name="cancel" /></button>
     <div className="actions">
-      {elements.map(e => <button key={e} onClick={() => choose(e)}>{e === "fire" ? "Fire" : "Ice"}</button>)}
+      {elements.map(e => <button key={e} onClick={() => choose(e)}>{elementNames[e]}</button>)}
     </div>
   </section>;
 }
@@ -22,7 +22,7 @@ export function FormConfirmation({ offer, confirm, cancel }: {
   return <section className="decision shield-choice" role="dialog" aria-label="Creature form">
     <h2>{offer ? "Creature form" : "Leave creature form?"}</h2>
     <p>{offer
-      ? `Cannot pay ${offer.cost} HP. The Summoner becomes the ${offer.element === "fire" ? "Fire" : "Ice"} creature with its ${offer.user.hp} HP.`
+      ? `Cannot pay ${offer.cost} HP. The Summoner becomes the ${elementNames[offer.element]} creature with its ${offer.user.hp} HP.`
       : "The Summoner will be downed."}</p>
     <div className="actions">
       <button className={offer ? "primary" : "caution"} onClick={confirm}>Confirm</button>
@@ -35,7 +35,7 @@ export function SummonPreview({ preview, element }: {
   preview: ReturnType<typeof previewSummon>; element: Element;
 }) {
   return <div className="attack-preview" aria-live="polite">
-    <b>Summon {element === "fire" ? "a Fire" : "an Ice"} creature</b>
+    <b>Summon {element === "ice" ? "an" : "a"} {elementNames[element]} creature</b>
     {preview ? <>
       <div>Cost {preview.cost} HP · {preview.user.name} {preview.user.hp} → {preview.hpAfter} HP</div>
       <div>{preview.creature.name} · {preview.creature.hp} HP</div>

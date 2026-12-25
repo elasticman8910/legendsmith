@@ -40,6 +40,8 @@ export type BattleUnit = {
   unavailableSkills?: Skill[];
   channel?: Channel;
   chill?: number;
+  dazzled?: 1 | 2;
+  blinded?: true;
   illusion?: Tile;
   iced?: true;
   walked?: number;
@@ -84,6 +86,14 @@ export type BattleUnit = {
 };
 
 export type ImpactExtras = {
+  immune?: true;
+  immuneIce?: true;
+  immuneFire?: true;
+  dazzles?: true;
+  blinds?: true;
+  burnBlinds?: true;
+  extendsDazzle?: true;
+  conduct?: { targetId: string; name: string; amount: number }[];
   cleansed?: true;
   cleared?: string[];
   healed?: number;

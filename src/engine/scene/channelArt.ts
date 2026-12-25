@@ -57,13 +57,33 @@ export function clock(ctx: Context, mark: Mark, occupied: boolean) {
   ctx.fillText(String(mark.turns), 0, 19, 54);
 }
 
+function sightMark(ctx: Context, blind: boolean) {
+  ctx.save();
+  ctx.translate(blind ? 102 : 18, 17);
+  circle(ctx, 17);
+  ctx.fillStyle = "#0d101d";
+  ctx.fill();
+  ctx.fillStyle = blind ? "white" : "#ffea3d";
+  if (blind) {
+    ctx.fill(new Path2D("M-15 0Q0 -17 15 0Q0 17 -15 0M-5 0A5 5 0 1 0 5 0A5 5 0 1 0 -5 0"), "evenodd");
+    ctx.strokeStyle = "white";
+    ctx.lineWidth = 5;
+    ctx.stroke(new Path2D("M-11 -12L11 12"));
+  } else {
+    ctx.fill(new Path2D("M0 -16L5 -5L15 0L5 5L0 16L-5 5L-15 0L-5 -5Z"));
+  }
+  ctx.restore();
+}
+
 export function badge(ctx: Context, unit: BattleUnit) {
+  if (unit.dazzled) sightMark(ctx, false);
+  if (unit.blinded) sightMark(ctx, true);
   if (!unit.channel && !unit.silencePhases) return;
   if (unit.channel) {
-    ctx.translate(21, 20);
+    ctx.translate(unit.dazzled ? 56 : 21, 20);
     circle(ctx, 18);
   } else {
-    ctx.translate(23, 23);
+    ctx.translate(unit.dazzled ? 56 : 23, 23);
     if (unit.facing === "up") ctx.scale(.78, .78);
     circle(ctx, 28);
   }

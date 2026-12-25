@@ -44,7 +44,7 @@ export function confirmAction(state: BattleState, focus: ActionFocus): Result {
     const preview = previewArea(state, state.selectedUnitId, focus.actionId, focus.centre, focus.follow, focus.landing);
     if (!preview) return idle;
     const standing = preview.skill.channel && !focus.ask && state.units.find(u =>
-      canTarget(preview.user, u) && sameTile(u, focus.centre!));
+      !preview.user.blinded && canTarget(preview.user, u) && sameTile(u, focus.centre!));
     if (standing) return { ...idle, focus: { ...focus, ask: standing.id } };
     return { ...idle, state: preview.result, focus: null };
   }

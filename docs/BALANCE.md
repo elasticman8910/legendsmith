@@ -141,11 +141,12 @@ Some classes get an extra button beside Wait. These are not abilities and have n
 - At 19 Judgment Strike spends the entire store as power for one non-elemental magic hit against Resistance. It needs at least 1 stored. Sword contact is melee at range 1 and staff contact is ranged at range 2. Cooldown 1. Against Resistance 14, stores of 41, 62 and 83 deal 27, 48 and 69.
 - Each HP restored by Mend or Devotion (including a vigil revival) adds one to the store. Items give no credit. Each point of damage prevented by the Paladin's own Raise Shield or its Aegis on either covered unit also adds one. Compare each protection separately with the same hit without it.
 - Cap each gain at current Defense plus Resistance, including the best active bonus per stat and Sunder. A level-20 Guard-born Paladin with 25 Defense and 16 Resistance can store 41, or 83 while its +21 Aegis applies. Keep everything already stored when the cap drops. Only using Judgment Strike (even if stopped) or falling empties it.
-- **Battlemage, level 16.** Arcane Edge alternates spells and weapon hits. Sword or staff attacks and Sweep prime the next spell. Flame Cross and Spellstrike Fire prime the next weapon hit. Sword Spellstrike does both. Read both marks before the action and set new ones only after it resolves, even if stopped. A mark adds 25 percentage points to every hit of that kind, including friendly fire, and waits until used or the caster falls.
+- **Battlemage, level 16.** Arcane Edge alternates spells and weapon hits. Sword or staff attacks and Sweep prime the next spell. Lightning Bolt, Flame Cross and Spellstrike Fire prime the next weapon hit. Sword Spellstrike does both. Read both marks before the action and set new ones only after it resolves, even if stopped. A mark adds 25 percentage points to every hit of that kind, including friendly fire, and waits until used or the caster falls.
+- **Battlemage, level 19.** Lightning Bolt sends Lightning through three squares in one cardinal direction with either weapon. Cooldown 1. It uses the spell mark of Arcane Edge.
 - **Trickster, level 16.** Chill Step adds one chill per pass through a standing enemy, including a hidden one. After Ice Illusion or on emerging from Stealth, a drawn route spends Move on every step, including the return path. Two passes through one enemy can leave it Frostbound. Held squares still stop movement.
 - **Trickster, level 19.** Frost Shards uses the Archmage's countdown and has cooldown 2. Aim at a unit or tile within 4 with a staff or an orthogonal neighbour otherwise. The centre and two diagonals beyond it take 75% of a normal magic hit and gain one chill each, including allies. The direction stays fixed at cast time.
 - **Sage.** Purify at 16 links healing and dispelling. Cleansing Fire at 19 burns enemies and cleanses allies.
-- **Summoner.** Tether at 16 heals the owner. At 19 the two creatures learn Detonate and Frost Nova.
+- **Summoner.** Tether at 16 heals the owner. At 19 Fire learns Detonate and Ice learns Frost Nova. Lightning keeps Arc alone.
 - Other level 16 and 19 grants are unavailable. Level 25 stays locked.
 - **Hybrids cross over.** A pair of stats gives the same promoted class whichever starter the unit began as (15 possible pairs). A unit keeps the skills from its starter tree and gains the promoted class's tree. Hybrids are balanced classes with modest abilities.
 - The Director wants to design all of the promoted classes.
@@ -180,7 +181,7 @@ Rejected along the way: a push on the axe (it moved to Shield Bash), and two ear
 | Attack + Magic | Battlemage | **Spellstrike** hits a line with Fire. A sword adds a charge and one physical hit. | Level 10. Fighter needs Attack 33 and Magic 28. Mage needs Magic 33 and Attack 28. |
 | Speed + Magic | Trickster | **Ice Illusion** leaves a decoy and ices the next ordinary attack. | Level 10. Scout needs Speed 16 and Magic 28. Mage needs Magic 33 and Speed 11. |
 | Magic + Resistance | Sage | **Dispel** clears harmful effects on allies, helpful effects on enemies and ice illusions. | Level 10. Mage needs Magic 33 and Resistance 11. Acolyte needs Resistance 16 and Magic 28. |
-| Magic + HP | Summoner | **Summon** spends half maximum HP to bind a Fire or Ice creature. | Level 10. Mage needs Magic 33 and HP 88. Monk needs HP 155 and Magic 28. |
+| Magic + HP | Summoner | **Summon** spends half maximum HP to bind a Fire, Ice or Lightning creature. | Level 10. Mage needs Magic 33 and HP 88. Monk needs HP 155 and Magic 28. |
 
 Variants follow the same requirements. The two-stat focus for a pair meets both thresholds at level 10. Promotion itself keeps base stats, weapon and starting skills. Reached stat steps apply separately. A Fighter keeps Sweep, a Monk keeps Recovery, an Acolyte keeps Mend, a Mage keeps Flame Cross and only a Guard keeps Shield Bash and the Raise Shield choice. Expiring a shield or Confront never skips Recovery or a Stealth reveal.
 
@@ -192,18 +193,19 @@ Aegis and Elemental Shield use the action with cooldown 1. A Guard starter may s
 
 ### Summoner
 
-The player can summon one creature of each element. Each costs an action and half maximum HP, rounded half up, and must leave at least 1 HP. No cooldown. A level 10 Mage with Magic and HP focus pays 44 of 88 HP. A Monk pays 79 of 158. The new body starts at that price in HP and can move and attack immediately. Against Resistance 10 the two examples deal 23 and 18 damage respectively.
+The owner can have up to two creatures, each of a different element. Creature form uses one place. Each costs an action and half maximum HP, rounded half up, and must leave at least 1 HP. No cooldown. A level 10 Mage with Magic and HP focus pays 44 of 88 HP. A Monk pays 79 of 158. The new body starts at that price in HP and can move and attack immediately. Against Resistance 10 the two examples deal 23 and 18 damage respectively.
 
-Creatures copy the owner’s own Defense and Resistance before temporary bonuses or cuts, plus Speed and equipped Move. Effects applied to a creature afterwards work normally. Their single-target ranged attacks use the owner’s current Magic at range 2, with ordinary second hits. Fire Melts and Ice adds no stacks. They can be healed. Each can move and take one action within the shared turn. The group counts once for countdown spells. A creature must finish its move within three steps of its owner. Check for separation only at group completion, allowing time to recover after a push or a Summoner move.
+Creatures copy the owner’s own Defense and Resistance before temporary bonuses or cuts, plus Speed and equipped Move. Effects applied to a creature afterwards work normally. Their single-target ranged attacks use the owner’s current Magic at range 2, with ordinary second hits. Fire Melts, Ice adds no stacks and Lightning Conducts without applying Dazzled. They can be healed. Each can move and take one action within the shared turn. The group counts once for countdown spells. A creature must finish its move within three steps of its owner. Check for separation only at group completion, allowing time to recover after a push or a Summoner move.
 
-A creature can spend its action on a spell with no cooldown. For Flare and Ice Spike the owner pays 10% of maximum HP, rounded half up, and must have more than that amount. Payment happens before friendly fire. The creature uses its own ability to act and the owner’s current Magic. Both spells hit allies, skip the caster and count as ranged against Elemental Shield.
+A creature can spend its action on a spell with no cooldown. For Flare, Ice Spike and Arc the owner pays 10% of maximum HP, rounded half up, and must have more than that amount. Payment happens before friendly fire. The creature uses its own ability to act and the owner’s current Magic. All three spells hit allies, skip the caster and count as ranged against Elemental Shield.
 
 - Flare hits the four orthogonal neighbours for full magic damage and Melts chill.
+- Arc uses the same Lightning line as Lightning Bolt.
 - Ice Spike hits one square ahead and both squares one step farther and one to either side. It deals 75% of each normal magic hit, rounded half up. Each unstopped hit adds one chill stack.
 
 At level 16, Tether restores 5% of maximum HP for each living bound creature, including the owner’s own creature form. At the start of the owner’s phase, count them together, round half up once and cap at maximum HP before Recovery heals. Silence has no effect. A downed owner receives nothing.
 
-At level 19 each element adds a second spell to the creature and the matching form. These use the same action and payment rules at 20% of the owner's maximum HP.
+At level 19 Fire and Ice each add a second spell to the creature and the matching form. These use the same action and payment rules at 20% of the owner's maximum HP.
 
 - Detonate immediately deals a full Fire magic hit to every other standing unit within two orthogonal steps, including allies and the owner. Melt applies. Then the caster vanishes, freeing its slot. A caster in creature form goes down and loses its companion.
 - Frost Nova adds two chill stacks to every standing enemy on the eight surrounding tiles, capped at three. It deals no damage and leaves allies alone.
@@ -353,3 +355,13 @@ The eight older battles still run on the old stat lines and are untouched. They 
 - A shielded Guard takes 4 a turn from a Scout and 5 from a Fighter through its front, 8 and 10 from the side, and 16 from a Mage anywhere.
 - With Sweep in, The Proving Ground is an idle loss on turn 5 and the tested win takes 9 turns.
 - The Director has not yet given impressions of how the new numbers feel.
+
+## Lightning and creature immunity
+
+Lightning Bolt and Arc are instant ranged spells. They pass through units, hitting friends and foes for 75% of an ordinary magic hit, rounded half up. Each damaged unit becomes Dazzled. An Elemental Shield stops the hit on its holder.
+
+- Dazzled restricts aimed attacks, skills and items to orthogonal neighbours. Legal self targets and centred actions remain available. Lines reach one square, Flame Cross uses its short form and other areas retain their shape. Movement and channels already in progress continue normally.
+- Dazzled starts at one turn. Repeat applications do not stack. Ice hits set the count to two, even without adding chill. Each completed turn subtracts one.
+- Fire damage while Dazzled also causes Blinded, alongside any Melt. Until the unit finishes its turn it cannot attack or aim damaging skills at units. Tile, direction, support, item and stance choices remain. Ice never extends Blinded. Removing Dazzled clears Blinded. Both are harmful.
+- Conduct resolves nearest first for each Lightning hit. A target with N chill keeps its stacks. Each standing orthogonal neighbour of either side below N gains one. Later hits see earlier gains. A blocked or immune hit cannot Conduct.
+- Creatures and owners in form ignore their own element. Ice also prevents all new chill, Lightning prevents Dazzled and Blinded. Iced daggers still deal physical damage to Ice creatures. Immunity leaves other targets and illusion removal unchanged.

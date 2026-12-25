@@ -104,9 +104,9 @@ Use the promoted name throughout formation and battle, including the Enemy prefi
 
 ## Summoner and creatures
 
-Choose Skills → Summon, then Fire or Ice. Only elements this caster has free appear. At capacity show “Both creatures summoned”. If the caster can pay but is surrounded show “No free square”. Tap a marked orthogonal neighbour to preview the cost, resulting HP and creature HP. A fresh double tap only previews. Confirm or double tap the previewed square to spend the action. Undo cannot refund it.
+Choose Skills → Summon, then Fire, Ice or Lightning. The limit remains two different creatures including form. Only elements this caster has free appear. At capacity show “Both creatures summoned”. If the caster can pay but is surrounded show “No free square”. Tap a marked orthogonal neighbour to preview the cost, resulting HP and creature HP. A fresh double tap only previews. Confirm or double tap the previewed square to spend the action. Undo cannot refund it.
 
-A round blue piece shows a flame or snowflake and an HP bar. Select it to see its owner, stats, element, range and leash. Select the Summoner to see each living creature’s HP. Both show the same mint three-step leash. A move that would leave a creature outside opens a warning for each affected creature with Move and Cancel. The creature can still return before the group finishes.
+A round blue piece shows a flame, snowflake or yellow lightning bolt and an HP bar. Select it to see its owner, stats, element, range and leash. Select the Summoner to see each living creature’s HP. Both show the same mint three-step leash. A move that would leave a creature outside opens a warning for each affected creature with Move and Cancel. The creature can still return before the group finishes.
 
 Skills → Flare opens the four-neighbour preview immediately. For Ice Spike, tap one orthogonal neighbour to preview that direction and the two squares diagonally beyond it. Show the owner’s HP before and after paying, the friendly-fire warning when needed, and one HP bar per target. If the owner also gets hit, its bar starts after payment. Show “Summoner needs more than N HP” when the cost would exhaust it.
 
@@ -114,7 +114,7 @@ At or below half maximum HP rounded up, Skills → Summon offers creature form f
 
 From level 16 the owner’s panel includes “Tether · +5% per creature”, including in creature form. Show actual healing in Latest, for example “Tether: Summoner +14”.
 
-From level 19 show a second spell in each creature’s Skills list and in the corresponding form. Both open a centred preview with the 20% cost and the owner’s HP before and after payment. Detonate highlights the radius of two, lists each victim’s damage and warns about allies. Show “The creature will be destroyed” or, in form, “The Summoner will be downed”. Frost Nova highlights the eight surrounding squares and shows only enemies with the resulting Frostbound or Frozen status. Use the usual Confirm and Cancel controls.
+From level 19 show a second spell for Fire and Ice creatures and their corresponding forms. Lightning keeps Arc only. Both open a centred preview with the 20% cost and the owner’s HP before and after payment. Detonate highlights the radius of two, lists each victim’s damage and warns about allies. Show “The creature will be destroyed” or, in form, “The Summoner will be downed”. Frost Nova highlights the eight surrounding squares and shows only enemies with the resulting Frostbound or Frozen status. Use the usual Confirm and Cancel controls.
 
 Switch between unfinished bodies by tapping them. Other unfinished allies dim until the group finishes. Wait ends just the selected body. End turn finishes all remaining bodies. Creatures may attack or use their skill on arrival. They cannot use items. Latest names the creature and HP on summoning and gives the reason when it vanishes.
 
@@ -142,6 +142,12 @@ Choose Skills → Ice Illusion → Confirm. The Trickster stays visible. Show th
 - A snowflake and “Iced weapon · Next attack” identify an iced weapon. Show physical and magic damage separately on each dagger hit. Both magic amounts are halved and rounded before Stealth. Scale and round the second by Speed before halving. Omit it when it rounds to zero and keep the physical amount. For example, show 9 physical + 9 magic followed by 6 physical + 6 magic, with 30 damage overall. Latest reports both strikes. Show “+1 Chill” for each staff hit that will land and the resulting status for a survivor. A stopped hit adds nothing.
 - Show one to three ice pips and the matching line “Chilled · Move halved”, “Frostbound · Cannot move” or “Frozen · Cannot move or act”. Movement and Reach reflect the reduced allowance, including entry onto ice partway through a path. Disable a Frozen unit’s actions. End turn still passes its turn and advances pending spells.
 - Show “Melt +50%”, “Melt +100%” or “Melt +150%” on the affected hit row, including damage back from Elemental Shield. Use the same HP result as the confirmed action.
+
+## Lightning and sight
+
+Choose Lightning Bolt on a level 19 Battlemage or Arc on a Lightning creature or form. Select an orthogonal neighbour to preview the yellow line of up to three squares. Show the usual HP rows, friendly-fire warning and Arc payment. The rows and Latest name Dazzles, Blinds and Conduct gains such as “Conduct: Enemy Guard +1”. Use “Immune” instead of damage for a matching creature or form. For partial immunity show the surviving damage and label the immune component.
+
+Show a yellow four-point spark and a white slashed eye on separate dark discs at the top corners. Leave space for countdown and chill marks. The sheet says “Dazzled · adjacent squares only”, adding “· 2 turns” after Ice, and “Blinded · cannot aim at units” while blind. Limit highlights to legal adjacent or self targets. Disable prohibited actions with “Blinded”. A blinded caster aiming a countdown at an occupied square uses the ground without a follow prompt.
 
 ## Battlemage and Spellstrike
 
