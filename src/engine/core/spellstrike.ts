@@ -27,10 +27,11 @@ export type PathPlan = {
 export function pathPlan(state: BattleState, user: BattleUnit, skill: Skill, aim: Tile, choice?: Tile): PathPlan | null {
   if (skill.area?.shape !== "path" || !Number.isInteger(aim.column) || !Number.isInteger(aim.row) ||
       aim.column < 0 || aim.row < 0 || aim.column >= GRID.columns || aim.row >= GRID.rows) return null;
+  if (user.dazzled && distance(user, aim) !== 1) return null;
   const tiles = ray(user, aim, skill.range);
   if (!tiles.length) return null;
   if (user.weapon?.id !== skill.area.charge_weapon) return { tiles, choices: [] };
-  if (user.pinned) return null;
+  if (user.pinned || user.blinded) return null;
   const target = state.units.find(u => u.faction !== user.faction && canTarget(user, u) && distance(u, aim) === 0);
   if (!target) return null;
   const choices = neighbors(target).filter(t => stepAccess(state, user, t) === "stop")

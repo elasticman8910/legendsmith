@@ -86,7 +86,7 @@ export function feedbackSince(previous: BattleState, state: BattleState,
       for (const hit of event.type === "cast" ? event.hits : [event]) {
         const unit = state.units.find(u => u.id === hit.targetId)!;
         if (hit.healed) pops.push({ unit, amount: hit.healed, delay: 0 });
-        if (!hit.cleansed && !hit.statusOnly) pops.push({ unit, amount: -hit.damage, delay: 0 });
+        if (!hit.immune && !hit.cleansed && !hit.statusOnly) pops.push({ unit, amount: -hit.damage, delay: 0 });
         if (hit.burn) {
           const id = event.type === "attack" ? event.attackerId : event.casterId;
           pops.push({ unit: state.units.find(u => u.id === id)!, amount: -hit.burn, delay: 0 });

@@ -110,7 +110,7 @@ export class Playback {
               if (Number(pop.delay >= 250) === index) view.numbers(pops, i);
             });
             await Promise.all([
-              index || !event.stopped ? view.hurt(target, hp) : undefined,
+              index || (!event.immune && !event.stopped) ? view.hurt(target, hp) : undefined,
               !index && event.burn ? view.hurt(user, user.hp) : undefined,
             ]);
           });

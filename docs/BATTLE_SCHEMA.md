@@ -314,7 +314,7 @@ or they will drift apart.
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` (1.12) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.2) — unique id, name, single-line description, range and a heal, revive or dispel effect. No current item dispels directly. All four items have range one. Healing Tonic uses `{"type":"heal","fraction":0.3}`. A heal fraction must be positive and at most one. Multiply by target maximum HP, round halves up and cap at full HP. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.25) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon and creature spells omit cooldown. Optional `element` accepts `"fire"` or `"ice"`. Flame Cross, both Firestorms, Flare, Detonate, Cleansing Fire and Spellstrike deal Fire. Ice Spike and Frost Shards deal Ice. Ice Illusion grants the ice attack for the equipped weapon.
+- `data/skills_registry.json` (1.26) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon and creature spells omit cooldown. Optional `element` accepts `"fire"`, `"ice"` or `"lightning"`. Flame Cross, both Firestorms, Flare, Detonate, Cleansing Fire and Spellstrike deal Fire. Ice Spike and Frost Shards deal Ice. Ice Illusion grants the ice attack for the equipped weapon.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -458,18 +458,19 @@ Weapons and damaging skills declare `contact`. A staff, spells and arrow skills 
 
 ### Summoner and creatures
 
-Summon uses `{"type":"summon","elements":["fire","ice"],"cost":0.5,"leash":3,"attack_range":2}`. It takes the action, needs no gear and has no cooldown entry. Round the cost half up and require current HP strictly above it. The preview and cast share the same result. Only a free orthogonal neighbour and an element absent from this caster’s living creatures are valid.
+Summon uses `{"type":"summon","elements":["fire","ice","lightning"],"cost":0.5,"leash":3,"attack_range":2}`. It takes the action, needs no gear and has no cooldown entry. Round the cost half up and require current HP strictly above it. The preview and cast share the same result. At most two creatures can be active, including form. Only a free orthogonal neighbour and an element absent from this caster’s living creatures are valid.
 
-The battle adds a fresh unit with a unique ID and a `creature` bond containing `ownerId`, `element` and `leash`. It starts facing the owner with HP and maximum HP equal to the price, copies Defense and Resistance before temporary effects, Speed (including exact Speed) and equipped Move, and reads the owner’s Magic on each ranged attack. Fire can Melt. Ordinary Ice attacks add no chill. Normal interception, shields, second hits, friendly fire, healing, movement and targeting apply. It has no level, down count, inventory, equipment or independent progression.
+The battle adds a fresh unit with a unique ID and a `creature` bond containing `ownerId`, `element` and `leash`. It starts facing the owner with HP and maximum HP equal to the price, copies Defense and Resistance before temporary effects, Speed (including exact Speed) and equipped Move, and reads the owner’s Magic on each ranged attack. Fire can Melt. Ordinary Ice attacks add no chill. Ordinary Lightning attacks Conduct on each landing hit without Dazzling. Normal interception, shields, second hits, friendly fire, healing, movement and targeting apply. It has no level, down count, inventory, equipment or independent progression.
 
 Each element maps to exactly one starting ranged magic skill with `summoner_cost: 0.1`. Check the acting body’s status, then require its owner’s current HP to exceed the rounded half-up cost based on maximum HP. Subtract the cost at confirmation before simultaneous hits. The preview uses the same calculation. An owner’s Silence or chill cannot disable a separate creature’s spell.
 
 - Flare uses `shape: "adjacent"` centred on the user. All four orthogonal neighbours take full magic damage, including Melt where applicable.
-- Ice Spike uses `shape: "spike"` aimed at an orthogonal neighbour. Turn toward that tile and hit it and the two flanking tiles one row farther in that direction, clipped at the board edge. Apply `multiplier: 0.75` after Resistance and the floor, rounding half up. Apply `chill: 1` only on contact. Both spells allow friendly fire and exclude the acting body.
+- Ice Spike uses `shape: "spike"` aimed at an orthogonal neighbour. Turn toward that tile and hit it and the two flanking tiles one row farther in that direction, clipped at the board edge. Apply `multiplier: 0.75` after Resistance and the floor, rounding half up. Apply `chill: 1` only on contact.
+- Arc uses the same three-tile line as Lightning Bolt. All three spells allow friendly fire and exclude the acting body.
 
 At the owner's phase start, `tether` with `fraction: 0.05` counts living bound bodies plus the owner's form. Multiply maximum HP by this combined share, round half up and cap at missing HP. Resolve before Recovery, even in Silence. Skip fallen owners. A positive heal logs a `tether` event with turn, unit ID and HP gained.
 
-Level 19 spells use `summoner_cost: 0.2` and centre on the caster. Detonate uses a radius of two, Fire magic and `sacrifice: true`. Pay first, resolve simultaneous hits on everyone else, then remove the caster under its normal fall rules. Check the group turn with the remaining bodies. Frost Nova uses `shape: "square"` around the centre and `{"type":"chill","stacks":2}`. Apply to standing enemies only, capped at Frozen. These status-only rows never count as damage.
+Only Fire and Ice gain level 19 creature spells. These spells use `summoner_cost: 0.2` and centre on the caster. Detonate uses a radius of two, Fire magic and `sacrifice: true`. Pay first, resolve simultaneous hits on everyone else, then remove the caster under its normal fall rules. Check the group turn with the remaining bodies. Frost Nova uses `shape: "square"` around the centre and `{"type":"chill","stacks":2}`. Apply to standing enemies only, capped at Frozen. These status-only rows never count as damage.
 
 At or below the summon cost the action sets `form` on the owner instead of adding a body. It needs an unused element but no free tile. It spends no HP. The member keeps identity, health, defenses, movement, statuses, inventory and down count. Replace its attack with the creature’s ranged magic attack and its skills with the matching spells. Block item use. Keep the original kit in `form` for restoration on falling. The owner still anchors the leash and counts for defeat. Neither Dispel nor healing ends form. Voluntary exit uses the normal fall and bond checks. The local events `form` and `leave_form` identify the owner, element and turn. No form or spell can be undone.
 
@@ -503,11 +504,21 @@ The Proving Ground stores a Trickster promotion by origin, for example `unit_sco
 - `chill` caps at three. Chilled halves Move rounded down with minimum 1. Frostbound has zero Move. Frozen has zero Move and no actions. Falling or completing the turn clears all stacks. End turn completes skipped units in order. They remain standing for channel countdowns, including the caster deadline.
 - Melt increases the first landed Fire component by 50% per stack, rounds halves up and clears the stacks. Apply channel vulnerability afterwards. This includes friendly hits, Elemental Shield retaliation and Fire charges. A stopped Fire component cannot melt. Attack feedback can carry `iceDamage`, `secondIceDamage`, `chillHits`, `melt` and `burnMelt` for the affected hits.
 
+### Lightning and immunity
+
+`dazzled` holds one or two remaining unit turns. Damaging Lightning spells set a missing count to one. Ice hits set an existing count to two. Fire damage, including charge and shield retaliation, sets `blinded` on a Dazzled victim. Each completion clears Blinded and decrements Dazzled. Both clear on falling or removal of harmful effects.
+
+Dazzled limits aim to a cardinal neighbour, preserving permitted self actions. Use the short staff-dependent area, clip line attacks to one tile and keep full self-centred areas. Blinded blocks ordinary attacks, unit-targeted damage, sword charges and new unit-following casts. Existing channels retain their targets.
+
+An impact can report `dazzles`, `blinds`, `burnBlinds`, `extendsDazzle` and `conduct` gains. Each landed Lightning hit spreads one chill from a chilled target to every standing orthogonal neighbour with fewer stacks. Plan nearest first using the updated stacks. The source keeps its stacks.
+
+Compare incoming elements with the creature bond or current form before consuming a shield or applying any hit effects. Report `immune` for a whole hit, `immuneIce` or `immuneFire` for a prevented bonus. Other damage components and illusion removal proceed. Ice prevents new chill from any source. Lightning prevents Dazzled and Blinded. Other elements have ordinary effectiveness.
+
 ### Battlemage and Spellstrike
 
-At level 16, `arcane_edge` keeps independent `weapon` and `spell` marks on the Battlemage. Ordinary attacks with either weapon, Sweep and the sword part of Spellstrike use the weapon mark. Flame Cross and either Spellstrike's Fire use the spell mark. Each adds 0.25 to other damage bonuses before rounding on every affected hit, including a second hit, allies and all area targets.
+At level 16, `arcane_edge` keeps independent `weapon` and `spell` marks on the Battlemage. Ordinary attacks with either weapon, Sweep and the sword part of Spellstrike use the weapon mark. Lightning Bolt, Flame Cross and either Spellstrike's Fire use the spell mark. Each adds 0.25 to other damage bonuses before rounding on every affected hit, including a second hit, allies and all area targets.
 
-Spend the applicable marks from the start of the action. On resolution, even with zero damage, weapon actions prime spell and spell actions prime weapon. Sword Spellstrike primes both for the next action. Marks persist through movement, items, stances and Wait. Falling clears both. Level 19 has no grant.
+Spend the applicable marks from the start of the action. On resolution, even with zero damage, weapon actions prime spell and spell actions prime weapon. Sword Spellstrike primes both for the next action. Marks persist through movement, items, stances and Wait. Falling clears both. Level 19 grants `lightning_bolt` to both origins.
 
 Only allies in The Proving Ground can choose Battlemage. Spellstrike (`spellstrike`) is instant ranged magic with power 0, range 4, cooldown 1 and area `{"shape":"path","charge_weapon":"sword"}`. The caster spends its action and cannot undo it. There is no Speed hit.
 
@@ -539,6 +550,7 @@ Both skills target the user and spend its action. At each own phase start apply 
 A damage skill may add one of these strict `area` objects alongside its `effect`.
 
 - `{"shape":"front"}` requires an instant skill at range 1. Aim at an on-board orthogonal neighbour. Turn toward it and hit the three front tiles, including hidden units. Fighter and Speed Fighter use `sweep` with physical fraction 0.75 and cooldown 0, ready again next turn.
+- `{"shape":"line","size":3}` aims at a cardinal neighbour (range 1) and extends to three tiles, clipped at the edge. `lightning_bolt` (cooldown 1) and `arc` (10% owner HP, no cooldown) use ranged Lightning magic with multiplier 0.75.
 - `{"shape":"path","charge_weapon":"sword"}` requires instant ranged magic. See Battlemage and Spellstrike above.
 - `{"shape":"cross"}` covers the centre and the four orthogonal neighbours. Flame Cross sets `"staff_reach":true` inside this object. A staff keeps the full range of 4. With another equipped weapon, require an orthogonally adjacent centre and omit the caster’s square from both the preview and the resolved area. The spell remains ranged.
 - `{"shape":"radius","size":2}` covers tiles whose column and row distances sum to at most two (13 tiles away from edges, including the centre). Size is a positive integer.
@@ -567,7 +579,7 @@ A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a
 
 ### Skill presentation
 
-The 1.25 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
+The 1.26 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
 
 For an example, add this object to the registry’s `skills` array to define a single-target magic skill using the existing damage and targeting rules. Give its id to a unit in the roster to make it available. The scene finds the skill by the event name among that unit’s skills, so give it a distinct name within the unit’s list.
 

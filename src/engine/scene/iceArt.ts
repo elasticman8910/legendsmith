@@ -21,7 +21,7 @@ export function iceMarks(ctx: Context, unit: BattleUnit) {
   if (unit.chill) {
     const x = unit.facing === "left" ? 107 : 13;
     for (let i = 0; i < unit.chill; i++) {
-      if (unit.channel) crystal(ctx, x, 46 + i * 19, 9);
+      if (unit.channel || unit.dazzled) crystal(ctx, x, 46 + i * 19, 9);
       else crystal(ctx, x, 19 + i * 29, 13);
     }
   }

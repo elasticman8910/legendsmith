@@ -1,8 +1,9 @@
+import { elementNames } from "../src/engine/core/creatures";
 import { itemsById } from "../src/translate/itemRegistry";
 import { mendText, pushText, channelText, silenceText, castText, skillText, label, objectName, shot } from "../src/translate/battleWords";
 import type { BattleState } from "../src/engine/core/battleState";
 
-export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: string; name: string }[] }) {
+function eventText(state: Pick<BattleState, "log"> & { units: { id: string; name: string }[] }) {
   // The outcome has its own heading. Show the action that caused it.
   const event = state.log.at(state.log.at(-1)?.type === "outcome" ? -2 : -1);
   if (!event || event.type === "outcome") return null;
@@ -30,10 +31,10 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
   if (event.type === "revive" && event.skill === "Devotion") {
     return "Devotion: " + name(event.targetId) + " revived with " + event.hpAfter + " HP";
   }
-  if (event.type === "form") return name(event.unitId) + " entered " + (event.element === "fire" ? "Fire" : "Ice") + " form";
+  if (event.type === "form") return name(event.unitId) + " entered " + elementNames[event.element] + " form";
   if (event.type === "leave_form") return name(event.unitId) + " left creature form and went down";
   if (event.type === "summon") {
-    const creature = name(event.creatureId);
+    const creature = state.units.find(u => u.id === event.creatureId)!.name;
     return name(event.unitId) + " summoned " + (creature.startsWith("Ice") ? "an " : "a ") + creature + " (" + event.hp + " HP)";
   }
   if (event.type === "vanish") return name(event.unitId) + " vanished (" + event.reason + ")";
@@ -170,4 +171,28 @@ export function latestEvent(state: Pick<BattleState, "log"> & { units: { id: str
   }
   if (event.defeated) return `${subject} defeated ${target}`;
   return `${subject} hit ${target} for ${event.damage} (${event.targetHpAfter} HP left)`;
+}
+
+export function latestEvent(state: Parameters<typeof eventText>[0]) {
+  const text = eventText(state);
+  const event = state.log.findLast(e => e.type !== "outcome" && e.type !== "died" && e.type !== "fled");
+  if (!text || !event || (event.type !== "attack" && event.type !== "cast")) return text;
+  const hits = event.type === "cast" ? event.hits : [event];
+  const notes = new Set<string>();
+  const conducted = new Map<string, { name: string; amount: number }>();
+  for (const hit of hits) {
+    const name = state.units.find(u => u.id === hit.targetId)?.name;
+    if (hit.immune || hit.immuneIce || hit.immuneFire) notes.add(name + " · Immune");
+    if (hit.dazzles) notes.add("Dazzles " + name);
+    if (hit.blinds) notes.add("Blinds " + name);
+    if (hit.burnBlinds) notes.add("Blinds " + state.units.find(u =>
+      u.id === (event.type === "cast" ? event.casterId : event.attackerId))?.name);
+    if (hit.extendsDazzle) notes.add(name + " Dazzled · 2 turns");
+    for (const gain of hit.conduct ?? []) {
+      const total = conducted.get(gain.targetId)?.amount ?? 0;
+      conducted.set(gain.targetId, { name: gain.name, amount: total + gain.amount });
+    }
+  }
+  for (const gain of conducted.values()) notes.add("Conduct: " + gain.name + " +" + gain.amount);
+  return [text, ...notes].join(" · ");
 }

@@ -111,7 +111,7 @@ test("two double taps preview then commit with the selected element", () => {
 test("no repeated element or third body even after healing", () => {
   let s = selectUnit(round(cast()), "mage");
   get(s,"mage").hp = 88;
-  expect(summonOptions(s,get(s,"mage"),skill)?.elements).toEqual(["ice"]);
+  expect(summonOptions(s,get(s,"mage"),skill)?.elements).toEqual(["ice", "lightning"]);
   expect(previewSummon(s,"fire",at(3))).toBeNull();
   s = selectUnit(round(previewSummon(s,"ice",at(3))!.result), "mage");
   get(s,"mage").hp = 88;

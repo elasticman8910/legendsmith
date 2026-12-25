@@ -42,7 +42,7 @@ export function primeEdge(user: BattleUnit, action?: Skill | Item) {
   const edge = user.skills.find(s => s.effect.type === "arcane_edge")?.effect;
   if (!user.hp || edge?.type !== "arcane_edge") return {};
   const area = action && "area" in action ? action.area : undefined;
-  const spell = area?.shape === "cross" || area?.shape === "path";
+  const spell = area?.shape === "line" || area?.shape === "cross" || area?.shape === "path";
   const weapon = !action || area?.shape === "front" ||
     (area?.shape === "path" && area.charge_weapon === user.weapon?.id);
   if (!spell && !weapon) return {};

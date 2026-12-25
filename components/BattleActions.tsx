@@ -47,8 +47,8 @@ export function BattleActions({ state, selected, sheet, canAttack, setFocus, app
   const waitChoice = selected && hasWaitChoice(selected);
   return (
     <div className="actions battle-actions" inert={sheet}>
-      <button className={!sheet && canAttack ? "primary" : ""} disabled={!canAttack || selected?.chill === 3} onClick={() => setFocus({ kind: "attack", id: null })}>
-        <Icon name="attack" />Attack
+      <button className={!sheet && canAttack ? "primary" : ""} disabled={!canAttack || selected?.blinded || selected?.chill === 3} onClick={() => setFocus({ kind: "attack", id: null })}>
+        <Icon name="attack" />{selected?.blinded ? "Blinded" : "Attack"}
       </button>
       <button disabled={locked || !hasSkills || !!selected.silencePhases || !!selected.channel} onClick={() => setFocus({ kind: "skills", id: null })}>
         <Icon name="skills" />Skills

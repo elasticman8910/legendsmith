@@ -13,8 +13,8 @@ export function HitRow({ preview, rule, own, path }: { preview: Hit; rule: Defea
   const { hit, targetHpAfter: hp, damage, secondDamage } = preview;
   const gain = hp - hit.hp;
   const daggerTotal = damage + (preview.iceDamage ?? 0) + (secondDamage ?? 0) + (preview.secondIceDamage ?? 0);
-  const change = damage || preview.stopped ? (damage ? "−" + damage : "0") + (secondDamage ? " −" + secondDamage : "")
-    : gain ? "+" + gain : "0";
+  const first = preview.immune ? "Immune" : damage ? "−" + damage : "0";
+  const change = gain > 0 ? "+" + gain : first + (secondDamage ? " −" + secondDamage : "");
   const width = (amount: number) => amount / hit.maxHp * 100 + "%";
   return <div className="hit-row">
     <Badge unit={hit} />
@@ -32,8 +32,14 @@ export function HitRow({ preview, rule, own, path }: { preview: Hit; rule: Defea
       {preview.swordEdge && <div className="magic-note">Sword · Arcane Edge +{preview.swordEdge * 100}%</div>}
       {preview.retaliate && <div className="magic-note">Retaliate +{preview.retaliate * 100}%</div>}
       {preview.holdFast && <div className="magic-note">Hold Fast</div>}
-      {path && <div className="magic-note">{damage} Fire{secondDamage && " + " + secondDamage + " sword"}<ShieldNote amount={preview.unshieldedDamage} /></div>}
+      {path && <div className="magic-note">{preview.immune ? "Immune" : damage} Fire{secondDamage && " + " + secondDamage + " sword"}<ShieldNote amount={preview.unshieldedDamage} /></div>}
       {preview.stopped && <div className="magic-note">{path ? "Elemental Shield stops the Fire" : "Shield stops this hit"}</div>}
+      {preview.immuneIce && <div className="ice-note">Ice · Immune</div>}
+      {preview.immuneFire && <div className="magic-note">Fire charge · Immune</div>}
+      {preview.dazzles && <div className="magic-note">Dazzles</div>}
+      {preview.blinds && <div>Blinds</div>}
+      {preview.extendsDazzle && <div>Dazzled · 2 turns</div>}
+      {preview.conduct?.map(g => <div key={g.targetId} className="ice-note">Conduct: {g.name} +{g.amount}</div>)}
       {preview.melt && <div className="magic-note">Melt +{preview.melt}%</div>}
       {preview.iceDamage && <div className="ice-note">{damage} physical + {preview.iceDamage} magic
         {secondDamage && <div>{secondDamage} physical{preview.secondIceDamage && ` + ${preview.secondIceDamage} magic`}</div>}</div>}
@@ -55,6 +61,7 @@ export function BurnRow({ hits, user, rule }: { hits: Hit[]; user: BattleUnit; r
   const hp = hits.reduce((hp, h) => h.burnHeld ? 1 : Math.max(0, hp - (h.burn ?? 0)), user.hp);
   return <div className="burn-preview">
     <b>You take {burn} back</b>
+    {hits.some(h => h.burnBlinds) && <div>Blinds</div>}
     {melt && <div className="magic-note">Melt +{melt}%</div>}
     <HitRow rule={rule} preview={{ hit: user, damage: burn, targetHpAfter: hp, holdFast: hits.find(h => h.burnHeld)?.burnHeld }} />
   </div>;

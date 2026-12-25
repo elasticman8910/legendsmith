@@ -12,6 +12,7 @@ export const supportEffect = z.union([
 const area = z.discriminatedUnion("shape", [
   z.strictObject({ shape: z.literal("path"), charge_weapon: weaponId }),
   z.strictObject({ shape: z.literal("front") }),
+  z.strictObject({ shape: z.literal("line"), size: z.int().positive() }),
   z.strictObject({ shape: z.literal("adjacent") }),
   z.strictObject({ shape: z.literal("square"), staff_reach: z.literal(true).optional() }),
   z.strictObject({ shape: z.literal("spike"), staff_reach: z.literal(true).optional() }),
@@ -19,7 +20,7 @@ const area = z.discriminatedUnion("shape", [
   z.strictObject({ shape: z.literal("radius"), size: z.int().positive() }),
 ]);
 const skill = z.strictObject({
-  element: z.enum(["fire", "ice"]).optional(),
+  element: z.enum(["fire", "ice", "lightning"]).optional(),
   contact: z.enum(["melee", "ranged"]).optional(),
   weapon: weaponId.optional(), // Legacy single-weapon requirement.
   requires: gearList.optional(),
@@ -67,7 +68,7 @@ const skill = z.strictObject({
     z.strictObject({ type: z.literal("aegis"), fraction: z.number().positive().max(1) }),
     z.strictObject({ type: z.literal("dispel") }),
     z.strictObject({
-      type: z.literal("summon"), elements: z.tuple([z.literal("fire"), z.literal("ice")]),
+      type: z.literal("summon"), elements: z.tuple([z.literal("fire"), z.literal("ice"), z.literal("lightning")]),
       cost: z.number().positive().lt(1), leash: amount, attack_range: amount,
     }),
     z.strictObject({ type: z.literal("ice_illusion") }),
@@ -105,11 +106,14 @@ const skill = z.strictObject({
       s.channel && "opponent_turns" in s.channel)), "Cleansing requires a counted Fire square")
   .refine(s => (s.effect.type === "chill") === (s.area?.shape === "square" && !s.area.staff_reach),
     "Chill requires a centred square")
-  .refine(s => !!s.summoner_cost === (!!s.sacrifice || s.effect.type === "chill" ||
+  .refine(s => s.area?.shape !== "line" || (s.range === 1 && !s.channel && s.element === "lightning" &&
+    s.contact === "ranged" && "magic" in s.effect), "Lightning lines use one adjacent direction")
+  .refine(s => s.area?.shape === "line" || !!s.summoner_cost === (!!s.sacrifice || s.effect.type === "chill" ||
     s.area?.shape === "adjacent" || (s.area?.shape === "spike" && !s.area.staff_reach)),
     "Creature spells require a Summoner HP cost")
   .refine(s => !s.summoner_cost || (!s.channel && (s.effect.type === "chill" ? s.element === "ice" && !s.sacrifice :
     s.contact === "ranged" && "magic" in s.effect && (s.sacrifice ? s.area?.shape === "radius" && s.element === "fire"
+      : s.area?.shape === "line" ? s.element === "lightning"
       : s.area?.shape === "adjacent" ? s.element === "fire" : s.element === "ice" && s.range === 1))),
     "Creature spells require the matching element and area")
   .refine(s => (isPassive(s.effect.type) || s.effect.type === "summon" || !!s.summoner_cost) === (s.cooldown === undefined),
@@ -123,18 +127,18 @@ export function isPassive(type: string): type is "purify" | "tether" | "arcane_e
 
 export type Skill = z.infer<typeof skill>;
 export const skillsSchema = z.strictObject({
-  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25"]),
+  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25", "1.26"]),
   skills: z.array(skill).min(1).refine(list => new Set(list.map(s => s.id)).size === list.length,
     "Skill ids must be unique"),
-}).refine(data => !["1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25"].includes(data.schema_version) ||
+}).refine(data => !["1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25", "1.26"].includes(data.schema_version) ||
   data.skills.every(s => s.effect.type !== "damage" || s.contact), "Damage skills need contact");
 
 export function startingSpell(skill: Skill) {
-  return !!skill.summoner_cost && (skill.area?.shape === "spike" || skill.area?.shape === "adjacent");
+  return !!skill.summoner_cost && (skill.area?.shape === "line" || skill.area?.shape === "spike" || skill.area?.shape === "adjacent");
 }
 
-export const skillRegistry = skillsSchema.safeExtend({ schema_version: z.literal("1.25") })
-  .refine(({ skills }) => ["fire", "ice"].every(element =>
+export const skillRegistry = skillsSchema.safeExtend({ schema_version: z.literal("1.26") })
+  .refine(({ skills }) => ["fire", "ice", "lightning"].every(element =>
     skills.filter(s => startingSpell(s) && s.element === element).length === 1),
   "Each creature needs exactly one starting spell").parse(data);
 export const presentations = new Map(skillRegistry.skills.map(s => [s.id, s.presentation ?? fallback]));

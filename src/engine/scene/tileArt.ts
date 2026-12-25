@@ -79,9 +79,9 @@ export function tintTiles(ctx: Context, tiles: Tile[], color: string) {
   }
 }
 
-export function highlightArea(ctx: Context, tiles: Tile[]) {
-  tintTiles(ctx, tiles, "rgba(255,157,60,.42)");
-  ctx.strokeStyle = "#ffb35c";
+export function highlightArea(ctx: Context, tiles: Tile[], lightning = false) {
+  tintTiles(ctx, tiles, lightning ? "rgba(255,226,45,.5)" : "rgba(255,157,60,.42)");
+  ctx.strokeStyle = lightning ? "#fff263" : "#ffb35c";
   ctx.lineWidth = 7;
   for (const tile of tiles) {
     atTile(ctx, tile, () => ctx.strokeRect(5, 5, tileSize - 10, tileSize - 10));

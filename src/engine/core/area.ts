@@ -1,3 +1,4 @@
+import { conduct, immune, reach } from "./elements";
 import { cleanse, purification } from "./purify";
 import { spellPayment } from "./creatures";
 import { breakIllusions, canUseAction } from "./ice";
@@ -14,30 +15,32 @@ import { GRID } from "./placeUnits";
 
 export type Area = NonNullable<Skill["area"]>;
 
-type Origin = Tile & Pick<BattleUnit, "weapon">;
+type Origin = Tile & Pick<BattleUnit, "weapon" | "dazzled">;
 
-function shortCross(area?: Area, weapon?: BattleUnit["weapon"]) {
+function shortCross(area?: Area, weapon?: BattleUnit["weapon"], dazzled?: number) {
   // Legacy casters without a loadout keep the full spell.
-  return area?.shape === "cross" && area.staff_reach && weapon && weapon.id !== "staff";
+  return area?.shape === "cross" && area.staff_reach && (dazzled || (weapon && weapon.id !== "staff"));
 }
 
-export function adjacentAim(area: Area, weapon?: BattleUnit["weapon"]) {
+export function adjacentAim(area: Area, weapon?: BattleUnit["weapon"], dazzled?: number) {
+  if (area.shape === "line" || dazzled) return true;
   if (area.shape === "square") return area.staff_reach && weapon?.id !== "staff";
   if (area.shape === "spike") return !area.staff_reach || weapon?.id !== "staff";
   return area.shape === "front" || shortCross(area, weapon);
 }
 
-export function crossReach(skill: Skill, weapon?: BattleUnit["weapon"]) {
+export function crossReach(skill: Skill, weapon?: BattleUnit["weapon"], dazzled?: number) {
   if (skill.area?.shape !== "cross" || !skill.area.staff_reach || !weapon) return;
-  return shortCross(skill.area, weapon) ? "adjacent squares" : "range " + skill.range;
+  return shortCross(skill.area, weapon, dazzled) ? "adjacent squares" : "range " + skill.range;
 }
 
-export function skillDescription(skill: Skill, weapon?: BattleUnit["weapon"]) {
-  const reach = crossReach(skill, weapon);
+export function skillDescription(skill: Skill, weapon?: BattleUnit["weapon"], dazzled?: number) {
+  const reach = crossReach(skill, weapon, dazzled);
   return reach ? skill.description.replace("range " + skill.range, reach) : skill.description;
 }
 
 export function areaCentres(user: Origin, skill: Skill) {
+  if (user.dazzled && skill.range) return tilesWithin(user, 1).filter(t => distance(user, t) === 1);
   if (skill.area?.shape === "path") {
     return tilesWithin(user, skill.range * 2).filter(t => ray(user, t, skill.range).length);
   }
@@ -49,6 +52,16 @@ export function areaCentres(user: Origin, skill: Skill) {
 }
 
 export function areaTiles(centre: Tile, area: Area, user?: Origin, direction?: Facing) {
+  if (area.shape === "line") {
+    if (!user || distance(user, centre) !== 1) return [];
+    const dx = centre.column - user.column, dy = centre.row - user.row;
+    const tiles: Tile[] = [];
+    for (let i = 1; i <= reach(user, area.size); i++) {
+      const column = user.column + i * dx, row = user.row + i * dy;
+      if (column >= 0 && row >= 0 && column < GRID.columns && row < GRID.rows) tiles.push({ column, row });
+    }
+    return tiles;
+  }
   if (area.shape === "path") return user ? ray(user, centre, Infinity) : [];
   if (area.shape === "square") {
     return tilesWithin(centre, 2).filter(t => Math.abs(t.column - centre.column) <= 1 && Math.abs(t.row - centre.row) <= 1
@@ -71,7 +84,7 @@ export function areaTiles(centre: Tile, area: Area, user?: Origin, direction?: F
     return frontTiles({ column: user.column, row: user.row, facing: faceToward(user, centre) });
   }
   const tiles = tilesWithin(centre, area.shape === "cross" ? 1 : area.size);
-  return user && shortCross(area, user.weapon) ? tiles.filter(t => distance(t, user) !== 0) : tiles;
+  return user && shortCross(area, user.weapon, user.dazzled) ? tiles.filter(t => distance(t, user) !== 0) : tiles;
 }
 
 export function tilesWithin(centre: Tile, range: number) {
@@ -95,10 +108,13 @@ export function areaHits(state: BattleState, user: BattleUnit, skill: Skill, cen
       !(skill.sacrifice && unit.id === user.id) &&
       (unit.faction !== user.faction || skill.cleanse || (state.rules.friendly_fire && effect.type === "damage")))
     .sort((a, b) => a.row - b.row || a.column - b.column);
-  return orderedImpacts(attackSource(state, user), targets, (source, unit) => {
+  if (skill.element === "lightning") targets.sort((a, b) => distance(user, a) - distance(user, b));
+  const hits = orderedImpacts(attackSource(state, user), targets, (source, unit) => {
     if (effect.type === "chill") {
+      if (immune(unit, skill.element)) return { hit: unit, damage: 0, targetHpAfter: unit.hp,
+        defeats: false, friendly: false, immune: true };
       return { hit: unit, damage: 0, targetHpAfter: unit.hp, defeats: false, friendly: false,
-        statusOnly: true, chillHits: effect.stacks };
+        statusOnly: true, chillHits: effect.stacks, ...(unit.dazzled && { extendsDazzle: true as const }) };
     }
     if (skill.cleanse && unit.faction === source.faction) {
       const { cleared, healed } = purification(source, unit, "dispel");
@@ -107,10 +123,12 @@ export function areaHits(state: BattleState, user: BattleUnit, skill: Skill, cen
     }
     const edge = area.shape === "front" ? source.edge?.weapon : source.edge?.spell;
     const hit = skillImpact(source, unit, effect, unit, skill.contact, skill.element, false, edge);
-    if (skill.cleanse) hit.cleared = purification(source, unit, "dispel").cleared;
-    if (skill.chill && !hit.stopped) hit.chillHits = skill.chill;
+    if (skill.cleanse && !hit.immune) hit.cleared = purification(source, unit, "dispel").cleared;
+    if (skill.chill && !hit.stopped && !hit.immune) hit.chillHits = skill.chill;
     return hit;
   });
+  if (skill.element === "lightning") conduct(state, hits);
+  return hits;
 }
 
 export function previewArea(state: BattleState, casterId: string, skillId: string, centre: Tile, follow?: string, landing?: Tile) {
@@ -126,7 +144,7 @@ export function previewArea(state: BattleState, casterId: string, skillId: strin
   const { column, row } = centre;
   if (!Number.isInteger(column) || !Number.isInteger(row) || column < 0 || column >= GRID.columns ||
       row < 0 || row >= GRID.rows || distance(user, centre) > skill.range ||
-      (adjacentAim(skill.area, user.weapon) && distance(user, centre) !== 1)) return null;
+      (skill.range && adjacentAim(skill.area, user.weapon, user.dazzled) && distance(user, centre) !== 1)) return null;
 
   if (skill.channel) {
     const target = follow ? { kind: "unit" as const, unitId: follow } : { kind: "area" as const, centre };
@@ -183,7 +201,7 @@ export function resolveArea(state: BattleState, user: BattleUnit, skill: Skill, 
 
 function affectedUnit(state: BattleState, impact: Impact, casterId: string) {
   const { hit, targetHpAfter } = impact;
-  if (impact.statusOnly) return { ...hit, chill: Math.min(3, (hit.chill ?? 0) + impact.chillHits!) };
+  if (impact.statusOnly) return { ...hit, ...(impact.extendsDazzle && {dazzled: 2 as const}), chill: Math.min(3, (hit.chill ?? 0) + impact.chillHits!) };
   if (impact.cleansed) return { ...cleanse(hit, "harmful"), hp: targetHpAfter };
   const struck = struckUnit(state, impact, casterId);
   return impact.cleared ? cleanse(struck, "helpful") : struck;

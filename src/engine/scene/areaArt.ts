@@ -18,7 +18,7 @@ export function drawAreaAim(ctx: Context, state: BattleState, user: BattleUnit, 
   tintTiles(ctx, targets, "rgba(255,206,118,.24)");
   if (!aim.centre) return;
   const plan = path && pathPlan(state, user, skill, aim.centre, aim.landing);
-  highlightArea(ctx, plan ? plan.tiles : areaTiles(aim.centre, skill.area, user));
+  highlightArea(ctx, plan ? plan.tiles : areaTiles(aim.centre, skill.area, user), skill.element === "lightning");
   if (plan && plan.landing) markLandings(ctx, plan, state, user);
 }
 

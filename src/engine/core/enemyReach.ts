@@ -1,3 +1,4 @@
+import { reach } from "./elements";
 import { areaCentres, areaTiles, tilesWithin } from "./area";
 import { isInBattle, type BattleState, type Tile } from "./battleState";
 import { inspectionArea } from "./boardReach";
@@ -18,11 +19,11 @@ export function enemyReach(state: BattleState): Tile[] {
       // A zero entry is removed at the start of the next enemy phase.
       if (skill.effect.type !== "damage" || unit.cooldowns[skill.id] > 0) continue;
       if (!skill.area) {
-        range = Math.max(range, skill.range);
+        if (!unit.blinded) range = Math.max(range, reach(unit, skill.range));
         continue;
       }
       for (const origin of origins) {
-        const caster = { ...origin, weapon: unit.weapon };
+        const caster = { ...origin, weapon: unit.weapon, dazzled: unit.dazzled };
         for (const centre of areaCentres(caster, skill)) {
           areaTiles(centre, skill.area, caster).forEach(add);
         }

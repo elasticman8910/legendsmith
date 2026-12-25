@@ -1,3 +1,4 @@
+import { immune, reactions, reactionFields } from "./elements";
 import { withPrevention, type Prevention } from "./protection";
 import { holdsFast, retaliate, withoutGuard } from "./treeCombat";
 import { frontTiles, rearTiles } from "./facing";
@@ -101,7 +102,7 @@ export type Impact = ImpactExtras & {
 
 export function extras(hit: ImpactExtras): ImpactExtras {
   const { stopped, burn, fireDamage, melt, burnMelt, iceDamage, secondIceDamage, chillHits } = hit;
-  return { ...(hit.cleansed && { cleansed: true, healed: hit.healed }), ...(hit.cleared && { cleared: hit.cleared }),
+  return { ...reactionFields(hit), ...(hit.cleansed && { cleansed: true, healed: hit.healed }), ...(hit.cleared && { cleared: hit.cleared }),
     ...(hit.statusOnly && { statusOnly: true }), ...(hit.holdFast && { holdFast: true }), ...(hit.burnHeld && { burnHeld: true }),
     ...(stopped && { stopped }), ...(burn && { burn }), ...(fireDamage && { fireDamage }),
     ...(melt && { melt }), ...(burnMelt && { burnMelt }), ...(iceDamage && { iceDamage }),
@@ -125,17 +126,20 @@ function magicHit(source: BattleUnit, target: BattleUnit, bonus = 0, share = 1) 
 // The first Fire component spends all stacks. A stopped hit spends none.
 function firstHit(user: BattleUnit, hit: BattleUnit, damage: number, contact: Skill["contact"], fire = false): Impact {
   const stopped = hit.elementalShield && contact === "ranged";
-  const retaliates = hit.elementalShield && !stopped;
+  const retaliates = hit.elementalShield && !stopped && !immune(user, "fire");
   const burnMelt = retaliates ? (user.chill ?? 0) * 50 : 0;
   const burn = retaliates ? magicHit(hit, user, burnMelt / 100) : undefined;
-  const melt = !stopped && (fire || user.fireCharge) ? (hit.chill ?? 0) * 50 : 0;
-  const fireDamage = user.fireCharge && !stopped ? magicHit(user, hit, fire ? 0 : melt / 100, fireShare) : undefined;
+  const immuneFire = user.fireCharge && !stopped && immune(hit, "fire");
+  const melt = !immuneFire && !stopped && (fire || user.fireCharge) ? (hit.chill ?? 0) * 50 : 0;
+  const fireDamage = user.fireCharge && !stopped && !immuneFire ? magicHit(user, hit, fire ? 0 : melt / 100, fireShare) : undefined;
   if (stopped) damage = 0;
   const remaining = hit.hp - damage - (fireDamage ?? 0);
   const holdFast = holdsFast(hit, remaining);
   const targetHpAfter = holdFast ? 1 : Math.max(0, remaining);
   const bonus = retaliate(user, hit);
   return { hit, damage, targetHpAfter, defeats: !targetHpAfter, friendly: hit.faction === user.faction,
+    ...(burn && user.dazzled && { burnBlinds: true }),
+    ...(immuneFire && { immuneFire: true }),
     ...(bonus && { retaliate: bonus }), ...(holdFast && { holdFast: true }),
     ...(burn && holdsFast(user, user.hp - burn) && { burnHeld: true }),
     ...extras({ stopped, burn, fireDamage, melt, burnMelt }) };
@@ -152,6 +156,11 @@ export function orderedImpacts(user: BattleUnit, targets: BattleUnit[],
   });
 }
 
+function immuneHit(user: BattleUnit, hit: BattleUnit): Impact {
+  return { hit, damage: 0, targetHpAfter: hit.hp, friendly: hit.faction === user.faction,
+    defeats: false, immune: true };
+}
+
 export function skillImpact(user: BattleUnit, hit: BattleUnit, effect: DamageEffect, aim: Tile = hit,
   contact?: Skill["contact"], element?: Skill["element"], breakGuard = false, edge = 0): Impact {
   return withPrevention(user, hit, (source, target) =>
@@ -160,6 +169,7 @@ export function skillImpact(user: BattleUnit, hit: BattleUnit, effect: DamageEff
 
 function skillStrike(user: BattleUnit, hit: BattleUnit, effect: DamageEffect, aim: Tile,
   contact?: Skill["contact"], element?: Skill["element"], breakGuard = false, edge = 0): Impact {
+  if (immune(hit, element)) return immuneHit(user, hit);
   const defense = breakGuard ? withoutGuard(hit) : hit;
   const bonus = rearBonus(user, hit, aim) + retaliate(user, hit) + edge;
   const raw = damageBeforeChannel(user, defense, effect);
@@ -169,7 +179,8 @@ function skillStrike(user: BattleUnit, hit: BattleUnit, effect: DamageEffect, ai
   const melt = fire ? (hit.chill ?? 0) / 2 : 0;
   const damage = applyShield(hit, edge ? Math.round(raw * (1 + bonus + melt)) : Math.round(base * (1 + melt)), fraction);
   const comparison = fraction < 1 ? { unshieldedDamage: applyChannelPenalty(hit, base) } : {};
-  return { ...(edge && { edge }), ...comparison, ...firstHit(user, hit, damage, contact ?? ("magic" in effect ? "ranged" : "melee"), fire) };
+  const impact = firstHit(user, hit, damage, contact ?? ("magic" in effect ? "ranged" : "melee"), fire);
+  return reactions({ ...(edge && { edge }), ...comparison, ...impact }, element, true);
 }
 
 export function secondHitStrength(speed: number, targetSpeed: number) {
@@ -181,11 +192,14 @@ export function hitResult(attacker: BattleUnit, target: BattleUnit, secondHit = 
 }
 
 function ordinary(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, aim: Tile): Impact {
+  const element = (attacker.creature ?? attacker.form)?.element ??
+    (attacker.iced && attacker.attackType === "magic" ? "ice" : undefined);
+  if (immune(target, element)) return immuneHit(attacker, target);
   const fraction = attacker.attackType === "magic" ? 1 : shieldFraction(attacker, target, aim);
   const edge = attacker.edge?.weapon;
   const bonus = (edge ?? 0) + rearBonus(attacker, target, aim) + retaliate(attacker, target) +
     (attacker.stealth && !attacker.stealth.hidden ? attacker.stealth.bonus : 0);
-  const result = strikes(attacker, target, secondHit, fraction, bonus);
+  const result = reactions(strikes(attacker, target, secondHit, fraction, bonus), element);
   if (edge) result.edge = edge;
   if (fraction === 1) return result;
   const normal = strikes(attacker, target, secondHit, 1, bonus);
@@ -205,7 +219,8 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
   const contact = attacker.weapon?.contact ?? (magic || attacker.stats.range > 1 ? "ranged" : "melee");
   const first = firstHit(attacker, target, damage, contact, fire);
   if (attacker.iced && !first.stopped) {
-    if (magic) first.chillHits = 1;
+    if (immune(target, "ice")) first.immuneIce = true;
+    else if (magic) first.chillHits = 1;
     else {
       first.iceDamage = magicHit(attacker, target, bonus, iceShare);
       const remaining = first.targetHpAfter - first.iceDamage;

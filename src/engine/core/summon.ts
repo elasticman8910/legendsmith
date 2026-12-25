@@ -1,6 +1,6 @@
 import type { BattleState, BattleUnit, Tile } from "./battleState";
 import { skillRules, startingSpell, type Skill } from "../../translate/skillRegistry";
-import { creatures, type Element } from "./creatures";
+import { creatures, elementNames, type Element } from "./creatures";
 import { distance } from "./impact";
 import { neighbors, stepAccess } from "./reachability";
 import { damagedUnit, spendAction } from "./combat";
@@ -25,7 +25,7 @@ export function summonOptions(state: BattleState, user: BattleUnit, skill: Skill
   if (effect.type !== "summon") return null;
   const cost = Math.round(user.maxHp * effect.cost);
   const active = creatures(state, user.id);
-  const elements = effect.elements.filter(e => !active.some(u => u.creature!.element === e));
+  const elements = active.length >= 2 ? [] : effect.elements.filter(e => !active.some(u => u.creature!.element === e));
   const form = user.hp <= cost;
   const tiles = form ? [] : neighbors(user).filter(t => stepAccess(state, user, t) === "stop");
   const status = !elements.length ? "Both creatures summoned" : !form && !tiles.length ? "No free square" : "Ready";
@@ -42,7 +42,7 @@ export function previewSummon(state: BattleState, element: Element, square: Tile
   const hp = options.cost;
   const creature: BattleUnit = {
     id: user.id + "_" + element + "_" + state.units.length,
-    name: element === "fire" ? "Fire creature" : "Ice creature",
+    name: elementNames[element] + " creature",
     creature: { element, ownerId: user.id, leash: skill.effect.leash },
     role: "caster", rosterRef: "creature", faction: user.faction, ...tile, facing: user.facing,
     hp, maxHp: hp, exactSpeed: user.exactSpeed, attackType: "magic",
@@ -70,6 +70,7 @@ export function previewForm(state: BattleState, element: Element) {
   const { weapon, attackType, skills, stats } = user;
   const changed: BattleUnit = {
     ...user, form: { element, weapon, attackType, skills, range: stats.range, leash: skill.effect.leash },
+    ...(element === "lightning" && { dazzled: undefined, blinded: undefined }),
     weapon: undefined, attackType: "magic", skills: creatureSpells(user, element),
     stats: { ...stats, range: skill.effect.attack_range },
   };

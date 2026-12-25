@@ -1,4 +1,4 @@
-import { areaHits, tilesWithin } from "./area";
+import { areaHits, areaCentres } from "./area";
 import { channelMarks, type ChannelTarget } from "./channel";
 import { canTarget } from "./status";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
@@ -48,11 +48,11 @@ export function spellAction(state: BattleState, enemy: BattleUnit, positions: Po
   for (const tile of tiles) {
     const { caster, ready } = fromTile(state, enemy, tile);
     for (const skill of spells) {
-      for (const centre of tilesWithin(tile, skill.range)) {
+      for (const centre of areaCentres(caster, skill)) {
         const hits = areaHits(ready, caster, skill, centre);
         const count = hits.filter(h => !h.friendly && !h.stopped).length;
         if (count < 2 || count * 2 < hits.filter(h => !h.stopped).length) continue;
-        const followed = hits.find(h => !h.friendly && canTarget(caster, h.hit) && !distance(h.hit, centre));
+        const followed = !caster.blinded && hits.find(h => !h.friendly && canTarget(caster, h.hit) && !distance(h.hit, centre));
         if (best && (count < best.count || (count === best.count &&
           (!followed || best.target.kind === "unit")))) continue;
         const target: ChannelTarget = followed ? { kind: "unit", unitId: followed.hit.id } : { kind: "area", centre };
