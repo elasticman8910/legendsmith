@@ -1,3 +1,4 @@
+import { runeNotes } from "./runeText";
 import { elementNames } from "../src/engine/core/creatures";
 import { itemsById } from "../src/translate/itemRegistry";
 import { mendText, pushText, channelText, silenceText, castText, skillText, label, objectName, shot } from "../src/translate/battleWords";
@@ -67,16 +68,11 @@ function eventText(state: Pick<BattleState, "log"> & { units: { id: string; name
         + (entry.stoppedBy ? " · Stopped by " + name(entry.stoppedBy) : "");
     }
     const burn = hits.reduce((total, h) => total + (h.burn ?? 0), 0);
-    if (burn && (entry.type === "cast" || entry.skill)) return who + " took " + burn + " back";
+    if (burn && (entry.type === "cast" || entry.skill)) return who + " used " + entry.skill;
     if (hits.some(h => h.stopped)) {
       const second = entry.type === "attack" && entry.secondDamage;
-      return (who === "You" ? "Your" : who + "'s") + " hit was stopped by the Elemental Shield"
+      return (who === "You" ? "Your" : who + "'s") + " " + (entry.skill ?? "hit")
         + (second ? " · Second hit for " + second : "");
-    }
-    if (hits.some(h => h.fireDamage)) {
-      return who + " hit " + hits.map(h => objectName(name(h.targetId)) + " for " + h.damage
-        + (h.fireDamage ? " + " + h.fireDamage + " Fire" : "")
-        + ("secondDamage" in h && h.secondDamage ? " + " + h.secondDamage : "")).join(" and ");
     }
     break;
   }
@@ -99,7 +95,6 @@ function eventText(state: Pick<BattleState, "log"> & { units: { id: string; name
     const hits = [...damage].reverse().map(([id, amount]) => objectName(name(id)) + " for " + amount);
     return name(attackerId) + " hit " + hits.join(" and ") + (thrustBurn ? " · took " + thrustBurn + " back" : "");
   }
-  if (attackerId && thrustBurn && !(event.type === "attack" && event.iceDamage)) return name(attackerId) + " took " + thrustBurn + " back";
   // Keep the cast visible through the exits and deaths it resolved.
   for (let i = state.log.length - 1; i >= 0; i--) {
     const entry = state.log[i];
@@ -149,11 +144,12 @@ function eventText(state: Pick<BattleState, "log"> & { units: { id: string; name
   const attacker = name(event.attackerId);
   const subject = event.aimedId ? shot(attacker, name(event.aimedId)) : attacker;
   const target = objectName(name(event.targetId));
-  if (event.iceDamage) {
-    const ice = event.secondIceDamage ? ` + ${event.secondIceDamage} Ice` : "";
-    const again = event.secondDamage ? ` and ${event.secondDamage}${ice}` : "";
-    const burn = event.burn ? ` · took ${event.burn} back` : "";
-    return `${subject} hit ${target} for ${event.damage} + ${event.iceDamage} Ice${again}${burn}`;
+  if (event.iceDamage || event.addedDamage) {
+    const element = elementNames[event.imbue ?? "ice"];
+    const extra = event.secondIceDamage ?? event.secondAddedDamage;
+    const bonus = extra ? ` + ${extra} ${element}` : "";
+    const again = event.secondDamage ? ` and ${event.secondDamage}${bonus}` : "";
+    return `${subject} hit ${target} for ${event.damage} + ${event.iceDamage ?? event.addedDamage} ${element}${again}`;
   }
   if (event.pushed !== undefined && event.skill) {
     const fall = event.downCount ? " · down count " + event.downCount : event.defeated ? " · defeated" : "";
@@ -182,7 +178,9 @@ export function latestEvent(state: Parameters<typeof eventText>[0]) {
   const conducted = new Map<string, { name: string; amount: number }>();
   for (const hit of hits) {
     const name = state.units.find(u => u.id === hit.targetId)?.name;
-    if (hit.immune || hit.immuneIce || hit.immuneFire) notes.add(name + " · Immune");
+    for (const note of runeNotes(hit)) notes.add(note);
+    if ((hit.immune && !hit.imbue) || hit.immuneIce) notes.add(name + " · Immune");
+    if (hit.imbue && hit.chillHits) notes.add("+" + hit.chillHits + " Chill");
     if (hit.dazzles) notes.add("Dazzles " + name);
     if (hit.blinds) notes.add("Blinds " + name);
     if (hit.burnBlinds) notes.add("Blinds " + state.units.find(u =>

@@ -72,7 +72,8 @@ const skill = z.strictObject({
       cost: z.number().positive().lt(1), leash: amount, attack_range: amount,
     }),
     z.strictObject({ type: z.literal("ice_illusion") }),
-    z.strictObject({ type: z.literal("elemental_shield") }),
+    z.strictObject({ type: z.literal("rune_mastery"), fraction: z.number().positive() }),
+    z.strictObject({ type: z.literal("elemental_shield"), mastered: z.string().min(1) }),
     z.strictObject({ type: z.literal("confront") }),
     z.strictObject({ type: z.literal("shield"), hold: z.literal(true).optional(), fraction: z.number().positive().max(1) }),
     z.strictObject({ type: z.literal("recovery"), fraction: z.number().positive().max(1) }),
@@ -121,23 +122,23 @@ const skill = z.strictObject({
   .refine(s => s.sacrifice || s.effect.type === "chill" || s.area?.shape === "adjacent" || s.end_turn || s.effect.type === "ice_illusion" || s.effect.type === "elemental_shield" || isPassive(s.effect.type) || s.effect.type === "fortify" || s.effect.type === "recovery" || s.effect.type === "stealth"
     ? s.range === 0 : s.range > 0 || s.effect.type === "heal", "Invalid range for skill effect");
 
-export function isPassive(type: string): type is "purify" | "tether" | "arcane_edge" | "chill_step" | "devotion" | "backstab" | "retaliate" | "hold_fast" {
-  return type === "purify" || type === "tether" || type === "arcane_edge" || type === "chill_step" || type === "devotion" || type === "backstab" || type === "retaliate" || type === "hold_fast";
+export function isPassive(type: string): type is "rune_mastery" | "purify" | "tether" | "arcane_edge" | "chill_step" | "devotion" | "backstab" | "retaliate" | "hold_fast" {
+  return type === "rune_mastery" || type === "purify" || type === "tether" || type === "arcane_edge" || type === "chill_step" || type === "devotion" || type === "backstab" || type === "retaliate" || type === "hold_fast";
 }
 
 export type Skill = z.infer<typeof skill>;
 export const skillsSchema = z.strictObject({
-  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25", "1.26"]),
+  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25", "1.26", "1.27"]),
   skills: z.array(skill).min(1).refine(list => new Set(list.map(s => s.id)).size === list.length,
     "Skill ids must be unique"),
-}).refine(data => !["1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25", "1.26"].includes(data.schema_version) ||
+}).refine(data => !["1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25", "1.26", "1.27"].includes(data.schema_version) ||
   data.skills.every(s => s.effect.type !== "damage" || s.contact), "Damage skills need contact");
 
 export function startingSpell(skill: Skill) {
   return !!skill.summoner_cost && (skill.area?.shape === "line" || skill.area?.shape === "spike" || skill.area?.shape === "adjacent");
 }
 
-export const skillRegistry = skillsSchema.safeExtend({ schema_version: z.literal("1.26") })
+export const skillRegistry = skillsSchema.safeExtend({ schema_version: z.literal("1.27") })
   .refine(({ skills }) => ["fire", "ice", "lightning"].every(element =>
     skills.filter(s => startingSpell(s) && s.element === element).length === 1),
   "Each creature needs exactly one starting spell").parse(data);
@@ -161,6 +162,11 @@ export function gearReason(skill: Skill, weapon?: Weapon, equipment: string[] = 
   if (blocked) return "Cannot use with the " + name(blocked);
   const needs = requiredGear(skill);
   if (needs.length && !needs.some(has)) return "Needs the " + needs.map(name).join(" or ");
+}
+
+export function masteredSkill(skill: Skill, mastered: boolean) {
+  return mastered && skill.effect.type === "elemental_shield"
+    ? { ...skill, description: skill.effect.mastered } : skill;
 }
 
 export function equippedSkills(learned: Skill[], weapon?: Weapon, equipment?: string[]) {

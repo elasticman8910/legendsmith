@@ -30,7 +30,7 @@ export type ActionFocus = { beforeMove?: BattleState } & (
 export type UnitFocus =
   | { kind: "illusion"; id: string }
   | { kind: "wait"; id: string }
-  | { kind: "shield"; id: string; facing: Facing; hold?: import("../core/shield").GuardChoice }
+  | { kind: "shield"; id: string; facing: Facing; rune?: import("../core/runes").Rune; hold?: import("../core/shield").GuardChoice }
   | { kind: "formation"; id: string | null; zone: Tile[] }
   | { kind: "inspect" | "shortcut"; id: string }
   | { kind: "attack" | "skills" | "items"; id: string | null }

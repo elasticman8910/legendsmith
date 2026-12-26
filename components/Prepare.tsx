@@ -11,13 +11,13 @@ import { FocusPicker, growthLabel, statNames, type FocusEditor } from "./FocusPi
 import { equippedMove } from "../src/translate/weapons";
 import { skillDescription } from "../src/engine/core/area";
 import { PromotionPanel, WeaponPanel, type PromotionChoice } from "./PromotionPanel";
-import { promotionWeapon, promotionFor, selectedPromotion } from "../src/translate/promotions";
+import { promotionGear, promotionWeapon, promotionFor, selectedPromotion } from "../src/translate/promotions";
 import { LabPanels, type EnemyControls } from "./LabPanels";
 import { levelChoices } from "../src/translate/standaloneParty";
 import type { BattleInstruction, SavedStory, Story } from "../src/story/schema";
 import { defaultLineup, mandatory, toggleMember } from "../src/story/party";
 import { classes, facing, memberName } from "../src/story/lineupBattle";
-import { gearReason, skillsById } from "../src/translate/skillRegistry";
+import { gearReason, masteredSkill, skillsById } from "../src/translate/skillRegistry";
 import { itemsById } from "../src/translate/itemRegistry";
 import { Badge, Icon } from "./BattleIcon";
 import { goals } from "./battleGoals";
@@ -42,7 +42,8 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
   const base = choice && role.weapons;
   const weapon = base && promotionWeapon(base, promoted, choice.weapon);
   const gains = earned(promoted, level ?? 1, promoted && tree?.steps[promoted.key]);
-  const grown = statsAtLevel(role, level ?? 1, mods, editor?.focus, weapon, gains.stats, promoted?.needs.stats.map(n => n.stat)).stats;
+  const equipment = promotionGear(role.equipment, promoted?.equipment);
+  const grown = statsAtLevel({ ...role, equipment }, level ?? 1, mods, editor?.focus, weapon, gains.stats, promoted?.needs.stats.map(n => n.stat)).stats;
   const { move, range, ...stats } = grown;
   const skills = [...role.skills, ...(promoted?.skills ?? []).map(s => s.id), ...gains.skills.map(s => s.id)];
   return <main className="prepare">
@@ -72,15 +73,15 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
       : <FocusPicker {...editor} preset={role.focus} />)}
     {choice && level && <PromotionPanel id={member.unit} stats={grown} level={level} choice={choice} />}
     {promoted && level && <ClassTree rule={promoted} level={level} base={role.stats} editor={tree} />}
-    {base && weapon && <WeaponPanel weapon={weapon} equipment={role.equipment} options={[...base, ...(promoted?.weapons ?? [])]}
+    {base && weapon && <WeaponPanel weapon={weapon} equipment={equipment} options={[...base, ...(promoted?.weapons ?? [])]}
       hybrid={promoted?.hybrid} equip={choice.equip} />}
     {supplies && <ItemSlots supplies={supplies} id={member.id} />}
     <section>
       <h2>Skills</h2>
       {skills.map(id => {
-        const skill = skillsById.get(id)!;
+        const skill = masteredSkill(skillsById.get(id)!, gains.skills.some(s => s.effect.type === "rune_mastery"));
         if (skill.end_turn && role.skills.includes(id)) return null;
-        const reason = weapon && gearReason(skill, weapon, role.equipment);
+        const reason = weapon && gearReason(skill, weapon, equipment);
         return <div className="sheet-skill" aria-disabled={reason ? true : undefined} key={id}><Icon name="skills" />
           <span><b>{skill.name}{promoted && promoted.skills.some(s => s.id === id) && <i className="promotion-tag">New</i>}</b><small>{reason ?? skillDescription(skill, weapon)}</small></span>
         </div>;
@@ -161,7 +162,7 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
         const role = classes.get(member.unit)!;
         const weapon = side && role.weapons && promotionWeapon(role.weapons, promoted, side.weapons?.[id]);
         const checked = chosen.includes(id);
-        const detail = weapon ? `Move ${equippedMove(role.stats.move, weapon, role.equipment)} · Range ${weapon.range}` : member.detail;
+        const detail = weapon ? `Move ${equippedMove(role.stats.move, weapon, promotionGear(role.equipment, promoted?.equipment))} · Range ${weapon.range}` : member.detail;
         const secondary = enemy ? "Focus: " + enemy.focus[id].map(stat => statNames[stat]).join(" + ") : detail;
         return <div key={id} className={checked ? "party-row chosen" : "party-row"}>
           <button onClick={() => { setSheet(member); window.scrollTo(0, 0); }}>
