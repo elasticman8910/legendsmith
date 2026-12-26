@@ -1,20 +1,21 @@
 import { treeSchema, grantId, options, stepLevels, type PartySteps, earned } from "./classTree";
 import { z } from "zod";
-import { equipped, weaponList } from "./weapons";
+import { equipped, equipmentList, weaponList } from "./weapons";
 import data from "../../data/promotions.json";
 import { statsAtLevel, type BattleState, type BattleUnit } from "../engine/core/battleState";
 import { growingStats, type Focus, type PartyFocus } from "../engine/core/focus";
 import { loadRegistries } from "./registries";
-import { equippedSkills, skillsById } from "./skillRegistry";
+import { equippedSkills, masteredSkill, skillsById } from "./skillRegistry";
 
 const units = new Map(loadRegistries().roster.units.map(u => [u.id, u]));
 const rosterId = z.string().refine(id => units.has(id), "Unknown promotion class");
 export const promotionSchema = z.strictObject({
-  schema_version: z.literal("1.6"),
+  schema_version: z.literal("1.7"),
   trees: z.record(z.string(), treeSchema),
   promotions: z.array(z.strictObject({
     hybrid: z.string().regex(/^[a-z_]+$/).optional(),
     weapons: weaponList.optional(),
+    equipment: equipmentList.optional(),
     base: rosterId, variant: rosterId, name: z.string().min(1), letters: z.string().regex(/^[A-Z]{2}$/),
     skills: z.array(z.string().refine(id => skillsById.has(id), "Unknown promotion skill")).min(1)
       .refine(ids => new Set(ids).size === ids.length, "Duplicate promotion skill"),
@@ -90,6 +91,10 @@ export function eligiblePromotions(saved: unknown, level: number, focus: PartyFo
   });
 }
 
+export function promotionGear(base?: string[], extra?: string[]) {
+  return extra ? [...new Set([...(base ?? []), ...extra])] : base;
+}
+
 export function promotionWeapon(base: string[], rule?: ReturnType<typeof promotionFor>, choice?: string) {
   // Hybrids learn an alternative, while the pure Slayer equips the first new weapon.
   const fallback = rule?.hybrid ? base[0] : undefined;
@@ -121,9 +126,11 @@ export function promoteUnit(unit: BattleUnit, chosen: string[], choices: WeaponC
   const base = entry.weapons;
   const weapon = base && promotionWeapon(base, rule, choices[unit.rosterRef]);
   const gains = earned(rule, unit.level, steps?.[rule.key]);
-  const { stats, exactSpeed } = statsAtLevel(entry, unit.level, unit.statMods, focus, weapon, gains.stats, rule.needs.stats.map(n => n.stat));
+  const equipment = promotionGear(entry.equipment, rule.equipment);
+  const mastered = gains.skills.some(s => s.effect.type === "rune_mastery");
+  const { stats, exactSpeed } = statsAtLevel({ ...entry, equipment }, unit.level, unit.statMods, focus, weapon, gains.stats, rule.needs.stats.map(n => n.stat));
   const learned = [...unit.skills, ...(unit.unavailableSkills ?? []), ...rule.skills, ...gains.skills];
-  const { skills, unavailableSkills } = equippedSkills(learned, weapon, unit.equipment);
+  const { skills, unavailableSkills } = equippedSkills(learned.map(s => masteredSkill(s, mastered)), weapon, equipment);
   return {
     ...unit,
     stats: { ...stats, range: weapon?.range ?? stats.range }, hp: stats.hp, maxHp: stats.hp, exactSpeed,
@@ -132,6 +139,7 @@ export function promoteUnit(unit: BattleUnit, chosen: string[], choices: WeaponC
     ...(skills.some(s => s.judgment) && { judgment: 0 }),
     ...(gains.creatureSkills && { creatureSkills: gains.creatureSkills }),
     promotedLetters: rule.letters,
+    ...(equipment && { equipment }), ...(mastered && { rune: "fire" as const }),
     skills, unavailableSkills,
   };
 }

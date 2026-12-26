@@ -60,7 +60,7 @@ test("Pure healing starts at 16. Dispel on an illusion, self or enemy never adds
   foe.hp -= 20;
   expect(previewDispel(s,"dispel",user)).toBeNull();
   user.pinned = true;
-  foe.fireCharge = true;
+  foe.imbue = "fire";
   foe.illusion = at(3);
   for (const target of [user,foe]) {
     const cast = previewDispel(s,"dispel",target)!;
@@ -115,9 +115,9 @@ test("a dispelling item uses the same half-Magic rule without adding an item to 
 
 test("Cleansing Fire previews and resolves damage before removing enemy wards and Stealth", () => {
   const {s,user,foe,ally} = setup();
-  Object.assign(foe,{sanctuary:12,fortifyBonus:9,aegis:6,fireCharge:true,iced:true,stealth:{hidden:true,bonus:.5}});
+  Object.assign(foe,{sanctuary:12,fortifyBonus:9,aegis:6,imbue:"fire",iced:true,stealth:{hidden:true,bonus:.5}});
   const other = get(s,"enemy_guard");
-  Object.assign(other,at(6,4),{elementalShield:true,chill:1,fortifyBonus:7});
+  Object.assign(other,at(6,4),{elementalShield:"fire",chill:1,fortifyBonus:7});
   const victim = get(s,"enemy_monk");
   Object.assign(victim,at(6),{chill:2,illusion:at(5,3)});
   Object.assign(ally,{chill:3,pinned:true,silencePhases:1,sunderedUntil:"enemy",illusion:at(4,4)});
@@ -127,7 +127,7 @@ test("Cleansing Fire previews and resolves damage before removing enemy wards an
   const preview = previewArea(s,user.id,fire,at(5,4))!;
   expect(preview.friendly).toBe(false);
   const html = render(<AreaHits preview={preview}/>);
-  for (const line of ["Cleansed","+27","Fortify","Sanctuary","Aegis","Stealth","Elemental Shield","Fire charge","Iced weapon"]) {
+  for (const line of ["Cleansed","+27","Fortify","Sanctuary","Aegis","Stealth","Elemental Shield","Imbued weapon","Iced weapon"]) {
     expect(html).toContain(line);
   }
   const pending = preview.result;
@@ -139,8 +139,9 @@ test("Cleansing Fire previews and resolves damage before removing enemy wards an
   const landed = releasePreview(pending,mark.caster)!.result;
   const stripped = get(landed,foe.id);
   expect(stripped.hp).toBe(foe.hp-(user.stats.magic-foe.stats.resistance-12));
-  for (const key of ["sanctuary","fortifyBonus","aegis","fireCharge","iced","stealth"]) expect(stripped[key as keyof typeof stripped]).toBeUndefined();
-  expect(get(landed,other.id)).toMatchObject({hp:other.hp,chill:1});
+  for (const key of ["sanctuary","fortifyBonus","aegis","imbue","iced","stealth"]) expect(stripped[key as keyof typeof stripped]).toBeUndefined();
+  expect(get(landed,other.id).hp).toBe(other.hp-Math.round(Math.round((user.stats.magic-other.stats.resistance)*1.5)/2));
+  expect(get(landed,other.id).chill).toBeUndefined();
   expect(get(landed,other.id).elementalShield).toBeUndefined();
   expect(get(landed,other.id).fortifyBonus).toBeUndefined();
   expect(get(landed,victim.id).hp).toBe(victim.hp-2*(user.stats.magic-victim.stats.resistance));

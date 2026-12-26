@@ -17,7 +17,7 @@ const statusEffects = [
   { field: "sanctuary", disposition: "helpful", name: "Sanctuary" },
   { field: "aegis", disposition: "helpful", name: "Aegis" },
   { field: "elementalShield", disposition: "helpful", name: "Elemental Shield" },
-  { field: "fireCharge", disposition: "helpful", name: "Fire charge" },
+  { field: "imbue", disposition: "helpful", name: "Imbued weapon" },
   { field: "iced", disposition: "helpful", name: "Iced weapon" },
   { field: "stealth", disposition: "helpful", name: "Stealth" },
 ] as const satisfies readonly {
@@ -38,7 +38,7 @@ export type StatusEvent =
 
 export function silence(state: BattleState, sourceId: string, unitId: string): BattleState {
   const target = state.units.find(u => u.id === unitId)!;
-  if (target.downed || target.defeated || target.silencePhases) return state;
+  if (target.downed || target.defeated || target.silencePhases || target.rune === "lightning") return state;
   const broken = target.skills.find(s => s.id === target.channel?.skillId)?.name;
   if (target.channel) state = endChannel(state, unitId, "interrupted");
   // An interception on the archer's own side must also last through its next phase.
@@ -81,6 +81,8 @@ export function clearOnFall(state: BattleState) {
     if (unit.recovery || unit.stealth || unit.shield || unit.confronting) {
       state = { ...state, units: state.units.map(u => u.id === unit.id ? { ...u, recovery: undefined, stealth: undefined, shield: undefined, confronting: undefined } : u) };
     }
+    if (unit.imbue || unit.elementalShield || unit.shieldChill) state = { ...state, units: state.units.map(u => u.id === unit.id
+      ? { ...u, imbue: undefined, elementalShield: undefined, shieldChill: undefined } : u) };
     if (unit.dazzled || unit.blinded) state = { ...state, units: state.units.map(u => u.id === unit.id
       ? { ...u, dazzled: undefined, blinded: undefined } : u) };
     if (unit.pinned || unit.marks || unit.edge) state = { ...state, units: state.units.map(u => u.id === unit.id
@@ -115,7 +117,7 @@ export function startStatuses(state: BattleState): BattleState {
       unit = { ...clearIce(unit), chill: unit.chill };
     }
     if (unit.aegis) unit = { ...unit, aegis: undefined, aegisSources: undefined };
-    if (unit.elementalShield) unit = { ...unit, elementalShield: undefined, fireCharge: true };
+    if (unit.elementalShield) unit = { ...unit, elementalShield: undefined, imbue: unit.elementalShield };
     if (unit.sanctuary) unit = { ...unit, sanctuary: undefined };
     if (unit.fortifyBonus || unit.castFortify) unit = { ...unit, fortifyBonus: undefined, castFortify: undefined };
     if (!isInBattle(unit)) return unit;

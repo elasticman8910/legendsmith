@@ -1,3 +1,4 @@
+import { answer, canChill, fireDefense, half } from "./runes";
 import { immune, reactions, reactionFields } from "./elements";
 import { withPrevention, type Prevention } from "./protection";
 import { holdsFast, retaliate, withoutGuard } from "./treeCombat";
@@ -37,7 +38,7 @@ type DamageEffect = Extract<Skill["effect"], { type: "damage" }>;
 
 // Battle modifiers are already included in the displayed Defense.
 export function effectiveDefense(unit: BattleUnit) {
-  const defense = unit.stats.defense + Math.max(unit.fortifyBonus ?? 0, unit.aegis ?? 0);
+  const defense = unit.stats.defense + (unit.rune === "fire" ? fireDefense(unit) : 0) + Math.max(unit.fortifyBonus ?? 0, unit.aegis ?? 0);
   return unit.sunderedUntil ? Math.round(defense / 2) : defense;
 }
 
@@ -101,21 +102,15 @@ export type Impact = ImpactExtras & {
 };
 
 export function extras(hit: ImpactExtras): ImpactExtras {
-  const { stopped, burn, fireDamage, melt, burnMelt, iceDamage, secondIceDamage, chillHits } = hit;
+  const { stopped, burn, addedDamage, secondAddedDamage, melt, burnMelt, iceDamage, secondIceDamage, chillHits } = hit;
   return { ...reactionFields(hit), ...(hit.cleansed && { cleansed: true, healed: hit.healed }), ...(hit.cleared && { cleared: hit.cleared }),
     ...(hit.statusOnly && { statusOnly: true }), ...(hit.holdFast && { holdFast: true }), ...(hit.burnHeld && { burnHeld: true }),
-    ...(stopped && { stopped }), ...(burn && { burn }), ...(fireDamage && { fireDamage }),
+    ...(stopped && { stopped }), ...(burn && { burn }), ...(addedDamage && { addedDamage }), ...(secondAddedDamage && { secondAddedDamage }),
     ...(melt && { melt }), ...(burnMelt && { burnMelt }), ...(iceDamage && { iceDamage }),
     ...(secondIceDamage && { secondIceDamage }), ...(chillHits && { chillHits }) };
 }
 
-function infusionShare(effect: "ice_illusion" | "elemental_shield") {
-  const infusion = skillRules.skills.find(s => s.effect.type === effect)?.infusion;
-  return (infusion?.percent ?? 100) / 100;
-}
-
-const iceShare = infusionShare("ice_illusion");
-const fireShare = infusionShare("elemental_shield");
+const iceShare = (skillRules.skills.find(s => s.effect.type === "ice_illusion")?.infusion?.percent ?? 100) / 100;
 
 function magicHit(source: BattleUnit, target: BattleUnit, bonus = 0, share = 1) {
   const base = damageBeforeChannel(source, target, { type: "damage", magic: true, power: 0 });
@@ -123,34 +118,30 @@ function magicHit(source: BattleUnit, target: BattleUnit, bonus = 0, share = 1) 
   return applyChannelPenalty(target, Math.round(infused * (1 + bonus)));
 }
 
-// The first Fire component spends all stacks. A stopped hit spends none.
-function firstHit(user: BattleUnit, hit: BattleUnit, damage: number, contact: Skill["contact"], fire = false): Impact {
-  const stopped = hit.elementalShield && contact === "ranged";
-  const retaliates = hit.elementalShield && !stopped && !immune(user, "fire");
-  const burnMelt = retaliates ? (user.chill ?? 0) * 50 : 0;
-  const burn = retaliates ? magicHit(hit, user, burnMelt / 100) : undefined;
-  const immuneFire = user.fireCharge && !stopped && immune(hit, "fire");
-  const melt = !immuneFire && !stopped && (fire || user.fireCharge) ? (hit.chill ?? 0) * 50 : 0;
-  const fireDamage = user.fireCharge && !stopped && !immuneFire ? magicHit(user, hit, fire ? 0 : melt / 100, fireShare) : undefined;
-  if (stopped) damage = 0;
-  const remaining = hit.hp - damage - (fireDamage ?? 0);
+function firstHit(user: BattleUnit, hit: BattleUnit, damage: number, contact: Skill["contact"],
+  magic: boolean, element?: Skill["element"]): Impact {
+  const response = answer(user, hit, contact === "melee", magic, magicHit);
+  const halved = element && hit.elementalShield === element;
+  if (halved) damage = half(damage);
+  if (response.stopped) damage = 0;
+  const melt = element === "fire" && damage ? (hit.chill ?? 0) * 50 : 0;
+  const remaining = hit.hp - damage;
   const holdFast = holdsFast(hit, remaining);
   const targetHpAfter = holdFast ? 1 : Math.max(0, remaining);
   const bonus = retaliate(user, hit);
   return { hit, damage, targetHpAfter, defeats: !targetHpAfter, friendly: hit.faction === user.faction,
-    ...(burn && user.dazzled && { burnBlinds: true }),
-    ...(immuneFire && { immuneFire: true }),
-    ...(bonus && { retaliate: bonus }), ...(holdFast && { holdFast: true }),
-    ...(burn && holdsFast(user, user.hp - burn) && { burnHeld: true }),
-    ...extras({ stopped, burn, fireDamage, melt, burnMelt }) };
+    ...response, ...(halved && { halved: element }), ...(melt && { melt }),
+    ...(bonus && { retaliate: bonus }), ...(holdFast && { holdFast: true }) };
 }
 
-// Several shields may retaliate against one attack. Only the first can melt the attacker.
+// Carry the effects of earlier answers into the next one, including chill and Melt.
 export function orderedImpacts(user: BattleUnit, targets: BattleUnit[],
   strike: (source: BattleUnit, target: BattleUnit) => Impact) {
   return targets.map(target => {
     const result = strike(user, target);
-    if (result.burn) user = { ...user, chill: undefined, hp: result.burnHeld ? 1 : user.hp - result.burn,
+    if (result.dazzledBack) user = { ...user, dazzled: user.dazzled ?? 1 };
+    if (result.chilledBack) user = { ...user, chill: Math.min(3, (user.chill ?? 0) + 1) };
+    if (result.burn) user = { ...user, ...(result.burnMelt && { chill: undefined }), hp: result.burnHeld ? 1 : user.hp - result.burn,
       holdFastUsed: result.burnHeld || user.holdFastUsed };
     return result;
   });
@@ -179,7 +170,7 @@ function skillStrike(user: BattleUnit, hit: BattleUnit, effect: DamageEffect, ai
   const melt = fire ? (hit.chill ?? 0) / 2 : 0;
   const damage = applyShield(hit, edge ? Math.round(raw * (1 + bonus + melt)) : Math.round(base * (1 + melt)), fraction);
   const comparison = fraction < 1 ? { unshieldedDamage: applyChannelPenalty(hit, base) } : {};
-  const impact = firstHit(user, hit, damage, contact ?? ("magic" in effect ? "ranged" : "melee"), fire);
+  const impact = firstHit(user, hit, damage, contact ?? ("magic" in effect ? "ranged" : "melee"), "magic" in effect, element);
   return reactions({ ...(edge && { edge }), ...comparison, ...impact }, element, true);
 }
 
@@ -192,39 +183,57 @@ export function hitResult(attacker: BattleUnit, target: BattleUnit, secondHit = 
 }
 
 function ordinary(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, aim: Tile): Impact {
-  const element = (attacker.creature ?? attacker.form)?.element ??
+  const element = (attacker.creature ?? attacker.form)?.element ?? (attacker.attackType === "magic" ? attacker.imbue : undefined) ??
     (attacker.iced && attacker.attackType === "magic" ? "ice" : undefined);
-  if (immune(target, element)) return immuneHit(attacker, target);
+  if (immune(target, element)) return { ...immuneHit(attacker, target), ...(attacker.imbue && { imbue: attacker.imbue, imbuedStaff: true as const }) };
   const fraction = attacker.attackType === "magic" ? 1 : shieldFraction(attacker, target, aim);
   const edge = attacker.edge?.weapon;
   const bonus = (edge ?? 0) + rearBonus(attacker, target, aim) + retaliate(attacker, target) +
     (attacker.stealth && !attacker.stealth.hidden ? attacker.stealth.bonus : 0);
-  const result = reactions(strikes(attacker, target, secondHit, fraction, bonus), element);
+  const result = reactions(strikes(attacker, target, secondHit, fraction, bonus, element), element ?? attacker.imbue, attacker.attackType === "magic" && attacker.imbue === "lightning");
   if (edge) result.edge = edge;
   if (fraction === 1) return result;
-  const normal = strikes(attacker, target, secondHit, 1, bonus);
-  return { ...result, unshieldedDamage: normal.damage + (normal.secondDamage ?? 0) + (normal.fireDamage ?? 0)
+  const normal = strikes(attacker, target, secondHit, 1, bonus, element);
+  return { ...result, unshieldedDamage: normal.damage + (normal.secondDamage ?? 0) + (normal.addedDamage ?? 0) + (normal.secondAddedDamage ?? 0)
     + (normal.iceDamage ?? 0) + (normal.secondIceDamage ?? 0) };
 }
 
-function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, fraction: number, bonus: number):
-  Impact {
+function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, fraction: number,
+  bonus: number, element?: Skill["element"]): Impact {
   const magic = attacker.attackType === "magic";
-  const strike = (base: number) => applyShield(target, Math.round(base * (1 + bonus)), fraction);
-  const fire = (attacker.creature ?? attacker.form)?.element === "fire";
-  const melt = fire && !target.elementalShield ? (target.chill ?? 0) / 2 : 0;
+  const imbue = attacker.imbue;
+  const fireStaff = magic && imbue === "fire";
+  const strike = (base: number, melt = 0) => applyShield(target, fireStaff
+    ? Math.round(base * (1 + bonus + 0.5 + melt))
+    : Math.round(Math.round(base * (1 + melt)) * (1 + bonus)), fraction);
   const raw = damageBeforeChannel(attacker, target, magic
     ? { type: "damage", magic: true, power: 0 } : { type: "damage", bonus: 0 });
-  const damage = strike(Math.round(raw * (1 + melt)));
   const contact = attacker.weapon?.contact ?? (magic || attacker.stats.range > 1 ? "ranged" : "melee");
-  const first = firstHit(attacker, target, damage, contact, fire);
-  if (attacker.iced && !first.stopped) {
-    if (immune(target, "ice")) first.immuneIce = true;
-    else if (magic) first.chillHits = 1;
-    else {
-      first.iceDamage = magicHit(attacker, target, bonus, iceShare);
-      const remaining = first.targetHpAfter - first.iceDamage;
-      if (!first.holdFast && holdsFast(target, remaining)) first.holdFast = true;
+  const first = firstHit(attacker, target, strike(raw, element === "fire" ? (target.chill ?? 0) / 2 : 0),
+    contact, magic, element);
+  if (imbue) {
+    first.imbue = imbue;
+    if (magic) first.imbuedStaff = true;
+  }
+  const icyStaff = magic && (attacker.iced || imbue === "ice") && canChill(target);
+  if (icyStaff && !first.stopped) first.chillHits = 1;
+  const extra = !magic && (imbue ?? (attacker.iced ? "ice" : undefined));
+  if (extra && !first.stopped) {
+    if (immune(target, extra)) {
+      if (imbue) first.immuneBonus = true;
+      else first.immuneIce = true;
+    } else {
+      const melt = extra === "fire" ? (target.chill ?? 0) / 2 : 0;
+      if (melt) first.melt = melt * 100;
+      let added = magicHit(attacker, target, imbue ? melt : bonus, imbue ? 1 : iceShare);
+      if (target.elementalShield === extra) {
+        first.halved = extra;
+        added = half(added);
+      }
+      if (imbue) first.addedDamage = added;
+      else first.iceDamage = added;
+      const remaining = first.targetHpAfter - added;
+      if (holdsFast(target, remaining)) first.holdFast = true;
       first.targetHpAfter = first.holdFast ? 1 : Math.max(0, remaining);
       first.defeats = !first.targetHpAfter;
     }
@@ -236,16 +245,20 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
     : attacker.stats.attack - effectiveDefense(target);
   const base = Math.round(strength * difference);
   if (base <= 0) return first;
-  const secondMelt = fire && first.stopped ? (target.chill ?? 0) / 2 : 0;
-  if (secondMelt) first.melt = secondMelt * 100;
-  const secondDamage = strike(Math.round(base * (1 + secondMelt)));
-  if (attacker.iced && magic) first.chillHits = (first.chillHits ?? 0) + 1;
-  if (first.iceDamage) {
+  const stillHalved = first.halved && !first.answered;
+  const secondDamage = stillHalved && magic ? half(strike(base)) : strike(base);
+  if (icyStaff) first.chillHits = (first.chillHits ?? 0) + 1;
+  if (first.addedDamage || first.iceDamage) {
     const scaled = Math.round(strength * (attacker.stats.magic - effectiveResistance(target)));
-    const ice = Math.round(scaled * iceShare);
-    if (ice > 0) first.secondIceDamage = applyChannelPenalty(target, Math.round(ice * (1 + bonus)));
+    const amount = imbue ? scaled : Math.round(scaled * iceShare);
+    if (amount > 0) {
+      const applied = applyChannelPenalty(target, imbue ? amount : Math.round(amount * (1 + bonus)));
+      const added = stillHalved ? half(applied) : applied;
+      if (imbue) first.secondAddedDamage = added;
+      else first.secondIceDamage = added;
+    }
   }
-  const remaining = first.targetHpAfter - secondDamage - (first.secondIceDamage ?? 0);
+  const remaining = first.targetHpAfter - secondDamage - (first.secondIceDamage ?? first.secondAddedDamage ?? 0);
   const saved = !first.holdFast && holdsFast(target, remaining);
   const targetHpAfter = saved ? 1 : Math.max(0, remaining);
   if (saved) first.holdFast = true;

@@ -1,3 +1,4 @@
+import { canChooseRune, type Rune } from "./runes";
 import { canUseAction } from "./ice";
 import { isInBattle, waitUnit, type BattleState, type BattleUnit } from "./battleState";
 import { finishUnitTurn } from "./channel";
@@ -11,18 +12,28 @@ export function shieldSkill(unit: BattleUnit, hold: boolean) {
 export type GuardChoice = boolean | "confront";
 
 export function hasWaitChoice(unit: BattleUnit) {
+  return isInBattle(unit) && (canChooseRune(unit) || hasStance(unit));
+}
+
+function hasStance(unit: BattleUnit) {
   return isInBattle(unit) && canUseAction(unit) && !unit.hasActed && (!unit.hasAttacked || !!unit.castFortify) && !unit.silencePhases && !unit.channel &&
     unit.skills.some(s => s.end_turn && !Object.hasOwn(unit.cooldowns, s.id));
 }
 
 export function canRaiseShield(unit: BattleUnit) {
-  return hasWaitChoice(unit) && !!shieldSkill(unit, false);
+  return hasStance(unit) && !!shieldSkill(unit, false);
+}
+
+export function chooseRune(state: BattleState, rune?: Rune): BattleState {
+  const selected = state.units.find(u => u.id === state.selectedUnitId);
+  if (!selected || !rune || !canChooseRune(selected) || selected.rune === rune) return state;
+  return { ...state, units: state.units.map(u => u === selected ? { ...u, rune, priorRune: u.rune } : u) };
 }
 
 // Raising is a choice of Wait. It leaves the move and its undo record intact.
 export function raiseShield(state: BattleState, facing: Facing, id = state.selectedUnitId, hold: GuardChoice = false): BattleState {
   const unit = state.units.find(u => u.id === id);
-  if (!unit || state.outcome || state.phase !== unit.faction || !hasWaitChoice(unit)) return state;
+  if (!unit || state.outcome || state.phase !== unit.faction || !hasStance(unit)) return state;
   if (state.phase === "ally" && id !== state.selectedUnitId) return state;
   const skill = hold === "confront" ? unit.skills.find(s => s.effect.type === "confront") : shieldSkill(unit, hold);
   if (!skill?.end_turn || skill.cooldown === undefined || Object.hasOwn(unit.cooldowns, skill.id)) return state;
@@ -44,6 +55,7 @@ export function shieldOnEnemyWait(state: BattleState, unit: BattleUnit) {
 }
 
 export function undoShield(unit: BattleUnit): BattleUnit {
+  if (unit.priorRune) unit = { ...unit, rune: unit.priorRune, priorRune: undefined };
   const stance = unit.shield ?? unit.confronting;
   if (!stance) return unit;
   const cooldowns = { ...unit.cooldowns };

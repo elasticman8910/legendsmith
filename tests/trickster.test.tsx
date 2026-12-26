@@ -130,25 +130,25 @@ test.each([false,true])("iced daggers split each hit, with Stealth %s and a fron
   expect(result.chill).toBeUndefined();
 });
 
-test.each([[0,false,2],[1,false,3],[2,false,3],[0,true,1]] as const)("iced staff on %i stacks, shield %s", (stacks, shield, expected) => {
+test.each([[0,false,2],[1,false,3],[2,false,3],[0,true,2]] as const)("iced staff on %i stacks, shield %s", (stacks, shield, expected) => {
   const s = cast(lab("staff"));
-  Object.assign(unit(s,foe), { chill: stacks, elementalShield:shield });
+  Object.assign(unit(s,foe), { chill: stacks, elementalShield:shield ? "fire" : undefined });
   const hit = previewAttack(s,"scout",foe)!;
-  expect(hit.chillHits).toBe(shield ? 1 : 2);
-  expect(hit.damage).toBe(shield ? 0 : 18);
+  expect(hit.chillHits).toBe(2);
+  expect(hit.damage).toBe(18);
   const html = renderToStaticMarkup(<HitRow preview={hit} rule="downed" />);
   expect(html.match(/\+1 Chill/g)).toHaveLength(hit.chillHits!);
   expect(html).toContain(["","Chilled","Frostbound","Frozen"][expected]);
   expect(unit(attackUnit(s,foe),foe).chill).toBe(expected);
 });
 
-test("a lone staff hit stopped by the shield adds no chill, and a spent action cannot cast", () => {
+test("a lone staff hit through Flame Shield adds chill, and a spent action cannot cast", () => {
   const s = lab("staff");
-  Object.assign(unit(s,foe), { elementalShield:true, exactSpeed:30, chill:1 });
+  Object.assign(unit(s,foe), { elementalShield:"fire", exactSpeed:30, chill:1 });
   const hit = previewAttack(cast(s),"scout",foe)!;
-  expect(hit.damage).toBe(0);
-  expect(hit.chillHits).toBeUndefined();
-  expect(unit(attackUnit(cast(s),foe),foe).chill).toBe(1);
+  expect(hit.damage).toBe(18);
+  expect(hit.chillHits).toBe(1);
+  expect(unit(attackUnit(cast(s),foe),foe).chill).toBe(2);
   const afterAttack = attackUnit(s,foe);
   expect(afterAttack.selectedUnitId).toBe("scout");
   expect(cast(afterAttack)).toBe(afterAttack);
@@ -156,7 +156,7 @@ test("a lone staff hit stopped by the shield adds no chill, and a spent action c
 
 test("iced dagger magic is still melee for Elemental Shield", () => {
   const s = lab();
-  Object.assign(unit(s,foe), { elementalShield:true, exactSpeed:30 });
+  Object.assign(unit(s,foe), { elementalShield:"fire", exactSpeed:30 });
   const ready = cast(s);
   const hit = previewAttack(ready,"scout",foe)!;
   expect(hit).toMatchObject({ damage:16, iceDamage:9, burn:16 });
@@ -215,17 +215,17 @@ for (const skillId of ["flame_cross","archmage_firestorm","firestorm","spellstri
   });
 }
 
-test.each([1,2,3])("retaliation and Fire charge each melt %i stacks once", stacks => {
+test.each([1,2,3])("retaliation and Imbued weapon each melt %i stacks once", stacks => {
   const s = lab();
   const user = unit(s,"scout"), target = unit(s,foe);
   user.chill = stacks;
-  user.fireCharge = true;
+  user.imbue = "fire";
   target.chill = stacks;
-  target.elementalShield = true;
+  target.elementalShield = "fire";
   // A Frozen unit cannot initiate. Test the impact for that stack count directly.
   const hit = hitResult(user,target,true);
   expect(hit.burn).toBe(Math.round(16*(1+stacks/2)));
-  expect(hit.fireDamage).toBe(Math.round(18*(1+stacks/2)));
+  expect(hit.addedDamage).toBe(Math.round(9*(1+stacks/2)));
   expect(renderToStaticMarkup(<BurnRow hits={[hit]} rule="downed" user={user}/>)).toContain("Melt +" + stacks*50 + "%");
   const result = dealDamage(s,user.id,target.id,hit);
   expect(unit(result,user.id).chill).toBeUndefined();
@@ -237,8 +237,8 @@ test("two retaliating shields only spend the attacker's stacks once", () => {
   const attacker = unit(s,"fighter");
   Object.assign(attacker, at(3,6), { chill:1 });
   s.selectedUnitId = attacker.id;
-  Object.assign(unit(s,foe), { elementalShield:true });
-  Object.assign(unit(s,"enemy_guard"), at(4,5), { elementalShield:true });
+  Object.assign(unit(s,foe), { elementalShield:"fire" });
+  Object.assign(unit(s,"enemy_guard"), at(4,5), { elementalShield:"fire" });
   const { hits, result } = previewArea(s,attacker.id,"sweep",at(3,5))!;
   const burns = hits.filter(h => h.burn);
   expect(burns.map(h => h.burnMelt)).toEqual([50,undefined]);
@@ -246,13 +246,13 @@ test("two retaliating shields only spend the attacker's stacks once", () => {
   expect(unit(result,attacker.id).chill).toBeUndefined();
 });
 
-test("a shield stops Fire without melting", () => {
+test("Flame Shield halves Fire after Melt", () => {
   const s = lab();
   const mage = unit(s,"mage");
   Object.assign(mage, at(4,5));
   s.selectedUnitId = mage.id;
-  Object.assign(unit(s,foe), { chill: 2, elementalShield:true });
+  Object.assign(unit(s,foe), { chill: 2, elementalShield:"fire" });
   const preview = previewArea(s,mage.id,"flame_cross",at(3,5))!;
-  expect(preview.hits.find(h=>h.hit.id===foe)).toMatchObject({ stopped:true,damage:0 });
-  expect(unit(castArea(s,mage.id,"flame_cross",at(3,5)),foe).chill).toBe(2);
+  expect(preview.hits.find(h=>h.hit.id===foe)).toMatchObject({ halved:"fire",melt:100,damage:mage.stats.magic-unit(s,foe).stats.resistance });
+  expect(unit(castArea(s,mage.id,"flame_cross",at(3,5)),foe).chill).toBeUndefined();
 });

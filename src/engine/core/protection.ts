@@ -9,7 +9,7 @@ function withoutAegis(unit: BattleUnit, source: string) {
 }
 
 function damage(hit: Impact) {
-  return hit.damage + (hit.secondDamage ?? 0) + (hit.fireDamage ?? 0)
+  return hit.damage + (hit.secondDamage ?? 0) + (hit.addedDamage ?? 0) + (hit.secondAddedDamage ?? 0)
     + (hit.iceDamage ?? 0) + (hit.secondIceDamage ?? 0);
 }
 

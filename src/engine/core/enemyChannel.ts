@@ -2,7 +2,8 @@ import { areaHits, areaCentres } from "./area";
 import { channelMarks, type ChannelTarget } from "./channel";
 import { canTarget } from "./status";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
-import { distance } from "./combat";
+import { unsafeBurn } from "./enemyArea";
+import { distance, skillImpact } from "./combat";
 import { skillOptions } from "./skills";
 
 type Position = Tile & { steps: number };
@@ -37,8 +38,12 @@ export function spellAction(state: BattleState, enemy: BattleUnit, positions: Po
     })).sort((a,b) => b.count - a.count || order(a.target, b.target));
     for (const { target } of threats) {
       for (const tile of tiles) {
-        const { ready } = fromTile(state, enemy, tile);
+        const { ready, caster } = fromTile(state, enemy, tile);
         if (skillOptions(ready, enemy.id, shot.id).some(o => o.aimed === target && o.hit === target)) {
+          if (shot.effect.type === "damage") {
+            const hit = skillImpact(caster, target, shot.effect, target, shot.contact);
+            if (hit.stopped || unsafeBurn(enemy, [hit])) continue;
+          }
           return { tile, shot, targetId: target.id };
         }
       }

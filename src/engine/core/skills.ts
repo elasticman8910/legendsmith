@@ -1,4 +1,5 @@
-import { reach } from "./elements";
+import type { Element } from "./creatures";
+import { conduct, reach } from "./elements";
 import { ownDefense, credit, revive, checkVigils } from "./paladin";
 import { spellPayment } from "./creatures";
 import { summonOptions } from "./summon";
@@ -116,7 +117,7 @@ export function previewSkill(state: BattleState, skillId: string, aimedId: strin
   return state.selectedUnitId ? previewSkillById(state, state.selectedUnitId, skillId, aimedId) : null;
 }
 
-export function previewSkillById(state: BattleState, userId: string, skillId: string, aimedId: string) {
+export function previewSkillById(state: BattleState, userId: string, skillId: string, aimedId: string, element: Element = "fire") {
   const user = state.units.find(unit => unit.id === userId);
   const skill = user?.skills.find(s => s.id === skillId);
   if (!user || !skill) return null;
@@ -134,12 +135,13 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
     return { skill, user, aimed, hit, targetHpAfter: user.hp, damage: 0, defeats: false, friendly: false, result };
   }
   if (effect.type === "aegis" || effect.type === "elemental_shield") {
+    if (effect.type === "elemental_shield" && element !== "fire" && !user.rune) return null;
     const bonus = effect.type === "aegis"
       ? Math.round((ownDefense(user) + user.stats.resistance) * effect.fraction) : 0;
     const units = state.units.map(u => {
       if (u !== user && u !== hit) return u;
       const protection = effect.type === "aegis"
-        ? { aegis: Math.max(u.aegis ?? 0, bonus), aegisSources: { ...u.aegisSources, [user.id]: bonus } } : { elementalShield: true };
+        ? { aegis: Math.max(u.aegis ?? 0, bonus), aegisSources: { ...u.aegisSources, [user.id]: bonus } } : { elementalShield: element, ...(u.rune && { rune: element }) };
       return { ...u, ...protection, ...(u === user && { castFortify: true }) };
     });
     const result = spendAction({ ...state, units }, userId, aimed, skill);
@@ -158,6 +160,7 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
     const source = skill.judgment ? { ...user, stats: { ...user.stats, magic: user.judgment ?? 0 } } : user;
     const impact = skillImpact(source, hit, effect, aimed, skill.contact, skill.element, skill.break_guard);
     // Include resolution so a last defender dying or a target fleeing is visible before Confirm.
+    conduct(state, [impact], user, skill.element === "lightning");
     const result = dealDamage(state, user.id, aimedId, impact, skill);
     return { skill, user, aimed, ...impact, result };
   }
@@ -214,8 +217,8 @@ function previewSupport(state: BattleState, user: BattleUnit, hit: BattleUnit, s
   return { skill, user, aimed: hit, hit, targetHpAfter, cleared, damage: 0, defeats: false, friendly: false, result };
 }
 
-export function useSkill(state: BattleState, skillId: string, aimedId: string): BattleState {
-  return previewSkill(state, skillId, aimedId)?.result ?? state;
+export function useSkill(state: BattleState, skillId: string, aimedId: string, element?: Element): BattleState {
+  return state.selectedUnitId ? previewSkillById(state, state.selectedUnitId, skillId, aimedId, element)?.result ?? state : state;
 }
 
 export function itemOptions(state: BattleState, userId: string, itemId: string) {
