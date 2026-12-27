@@ -10,6 +10,7 @@ import { Icon } from "./BattleIcon";
 
 export function remainingActions(state: BattleState, unit: BattleUnit, canAttack: boolean) {
   if (unit.chill === 3) return "Turn passes at End turn";
+  if (unit.recklessAgain) return unit.hasMoved ? "Reckless Strike or Wait" : "Move + Reckless Strike or Wait";
   if (unit.iceMove !== undefined && !unit.hasAttacked) {
     return reachableTiles(state, unit.id).length ? "Move + ordinary attack" : canAttack ? "Ordinary attack only" : "Can wait";
   }
@@ -47,13 +48,13 @@ export function BattleActions({ state, selected, sheet, canAttack, setFocus, app
   const waitChoice = selected && hasWaitChoice(selected);
   return (
     <div className="actions battle-actions" inert={sheet}>
-      <button className={!sheet && canAttack ? "primary" : ""} disabled={!canAttack || selected?.blinded || selected?.chill === 3} onClick={() => setFocus({ kind: "attack", id: null })}>
+      <button className={!sheet && canAttack ? "primary" : ""} disabled={!canAttack || selected?.recklessAgain || selected?.blinded || selected?.chill === 3} onClick={() => setFocus({ kind: "attack", id: null })}>
         <Icon name="attack" />{selected?.blinded ? "Blinded" : "Attack"}
       </button>
       <button disabled={locked || !hasSkills || !!selected.silencePhases || !!selected.channel} onClick={() => setFocus({ kind: "skills", id: null })}>
         <Icon name="skills" />Skills
       </button>
-      <button disabled={locked || !!selected.channel || !inventory(state, selected).length} onClick={() => setFocus({ kind: "items", id: null })}>
+      <button disabled={locked || selected.recklessAgain || !!selected.channel || !inventory(state, selected).length} onClick={() => setFocus({ kind: "items", id: null })}>
         <Icon name="items" />Items
       </button>
       <button disabled={!selected || selected.chill === 3} aria-haspopup={waitChoice ? "dialog" : undefined} onClick={() => waitChoice

@@ -7,6 +7,7 @@ import { conduct, reach } from "./elements";
 import { ownDefense, credit, revive, checkVigils } from "./paladin";
 import { spellPayment } from "./creatures";
 import { summonOptions } from "./summon";
+import { strikeBonus } from "./hybridStrikes";
 import { canUseAction, leaveIllusion, atIllusion, breakIllusions } from "./ice";
 import { cleanse, purification } from "./purify";
 import { onBoard } from "./resolution";
@@ -28,7 +29,7 @@ export function fortifyBonus(user: BattleUnit, fraction: number, stat?: "resista
 }
 
 function ready(state: BattleState, user: BattleUnit, skill: Skill) {
-  return canUseAction(user) && !state.outcome && state.phase === user.faction && isInBattle(user)
+  return (!user.recklessAgain || !!skill.reckless) && canUseAction(user) && !state.outcome && state.phase === user.faction && isInBattle(user)
     && !user.channel && !user.silencePhases && !user.hasActed && !user.hasAttacked
     && !Object.hasOwn(user.cooldowns, skill.id);
 }
@@ -74,7 +75,7 @@ export function skillOptions(state: BattleState, userId: string, skillId: string
   if (skill.effect.type === "aegis") return fortifyGroup(state, user).map(hit => ({ aimed: hit, hit }));
   if (skill.effect.type === "ice_illusion" || skill.effect.type === "elemental_shield" || skill.effect.type === "fortify" || skill.effect.type === "recovery" || skill.effect.type === "stealth") return [{ aimed: user, hit: user }];
   if (skill.effect.type === "damage") {
-    const enemyOnly = skill.pin || skill.break_guard || skill.guard || skill.silence || skill.sunder || "current_hp" in skill.effect;
+    const enemyOnly = skill.reckless || skill.drain || skill.condemn || skill.pin || skill.break_guard || skill.guard || skill.silence || skill.sunder || "current_hp" in skill.effect;
     return attackOptions(state, userId, skill.range)
       .filter(o => !enemyOnly || o.aimed.faction !== user.faction);
   }
@@ -95,6 +96,7 @@ function supportOptions(state: BattleState, user: BattleUnit, skill: Skill | Ite
 }
 
 export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) {
+  if (user.recklessAgain && !skill.reckless) return "Reckless Strike only";
   if (user.blinded && skill.effect.type === "damage" &&
       (!skill.area || wallStrike(skill.area, user.weapon) || (skill.area.shape === "path" && user.weapon?.id === skill.area.charge_weapon))) return "Blinded";
   if (skill.judgment && !user.judgment) return "Nothing stored";
@@ -164,7 +166,7 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
   }
   if (effect.type === "damage") {
     const source = skill.judgment ? { ...user, stats: { ...user.stats, magic: user.judgment ?? 0 } } : user;
-    const impact = skillImpact(source, hit, effect, aimed, skill.contact, skill.element, skill.break_guard);
+    const impact = skillImpact(source, hit, effect, aimed, skill.contact, skill.element, skill.break_guard, 0, strikeBonus(skill, hit));
     if (skill.pin && blocksStatus(hit, "pinned")) impact.blockedStatus = "Pinned";
     if (skill.silence && blocksStatus(hit, "silencePhases")) impact.blockedStatus = "Silence";
     // Include resolution so a last defender dying or a target fleeing is visible before Confirm.
@@ -232,14 +234,14 @@ export function useSkill(state: BattleState, skillId: string, aimedId: string, e
 export function itemOptions(state: BattleState, userId: string, itemId: string) {
   const user = state.units.find(unit => unit.id === userId);
   const item = itemsById.get(itemId);
-  if (!user || !canUseAction(user) || user.channel || !item || !inventory(state, user).some(stack => stack.id === itemId && stack.count > 0) ||
+  if (!user || user.recklessAgain || !canUseAction(user) || user.channel || !item || !inventory(state, user).some(stack => stack.id === itemId && stack.count > 0) ||
     state.phase !== "ally" || user.faction !== "ally" || state.outcome ||
     !isInBattle(user) || user.hasActed || user.hasAttacked) return [];
   return supportOptions(state, user, item);
 }
 
 export function itemStatus(state: BattleState, user: BattleUnit, item: Item) {
-  if (!canUseAction(user) || user.channel || user.hasActed || user.hasAttacked) return "Already acted";
+  if (user.recklessAgain || !canUseAction(user) || user.channel || user.hasActed || user.hasAttacked) return "Already acted";
   if (itemOptions(state, user.id, item.id).length) return "Ready";
   const allies = state.units.filter(unit => unit.faction === user.faction);
   if (item.effect.type === "revive" && !allies.some(unit => unit.downed)) return "No one is down";

@@ -34,6 +34,8 @@ export function HitRow({ preview, rule, own, path }: { preview: Hit; rule: Defea
       {preview.edge && <div className="magic-note">{path && "Fire · "}Arcane Edge +{preview.edge * 100}%</div>}
       {preview.swordEdge && <div className="magic-note">Sword · Arcane Edge +{preview.swordEdge * 100}%</div>}
       {preview.retaliate && <div className="magic-note">Retaliate +{preview.retaliate * 100}%</div>}
+      {preview.warded && <div className="magic-note">Spell Ward</div>}
+      {preview.silenced && <div className="magic-note">Silenced</div>}
       {preview.holdFast && <div className="magic-note">Hold Fast</div>}
       {preview.earthDamage !== undefined && <div className="magic-note">{damage - preview.earthDamage} + {preview.earthDamage || "Immune to"} Earth</div>}
       {path && <div className="magic-note">{preview.immune ? "Immune" : damage} Fire{secondDamage && " + " + secondDamage + " sword"}<ShieldNote amount={preview.unshieldedDamage} /></div>}

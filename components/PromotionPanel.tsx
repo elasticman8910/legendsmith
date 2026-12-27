@@ -43,7 +43,9 @@ function PromotionRow({ promotion, level, stats, choice, ready, sole }: {
   }
   return <article>
       <b>{name}</b>
-      {skills.map(skill => <p key={skill.id}>Gains <b>{skill.name}</b>{ready && " · " + skill.description}</p>)}
+      {skills.map(skill => <p key={skill.id}>Gains <b>{skill.name}</b>{ready && " · " +
+        (skill.area?.shape === "smite" && promotion.weapons?.includes("sword")
+          ? skill.area.staff_description : skill.description)}</p>)}
       {(ready || choice.enemy) && equipment && <p>Can carry {equipment.join(" or ")}.</p>}
       <div className="requirements">
         {chip("Level", level, needs.level)}
@@ -70,7 +72,7 @@ export function WeaponPanel({ weapon, equipment, options, equip, hybrid }: {
       </div>
       <p aria-live="polite">{hybrid === "trickster" ? weapon.contact === "melee"
         ? "Iced daggers add half a magic hit" : "Iced staff adds 1 Chill per hit"
-        : hybrid === "runeknight" ? weapon.contact === "melee"
+        : hybrid === "runeknight" || hybrid === "templar" ? weapon.contact === "melee"
         ? "Physical · range 1" : "Magic · range 2"
         : hybrid ? weapon.contact === "melee"
         ? "Spellstrike charges and strikes" : "Spellstrike casts a line of Fire" : weapon.note}{penalty(weapon)}</p>

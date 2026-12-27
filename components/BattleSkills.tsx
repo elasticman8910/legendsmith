@@ -11,6 +11,7 @@ import { CarriedItems } from "./UnitDetails";
 import { effectiveDefense, effectiveResistance } from "../src/engine/core/combat";
 import { BurnRow, HitRow } from "./AreaHits";
 import { castingMoves } from "../src/engine/core/actionReach";
+import { effectCount, strikeCost } from "../src/engine/core/hybridStrikes";
 import { mendText, pushText, label, objectName, skillsTitle, skillText, recovery, deathText } from "../src/translate/battleWords";
 import { recoveryAmount } from "../src/engine/core/status";
 import Link from "next/link";
@@ -92,7 +93,7 @@ export function SkillList({ state, user, choose, cancel, leave }: ListProps & { 
         <Icon name="skills" /><b>{skill.name}</b>
         <strong>{gearReason(skill, user.weapon, user.equipment)}</strong>
       </button>)}
-      {user.skills.filter(s => !s.end_turn).map(skill => {
+      {user.skills.filter(s => !s.end_turn && (!user.recklessAgain || s.reckless)).map(skill => {
         if (isPassive(skill.effect.type)) return <div className="passive" key={skill.id}>
           <b>{skill.name}</b><small>{skillDescription(skill, user.weapon, user.dazzled)}</small>
         </div>;
@@ -103,7 +104,7 @@ export function SkillList({ state, user, choose, cancel, leave }: ListProps & { 
         return (
           <button key={skill.id} disabled={status !== "Ready"} onClick={() => choose(skill.id)}>
             <Icon name="skills" />
-            <span><b>{skill.name}</b><small>{formOffer ? "Take creature form with your remaining HP" : skillDescription(skill, user.weapon, user.dazzled)}
+            <span><b>{skill.name}</b><small>{user.recklessAgain && skill.reckless ? "Second strike · costs " + strikeCost(skill, user) + " HP" : formOffer ? "Take creature form with your remaining HP" : skillDescription(skill, user.weapon, user.dazzled)}
               {skill.area?.shape === "cross" && " · cross"}
               {skill.area?.shape === "radius" && !skill.sacrifice && " · " + skill.area.size + " tiles around"}
             </small></span>
@@ -143,12 +144,24 @@ type SkillPanelProps = {
 export function SkillPanel(props: SkillPanelProps) {
   if (!props.preview) return <SkillDetails {...props} />;
   const { preview } = props;
+  const cost = "reckless" in preview.skill ? strikeCost(preview.skill, props.user) : 0;
+  const after = preview.result.units.find(u => u.id === props.user.id)!;
+  const condemn = "condemn" in preview.skill && preview.skill.condemn;
+  const count = condemn ? effectCount(preview.hit, condemn.limit) : 0;
   const removed = "break_guard" in preview.skill && preview.skill.break_guard && breaks(preview.hit);
   return <div className={`attack-preview single-preview skill-preview${preview.friendly ? " warning" : preview.damage ? "" : " help"}`} aria-live="polite">
     <SkillDetails {...props} />
+    {condemn && <div>×{(1 + count * condemn.bonus).toFixed(1)} · {count} {count === 1 ? "effect" : "effects"}</div>}
+    {cost > 0 && <div>Costs {cost} HP · {props.user.hp} → {after.hp}
+      {!after.hp && <strong> · This will down you</strong>}
+      {after.recklessAgain && <div>Move restored · One more Reckless Strike</div>}
+    </div>}
+    {"drain" in preview.skill && preview.skill.drain && <div className="gain">
+      Bloodthirst · HP {props.user.hp} → {after.hp}
+    </div>}
     {"judgment" in preview.skill && preview.skill.judgment && <div>Store {props.user.judgment}</div>}
     {removed && <div>{removed.length ? "Breaks: " + removed.join(", ") : "Nothing to break"}</div>}
-    {"pin" in preview.skill && preview.skill.pin && !("blockedStatus" in preview && preview.blockedStatus === "Pinned") && <div>Pins the target</div>}
+    {"pin" in preview.skill && preview.skill.pin && !("warded" in preview && preview.warded) && !("blockedStatus" in preview && preview.blockedStatus === "Pinned") && <div>Pins the target</div>}
     <BurnRow hits={[preview]} user={props.user} rule={props.state.rules.defeat_rule} />
     {!["ice_illusion", "aegis", "elemental_shield", "fortify"].includes(preview.skill.effect.type) && <HitRow preview={preview} rule={props.state.rules.defeat_rule} />}
   </div>;
@@ -199,7 +212,7 @@ function SkillDetails({ state, user, actionId, item, preview }: SkillPanelProps)
   if (after.downed) consequence = ` · down count ${after.downCount}`;
   if (after.defeated) consequence = state.rules.defeat_rule === "fainted" ? " · defeated" : " · dead";
   if (after.defeated && hit.downCount === 1) consequence = " · dies immediately";
-  if ("silence" in skill && skill.silence && !("blockedStatus" in preview && preview.blockedStatus === "Silence")) {
+  if ("silence" in skill && skill.silence && !("warded" in preview && preview.warded) && !("blockedStatus" in preview && preview.blockedStatus === "Silence")) {
     const broken = hit.skills.find(s => s.id === hit.channel?.skillId);
     return <div>
       <b>{skillText(label(user.name), skill.name, label(aimed.name), false)}: −{damage}{shield}</b>
@@ -230,7 +243,7 @@ function SkillDetails({ state, user, actionId, item, preview }: SkillPanelProps)
       {result.outcome ? <div>{result.outcome === "victory" ? "Victory" : "Defeat"}</div> :
         <>
           {skill.effect.type === "revive" && <div>Keeps down count {hit.downCount} of 3. Can act this turn.</div>}
-          {"cooldown" in skill ? <div>{cooldownText(skill.cooldown)}</div>
+          {"cooldown" in skill ? <div>{!skill.reckless && cooldownText(skill.cooldown)}</div>
             : user.slots ? <div>Used up after this</div> : <div>{result.bag.find(i => i.id === actionId)?.count ?? 0} left after use.</div>}
         </>}
     </div>

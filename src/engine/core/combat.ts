@@ -1,3 +1,4 @@
+import { strikeCost } from "./hybridStrikes";
 import { blockedShot, rubbleAt, damageRubble } from "./rubble";
 import { blocksStatus } from "./statusEffects";
 import { canChooseRune } from "./runes";
@@ -34,6 +35,7 @@ function hitUnit(state: BattleState, attacker: BattleUnit, aimed: BattleUnit) {
 export function attackOptions(state: BattleState, unitId: string, range?: number) {
   const attacker = state.units.find(unit => unit.id === unitId);
   if (state.outcome || !attacker || !isInBattle(attacker)) return [];
+  if (range === undefined && attacker.recklessAgain) return [];
   if (attacker.blinded || attacker.chill === 3 || attacker.channel || attacker.hasAttacked || attacker.hasActed || attacker.faction !== state.phase) return [];
 
   const line = range === undefined && attacker.weapon?.pattern === "line";
@@ -57,7 +59,7 @@ export function attackTargets(state: BattleState, unitId: string): BattleUnit[] 
 
 // Illusions are empty targets, never interceptors or substitute battle units.
 export function canStrikeIllusion(state: BattleState, user: BattleUnit, tile: Tile) {
-  return !state.outcome && user.faction === state.phase && isInBattle(user) && !user.hasActed &&
+  return !user.recklessAgain && !state.outcome && user.faction === state.phase && isInBattle(user) && !user.hasActed &&
     !user.blinded && !user.hasAttacked && !user.channel && user.chill !== 3 && inAttackRange(user, user, tile) && !blockedShot(state,user,tile) &&
     state.units.some(owner => owner.faction !== user.faction && atIllusion(owner, tile)) &&
     !state.units.some(u => onBoard(u) && distance(u, tile) === 0) &&
@@ -138,6 +140,7 @@ export function damagedUnit(state: BattleState, hit: BattleUnit, hp: number): Ba
 export function struckUnit(state: BattleState, impact: Impact, source: string) {
   const next = damagedUnit(state, impact.hit, impact.targetHpAfter);
   if (impact.immune) return next;
+  if (impact.warded) next.ward = false;
   if (impact.dazzles) next.dazzled ??= 1;
   if (impact.blinds) next.blinded = true;
   if (impact.extendsDazzle) next.dazzled = 2;
@@ -173,6 +176,7 @@ export function afterImpacts(state: BattleState, attackerId: string, impacts: Im
     const ownTurn = state.phase === unit.faction && !unit.hasActed;
     for (const hit of impacts) {
       if (hit.burnMelt) { delete next.chill; delete next.shieldChill; }
+      if (hit.wardedBack) next.ward = false;
       if (hit.burnBlinds) next.blinded = true;
       if (hit.backExtendsDazzle) next.dazzled = 2;
       if (hit.chilledBack && (next.chill ?? 0) < 3) {
@@ -198,16 +202,30 @@ export function pushPlan(state: BattleState, user: Tile, hit: BattleUnit) {
 export function dealDamage(state: BattleState, attackerId: string, aimedId: string,
   preview: ReturnType<typeof hitResult>, skill?: Skill): BattleState {
   const aim = state.units.find(unit => unit.id === aimedId)!;
-  return spendAction(applyHit(state, attackerId, aimedId, preview, skill), attackerId, aim, skill);
+  let next = applyHit(state, attackerId, aimedId, preview, skill);
+  if (skill?.reckless || skill?.drain) {
+    const user = next.units.find(u => u.id === attackerId)!;
+    // Damage uses pre-payment HP. A lethal cost cannot cancel the hit.
+    const drained = Math.floor((preview.hit.hp - preview.targetHpAfter) * (skill.drain ?? 0));
+    const hp = Math.max(0, Math.min(user.maxHp, user.hp + (user.hp ? drained : 0) - strikeCost(skill, user)));
+    const paid = !hp && user.hp ? damagedUnit(next, user, 0) : { ...user, hp };
+    const again = skill.reckless && !user.recklessAgain && hp && preview.defeats;
+    const updated: BattleUnit = again ? { ...paid, recklessAgain: true, hasMoved: false, movedFrom: null,
+      facing: faceToward(user, aim), facingBeforeMove: undefined, recovery: undefined } : { ...paid, recklessAgain: undefined };
+    next = clearOnFall({ ...next, units: next.units.map(u => u === user ? updated : u), undoableUnitId: null });
+    if (again) return resolveBattle(next);
+  }
+  return spendAction(next, attackerId, aim, skill);
 }
 
 function applyHit(state: BattleState, attackerId: string, aimedId: string,
   preview: ReturnType<typeof hitResult>, skill?: Skill): BattleState {
   const { damage, targetHpAfter, hit } = preview;
+  if (hit.ward && !preview.blockedStatus && (skill?.sunder || skill?.pin || skill?.silence)) preview.warded = true;
   let updated = struckUnit(state, preview, attackerId);
   if (skill?.break_guard) updated = withoutGuard(updated);
-  if (skill?.pin && targetHpAfter && !blocksStatus(hit, "pinned")) updated.pinned = true;
-  if (skill?.sunder) updated.sunderedUntil = state.phase;
+  if (!preview.warded && skill?.pin && targetHpAfter && !blocksStatus(hit, "pinned")) updated.pinned = true;
+  if (!preview.warded && skill?.sunder) updated.sunderedUntil = state.phase;
   const push = skill?.push && targetHpAfter > 0
     ? pushPlan(state, state.units.find(u => u.id === attackerId)!, hit) : null;
   if (push && !push.blocked) {
@@ -234,7 +252,7 @@ function applyHit(state: BattleState, attackerId: string, aimedId: string,
   }
   let damaged = clearOnFall(afterImpacts({ ...state, units, log }, attackerId, [preview]));
   damaged = breakIllusions(damaged, preview.burn ? [hit, state.units.find(u => u.id === attackerId)!] : [hit]);
-  if (skill?.silence) damaged = silence(damaged, attackerId, hit.id);
+  if (!preview.warded && skill?.silence) damaged = silence(damaged, attackerId, hit.id);
   return damaged;
 }
 

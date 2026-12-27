@@ -1,3 +1,4 @@
+import { bloodrage } from "../src/engine/core/hybridStrikes";
 import { shieldNames, shieldRules, runeEffect } from "./runeText";
 import { devotionPercent, judgmentCap } from "../src/engine/core/paladin";
 import { elementNames, creatures, ownerOf } from "../src/engine/core/creatures";
@@ -47,6 +48,8 @@ export function UnitDetails({ unit, inspecting, phase, actions, state }: Props) 
       {!unit.form && <CarriedItems unit={unit} />}
       {actions && <div className="remaining">{actions}{unit.hasMoved && " · Moved"}</div>}
       <div>{showLevel && inspecting && "Inspecting · "}Facing {unit.facing}</div>
+      {unit.ward && <div className="magic-note">Ward · ready</div>}
+      {unit.skills.some(s => s.effect.type === "bloodrage") && <div>Bloodrage +{bloodrage(unit)}%</div>}
       {unit.dazzled && <div className="magic-note">Dazzled · adjacent squares only{unit.dazzled === 2 && " · 2 turns"}</div>}
       {unit.blinded && <div>Blinded · cannot aim at units</div>}
       {!!unit.chill && <div className="ice-note">{["", "Chilled · Move halved", "Frostbound · Cannot move", "Frozen · Cannot move or act"][unit.chill]}</div>}

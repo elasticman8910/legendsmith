@@ -33,7 +33,7 @@ export function attackDestination(state: BattleState, enemyId: string): Tile | n
   if (state.outcome || state.phase !== "ally") return null;
   const unit = state.units.find(other => other.id === state.selectedUnitId);
   const enemy = state.units.find(other => other.id === enemyId);
-  if (!unit || unit.hasMoved || unit.hasAttacked || !enemy || enemy.faction !== "enemy" || !isInBattle(enemy)) {
+  if (!unit || unit.recklessAgain || unit.hasMoved || unit.hasAttacked || !enemy || enemy.faction !== "enemy" || !isInBattle(enemy)) {
     return null;
   }
   if (previewAttack(state, unit.id, enemyId)?.hit === enemy) return null;

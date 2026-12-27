@@ -43,13 +43,16 @@ export function iceOnRoute(state: BattleState, unit: BattleUnit, route: Tile[]):
   if (!trickster && !state.units.some(u => u.illusion)) return {};
   const { chill, iced, walked } = unit;
   let stacks = chill ?? 0;
+  let ward = unit.ward;
   let freezeWeapon = iced;
   for (const tile of route.slice(1)) {
-    stacks = chillOnEntry(state, unit, tile, stacks);
+    const entered = chillOnEntry(state, unit, tile, stacks);
+    if (ward && entered > stacks) ward = false;
+    else stacks = entered;
     if (trickster && state.units.some(u => u.faction === unit.faction && atIllusion(u, tile))) freezeWeapon = true;
   }
   return {
-    beforeIceMove: { chill, iced, walked }, chill: stacks || undefined, iced: freezeWeapon,
+    beforeIceMove: { chill, iced, walked, ward: unit.ward }, ward, chill: stacks || undefined, iced: freezeWeapon,
     ...(trickster && { walked: route.length - 1 }),
   };
 }
@@ -81,7 +84,8 @@ export function crossingGains(state: BattleState, unit: BattleUnit, route: Tile[
       && u.column === tile.column && u.row === tile.row);
     if (!target || !canChill(target)) continue;
     const added = gains.get(target) ?? 0;
-    if ((target.chill ?? 0) + added < 3) gains.set(target, added + 1);
+    if (target.ward && !gains.has(target)) gains.set(target, 0);
+    else if ((target.chill ?? 0) + added < 3) gains.set(target, added + 1);
   }
   return gains;
 }
@@ -89,8 +93,8 @@ export function crossingGains(state: BattleState, unit: BattleUnit, route: Tile[
 export function chillCrossings(state: BattleState, unit: BattleUnit, route: Tile[]): BattleState {
   const changes = crossingGains(state, unit, route);
   if (!changes.size) return state;
-  const gains = Array.from(changes, ([target, amount]) => ({ targetId: target.id, amount }));
-  const units = state.units.map(u => changes.has(u) ? { ...u, chill: (u.chill ?? 0) + changes.get(u)! } : u);
+  const gains = Array.from(changes, ([target, amount]) => ({ targetId: target.id, amount, ...(target.ward && { warded: true }) }));
+  const units = state.units.map(u => changes.has(u) ? { ...u, ...(u.ward && { ward: false }), chill: (u.chill ?? 0) + changes.get(u)! || undefined } : u);
   return { ...state, units, log: [...state.log, {
     type: "chill_step", unitId: unit.id, turn: state.turn, afterIce: unit.iceMove !== undefined, gains,
   }] };
@@ -102,7 +106,7 @@ export function undoCrossings(state: BattleState, unit: BattleUnit): BattleState
       entry.turn !== state.turn || entry.afterIce !== (unit.iceMove !== undefined)) return state;
   const units = state.units.map(u => {
     const gain = entry.gains.find(g => g.targetId === u.id);
-    return gain ? { ...u, chill: (u.chill! - gain.amount) || undefined } : u;
+    return gain ? { ...u, ...(gain.warded && { ward: true }), chill: ((u.chill ?? 0) - gain.amount) || undefined } : u;
   });
   return { ...state, units, log: state.log.slice(0, -1) };
 }

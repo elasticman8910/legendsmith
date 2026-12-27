@@ -185,7 +185,7 @@ Place enemies in test party order with the ordinary centred placement. Retain th
 
 ### Promotions in The Proving Ground
 
-`data/promotions.json` version 1.9 lists the choices for each starting class. Each entry names `base` and `variant` roster IDs, a promoted `name`, two uppercase `letters`, a nonempty list of distinct registry IDs in `skills` and optional `weapons`. A roster ID can appear once per promotion. The pure entry omits `hybrid`. Hybrid entries identify the choice with `hybrid` (for example `knight`).
+`data/promotions.json` version 1.10 lists the choices for each starting class. Each entry names `base` and `variant` roster IDs, a promoted `name`, two uppercase `letters`, a nonempty list of distinct registry IDs in `skills` and optional `weapons`. A roster ID can appear once per promotion. The pure entry omits `hybrid`. Hybrid entries identify the choice with `hybrid` (for example `knight`).
 
 `needs` contains a minimum `level` and a `stats` array of distinct growing stats, each with a `stat` and minimum `value`. A pure promotion checks one stat and a hybrid checks two. All thresholds must pass after focus growth, rounding and modifiers. Keep the roster ID, variant prefix and suffix, starting weapon, skills and stats. Append grants in order, then filter skills by equipped weapon.
 
@@ -213,6 +213,10 @@ Place enemies in test party order with the ordinary centred placement. Retain th
 | Acolyte | Sage (SG) | Level 10, Resistance 16, Magic 28 | Dispel |
 | Mage | Summoner (SU) | Level 10, Magic 33, HP 88 | Summon |
 | Monk | Summoner (SU) | Level 10, HP 155, Magic 28 | Summon |
+| Fighter | Templar (TE) | Level 10, Attack 33, Resistance 11 | Smite and staff access |
+| Acolyte | Templar (TE) | Level 10, Resistance 16, Attack 28 | Smite and sword access |
+| Fighter | Berserker (BE) | Level 10, Attack 33, HP 105 | Reckless Strike |
+| Monk | Berserker (BE) | Level 10, HP 155, Attack 28 | Reckless Strike |
 
 The lineup preference’s `promotions` list defaults to empty and includes unselected members. A bare roster ID still means the pure promotion. A hybrid uses `<roster ID>:<hybrid>`, for example `unit_guard:sentinel`, `unit_guard:paladin` or `unit_class_mage:runeknight`. Keep only the first eligible choice per unit. Recheck on load and every level or focus change. Players choose explicitly, including after regaining eligibility. Enemies automatically take only their pure promotion.
 
@@ -314,7 +318,7 @@ or they will drift apart.
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` (1.12) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.2) — unique id, name, single-line description, range and a heal, revive or dispel effect. No current item dispels directly. All four items have range one. Healing Tonic uses `{"type":"heal","fraction":0.3}`. A heal fraction must be positive and at most one. Multiply by target maximum HP, round halves up and cap at full HP. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.29) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon and creature spells omit cooldown. Optional `element` accepts `"fire"`, `"ice"`, `"lightning"` or `"earth"`. Flame Cross, both Firestorms, Flare, Detonate, Cleansing Fire and Spellstrike deal Fire. Ice Spike and Frost Shards deal Ice. Ice Illusion grants the ice attack for the equipped weapon.
+- `data/skills_registry.json` (1.30) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon and creature spells omit cooldown. Optional `element` accepts `"fire"`, `"ice"`, `"lightning"` or `"earth"`. Flame Cross, both Firestorms, Flare, Detonate, Cleansing Fire and Spellstrike deal Fire. Ice Spike and Frost Shards deal Ice. Ice Illusion grants the ice attack for the equipped weapon.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -442,6 +446,15 @@ The down count ticks normally. Cancel a vigil on separation, the Paladin falling
 Only a Paladin with Judgment Strike has a store. Start at zero, retain it across turns and clear it on a fall. Credit actual HP restored to allies by Mend and Devotion, including a vigil revival. Items do not contribute. For each hit, remove only the Paladin’s own Raise Shield or only its contribution to Aegis and compare damage using the same strike. Leave all other protections in place, including the next highest applicable bonus on either covered unit. Each positive difference goes to its source once. The store is battle state only.
 
 At each gain, cap the new total at effective Defense plus effective Resistance. Use the higher of Fortify and Aegis before applying Sunder to Defense, and the higher of Sanctuary and Aegis on Resistance. If the store is already at or above this cap, leave it alone. Losing a bonus or becoming Sundered never removes stored power. Aegis still calculates its own grant from personal stats.
+
+### Templar and Berserker
+
+In The Proving Ground, `templar` and `berserker` use the existing hybrid keys, weapon map and independent stat choices at 13 and 22. TE chooses Attack or Resistance and BE chooses Attack or HP. Neither is available to enemies.
+
+- `smite` uses `area.shape = "smite"`, `staff_description`, range 2 and `silence`. The adjacent aim selects a direction. The equipped weapon supplies contact and damage type for Smite and Condemn. `condemn` supplies `bonus` per harmful effect and a `limit`, and takes its range from the weapon.
+- At 16, `spell_ward` initializes the battle-only boolean `ward`. False means spent. A protected hit can carry `warded` or `wardedBack`. Smite hits can carry `silenced` and use existing Silence events. Chill Step records ward use so Undo can restore it.
+- `reckless_strike` defines `reckless.cost` and `reckless.again` as shares of maximum HP and `reckless.bonus` as an additive fraction. The temporary flag `recklessAgain` commits the unit to its optional follow-up. A confirmed strike clears move Undo. `bloodrage` sets the damage bonus cap. `bloodthirst` defines `drain` as the fraction of lost HP regained.
+- Passives omit cooldown. Smite, Condemn and Bloodthirst have cooldown 2. Reckless Strike has cooldown 0. These steps require no additional save fields.
 
 ### Paladin and Runeknight
 
@@ -592,7 +605,7 @@ A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a
 
 ### Skill presentation
 
-The 1.29 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
+The 1.30 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
 
 For an example, add this object to the registry’s `skills` array to define a single-target magic skill using the existing damage and targeting rules. Give its id to a unit in the roster to make it available. The scene finds the skill by the event name among that unit’s skills, so give it a distinct name within the unit’s list.
 

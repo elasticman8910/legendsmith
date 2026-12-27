@@ -196,6 +196,18 @@ export class TokenView implements BoardView {
         ctx.stroke(star);
         ctx.fill(star);
       });
+      if (unit.ward && !unit.downed) atTile(ctx, unit, () => {
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = "#14172a";
+        ctx.fillStyle = "#ffe78e";
+        const ward = new Path2D("M79 5L116 5L113 30L98 44L82 30Z");
+        ctx.stroke(ward);
+        ctx.fill(ward);
+        ctx.fillStyle = "#332336";
+        ctx.font = "bold 26px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("W", 98, 30);
+      });
       if (unit.pinned || marks?.includes(unit.id)) atTile(ctx, unit, () => {
         ctx.lineWidth = 7;
         ctx.strokeStyle = "#131620";

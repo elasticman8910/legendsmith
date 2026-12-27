@@ -31,9 +31,9 @@ function clock(before: BattleState, scale = 1) {
 }
 
 test("all 41 active entries validate before fallback and use named presentation effects", () => {
-  expect(data.schema_version).toBe("1.29");
+  expect(data.schema_version).toBe("1.30");
   const active = data.skills.filter(s => !isPassive(s.effect.type));
-  expect(active).toHaveLength(41);
+  expect(active).toHaveLength(45);
   for (const skill of active) {
     expect(presentationSchema.parse(skill.presentation)).toEqual(skill.presentation);
     expect(presentations.get(skill.id)).toEqual(skill.presentation);

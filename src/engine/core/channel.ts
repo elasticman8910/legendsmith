@@ -132,7 +132,7 @@ function countsCompletion(state: BattleState, caster: BattleUnit) {
 
 export function finishUnusedTurns(state: BattleState): BattleState {
   // End turn implicitly waits every remaining standing unit in board-list order.
-  if (state.units.some(u => u.dazzled || u.chill || u.pinned || u.marks || u.skills.some(s => s.effect.type === "devotion")
+  if (state.units.some(u => u.recklessAgain || u.dazzled || u.chill || u.pinned || u.marks || u.skills.some(s => s.effect.type === "devotion")
     || (u.creature && isInBattle(u)) || countsCompletion(state, u))) {
     for (const { id } of state.units) {
       const unit = state.units.find(u => u.id === id)!;
@@ -146,6 +146,9 @@ export function finishUnusedTurns(state: BattleState): BattleState {
 export function finishUnitTurn(state: BattleState, id: string): BattleState {
   const unit = state.units.find(u => u.id === id)!;
   if (!isInBattle(unit)) return state;
+  if (unit.recklessAgain) {
+    state = { ...state, units: state.units.map(u => u.id === id ? { ...u, recklessAgain: undefined } : u) };
+  }
   if (unit.dazzled || unit.blinded) {
     state = { ...state, units: state.units.map(u => u.id === id
       ? { ...u, dazzled: u.dazzled === 2 ? 1 as const : undefined, blinded: undefined } : u) };

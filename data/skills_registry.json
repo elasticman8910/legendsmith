@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.29",
+  "schema_version": "1.30",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -417,6 +417,44 @@
       "area": { "shape": "wall" }, "element": "earth", "contact": "ranged",
       "effect": { "type": "damage", "magic": true, "power": 0, "multiplier": 0.5 },
       "presentation": { "pose": "cast", "effects": [{"type": "burst", "color": "steel"}] }
+    },
+    {
+      "id": "smite", "name": "Smite", "range": 2,
+      "description": "Strike 2 squares in a line or 1 diagonal · Silences",
+      "contact": "melee", "cooldown": 2, "silence": true, "area": {"shape": "smite", "staff_description": "Hit the first unit within 2 in a line or 1 diagonal · Silences"},
+      "effect": {"type": "damage", "bonus": 0},
+      "presentation": {"pose": "strike", "effects": [{"type": "burst", "color": "gold"}]}
+    },
+    {
+      "id": "spell_ward", "name": "Spell Ward", "range": 0,
+      "description": "Halves the first spell or blocks the first harmful effect each round.",
+      "effect": {"type": "spell_ward"}
+    },
+    {
+      "id": "condemn", "name": "Condemn", "range": 1,
+      "description": "Strike for 50% more per harmful effect on the target, up to 3.",
+      "contact": "melee", "cooldown": 2, "condemn": {"bonus": 0.5, "limit": 3},
+      "effect": {"type": "damage", "bonus": 0},
+      "presentation": {"pose": "strike", "effects": [{"type": "burst", "color": "gold"}]}
+    },
+    {
+      "id": "reckless_strike", "name": "Reckless Strike", "range": 1,
+      "description": "Strike for 50% more · costs 25% of max HP · on a kill, move and strike again for 50%",
+      "contact": "melee", "cooldown": 0, "reckless": {"cost": 0.25, "again": 0.5, "bonus": 0.5},
+      "effect": {"type": "damage", "bonus": 0},
+      "presentation": {"pose": "strike", "effects": [{"type": "burst", "color": "steel"}]}
+    },
+    {
+      "id": "bloodrage", "name": "Bloodrage", "range": 0,
+      "description": "Deals more damage the more HP it has lost, up to +50%.",
+      "effect": {"type": "bloodrage", "cap": 0.5}
+    },
+    {
+      "id": "bloodthirst", "name": "Bloodthirst", "range": 1,
+      "description": "Strike and regain half the damage dealt.",
+      "contact": "melee", "cooldown": 2, "drain": 0.5,
+      "effect": {"type": "damage", "bonus": 0},
+      "presentation": {"pose": "strike", "effects": [{"type": "burst", "color": "steel"}]}
     }
   ]
 }

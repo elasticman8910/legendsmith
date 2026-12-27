@@ -36,6 +36,7 @@ export function wallHit(user: BattleUnit, target: BattleUnit, effect: Extract<Sk
   const source = { ...user, imbue: undefined, iced: undefined };
   const hit = hitResult(source, target);
   const earth = skillImpact(source, { ...target, elementalShield: undefined }, effect, target, "ranged", "earth");
+  if (earth.warded) hit.warded = true;
   hit.earthDamage = earth.damage;
   hit.damage += earth.damage;
   if (holdsFast(target, target.hp - hit.damage)) hit.holdFast = true;

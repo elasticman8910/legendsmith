@@ -9,7 +9,7 @@ import { blockedShot, breakRubble, damageRubble, physical, rubbleAt } from "./ru
 import { inAttackRange, inLine } from "./thrust";
 
 export function rubbleTargets(state: BattleState, user: BattleUnit, skill?: Skill) {
-  if (!state.rubble?.length || state.outcome || state.phase !== user.faction || !isInBattle(user) ||
+  if (user.recklessAgain || skill?.reckless || !state.rubble?.length || state.outcome || state.phase !== user.faction || !isInBattle(user) ||
       user.channel || user.hasAttacked || user.hasActed || user.blinded || user.chill === 3) return [];
   if (skill && (!user.skills.some(s => s.id === skill.id) || !physical(skill) || skill.area || !canUseAction(user) ||
       user.silencePhases || Object.hasOwn(user.cooldowns, skill.id))) return [];
