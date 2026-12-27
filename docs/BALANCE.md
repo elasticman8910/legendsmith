@@ -207,9 +207,11 @@ The Outrider starts mounted. Both origins can take daggers, a sword and shield, 
 
 **Horse.** Each rider brings a nonacting companion with half the rider’s max HP rounded up and its starting Defense, Resistance and Speed. The horse uses Speed only to defend against second hits. It has no turn, attack, skills or inventory. It contributes nothing to party limits, opening order, countdowns, outcomes or defeat costs. A free horse blocks enemy movement and lets allies pass. Both sides can hit it, and it can receive healing and statuses. Enemies prefer any reachable player target. A downed horse can be revived. Its death leaves its owner on foot for the rest of battle.
 
-**Riding.** Add 1 Move before chill and movement stops. Mounted daggers reach 2 instead of 1. A lance thrust gets +50% against a mounted target. Attacks, Charge, Shield Bash, Raise Shield, items and Wait keep the rider mounted. Stealth, spells and other stances dismount in place. While the two share a tile, only the rider can be hit, even while downed. A successful push separates them and leaves the horse behind. A blocked push leaves them mounted.
+**Riding.** Add 1 Move before chill and movement stops. Mounted daggers reach 2 instead of 1. A lance thrust gets +50% against a mounted target. Attacks, Charge, Ride Through, Shield Bash, Raise Shield, items and Wait keep the rider mounted. Stealth, spells and other stances dismount in place. While the two share a tile, only the rider can be hit, even while downed. A successful push separates them and leaves the horse behind. A blocked push leaves them mounted.
 
-Before acting, dismount for free in place or leave the horse on a free square of the ridden route. The whole path must fit mounted Move and the suffix must fit foot Move. The rider can finish a foot move on a free allied horse, including a different rider’s horse. Mounting spends the action and adds 1 to the movement budget, with all steps already taken still deducted.
+Before acting, dismount for free in place or leave the horse on a free square of the ridden route. The whole path must fit mounted Move and the suffix must fit foot Move. The rider can finish a foot move on a free allied horse, including a different rider’s horse. Mounting adds 1 to the movement budget, with all steps already taken still deducted. It spends the action until level 16.
+
+**Horsemanship** at level 16 makes Mount free too. After Stealth, a rider still on the horse’s square with an open turn can remount. This leaves Stealth’s action spent.
 
 **Charge** spends the action and remaining move, with cooldown 1 and no Undo. Pick a straight direction with a standing enemy within remaining mounted Move plus 1, or within 2 on foot. Every intervening square must be free, unheld by enemies and clear of rubble. Stop just before the first enemy and strike once at +50%. There are no Speed follow-ups.
 
@@ -218,6 +220,10 @@ Before acting, dismount for free in place or leave the horse on a free square of
 - Daggers also hit each other enemy orthogonally beside the route once at half strength, including beside the starting and stopping squares.
 
 Blinded allows directional Charge. Dazzled shortens the line to one square. Each hit is physical. Ice Shield answers each physical hit on its bearer, Flame Shield answers nearby hits and Lightning Shield answers distant hits. Judge the main strike and lance follow-through from the stop, and each thrown dagger from the adjacent route square.
+
+**Ride Through** at level 19 spends the action and remaining move, with cooldown 2 and no Undo. Pick a free square in a straight line beyond at least one standing enemy. Stay within remaining Move and, on foot, within 2 squares. Allies can be crossed safely. Downed units and rubble block the path. A held square can be the stop, but the rider cannot pass it. Enemy illusions apply chill along the route and can shorten it.
+
+Each enemy crossed takes one physical hit at 75%, in travel order, with no Speed follow-up, push, extra lance target or thrown dagger. From the preceding square each strike is near, so Flame and Ice Shields answer and Lightning Shield stays up. A lethal answer leaves the rider on the last free square reached, starting with the departure square. Blinded permits the square aim. Dazzled limits it to an adjacent square, too short to cross an enemy and stop.
 
 ### Ranger
 

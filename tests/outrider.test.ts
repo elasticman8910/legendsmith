@@ -36,7 +36,7 @@ test.each([
     expect(openFormation(s).board.units.filter(u => u.faction==="ally")).toHaveLength(1);
     const blades = weapon==="daggers";
     expect(u.equipment).toEqual(blades ? [] : ["shield"]);
-    expect(u.skills.map(sk=>sk.id)).toEqual([...(ref==="unit_scout" ? ["stealth"] : blades ? [] : ["guard_bash","raise_shield"]), "charge"]);
+    expect(u.skills.map(sk=>sk.id)).toEqual([...(ref==="unit_scout" ? ["stealth"] : blades ? [] : ["guard_bash","raise_shield"]), "charge", "horsemanship", "ride_through"]);
     expect(moveLeft(u)).toBe(baseMove+Number(blades));
     expect(horse).toMatchObject({ hp:Math.ceil(u.maxHp/2), maxHp:Math.ceil(u.maxHp/2), exactSpeed:u.exactSpeed,
       stats:{ defense:u.stats.defense, resistance:u.stats.resistance, speed:u.stats.speed, range:0, move:0 }, skills:[] });
@@ -86,7 +86,7 @@ test("Dismount uses only free route squares within walking distance, leaves acti
 });
 
 test("Dismount on the spot, ride another ally's horse and use the remaining mounted Move", () => {
-  const { state, horse } = riding("daggers","scout",true);
+  const { state, horse } = riding("daggers","scout",true,15);
   const foot = dismount(state);
   expect(onBoard(get(foot,horse.id))).toBe(false);
   expect(moveLeft(get(foot,"scout"))).toBe(5);

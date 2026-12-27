@@ -1,3 +1,4 @@
+import { horsemanship } from "../src/engine/core/riding";
 import { bloodrage } from "../src/engine/core/hybridStrikes";
 import { shieldNames, shieldRules, runeEffect } from "./runeText";
 import { devotionPercent, judgmentCap } from "../src/engine/core/paladin";
@@ -46,7 +47,7 @@ export function UnitDetails({ unit, inspecting, phase, actions, state, ride }: P
         Atk <b>{attack}</b> · Def <b>{effectiveDefense(unit)}</b> · Mag <b>{owner?.stats.magic ?? magic}</b> · Res <b>{effectiveResistance(unit)}</b><br />
         Spd <b>{unit.haste ? Math.round(unit.haste.base) + " + " + (speed - Math.round(unit.haste.base)) : speed}</b> · Move <b>{moveLeft(unit)}</b> · Range <b>{range}</b>{unit.weapon && " · " + unit.weapon.name}
       </div>
-      {unit.canRide && <div>{unit.mounted ? "Mounted · +1 Move" : "On foot"}{" "}
+      {unit.canRide && <div>{unit.mounted ? "Mounted · +1 Move" : "On foot"}{horsemanship(unit) && " · free to mount"}{" "}
         {ride && <button className="ride-choice" onClick={ride}>{unit.mounted ? "Dismount" : "Mount"}</button>}
       </div>}
       {element && <div>Attacks with {elementName} · range {range} · Leash {(unit.form ?? unit.creature)?.leash}</div>}

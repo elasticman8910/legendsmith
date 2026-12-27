@@ -338,7 +338,7 @@ export function selectionLocked(state: BattleState, next?: BattleUnit) {
   const selected = state.units.find(unit => unit.id === state.selectedUnitId);
   if (!selected || selected.hasActed) return false;
   return state.rules.unit_commitment
-    ? !!selected.recklessAgain || selected.hasMoved || selected.hasAttacked || selected.iceMove !== undefined
+    ? !!selected.recklessAgain || !!selected.mountedSpent || selected.hasMoved || selected.hasAttacked || selected.iceMove !== undefined
     : canUndoMove(selected);
 }
 

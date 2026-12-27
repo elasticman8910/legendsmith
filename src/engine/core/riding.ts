@@ -2,7 +2,7 @@ import type { BattleState, BattleUnit, Tile } from "./battleState";
 import { isInBattle, onBoard } from "./resolution";
 import { moveLeft } from "./ice";
 import { waitUnit } from "./battleState";
-import { reachableTiles } from "./reachability";
+import { heldByOpponent, reachableTiles } from "./reachability";
 import { rubbleAt } from "./rubble";
 import type { Skill } from "../../translate/skillRegistry";
 import type { Item } from "../../translate/itemRegistry";
@@ -61,7 +61,7 @@ export function onFoot(unit: BattleUnit) {
 
 export function afterAction(unit: BattleUnit, action?: Skill | Item) {
   if (!unit.mounted || !action || !("cooldown" in action)) return unit;
-  if (action.push || action.area?.shape === "charge") return unit;
+  if (action.push || action.area?.shape === "charge" || action.area?.shape === "ride_through") return unit;
   return onFoot(unit);
 }
 
@@ -74,9 +74,13 @@ export function canBoard(state: BattleState, unit: BattleUnit, horse: BattleUnit
     isInBattle(horse) && horse.faction === unit.faction;
 }
 
-function ready(state: BattleState, unit: BattleUnit) {
+export function horsemanship(unit: BattleUnit) {
+  return unit.skills.some(skill => skill.effect.type === "horsemanship");
+}
+
+function ready(state: BattleState, unit: BattleUnit, freeMount = false) {
   return !state.outcome && unit.id === state.selectedUnitId && unit.faction === state.phase &&
-    isInBattle(unit) && !unit.hasActed && !unit.hasAttacked && unit.chill !== 3 && !unit.channel;
+    isInBattle(unit) && !unit.hasActed && (!unit.hasAttacked || freeMount) && unit.chill !== 3 && !unit.channel;
 }
 
 export function dropSquares(state: BattleState, unit: BattleUnit): Tile[] {
@@ -101,16 +105,20 @@ export function dismount(state: BattleState, tile?: Tile) {
 }
 
 export function canMount(state: BattleState, rider: BattleUnit) {
-  return canRide(state, rider) && ready(state, rider) &&
+  return canRide(state, rider) && ready(state, rider, horsemanship(rider)) &&
     state.units.some(u => u.companion?.coveredBy === rider.id && !u.downed && !u.defeated);
 }
 
 export function mount(state: BattleState) {
   const rider = state.units.find(u => u.id === state.selectedUnitId);
   if (!rider || !canMount(state, rider)) return state;
-  const mountedSpent = (rider.rideRoute?.length ?? 1) - 1;
+  const free = horsemanship(rider);
+  // Remounting must never refund the earlier legs of this turn's route.
+  const mountedSpent = (rider.mountedSpent ?? 0) + (rider.rideRoute?.length ?? 1) - 1;
+  const stopped = free && mountedSpent > 0 && heldByOpponent(state, rider, rider);
   const units = state.units.map(u => u !== rider ? u : { ...riding(u, true), mountedSpent,
-    hasAttacked: true, hasMoved: false, movedFrom: null, rideRoute: undefined });
+    hasAttacked: !free || u.hasAttacked, hasMoved: stopped, movedFrom: null, rideRoute: undefined });
   const next = { ...state, units, undoableUnitId: null };
+  if (free && !rider.hasAttacked) return next;
   return reachableTiles(next, rider.id).length ? next : waitUnit(next);
 }

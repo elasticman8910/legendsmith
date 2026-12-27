@@ -1,4 +1,5 @@
 import { chargeDirections } from "./charge";
+import { rideStops } from "./rideThrough";
 import { healHp } from "./bleed";
 import { canAccelerate, previewAid } from "./support";
 import { wallStrike } from "./wall";
@@ -122,6 +123,7 @@ export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) 
   if (skill.effect.type === "summon") return summonOptions(state, user, skill)!.status;
   if (skill.effect.type === "dispel") return dispelTargets(state, user, skill).length ? "Ready" : "No target in range";
   if (skill.area?.shape === "charge") return chargeDirections(state, user, skill).length ? "Ready" : "No target in range";
+  if (skill.area?.shape === "ride_through") return rideStops(state, user, skill).length ? "Ready" : "No target in range";
   if (skill.area?.shape === "charged" && user.weapon?.id === "daggers" && user.blinded) return "Blinded";
   if ((wallStrike(skill.area, user.weapon) || (skill.area && "forms" in skill.area)) && !areaCentres(user, skill, state).length) return "No target in range";
   if (skill.area?.shape === "path" && !pathTargets(state, user, skill).length) return "No target in range";

@@ -326,7 +326,7 @@ or they will drift apart.
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` (1.12) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.2) — unique id, name, single-line description, range and a heal, revive or dispel effect. No current item dispels directly. All four items have range one. Healing Tonic uses `{"type":"heal","fraction":0.3}`. A heal fraction must be positive and at most one. Multiply by target maximum HP, round halves up and cap at full HP. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.34) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon and creature spells omit cooldown. Optional `element` accepts `"fire"`, `"ice"`, `"lightning"` or `"earth"`. Flame Cross, both Firestorms, Flare, Detonate, Cleansing Fire and Spellstrike deal Fire. Ice Spike and Frost Shards deal Ice. Ice Illusion grants the ice attack for the equipped weapon.
+- `data/skills_registry.json` (1.35) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon and creature spells omit cooldown. Optional `element` accepts `"fire"`, `"ice"`, `"lightning"` or `"earth"`. Flame Cross, both Firestorms, Flare, Detonate, Cleansing Fire and Spellstrike deal Fire. Ice Spike and Frost Shards deal Ice. Ice Illusion grants the ice attack for the equipped weapon.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -462,6 +462,10 @@ The optional promotion field `mount` accepts `"horse"`. The optional `shield_wit
 On deployment, `canRide` grants riding access and `mounted` applies the Move and dagger reach adjustments. Each companion has its own battle ID, HP and copied defenses. Its `companion` record holds `kind`, the permanent `ownerId` and an optional `coveredBy` rider ID. Only uncovered horses participate in board targeting. Shared squares follow the rider during mounted movement, placement and Undo. A mounted unit records its actual `rideRoute` from the origin onward. Mounting deducts `mountedSpent` steps from the new Move budget. Both movement fields reset with the next phase for that side.
 
 Skill shape `charge` records the positive strike `bonus`, the thrown dagger `side_fraction` and the sword and dagger descriptions. The main description covers the lance. Range is the on-foot limit. The preview and resolution use the same route, stop, hit list and push result. The battle log uses the existing `cast` event with the departure square as origin and the primary target as centre. Companions are excluded from party fates and key events.
+
+The shared `OR` tree grants the range-zero passive `horsemanship` at 16 and `ride_through` at 19. With the passive, Mount keeps the action state and folds the last route’s length in steps into `mountedSpent`. Repeated mounting cannot restore steps.
+
+The `ride_through` area requires an instant melee damage effect with `fraction` 0.75. Range 2 limits the foot form. Mounted reach uses the remaining movement budget. A free stop determines the direction. The engine resolves each physical hit and answer in path order, using the preceding tile for the attack origin. The `cast` event records the departure as origin, the actual stop as centre and just the struck enemies’ squares as tiles. A lethal answer cuts the list short. Cooldown 2 starts on use.
 
 ### Ranger
 
@@ -640,7 +644,7 @@ A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a
 
 ### Skill presentation
 
-The 1.34 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
+The 1.35 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
 
 For an example, add this object to the registry’s `skills` array to define a single-target magic skill using the existing damage and targeting rules. Give its id to a unit in the roster to make it available. The scene finds the skill by the event name among that unit’s skills, so give it a distinct name within the unit’s list.
 

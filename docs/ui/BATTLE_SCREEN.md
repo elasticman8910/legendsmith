@@ -351,10 +351,11 @@ Choose another ally for Lifelink, Haste or Time Slip. Confirm with the usual sec
 - Volley highlights a cross with the bow or three front squares with blades. Check ally warnings, repeated dagger hits and Bleed gains in the hit list before confirming.
 - A numbered red drop shows Bleed. Tap the unit for the total percentage of max HP lost each turn. Healing or a harmful-effect cleanse removes the drop. Latest reports the start-of-turn loss and any Hold Fast save.
 
-## Riding and Charge
+## Riding, Charge and Ride Through
 
 A small amber horseshoe at the lower right marks a mounted rider. Select the Outrider to see Mounted · +1 Move or On foot. Move and reach include the active equipment, mount and movement restrictions. A free horse appears as a round amber horseshoe token with its own HP bar and status marks. Tap it to see its HP and owner.
 
 - **Dismount** is available before acting. Before moving, tap it to get off in place. After moving, tap it and choose a gold square along the route. Only legal drop-off squares light up. Cancel keeps the horse with the rider.
-- **Mount** appears for a rider on foot sharing a standing allied horse’s square. Tap the horse’s square to move there, then Mount to spend the action. The movement overlay shows what remains, including the mounted bonus.
+- **Mount** appears for a rider on foot sharing a standing allied horse’s square. Tap the horse’s square to move there, then Mount. From level 16, Horsemanship makes this free. The sheet reads “Mounted · +1 Move · free to mount” or “On foot · free to mount”. The movement overlay shows what remains, including the mounted bonus.
 - **Skills → Charge** marks valid directions. Tap the adjacent marker or the first enemy in that direction. The amber line shows the ride, gold shows the stop, and teal shows a successful sword push. The card reports a blocked push. Hit rows include thrown daggers or the second lance target, with a warning for an ally. Confirm or repeat the target gesture to commit. Charge spends movement and the action together.
+- **Skills → Ride Through** at level 19 highlights free stopping squares beyond enemies in straight lines. On foot the description adds “2 squares on foot”. Tap a stop to see the amber path, gold stop and one damage row for each enemy crossed. If a shield answer would down the rider, gold marks the fall square and later enemies drop out of the preview. Confirm or repeat the target gesture to spend both movement and action. There is no Undo.
