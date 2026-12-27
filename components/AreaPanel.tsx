@@ -15,8 +15,9 @@ export default function AreaPanel({ skill, preview }: {
   const emptyBoost = !hits.length && edge && <div>Arcane Edge +{edge * 100}%</div>;
   if ("ride" in preview) {
     const push = preview.ride.push;
+    const falls = skill.area?.shape === "ride_through" && result.units.find(u => u.id === user.id)?.hp === 0;
     return <div className="attack-preview area-preview" aria-live="polite">
-      <b>Charge · Stop on gold</b>{push && (push.blocked ? " · Push blocked" : " · Push to teal")}
+      <b>{skill.name} · {falls ? "Fall on gold" : "Stop on gold"}</b>{push && (push.blocked ? " · Push blocked" : " · Push to teal")}
       {preview.friendly && <div className="own-hit">Your units will be hit</div>}
     </div>;
   }

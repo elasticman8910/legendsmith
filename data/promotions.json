@@ -177,7 +177,7 @@
     }
   ],
   "trees": {
-    "OR": {"13": {"choose": [{"stat": "speed"}, {"stat": "defense"}]}, "22": {"choose": [{"stat": "speed"}, {"stat": "defense"}]}},
+    "OR": {"13": {"choose": [{"stat": "speed"}, {"stat": "defense"}]}, "16": {"skill": "horsemanship"}, "19": {"skill": "ride_through"}, "22": {"choose": [{"stat": "speed"}, {"stat": "defense"}]}},
     "RA": {"13": {"choose": [{"stat": "attack"}, {"stat": "speed"}]}, "16": {"skill": "open_wound"}, "19": {"skill": "volley"}, "22": {"choose": [{"stat": "attack"}, {"stat": "speed"}]}},
     "SL": {"13": {"stat": "attack"}, "22": {"stat": "attack"}},
     "JU": {"13": {"stat": "hp"}, "22": {"stat": "hp"}},

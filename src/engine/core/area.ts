@@ -1,3 +1,4 @@
+import { previewRideThrough, rideImpact, rideStops } from "./rideThrough";
 import { chargeDescription, chargeDirections, chargeImpact, previewCharge } from "./charge";
 import { rangerAim, rangerHits, rangerTiles, stepBack } from "./ranger";
 import { lineArea } from "./lineArea";
@@ -45,7 +46,7 @@ export function crossReach(skill: Skill, weapon?: BattleUnit["weapon"], dazzled?
 }
 
 export function skillDescription(skill: Skill, weapon?: BattleUnit["weapon"], dazzled?: number, onFoot = false) {
-  if (skill.area?.shape === "charge") return chargeDescription(skill, weapon?.id, onFoot);
+  if (skill.area?.shape === "charge" || skill.area?.shape === "ride_through") return chargeDescription(skill, weapon?.id, onFoot);
   if (skill.area && "forms" in skill.area && (weapon?.id === "daggers" || weapon?.id === "sword")) return skill.area.forms[weapon.id].description;
   if (skill.area?.shape === "wall" && skill.area.strike && skill.area.strike.weapon === weapon?.id) return skill.area.strike.description;
   if (skill.area?.shape === "smite" && weapon?.attack_type === "magic") return skill.area.staff_description;
@@ -55,9 +56,10 @@ export function skillDescription(skill: Skill, weapon?: BattleUnit["weapon"], da
 
 export function areaCentres(user: Origin, skill: Skill, state?: BattleState) {
   const area = skill.area;
-  if (area?.shape === "charge") {
+  if (area?.shape === "charge" || area?.shape === "ride_through") {
     const rider = state?.units.find(u => isInBattle(u) && !distance(user, u));
-    return state && rider ? chargeDirections(state, rider, skill) : [];
+    if (!state || !rider) return [];
+    return area.shape === "ride_through" ? rideStops(state, rider, skill) : chargeDirections(state, rider, skill);
   }
   if (area && "forms" in area) return tilesWithin(user, skill.range).filter(t => rangerAim(user, area, t, state));
   if (state && wallStrike(skill.area, user.weapon)) {
@@ -78,7 +80,7 @@ export function areaCentres(user: Origin, skill: Skill, state?: BattleState) {
 }
 
 export function areaTiles(centre: Tile, area: Area, user?: Origin, direction?: Facing, units: BattleUnit[] = [], rubble?: Rubble[]) {
-  if (area.shape === "charge") return [];
+  if (area.shape === "charge" || area.shape === "ride_through") return [];
   if ("forms" in area) return user ? rangerTiles(user, area, centre, units, rubble) : [];
   if (area.shape === "wall") return user ? wallTiles(user, centre, area) : [];
   if (area.shape === "line" || area.shape === "smite") {
@@ -123,6 +125,7 @@ export function tilesWithin(centre: Tile, range: number) {
 export function areaHits(state: BattleState, user: BattleUnit, skill: Skill, centre: Tile, plan?: PathPlan, direction?: Facing) {
   const { area, effect } = skill;
   if (!area || (effect.type !== "damage" && effect.type !== "chill")) return [];
+  if (area.shape === "ride_through") return rideImpact(state, user, skill, centre)?.hits ?? [];
   if (area.shape === "charge") return chargeImpact(state, user, skill, centre)?.hits ?? [];
   const tiles = area.shape === "path"
     ? (plan ?? pathPlan(state, user, skill, centre))?.tiles ?? []
@@ -176,6 +179,7 @@ export function previewArea(state: BattleState, casterId: string, skillId: strin
   if (!user || user.recklessAgain || !canUseAction(user) || !skill?.area || state.outcome || !isInBattle(user) || user.faction !== state.phase ||
       user.channel || user.silencePhases || user.hasActed || user.hasAttacked || Object.hasOwn(user.cooldowns, skillId) ||
       (user.faction === "ally" && user.id !== state.selectedUnitId)) return null;
+  if (skill.area.shape === "ride_through") return previewRideThrough(state, user, skill, centre);
   if (skill.area.shape === "charge") return previewCharge(state, user, skill, centre);
   if (wallStrike(skill.area, user.weapon) && !wallTarget(state, user, centre)) return null;
   if (skill.area.shape === "path") {
