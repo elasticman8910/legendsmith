@@ -1,3 +1,5 @@
+import { obstacleTarget, previewRubble } from "./rubbleAttack";
+import { blockedShot } from "./rubble";
 import { reach, conduct } from "./elements";
 import { moveLeft } from "./ice";
 import { healAlly, priestSupport } from "./enemySupport";
@@ -136,7 +138,7 @@ function chooseAction(state: BattleState, enemy: BattleUnit) {
     const positions = safePositions(state, enemy, [origin, ...movementOptions(state, enemy.id)]);
     const walking = walkingDistances(state, enemy, tile => distance(tile, closest) === 1);
     const tile = approach(positions[0], positions.slice(1), option => walking(option) ?? distance(option, closest));
-    return illusionTarget(state, enemy, positions) ?? { tile };
+    return obstacleTarget(state,enemy,positions,standing) ?? illusionTarget(state, enemy, positions) ?? { tile };
   }
   const alert = enemy.hp < enemy.maxHp || nearest(origin, allies) <= moveLeft(enemy) + reach(enemy, enemy.stats.range);
   const reachable = enemy.behavior === "hold_ground" && !alert ? [] : movementOptions(state, enemy.id);
@@ -179,14 +181,14 @@ function chooseAction(state: BattleState, enemy: BattleUnit) {
     return attacks.find(attack => attack.tile === tile) ?? { tile };
   }
   if (!attacks.some(a => a.damage || a.secondDamage)) {
-    const target = illusionTarget(state, enemy, positions);
+    const target = obstacleTarget(state,enemy,positions,allies) ?? illusionTarget(state, enemy, positions);
     if (target) return target;
   }
   if (attacks.length) return attacks[0];
 
   const target = preferredTarget(enemy, allies, keys, state.rules.second_hit);
-  const walking = walkingDistances(state, enemy, tile => enemy.weapon?.pattern === "line"
-    ? inAttackRange(enemy, tile, target) : distance(tile, target) <= reach(enemy, enemy.stats.range));
+  const walking = walkingDistances(state, enemy, tile => !blockedShot(state,tile,target) && (enemy.weapon?.pattern === "line"
+    ? inAttackRange(enemy, tile, target) : distance(tile, target) <= reach(enemy, enemy.stats.range)));
   // Every legal move is connected to the origin, so either all have a route or none do.
   const tile = approach(start, moves, option => walking(option) ?? distance(option, target));
   const stance = enemy.skills.find(s => s.effect.type === "stealth" ||
@@ -227,7 +229,10 @@ export function nextEnemyAction(state: BattleState): BattleState {
   const moved = action.tile.steps ? moveUnitById(state, enemy.id, action.tile) : state;
   if (moved.units.find(u => u.id === enemy.id)!.chill === 3) return moved;
   let result: BattleState;
-  if ("illusion" in action && action.illusion) {
+  if ("rock" in action && action.rock) {
+    const user = moved.units.find(u => u.id === enemy.id)!;
+    result = previewRubble(moved, user, action.rock)?.result ?? moved;
+  } else if ("illusion" in action && action.illusion) {
     result = strikeIllusion(moved, enemy.id, action.illusion);
   } else if ("shot" in action && action.shot && action.shot.effect.type === "damage") {
     const target = moved.units.find(u => u.id === action.targetId)!;

@@ -1,5 +1,6 @@
 import { devotion } from "./paladin";
 import { endGroup, groupId, ownerOf } from "./creatures";
+import { rubbleAt } from "./rubble";
 import { canUseAction } from "./ice";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
 import { faceToward, type Facing } from "./facing";
@@ -99,7 +100,7 @@ export function endChannel(state: BattleState, casterId: string, reason: Reason)
     delete cooldowns[skill.id];
     // Another ally may have occupied the original tile while the spell was pending.
     const origin = channel.priorMove;
-    const occupied = origin && units.some(u => onBoard(u) && distance(u, origin) === 0);
+    const occupied = origin && (rubbleAt(state, origin) || units.some(u => onBoard(u) && distance(u, origin) === 0));
     const ready = { ...released, facing: channel.priorFacing, cooldowns, hasAttacked: false, hasActed: false, movedFrom: occupied ? null : origin };
     const log = state.log.filter(e => !(e.type === "channel_began" && e.casterId === casterId && e.turn === state.turn));
     return { ...state, selectedUnitId: casterId, undoableUnitId: null, log,
@@ -115,7 +116,7 @@ export function finishWait(state: BattleState, id: string): BattleState {
   const result = finishUnitTurn(waited, id);
   // Undo must restore the marks and even a release triggered by this Wait.
   if (result !== waited && !result.outcome) {
-    return { ...result, beforeWaitTick: { units: waited.units, log: waited.log } };
+    return { ...result, beforeWaitTick: { units: waited.units, log: waited.log, ...(waited.rubble && { rubble: waited.rubble }) } };
   }
   return result;
 }

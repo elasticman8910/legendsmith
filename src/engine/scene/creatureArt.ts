@@ -1,4 +1,5 @@
 import type { BattleUnit, BattleState, Tile } from "../core/battleState";
+import { boulder } from "./rubbleArt";
 import { creatures, ownerOf, type Element } from "../core/creatures";
 import { tilesWithin } from "../core/area";
 import { atTile, tintTiles } from "./tileArt";
@@ -30,7 +31,11 @@ export function drawLeash(ctx: Context, state: BattleState, selected: BattleUnit
 export function drawElement(ctx: Context, element: Element) {
   ctx.save();
   ctx.lineJoin = "round";
-  if (element === "lightning") {
+  if (element === "earth") {
+    ctx.translate(14, 1);
+    ctx.scale(.77, .77);
+    boulder(ctx, true);
+  } else if (element === "lightning") {
     const bolt = new Path2D("M61 16H87L67 42H83L40 85L51 56H36Z");
     ctx.strokeStyle = "#261c14";
     ctx.lineWidth = 8;

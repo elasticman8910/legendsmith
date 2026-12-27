@@ -105,9 +105,11 @@ Use the promoted name throughout formation and battle, including the Enemy prefi
 
 ## Summoner and creatures
 
-Choose Skills → Summon, then Fire, Ice or Lightning. The limit remains two different creatures including form. Only elements this caster has free appear. At capacity show “Both creatures summoned”. If the caster can pay but is surrounded show “No free square”. Tap a marked orthogonal neighbour to preview the cost, resulting HP and creature HP. A fresh double tap only previews. Confirm or double tap the previewed square to spend the action. Undo cannot refund it.
+The Earth creature has a brown rock glyph on its round token. Its only spell is Rockfall, including in form. Select a cardinal neighbour to preview the three tiles across the front and the owner’s 10% HP cost.
 
-A round blue piece shows a flame, snowflake or yellow lightning bolt and an HP bar. Select it to see its owner, stats, element, range and leash. Select the Summoner to see each living creature’s HP. Both show the same mint three-step leash. A move that would leave a creature outside opens a warning for each affected creature with Move and Cancel. The creature can still return before the group finishes.
+Choose Skills → Summon, then Fire, Ice, Lightning or Earth. Show all four in two rows when available. The limit remains two different creatures including form. Only elements this caster has free appear. At capacity show “Both creatures summoned”. If the caster can pay but is surrounded show “No free square”. Tap a marked orthogonal neighbour to preview the cost, resulting HP and creature HP. A fresh double tap only previews. Confirm or double tap the previewed square to spend the action. Undo cannot refund it.
+
+A round blue piece shows a flame, snowflake, yellow lightning bolt or brown rock and an HP bar. Select it to see its owner, stats, element, range and leash. Select the Summoner to see each living creature’s HP. Both show the same mint three-step leash. A move that would leave a creature outside opens a warning for each affected creature with Move and Cancel. The creature can still return before the group finishes.
 
 Skills → Flare opens the four-neighbour preview immediately. For Ice Spike, tap one orthogonal neighbour to preview that direction and the two squares diagonally beyond it. Show the owner’s HP before and after paying, the friendly-fire warning when needed, and one HP bar per target. If the owner also gets hit, its bar starts after payment. Show “Summoner needs more than N HP” when the cost would exhaust it.
 
@@ -115,7 +117,7 @@ At or below half maximum HP rounded up, Skills → Summon offers creature form f
 
 From level 16 the owner’s panel includes “Tether · +5% per creature”, including in creature form. Show actual healing in Latest, for example “Tether: Summoner +14”.
 
-From level 19 show a second spell for each creature and corresponding form. Show the 20% cost and the owner’s HP before and after payment. Chain Lightning appears beside Arc. Choose a direction to tint up to four squares in yellow and include occupied side squares beside each unit on the line. Show each target once with its HP row and flag allies. Detonate and Frost Nova open centred previews. Detonate highlights the radius of two, lists each victim’s damage and warns about allies. Show “The creature will be destroyed” or, in form, “The Summoner will be downed”. Frost Nova highlights the eight surrounding squares and shows only enemies with the resulting Frostbound or Frozen status. Use the usual Confirm and Cancel controls.
+From level 19 show a second spell for Fire, Ice and Lightning creatures and their corresponding forms. Show the 20% cost and the owner’s HP before and after payment. Chain Lightning appears beside Arc. Choose a direction to tint up to four squares in yellow and include occupied side squares beside each unit on the line. Show each target once with its HP row and flag allies. Detonate and Frost Nova open centred previews. Detonate highlights the radius of two, lists each victim’s damage and warns about allies. Show “The creature will be destroyed” or, in form, “The Summoner will be downed”. Frost Nova highlights the eight surrounding squares and shows only enemies with the resulting Frostbound or Frozen status. Use the usual Confirm and Cancel controls.
 
 Switch between unfinished bodies by tapping them. Other unfinished allies dim until the group finishes. Wait ends just the selected body. End turn finishes all remaining bodies. Creatures may attack or use their skill on arrival. They cannot use items. Latest names the creature and HP on summoning and gives the reason when it vanishes.
 
@@ -314,3 +316,11 @@ The `effects` and `release` lists each contain one to six ordered pieces. Use `c
 | shake | style (light or strong) | Briefly offset the board at impact, then restore it. |
 
 Each piece returns a promise on the unit clock. A burst or shake can run alongside reactions. The next action waits for all pieces and reactions. Numbers and HP changes for damage start at impact. Enemy area warnings still precede casting. Skipping clears both drawing layers and resets the camera. Fast halves the durations. Off and reduced motion bypass the kit.
+
+## Stone Wall and rubble
+
+Choose Skills → Stone Wall. With the staff aim at a tile within four steps, adjacent only when Dazzled. With the sword choose a neighbouring unit. The row forms beyond that unit and the hit list separates the sword and Earth amounts. Blinded disables the sword form. Confirm or double tap a previewed target as usual.
+
+Stone Wall and Rockfall tint the row in stone colours. Mark each available square “Rubble” and each standing target with damage or immunity. Highlight friendly damage in amber. Downed squares stay clear of labels.
+
+Draw a grey rock with a dark edge and a stack badge. Tap it to show “Rubble ×2 · blocks movement and straight shots · each weapon hit removes one” with the actual count. Attack or a physical skill marks reachable piles and previews the stack change. Movement, drag routes and Reach reflect the obstruction. Lightning lines end before the rock. A blocked Spellstrike charge highlights the actual stopping square in gold.

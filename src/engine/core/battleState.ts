@@ -1,4 +1,4 @@
-import type { Element } from "./creatures";
+import type { ShieldElement } from "./creatures";
 import { checkVigils } from "./paladin";
 import { committedGroup, groupId } from "./creatures";
 import { exactStat, growingStats, growthStep, stepUnits, validFocus, type Focus, type Stat } from "./focus";
@@ -57,9 +57,9 @@ export type BattleUnit = {
   aegisSources?: Record<string, number>;
   judgment?: number;
   vigil?: string;
-  elementalShield?: Element;
-  imbue?: Element;
-  rune?: Element | "none";
+  elementalShield?: ShieldElement;
+  imbue?: ShieldElement;
+  rune?: ShieldElement | "none";
   priorRune?: BattleUnit["rune"];
   shieldChill?: number;
   sanctuary?: number;
@@ -90,13 +90,14 @@ export type BattleUnit = {
 };
 
 export type ImpactExtras = {
+  earthDamage?: number;
   immune?: true;
   immuneIce?: true;
   immuneBonus?: true;
-  imbue?: Element;
+  imbue?: ShieldElement;
   imbuedStaff?: true;
-  answered?: Element;
-  halved?: Element;
+  answered?: ShieldElement;
+  halved?: ShieldElement;
   chilledBack?: true;
   dazzledBack?: true;
   immuneBack?: true;
@@ -179,6 +180,7 @@ export type BattleRules = {
 };
 
 export type BattleState = {
+  rubble?: import("./rubble").Rubble[];
   readonly rules: BattleRules;
   objectives: BattleConfig["objectives"];
   exit_triggers: BattleConfig["exit_triggers"];
@@ -192,7 +194,7 @@ export type BattleState = {
   phase: "ally" | "enemy";
   selectedUnitId: string | null;
   undoableUnitId: string | null;
-  beforeWaitTick?: Pick<BattleState, "units" | "log">;
+  beforeWaitTick?: Pick<BattleState, "units" | "log" | "rubble">;
   units: BattleUnit[];
 };
 

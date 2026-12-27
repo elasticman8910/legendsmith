@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.8",
+  "schema_version": "1.9",
   "promotions": [
     {
       "base": "unit_fighter", "variant": "unit_fighter_speed",
@@ -124,7 +124,7 @@
     "KN": {"13": {"choose": [{"stat": "attack"}, {"stat": "defense"}]}, "16": {"skill": "retaliate"}, "19": {"skill": "shieldbreaker"}, "22": {"choose": [{"stat": "attack"}, {"stat": "defense"}]}},
     "SN": {"13": {"choose": [{"stat": "defense"}, {"stat": "hp"}]}, "16": {"skill": "hold_fast"}, "19": {"skill": "pin"}, "22": {"choose": [{"stat": "defense"}, {"stat": "hp"}]}},
     "PA": {"13": {"choose": [{"stat": "defense"}, {"stat": "resistance"}]}, "16": {"skill": "devotion"}, "19": {"skill": "judgment_strike"}, "22": {"choose": [{"stat": "defense"}, {"stat": "resistance"}]}},
-    "RK": {"13": {"choose": [{"stat": "magic"}, {"stat": "defense"}]}, "16": {"skill": "rune_mastery"}, "22": {"choose": [{"stat": "magic"}, {"stat": "defense"}]}},
+    "RK": {"13": {"choose": [{"stat": "magic"}, {"stat": "defense"}]}, "16": {"skill": "rune_mastery"}, "19": {"skill": "stone_wall"}, "22": {"choose": [{"stat": "magic"}, {"stat": "defense"}]}},
     "BM": {"13": {"choose": [{"stat": "attack"}, {"stat": "magic"}]}, "16": {"skill": "arcane_edge"}, "19": {"skill": "lightning_bolt"}, "22": {"choose": [{"stat": "attack"}, {"stat": "magic"}]}},
     "TR": {"13": {"choose": [{"stat": "speed"}, {"stat": "magic"}]}, "16": {"skill": "chill_step"}, "19": {"skill": "frost_shards"}, "22": {"choose": [{"stat": "speed"}, {"stat": "magic"}]}},
     "SG": {"13": {"choose": [{"stat": "magic"}, {"stat": "resistance"}]}, "16": {"skill": "purify"}, "19": {"skill": "cleansing_fire"}, "22": {"choose": [{"stat": "magic"}, {"stat": "resistance"}]}},

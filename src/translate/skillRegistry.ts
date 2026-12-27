@@ -11,6 +11,7 @@ export const supportEffect = z.union([
 ]);
 const area = z.discriminatedUnion("shape", [
   z.strictObject({ shape: z.literal("path"), charge_weapon: weaponId }),
+  z.strictObject({ shape: z.literal("wall"), strike: z.strictObject({ weapon: weaponId, description: label }).optional() }),
   z.strictObject({ shape: z.literal("front") }),
   z.strictObject({ shape: z.literal("line"), size: z.int().positive(), chain: z.literal(true).optional() }),
   z.strictObject({ shape: z.literal("adjacent") }),
@@ -20,7 +21,7 @@ const area = z.discriminatedUnion("shape", [
   z.strictObject({ shape: z.literal("radius"), size: z.int().positive() }),
 ]);
 const skill = z.strictObject({
-  element: z.enum(["fire", "ice", "lightning"]).optional(),
+  element: z.enum(["fire", "ice", "lightning", "earth"]).optional(),
   contact: z.enum(["melee", "ranged"]).optional(),
   weapon: weaponId.optional(), // Legacy single-weapon requirement.
   requires: gearList.optional(),
@@ -68,7 +69,7 @@ const skill = z.strictObject({
     z.strictObject({ type: z.literal("aegis"), fraction: z.number().positive().max(1) }),
     z.strictObject({ type: z.literal("dispel") }),
     z.strictObject({
-      type: z.literal("summon"), elements: z.tuple([z.literal("fire"), z.literal("ice"), z.literal("lightning")]),
+      type: z.literal("summon"), elements: z.tuple([z.literal("fire"), z.literal("ice"), z.literal("lightning"), z.literal("earth")]),
       cost: z.number().positive().lt(1), leash: amount, attack_range: amount,
     }),
     z.strictObject({ type: z.literal("ice_illusion") }),
@@ -96,6 +97,8 @@ const skill = z.strictObject({
   .refine(s => s.max_range === undefined || !!s.channel, "Maximum range requires a channel")
   .refine(s => !s.push || (!s.area && s.effect.type === "damage"), "Push requires single-target damage")
   .refine(s => !s.silence || (!s.area && s.effect.type === "damage"), "Silence requires single-target damage")
+  .refine(s => s.area?.shape !== "wall" || (s.element === "earth" && "magic" in s.effect && !s.channel &&
+    (s.area.strike ? !s.summoner_cost : s.summoner_cost && s.range === 1)), "Walls need an instant Earth spell")
   .refine(s => s.area?.shape !== "front" || (s.range === 1 && !s.channel),
     "A front area requires an instant skill with range 1")
   .refine(s => !!s.end_turn === (s.effect.type === "shield" || s.effect.type === "confront"), "Invalid end-of-turn choice")
@@ -112,10 +115,12 @@ const skill = z.strictObject({
   .refine(s => s.area?.shape !== "line" || (s.range === 1 && !s.channel && s.element === "lightning" &&
     s.contact === "ranged" && "magic" in s.effect), "Lightning lines use one adjacent direction")
   .refine(s => s.area?.shape === "line" || !!s.summoner_cost === (!!s.sacrifice || s.effect.type === "chill" ||
+    (s.area?.shape === "wall" && !s.area.strike) ||
     s.area?.shape === "adjacent" || (s.area?.shape === "spike" && !s.area.staff_reach)),
     "Creature spells require a Summoner HP cost")
   .refine(s => !s.summoner_cost || (!s.channel && (s.effect.type === "chill" ? s.element === "ice" && !s.sacrifice :
     s.contact === "ranged" && "magic" in s.effect && (s.sacrifice ? s.area?.shape === "radius" && s.element === "fire"
+      : s.area?.shape === "wall" ? s.element === "earth"
       : s.area?.shape === "line" ? s.element === "lightning"
       : s.area?.shape === "adjacent" ? s.element === "fire" : s.element === "ice" && s.range === 1))),
     "Creature spells require the matching element and area")
@@ -130,18 +135,18 @@ export function isPassive(type: string): type is "rune_mastery" | "purify" | "te
 
 export type Skill = z.infer<typeof skill>;
 export const skillsSchema = z.strictObject({
-  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25", "1.26", "1.27", "1.28"]),
+  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25", "1.26", "1.27", "1.28", "1.29"]),
   skills: z.array(skill).min(1).refine(list => new Set(list.map(s => s.id)).size === list.length,
     "Skill ids must be unique"),
-}).refine(data => !["1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25", "1.26", "1.27", "1.28"].includes(data.schema_version) ||
+}).refine(data => !["1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25", "1.26", "1.27", "1.28", "1.29"].includes(data.schema_version) ||
   data.skills.every(s => s.effect.type !== "damage" || s.contact), "Damage skills need contact");
 
 export function startingSpell(skill: Skill) {
-  return !!skill.summoner_cost && ((skill.area?.shape === "line" && !skill.area.chain) || skill.area?.shape === "spike" || skill.area?.shape === "adjacent");
+  return !!skill.summoner_cost && (skill.area?.shape === "wall" || (skill.area?.shape === "line" && !skill.area.chain) || skill.area?.shape === "spike" || skill.area?.shape === "adjacent");
 }
 
-export const skillRegistry = skillsSchema.safeExtend({ schema_version: z.literal("1.28") })
-  .refine(({ skills }) => ["fire", "ice", "lightning"].every(element =>
+export const skillRegistry = skillsSchema.safeExtend({ schema_version: z.literal("1.29") })
+  .refine(({ skills }) => ["fire", "ice", "lightning", "earth"].every(element =>
     skills.filter(s => startingSpell(s) && s.element === element).length === 1),
   "Each creature needs exactly one starting spell").parse(data);
 export const presentations = new Map(skillRegistry.skills.map(s => [s.id, s.presentation ?? fallback]));
@@ -178,7 +183,9 @@ export function equippedSkills(learned: Skill[], weapon?: Weapon, equipment?: st
   const unavailableSkills: Skill[] = [];
   for (const skill of learned) {
     if (gearReason(skill, weapon, equipment)) unavailableSkills.push(skill);
-    else if (skill.judgment && weapon) skills.push({
+    else if (skill.area?.shape === "wall" && skill.area.strike && skill.area.strike.weapon === weapon?.id) {
+      skills.push({ ...skill, range: 1, contact: "melee", description: skill.area.strike.description });
+    } else if (skill.judgment && weapon) skills.push({
       ...skill, range: weapon.range, contact: weapon.contact,
     });
     else skills.push(skill);

@@ -1,3 +1,4 @@
+import { decayRubble } from "./rubble";
 import { checkVigils, resolveVigils } from "./paladin";
 import { checkBonds, creatures } from "./creatures";
 import { blocksStatus, statusEffects } from "./statusEffects";
@@ -90,6 +91,7 @@ export function tether(unit: BattleUnit) {
 }
 
 export function startStatuses(state: BattleState): BattleState {
+  state = decayRubble(state);
   const log = [...state.log];
   const units = state.units.map(unit => {
     if (unit.sunderedUntil === state.phase) unit = { ...unit, sunderedUntil: undefined };

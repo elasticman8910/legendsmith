@@ -1,3 +1,4 @@
+import { blockedShot, rubbleAt, damageRubble } from "./rubble";
 import { blocksStatus } from "./statusEffects";
 import { canChooseRune } from "./runes";
 import { applyConduct, conduct, reach } from "./elements";
@@ -39,6 +40,7 @@ export function attackOptions(state: BattleState, unitId: string, range?: number
   const options: { aimed: BattleUnit; hit: BattleUnit }[] = [];
   for (const aimed of state.units) {
     if (aimed === attacker || !canTarget(attacker, aimed) || distance(attacker, aimed) > reach(attacker, range ?? attacker.stats.range)) continue;
+    if (blockedShot(state, attacker, aimed)) continue;
     if (!state.rules.friendly_fire && aimed.faction === attacker.faction) continue;
     if (line && (aimed.stealth?.hidden || !inAttackRange(attacker, attacker, aimed))) continue;
     const hit = line ? aimed : hitUnit(state, attacker, aimed);
@@ -56,7 +58,7 @@ export function attackTargets(state: BattleState, unitId: string): BattleUnit[] 
 // Illusions are empty targets, never interceptors or substitute battle units.
 export function canStrikeIllusion(state: BattleState, user: BattleUnit, tile: Tile) {
   return !state.outcome && user.faction === state.phase && isInBattle(user) && !user.hasActed &&
-    !user.blinded && !user.hasAttacked && !user.channel && user.chill !== 3 && inAttackRange(user, user, tile) &&
+    !user.blinded && !user.hasAttacked && !user.channel && user.chill !== 3 && inAttackRange(user, user, tile) && !blockedShot(state,user,tile) &&
     state.units.some(owner => owner.faction !== user.faction && atIllusion(owner, tile)) &&
     !state.units.some(u => onBoard(u) && distance(u, tile) === 0) &&
     (user.weapon?.pattern === "line" || !state.rules.line_of_sight ||
@@ -99,7 +101,8 @@ export function attackUnitById(state: BattleState, attackerId: string, aimedId: 
   if (!preview) return state;
   const user = state.units.find(u => u.id === attackerId)!;
   if (user.weapon?.pattern === "line") {
-    state = breakIllusions(state, lineTiles(user, state.units.find(u => u.id === aimedId)!));
+    const tiles = lineTiles(user, state.units.find(u => u.id === aimedId)!, state);
+    state = damageRubble(breakIllusions(state, tiles), user, tiles);
   }
   if (!preview.hits) return dealDamage(state, attackerId, aimedId, preview);
 
@@ -188,7 +191,7 @@ export function pushPlan(state: BattleState, user: Tile, hit: BattleUnit) {
   const column = hit.column + Math.sign(hit.column - user.column);
   const row = hit.row + Math.sign(hit.row - user.row);
   const offBoard = column < 0 || row < 0 || column >= GRID.columns || row >= GRID.rows;
-  const blocked = !!hit.shield || offBoard || state.units.some(u => onBoard(u) && u.column === column && u.row === row);
+  const blocked = !!hit.shield || offBoard || !!rubbleAt(state,{ column,row }) || state.units.some(u => onBoard(u) && u.column === column && u.row === row);
   return { tile: { column, row }, blocked, offBoard };
 }
 
@@ -250,7 +253,7 @@ export function spendAction(state: BattleState, attackerId: string, aim: Tile, a
       ...(guard && isInBattle(attacker) && { shield: { strike: true as const, fraction: guard, priorFacing: unit.facing } }),
       ...(action && "judgment" in action && action.judgment && { judgment: 0 }),
       ...(unit.recovery && { recovery: undefined }),
-      ...(!action && unit.iced && { iced: undefined }),
+      ...(!action && (unit.iced || unit.imbue) && { iced: undefined, imbue: undefined }),
       ...(!action && unit.stealth && { stealth: { ...unit.stealth, bonus: 0 } }) }
     : unit);
   const selectedUnitId = finished ? null : state.selectedUnitId;

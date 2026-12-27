@@ -1,3 +1,4 @@
+import { previewRubble } from "../src/engine/core/rubbleAttack";
 import { previewSummon } from "../src/engine/core/summon";
 import { pathPlan } from "../src/engine/core/spellstrike";
 import { attackUnit } from "../src/engine/core/combat";
@@ -15,7 +16,7 @@ export type TargetTap = GridTap & { previewed?: boolean };
 type Result = { state: BattleState; focus: ActionFocus | null; previousTap: TargetTap | null };
 
 // Consume the whole pair, even when its first tap only opened the preview.
-function targetGesture(same: boolean, tap: GridTap | null, previous: TargetTap | null) {
+export function targetGesture(same: boolean, tap: GridTap | null, previous: TargetTap | null) {
   if (same && tap && isDoubleTap(previous, tap, DOUBLE_TAP_MS)) {
     return { confirm: !!previous?.previewed, previousTap: null };
   }
@@ -49,7 +50,10 @@ export function confirmAction(state: BattleState, focus: ActionFocus): Result {
     return { ...idle, state: preview.result, focus: null };
   }
   if (focus.square) {
-    const preview = focus.element ? previewSummon(state, focus.element, focus.square) : previewDispel(state, focus.actionId, focus.square);
+    const user = state.units.find(u => u.id === state.selectedUnitId)!;
+    const skill = user.skills.find(s => s.id === focus.actionId);
+    const preview = focus.element ? previewSummon(state, focus.element, focus.square)
+      : previewDispel(state, focus.actionId, focus.square) ?? (skill && previewRubble(state, user, focus.square, skill));
     return preview ? { ...idle, state: preview.result, focus: null } : idle;
   }
   const action = focus.kind === "item" ? previewItem : previewSkill;
@@ -98,6 +102,12 @@ export function actionTap(state: BattleState, focus: ActionFocus, tile: Tile & {
     const valid = previewArea(state, user.id, focus.actionId, position);
     return { state, focus: { ...focus, centre: valid ? position : null, landing: undefined, ask: undefined }, previousTap };
   }
+  const skill = focus.kind === "skill" && user.skills.find(s => s.id === focus.actionId);
+  const caster = move ? state.units.find(u => u.id === user.id)! : user;
+  if (skill && previewRubble(state, caster, position, skill)) {
+    return { state, focus: { ...focus, id: null, square: position }, previousTap };
+  }
+  if (focus.square) focus = { ...focus, square: undefined };
   const effect = focus.kind === "skill" && user.skills.find(s => s.id === focus.actionId)?.effect.type;
   if (effect === "ice_illusion" || effect === "fortify" || effect === "recovery" || effect === "stealth") return { state, focus, previousTap: null };
   const action = focus.kind === "item" ? previewItem : previewSkill;

@@ -14,11 +14,17 @@ type Aim = Extract<ActionFocus, { kind: "area" }>;
 export function drawAreaAim(ctx: Context, state: BattleState, user: BattleUnit, skill: Skill, aim: Aim) {
   if (!skill.area) return;
   const path = skill.area.shape === "path";
-  const targets = path ? pathTargets(state, user, skill) : areaCentres(user, skill);
+  const targets = path ? pathTargets(state, user, skill) : areaCentres(user, skill, state);
   tintTiles(ctx, targets, "rgba(255,206,118,.24)");
   if (!aim.centre) return;
   const plan = path && pathPlan(state, user, skill, aim.centre, aim.landing);
-  highlightArea(ctx, plan ? plan.tiles : areaTiles(aim.centre, skill.area, user, undefined, state.units), skill.element === "lightning");
+  const tiles = plan ? plan.tiles : areaTiles(aim.centre, skill.area, user, undefined, state.units, state.rubble);
+  if (skill.area.shape === "wall") {
+    tintTiles(ctx, tiles, "rgba(167,143,115,.70)");
+    ctx.strokeStyle = "#fee2b5";
+    ctx.lineWidth = 6;
+    for (const tile of tiles) atTile(ctx, tile, () => ctx.strokeRect(5,5,110,110));
+  } else highlightArea(ctx, tiles, skill.element === "lightning");
   if (plan && plan.landing) markLandings(ctx, plan, state, user);
 }
 
@@ -32,14 +38,34 @@ export function drawAreaTargets(ctx: Context, pulse: Phaser.GameObjects.Graphics
     return;
   }
   const plan = pathPlan(state, user, skill, aim.centre, aim.landing);
-  for (const { hit, friendly, cleansed } of areaHits(state, user, skill, aim.centre, plan ?? undefined)) {
+  const hits = areaHits(state, user, skill, aim.centre, plan ?? undefined);
+  if (skill.area?.shape === "wall") {
+    for (const tile of areaTiles(aim.centre, skill.area, user)) {
+      const here = (u: Tile) => u.column === tile.column && u.row === tile.row;
+      if (state.units.some(u => u.downed && here(u))) continue;
+      const hit = hits.find(h => here(h.hit));
+      const text = !hit ? "Rubble" : hit.immune ? "Immune" : hit.earthDamage === undefined
+        ? "−" + hit.damage : (hit.damage-hit.earthDamage) + "+" + hit.earthDamage;
+      atTile(ctx, tile, () => {
+        const y = hit ? 77 : 42;
+        ctx.fillStyle = "#251d17";
+        ctx.fillRect(3,y,114,39);
+        ctx.fillStyle = hit?.friendly ? "#ffbe52" : "#fff1d7";
+        ctx.textAlign = "center";
+        ctx.font = "bold 35px sans-serif";
+        ctx.fillText(text,60,y+31,108);
+      });
+    }
+    return;
+  }
+  for (const { hit, friendly, cleansed } of hits) {
     if (!hit.stealth?.hidden) atTile(ctx, hit, () => markTarget(ctx, friendly, !!cleansed, !cleansed));
   }
   crosshair(pulse, aim.centre);
 }
 
 function markLandings(ctx: Context, plan: PathPlan, state: BattleState, user: BattleUnit) {
-  const tiles = plan.stoppedBy ? [...plan.choices, plan.landing!] : plan.choices;
+  const tiles = plan.stoppedBy || plan.blocked ? [...plan.choices, plan.landing!] : plan.choices;
   for (const tile of tiles) atTile(ctx, tile, () => {
     const chosen = tile === plan.landing;
     ctx.strokeStyle = chosen ? "#fff3b3" : "#70e4d0";

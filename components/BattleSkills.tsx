@@ -97,7 +97,9 @@ export function SkillList({ state, user, choose, cancel, leave }: ListProps & { 
           <b>{skill.name}</b><small>{skillDescription(skill, user.weapon, user.dazzled)}</small>
         </div>;
         const formOffer = skill.effect.type === "summon" && summonOptions(state, user, skill)?.form;
-        const status = !skill.area && castingMoves(state, skill.id).length ? "Ready" : skillStatus(state, user, skill);
+        const current = skillStatus(state, user, skill);
+        const canApproach = !skill.area || (skill.area.shape === "wall" && current === "No target in range");
+        const status = canApproach && castingMoves(state, skill.id).length ? "Ready" : current;
         return (
           <button key={skill.id} disabled={status !== "Ready"} onClick={() => choose(skill.id)}>
             <Icon name="skills" />

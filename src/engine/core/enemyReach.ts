@@ -1,3 +1,4 @@
+import { blockedShot, rubbleAt } from "./rubble";
 import { reach } from "./elements";
 import { areaCentres, areaTiles, tilesWithin } from "./area";
 import { isInBattle, type BattleState, type Tile } from "./battleState";
@@ -9,6 +10,7 @@ import { GRID } from "./placeUnits";
 export function enemyReach(state: BattleState): Tile[] {
   const covered = new Map<number, Tile>();
   function add(tile: Tile) {
+    if (rubbleAt(state, tile)) return;
     covered.set(tile.row * GRID.columns + tile.column, tile);
   }
   for (const unit of state.units) {
@@ -25,14 +27,14 @@ export function enemyReach(state: BattleState): Tile[] {
       for (const origin of origins) {
         const caster = { ...origin, weapon: unit.weapon, dazzled: unit.dazzled };
         for (const centre of areaCentres(caster, skill)) {
-          areaTiles(centre, skill.area, caster).forEach(add);
+          areaTiles(centre, skill.area, caster, undefined, state.units, state.rubble).forEach(add);
         }
       }
     }
     for (const origin of origins) {
       for (const tile of tilesWithin(origin, Math.max(range, unit.stats.range))) {
         const gap = Math.abs(tile.row - origin.row) + Math.abs(tile.column - origin.column);
-        if ((gap && gap <= range) || inAttackRange(unit, origin, tile)) add(tile);
+        if (!blockedShot(state, origin, tile) && ((gap && gap <= range) || inAttackRange(unit, origin, tile))) add(tile);
       }
     }
   }

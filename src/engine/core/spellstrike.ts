@@ -1,3 +1,4 @@
+import { rubbleAt } from "./rubble";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
 import type { Skill } from "../../translate/skillRegistry";
 import { distance } from "./impact";
@@ -20,6 +21,7 @@ export type PathPlan = {
   choices: Tile[];
   landing?: Tile;
   stoppedBy?: BattleUnit;
+  blocked?: true;
   target?: BattleUnit;
 };
 
@@ -28,8 +30,10 @@ export function pathPlan(state: BattleState, user: BattleUnit, skill: Skill, aim
   if (skill.area?.shape !== "path" || !Number.isInteger(aim.column) || !Number.isInteger(aim.row) ||
       aim.column < 0 || aim.row < 0 || aim.column >= GRID.columns || aim.row >= GRID.rows) return null;
   if (user.dazzled && distance(user, aim) !== 1) return null;
-  const tiles = ray(user, aim, skill.range);
-  if (!tiles.length) return null;
+  const path = ray(user, aim, skill.range);
+  const obstacle = path.findIndex(tile => rubbleAt(state,tile));
+  const tiles = obstacle < 0 ? path : path.slice(0,obstacle);
+  if (!path.length) return null;
   if (user.weapon?.id !== skill.area.charge_weapon) return { tiles, choices: [] };
   if (user.pinned || user.blinded) return null;
   const target = state.units.find(u => u.faction !== user.faction && canTarget(user, u) && distance(u, aim) === 0);
@@ -37,11 +41,16 @@ export function pathPlan(state: BattleState, user: BattleUnit, skill: Skill, aim
   const choices = neighbors(target).filter(t => stepAccess(state, user, t) === "stop")
     .sort((a, b) => distance(user, a) - distance(user, b));
   const landing = choice ? choices.find(t => distance(t, choice) === 0) : choices[0];
-  if (!landing) return null;
-  for (const [i, tile] of tiles.slice(0, -1).entries()) {
-    if (distance(tile, landing) === 0 || stepAccess(state, user, tile) !== "stop") continue;
+  if (!landing && obstacle < 0) return null;
+  for (const [i, tile] of tiles.entries()) {
+    if (!distance(tile,target)) break;
+    if ((obstacle < 0 && landing && distance(tile, landing) === 0) || stepAccess(state, user, tile) !== "stop") continue;
     const stoppedBy = holderAt(state, user, tile);
     if (stoppedBy) return { tiles: tiles.slice(0, i + 1), choices, stoppedBy, landing: tile };
+  }
+  if (obstacle >= 0) {
+    const stop = tiles.findLast(t => stepAccess(state,user,t)==="stop") ?? {column:user.column,row:user.row};
+    return { tiles, choices: [], blocked:true, landing:stop };
   }
   return { tiles, choices, landing, target };
 }

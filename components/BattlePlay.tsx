@@ -18,12 +18,14 @@ import { autoRuneChoice, allyDoubleTap, DOUBLE_TAP_MS, isDoubleTap, shieldTap } 
 import { useRef, useState } from "react";
 import { attackDestination } from "../src/engine/core/boardReach";
 import { useEnemyTurn } from "./useEnemyTurn";
-import { actionTap, attackTap, cancelAction, confirmAction, type TargetTap } from "./actionTap";
+import { rubbleAt } from "../src/engine/core/rubble";
+import { previewRubble, rubbleTargets } from "../src/engine/core/rubbleAttack";
+import { actionTap, attackTap, targetGesture, cancelAction, confirmAction, type TargetTap } from "./actionTap";
 import { ApproachBox, ChannelInfo, TargetBox } from "./ChannelPanels";
 import { atIllusion } from "../src/engine/core/ice";
 import { channelMarks } from "../src/engine/core/channel";
 import { UnitDetails } from "./UnitDetails";
-import { AreaHits } from "./AreaHits";
+import { AreaHits, HitRow } from "./AreaHits";
 import { ReachButton, showReach } from "./Reach";
 import AreaPanel from "./AreaPanel";
 import { previewArea } from "../src/engine/core/area";
@@ -100,11 +102,14 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   const summon = state && element && focus.square ? previewSummon(state, element, focus.square) : null;
   const dispel = state && !element && focus?.kind === "skill" && focus.square
     ? previewDispel(state, focus.actionId, focus.square) : null;
+  const rock = state && selected && !summon && !dispel && (focus?.kind === "attack" || focus?.kind === "skill") && focus.square
+    ? previewRubble(state, selected, focus.square, selected.skills.find(s => s.id === actionId)) : null;
   const previewAction = focus?.kind === "item" ? previewItem : previewSkill;
   const actionPreview = state && actionId && focused ? previewAction(state, actionId, focused.id) : null;
   const result = state?.outcome ? summarizeBattle(state) : null;
   const dead = state && keyDeath(state);
   const options = state && selected ? attackOptions(state, selected.id) : [];
+  const canAttack = !!options.length || !!(state && selected && rubbleTargets(state, selected).length);
   const rune = focus?.kind === "shield" ? focus.rune : undefined;
   const hold = focus?.kind === "shield" && focus.hold;
   const direction = focus?.kind === "shield" ? focus.facing : null;
@@ -180,6 +185,14 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
     }
     if (approach) return;
     if (aiming && unit === selected) return setFocus(null);
+    const stone = rubbleAt(state, tap);
+    if (stone && !aiming) return setFocus({ kind: "rubble", id: null, stacks: stone.stacks });
+    if (stone && selected && focus?.kind === "attack" && previewRubble(state, selected, tap)) {
+      const gesture = targetGesture(rock?.rock === stone, tap, previous);
+      previousTap.current = gesture.previousTap;
+      if (gesture.confirm && rock) return apply(rock.result);
+      return setFocus({ kind: "attack", square: {column,row}, id: null });
+    }
     if (focus?.kind === "attack") return setFocus({ kind: "attack", id: null });
     if (!unit) {
       if (preview) return setFocus(null);
@@ -263,6 +276,12 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                 ) : approach && selected && focused && preview ? (
                   <ApproachBox rule={state.rules.defeat_rule} user={selected} target={focused} preview={preview}
                     attack={() => apply(attackUnit(state, focused.id))} back={() => apply(beforeApproach.current)} />
+                ) : focus?.kind === "rubble" ? (
+                  <div className="attack-preview">Rubble ×{focus.stacks} · blocks movement and straight shots · each weapon hit removes one</div>
+                ) : rock ? (
+                  <div className="attack-preview">Rubble ×{rock.rock.stacks} → {rock.left || "Cleared"}
+                    {rock.hit && <HitRow preview={rock.hit} own={rock.hit.friendly} rule={state.rules.defeat_rule} />}
+                  </div>
                 ) : area ? <AreaPanel skill={area} preview={cast} /> : element ? <SummonPreview element={element} preview={summon} /> : dispel ? <DispelPanel preview={dispel} /> : actionId && selected ? (
                   <SkillPanel state={state} user={selected} item={focus?.kind === "item"} actionId={actionId} preview={actionPreview} />
                 ) : mark && !aiming && !shown ? (
@@ -277,15 +296,15 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                       <>Choose a marked target.<br />Red brackets: enemy · Amber dashes: ally</>
                     ) : shown ? (
                       <UnitDetails state={state} unit={shown} phase={state.phase} inspecting={inspecting}
-                        actions={!inspecting && selected ? remainingActions(state, shown, options.length > 0) : undefined} />
+                        actions={!inspecting && selected ? remainingActions(state, shown, canAttack) : undefined} />
                     ) : finished ? "All units have acted." : state.phase === "ally" && "Tap an ally to select it or an enemy to inspect."}
                   </div>
                 )}
                 {approach || ask ? null : aiming ? (
                   <div className="actions">
-                    <button className={cast?.friendly || preview?.friendly || actionPreview?.friendly ? "caution" : "primary"} disabled={!direction && !summon && !dispel && !cast && !preview && !actionPreview}
+                    <button className={rock?.hit?.friendly || cast?.friendly || preview?.friendly || actionPreview?.friendly ? "caution" : "primary"} disabled={!rock && !direction && !summon && !dispel && !cast && !preview && !actionPreview}
                       onClick={() => action ? updateAction(confirmAction(state, action))
-                        : apply(direction ? raiseShield(chooseRune(state, rune), direction, state.selectedUnitId, hold) : attackUnit(state, focused!.id))}>
+                        : apply(rock ? rock.result : direction ? raiseShield(chooseRune(state, rune), direction, state.selectedUnitId, hold) : attackUnit(state, focused!.id))}>
                       <Icon name="confirm" />Confirm
                     </button>
                     <button onClick={() => action ? updateAction(cancelAction(state, action)) : setFocus(null)}>
@@ -294,7 +313,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                   </div>
                 ) : (
                   <BattleActions state={state} selected={selected} sheet={sheet || focus?.kind === "wait"}
-                    canAttack={!!options.length} setFocus={setFocus} apply={apply} />
+                    canAttack={canAttack} setFocus={setFocus} apply={apply} />
                 )}
                 {ice?.illusion && !aiming && <div className="attack-preview ice-note">
                   Ice Illusion · Chills enemies that step here · Ends at {ice.name}'s next turn

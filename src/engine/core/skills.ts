@@ -1,3 +1,6 @@
+import { wallStrike } from "./wall";
+import { rubbleAt, breakRubble } from "./rubble";
+import { rubbleTargets } from "./rubbleAttack";
 import { blocksStatus } from "./statusEffects";
 import type { Element } from "./creatures";
 import { conduct, reach } from "./elements";
@@ -7,7 +10,7 @@ import { summonOptions } from "./summon";
 import { canUseAction, leaveIllusion, atIllusion, breakIllusions } from "./ice";
 import { cleanse, purification } from "./purify";
 import { onBoard } from "./resolution";
-import { tilesWithin } from "./area";
+import { areaCentres, tilesWithin } from "./area";
 import { pathTargets } from "./spellstrike";
 import { inventory } from "./carriedItems";
 import { itemsById, type Item } from "../../translate/itemRegistry";
@@ -36,6 +39,7 @@ export function dispelTargets(state: BattleState, user: BattleUnit, skill: Skill
   return tilesWithin(user, reach(user, skill.range)).flatMap(square => {
     const target = state.units.find(u => onBoard(u) && distance(u, square) === 0);
     const { healed, cleared: removed } = target ? purification(user, target, "dispel") : { healed: 0, cleared: [] };
+    if (rubbleAt(state, square)) removed.push("Rubble");
     if (state.units.some(u => atIllusion(u, square))) removed.push("Ice Illusion");
     return removed.length || healed ? [{ square, target, healed, removed }] : [];
   });
@@ -53,7 +57,7 @@ export function previewDispel(state: BattleState, skillId: string, tile: Tile) {
   const event = { type: "dispel" as const, turn: state.turn, unitId: user.id, targetId: target?.id, square, removed,
     ...(healed && { healed }) };
   const cleared = breakIllusions({ ...state, units, log: [...state.log, event] }, [square]);
-  return { skill, user, target, square, removed, healed, result: spendAction(cleared, user.id, square, skill) };
+  return { skill, user, target, square, removed, healed, result: spendAction(breakRubble(cleared, [square], 3), user.id, square, skill) };
 }
 
 export function skillOptions(state: BattleState, userId: string, skillId: string) {
@@ -92,7 +96,7 @@ function supportOptions(state: BattleState, user: BattleUnit, skill: Skill | Ite
 
 export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) {
   if (user.blinded && skill.effect.type === "damage" &&
-      (!skill.area || (skill.area.shape === "path" && user.weapon?.id === skill.area.charge_weapon))) return "Blinded";
+      (!skill.area || wallStrike(skill.area, user.weapon) || (skill.area.shape === "path" && user.weapon?.id === skill.area.charge_weapon))) return "Blinded";
   if (skill.judgment && !user.judgment) return "Nothing stored";
   if (skill.effect.type === "recovery" && user.recovery) return "In Recovery";
   if (user.silencePhases) return "Silenced";
@@ -106,8 +110,9 @@ export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) 
   if (payment && payment.hpAfter <= 0) return "Summoner needs more than " + payment.cost + " HP";
   if (skill.effect.type === "summon") return summonOptions(state, user, skill)!.status;
   if (skill.effect.type === "dispel") return dispelTargets(state, user, skill).length ? "Ready" : "No target in range";
+  if (wallStrike(skill.area, user.weapon) && !areaCentres(user, skill, state).length) return "No target in range";
   if (skill.area?.shape === "path" && !pathTargets(state, user, skill).length) return "No target in range";
-  if (skill.area || skillOptions(state, user.id, skill.id).length) return "Ready";
+  if (skill.area || rubbleTargets(state, user, skill).length || skillOptions(state, user.id, skill.id).length) return "Ready";
   if (skill.effect.type === "heal" && !("scale" in skill.effect) && isInBattle(user) && user.hp === user.maxHp) {
     return "Already at full HP";
   }
@@ -136,7 +141,7 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
     return { skill, user, aimed, hit, targetHpAfter: user.hp, damage: 0, defeats: false, friendly: false, result };
   }
   if (effect.type === "aegis" || effect.type === "elemental_shield") {
-    if (effect.type === "elemental_shield" && element !== "fire" && !user.rune) return null;
+    if (element === "earth" || (effect.type === "elemental_shield" && element !== "fire" && !user.rune)) return null;
     const bonus = effect.type === "aegis"
       ? Math.round((ownDefense(user) + user.stats.resistance) * effect.fraction) : 0;
     const units = state.units.map(u => {

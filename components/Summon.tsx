@@ -10,7 +10,7 @@ export function ElementChoice({ elements, choose, cancel, form }: {
   return <section className="decision shield-choice" role="dialog" aria-label="Summon">
     <h2>{form ? "Choose creature form" : "Choose an element"}</h2>
     <button aria-label="Cancel" onClick={cancel}><Icon name="cancel" /></button>
-    <div className="actions">
+    <div className="actions elements">
       {elements.map(e => <button key={e} onClick={() => choose(e)}>{elementNames[e]}</button>)}
     </div>
   </section>;
@@ -35,7 +35,7 @@ export function SummonPreview({ preview, element }: {
   preview: ReturnType<typeof previewSummon>; element: Element;
 }) {
   return <div className="attack-preview" aria-live="polite">
-    <b>Summon {element === "ice" ? "an" : "a"} {elementNames[element]} creature</b>
+    <b>Summon {element === "ice" || element === "earth" ? "an" : "a"} {elementNames[element]} creature</b>
     {preview ? <>
       <div>Cost {preview.cost} HP · {preview.user.name} {preview.user.hp} → {preview.hpAfter} HP</div>
       <div>{preview.creature.name} · {preview.creature.hp} HP</div>

@@ -1,3 +1,5 @@
+import { rubbleAt } from "./rubble";
+import { rubbleTargets } from "./rubbleAttack";
 import { chillCrossings, chillStepActive, iceOnRoute, moveLeft, undoCrossings } from "./ice";
 import { inventory } from "./carriedItems";
 import { canUndoChannel, endChannel } from "./channel";
@@ -48,7 +50,8 @@ function applyMove(state: BattleState, unit: BattleUnit, route: Tile[], facing: 
 }
 
 export function hasActionAfterMove(next: BattleState, walker: BattleUnit, unit = walker) {
-  return (unit.form && !unit.silencePhases) || attackTargets(next, unit.id).length > 0 || unit.skills.some(skill =>
+  return (unit.form && !unit.silencePhases) || attackTargets(next, unit.id).length > 0 ||
+    rubbleTargets(next, walker).length > 0 || unit.skills.some(skill =>
     (skill.effect.type === "summon" && skillStatus(next, walker, skill) === "Ready") ||
     (skill.effect.type === "dispel" && dispelTargets(next, walker, skill).length) ||
     (skill.area && (!skill.summoner_cost || skillStatus(next, walker, skill) === "Ready") && unit.iceMove === undefined && !unit.silencePhases && !Object.hasOwn(unit.cooldowns, skill.id) &&
@@ -68,7 +71,8 @@ export function undoableUnit(state: BattleState) {
   if (!unit || !isInBattle(unit) || unit.faction !== "ally") return null;
   if (canUndoChannel(state, unit)) return unit;
   // A partner can occupy a moved body's old square during a shared turn.
-  if (unit.movedFrom && state.units.some(u => u.id !== unit.id && onBoard(u) && sameTile(u, unit.movedFrom!))) return null;
+  if (unit.movedFrom && (rubbleAt(state, unit.movedFrom) ||
+      state.units.some(u => u.id !== unit.id && onBoard(u) && sameTile(u, unit.movedFrom!)))) return null;
   if (state.selectedUnitId !== null) return canUndoMove(unit) ? unit : null;
   return unit.hasActed ? unit : null;
 }
