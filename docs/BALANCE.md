@@ -188,7 +188,7 @@ Rejected along the way: a push on the axe (it moved to Shield Bash), and two ear
 | Magic + Resistance | Sage | **Dispel** clears harmful effects on allies, helpful effects on enemies and ice illusions. | Level 10. Mage needs Magic 33 and Resistance 11. Acolyte needs Resistance 16 and Magic 28. |
 | Attack + Resistance | Templar | **Smite** strikes along a direction and Silences. | Level 10. Fighter needs Attack 33 and Resistance 11. Acolyte needs Resistance 16 and Attack 28. |
 | Resistance + HP | Warden | **Lifelink** shares damage with one ally. | Level 10. Acolyte needs Resistance 16 and HP 88. Monk needs HP 155 and Resistance 11. |
-| Speed + Resistance | Chronomancer | **Haste** grants half the caster’s Speed. | Level 10. Scout needs Speed 16 and Resistance 11. Acolyte needs Resistance 16 and Speed 11. |
+| Speed + Resistance | Chronomancer | **Haste** grants a quarter of the caster’s Speed. | Level 10. Scout needs Speed 16 and Resistance 11. Acolyte needs Resistance 16 and Speed 11. |
 | Attack + HP | Berserker | **Reckless Strike** spends HP for extra damage and a possible second action. | Level 10. Fighter needs Attack 33 and HP 105. Monk needs HP 155 and Attack 28. |
 | Magic + HP | Summoner | **Summon** spends half maximum HP to bind a Fire, Ice, Lightning or Earth creature. | Level 10. Mage needs Magic 33 and HP 88. Monk needs HP 155 and Magic 28. |
 
@@ -208,7 +208,7 @@ Aegis and Elemental Shield use the action with cooldown 1. A Guard starter may s
 
 ### Chronomancer
 
-**Haste** gives another standing ally within two squares half the caster’s current exact Speed through the enemy phase. Only the largest bonus applies. Use it for both sides of a second-hit comparison and when starting countdowns. Dispel can remove it. Cooldown 1.
+**Haste** gives another standing ally within two squares a quarter of the caster’s current exact Speed until the Chronomancer’s next turn. Only the largest bonus applies. Use it for both sides of a second-hit comparison and when starting countdowns. Dispel can remove it. Cooldown 1.
 
 **Quickening** at 16 gives every other standing ally orthogonally adjacent at phase start one extra Move that phase. Check the opening formation too. Do not stack it. Apply it after gear and before chill. Pin and immobilising chill still prevent movement.
 

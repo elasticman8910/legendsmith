@@ -24,13 +24,13 @@ function lab(level = 20) {
   return { s, user, other, mage, foe };
 }
 
-test.each([12.3, 18])("Haste takes half of exact Speed %f, lasts through the enemy phase, then expires", speed => {
+test.each([12.3, 18])("Haste adds a quarter of exact Speed %f, lasts through the enemy phase, then expires", speed => {
   const { s, user, mage } = lab();
   Object.assign(user, { exactSpeed: speed });
   const p = previewSkill(s, "haste", mage.id)!;
   expect(p.result.undoableUnitId).toBeNull();
   expect(get(p.result,user.id).cooldowns.haste).toBe(1);
-  expect(get(endPhase(p.result), mage.id).exactSpeed).toBe(10 + speed / 2);
+  expect(get(endPhase(p.result), mage.id).exactSpeed).toBe(10 + speed / 4);
   const expired = get(endPhase(endPhase(p.result)),mage.id);
   expect(expired.exactSpeed).toBe(10);
   expect(expired.haste).toBeUndefined();
@@ -42,7 +42,7 @@ test.each([12.3, 18])("Haste takes half of exact Speed %f, lasts through the ene
 test("Haste grants and denies a second hit and accelerates a new countdown", () => {
   const { s, mage, foe, user } = lab();
   Object.assign(foe, { exactSpeed: 14 });
-  Object.assign(user, { exactSpeed: 20 });
+  Object.assign(user, { exactSpeed: 25 });
   const faster = useSkill(s,"haste",mage.id);
   expect(previewAttack(s,mage.id,foe.id)!.secondDamage).toBeUndefined();
   expect(previewAttack(faster,mage.id,foe.id)!.secondDamage).toBeGreaterThan(0);
@@ -53,13 +53,23 @@ test("Haste grants and denies a second hit and accelerates a new countdown", () 
   expect(get(started,mage.id).channel?.remaining).toBe(3);
 });
 
+test("a fractional Haste just below the countdown threshold stays below it", () => {
+  const { s, mage, user } = lab();
+  Object.assign(user, { exactSpeed: 20 - 1 / 60 });
+  const faster = useSkill(s, "haste", mage.id);
+  const caster = get(faster, mage.id);
+  expect(caster.stats.speed).toBe(15);
+  expect(caster.exactSpeed).toBeCloseTo(15 - 1 / 240, 10);
+  expect(opponentTurns(faster, caster)).toBe(4);
+});
+
 test.each([[12,18],[18,12]])("Haste uses the larger bonus %i then %i, Dispel restores exact Speed", (a,b) => {
   const { s, user, other, mage, foe } = lab();
   Object.assign(user, { exactSpeed: a });
   Object.assign(other, { exactSpeed: b });
   const first = useSkill(s,"haste",mage.id);
   const both = useSkill({ ...first, selectedUnitId: other.id },"haste",mage.id);
-  expect(get(both,mage.id).exactSpeed).toBe(19);
+  expect(get(both,mage.id).exactSpeed).toBe(14.5);
   foe.skills = [skill("dispel")];
   const cleared = previewDispel({ ...both, phase:"enemy", selectedUnitId:foe.id }, "dispel", mage)!;
   expect(cleared.removed).toContain("Haste");
@@ -122,5 +132,5 @@ test("Haste snapshots a hasted caster's exact Speed", () => {
   Object.assign(other, at(3));
   const first = useSkill(s, "haste", other.id);
   const second = useSkill({ ...first, selectedUnitId: other.id }, "haste", mage.id);
-  expect(get(second, mage.id).exactSpeed).toBeCloseTo(10 + (10 + 17.1 / 2) / 2);
+  expect(get(second, mage.id).exactSpeed).toBeCloseTo(10 + (10 + 17.1 / 4) / 4);
 });

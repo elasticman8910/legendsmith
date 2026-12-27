@@ -475,8 +475,8 @@
     },
     {
       "id": "haste", "name": "Haste", "range": 2,
-      "description": "An ally within 2 gains half your Speed until your next turn",
-      "effect": {"type": "haste", "fraction": 0.5}, "cooldown": 1,
+      "description": "An ally within 2 gains a quarter of your Speed until your next turn",
+      "effect": {"type": "haste", "fraction": 0.25}, "cooldown": 1,
       "presentation": {"pose": "cast", "effects": [{"type": "pulse", "color": "arcane", "on": "target"}]}
     },
     {

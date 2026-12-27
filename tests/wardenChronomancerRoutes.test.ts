@@ -33,9 +33,10 @@ const routes: Route[] = [
     [["scout", "haste mage", [1, 9]], ["guard", "fortify guard"], ["mage", [3, 2], [3, 6]]],
     [["scout", "enemy_scout", [2, 6]], ["guard", "enemy_mage", [3, 5]], ["mage", "enemy_mage", [4, 5]], ["fighter", "cut enemy_scout"]],
     [["scout", "haste mage", [5, 6]], ["fighter", "enemy_fighter", [1, 6]], ["guard", "enemy_fighter", [2, 5]], ["mage", "enemy_fighter", [2, 6]]],
-    [["scout", "enemy_monk", [3, 7]], ["mage", [0, 7], [4, 7]], ["guard", "revive fighter", [2, 6]], ["fighter", "cut enemy_scout"]],
-    [["scout", "enemy_monk", [5, 6]], ["fighter", "enemy_monk", [4, 5]], ["mage", "enemy_guard", [0, 7]], ["guard", "enemy_guard", [0, 5]]],
-    [["scout", "enemy_monk", [1, 7]], ["guard", "enemy_monk", [1, 5]], ["fighter", "cut enemy_monk", [2, 6]], ["mage", [0, 6], [3, 7]]],
+    [["scout", "enemy_monk", [4, 5]], ["mage", [3, 7], [1, 5]], ["guard", "revive fighter", [2, 6]]],
+    [["scout", "enemy_monk", [6, 5]], ["fighter", "revive mage", [0, 5]], ["guard", "enemy_scout", [3, 5]], ["mage", "enemy_monk", [4, 5]]],
+    [["scout", "enemy_monk", [5, 6]], ["fighter", "cut enemy_guard", [3, 4]], ["mage", [5, 4], [2, 4]], ["guard", "enemy_guard", [4, 5]]],
+    [["scout", "enemy_monk", [4, 2]], ["guard", "enemy_monk", [5, 3]], ["mage", "enemy_monk", [3, 3]]],
   ] },
   { origin: "unit_acolyte", hybrid: "chronomancer", formation: [[6, 8], [7, 8], [4, 8], [3, 8]], turns: [
     [["scout", "hide"], ["mage", "storm 4 0", [4, 4]], ["unit_acolyte", "time_slip mage", [3, 5]]],
