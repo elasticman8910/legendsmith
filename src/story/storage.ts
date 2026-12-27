@@ -75,9 +75,9 @@ export function loadStandaloneLineup(id: string): unknown {
 }
 
 export function saveStandaloneLineup(id: string, chosen: string[], level = 1, focus?: PartyFocus, promotions?: string[], weapons?: Record<string, string>,
-  enemy?: EnemyLineup, slots?: Loadout, steps?: PartySteps) {
+  enemy?: EnemyLineup, slots?: Loadout, steps?: PartySteps, beasts?: import("../engine/core/beasts").BeastChoices) {
   try {
-    localStorage.setItem(`legendsmith:lineup:${id}`, JSON.stringify({ lineup: chosen, level, focus, promotions, weapons, enemy, slots, steps }));
+    localStorage.setItem(`legendsmith:lineup:${id}`, JSON.stringify({ lineup: chosen, level, focus, promotions, weapons, enemy, slots, steps, beasts }));
   } catch {
     // Storage is optional. Start the battle with the in-memory selection.
   }

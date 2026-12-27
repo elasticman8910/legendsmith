@@ -77,6 +77,10 @@ export function actionTap(state: BattleState, focus: ActionFocus, tile: Tile & {
   if (focus.kind === "area" && focus.centre) {
     const skill = user.skills.find(s => s.id === focus.actionId);
     if (skill?.area && skill.range === 0) return { state, focus, previousTap: null };
+    if (skill?.area?.shape === "pounce" && target &&
+        previewArea(state, user.id, skill.id, focus.centre, target.id)) {
+      return { state, focus: { ...focus, follow: target.id }, previousTap };
+    }
     if (skill?.area?.shape === "path" && pathPlan(state, user, skill, focus.centre, position)?.landing) {
       const chosen = { ...focus, landing: position };
       if (tap && focus.landing && sameTile(focus.landing, position) && isDoubleTap(previous, tap, DOUBLE_TAP_MS)) {
@@ -100,7 +104,7 @@ export function actionTap(state: BattleState, focus: ActionFocus, tile: Tile & {
   }
   if (focus.kind === "area") {
     const valid = previewArea(state, user.id, focus.actionId, position);
-    return { state, focus: { ...focus, centre: valid ? position : null, landing: undefined, ask: undefined }, previousTap };
+    return { state, focus: { ...focus, centre: valid ? position : null, ...(focus.follow && { follow: undefined }), landing: undefined, ask: undefined }, previousTap };
   }
   const skill = focus.kind === "skill" && user.skills.find(s => s.id === focus.actionId);
   const caster = move ? state.units.find(u => u.id === user.id)! : user;

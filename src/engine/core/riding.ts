@@ -7,7 +7,7 @@ import { rubbleAt } from "./rubble";
 import type { Skill } from "../../translate/skillRegistry";
 import type { Item } from "../../translate/itemRegistry";
 
-export type Companion = { kind: "horse"; ownerId: string; coveredBy?: string };
+export type Companion = { kind: "horse" | import("./beasts").BeastKind; ownerId: string; coveredBy?: string };
 
 function same(a: Tile, b: Tile) {
   return a.column === b.column && a.row === b.row;
@@ -43,7 +43,7 @@ export function withHorses(units: BattleUnit[]) {
 export function syncHorses(state: BattleState): BattleState {
   if (!state.units.some(u => u.companion)) return state;
   const units = state.units.map(horse => {
-    if (!horse.companion || horse.defeated || horse.downed) return horse;
+    if (horse.companion?.kind !== "horse" || horse.defeated || horse.downed) return horse;
     const { coveredBy } = horse.companion;
     const old = state.units.find(u => u.id === coveredBy);
     const position = old?.mounted ? old : horse;

@@ -189,6 +189,7 @@ Rejected along the way: a push on the axe (it moved to Shield Bash), and two ear
 | Magic + Resistance | Sage | **Dispel** clears harmful effects on allies, helpful effects on enemies and ice illusions. | Level 10. Mage needs Magic 33 and Resistance 11. Acolyte needs Resistance 16 and Magic 28. |
 | Attack + Resistance | Templar | **Smite** strikes along a direction and Silences. | Level 10. Fighter needs Attack 33 and Resistance 11. Acolyte needs Resistance 16 and Attack 28. |
 | Resistance + HP | Warden | **Lifelink** shares damage with one ally. | Level 10. Acolyte needs Resistance 16 and HP 88. Monk needs HP 155 and Resistance 11. |
+| Speed + HP | Beastmaster | **Companion** brings a Wolf or Bear and shares its skills. | Level 10. Scout needs Speed 16 and HP 88. Monk needs HP 155 and Speed 11. |
 | Speed + Defense | Outrider | **Charge** depends on the equipped set. | Level 10. Scout needs Speed 16 and Defense 11. Guard needs Defense 16 and Speed 11. |
 | Attack + Speed | Ranger | **Charged Shot** follows the equipped weapon. | Level 10. Fighter needs Attack 33 and Speed 11. Scout needs Speed 16 and Attack 28. |
 | Speed + Resistance | Chronomancer | **Haste** grants a quarter of the caster’s Speed. | Level 10. Scout needs Speed 16 and Resistance 11. Acolyte needs Resistance 16 and Speed 11. |
@@ -200,6 +201,22 @@ Variants follow the same requirements. The two-stat focus for a pair meets both 
 Aegis and Elemental Shield use the action with cooldown 1. A Guard starter may still finish with Raise Shield.
 
 - Aegis grants both Defense and Resistance until the caster’s next turn. Use half the sum of the caster’s own Defense and Resistance, rounded halves up. At level 10, 16 and 11 give +14 to each.
+
+### Beastmaster
+
+A Scout keeps daggers and Stealth. A Monk keeps fists and Recovery. Both choose Speed or HP separately at levels 13 and 22. The beast starts beside its owner. Each can move and act once in their shared turn. The pair contributes just the owner's Speed for initiative and one turn for countdowns. There is no leash or HP cost.
+
+| Beast | HP | Attack | Defense | Magic | Resistance | Speed | Move | Range |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Wolf | 40 | 17 | 5 | 0 | 5 | 9 | 5 | 1 |
+| Bear | 90 | 19 | 8 | 0 | 5 | 4 | 3 | 1 |
+
+These are level-1 stats. Each growing stat gains 1/15 of its starting value per level without focus. Both beasts use physical attacks with Speed-based second hits. Enemies target them normally. They can take friendly fire, receive healing and statuses, go down, revive or die. They cost no party or formation slot and do not affect victory, defeat or gold loss.
+
+The standing beast shares both skills with its owner. Each keeps separate cooldowns and guard state. A fall suspends the owner's borrowed skills until revival.
+
+- **Wolf.** Rend adds one Bleed stack per damaging ordinary hit, up to three. Pounce spends the action to jump over an adjacent unit or rubble to a free square in a straight line. Ignore held squares. Strike one adjacent enemy from the landing square for +25% with Rend, once. Cooldown 1. A normal move remains available if unused.
+- **Bear.** Thick Hide halves the first damaging hit of an attack or skill each round, rounding halves up. It refreshes at the start of the holder's side's turn. Bleed and HP costs leave it intact. Maul uses Pin's 75% strike, movement restriction through the target's next turn, counters and cooldown 2.
 
 ### Outrider
 

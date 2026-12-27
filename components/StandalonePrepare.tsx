@@ -7,6 +7,7 @@ import { loadStandaloneLineup, saveStandaloneLineup } from "../src/story/storage
 import {
   enemyFor, enemyLimit, enemyPromotions, focusForParty, candidates, defaultTicks, fieldLineup, preferencesFor, togglePick,
 } from "../src/translate/standaloneParty";
+import { beastsFor } from "../src/translate/beastChoice";
 import { changePromotion, eligiblePromotions, savedSteps, weaponsFor, type WeaponChoices } from "../src/translate/promotions";
 import { shuffleEnemy } from "./LabPanels";
 import FormationScreen from "./FormationScreen";
@@ -30,8 +31,10 @@ export default function StandalonePrepare({ id, screen, max }: Props) {
   const [focus, setFocus] = useState(() => focusForParty());
   const [promotions, setPromotions] = useState<string[]>([]);
   const [weapons, setWeapons] = useState<WeaponChoices>({});
+  const [beasts, setBeasts] = useState(() => beastsFor(null, []));
   const [steps, setSteps] = useState(() => savedSteps(null, []));
-  function changePromotions(next: string[], saved: unknown = { weapons, steps }) {
+  function changePromotions(next: string[], saved: unknown = { weapons, steps, beasts }) {
+    setBeasts(beastsFor(saved, next));
     setSteps(savedSteps(saved, next));
     setPromotions(next);
     setWeapons(weaponsFor(saved, next));
@@ -51,9 +54,9 @@ export default function StandalonePrepare({ id, screen, max }: Props) {
   }, [id, initial, max]);
 
   if (forming) {
-    const withLineup = (state: typeof initial) => fieldLineup(state, max, chosen, level, focus, promotions, weapons, enemy, slots, steps);
+    const withLineup = (state: typeof initial) => fieldLineup(state, max, chosen, level, focus, promotions, weapons, enemy, slots, steps, beasts);
     return <FormationScreen {...screen} initialState={withLineup(initial)} afterReveal={withLineup}
-      onStart={() => saveStandaloneLineup(id, chosen, level, focus, promotions, weapons, enemy, stash && slots, steps)} />;
+      onStart={() => saveStandaloneLineup(id, chosen, level, focus, promotions, weapons, enemy, stash && slots, steps, beasts)} />;
   }
   return <PrepareView screen={screen} rows={rows} bag={initial.bag} chosen={chosen} max={max}
     levelChoice={{
@@ -72,7 +75,7 @@ export default function StandalonePrepare({ id, screen, max }: Props) {
           setEnemy({ ...enemy, focus, weapons: weaponsFor(enemy, enemyPromotions(level, focus)) });
         },
       },
-      level, focus, tree: { steps, change: setSteps },
+      level, focus, beast: id => ({ selected: beasts[id], choose: kind => setBeasts({ ...beasts, [id]: kind }) }), tree: { steps, change: setSteps },
       promotions, weapons, chooseWeapon: (id, weapon) => setWeapons({ ...weapons, [id]: weapon }),
       togglePromotion(unit, key) {
         const next = changePromotion(promotions, unit, key);

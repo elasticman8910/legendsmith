@@ -155,7 +155,7 @@ export function finishUnusedTurns(state: BattleState): BattleState {
     || (u.creature && isInBattle(u)) || countsCompletion(state, u))) {
     for (const { id } of state.units) {
       const unit = state.units.find(u => u.id === id)!;
-      if (!unit.companion && unit.faction === state.phase && !unit.hasActed && isInBattle(unit)) state = finishUnitTurn(state, id);
+      if (unit.companion?.kind !== "horse" && unit.faction === state.phase && !unit.hasActed && isInBattle(unit)) state = finishUnitTurn(state, id);
       if (state.outcome) return state;
     }
   }
@@ -177,7 +177,7 @@ export function finishUnitTurn(state: BattleState, id: string): BattleState {
   }
   // Explicit waits already set hasActed. End turn must also finish each body in order.
   const owner = ownerOf(state, unit)!;
-  if (unit.creature || state.units.some(u => u.creature?.ownerId === id && isInBattle(u))) {
+  if (owner !== unit || state.units.some(u => u !== unit && groupId(u) === id && isInBattle(u))) {
     if (!unit.hasActed) {
       state = { ...state, units: state.units.map(u => u.id === id ? { ...u, hasActed: true } : u) };
     }

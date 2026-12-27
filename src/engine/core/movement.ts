@@ -74,7 +74,7 @@ export function undoableUnit(state: BattleState) {
   if (canUndoChannel(state, unit)) return unit;
   // A partner can occupy a moved body's old square during a shared turn.
   if (unit.movedFrom && (rubbleAt(state, unit.movedFrom) ||
-      state.units.some(u => u.id !== unit.id && onBoard(u) && sameTile(u, unit.movedFrom!) && !(unit.canRide && u.companion)))) return null;
+      state.units.some(u => u.id !== unit.id && onBoard(u) && sameTile(u, unit.movedFrom!) && !(unit.canRide && u.companion?.kind === "horse")))) return null;
   if (state.selectedUnitId !== null) return canUndoMove(unit) ? unit : null;
   return unit.hasActed ? unit : null;
 }

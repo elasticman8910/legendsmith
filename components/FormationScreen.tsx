@@ -67,7 +67,7 @@ export default function FormationScreen(props: Props) {
         initial = { ...initialState, ...revealed, units: [...initialState.units, ...enemies] };
       }
       const first = startBattle(initial, formation, deployment);
-      if (!first) return setError("Place every ally on a different gold tile.");
+      if (!first) return setError(initial.units.some(u => u.borrowed) ? "Leave a free square beside each Beastmaster." : "Place every ally on a different gold tile.");
       props.onStart?.();
       setPlaying(first);
       setFormation(null);

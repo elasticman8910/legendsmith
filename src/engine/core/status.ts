@@ -1,3 +1,4 @@
+import { syncBeasts } from "./beasts";
 import { syncHorses } from "./riding";
 import { tickBleed, healHp } from "./bleed";
 import { endHaste } from "./purify";
@@ -81,7 +82,7 @@ export function clearOnFall(state: BattleState) {
     if (unit.channel) state = endChannel(state, unit.id, "caster_down");
     if (unit.silencePhases) state = clearSilence(state, unit.id);
   }
-  state = syncHorses(checkVigils(checkBonds(state)));
+  state = syncBeasts(syncHorses(checkVigils(checkBonds(state))));
   if (!state.units.some(u => u.lifelink)) return state;
   return { ...state, units: state.units.map(u => u.lifelink &&
     (!isInBattle(u) || !state.units.some(w => w.id === u.lifelink && isInBattle(w)))
@@ -125,6 +126,7 @@ export function startStatuses(state: BattleState): BattleState {
     if (unit.elementalShield) unit = { ...unit, elementalShield: undefined, imbue: unit.elementalShield };
     if (unit.sanctuary) unit = { ...unit, sanctuary: undefined };
     if (unit.fortifyBonus || unit.castFortify) unit = { ...unit, fortifyBonus: undefined, castFortify: undefined };
+    if (unit.hideSpent) unit = { ...unit, hideSpent: undefined };
     if (!isInBattle(unit)) return unit;
     if (unit.ward === false) unit = { ...unit, ward: true };
     if (unit.shield || unit.confronting) unit = { ...unit, shield: undefined, confronting: undefined };
@@ -143,13 +145,13 @@ export function startStatuses(state: BattleState): BattleState {
     if (healed) log.push({ type: "recovered", turn: state.turn, unitId: unit.id, healed });
     return { ...healHp(unit, unit.hp + healed), recovery: unit.recovery / 2 };
   });
-  return quicken(resolveVigils({ ...state, units, log }));
+  return syncBeasts(quicken(resolveVigils({ ...state, units, log })));
 }
 
 export function endStatuses(state: BattleState): BattleState {
   const units = state.units.map(unit => {
     if (unit.faction !== state.phase) return unit;
-    if (unit.companion) unit = { ...unit, chill: undefined, pinned: undefined, blinded: undefined,
+    if (unit.companion?.kind === "horse") unit = { ...unit, chill: undefined, pinned: undefined, blinded: undefined,
       dazzled: unit.dazzled === 2 ? 1 : undefined };
     if (unit.quickening) unit = { ...unit, quickening: undefined };
     return unit.stealth && !unit.stealth.hidden ? { ...unit, stealth: undefined } : unit;

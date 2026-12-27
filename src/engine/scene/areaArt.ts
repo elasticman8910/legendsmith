@@ -1,3 +1,4 @@
+import { leaps } from "../core/pounce";
 import { rideImpact } from "../core/rideThrough";
 import { chargeImpact, chargePlan } from "../core/charge";
 import type Phaser from "phaser";
@@ -43,6 +44,18 @@ export function drawAreaTargets(ctx: Context, pulse: Phaser.GameObjects.Graphics
     if (skill.area?.shape === "path" && user.weapon?.id === skill.area.charge_weapon) {
       for (const tile of pathTargets(state, user, skill)) atTile(ctx, tile, () => markTarget(ctx, false, false, true));
     }
+    return;
+  }
+  if (skill.area?.shape === "pounce") {
+    const leap = leaps(state, user).find(l => l.stop.column === aim.centre?.column && l.stop.row === aim.centre.row);
+    if (!leap) return;
+    atTile(ctx, leap.stop, () => {
+      ctx.strokeStyle = "#ffcc54"; ctx.lineWidth = 9;
+      ctx.strokeRect(6, 6, 108, 108);
+    });
+    const chosen = leap.targets.find(u => u.id === aim.follow) ?? leap.targets[0];
+    for (const enemy of leap.targets) atTile(ctx, enemy, () => markTarget(ctx, false, false, true));
+    crosshair(pulse, chosen);
     return;
   }
   if (skill.area?.shape === "charge" || skill.area?.shape === "ride_through") {

@@ -1,5 +1,6 @@
 import type Phaser from "phaser";
 import { onBoard, type BattleState, type BattleUnit, type Tile } from "../core/battleState";
+import { hasHide } from "../core/beasts";
 import { faceToward, type Facing } from "../core/facing";
 import { badge } from "./channelArt";
 import { feedbackSince, showFeedback } from "./feedback";
@@ -161,7 +162,7 @@ export class TokenView implements BoardView {
     this.kit.draw(ctx, true);
     const marks = state.units.find(u => u.id === state.selectedUnitId)?.marks;
     for (const unit of state.units.filter(onBoard)) {
-      const finished = !unit.companion && unit.faction === state.phase && unit.hasActed;
+      const finished = unit.companion?.kind !== "horse" && unit.faction === state.phase && unit.hasActed;
       const inspected = unit.id === inspection;
       const previewing = !!direction && unit.id === state.selectedUnitId;
       const opacity = tokenOpacity(state, unit, forming);
@@ -187,7 +188,7 @@ export class TokenView implements BoardView {
         else drawToken(ctx, unit, finished, inspected, previewing);
       });
       const clockHere = clocks.some(c => c.column === unit.column && c.row === unit.row);
-      if (!unit.companion && !pose?.tip) drawNotch(notches, previewing ? { ...unit, facing: direction } : unit, unit, clockHere, opacity);
+      if (unit.companion?.kind !== "horse" && !pose?.tip) drawNotch(notches, previewing ? { ...unit, facing: direction } : unit, unit, clockHere, opacity);
       if (unit.downed && state.units.some(u => u.vigil === unit.id)) atTile(ctx, unit, () => {
         const star = new Path2D("M24 0L31 16L48 23L31 30L24 46L17 30L0 23L17 16Z");
         ctx.lineWidth = 6;
@@ -230,6 +231,19 @@ export class TokenView implements BoardView {
         ctx.font = "bold 33px sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(String(unit.bleed), 98, 86);
+      });
+      if (hasHide(unit) && !unit.downed) atTile(ctx, unit, () => {
+        ctx.fillStyle = "#042a2e";
+        ctx.strokeStyle = "#8cf6db";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(52, 1, 66, 32, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#baffed";
+        ctx.font = "bold 26px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Hide", 85, 26);
       });
       if (unit.ward && !unit.downed) atTile(ctx, unit, () => {
         ctx.lineWidth = 6;

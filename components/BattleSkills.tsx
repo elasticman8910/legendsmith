@@ -90,13 +90,18 @@ export function SkillList({ state, user, choose, cancel, leave }: ListProps & { 
   return (
     <section className="skill-list" aria-label="Skills">
       <h2><span>{skillsTitle(user.name)}</span> <small>One action each turn</small></h2>
+      {user.borrowed?.skills.filter(s => !user.skills.some(k => k.id === s.id)).map(s =>
+        <button key={s.id} disabled><Icon name="skills" /><span>{s.name} · from {user.borrowed!.name}</span>
+          <strong>{user.borrowed!.name} is down</strong></button>)}
       {user.unavailableSkills?.map(skill => <button key={skill.id} disabled>
         <Icon name="skills" /><b>{skill.name}</b>
         <strong>{gearReason(skill, user.weapon, user.equipment)}</strong>
       </button>)}
       {user.skills.filter(s => !s.end_turn && (!user.recklessAgain || s.reckless)).map(skill => {
+        const title = user.borrowed?.skills.some(s => s.id === skill.id)
+          ? skill.name + " · from " + user.borrowed.name : skill.name;
         if (isPassive(skill.effect.type)) return <div className="passive" key={skill.id}>
-          <b>{skill.name}</b><small>{skillDescription(skill, user.weapon, user.dazzled, !user.mounted)}</small>
+          <b>{title}</b><small>{skillDescription(skill, user.weapon, user.dazzled, !user.mounted)}</small>
         </div>;
         const formOffer = skill.effect.type === "summon" && summonOptions(state, user, skill)?.form;
         const current = skillStatus(state, user, skill);
@@ -105,7 +110,7 @@ export function SkillList({ state, user, choose, cancel, leave }: ListProps & { 
         return (
           <button key={skill.id} disabled={status !== "Ready"} onClick={() => choose(skill.id)}>
             <Icon name="skills" />
-            <span><b>{skill.name}</b><small>{user.recklessAgain && skill.reckless ? "Second strike · costs " + strikeCost(skill, user) + " HP" : formOffer ? "Take creature form with your remaining HP" : skillDescription(skill, user.weapon, user.dazzled, !user.mounted)}
+            <span><b>{title}</b><small>{user.recklessAgain && skill.reckless ? "Second strike · costs " + strikeCost(skill, user) + " HP" : formOffer ? "Take creature form with your remaining HP" : skillDescription(skill, user.weapon, user.dazzled, !user.mounted)}
               {skill.area?.shape === "cross" && " · cross"}
               {skill.area?.shape === "radius" && !skill.sacrifice && " · " + skill.area.size + " tiles around"}
             </small></span>
