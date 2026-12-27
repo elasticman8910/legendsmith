@@ -1,9 +1,9 @@
 import type { BattleUnit, ImpactExtras } from "./battleState";
-import type { Element } from "./creatures";
+import type { Element, ShieldElement } from "./creatures";
 import { blocksStatus } from "./statusEffects";
 import { holdsFast } from "./treeCombat";
 
-export type Rune = Element | "none";
+export type Rune = ShieldElement | "none";
 
 export function fireDefense(unit: BattleUnit) {
   const passive = unit.skills.find(s => s.effect.type === "rune_mastery")?.effect;

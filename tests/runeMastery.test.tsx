@@ -49,7 +49,7 @@ test("a legacy lineup keeps both starting weapons and adds the shield to both", 
       expect(actor.stats).toMatchObject(weapon === "sword" ? {move:3,range:1} : {move:2,range:2});
       expect(actor.attackType).toBe(weapon === "sword" ? "physical" : "magic");
       expect(actor.skills.map(s=>s.id)).toEqual(id === "guard"
-        ? ["guard_bash","raise_shield",shield,"rune_mastery"] : ["flame_cross",shield,"rune_mastery"]);
+        ? ["guard_bash","raise_shield",shield,"rune_mastery","stone_wall"] : ["flame_cross",shield,"rune_mastery","stone_wall"]);
     }
   }
 });

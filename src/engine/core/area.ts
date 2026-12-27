@@ -1,3 +1,5 @@
+import { wallStrike, wallHit, wallTarget, wallTiles } from "./wall";
+import { areaGround, type Rubble } from "./rubble";
 import { blocksStatus } from "./statusEffects";
 import { canChill } from "./runes";
 import { conduct, reach } from "./elements";
@@ -25,6 +27,7 @@ function shortCross(area?: Area, weapon?: BattleUnit["weapon"], dazzled?: number
 }
 
 export function adjacentAim(area: Area, weapon?: BattleUnit["weapon"], dazzled?: number) {
+  if (area.shape === "wall" && (!area.strike || wallStrike(area,weapon))) return true;
   if (area.shape === "line" || dazzled) return true;
   if (area.shape === "square") return area.staff_reach && weapon?.id !== "staff";
   if (area.shape === "spike") return !area.staff_reach || weapon?.id !== "staff";
@@ -37,11 +40,16 @@ export function crossReach(skill: Skill, weapon?: BattleUnit["weapon"], dazzled?
 }
 
 export function skillDescription(skill: Skill, weapon?: BattleUnit["weapon"], dazzled?: number) {
+  if (skill.area?.shape === "wall" && skill.area.strike && skill.area.strike.weapon === weapon?.id) return skill.area.strike.description;
   const reach = crossReach(skill, weapon, dazzled);
   return reach ? skill.description.replace("range " + skill.range, reach) : skill.description;
 }
 
-export function areaCentres(user: Origin, skill: Skill) {
+export function areaCentres(user: Origin, skill: Skill, state?: BattleState) {
+  if (state && wallStrike(skill.area, user.weapon)) {
+    const caster = state.units.find(u => isInBattle(u) && !distance(user, u));
+    return caster ? tilesWithin(user,1).filter(t => wallTarget(state,caster,t)) : [];
+  }
   if (user.dazzled && skill.range) return tilesWithin(user, 1).filter(t => distance(user, t) === 1);
   if (skill.area?.shape === "path") {
     return tilesWithin(user, skill.range * 2).filter(t => ray(user, t, skill.range).length);
@@ -53,7 +61,8 @@ export function areaCentres(user: Origin, skill: Skill) {
   return tiles;
 }
 
-export function areaTiles(centre: Tile, area: Area, user?: Origin, direction?: Facing, units: BattleUnit[] = []) {
+export function areaTiles(centre: Tile, area: Area, user?: Origin, direction?: Facing, units: BattleUnit[] = [], rubble?: Rubble[]) {
+  if (area.shape === "wall") return user ? wallTiles(user,centre,wallStrike(area, user.weapon)) : [];
   if (area.shape === "line") {
     if (!user || distance(user, centre) !== 1) return [];
     const dx = centre.column - user.column, dy = centre.row - user.row;
@@ -62,6 +71,7 @@ export function areaTiles(centre: Tile, area: Area, user?: Origin, direction?: F
     for (let i = 1; i <= reach(user, area.size); i++) {
       const column = user.column + i * dx, row = user.row + i * dy;
       if (column < 0 || row < 0 || column >= GRID.columns || row >= GRID.rows) break;
+      if (rubble?.some(r=>r.column===column && r.row===row)) break;
       tiles.push({ column, row });
       // Only the main line branches. Insert the caster's left before its right for Conduct.
       if (area.chain && occupied(column, row)) {
@@ -114,7 +124,7 @@ export function areaHits(state: BattleState, user: BattleUnit, skill: Skill, cen
   if (!area || (effect.type !== "damage" && effect.type !== "chill")) return [];
   const tiles = area.shape === "path"
     ? (plan ?? pathPlan(state, user, skill, centre))?.tiles ?? []
-    : areaTiles(centre, area, user, direction ?? user.channel?.direction, state.units);
+    : areaTiles(centre, area, user, direction ?? user.channel?.direction, state.units, state.rubble);
   const targets = state.units.filter(unit => isInBattle(unit) && tiles.some(t => distance(unit, t) === 0) &&
       !(skill.sacrifice && unit.id === user.id) &&
       (unit.faction !== user.faction || skill.cleanse || (state.rules.friendly_fire && effect.type === "damage")))
@@ -137,6 +147,7 @@ export function areaHits(state: BattleState, user: BattleUnit, skill: Skill, cen
       return { hit: unit, damage: 0, targetHpAfter: unit.hp + healed, defeats: false, friendly: true,
         cleansed: true, cleared, healed };
     }
+    if (wallStrike(area, user.weapon) && !distance(unit,centre)) return wallHit(source, unit, effect);
     const edge = area.shape === "front" ? source.edge?.weapon : source.edge?.spell;
     const hit = skillImpact(source, unit, effect, unit, skill.contact, skill.element, false, edge);
     if (skill.cleanse && !hit.immune) hit.cleared = purification(source, unit, "dispel").cleared;
@@ -156,6 +167,7 @@ export function previewArea(state: BattleState, casterId: string, skillId: strin
   if (!user || !canUseAction(user) || !skill?.area || state.outcome || !isInBattle(user) || user.faction !== state.phase ||
       user.channel || user.silencePhases || user.hasActed || user.hasAttacked || Object.hasOwn(user.cooldowns, skillId) ||
       (user.faction === "ally" && user.id !== state.selectedUnitId)) return null;
+  if (wallStrike(skill.area, user.weapon) && !wallTarget(state, user, centre)) return null;
   if (skill.area.shape === "path") {
     const plan = pathPlan(state, user, skill, centre, landing);
     return plan ? resolveArea(state, user, skill, centre, false, plan) : null;
@@ -190,7 +202,7 @@ export function resolveArea(state: BattleState, user: BattleUnit, skill: Skill, 
     type: "cast", ...(released && { released: true as const }), casterId, followUps: 0, turn: state.turn, skill: skill.name,
     ...(skill.area?.shape === "front" && { facing: faceToward(user, centre) }),
     origin: { column: user.column, row: user.row },
-    centre: { column, row }, tiles: plan?.tiles ?? areaTiles(centre, skill.area!, user, direction, state.units),
+    centre: { column, row }, tiles: plan?.tiles ?? areaTiles(centre, skill.area!, user, direction, state.units, state.rubble),
     ...(plan && { path: true }),
     ...(plan?.landing && { landing: plan.landing }),
     ...(plan?.stoppedBy && { stoppedBy: plan.stoppedBy.id }),
@@ -211,9 +223,12 @@ export function resolveArea(state: BattleState, user: BattleUnit, skill: Skill, 
   }
   const units = state.units.map(unit => updates.get(unit.id) ?? unit);
   const impacted = clearOnFall(afterImpacts({ ...state, units, log: [...state.log, event] }, casterId, hits));
-  const damaged = skill.effect.type === "chill" ? impacted : breakIllusions(impacted, hits.some(h => h.burn) ? [...event.tiles, user] : event.tiles);
-  const result = skill.sacrifice ? finishSacrifice(resolveBattle(damaged), user)
-    : released ? resolveBattle(damaged) : spendAction(damaged, casterId, centre, skill);
+  const struck = skill.area?.shape === "wall"
+    ? event.tiles.filter(t => !state.units.some(u => u.downed && !distance(t,u))) : event.tiles;
+  const damaged = skill.effect.type === "chill" ? impacted : breakIllusions(impacted, hits.some(h => h.burn) ? [...struck, user] : struck);
+  const ground = areaGround(state, damaged, user, skill, event.tiles);
+  const result = skill.sacrifice ? finishSacrifice(resolveBattle(ground), user)
+    : released ? resolveBattle(ground) : spendAction(ground, casterId, centre, skill);
   event.followUps = result.log.length - state.log.length - 1;
   return { user, skill, hits, event, plan, friendly: !skill.cleanse && hits.some(h => h.friendly), result };
 }

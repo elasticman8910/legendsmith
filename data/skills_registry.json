@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.28",
+  "schema_version": "1.29",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -262,9 +262,9 @@
     },
     {
       "id": "summon", "name": "Summon",
-      "description": "Spend half your max HP to summon a Fire, Ice or Lightning creature",
+      "description": "Spend half your max HP to summon a Fire, Ice, Lightning or Earth creature",
       "range": 1,
-      "effect": { "type": "summon", "elements": ["fire", "ice", "lightning"], "cost": 0.5, "leash": 3, "attack_range": 2 },
+      "effect": { "type": "summon", "elements": ["fire", "ice", "lightning", "earth"], "cost": 0.5, "leash": 3, "attack_range": 2 },
       "presentation": { "pose": "cast", "effects": [{"type": "burst", "color": "arcane"}] }
     },
     {
@@ -402,6 +402,21 @@
       "element": "lightning", "contact": "ranged",
       "effect": { "type": "damage", "magic": true, "power": 0, "multiplier": 0.75 },
       "presentation": { "pose": "cast", "effects": [{"type": "burst", "color": "gold"}] }
+    },
+    {
+      "id": "stone_wall", "name": "Stone Wall", "range": 4, "cooldown": 2, "requires": ["shield"],
+      "description": "Earth on a row of three · 50% · rubble on empty squares",
+      "area": { "shape": "wall", "strike": { "weapon": "sword", "description": "Strike an adjacent unit and raise a row of three behind it · rubble on empty squares" } },
+      "element": "earth", "contact": "ranged",
+      "effect": { "type": "damage", "magic": true, "power": 0, "multiplier": 0.5 },
+      "presentation": { "pose": "cast", "effects": [{"type": "burst", "color": "steel"}, {"type": "shake", "style": "light"}] }
+    },
+    {
+      "id": "rockfall", "name": "Rockfall", "range": 1, "summoner_cost": 0.1,
+      "description": "Earth on the row of three in front · 50% · rubble on empty squares · costs 10% of Summoner max HP",
+      "area": { "shape": "wall" }, "element": "earth", "contact": "ranged",
+      "effect": { "type": "damage", "magic": true, "power": 0, "multiplier": 0.5 },
+      "presentation": { "pose": "cast", "effects": [{"type": "burst", "color": "steel"}] }
     }
   ]
 }

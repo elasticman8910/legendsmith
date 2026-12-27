@@ -1,3 +1,4 @@
+import { rubbleTargets } from "./rubbleAttack";
 import { canUseAction } from "./ice";
 import { areaCentres } from "./area";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
@@ -25,9 +26,12 @@ export function castingMoves(state: BattleState, id: string, item = false): Cast
 
   const { id: userId, weapon } = user;
   function targets(s: BattleState, origin: Tile): (Tile | BattleUnit)[] {
-    if (skill?.area) return areaCentres({ ...origin, weapon }, skill);
+    if (skill?.area) return areaCentres({ ...origin, weapon }, skill, s);
     const options = item ? itemOptions : skillOptions;
-    return options(s, userId, id).filter(o => o.aimed.id !== userId).map(o => o.aimed);
+    const targets = options(s, userId, id).filter(o => o.aimed.id !== userId).map(o => o.aimed);
+    if (!skill || !s.rubble?.length) return targets;
+    const caster = s.units.find(u => u.id === userId)!;
+    return [...targets, ...rubbleTargets(s, caster, skill)];
   }
 
   const key = (t: Tile) => t.row + "," + t.column;

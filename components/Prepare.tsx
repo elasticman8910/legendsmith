@@ -72,7 +72,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
       </section>
       : <FocusPicker {...editor} preset={role.focus} />)}
     {choice && level && <PromotionPanel id={member.unit} stats={grown} level={level} choice={choice} />}
-    {promoted && level && <ClassTree rule={promoted} level={level} base={role.stats} editor={tree} />}
+    {promoted && level && <ClassTree rule={promoted} weapon={weapon} level={level} base={role.stats} editor={tree} />}
     {base && weapon && <WeaponPanel weapon={weapon} equipment={equipment} options={[...base, ...(promoted?.weapons ?? [])]}
       hybrid={promoted?.hybrid} equip={choice.equip} />}
     {supplies && <ItemSlots supplies={supplies} id={member.id} />}

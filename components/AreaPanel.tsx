@@ -1,4 +1,5 @@
 import type { Skill } from "../src/translate/skillRegistry";
+import { rubbleAt } from "../src/engine/core/rubble";
 import { crossReach, type previewArea } from "../src/engine/core/area";
 import { countdownText } from "./ChannelPanels";
 import { cooldownText } from "./BattleSkills";
@@ -28,11 +29,19 @@ export default function AreaPanel({ skill, preview }: {
   if ("plan" in preview && preview.plan) {
     const { plan } = preview;
     return <div className="attack-preview area-preview" aria-live="polite">
-      <b>{plan.stoppedBy ? "Stopped by " + plan.stoppedBy.name :
+      <b>{plan.blocked ? "Stopped by rubble" : plan.stoppedBy ? "Stopped by " + plan.stoppedBy.name :
         skill.name + (plan.landing ? " · Choose a landing square" : " · Fire")}</b>
       {emptyBoost}
-      <div>{plan.stoppedBy ? "Stops on the gold square" : plan.landing
+      <div>{plan.stoppedBy || plan.blocked ? "Stops on the gold square" : plan.landing
         ? "Gold marks your landing" : "Cast without moving"}{!hits.length && " · Hits no one"}</div>
+      {preview.friendly && <div className="own-hit">Your units will be hit</div>}
+    </div>;
+  }
+  if (skill.area?.shape === "wall" && "event" in preview) {
+    const count = preview.event.tiles.filter(t => rubbleAt(result, t)).length;
+    return <div className="attack-preview area-preview" aria-live="polite">
+      <b>{skill.name} · {hits.length} hit · Rubble on {count} {count === 1 ? "square" : "squares"}</b>
+      {"payment" in preview && <div>{preview.payment.owner.name} HP {preview.payment.owner.hp} → {preview.payment.hpAfter} · Cost {preview.payment.cost} HP</div>}
       {preview.friendly && <div className="own-hit">Your units will be hit</div>}
     </div>;
   }

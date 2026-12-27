@@ -147,6 +147,7 @@ Some classes get an extra button beside Wait. These are not abilities and have n
 - **Trickster, level 19.** Frost Shards uses the Archmage's countdown and has cooldown 2. Aim at a unit or tile within 4 with a staff or an orthogonal neighbour otherwise. The centre and two diagonals beyond it take 75% of a normal magic hit and gain one chill each, including allies. The direction stays fixed at cast time.
 - **Sage.** Purify at 16 links healing and dispelling. Cleansing Fire at 19 burns enemies and cleanses allies.
 - **Summoner.** Tether at 16 heals the owner. At 19 Fire learns Detonate, Ice learns Frost Nova and Lightning learns Chain Lightning.
+- **Runeknight.** Rune Mastery at 16 and Stone Wall at 19.
 - Other level 16 and 19 grants are unavailable. Level 25 stays locked.
 - **Hybrids cross over.** A pair of stats gives the same promoted class whichever starter the unit began as (15 possible pairs). A unit keeps the skills from its starter tree and gains the promoted class's tree. Hybrids are balanced classes with modest abilities.
 - The Director wants to design all of the promoted classes.
@@ -181,7 +182,7 @@ Rejected along the way: a push on the axe (it moved to Shield Bash), and two ear
 | Attack + Magic | Battlemage | **Spellstrike** hits a line with Fire. A sword adds a charge and one physical hit. | Level 10. Fighter needs Attack 33 and Magic 28. Mage needs Magic 33 and Attack 28. |
 | Speed + Magic | Trickster | **Ice Illusion** leaves a decoy and ices the next ordinary attack. | Level 10. Scout needs Speed 16 and Magic 28. Mage needs Magic 33 and Speed 11. |
 | Magic + Resistance | Sage | **Dispel** clears harmful effects on allies, helpful effects on enemies and ice illusions. | Level 10. Mage needs Magic 33 and Resistance 11. Acolyte needs Resistance 16 and Magic 28. |
-| Magic + HP | Summoner | **Summon** spends half maximum HP to bind a Fire, Ice or Lightning creature. | Level 10. Mage needs Magic 33 and HP 88. Monk needs HP 155 and Magic 28. |
+| Magic + HP | Summoner | **Summon** spends half maximum HP to bind a Fire, Ice, Lightning or Earth creature. | Level 10. Mage needs Magic 33 and HP 88. Monk needs HP 155 and Magic 28. |
 
 Variants follow the same requirements. The two-stat focus for a pair meets both thresholds at level 10. Promotion itself keeps base stats, weapon and starting skills. Reached stat steps apply separately. A Fighter keeps Sweep, a Monk keeps Recovery, an Acolyte keeps Mend, a Mage keeps Flame Cross and only a Guard keeps Shield Bash and the Raise Shield choice. Expiring a shield or Confront never skips Recovery or a Stealth reveal.
 
@@ -211,17 +212,18 @@ Rune Mastery starts on Fire. Fire adds a quarter of Magic to Defense, rounded ha
 
 The owner can have up to two creatures, each of a different element. Creature form uses one place. Each costs an action and half maximum HP, rounded half up, and must leave at least 1 HP. No cooldown. A level 10 Mage with Magic and HP focus pays 44 of 88 HP. A Monk pays 79 of 158. The new body starts at that price in HP and can move and attack immediately. Against Resistance 10 the two examples deal 23 and 18 damage respectively.
 
-Creatures copy the owner’s own Defense and Resistance before temporary bonuses or cuts, plus Speed and equipped Move. Effects applied to a creature afterwards work normally. Their single-target ranged attacks use the owner’s current Magic at range 2, with ordinary second hits. Fire Melts, Ice adds no stacks and Lightning Conducts without applying Dazzled. They can be healed. Each can move and take one action within the shared turn. The group counts once for countdown spells. A creature must finish its move within three steps of its owner. Check for separation only at group completion, allowing time to recover after a push or a Summoner move.
+Creatures copy the owner’s own Defense and Resistance before temporary bonuses or cuts, plus Speed and equipped Move. Effects applied to a creature afterwards work normally. Their single-target ranged attacks use the owner’s current Magic at range 2, with ordinary second hits. Fire Melts, Ice adds no stacks, Lightning Conducts without applying Dazzled and Earth adds no status or rubble on ordinary attacks. They can be healed. Each can move and take one action within the shared turn. The group counts once for countdown spells. A creature must finish its move within three steps of its owner. Check for separation only at group completion, allowing time to recover after a push or a Summoner move.
 
-A creature can spend its action on a spell with no cooldown. For Flare, Ice Spike and Arc the owner pays 10% of maximum HP, rounded half up, and must have more than that amount. Payment happens before friendly fire. The creature uses its own ability to act and the owner’s current Magic. All three spells hit allies, skip the caster and count as magic from the acting body.
+A creature can spend its action on a spell with no cooldown. For Flare, Ice Spike, Arc and Rockfall the owner pays 10% of maximum HP, rounded half up, and must have more than that amount. Payment happens before friendly fire. The creature uses its own ability to act and the owner’s current Magic. All four spells hit allies, skip the caster and count as magic from the acting body.
 
 - Flare hits the four orthogonal neighbours for full magic damage and Melts chill.
 - Arc uses the same Lightning line as Lightning Bolt.
+- Rockfall deals half magic damage across the row of three immediately ahead and builds rubble on empty tiles. The Summoner owns the rubble. Earth has no second spell.
 - Ice Spike hits one square ahead and both squares one step farther and one to either side. It deals 75% of each normal magic hit, rounded half up. Each landed hit adds one chill stack unless the target resists chill.
 
 At level 16, Tether restores 5% of maximum HP for each living bound creature, including the owner’s own creature form. At the start of the owner’s phase, count them together, round half up once and cap at maximum HP before Recovery heals. Silence has no effect. A downed owner receives nothing.
 
-At level 19 all three elements add a second spell to the creature and the matching form. These use the same action and payment rules at 20% of the owner's maximum HP.
+At level 19 Fire, Ice and Lightning add a second spell to the creature and the matching form. These use the same action and payment rules at 20% of the owner's maximum HP.
 
 - Detonate immediately deals a full Fire magic hit to every other standing unit within two orthogonal steps, including allies and the owner. Melt applies. Then the caster vanishes, freeing its slot. A caster in creature form goes down and loses its companion.
 - Chain Lightning travels up to four squares in one cardinal direction, or one square while Dazzled. Resolve each standing unit on the line from nearest to farthest, then its occupied left and right neighbours before continuing. Each unit takes one 75% Lightning hit, including allies and the owner. Each damaged unit becomes Dazzled. Conduct follows strike order.
@@ -372,6 +374,19 @@ The eight older battles still run on the old stat lines and are untouched. They 
 - A shielded Guard takes 4 a turn from a Scout and 5 from a Fighter through its front, 8 and 10 from the side, and 16 from a Mage anywhere.
 - With Sweep in, The Proving Ground is an idle loss on turn 5 and the tested win takes 9 turns.
 - The Director has not yet given impressions of how the new numbers feel.
+
+## Earth and rubble
+
+Earth has no status or reaction. Its spells deal 50% of a normal magic hit after Resistance and the floor, rounded half up. An Earth creature or form ignores Earth damage. Its ordinary attack uses full magic at range 2 and can break rubble.
+
+Stone Wall requires a shield and takes the Runeknight’s action at level 19, with cooldown 2. The staff aims within four steps, or only at adjacent squares while Dazzled. The row of three crosses the aim square perpendicular to the larger axis of the cast. A tie gives a horizontal row. With the sword, strike an adjacent unit once for ordinary sword damage plus Earth damage and centre the row one square beyond. The combined hit counts as physical for elemental shields. Blinded blocks the sword form only. Neither uses an imbue.
+
+On the row, clip off-board squares and leave downed bodies alone. Hit all standing units, including friends. Empty squares lose any illusion and gain one rubble stack, up to three. The latest builder owns all stacks. Each start of that side’s phase removes one, even after the owner falls.
+
+- Rubble blocks placement, pushes and all walking. Spellstrike stops before it, including on diagonals. A charge ends on the last free square before the obstruction.
+- It blocks straight row and column shots and cuts travelling lines short. Overhead areas, support and side branches still work. A lance hits the first rock and stops.
+- An ordinary attack, even a magic one, or a physical skill removes one stack per hit. For ordinary doubles compare the attacker’s exact Speed to the latest owner’s. Dispel and Cleansing Fire remove all stacks on their affected squares. Other magic spells cannot break rubble.
+- Enemies route around obstacles. Without a unit to attack, they strike reachable rubble on a shortest orthogonal path to their nearest opponent.
 
 ## Lightning and creature immunity
 

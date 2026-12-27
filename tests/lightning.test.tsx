@@ -94,11 +94,11 @@ test.each(["shield", "immunity"])("Lightning through %s checks Dazzled, damage a
 test("Lightning is a third choice with Arc and Chain Lightning, paying 10% of owner max HP", () => {
   const { s, user, foe } = setup("summoner");
   Object.assign(foe, at(6));
-  expect(summonOptions(s, user, skill("summon"))!.elements).toEqual(["fire", "ice", "lightning"]);
+  expect(summonOptions(s, user, skill("summon"))!.elements).toEqual(["fire", "ice", "lightning", "earth"]);
   const { creature, result } = previewSummon(s, "lightning", at(5))!;
   expect(creature.skills.map(x => x.id)).toEqual(["arc","chain_lightning"]);
   expect(creature.stats.range).toBe(2);
-  expect(summonOptions(result, user, skill("summon"))!.elements).toEqual(["fire", "ice"]);
+  expect(summonOptions(result, user, skill("summon"))!.elements).toEqual(["fire", "ice", "earth"]);
   const selected = selectUnit(result, creature.id);
   const owner = get(selected, user.id);
   const cost = Math.round(owner.maxHp * 0.1);

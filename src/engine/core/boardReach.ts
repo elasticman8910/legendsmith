@@ -1,3 +1,4 @@
+import { blockedShot, rubbleAt } from "./rubble";
 import { isInBattle, type BattleState, type Tile } from "./battleState";
 import { inAttackRange } from "./thrust";
 import { distance, previewAttack } from "./combat";
@@ -22,7 +23,7 @@ export function inspectionArea(state: BattleState, unitId: string) {
     for (let column = 0; column < GRID.columns; column++) {
       const tile = { column, row };
       if (origins.some(origin => distance(origin, tile) === 0)) continue;
-      if (origins.some(origin => inAttackRange(unit, origin, tile))) attack.push(tile);
+      if (!rubbleAt(state,tile) && origins.some(origin => inAttackRange(unit, origin, tile) && !blockedShot(state, origin, tile))) attack.push(tile);
     }
   }
   return { move, attack };

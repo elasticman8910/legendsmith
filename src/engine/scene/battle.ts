@@ -9,6 +9,8 @@ import { markTarget, showHolds, shieldFront, shieldArrows, tintTiles, highlightA
 import { dispelTargets, itemOptions, skillOptions } from "../core/skills";
 import { inspectionArea } from "../core/boardReach";
 import Phaser from "phaser";
+import { rubbleTargets } from "../core/rubbleAttack";
+import { rubbleArt } from "./rubbleArt";
 import { lineTiles } from "../core/thrust";
 import { attackOptions } from "../core/combat";
 import { reachableTiles } from "../core/movement";
@@ -33,7 +35,9 @@ export type UnitFocus =
   | { kind: "shield"; id: string; facing: Facing; rune?: import("../core/runes").Rune; hold?: import("../core/shield").GuardChoice }
   | { kind: "formation"; id: string | null; zone: Tile[] }
   | { kind: "inspect" | "shortcut"; id: string }
-  | { kind: "attack" | "skills" | "items"; id: string | null }
+  | { kind: "rubble"; id: null; stacks: number }
+  | { kind: "attack"; id: string | null; square?: Tile }
+  | { kind: "skills" | "items"; id: string | null }
   | ActionFocus
   | { kind: "approach"; id: string }
   | { kind: "mark"; id: string }
@@ -137,9 +141,9 @@ class BattleScene extends Phaser.Scene {
     }
     if (selected?.weapon?.pattern === "line" &&
       (focus?.kind === "attack" || focus?.kind === "shortcut" || focus?.kind === "approach")) {
-      const target = state.units.find(u => u.id === focus.id);
-      if (target) highlightArea(ctx, lineTiles(selected, target));
-      else tintTiles(ctx, lineTiles(selected), "rgba(255,206,118,.24)");
+      const target = state.units.find(u => u.id === focus.id) ?? (focus.kind === "attack" && focus.square);
+      if (target) highlightArea(ctx, lineTiles(selected, target, state));
+      else tintTiles(ctx, lineTiles(selected, undefined, state), "rgba(255,206,118,.24)");
     }
     const directing = focus?.kind === "shield";
     const aiming = directing || !!spell || skill || focus?.kind === "attack" || focus?.kind === "shortcut" || focus?.kind === "approach";
@@ -176,7 +180,7 @@ class BattleScene extends Phaser.Scene {
     }
     for (const { target } of farther) {
       if ("faction" in target && target.stealth?.hidden) continue;
-      if (spell || mend) atTile(ctx, target, () => {
+      if (spell || mend || "stacks" in target) atTile(ctx, target, () => {
         ctx.globalAlpha = .45;
         ctx.fillStyle = mend ? "rgba(90,200,120,.28)" : "rgba(255,206,118,.24)";
         ctx.fillRect(2, 2, 116, 116);
@@ -204,6 +208,19 @@ class BattleScene extends Phaser.Scene {
       const occupied = state.units.some(u => onBoard(u) && atIllusion(owner, u));
       frostedFloor(ctx, owner.illusion, occupied);
       if (occupied) occupiedIce.push(owner.illusion);
+    }
+    for (const rock of state.rubble ?? []) atTile(ctx, rock, () => rubbleArt(ctx, rock.stacks));
+    if (selected && (focus?.kind === "attack" || focus?.kind === "skill")) {
+      for (const rock of rubbleTargets(state, selected, action)) {
+        atTile(ctx, rock, () => markTarget(ctx, false, skill));
+        if (focus.square?.column === rock.column && focus.square.row === rock.row) {
+          atTile(ctx, rock, () => {
+            ctx.strokeStyle = "#fff";
+            ctx.lineWidth = 6;
+            ctx.strokeRect(4, 4, 112, 112);
+          });
+        }
+      }
     }
     this.motion.view.draw(ctx, this.notches, state, inspection, forming, marks.map(m => m.centre),
       directing ? focus.facing : undefined);

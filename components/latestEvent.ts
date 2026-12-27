@@ -35,7 +35,7 @@ function eventText(state: Pick<BattleState, "log"> & { units: { id: string; name
   if (event.type === "leave_form") return name(event.unitId) + " left creature form and went down";
   if (event.type === "summon") {
     const creature = state.units.find(u => u.id === event.creatureId)!.name;
-    return name(event.unitId) + " summoned " + (creature.startsWith("Ice") ? "an " : "a ") + creature + " (" + event.hp + " HP)";
+    return name(event.unitId) + " summoned " + (creature.startsWith("Ice") || creature.startsWith("Earth") ? "an " : "a ") + creature + " (" + event.hp + " HP)";
   }
   if (event.type === "vanish") return name(event.unitId) + " vanished (" + event.reason + ")";
   if (event.type === "dispel") {

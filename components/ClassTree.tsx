@@ -1,3 +1,4 @@
+import { skillDescription } from "../src/engine/core/area";
 import { stepUnits } from "../src/engine/core/focus";
 import { grantId, treeSteps, type Grant, type PartySteps } from "../src/translate/classTree";
 import type { promotionFor } from "../src/translate/promotions";
@@ -8,7 +9,8 @@ import "./tree.css";
 
 export type TreeEditor = { steps: PartySteps; change: (next: PartySteps) => void };
 
-export function ClassTree({ rule, level, base, editor }: {
+export function ClassTree({ rule, level, base, editor, weapon }: {
+  weapon?: BattleUnit["weapon"];
   rule: NonNullable<ReturnType<typeof promotionFor>>; level: number;
   base: BattleUnit["stats"]; editor?: TreeEditor;
 }) {
@@ -37,7 +39,7 @@ export function ClassTree({ rule, level, base, editor }: {
           const spell = skillsById.get(id)!;
           return <small key={id}><b>{spell.name}</b> · {spell.description}</small>;
         })}
-        {reached && skill && <small>{skill.description}</small>}
+        {reached && skill && <small>{skillDescription(skill, weapon)}</small>}
       </div>;
     })}
     <div className="locked"><b>25 · Locked</b><span>Final form</span></div>

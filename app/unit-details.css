@@ -39,3 +39,5 @@
 }
 .shield-choice .ward-list button { flex-direction: column; gap: 2px; }
 .shield-choice .rune-row button[aria-pressed=true] { color: var(--gold); border-color: currentColor; background: #473822; }
+
+.shield-choice .elements:has(:nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; }

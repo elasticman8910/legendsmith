@@ -185,7 +185,7 @@ Place enemies in test party order with the ordinary centred placement. Retain th
 
 ### Promotions in The Proving Ground
 
-`data/promotions.json` version 1.8 lists the choices for each starting class. Each entry names `base` and `variant` roster IDs, a promoted `name`, two uppercase `letters`, a nonempty list of distinct registry IDs in `skills` and optional `weapons`. A roster ID can appear once per promotion. The pure entry omits `hybrid`. Hybrid entries identify the choice with `hybrid` (for example `knight`).
+`data/promotions.json` version 1.9 lists the choices for each starting class. Each entry names `base` and `variant` roster IDs, a promoted `name`, two uppercase `letters`, a nonempty list of distinct registry IDs in `skills` and optional `weapons`. A roster ID can appear once per promotion. The pure entry omits `hybrid`. Hybrid entries identify the choice with `hybrid` (for example `knight`).
 
 `needs` contains a minimum `level` and a `stats` array of distinct growing stats, each with a `stat` and minimum `value`. A pure promotion checks one stat and a hybrid checks two. All thresholds must pass after focus growth, rounding and modifiers. Keep the roster ID, variant prefix and suffix, starting weapon, skills and stats. Append grants in order, then filter skills by equipped weapon.
 
@@ -314,7 +314,7 @@ or they will drift apart.
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` (1.12) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.2) — unique id, name, single-line description, range and a heal, revive or dispel effect. No current item dispels directly. All four items have range one. Healing Tonic uses `{"type":"heal","fraction":0.3}`. A heal fraction must be positive and at most one. Multiply by target maximum HP, round halves up and cap at full HP. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.28) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon and creature spells omit cooldown. Optional `element` accepts `"fire"`, `"ice"` or `"lightning"`. Flame Cross, both Firestorms, Flare, Detonate, Cleansing Fire and Spellstrike deal Fire. Ice Spike and Frost Shards deal Ice. Ice Illusion grants the ice attack for the equipped weapon.
+- `data/skills_registry.json` (1.29) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon and creature spells omit cooldown. Optional `element` accepts `"fire"`, `"ice"`, `"lightning"` or `"earth"`. Flame Cross, both Firestorms, Flare, Detonate, Cleansing Fire and Spellstrike deal Fire. Ice Spike and Frost Shards deal Ice. Ice Illusion grants the ice attack for the equipped weapon.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -458,9 +458,17 @@ The Runeknight promotion adds an alternate weapon and grants shield equipment wh
 - During the attacker's own turn, shield Dazzled starts at 2 and `shieldChill` tracks only stacks to retain at completion. Otherwise use normal one-turn durations. Cleansing removes the retained count and Melt clears all chill.
 - Impacts can report `answered`, `halved`, `blockedStatus`, `blockedBack`, `backExtendsDazzle`, `burn` (returned damage), `chilledBack`, `dazzledBack` and `immuneBack`. Sword imbues add a magic hit (`addedDamage`) and a Speed-scaled addition on doubles (`secondAddedDamage`). Staff hits take the element directly. Both the added sword hit and the elemental staff hit carry additive +50% Fire damage, one Ice chill per hit or Lightning Dazzled. The summary format stays unchanged.
 
+### Earth rows and rubble
+
+`trees.RK.19` grants `stone_wall`. It requires shield equipment and uses `element: "earth"`, magic damage with `multiplier: 0.5` and `area.shape: "wall"`. Use a three-square row across the major axis from user to aim, with vertical winning ties. Drop squares outside the board. The staff has range 4, reduced to adjacent by Dazzled. The optional `area.strike` supplies a weapon ID and alternate description. On that weapon, range is 1, contact is melee, and a visible standing target is required. Resolve one ordinary physical impact plus Earth magic on that target, with no imbue or second strike. The cast hit’s `damage` includes `earthDamage`. Centre the row one step beyond the target. A wall without a strike option is the adjacent direction spell `rockfall` with `summoner_cost: 0.1`.
+
+Battle state may contain `rubble`, a list of unique squares with `column`, `row`, `ownerId` and integer `stacks` from 1 to 3. Use pre-impact occupancy. Standing units take damage and downed units reserve their squares. On empty squares replace illusions, add one stack up to three and assign the latest builder (the owner for a creature). Remove one stack at each start of that side’s phase independent of owner health. Remove zero-stack entries.
+
+Walking, passing, placing, pushing and straight shots respect these squares. Travelling rays stop before them, except the lance also strikes the obstruction. Ordinary hits and physical skill hits remove one stack each. Dispel and Cleansing Fire clear the whole pile. Restore rubble with a Wait undo if that Wait released Cleansing Fire. Rubble and creatures are battle-local and add no lineup fields.
+
 ### Summoner and creatures
 
-Summon uses `{"type":"summon","elements":["fire","ice","lightning"],"cost":0.5,"leash":3,"attack_range":2}`. It takes the action, needs no gear and has no cooldown entry. Round the cost half up and require current HP strictly above it. The preview and cast share the same result. At most two creatures can be active, including form. Only a free orthogonal neighbour and an element absent from this caster’s living creatures are valid.
+Summon uses `{"type":"summon","elements":["fire","ice","lightning","earth"],"cost":0.5,"leash":3,"attack_range":2}`. It takes the action, needs no gear and has no cooldown entry. Round the cost half up and require current HP strictly above it. The preview and cast share the same result. At most two creatures can be active, including form. Only a free orthogonal neighbour and an element absent from this caster’s living creatures are valid.
 
 The battle adds a fresh unit with a unique ID and a `creature` bond containing `ownerId`, `element` and `leash`. It starts facing the owner with HP and maximum HP equal to the price, copies Defense and Resistance before temporary effects, Speed (including exact Speed) and equipped Move, and reads the owner’s Magic on each ranged attack. Fire can Melt. Ordinary Ice attacks add no chill. Ordinary Lightning attacks Conduct on each landing hit without Dazzling. Normal interception, shields, second hits, friendly fire, healing, movement and targeting apply. It has no level, down count, inventory, equipment or independent progression.
 
@@ -468,7 +476,8 @@ Each element maps to exactly one starting ranged magic skill with `summoner_cost
 
 - Flare uses `shape: "adjacent"` centred on the user. All four orthogonal neighbours take full magic damage, including Melt where applicable.
 - Ice Spike uses `shape: "spike"` aimed at an orthogonal neighbour. Turn toward that tile and hit it and the two flanking tiles one row farther in that direction, clipped at the board edge. Apply `multiplier: 0.75` after Resistance and the floor, rounding half up. Apply `chill: 1` only on contact.
-- Arc uses the same three-tile line as Lightning Bolt. All three spells allow friendly fire and exclude the acting body.
+- Arc uses the same three-tile line as Lightning Bolt.
+- Rockfall uses the adjacent row of three. All four spells allow friendly fire and exclude the acting body.
 
 At the owner's phase start, `tether` with `fraction: 0.05` counts living bound bodies plus the owner's form. Multiply maximum HP by this combined share, round half up and cap at missing HP. Resolve before Recovery, even in Silence. Skip fallen owners. A positive heal logs a `tether` event with turn, unit ID and HP gained.
 
@@ -583,7 +592,7 @@ A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a
 
 ### Skill presentation
 
-The 1.28 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
+The 1.29 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
 
 For an example, add this object to the registry’s `skills` array to define a single-target magic skill using the existing damage and targeting rules. Give its id to a unit in the roster to make it available. The scene finds the skill by the event name among that unit’s skills, so give it a distinct name within the unit’s list.
 

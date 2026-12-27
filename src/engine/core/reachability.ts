@@ -1,3 +1,4 @@
+import { rubbleAt } from "./rubble";
 import { ownerOf } from "./creatures";
 import { distance } from "./impact";
 import { chillOnEntry, moveLeft, passesEnemies } from "./ice";
@@ -37,6 +38,7 @@ export function movementOptions(state: BattleState, unitId: string): MoveOption[
 export function stepAccess(state: BattleState, unit: BattleUnit, { column, row }: Tile) {
   if (!Number.isInteger(column) || !Number.isInteger(row) ||
       column < 0 || column >= GRID.columns || row < 0 || row >= GRID.rows) return "blocked";
+  if (rubbleAt(state, { column, row })) return "blocked";
   const other = state.units.find(u => u.id !== unit.id && u.column === column && u.row === row && onBoard(u));
   // A displaced creature may cross outlying tiles on its way back, but cannot end there.
   if (!other && unit.creature && distance(ownerOf(state, unit)!, { column, row }) > unit.creature.leash) return "pass";
@@ -53,7 +55,7 @@ export function walkingDistances(state: BattleState, unit: BattleUnit, inRange: 
   for (let row = 0; row < GRID.rows; row++) {
     for (let column = 0; column < GRID.columns; column++) {
       const tile = { column, row };
-      if (!occupied.has(index(tile)) && inRange(tile)) destinations.push(tile);
+      if (!occupied.has(index(tile)) && !rubbleAt(state,tile) && inRange(tile)) destinations.push(tile);
     }
   }
   const distances = new Map(walk(state, unit, destinations, Infinity).map(tile => [index(tile), tile.steps]));
