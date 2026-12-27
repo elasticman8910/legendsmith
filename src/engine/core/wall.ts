@@ -18,15 +18,28 @@ export function wallTarget(state: BattleState, user: BattleUnit, aim: Tile) {
     distance(u, aim) === 0 && canTarget(user, u) && (state.rules.friendly_fire || u.faction !== user.faction));
 }
 
-export function wallTiles(from: Origin, aim: Tile, strike: boolean) {
+export function wallTiles(from: Origin, aim: Tile, area: Extract<Area, { shape: "wall" }>) {
+  const strike = wallStrike(area, from.weapon);
   const facing = faceToward(from, aim);
   const dx = facing === "left" ? -1 : facing === "right" ? 1 : 0;
   const dy = facing === "up" ? -1 : facing === "down" ? 1 : 0;
   const tiles = strike ? [{ column: aim.column, row: aim.row }] : [];
-  for (const side of [0, -1, 1]) {
-    const column = aim.column + (strike ? dx : 0) + side * dy;
-    const row = aim.row + (strike ? dy : 0) + side * dx;
+  function add(forward: number, side: number) {
+    const column = aim.column + forward * dx + side * dy;
+    const row = aim.row + forward * dy + side * dx;
     if (column >= 0 && column < GRID.columns && row >= 0 && row < GRID.rows) tiles.push({ column, row });
+  }
+  if (area.enclosure) {
+    // The direction tile is the centre of the open end, one step from the caster.
+    const far = area.enclosure.depth - 1;
+    const edge = (area.enclosure.width - 1) / 2;
+    for (let side = -edge; side <= edge; side++) add(far, side);
+    for (let step = 0; step < far; step++) {
+      add(step, -edge);
+      add(step, edge);
+    }
+  } else {
+    for (const side of [0, -1, 1]) add(strike ? 1 : 0, side);
   }
   return tiles;
 }

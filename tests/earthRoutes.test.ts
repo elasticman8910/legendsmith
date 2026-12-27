@@ -14,7 +14,7 @@ import { defaultTicks, fieldLineup } from "../src/translate/standaloneParty";
 
 type Square = [number, number];
 type Play = [id: string, action: string | Square, move?: Square];
-type Route = { kit: "sword" | "staff" | "earth"; formation: Square[]; turns: Play[][] };
+type Route = { kit: "sword" | "staff" | "earth" | "bastion"; formation: Square[]; turns: Play[][] };
 const routes: Route[] = [
   { kit: "sword", formation: [[7, 9], [3, 9], [3, 8], [4, 9]], turns: [
     [["guard", "raise"], ["scout", "hide"]],
@@ -42,6 +42,15 @@ const routes: Route[] = [
     [["guard", "revive mage", [5, 2]], ["fighter", "cut enemy_monk"], ["scout", "enemy_monk", [7, 3]], ["mage", "enemy_monk", [6, 1]]],
     [["scout", "enemy_guard", [4, 1]], ["mage", [6, 1], [4, 2]]],
   ] },
+  { kit: "bastion", formation: [[6, 8], [6, 9], [5, 9], [2, 9]], turns: [
+    [["guard", "fortify guard"], ["mage", "summon earth 2 7", [2, 8]]],
+    [["scout", "enemy_mage", [5, 4]], ["mage", [4, 3], [4, 7]], ["earth", "bastion 4 5", [4, 6]]],
+    [["fighter", "cut enemy_scout", [3, 7]], ["scout", "enemy_scout", [2, 6]], ["mage", "enemy_scout", [5, 6]]],
+    [["fighter", "revive mage", [6, 6]], ["mage", [1, 5], [4, 6]], ["scout", "enemy_fighter", [5, 4]]],
+    [["fighter", "cut enemy_fighter", [5, 5]], ["guard", "fortify guard"], ["mage", "enemy_fighter", [5, 6]], ["scout", "enemy_monk", [3, 4]]],
+    [["scout", "enemy_monk", [3, 6]], ["guard", "revive mage", [6, 6]], ["fighter", "enemy_monk", [3, 4]], ["mage", [4, 5], [5, 3]]],
+    [["mage", "enemy_monk", [4, 4]]],
+  ] },
 ];
 
 function act(s: BattleState, [name, action, move]: Play) {
@@ -58,6 +67,7 @@ function act(s: BattleState, [name, action, move]: Play) {
     case "summon": return previewSummon(state, "earth", { column: Number(x), row: Number(y) })!.result;
     case "hide": return useSkill(state, "stealth", id);
     case "raise": return raiseShield(state, "up");
+    case "bastion":
     case "rockfall":
     case "stone_wall": {
       const cast = previewArea(state, id, verb, { column: Number(target), row: Number(x) })!;
@@ -83,8 +93,9 @@ test.each(routes)("level 20 $kit against the default five", ({ kit, formation, t
   const base = prepareBattle("the-proving-ground")!.initialState!;
   const team = defaultTicks(base);
   const ref = kit === "sword" ? "unit_guard" : "unit_class_mage";
-  const initial = fieldLineup(base, 4, team, 20, { [ref]: ["magic", kit === "earth" ? "hp" : "defense"] },
-    team.map(v => v === ref ? v + (kit === "earth" ? ":summoner" : ":runeknight") : v));
+  const summoner = kit === "earth" || kit === "bastion";
+  const initial = fieldLineup(base, 4, team, 20, { [ref]: ["magic", summoner ? "hp" : "defense"] },
+    team.map(v => v === ref ? v + (summoner ? ":summoner" : ":runeknight") : v));
   let placing = openFormation(initial);
   formation.forEach(([column, row], i) => {
     const unit = placing.board.units[i];
@@ -96,10 +107,23 @@ test.each(routes)("level 20 $kit against the default five", ({ kit, formation, t
       state = endPhase(state);
     }
     if (state.phase === "enemy") {
+      // Replay the Slayer's decision with only the wall removed. It would Sunder the Assassin.
+      const blocked = kit === "bastion" && i === 2;
+      const start = state.log.length;
+      const scout = state.units.find(u => u.id === "scout")!;
+      if (blocked) {
+        const clear = nextEnemyAction({ ...state, rubble: [] });
+        expect(clear.log.at(-1)).toMatchObject({ type: "attack", attackerId: "enemy_fighter", targetId: "scout", skill: "Sunder" });
+        expect(inspectionArea(state, "enemy_fighter")!.attack).not.toContainEqual({ column: scout.column, row: scout.row });
+      }
       for (let n = 0; n < 20; n++) {
         const next = nextEnemyAction(state);
         if (next === state) break;
         state = next;
+      }
+      if (blocked) {
+        expect(state.log.slice(start).some(e => e.type === "attack" && e.attackerId === "enemy_fighter")).toBe(false);
+        expect(state.units.find(u => u.id === scout.id)!.hp).toBe(scout.hp);
       }
       state = endPhase(state);
     }

@@ -68,7 +68,7 @@ export function areaCentres(user: Origin, skill: Skill, state?: BattleState) {
 }
 
 export function areaTiles(centre: Tile, area: Area, user?: Origin, direction?: Facing, units: BattleUnit[] = [], rubble?: Rubble[]) {
-  if (area.shape === "wall") return user ? wallTiles(user,centre,wallStrike(area, user.weapon)) : [];
+  if (area.shape === "wall") return user ? wallTiles(user, centre, area) : [];
   if (area.shape === "line" || area.shape === "smite") {
     return user ? lineArea(user, centre, area, units, rubble) : [];
   }

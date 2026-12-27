@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.31",
+  "schema_version": "1.32",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -415,6 +415,14 @@
       "id": "rockfall", "name": "Rockfall", "range": 1, "summoner_cost": 0.1,
       "description": "Earth on the row of three in front · 50% · rubble on empty squares · costs 10% of Summoner max HP",
       "area": { "shape": "wall" }, "element": "earth", "contact": "ranged",
+      "effect": { "type": "damage", "magic": true, "power": 0, "multiplier": 0.5 },
+      "presentation": { "pose": "cast", "effects": [{"type": "burst", "color": "steel"}] }
+    },
+    {
+      "id": "bastion", "name": "Bastion", "range": 1, "summoner_cost": 0.2,
+      "description": "Raise a three-sided wall in front · 5 wide, 3 deep · Earth 50% on units · costs 20% of Summoner max HP",
+      "area": { "shape": "wall", "enclosure": { "width": 5, "depth": 3 } },
+      "element": "earth", "contact": "ranged",
       "effect": { "type": "damage", "magic": true, "power": 0, "multiplier": 0.5 },
       "presentation": { "pose": "cast", "effects": [{"type": "burst", "color": "steel"}] }
     },
