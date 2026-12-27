@@ -41,3 +41,16 @@
 .shield-choice .rune-row button[aria-pressed=true] { color: var(--gold); border-color: currentColor; background: #473822; }
 
 .shield-choice .elements:has(:nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; }
+
+.mini.horse::before { background: #ffbf57; }
+.ride-choice {
+  min-height: 44px;
+  margin-left: 4px;
+  border: 1px solid #ca9957;
+  border-radius: 8px;
+  background: #3b3024;
+  color: #ffdb92;
+  padding: 4px 9px;
+  font: 700 13px var(--sans);
+  cursor: pointer;
+}

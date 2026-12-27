@@ -1,3 +1,4 @@
+import { afterAction, onFoot } from "./riding";
 import { healHp, inflictBleed } from "./bleed";
 import { splitHits, settleLinks } from "./lifelink";
 import { strikeCost } from "./hybridStrikes";
@@ -139,7 +140,7 @@ export function attackUnitById(state: BattleState, attackerId: string, aimedId: 
 }
 
 export function damagedUnit(state: BattleState, hit: BattleUnit, hp: number): BattleUnit {
-  if (!hp) hit = normalForm(hit);
+  if (!hp) hit = onFoot(normalForm(hit));
   const fall = !hit.creature && hp === 0 && state.rules.defeat_rule === "downed";
   const downCount = fall ? hit.downCount! - 1 : hit.downCount;
   const downed = fall && downCount! > 0;
@@ -202,6 +203,12 @@ export function afterImpacts(state: BattleState, attackerId: string, impacts: Im
   return { ...state, units };
 }
 
+export function pushedUnit(state: BattleState, unit: BattleUnit, tile: Tile) {
+  const moved = { ...onFoot(unit), ...tile };
+  if (isTrickster(moved) && state.units.some(u => u.faction === moved.faction && atIllusion(u, moved))) moved.iced = true;
+  return moved;
+}
+
 export function pushPlan(state: BattleState, user: Tile, hit: BattleUnit) {
   const column = hit.column + Math.sign(hit.column - user.column);
   const row = hit.row + Math.sign(hit.row - user.row);
@@ -241,10 +248,7 @@ function applyHit(state: BattleState, attackerId: string, aimedId: string,
   const push = skill?.push && targetHpAfter > 0
     ? pushPlan(state, state.units.find(u => u.id === attackerId)!, hit) : null;
   if (push && !push.blocked) {
-    Object.assign(updated, push.tile);
-    if (isTrickster(updated) && state.units.some(u => u.faction === updated.faction && atIllusion(u, updated))) {
-      updated.iced = true;
-    }
+    updated = pushedUnit(state, updated, push.tile);
   }
   const { defeated, downCount } = updated;
   const fall = downCount !== hit.downCount;
@@ -279,7 +283,7 @@ export function spendAction(state: BattleState, attackerId: string, aim: Tile, a
   const cooldowns = action && "cooldown" in action && action.cooldown !== undefined
     ? { ...attacker.cooldowns, [action.id]: action.cooldown } : attacker.cooldowns;
   const units = state.units.map(unit => unit === attacker
-    ? { ...unit, ...primeEdge(unit, action), facing: faceToward(unit, aim, unit.facing), cooldowns, hasAttacked: true, hasActed: finished, movedFrom: null,
+    ? { ...afterAction(unit, action), ...primeEdge(unit, action), facing: faceToward(unit, aim, unit.facing), cooldowns, hasAttacked: true, hasActed: finished, movedFrom: null,
       ...(guard && isInBattle(attacker) && { shield: { strike: true as const, fraction: guard, priorFacing: unit.facing } }),
       ...(action && "judgment" in action && action.judgment && { judgment: 0 }),
       ...(unit.recovery && { recovery: undefined }),

@@ -16,6 +16,7 @@ type Props = {
   state?: BattleState;
   phase?: BattleState["phase"];
   actions?: string;
+  ride?: () => void;
 };
 
 export function CarriedItems({ unit }: { unit: BattleUnit }) {
@@ -23,7 +24,7 @@ export function CarriedItems({ unit }: { unit: BattleUnit }) {
   return <div>Items: {unit.slots.map(id => id ? itemsById.get(id)!.name : "Empty").join(" · ")}</div>;
 }
 
-export function UnitDetails({ unit, inspecting, phase, actions, state }: Props) {
+export function UnitDetails({ unit, inspecting, phase, actions, state, ride }: Props) {
   const { attack, magic, speed, range } = unit.stats;
   const percent = devotionPercent(unit);
   const showLevel = (unit.level ?? 1) > 1;
@@ -36,14 +37,18 @@ export function UnitDetails({ unit, inspecting, phase, actions, state }: Props) 
   return <>
     <Badge unit={unit} />
     <div className="unit-details">
-      <div className={unit.creature || unit.form ? "unit-heading bound" : showLevel ? "unit-heading leveled" : "unit-heading"}>
-        <span>{inspecting && !showLevel ? "Inspecting " + objectName(name) : name}</span>
+      <div className={unit.companion || unit.creature || unit.form ? "unit-heading bound" : showLevel ? "unit-heading leveled" : "unit-heading"}>
+        <span>{inspecting && !showLevel && !unit.companion ? "Inspecting " + objectName(name) : name}</span>
         {showLevel && ` · Lv ${unit.level}`} · HP {unit.hp}/{unit.maxHp}{owner && " · Bound to " + owner.name}
+        {unit.companion && " · belongs to " + state?.units.find(u => u.id === unit.companion?.ownerId)?.name}
       </div>
       <div className="unit-stats">
         Atk <b>{attack}</b> · Def <b>{effectiveDefense(unit)}</b> · Mag <b>{owner?.stats.magic ?? magic}</b> · Res <b>{effectiveResistance(unit)}</b><br />
         Spd <b>{unit.haste ? Math.round(unit.haste.base) + " + " + (speed - Math.round(unit.haste.base)) : speed}</b> · Move <b>{moveLeft(unit)}</b> · Range <b>{range}</b>{unit.weapon && " · " + unit.weapon.name}
       </div>
+      {unit.canRide && <div>{unit.mounted ? "Mounted · +1 Move" : "On foot"}{" "}
+        {ride && <button className="ride-choice" onClick={ride}>{unit.mounted ? "Dismount" : "Mount"}</button>}
+      </div>}
       {element && <div>Attacks with {elementName} · range {range} · Leash {(unit.form ?? unit.creature)?.leash}</div>}
       {bodies.map(body => <div key={body.id}>{body.name} · HP {body.hp}/{body.maxHp}</div>)}
       {!unit.form && <CarriedItems unit={unit} />}

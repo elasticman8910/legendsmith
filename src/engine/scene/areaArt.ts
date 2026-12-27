@@ -1,3 +1,4 @@
+import { chargeImpact, chargePlan } from "../core/charge";
 import type Phaser from "phaser";
 import type { Skill } from "../../translate/skillRegistry";
 import type { BattleState, BattleUnit, Tile } from "../core/battleState";
@@ -17,6 +18,11 @@ export function drawAreaAim(ctx: Context, state: BattleState, user: BattleUnit, 
   const targets = path ? pathTargets(state, user, skill) : areaCentres(user, skill, state);
   tintTiles(ctx, targets, "rgba(255,206,118,.24)");
   if (!aim.centre) return;
+  if (skill.area.shape === "charge") {
+    const ride = chargePlan(state, user, skill, aim.centre);
+    if (ride) tintTiles(ctx, ride.route, "rgba(255,203,97,.38)");
+    return;
+  }
   const plan = path && pathPlan(state, user, skill, aim.centre, aim.landing);
   const tiles = plan ? plan.tiles : areaTiles(aim.centre, skill.area, user, undefined, state.units, state.rubble);
   if (skill.area.shape === "wall") {
@@ -35,6 +41,19 @@ export function drawAreaTargets(ctx: Context, pulse: Phaser.GameObjects.Graphics
     if (skill.area?.shape === "path" && user.weapon?.id === skill.area.charge_weapon) {
       for (const tile of pathTargets(state, user, skill)) atTile(ctx, tile, () => markTarget(ctx, false, false, true));
     }
+    return;
+  }
+  if (skill.area?.shape === "charge") {
+    const ride = chargeImpact(state, user, skill, aim.centre)?.ride;
+    if (!ride) return;
+    for (const target of ride.targets) atTile(ctx, target, () => markTarget(ctx, target.faction === user.faction, false, true));
+    const outline = (tile: Tile, color: string) => atTile(ctx, tile, () => {
+      ctx.strokeStyle = color; ctx.lineWidth = 9;
+      ctx.strokeRect(6, 6, 108, 108);
+    });
+    outline(ride.stop, "#ffcc54");
+    const push = ride.push;
+    if (push && !push.blocked) outline(push.tile, "#56efcc");
     return;
   }
   const plan = pathPlan(state, user, skill, aim.centre, aim.landing);

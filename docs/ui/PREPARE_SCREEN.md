@@ -100,3 +100,14 @@ In The Proving Ground, focus a Fighter or Scout on Attack and Speed at level 10.
 The Weapon row starts on Sword for Fighter and Daggers for Scout. Both offer Bow, one target within four squares. Move stays 4 or 5 respectively. Sweep needs the sword. Stealth works with either Scout weapon. Save the weapon with the lineup.
 
 The Tree shows Charged Shot on promotion, independent Attack or Speed choices at 13 and 22, Open Wound at 16 and Volley at 19. The skill descriptions follow the selected weapon.
+
+## Outrider
+
+In The Proving Ground, focus Scout or Guard on Speed and Defense. The level 10 thresholds are Speed 16 and Defense 11 for Scout, Defense 16 and Speed 11 for Guard. Variants use the same rules. Outrider (OR) keeps its starting weapon selected. The three choices are Daggers, Sword + shield and Lance + shield. Changing sets updates the saved weapon choice, equipment, skill availability and mounted stats together.
+
+| Starting class | Daggers | Sword + shield | Lance + shield |
+| --- | --- | --- | --- |
+| Scout | Move 6, Range 2 | Move 5, Range 1 | Move 5, Range 2 |
+| Guard | Move 5, Range 2 | Move 4, Range 1 | Move 4, Range 2 |
+
+The Tree shows Charge, separate Speed or Defense choices at 13 and 22, and “Not yet available” at 16 and 19. The horse shares the rider’s formation square. It takes no party slot, item allocation or separate placement.

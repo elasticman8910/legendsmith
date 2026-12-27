@@ -82,7 +82,8 @@ function candidates(state: BattleState, enemy: BattleUnit, positions: Position[]
       });
     }
   }
-  return attacks.sort(rank);
+  const preferred = attacks.filter(a => !a.hit.companion);
+  return (preferred.length ? preferred : attacks).sort(rank);
 }
 
 function preferredTarget(enemy: BattleUnit, allies: BattleUnit[], keys: BattleUnit[], secondHit: boolean) {
@@ -186,7 +187,8 @@ function chooseAction(state: BattleState, enemy: BattleUnit) {
   }
   if (attacks.length) return attacks[0];
 
-  const target = preferredTarget(enemy, allies, keys, state.rules.second_hit);
+  const players = allies.filter(u => !u.companion);
+  const target = preferredTarget(enemy, players.length ? players : allies, keys, state.rules.second_hit);
   const walking = walkingDistances(state, enemy, tile => !blockedShot(state,tile,target) && (enemy.weapon?.pattern === "line"
     ? inAttackRange(enemy, tile, target) : distance(tile, target) <= reach(enemy, enemy.stats.range)));
   // Every legal move is connected to the origin, so either all have a route or none do.

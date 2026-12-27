@@ -1,3 +1,4 @@
+import { syncHorses } from "./riding";
 import { tickBleed, healHp } from "./bleed";
 import { endHaste } from "./purify";
 import { quicken } from "./support";
@@ -80,7 +81,7 @@ export function clearOnFall(state: BattleState) {
     if (unit.channel) state = endChannel(state, unit.id, "caster_down");
     if (unit.silencePhases) state = clearSilence(state, unit.id);
   }
-  state = checkVigils(checkBonds(state));
+  state = syncHorses(checkVigils(checkBonds(state)));
   if (!state.units.some(u => u.lifelink)) return state;
   return { ...state, units: state.units.map(u => u.lifelink &&
     (!isInBattle(u) || !state.units.some(w => w.id === u.lifelink && isInBattle(w)))
@@ -148,6 +149,8 @@ export function startStatuses(state: BattleState): BattleState {
 export function endStatuses(state: BattleState): BattleState {
   const units = state.units.map(unit => {
     if (unit.faction !== state.phase) return unit;
+    if (unit.companion) unit = { ...unit, chill: undefined, pinned: undefined, blinded: undefined,
+      dazzled: unit.dazzled === 2 ? 1 : undefined };
     if (unit.quickening) unit = { ...unit, quickening: undefined };
     return unit.stealth && !unit.stealth.hidden ? { ...unit, stealth: undefined } : unit;
   });

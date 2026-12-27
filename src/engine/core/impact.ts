@@ -194,7 +194,8 @@ function ordinary(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, 
   if (immune(target, element)) return { ...immuneHit(attacker, target), ...(attacker.imbue && { imbue: attacker.imbue, imbuedStaff: true as const }) };
   const fraction = attacker.attackType === "magic" ? 1 : shieldFraction(attacker, target, aim);
   const edge = attacker.edge?.weapon;
-  const bonus = strikeBonus + bloodrage(attacker) / 100 + (edge ?? 0) + rearBonus(attacker, target, aim) + retaliate(attacker, target) +
+  const mountedBonus = target.mounted && attacker.weapon?.pattern === "line" ? 0.5 : 0;
+  const bonus = mountedBonus + strikeBonus + bloodrage(attacker) / 100 + (edge ?? 0) + rearBonus(attacker, target, aim) + retaliate(attacker, target) +
     (attacker.stealth && !attacker.stealth.hidden ? attacker.stealth.bonus : 0);
   const result = reactions(strikes(attacker, target, secondHit, fraction, bonus, element), element ?? attacker.imbue, attacker.imbue === "lightning");
   const icedStaff = attacker.iced && attacker.attackType === "magic";

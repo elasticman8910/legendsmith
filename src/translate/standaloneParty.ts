@@ -1,3 +1,4 @@
+import { withHorses } from "../engine/core/riding";
 import type { PartySteps } from "./classTree";
 import { promoteUnit, promotionFor, qualifies, weaponsFor, type WeaponChoices } from "./promotions";
 import { equipItems, type Loadout } from "../engine/core/carriedItems";
@@ -85,7 +86,7 @@ export function fieldLineup(state: BattleState, max: number, chosen: string[], l
   partyFocus: PartyFocus = {}, promotions: string[] = [], weapons: WeaponChoices = {},
   enemy?: EnemyLineup, slots?: Loadout, steps?: PartySteps): BattleState {
   const ids = lineupFor(state, max, chosen);
-  const originals = new Map(state.units.filter(u => u.faction === "ally").map(u => [u.rosterRef, u]));
+  const originals = new Map(state.units.filter(u => !u.companion && u.faction === "ally").map(u => [u.rosterRef, u]));
   const enemies = new Map(state.units.filter(u => u.faction === "enemy").map(u => [u.rosterRef, u]));
   const allies = ids.map(id => ({
     id: originals.get(id)?.id ?? id, roster_ref: id, faction: "ally", disposition: "calm",
@@ -114,5 +115,5 @@ export function fieldLineup(state: BattleState, max: number, chosen: string[], l
     return promoteUnit(ready, promotions, unit.faction === "ally" ? weapons : enemy?.weapons, focus, steps);
   });
   const firstMover = opponents.length ? openingSide(units) : "ally";
-  return { ...state, units: state.stash ? equipItems(units, state.stash, slots) : units, firstMover, phase: firstMover };
+  return { ...state, units: withHorses(state.stash ? equipItems(units, state.stash, slots) : units), firstMover, phase: firstMover };
 }

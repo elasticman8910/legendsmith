@@ -1,3 +1,4 @@
+import { syncHorses, canMount } from "./riding";
 import { rubbleAt } from "./rubble";
 import { rubbleTargets } from "./rubbleAttack";
 import { chillCrossings, chillStepActive, iceOnRoute, moveLeft, undoCrossings } from "./ice";
@@ -37,10 +38,11 @@ export function moveUnitById(state: BattleState, unitId: string, { column, row }
 function applyMove(state: BattleState, unit: BattleUnit, route: Tile[], facing: Facing) {
   const { column, row } = route.at(-1)!;
   const walker = {
-    ...unit, ...iceOnRoute(state, unit, route), column, row, hasMoved: true, facing, facingBeforeMove: unit.facing,
+    ...unit, ...(unit.canRide && { rideRoute: route.map(({ column, row }) => ({ column, row })) }),
+    ...iceOnRoute(state, unit, route), column, row, hasMoved: true, facing, facingBeforeMove: unit.facing,
     movedFrom: { column: unit.column, row: unit.row },
   };
-  const moved = chillCrossings(replaceUnit(state, walker), unit, route);
+  const moved = syncHorses(chillCrossings(replaceUnit(state, walker), unit, route));
   if (unit.faction !== "ally") return moved;
 
   const next = { ...moved, selectedUnitId: unit.id, undoableUnitId: null };
@@ -50,7 +52,7 @@ function applyMove(state: BattleState, unit: BattleUnit, route: Tile[], facing: 
 }
 
 export function hasActionAfterMove(next: BattleState, walker: BattleUnit, unit = walker) {
-  return (unit.form && !unit.silencePhases) || attackTargets(next, unit.id).length > 0 ||
+  return walker.mounted || canMount(next, walker) || (unit.form && !unit.silencePhases) || attackTargets(next, unit.id).length > 0 ||
     rubbleTargets(next, walker).length > 0 || unit.skills.some(skill =>
     (skill.effect.type === "summon" && skillStatus(next, walker, skill) === "Ready") ||
     (skill.effect.type === "dispel" && dispelTargets(next, walker, skill).length) ||
@@ -72,7 +74,7 @@ export function undoableUnit(state: BattleState) {
   if (canUndoChannel(state, unit)) return unit;
   // A partner can occupy a moved body's old square during a shared turn.
   if (unit.movedFrom && (rubbleAt(state, unit.movedFrom) ||
-      state.units.some(u => u.id !== unit.id && onBoard(u) && sameTile(u, unit.movedFrom!)))) return null;
+      state.units.some(u => u.id !== unit.id && onBoard(u) && sameTile(u, unit.movedFrom!) && !(unit.canRide && u.companion)))) return null;
   if (state.selectedUnitId !== null) return canUndoMove(unit) ? unit : null;
   return unit.hasActed ? unit : null;
 }
@@ -89,17 +91,18 @@ export function undoMove(state: BattleState): BattleState {
   }
   state = undoCrossings(state, unit);
   const lowered = undoShield(unit);
-  if ((unit.castFortify || (unit.rune && unit.hasAttacked)) && !unit.movedFrom) {
+  // Undoing Wait after a drop-off cannot refund the ride that placed the horse.
+  if ((unit.castFortify || (unit.rune && unit.hasAttacked) || unit.rideRoute) && !unit.movedFrom) {
     const restored = replaceUnit(state, { ...lowered, hasActed: false });
     return { ...restored, selectedUnitId: unit.id, undoableUnitId: null };
   }
   const restored = replaceUnit(state, {
-    ...lowered, ...unit.movedFrom,
+    ...lowered, ...unit.movedFrom, ...(unit.canRide && { rideRoute: undefined }),
     ...(unit.movedFrom && unit.beforeIceMove && { ...unit.beforeIceMove, beforeIceMove: undefined }),
     hasMoved: false, hasActed: false, movedFrom: null,
     facing: unit.facingBeforeMove ?? lowered.facing, facingBeforeMove: undefined,
   });
-  return { ...restored, selectedUnitId: unit.id, undoableUnitId: null };
+  return syncHorses({ ...restored, selectedUnitId: unit.id, undoableUnitId: null });
 }
 
 export function sameTile(a: Tile, b: Tile) {

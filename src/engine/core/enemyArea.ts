@@ -11,6 +11,7 @@ export function unsafeBurn(user: BattleUnit, hits: Hit[]) {
 }
 
 function value(hit: Hit) {
+  if (hit.hit.companion) return 0;
   return hit.hit.hp - hit.targetHpAfter - (hit.burn ?? 0) + (hit.defeats ? 20 : 0);
 }
 

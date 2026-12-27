@@ -1,7 +1,8 @@
+import { syncHorses } from "./riding";
 import type { BattleState, BattleUnit, Outcome } from "./battleState";
 
 export function onBoard(unit: BattleUnit) {
-  return !unit.defeated && !unit.fled && !unit.saved;
+  return !unit.companion?.coveredBy && !unit.defeated && !unit.fled && !unit.saved;
 }
 
 export function isInBattle(unit: BattleUnit) {
@@ -10,7 +11,7 @@ export function isInBattle(unit: BattleUnit) {
 
 function settleDowned(state: BattleState, tick: boolean, outcome?: Outcome): BattleState {
   if (!state.units.some(unit => unit.downed)) return state;
-  const standing = new Set(state.units.filter(u => !u.creature && isInBattle(u)).map(unit => unit.faction));
+  const standing = new Set(state.units.filter(u => !u.creature && !u.companion && isInBattle(u)).map(unit => unit.faction));
   const log = [...state.log];
   const units = state.units.map(unit => {
     if (!unit.downed) return unit;
@@ -22,7 +23,7 @@ function settleDowned(state: BattleState, tick: boolean, outcome?: Outcome): Bat
     log.push({ type: "died", unitId: unit.id, turn: state.turn });
     return { ...unit, downed: false, downCount, defeated: true };
   });
-  return { ...state, units, log };
+  return syncHorses({ ...state, units, log });
 }
 
 export function finishBattle(state: BattleState, outcome: Outcome): BattleState {
@@ -68,7 +69,7 @@ function checkOutcome(state: BattleState): Outcome | null {
     return objective.type === "unit_dies" && target.defeated;
   }
 
-  const active = state.units.filter(u => !u.creature && isInBattle(u));
+  const active = state.units.filter(u => !u.creature && !u.companion && isInBattle(u));
   if (state.objectives.lose.some(met) || !active.some(unit => unit.faction === "ally")) {
     return "defeat";
   }

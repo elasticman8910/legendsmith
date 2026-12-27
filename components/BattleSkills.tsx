@@ -96,7 +96,7 @@ export function SkillList({ state, user, choose, cancel, leave }: ListProps & { 
       </button>)}
       {user.skills.filter(s => !s.end_turn && (!user.recklessAgain || s.reckless)).map(skill => {
         if (isPassive(skill.effect.type)) return <div className="passive" key={skill.id}>
-          <b>{skill.name}</b><small>{skillDescription(skill, user.weapon, user.dazzled)}</small>
+          <b>{skill.name}</b><small>{skillDescription(skill, user.weapon, user.dazzled, !user.mounted)}</small>
         </div>;
         const formOffer = skill.effect.type === "summon" && summonOptions(state, user, skill)?.form;
         const current = skillStatus(state, user, skill);
@@ -105,7 +105,7 @@ export function SkillList({ state, user, choose, cancel, leave }: ListProps & { 
         return (
           <button key={skill.id} disabled={status !== "Ready"} onClick={() => choose(skill.id)}>
             <Icon name="skills" />
-            <span><b>{skill.name}</b><small>{user.recklessAgain && skill.reckless ? "Second strike · costs " + strikeCost(skill, user) + " HP" : formOffer ? "Take creature form with your remaining HP" : skillDescription(skill, user.weapon, user.dazzled)}
+            <span><b>{skill.name}</b><small>{user.recklessAgain && skill.reckless ? "Second strike · costs " + strikeCost(skill, user) + " HP" : formOffer ? "Take creature form with your remaining HP" : skillDescription(skill, user.weapon, user.dazzled, !user.mounted)}
               {skill.area?.shape === "cross" && " · cross"}
               {skill.area?.shape === "radius" && !skill.sacrifice && " · " + skill.area.size + " tiles around"}
             </small></span>

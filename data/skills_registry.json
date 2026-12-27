@@ -1,6 +1,17 @@
 {
-  "schema_version": "1.33",
+  "schema_version": "1.34",
   "skills": [
+    {
+      "id": "charge", "name": "Charge", "range": 2, "cooldown": 1, "contact": "melee",
+      "description": "Charge in a line · +50% on the first enemy and the unit behind it",
+      "area": {
+        "shape": "charge", "bonus": 0.5, "side_fraction": 0.5,
+        "sword": "Charge in a line · +50% and push back 1",
+        "daggers": "Charge in a line · +50% · daggers at enemies beside your path"
+      },
+      "effect": {"type": "damage", "bonus": 0},
+      "presentation": {"pose": "strike", "effects": [{"type": "burst", "color": "steel"}, {"type": "shake", "style": "light"}]}
+    },
     {
       "id": "charged_shot", "name": "Charged Shot", "range": 5, "cooldown": 1, "channel": {"opponent_turns": true},
       "description": "Charge, then shoot the first unit in the line · +25% · range 5",

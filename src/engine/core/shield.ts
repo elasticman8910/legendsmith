@@ -1,3 +1,4 @@
+import { onFoot } from "./riding";
 import { canChooseRune, type Rune } from "./runes";
 import { canUseAction } from "./ice";
 import { isInBattle, waitUnit, type BattleState, type BattleUnit } from "./battleState";
@@ -43,7 +44,7 @@ export function raiseShield(state: BattleState, facing: Facing, id = state.selec
     ? { shield: { ...(hold && { holding: true }), fraction: skill.effect.fraction, priorFacing } }
     : { confronting: { priorFacing } };
   const units = state.units.map(u => u.id === id ? {
-    ...u, facing, ...stance, hasActed: state.phase === "enemy", cooldowns: { ...u.cooldowns, [skill.id]: cooldown },
+    ...(hold ? onFoot(u) : u), facing, ...stance, hasActed: state.phase === "enemy", cooldowns: { ...u.cooldowns, [skill.id]: cooldown },
   } : u);
   const raised = { ...state, units };
   return state.phase === "ally" ? waitUnit(raised) : finishUnitTurn(raised, unit.id);

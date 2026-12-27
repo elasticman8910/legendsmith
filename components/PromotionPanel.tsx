@@ -44,7 +44,8 @@ function PromotionRow({ promotion, level, stats, choice, ready, sole }: {
   return <article>
       <b>{name}</b>
       {skills.map(skill => <p key={skill.id}>Gains <b>{skill.name}</b>{ready && " · " +
-        (skill.area && "forms" in skill.area ? skill.area.forms[promotion.base === "unit_fighter" ? "sword" : "daggers"].description
+        (skill.area?.shape === "charge" ? skill.area[promotion.base === "unit_guard" ? "sword" : "daggers"]
+          : skill.area && "forms" in skill.area ? skill.area.forms[promotion.base === "unit_fighter" ? "sword" : "daggers"].description
           : skill.area?.shape === "smite" && promotion.weapons?.includes("sword")
           ? skill.area.staff_description : skill.description)}</p>)}
       {(ready || choice.enemy) && equipment && <p>Can carry {equipment.join(" or ")}.</p>}
@@ -69,9 +70,10 @@ export function WeaponPanel({ weapon, equipment, options, equip, hybrid }: {
     {options.length === 1 ? <p>{weapon.name}{penalty(weapon)}</p> : <>
       <div className="level-choice weapon-choice" style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }} role="group" aria-label="Weapon">
         {options.map(id => <button key={id} aria-pressed={weapon.id === id}
-          onClick={() => equip?.(id)}>{weaponsById.get(id)!.name}</button>)}
+          onClick={() => equip?.(id)}>{weaponsById.get(id)!.name}{hybrid === "outrider" && id !== "daggers" && <><br />+ shield</>}</button>)}
       </div>
-      <p aria-live="polite">{hybrid === "ranger" ? weapon.note
+      <p aria-live="polite">{hybrid === "outrider" ? "Mounted · Move +1" + (weapon.id === "daggers" ? " · Thrown daggers reach 2" : "")
+        : hybrid === "ranger" ? weapon.note
         : hybrid === "trickster" ? weapon.contact === "melee"
         ? "Iced daggers add half a magic hit" : "Iced staff adds 1 Chill per hit"
         : hybrid === "runeknight" || hybrid === "templar" || hybrid === "chronomancer" ? weapon.contact === "melee"
