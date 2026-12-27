@@ -38,8 +38,8 @@ test.each([
     expect(u.equipment).toEqual(blades ? [] : ["shield"]);
     expect(u.skills.map(sk=>sk.id)).toEqual([...(ref==="unit_scout" ? ["stealth"] : blades ? [] : ["guard_bash","raise_shield"]), "charge", "horsemanship", "ride_through"]);
     expect(moveLeft(u)).toBe(baseMove+Number(blades));
-    expect(horse).toMatchObject({ hp:Math.ceil(u.maxHp/2), maxHp:Math.ceil(u.maxHp/2), exactSpeed:u.exactSpeed,
-      stats:{ defense:u.stats.defense, resistance:u.stats.resistance, speed:u.stats.speed, range:0, move:0 }, skills:[] });
+    expect(horse).toMatchObject({ hp:68, maxHp:68, level:20,
+      stats:{ attack:32, defense:14, resistance:14, speed:18, range:1, move:5 }, skills:[] });
     expect(onBoard(horse)).toBe(false);
     const foot = dismount({ ...s, phase:"ally", selectedUnitId:u.id }).units[0];
     expect(moveLeft(foot)).toBe(moveLeft(u)-1);

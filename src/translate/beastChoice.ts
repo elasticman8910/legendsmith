@@ -1,3 +1,4 @@
+import { riding } from "../engine/core/riding";
 import { z } from "zod";
 import { loadRegistries } from "./registries";
 import { skillsById } from "./skillRegistry";
@@ -12,7 +13,7 @@ export function beastsFor(saved: unknown, promotions: string[]) {
   for (const choice of promotions) {
     const [id, hybrid] = choice.split(":");
     if (hybrid !== "beastmaster") continue;
-    choices[id] = stored?.[id] === "horse" ? "horse" : beasts.find(b => b.id === stored?.[id])?.id ?? "wolf";
+    choices[id] = beasts.find(b => b.id === stored?.[id])?.id ?? "wolf";
   }
   return choices;
 }
@@ -20,22 +21,28 @@ export function beastsFor(saved: unknown, promotions: string[]) {
 export function withBeasts(team: BattleUnit[], choices: BeastChoices) {
   const companions: BattleUnit[] = [];
   const party = team.map(owner => {
-    if (!owner.skills.some(s => s.effect.type === "companion")) return owner;
-    const starting = owner.skills.filter(s => s.effect.type !== "companion");
-    if (choices[owner.rosterRef] === "horse") return { ...owner, canRide: true as const, skills: starting };
-    const entry = beasts.find(b => b.id === choices[owner.rosterRef]) ?? beasts.find(b => b.id === "wolf")!;
+    const fights = owner.skills.some(s => s.effect.type === "companion");
+    if (!fights && !owner.canRide) return owner;
+    const kind = fights ? choices[owner.rosterRef] : "horse";
+    const entry = beasts.find(b => b.id === kind) ?? beasts.find(b => b.id === "wolf")!;
+    const horse = entry.id === "horse";
     const level = owner.level!;
     const { stats, exactSpeed } = statsAtLevel(entry, level);
-    const skills = [entry.passive, entry.ability].map(id => skillsById.get(id)!);
+    const skills = fights ? [entry.passive, entry.ability].map(id => skillsById.get(id)!) : [];
     companions.push({
-      id: owner.id + "_beast", name: entry.name, faction: owner.faction, role: "melee", rosterRef: entry.id,
-      companion: { kind: entry.id, ownerId: owner.id }, ...(entry.flies && { flies: entry.flies }), level, stats, exactSpeed, hp: stats.hp, maxHp: stats.hp,
-      column: owner.column, row: owner.row, facing: owner.facing, attackType: "physical", skills,
+      id: owner.id + (horse ? "_horse" : "_beast"), name: entry.name,
+      faction: owner.faction, role: "melee", rosterRef: entry.id,
+      companion: { kind: entry.id, ownerId: owner.id, ...(!fights && { mountOnly: true }),
+        ...(horse && { coveredBy: owner.id }) },
+      ...(entry.flies && { flies: entry.flies }), level, stats, exactSpeed, hp: stats.hp, maxHp: stats.hp,
+      column: owner.column, row: owner.row, facing: owner.facing, attackType: "physical", skills, cooldowns: {},
       downCount: 3, downed: false, defeated: false, fled: false, saved: false,
-      cooldowns: {}, hasActed: false, hasMoved: false, hasAttacked: false, movedFrom: null,
+      hasActed: !fights, hasMoved: !fights, hasAttacked: !fights, movedFrom: null,
     });
-    return { ...owner, borrowed: { name: entry.name, skills },
-      skills: [...starting, ...skills] };
+    const rider = horse ? riding({ ...owner, canRide: true }, true) : owner;
+    if (!fights) return rider;
+    const starting = owner.skills.filter(s => s.effect.type !== "companion");
+    return { ...rider, borrowed: { name: entry.name, skills }, skills: [...starting, ...skills] };
   });
-  return companions.length ? [...party, ...companions] : party;
+  return [...party, ...companions];
 }

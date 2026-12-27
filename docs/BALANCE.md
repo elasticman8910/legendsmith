@@ -189,7 +189,7 @@ Rejected along the way: a push on the axe (it moved to Shield Bash), and two ear
 | Magic + Resistance | Sage | **Dispel** clears harmful effects on allies, helpful effects on enemies and ice illusions. | Level 10. Mage needs Magic 33 and Resistance 11. Acolyte needs Resistance 16 and Magic 28. |
 | Attack + Resistance | Templar | **Smite** strikes along a direction and Silences. | Level 10. Fighter needs Attack 33 and Resistance 11. Acolyte needs Resistance 16 and Attack 28. |
 | Resistance + HP | Warden | **Lifelink** shares damage with one ally. | Level 10. Acolyte needs Resistance 16 and HP 88. Monk needs HP 155 and Resistance 11. |
-| Speed + HP | Beastmaster | **Companion** brings a Wolf, Bear or Hawk that shares its skills, or a Horse to ride. | Level 10. Scout needs Speed 16 and HP 88. Monk needs HP 155 and Speed 11. |
+| Speed + HP | Beastmaster | **Companion** brings a Wolf, Bear, Hawk or rideable Horse that shares its skills. | Level 10. Scout needs Speed 16 and HP 88. Monk needs HP 155 and Speed 11. |
 | Speed + Defense | Outrider | **Charge** depends on the equipped set. | Level 10. Scout needs Speed 16 and Defense 11. Guard needs Defense 16 and Speed 11. |
 | Attack + Speed | Ranger | **Charged Shot** follows the equipped weapon. | Level 10. Fighter needs Attack 33 and Speed 11. Scout needs Speed 16 and Attack 28. |
 | Speed + Resistance | Chronomancer | **Haste** grants a quarter of the caster’s Speed. | Level 10. Scout needs Speed 16 and Resistance 11. Acolyte needs Resistance 16 and Speed 11. |
@@ -204,13 +204,14 @@ Aegis and Elemental Shield use the action with cooldown 1. A Guard starter may s
 
 ### Beastmaster
 
-A Scout keeps daggers and Stealth. A Monk keeps fists and Recovery. Both choose Speed or HP separately at levels 13 and 22. A fighting beast starts beside its owner. Each can move and act once in their shared turn. The pair contributes just the owner's Speed for initiative and one turn for countdowns. There is no leash or HP cost.
+A Scout keeps daggers and Stealth. A Monk keeps fists and Recovery. Both choose Speed or HP separately at levels 13 and 22. The Horse starts under its rider. Other beasts start beside their owner. Each can move and act once in their shared turn. The pair contributes just the owner's Speed for initiative and one turn for countdowns. There is no leash or HP cost.
 
 | Beast | HP | Attack | Defense | Magic | Resistance | Speed | Move | Range |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Wolf | 40 | 17 | 5 | 0 | 5 | 9 | 5 | 1 |
 | Bear | 90 | 19 | 8 | 0 | 5 | 4 | 3 | 1 |
 | Hawk | 30 | 12 | 4 | 0 | 6 | 10 | 6 | 1 |
+| Horse | 30 | 14 | 6 | 0 | 6 | 8 | 5 | 1 |
 
 These are level-1 stats. Each growing stat gains 1/15 of its starting value per level without focus. Fighting beasts use physical attacks with Speed-based second hits. Enemies target them normally. They can take friendly fire, receive healing and statuses, go down, revive or die. They cost no party or formation slot and do not affect victory, defeat or gold loss.
 
@@ -219,7 +220,9 @@ A standing fighting beast shares both skills with its owner. Each keeps separate
 - **Wolf.** Rend adds one Bleed stack per damaging ordinary hit, up to three. Pounce spends the action to jump over an adjacent unit or rubble to a free square in a straight line. Ignore held squares. Strike one adjacent enemy from the landing square for +25% with Rend, once. Cooldown 1. A normal move remains available if unused.
 - **Bear.** Thick Hide halves the first damaging hit of an attack or skill each round, rounding halves up. It refreshes at the start of the holder's side's turn. Bleed and HP costs leave it intact. Maul uses Pin's 75% strike, movement restriction through the target's next turn, counters and cooldown 2.
 - **Hawk.** Only the Hawk flies. Units, rubble, held squares and illusions do not interrupt flight. It needs a free landing square and still obeys movement statuses. Keen Eyes ends enemy Stealth within three squares of either holder during movement, on hiding and at either phase start. Dive deals one ordinary physical hit within three squares over obstacles, using the holder's stats. It spends the action and leaves movement available. Cooldown 1.
-- **Horse.** Start mounted with +1 Move. Use the normal riding rules and rider-derived horse stats. The Horse never acts and grants no borrowed skills. Only a Beastmaster who chose Horse can ride.
+- **Horse.** Start mounted. Fleet gives the Horse Move 6 and adds 1 Move to the Beastmaster on foot before chill. The mounted bonus replaces Fleet while riding. Kick delivers one ordinary physical hit to an adjacent enemy and applies the Shield Bash push, including throwing a rider off on a successful push. It spends the action, keeps a rider mounted and has cooldown 1 for each holder independently.
+
+A free Beastmaster's Horse moves and acts in its owner's group and has ordinary target priority. A ride spends only the rider's movement. After dismounting and separating, the Horse can still use its own remaining move and action. It can be mounted after acting. Mount costs the Beastmaster's action. A standing Horse shares Fleet and Kick even while ridden. Both skills return on revival. Only a Beastmaster who chose Horse can ride.
 
 At level 16 **Tamer** adds 50% to the Beastmaster's damage against beasts, summoned creatures, Summoners in creature form and riderless horses. This adds to other damage bonuses. The companion gets no bonus.
 
@@ -229,11 +232,11 @@ At level 19 **Lifeshare** spends 20% of the owner's maximum HP rounded up. The o
 
 The Outrider starts mounted. Both origins can take daggers, a sword and shield, or a lance and shield. The shield costs 1 Move. Scout retains Stealth. Only Guard has Shield Bash and Raise Shield, which require a shield. Speed and Defense use the usual hybrid choices at 13 and 22.
 
-**Horse.** Each rider brings a nonacting companion with half the rider’s max HP rounded up and its starting Defense, Resistance and Speed. The horse uses Speed only to defend against second hits. It has no turn, attack, skills or inventory. It contributes nothing to party limits, opening order, countdowns, outcomes or defeat costs. A free horse blocks enemy movement and lets allies pass. Both sides can hit it, and it can receive healing and statuses. Enemies prefer any reachable player target. A downed horse can be revived. Its death leaves its owner on foot for the rest of battle.
+**Horse.** All horses grow from the same level-1 Horse row above, including their own Speed for second hits. Ownership fixes the horse's role even when someone else mounts it. An Outrider's horse uses Speed only to defend against second hits. It has no turn, attack, skills or inventory. It contributes nothing to party limits, opening order, countdowns, outcomes or defeat costs. A free horse blocks enemy movement and lets allies pass. Both sides can hit it, and it can receive healing and statuses. Enemies attack an Outrider's horse only when no other player unit is in reach. A downed horse can be revived. Its death leaves its owner on foot for the rest of battle.
 
-**Riding.** Add 1 Move before chill and movement stops. Mounted daggers reach 2 instead of 1. A lance thrust gets +50% against a mounted target. Attacks, Charge, Ride Through, Shield Bash, Raise Shield, items and Wait keep the rider mounted. Stealth, spells and other stances dismount in place. While the two share a tile, only the rider can be hit, even while downed. A successful push separates them and leaves the horse behind. A blocked push leaves them mounted.
+**Riding.** Add 1 Move before chill and movement stops. Mounted daggers reach 2 instead of 1. A lance thrust gets +50% against a mounted target. Attacks, Charge, Ride Through, Kick, Shield Bash, Raise Shield, items and Wait keep the rider mounted. Stealth, spells and other stances dismount in place. While the two share a tile, only the rider can be hit, even while downed. A successful push separates them and leaves the horse behind. A blocked push leaves them mounted.
 
-Before acting, dismount for free in place or leave the horse on a free square of the ridden route. The whole path must fit mounted Move and the suffix must fit foot Move. The rider can finish a foot move on a free allied horse, including a different rider’s horse. Mounting adds 1 to the movement budget, with all steps already taken still deducted. It spends the action until level 16.
+Before acting, dismount for free in place or leave the horse on a free square of the ridden route. The whole path must fit mounted Move and the suffix must fit foot Move. The rider can finish a foot move on a free allied horse, including a different rider’s horse. Mounting adds 1 to the movement budget, with all steps already taken still deducted. It spends the action unless the rider has Horsemanship.
 
 **Horsemanship** at level 16 makes Mount free too. After Stealth, a rider still on the horse’s square with an open turn can remount. This leaves Stealth’s action spent.
 

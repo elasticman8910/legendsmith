@@ -151,7 +151,7 @@ export function startStatuses(state: BattleState): BattleState {
 export function endStatuses(state: BattleState): BattleState {
   const units = state.units.map(unit => {
     if (unit.faction !== state.phase) return unit;
-    if (unit.companion?.kind === "horse") unit = { ...unit, chill: undefined, pinned: undefined, blinded: undefined,
+    if (unit.companion?.mountOnly || unit.companion?.coveredBy) unit = { ...unit, chill: undefined, pinned: undefined, blinded: undefined,
       dazzled: unit.dazzled === 2 ? 1 : undefined };
     if (unit.quickening) unit = { ...unit, quickening: undefined };
     return unit.stealth && !unit.stealth.hidden ? { ...unit, stealth: undefined } : unit;

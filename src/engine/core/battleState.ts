@@ -353,7 +353,7 @@ export function deselect(state: BattleState): BattleState {
 export function selectUnit(state: BattleState, unitId: string): BattleState {
   const unit = state.units.find(unit => unit.id === unitId);
   if (state.outcome || state.phase !== "ally" || selectionLocked(state, unit)) return state;
-  if (!unit || unit.companion?.kind === "horse" || !isInBattle(unit) || unit.faction !== "ally" || unit.hasActed) return state;
+  if (!unit || unit.companion?.mountOnly || !isInBattle(unit) || unit.faction !== "ally" || unit.hasActed) return state;
   if (state.selectedUnitId === unitId) return deselect(state);
   return { ...state, selectedUnitId: unitId };
 }
@@ -366,13 +366,13 @@ export function waitUnitById(state: BattleState, id: string): BattleState {
   if (state.outcome || state.phase !== "ally") return state;
   const ally = state.units.find(unit => unit.id === id);
   if (state.selectedUnitId !== id && selectionLocked(state, ally)) return state;
-  if (!ally || ally.companion?.kind === "horse" || ally.faction !== "ally" || !isInBattle(ally) || ally.hasActed || ally.chill === 3) return state;
+  if (!ally || ally.companion?.mountOnly || ally.faction !== "ally" || !isInBattle(ally) || ally.hasActed || ally.chill === 3) return state;
   const units = state.units.map(unit => unit === ally ? { ...unit, hasActed: true } : unit);
   return finishWait({ ...state, selectedUnitId: null, undoableUnitId: id, units }, id);
 }
 
 export function allAlliesFinished(state: BattleState) {
-  const allies = state.units.filter(unit => unit.companion?.kind !== "horse" && unit.faction === "ally" && isInBattle(unit));
+  const allies = state.units.filter(unit => !unit.companion?.mountOnly && unit.faction === "ally" && isInBattle(unit));
   return allies.length > 0 && allies.every(unit => unit.hasActed || unit.chill === 3);
 }
 
@@ -398,7 +398,7 @@ export function endPhase(state: BattleState): BattleState {
     for (const [id, turns] of Object.entries(unit.cooldowns)) {
       if (turns > 0) cooldowns[id] = turns - 1;
     }
-    return { ...unit, ...(unit.canRide && { rideRoute: undefined, mountedSpent: undefined }), cooldowns, hasActed: unit.companion?.kind === "horse", hasMoved: false, hasAttacked: false, movedFrom: null,
+    return { ...unit, ...(unit.canRide && { rideRoute: undefined, mountedSpent: undefined }), cooldowns, hasActed: !!unit.companion?.mountOnly, hasMoved: false, hasAttacked: false, movedFrom: null,
       facingBeforeMove: undefined, priorRune: undefined };
   });
   return advanceChannels(startStatuses({

@@ -77,7 +77,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
     {promoted && level && <ClassTree rule={promoted} weapon={weapon} level={level} base={role.stats} editor={tree} />}
     {base && weapon && <WeaponPanel weapon={weapon} equipment={equipment} options={[...base, ...(promoted?.weapons ?? [])]}
       hybrid={promoted?.hybrid} equip={choice.equip} />}
-    {beast && promoted?.hybrid === "beastmaster" && <BeastChoice owner={grown} level={level!} editor={beast} />}
+    {beast && promoted?.hybrid === "beastmaster" && <BeastChoice level={level!} editor={beast} />}
     {supplies && <ItemSlots supplies={supplies} id={member.id} />}
     <section>
       <h2>Skills</h2>

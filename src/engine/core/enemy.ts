@@ -82,7 +82,7 @@ function candidates(state: BattleState, enemy: BattleUnit, positions: Position[]
       });
     }
   }
-  const preferred = attacks.filter(a => a.hit.companion?.kind !== "horse");
+  const preferred = attacks.filter(a => !a.hit.companion?.mountOnly);
   return (preferred.length ? preferred : attacks).sort(rank);
 }
 
@@ -187,7 +187,7 @@ function chooseAction(state: BattleState, enemy: BattleUnit) {
   }
   if (attacks.length) return attacks[0];
 
-  const players = allies.filter(u => u.companion?.kind !== "horse");
+  const players = allies.filter(u => !u.companion?.mountOnly);
   const target = preferredTarget(enemy, players.length ? players : allies, keys, state.rules.second_hit);
   const walking = walkingDistances(state, enemy, tile => !blockedShot(state,tile,target) && (enemy.weapon?.pattern === "line"
     ? inAttackRange(enemy, tile, target) : distance(tile, target) <= reach(enemy, enemy.stats.range)));
