@@ -29,7 +29,7 @@ export function CarriedItems({ unit }: { unit: BattleUnit }) {
 export function UnitDetails({ unit, inspecting, phase, actions, state, ride }: Props) {
   const { attack, magic, speed, range } = unit.stats;
   const percent = devotionPercent(unit);
-  const showLevel = (unit.level ?? 1) > 1;
+  const showLevel = (unit.level ?? 1) > 1 || unit.companion?.kind === "horse";
   const peers = state?.units.filter(u => unit.lifelink === u.id || u.lifelink === unit.id);
   const owner = state && unit.creature && ownerOf(state, unit);
   const bodies = state ? creatures(state, unit.id) : [];
@@ -46,9 +46,8 @@ export function UnitDetails({ unit, inspecting, phase, actions, state, ride }: P
       </div>
       <div className="unit-stats">
         Atk <b>{attack}</b> · Def <b>{effectiveDefense(unit)}</b> · Mag <b>{owner?.stats.magic ?? magic}</b> · Res <b>{effectiveResistance(unit)}</b><br />
-        Spd <b>{unit.haste ? Math.round(unit.haste.base) + " + " + (speed - Math.round(unit.haste.base)) : speed}</b> · Move <b>{moveLeft(unit)}</b> · Range <b>{range}</b>{unit.weapon && " · " + unit.weapon.name}
+        Spd <b>{unit.haste ? Math.round(unit.haste.base) + " + " + (speed - Math.round(unit.haste.base)) : speed}</b> · Move <b>{unit.companion?.mountOnly ? unit.stats.move : moveLeft(unit)}</b> · Range <b>{range}</b>{unit.weapon && " · " + unit.weapon.name}
       </div>
-      {unit.canRide && unit.promotedLetters === "BS" && <div>Rides a Horse</div>}
       {unit.canRide && <div>{unit.mounted ? "Mounted · +1 Move" : "On foot"}{horsemanship(unit) && " · free to mount"}{" "}
         {ride && <button className="ride-choice" onClick={ride}>{unit.mounted ? "Dismount" : "Mount"}</button>}
       </div>}
@@ -61,7 +60,7 @@ export function UnitDetails({ unit, inspecting, phase, actions, state, ride }: P
       {unit.haste && <div className="magic-note">Haste</div>}
       {unit.quickening && <div className="gain">Quickening · +{unit.quickening} Move</div>}
       {unit.bleed && <div className="own-hit">Bleed ×{unit.bleed} · loses {unit.bleed * 5}% of max HP each turn · any heal stops it</div>}
-      {unit.companion && unit.companion.kind !== "horse" && <div>{unit.skills.map(s => s.name).join(" · ")}</div>}
+      {unit.companion && !unit.companion.mountOnly && <div>{unit.skills.map(s => s.name).join(" · ")}</div>}
       {unit.borrowed?.skills.map(s => <div key={s.id} className={unit.skills.some(k => k.id === s.id) ? "" : "lost-kit"}>
         {s.name} · from {unit.borrowed!.name}{!unit.skills.some(k => k.id === s.id) && " · " + unit.borrowed!.name + " is down"}
       </div>)}

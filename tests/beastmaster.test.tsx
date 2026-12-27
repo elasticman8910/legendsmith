@@ -58,8 +58,8 @@ test.each([1,10,20])("Independent unfocused beast growth at %i", level => {
     const grown = statsAtLevel(entry,level);
     const wolf = entry.id === "wolf";
     const hawk = entry.id === "hawk";
-    const stats = (hawk ? [30,12,4,0,6,10] : wolf ? [40,17,5,0,5,9] : [90,19,8,0,5,4]).map(n=>Math.round(n*(14+level)/15));
-    expect(Object.values(grown.stats)).toEqual([...stats,hawk ? 6 : wolf ? 5 : 3,1]);
+    const stats = (entry.id === "horse" ? [30,14,6,0,6,8] : hawk ? [30,12,4,0,6,10] : wolf ? [40,17,5,0,5,9] : [90,19,8,0,5,4]).map(n=>Math.round(n*(14+level)/15));
+    expect(Object.values(grown.stats)).toEqual([...stats,hawk ? 6 : entry.id === "bear" ? 3 : 5,1]);
     if (level >= 10) for (const ref of ["unit_scout","unit_monk"]) {
       const {pet} = setup(entry.id,ref,level);
       expect(pet).toMatchObject({...grown,level,attackType:"physical",maxHp:stats[0]});

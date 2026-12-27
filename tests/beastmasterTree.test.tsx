@@ -119,14 +119,14 @@ test.each(["owner","pet"] as const)("Dive by the %s ignores interception, uses o
   }
 });
 
-test("Horse selection uses riding, keeps the original class skills and lends nothing",()=>{
+test("Horse selection uses riding and adds Fleet and Kick to the original skills",()=>{
   const {state,owner,pet}=setup("horse");
   expect(owner).toMatchObject({mounted:true,stats:{move:6,range:2}});
-  expect(owner.borrowed).toBeUndefined();
-  expect(owner.skills.map(s=>s.id)).toEqual(["stealth","tamer","lifeshare"]);
-  expect(pet.hp).toBe(Math.ceil(owner.maxHp/2));
-  expect(pet.hasActed).toBe(true);
-  expect(renderToStaticMarkup(<UnitDetails unit={owner} inspecting={false} state={state}/>)).toContain("Rides a Horse");
+  expect(owner.borrowed?.name).toBe("Horse");
+  expect(owner.skills.map(s=>s.id)).toEqual(["stealth","tamer","lifeshare","fleet","kick"]);
+  expect(pet.hp).toBe(68);
+  expect(selectUnit(state,pet.id)).toBe(state);
+  expect(renderToStaticMarkup(<UnitDetails unit={owner} inspecting={false} state={state}/>)).toContain("Kick · from Horse");
   const foot=dismount(selectUnit(state,owner.id));
   expect(get(foot,owner.id).stats.move).toBe(5);
   expect(get(mount(foot),owner.id)).toMatchObject({mounted:true,hasAttacked:true,stats:{move:6}});
@@ -136,7 +136,7 @@ test("Horse selection uses riding, keeps the original class skills and lends not
   for (const kind of ["hawk","horse"]) {
     expect(beastsFor({beasts:{unit_scout:kind}},["unit_scout:beastmaster"]).unit_scout).toBe(kind);
   }
-  const panel=renderToStaticMarkup(<BeastChoice level={20} owner={owner.stats} editor={{choose:()=>{},selected:"horse"}}/>);
+  const panel=renderToStaticMarkup(<BeastChoice level={20} editor={{choose:()=>{},selected:"horse"}}/>);
   for (const name of ["Wolf","Bear","Hawk","Horse"]) expect(panel).toContain(name);
 });
 
@@ -202,7 +202,7 @@ test.each(["wolf","bear","hawk","horse"] as const)("Lifeshare heals or revives o
   Object.assign(pet,{hp:0,downed:true,downCount:2});
   const lost=syncBeasts(ready);
   const revived=useSkill(lost,"lifeshare",pet.id);
-  expect(get(revived,pet.id)).toMatchObject({hp:cost,downed:false,downCount:2,hasActed:kind==="horse"});
+  expect(get(revived,pet.id)).toMatchObject({hp:cost,downed:false,downCount:2,hasActed:false});
   expect(get(revived,owner.id).skills).toEqual(owner.skills);
   Object.assign(pet,{defeated:true,downed:false});
   expect(cast()).toBeNull();

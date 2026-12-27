@@ -28,7 +28,7 @@ export function spellPayment(state: BattleState, unit: BattleUnit, skill: Battle
 }
 
 export function groupId(unit: BattleUnit) {
-  if (unit.companion && unit.companion.kind !== "horse") return unit.companion.ownerId;
+  if (unit.companion && !unit.companion.mountOnly) return unit.companion.ownerId;
   return unit.creature?.ownerId ?? unit.id;
 }
 

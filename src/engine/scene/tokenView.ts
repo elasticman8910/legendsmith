@@ -162,7 +162,7 @@ export class TokenView implements BoardView {
     this.kit.draw(ctx, true);
     const marks = state.units.find(u => u.id === state.selectedUnitId)?.marks;
     for (const unit of state.units.filter(onBoard)) {
-      const finished = unit.companion?.kind !== "horse" && unit.faction === state.phase && unit.hasActed;
+      const finished = !unit.companion?.mountOnly && unit.faction === state.phase && unit.hasActed;
       const inspected = unit.id === inspection;
       const previewing = !!direction && unit.id === state.selectedUnitId;
       const opacity = tokenOpacity(state, unit, forming);
@@ -188,7 +188,7 @@ export class TokenView implements BoardView {
         else drawToken(ctx, unit, finished, inspected, previewing);
       });
       const clockHere = clocks.some(c => c.column === unit.column && c.row === unit.row);
-      if (unit.companion?.kind !== "horse" && !pose?.tip) drawNotch(notches, previewing ? { ...unit, facing: direction } : unit, unit, clockHere, opacity, hasHide(unit));
+      if (!unit.companion?.mountOnly && !pose?.tip) drawNotch(notches, previewing ? { ...unit, facing: direction } : unit, unit, clockHere, opacity, hasHide(unit));
       if (unit.downed && state.units.some(u => u.vigil === unit.id)) atTile(ctx, unit, () => {
         const star = new Path2D("M24 0L31 16L48 23L31 30L24 46L17 30L0 23L17 16Z");
         ctx.lineWidth = 6;

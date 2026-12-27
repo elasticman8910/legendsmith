@@ -1,6 +1,5 @@
 import { withBeasts } from "./beastChoice";
 import { placeBeasts, type BeastChoices } from "../engine/core/beasts";
-import { withHorses } from "../engine/core/riding";
 import type { PartySteps } from "./classTree";
 import { promoteUnit, promotionFor, qualifies, weaponsFor, type WeaponChoices } from "./promotions";
 import { equipItems, type Loadout } from "../engine/core/carriedItems";
@@ -118,5 +117,5 @@ export function fieldLineup(state: BattleState, max: number, chosen: string[], l
   });
   const firstMover = opponents.length ? openingSide(units) : "ally";
   const team = withBeasts(state.stash ? equipItems(units, state.stash, slots) : units, beasts);
-  return placeBeasts({ ...state, units: withHorses(team), firstMover, phase: firstMover })!;
+  return placeBeasts({ ...state, units: team, firstMover, phase: firstMover })!;
 }

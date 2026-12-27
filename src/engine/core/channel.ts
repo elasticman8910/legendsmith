@@ -155,7 +155,7 @@ export function finishUnusedTurns(state: BattleState): BattleState {
     || (u.creature && isInBattle(u)) || countsCompletion(state, u))) {
     for (const { id } of state.units) {
       const unit = state.units.find(u => u.id === id)!;
-      if (unit.companion?.kind !== "horse" && unit.faction === state.phase && !unit.hasActed && isInBattle(unit)) state = finishUnitTurn(state, id);
+      if (!unit.companion?.mountOnly && unit.faction === state.phase && !unit.hasActed && isInBattle(unit)) state = finishUnitTurn(state, id);
       if (state.outcome) return state;
     }
   }

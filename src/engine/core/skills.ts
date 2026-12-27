@@ -92,7 +92,7 @@ export function skillOptions(state: BattleState, userId: string, skillId: string
   if (skill.effect.type === "aegis") return fortifyGroup(state, user).map(hit => ({ aimed: hit, hit }));
   if (skill.effect.type === "ice_illusion" || skill.effect.type === "elemental_shield" || skill.effect.type === "fortify" || skill.effect.type === "recovery" || skill.effect.type === "stealth") return [{ aimed: user, hit: user }];
   if (skill.effect.type === "damage") {
-    const enemyOnly = skill.reckless || skill.drain || skill.condemn || skill.pin || skill.break_guard || skill.guard || skill.silence || skill.sunder || "current_hp" in skill.effect;
+    const enemyOnly = skill.ordinary_hit || skill.reckless || skill.drain || skill.condemn || skill.pin || skill.break_guard || skill.guard || skill.silence || skill.sunder || "current_hp" in skill.effect;
     return attackOptions(state, userId, skill.range)
       .filter(o => !enemyOnly || o.aimed.faction !== user.faction);
   }
@@ -195,7 +195,7 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
   }
   if (effect.type === "damage") {
     const source = skill.judgment ? { ...user, stats: { ...user.stats, magic: user.judgment ?? 0 } } : user;
-    const impact = skill.dive ? hitResult(user, hit) : skillImpact(source, hit, effect, aimed, skill.contact, skill.element, skill.break_guard, 0, strikeBonus(skill, hit));
+    const impact = skill.dive || skill.ordinary_hit ? hitResult(user, hit) : skillImpact(source, hit, effect, aimed, skill.contact, skill.element, skill.break_guard, 0, strikeBonus(skill, hit));
     if (skill.pin && blocksStatus(hit, "pinned")) impact.blockedStatus = "Pinned";
     if (skill.silence && blocksStatus(hit, "silencePhases")) impact.blockedStatus = "Silence";
     // Include resolution so a last defender dying or a target fleeing is visible before Confirm.

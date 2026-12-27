@@ -326,9 +326,9 @@ translator prompt is generated FROM these files — never hand-written separatel
 or they will drift apart.
 
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
-- `data/unit_roster.json` (1.14) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
+- `data/unit_roster.json` (1.15) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.2) — unique id, name, single-line description, range and a heal, revive or dispel effect. No current item dispels directly. All four items have range one. Healing Tonic uses `{"type":"heal","fraction":0.3}`. A heal fraction must be positive and at most one. Multiply by target maximum HP, round halves up and cap at full HP. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.37) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon and creature spells omit cooldown. Optional `element` accepts `"fire"`, `"ice"`, `"lightning"` or `"earth"`. Flame Cross, both Firestorms, Flare, Detonate, Cleansing Fire and Spellstrike deal Fire. Ice Spike and Frost Shards deal Ice. Ice Illusion grants the ice attack for the equipped weapon.
+- `data/skills_registry.json` (1.38) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon and creature spells omit cooldown. Optional `element` accepts `"fire"`, `"ice"`, `"lightning"` or `"earth"`. Flame Cross, both Firestorms, Flare, Detonate, Cleansing Fire and Spellstrike deal Fire. Ice Spike and Frost Shards deal Ice. Ice Illusion grants the ice attack for the equipped weapon.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -345,7 +345,7 @@ The default lineup in The Proving Ground has Scout and Enemy Scout, with no numb
 
 Every battle unit carries a runtime `level`, a whole number from 1 to 40. Reject any other level. All story battles and standalone battles without a party use level 1. The setup config, roster files and summary require no level field.
 
-Roster 1.14 allows an optional `focus` list of one or two distinct stats drawn from `hp`, `attack`, `magic`, `defense`, `resistance` and `speed`. The twelve Proving Ground units have defaults. Each side can override them independently on Prepare. Apply the chosen focus for all levels.
+Roster 1.15 allows an optional `focus` list of one or two distinct stats drawn from `hp`, `attack`, `magic`, `defense`, `resistance` and `speed`. The twelve Proving Ground units have defaults. Each side can override them independently on Prepare. Apply the chosen focus for all levels.
 
 Level 1 uses the original class value. For each subsequent level add whole sixtieths of that original value to each stat’s growth total. Add 4 for an unfocused stat (including every stat if focus is absent), 6 for a sole focus or 5 for each member of a pair. The exact stat is `base × (60 + total) / 60`. Move and Range never grow.
 
@@ -459,23 +459,25 @@ At each gain, cap the new total at effective Defense plus effective Resistance. 
 
 ### Beastmaster and fighting companions
 
-Roster 1.14 uses a separate `beasts` array. Each record has a unique `id` (one each of `wolf`, `bear` and `hawk`), a `name`, level-1 `stats`, a `passive` skill ID and an `ability` skill ID. The standalone lineup stores `beasts` keyed by the owner's roster ID. Missing or unknown choices default to Wolf. Unpromoting drops the choice.
+Roster 1.15 uses a separate `beasts` array. Each record has a unique `id` (one each of `wolf`, `bear`, `hawk` and `horse`), a `name`, level-1 `stats`, a `passive` skill ID and an `ability` skill ID. The standalone lineup stores `beasts` keyed by the owner's roster ID. Missing or unknown choices default to Wolf. Unpromoting drops the choice.
 
-For fighting beasts the passive `companion` grants a separate battle unit with its own name, battle level, stats, exact Speed, HP and cooldowns. Its `companion` holds the beast kind and owner ID. Allocate orthogonal neighbours after formation in up, down, left, right order. Try another assignment if a later beast would have no square. Require a free neighbour for each owner. The beast uses ordinary down counts and revival. It remains on the board if its owner falls. Dispel can clear effects but cannot remove the beast.
+For fighting beasts the passive `companion` grants a separate battle unit with its own name, battle level, stats, exact Speed, HP and cooldowns. Its `companion` holds the beast kind and owner ID. For beasts other than horses, allocate orthogonal neighbours after formation in up, down, left, right order. Try another assignment if a later beast would have no square. Require a free neighbour for each owner. The beast uses ordinary down counts and revival. It remains on the board if its owner falls. Dispel can clear effects but cannot remove the beast.
 
 The group shares commitment and counts once at the last body's completion. Only the owner contributes to opening Speed, party fates and defeat cost. The owner's `borrowed` record retains the beast name and both skill definitions. Only a standing beast supplies active entries in the owner's skills.
 
-Skills 1.37 reuses `open_wound` for Rend and the `pin` flag for Maul. The `pounce` area takes a positive strike `bonus` and requires an instant range-2 melee skill. Resolve one targeted hit from the landing square. The `thick_hide` passive halves the first damaging hit while `hideSpent` is unset. Each holder clears that flag at own phase start.
+Skills 1.38 reuses `open_wound` for Rend and the `pin` flag for Maul. The `pounce` area takes a positive strike `bonus` and requires an instant range-2 melee skill. Resolve one targeted hit from the landing square. The `thick_hide` passive halves the first damaging hit while `hideSpent` is unset. Each holder clears that flag at own phase start.
 
-The Hawk has `flies: true` for movement and reach. Its owner borrows only the kit. The saved choice also accepts `horse`. This sets `canRide` and uses the rider's normal horse constructor, including half max HP rounded up, Defense, Resistance and Speed. It needs no beast roster row, neighbouring square or borrowed kit.
+The Hawk has `flies: true` for movement and reach. Its owner borrows only the kit. Choosing `horse` sets `canRide` and starts the Beastmaster mounted. Every horse uses the same roster growth and exact Speed at the battle level. The Horse shares `fleet` and `kick` while standing, including when covered by a rider.
+
+The `fleet` passive adds its positive `move` before movement reductions and only while unmounted. Kick uses `ordinary_hit: true` for a single physical weapon strike against an enemy with no Speed follow-up. Its `push: 1` uses Shield Bash displacement. Each holder tracks its own cooldown.
 
 The `keen_eyes` passive checks its radius at phase start, on Stealth and along movement paths. Reveal events retain the prior bonus for move Undo. An instant physical skill with `dive` bypasses interception and rubble for one enemy hit. The Beastmaster tree grants `tamer` at 16 with an additive damage bonus and `lifeshare` at 19 with a fractional max HP cost rounded up. Lifeshare resolves the companion by owner ID and uses the standard healing and revival rules.
 
 ### Outrider and companions
 
-The optional promotion field `mount` accepts `"horse"`. The optional `shield_with` list identifies available weapons that carry a shield, replacing the origin’s equipment for this promotion. The ordinary promotion key, weapon ID and tree choices are sufficient to save the lineup. No horse is stored in a save.
+The optional promotion field `mount` accepts `"horse"`. The optional `shield_with` list identifies available weapons that carry a shield, replacing the origin’s equipment for this promotion. The ordinary promotion key, weapon ID and tree choices are sufficient to save the lineup. An Outrider needs no separate horse choice in a save.
 
-On deployment, `canRide` grants riding access and `mounted` applies the Move and dagger reach adjustments. Each horse has its own battle ID, HP and copied defenses. Its `companion` record holds `kind`, the permanent `ownerId` and an optional `coveredBy` rider ID. Only uncovered horses participate in board targeting. Shared squares follow the rider during mounted movement, placement and Undo. A mounted unit records its actual `rideRoute` from the origin onward. Mounting deducts `mountedSpent` steps from the new Move budget. Both movement fields reset with the next phase for that side.
+On deployment, `canRide` grants riding access and `mounted` applies the Move and dagger reach adjustments. Each horse has its own battle ID, level and roster stats. Its `companion` record holds `kind`, the permanent `ownerId` and an optional `coveredBy` rider ID. A horse supplied by an Outrider has `companion.mountOnly: true`, no kit or turn and lowest enemy priority. A Beastmaster's horse uses ordinary beast targeting and groups by owner ID. Changing the rider only changes `coveredBy`. Covered horses cannot act or be targeted on the board. Shared squares follow the rider during mounted movement, placement and Undo. A mounted unit records its actual `rideRoute` from the origin onward. Mounting deducts `mountedSpent` steps from the new Move budget. Both movement fields reset with the next phase for that side.
 
 Skill shape `charge` records the positive strike `bonus`, the thrown dagger `side_fraction` and the sword and dagger descriptions. The main description covers the lance. Range is the on-foot limit. The preview and resolution use the same route, stop, hit list and push result. The battle log uses the existing `cast` event with the departure square as origin and the primary target as centre. Companions are excluded from party fates and key events.
 
@@ -660,7 +662,7 @@ A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a
 
 ### Skill presentation
 
-The 1.37 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
+The 1.38 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
 
 For an example, add this object to the registry’s `skills` array to define a single-target magic skill using the existing damage and targeting rules. Give its id to a unit in the roster to make it available. The scene finds the skill by the event name among that unit’s skills, so give it a distinct name within the unit’s list.
 

@@ -5,8 +5,9 @@ import type { BattleState, BattleUnit, Tile } from "./battleState";
 export { chillNames } from "./statusEffects";
 
 export function moveLeft(unit: BattleUnit, stacks = unit.chill ?? 0) {
-  if (unit.pinned || unit.companion?.kind === "horse") return 0;
-  const move = unit.stats.move + (unit.quickening ?? 0);
+  if (unit.pinned || unit.companion?.mountOnly) return 0;
+  const fleet = !unit.mounted && unit.skills.find(s => s.effect.type === "fleet")?.effect;
+  const move = unit.stats.move + (unit.quickening ?? 0) + (fleet && fleet.type === "fleet" ? fleet.move : 0);
   const limit = stacks >= 2 ? 0 : stacks ? Math.max(1, Math.floor(move / 2)) : move;
   return Math.max(0, limit - (unit.iceMove ?? 0) - (unit.mountedSpent ?? 0));
 }

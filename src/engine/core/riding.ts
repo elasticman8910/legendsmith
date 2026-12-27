@@ -7,41 +7,17 @@ import { rubbleAt } from "./rubble";
 import type { Skill } from "../../translate/skillRegistry";
 import type { Item } from "../../translate/itemRegistry";
 
-export type Companion = { kind: import("./beasts").BeastKind; ownerId: string; coveredBy?: string };
+export type Companion = { kind: import("./beasts").BeastKind; ownerId: string; coveredBy?: string; mountOnly?: true };
 
 function same(a: Tile, b: Tile) {
   return a.column === b.column && a.row === b.row;
 }
 
-function riding(unit: BattleUnit, mounted: boolean): BattleUnit {
+export function riding(unit: BattleUnit, mounted: boolean): BattleUnit {
   if (!!unit.mounted === mounted) return unit;
   const stats = { ...unit.stats, move: unit.stats.move + (mounted ? 1 : -1) };
   if (unit.weapon?.id === "daggers") stats.range = mounted ? 2 : unit.weapon.range;
   return { ...unit, mounted: mounted || undefined, stats };
-}
-
-export function horseStats(owner: BattleUnit["stats"]) {
-  const { defense, resistance, speed } = owner;
-  return { hp: Math.ceil(owner.hp / 2), defense, resistance, speed, attack: 0, magic: 0, move: 0, range: 0 };
-}
-
-export function withHorses(units: BattleUnit[]) {
-  const horses: BattleUnit[] = [];
-  const team = units.map(rider => {
-    if (!rider.canRide) return rider;
-    const stats = horseStats({ ...rider.stats, hp: rider.maxHp });
-    const hp = stats.hp;
-    horses.push({
-      id: rider.id + "_horse", name: "Horse", faction: rider.faction, role: rider.role, rosterRef: rider.rosterRef,
-      companion: { kind: "horse", ownerId: rider.id, coveredBy: rider.id },
-      column: rider.column, row: rider.row, facing: rider.facing, hp, maxHp: hp, exactSpeed: rider.exactSpeed,
-      stats,
-      skills: [], attackType: "physical", cooldowns: {}, downCount: 3, downed: false, saved: false,
-      defeated: false, fled: false, hasActed: true, hasMoved: true, hasAttacked: true, movedFrom: null,
-    });
-    return riding(rider, true);
-  });
-  return horses.length ? [...team, ...horses] : units;
 }
 
 // The owner stays fixed. The body sheltering the horse can change, even on a move Undo.

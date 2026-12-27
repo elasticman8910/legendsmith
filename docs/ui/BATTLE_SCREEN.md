@@ -353,7 +353,7 @@ Choose another ally for Lifelink, Haste or Time Slip. Confirm with the usual sec
 
 ## Riding, Charge and Ride Through
 
-A small amber horseshoe at the lower right marks a mounted rider. Select the Outrider to see Mounted · +1 Move or On foot. Move and reach include the active equipment, mount and movement restrictions. A free horse appears as a round amber horseshoe token with its own HP bar and status marks. Tap it to see its HP and owner.
+A small amber horseshoe at the lower right marks a mounted rider. Select the Outrider to see Mounted · +1 Move or On foot. Move and reach include the active equipment, mount and movement restrictions. A free horse appears as a round amber horseshoe token with its own HP bar and status marks. Tap it to see its level, HP, stats and owner. An Outrider's horse can only be inspected. Its Attack and Move are unused.
 
 - **Dismount** is available before acting. Before moving, tap it to get off in place. After moving, tap it and choose a gold square along the route. Only legal drop-off squares light up. Cancel keeps the horse with the rider.
 - **Mount** appears for a rider on foot sharing a standing allied horse’s square. Tap the horse’s square to move there, then Mount. From level 16, Horsemanship makes this free. The sheet reads “Mounted · +1 Move · free to mount” or “On foot · free to mount”. The movement overlay shows what remains, including the mounted bonus.
@@ -370,6 +370,10 @@ For Pounce, choose a marked landing square two steps away. Gold marks the landin
 
 The Hawk's move overlay shows free landing squares across units, held squares, rubble and illusions. Keen Eyes reveals hidden enemies within three squares of the Hawk or its owner. Latest names the reveal. Choose Dive and double tap an enemy within three squares to preview one physical hit over intervening obstacles. Confirm to strike in place.
 
-With Horse selected the sheet reads “Rides a Horse”. Use the usual Mount and Dismount controls. Tamer's damage bonus is included in hit previews from level 16.
+The Beastmaster's sheet shows “Fleet · from Horse” and “Kick · from Horse” together with Mounted or On foot. Use the usual Mount and Dismount controls. Mount costs an action. Fleet on foot and the riding bonus each give +1 Move and never stack.
+
+Once the Horse is on a separate square, select its amber token to move, attack, use Skills or Wait within the Beastmaster's group. Riding earlier that turn leaves the Horse's own actions available. On either unit, choose Skills, Kick and double tap an adjacent enemy. Check damage and the push or blocked push before confirming. Kick leaves the rider mounted.
+
+Tamer's damage bonus is included in hit previews from level 16.
 
 At level 19 choose Lifeshare and target the owner's beast within three squares. Tap the rider for a Horse sharing its square. The preview shows the HP cost, the owner's remaining HP and the beast's HP change or “Revives”. “Not enough HP” means paying the cost would leave the owner at zero or below.

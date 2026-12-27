@@ -16,7 +16,8 @@ export function syncBeasts(state: BattleState): BattleState {
   const units = state.units.map(owner => {
     const kit = owner.borrowed;
     if (!kit) return owner;
-    const active = state.units.some(u => u.companion?.ownerId === owner.id && isInBattle(u));
+    const active = state.units.some(u => u.companion?.ownerId === owner.id &&
+      (isInBattle(u) || (u.companion.coveredBy && !u.downed && !u.defeated)));
     const borrowed = (s: BattleUnit["skills"][number]) => kit.skills.some(k => k.id === s.id);
     if (owner.skills.some(borrowed) === active) return owner;
     return { ...owner, skills: active ? [...owner.skills, ...kit.skills] : owner.skills.filter(s => !borrowed(s)) };
