@@ -56,7 +56,7 @@ export function channelMarks(state: BattleState) {
 }
 
 export function opponentTurns(state: BattleState, caster: BattleUnit) {
-  const opponents = state.units.filter(u => !u.creature && u.faction !== caster.faction && isInBattle(u));
+  const opponents = state.units.filter(u => !u.creature && !u.companion && u.faction !== caster.faction && isInBattle(u));
   // Each Haste can quarter a previous exact bonus. Keep those fractions through the comparison.
   const scale = 60 * 4 ** state.units.filter(u => u.haste).length;
   const speedUnits = (unit: BattleUnit) => Math.round(unit.exactSpeed * scale);
@@ -155,7 +155,7 @@ export function finishUnusedTurns(state: BattleState): BattleState {
     || (u.creature && isInBattle(u)) || countsCompletion(state, u))) {
     for (const { id } of state.units) {
       const unit = state.units.find(u => u.id === id)!;
-      if (unit.faction === state.phase && !unit.hasActed && isInBattle(unit)) state = finishUnitTurn(state, id);
+      if (!unit.companion && unit.faction === state.phase && !unit.hasActed && isInBattle(unit)) state = finishUnitTurn(state, id);
       if (state.outcome) return state;
     }
   }

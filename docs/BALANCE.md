@@ -189,6 +189,7 @@ Rejected along the way: a push on the axe (it moved to Shield Bash), and two ear
 | Magic + Resistance | Sage | **Dispel** clears harmful effects on allies, helpful effects on enemies and ice illusions. | Level 10. Mage needs Magic 33 and Resistance 11. Acolyte needs Resistance 16 and Magic 28. |
 | Attack + Resistance | Templar | **Smite** strikes along a direction and Silences. | Level 10. Fighter needs Attack 33 and Resistance 11. Acolyte needs Resistance 16 and Attack 28. |
 | Resistance + HP | Warden | **Lifelink** shares damage with one ally. | Level 10. Acolyte needs Resistance 16 and HP 88. Monk needs HP 155 and Resistance 11. |
+| Speed + Defense | Outrider | **Charge** depends on the equipped set. | Level 10. Scout needs Speed 16 and Defense 11. Guard needs Defense 16 and Speed 11. |
 | Attack + Speed | Ranger | **Charged Shot** follows the equipped weapon. | Level 10. Fighter needs Attack 33 and Speed 11. Scout needs Speed 16 and Attack 28. |
 | Speed + Resistance | Chronomancer | **Haste** grants a quarter of the caster’s Speed. | Level 10. Scout needs Speed 16 and Resistance 11. Acolyte needs Resistance 16 and Speed 11. |
 | Attack + HP | Berserker | **Reckless Strike** spends HP for extra damage and a possible second action. | Level 10. Fighter needs Attack 33 and HP 105. Monk needs HP 155 and Attack 28. |
@@ -199,6 +200,24 @@ Variants follow the same requirements. The two-stat focus for a pair meets both 
 Aegis and Elemental Shield use the action with cooldown 1. A Guard starter may still finish with Raise Shield.
 
 - Aegis grants both Defense and Resistance until the caster’s next turn. Use half the sum of the caster’s own Defense and Resistance, rounded halves up. At level 10, 16 and 11 give +14 to each.
+
+### Outrider
+
+The Outrider starts mounted. Both origins can take daggers, a sword and shield, or a lance and shield. The shield costs 1 Move. Scout retains Stealth. Only Guard has Shield Bash and Raise Shield, which require a shield. Speed and Defense use the usual hybrid choices at 13 and 22.
+
+**Horse.** Each rider brings a nonacting companion with half the rider’s max HP rounded up and its starting Defense, Resistance and Speed. The horse uses Speed only to defend against second hits. It has no turn, attack, skills or inventory. It contributes nothing to party limits, opening order, countdowns, outcomes or defeat costs. A free horse blocks enemy movement and lets allies pass. Both sides can hit it, and it can receive healing and statuses. Enemies prefer any reachable player target. A downed horse can be revived. Its death leaves its owner on foot for the rest of battle.
+
+**Riding.** Add 1 Move before chill and movement stops. Mounted daggers reach 2 instead of 1. A lance thrust gets +50% against a mounted target. Attacks, Charge, Shield Bash, Raise Shield, items and Wait keep the rider mounted. Stealth, spells and other stances dismount in place. While the two share a tile, only the rider can be hit, even while downed. A successful push separates them and leaves the horse behind. A blocked push leaves them mounted.
+
+Before acting, dismount for free in place or leave the horse on a free square of the ridden route. The whole path must fit mounted Move and the suffix must fit foot Move. The rider can finish a foot move on a free allied horse, including a different rider’s horse. Mounting spends the action and adds 1 to the movement budget, with all steps already taken still deducted.
+
+**Charge** spends the action and remaining move, with cooldown 1 and no Undo. Pick a straight direction with a standing enemy within remaining mounted Move plus 1, or within 2 on foot. Every intervening square must be free, unheld by enemies and clear of rubble. Stop just before the first enemy and strike once at +50%. There are no Speed follow-ups.
+
+- A lance strikes the next unit immediately behind for the same multiplier, even an ally.
+- A sword pushes the surviving target one square by Shield Bash rules.
+- Daggers also hit each other enemy orthogonally beside the route once at half strength, including beside the starting and stopping squares.
+
+Blinded allows directional Charge. Dazzled shortens the line to one square. Each hit is physical. Ice Shield answers each physical hit on its bearer, Flame Shield answers nearby hits and Lightning Shield answers distant hits. Judge the main strike and lance follow-through from the stop, and each thrown dagger from the adjacent route square.
 
 ### Ranger
 

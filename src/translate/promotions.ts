@@ -10,12 +10,13 @@ import { equippedSkills, masteredSkill, skillsById } from "./skillRegistry";
 const units = new Map(loadRegistries().roster.units.map(u => [u.id, u]));
 const rosterId = z.string().refine(id => units.has(id), "Unknown promotion class");
 export const promotionSchema = z.strictObject({
-  schema_version: z.literal("1.13"),
+  schema_version: z.literal("1.14"),
   trees: z.record(z.string(), treeSchema),
   promotions: z.array(z.strictObject({
     hybrid: z.string().regex(/^[a-z_]+$/).optional(),
     weapons: weaponList.optional(),
     equipment: equipmentList.optional(),
+    mount: z.literal("horse").optional(), shield_with: weaponList.optional(),
     base: rosterId, variant: rosterId, name: z.string().min(1), letters: z.string().regex(/^[A-Z]{2}$/),
     skills: z.array(z.string().refine(id => skillsById.has(id), "Unknown promotion skill")).min(1)
       .refine(ids => new Set(ids).size === ids.length, "Duplicate promotion skill"),
@@ -28,6 +29,10 @@ export const promotionSchema = z.strictObject({
     .refine(rows => new Set(rows.flatMap(row => [row.base, row.variant].map(id =>
       promotionKey(id, row.hybrid)))).size === rows.length * 2, "Duplicate promotion choice"),
 }).refine(({ promotions, trees }) => promotions.every(p => {
+  if (p.shield_with) {
+    const choices = [...(units.get(p.base)?.weapons ?? []), ...(p.weapons ?? [])];
+    if (!p.mount || !p.shield_with.every(id => choices.includes(id))) return false;
+  }
   const tree = trees[p.letters];
   if (!tree || !promotions.some(base => base.base === p.base && !base.hybrid)) return false;
   if (tree[19] && "creature_skills" in tree[19] &&
@@ -95,6 +100,11 @@ export function promotionGear(base?: string[], extra?: string[]) {
   return extra ? [...new Set([...(base ?? []), ...extra])] : base;
 }
 
+export function loadout(base: string[] | undefined, rule?: ReturnType<typeof promotionFor>, weapon?: string) {
+  if (rule?.shield_with && weapon) return rule.shield_with.includes(weapon) ? ["shield"] : [];
+  return promotionGear(base, rule?.equipment);
+}
+
 export function promotionWeapon(base: string[], rule?: ReturnType<typeof promotionFor>, choice?: string) {
   // Hybrids learn an alternative, while the pure Slayer equips the first new weapon.
   const fallback = rule?.hybrid ? base[0] : undefined;
@@ -126,7 +136,7 @@ export function promoteUnit(unit: BattleUnit, chosen: string[], choices: WeaponC
   const base = entry.weapons;
   const weapon = base && promotionWeapon(base, rule, choices[unit.rosterRef]);
   const gains = earned(rule, unit.level, steps?.[rule.key]);
-  const equipment = promotionGear(entry.equipment, rule.equipment);
+  const equipment = loadout(entry.equipment, rule, weapon?.id);
   const mastered = gains.skills.some(s => s.effect.type === "rune_mastery");
   const { stats, exactSpeed } = statsAtLevel({ ...entry, equipment }, unit.level, unit.statMods, focus, weapon, gains.stats, rule.needs.stats.map(n => n.stat));
   const learned = [...unit.skills, ...(unit.unavailableSkills ?? []), ...rule.skills, ...gains.skills];
@@ -139,6 +149,7 @@ export function promoteUnit(unit: BattleUnit, chosen: string[], choices: WeaponC
     ...(skills.some(s => s.effect.type === "spell_ward") && { ward: true }),
     ...(skills.some(s => s.judgment) && { judgment: 0 }),
     ...(gains.creatureSkills && { creatureSkills: gains.creatureSkills }),
+    ...(rule.mount && { canRide: true as const }),
     promotedLetters: rule.letters,
     ...(equipment && { equipment }), ...(mastered && { rune: "fire" as const }),
     skills, unavailableSkills,

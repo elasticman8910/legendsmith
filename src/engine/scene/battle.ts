@@ -1,3 +1,4 @@
+import { dropSquares } from "../core/riding";
 import { drawLeash } from "./creatureArt";
 import { summonOptions } from "../core/summon";
 import { cornerSnowflake, frostedFloor } from "./iceArt";
@@ -30,6 +31,7 @@ export type ActionFocus = { beforeMove?: BattleState } & (
   | { kind: "skill" | "item"; actionId: string; id: string | null; square?: Tile; element?: import("../core/creatures").Element });
 
 export type UnitFocus =
+  | { kind: "drop"; id: null }
   | { kind: "illusion"; id: string }
   | { kind: "wait"; id: string }
   | { kind: "shield"; id: string; facing: Facing; rune?: import("../core/runes").Rune; hold?: import("../core/shield").GuardChoice }
@@ -146,7 +148,7 @@ class BattleScene extends Phaser.Scene {
       else tintTiles(ctx, lineTiles(selected, undefined, state), "rgba(255,206,118,.24)");
     }
     const directing = focus?.kind === "shield";
-    const aiming = directing || !!spell || skill || focus?.kind === "attack" || focus?.kind === "shortcut" || focus?.kind === "approach";
+    const aiming = focus?.kind === "drop" || directing || !!spell || skill || focus?.kind === "attack" || focus?.kind === "shortcut" || focus?.kind === "approach";
     const forming = focus?.kind === "formation";
     if (forming) {
       tintTiles(ctx, focus.zone, "rgba(230,184,92,.22)");
@@ -261,6 +263,15 @@ class BattleScene extends Phaser.Scene {
           tileCentre(selected).x, tileCentre(selected).y, 51
         );
         this.board.refresh();
+        return;
+      }
+      if (focus?.kind === "drop") {
+        const tiles = dropSquares(state, selected);
+        tintTiles(ctx, tiles, "rgba(255,187,61,.34)");
+        for (const t of tiles) atTile(ctx, t, () => {
+          ctx.strokeStyle = "#ffcf60"; ctx.lineWidth = 8;
+          ctx.strokeRect(5,5,110,110);
+        });
         return;
       }
       if (spell && focus?.kind === "area") {

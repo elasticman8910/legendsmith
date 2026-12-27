@@ -199,9 +199,25 @@ export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, ins
   }
 }
 
+function horseshoe(ctx: Context, x: number, y: number, scale: number) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.beginPath();
+  ctx.arc(0, 0, 31, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffc355";
+  ctx.fill();
+  ctx.strokeStyle = "#3d210b";
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.lineWidth = 10;
+  ctx.stroke(new Path2D("M-24 -15H-12 M24 -15H12 M-18 -15V1a18 18 0 0 0 36 0V-15"));
+  ctx.restore();
+}
+
 function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected: boolean) {
   const ally = unit.faction === "ally";
-  const shape = new Path2D(unit.creature || unit.form ? "M60 7A42 42 0 1 1 60 91A42 42 0 1 1 60 7Z" : ally
+  const shape = new Path2D(unit.companion || unit.creature || unit.form ? "M60 7A42 42 0 1 1 60 91A42 42 0 1 1 60 7Z" : ally
     ? "M12 8H108V55L60 90 12 55Z"
     : "M12 7L33 18H87L108 7V55L87 88H33L12 55Z");
   const gradient = ctx.createLinearGradient(0, 8, 0, 90);
@@ -217,7 +233,7 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
     ctx.stroke(shape);
   }
   if (unit.stealth?.hidden) ctx.globalAlpha = .38;
-  ctx.fillStyle = gradient;
+  ctx.fillStyle = unit.companion ? "#ffbb4f" : gradient;
   ctx.fill(shape);
   ctx.strokeStyle = ally ? (finished ? "#bcbec2" : "#d7ebff") : "#2a0a06";
   ctx.lineWidth = 5;
@@ -234,7 +250,8 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
   else if (finished) ctx.globalAlpha = 0.7;
   const letters = classLabel(unit.rosterRef, unit.name, unit.promotedLetters);
   const variant = classCodes.get(unit.rosterRef)?.length === 3;
-  if (unit.form) {
+  if (unit.companion) horseshoe(ctx, 60, 49, 1);
+  else if (unit.form) {
     drawElement(ctx, unit.form.element);
     ctx.font = "900 33px Arial, sans-serif";
     ctx.textAlign = "center";
@@ -272,6 +289,7 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
   } else {
     drawWeapon(ctx, unit, ally, finished);
   }
+  if (unit.mounted) horseshoe(ctx, unit.bleed ? 55 : 94, 72, .74);
   if (unit.downed) return;
   ctx.beginPath();
   if (unit.stealth?.hidden) ctx.globalAlpha = .55;

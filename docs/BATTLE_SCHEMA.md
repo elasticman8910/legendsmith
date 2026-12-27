@@ -185,7 +185,7 @@ Place enemies in test party order with the ordinary centred placement. Retain th
 
 ### Promotions in The Proving Ground
 
-`data/promotions.json` version 1.13 lists the choices for each starting class. Each entry names `base` and `variant` roster IDs, a promoted `name`, two uppercase `letters`, a nonempty list of distinct registry IDs in `skills` and optional `weapons`. A roster ID can appear once per promotion. The pure entry omits `hybrid`. Hybrid entries identify the choice with `hybrid` (for example `knight`).
+`data/promotions.json` version 1.14 lists the choices for each starting class. Each entry names `base` and `variant` roster IDs, a promoted `name`, two uppercase `letters`, a nonempty list of distinct registry IDs in `skills` and optional `weapons`. A roster ID can appear once per promotion. The pure entry omits `hybrid`. Hybrid entries identify the choice with `hybrid` (for example `knight`).
 
 `needs` contains a minimum `level` and a `stats` array of distinct growing stats, each with a `stat` and minimum `value`. A pure promotion checks one stat and a hybrid checks two. All thresholds must pass after focus growth, rounding and modifiers. Keep the roster ID, variant prefix and suffix, starting weapon, skills and stats. Append grants in order, then filter skills by equipped weapon.
 
@@ -214,6 +214,8 @@ Place enemies in test party order with the ordinary centred placement. Retain th
 | Mage | Summoner (SU) | Level 10, Magic 33, HP 88 | Summon |
 | Monk | Summoner (SU) | Level 10, HP 155, Magic 28 | Summon |
 | Fighter | Ranger (RA) | Level 10, Attack 33, Speed 11 | Charged Shot and bow access |
+| Scout | Outrider (OR) | Level 10, Speed 16, Defense 11 | Charge, horse, sword and lance options |
+| Guard | Outrider (OR) | Level 10, Defense 16, Speed 11 | Charge, horse, daggers and lance options |
 | Scout | Ranger (RA) | Level 10, Speed 16, Attack 28 | Charged Shot and bow access |
 | Acolyte | Warden (WA) | Level 10, Resistance 16, HP 88 | Lifelink |
 | Monk | Warden (WA) | Level 10, HP 155, Resistance 11 | Lifelink |
@@ -324,7 +326,7 @@ or they will drift apart.
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` (1.12) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.2) — unique id, name, single-line description, range and a heal, revive or dispel effect. No current item dispels directly. All four items have range one. Healing Tonic uses `{"type":"heal","fraction":0.3}`. A heal fraction must be positive and at most one. Multiply by target maximum HP, round halves up and cap at full HP. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.33) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon and creature spells omit cooldown. Optional `element` accepts `"fire"`, `"ice"`, `"lightning"` or `"earth"`. Flame Cross, both Firestorms, Flare, Detonate, Cleansing Fire and Spellstrike deal Fire. Ice Spike and Frost Shards deal Ice. Ice Illusion grants the ice attack for the equipped weapon.
+- `data/skills_registry.json` (1.34) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon and creature spells omit cooldown. Optional `element` accepts `"fire"`, `"ice"`, `"lightning"` or `"earth"`. Flame Cross, both Firestorms, Flare, Detonate, Cleansing Fire and Spellstrike deal Fire. Ice Spike and Frost Shards deal Ice. Ice Illusion grants the ice attack for the equipped weapon.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -452,6 +454,14 @@ The down count ticks normally. Cancel a vigil on separation, the Paladin falling
 Only a Paladin with Judgment Strike has a store. Start at zero, retain it across turns and clear it on a fall. Credit actual HP restored to allies by Mend and Devotion, including a vigil revival. Items do not contribute. For each hit, remove only the Paladin’s own Raise Shield or only its contribution to Aegis and compare damage using the same strike. Leave all other protections in place, including the next highest applicable bonus on either covered unit. Each positive difference goes to its source once. The store is battle state only.
 
 At each gain, cap the new total at effective Defense plus effective Resistance. Use the higher of Fortify and Aegis before applying Sunder to Defense, and the higher of Sanctuary and Aegis on Resistance. If the store is already at or above this cap, leave it alone. Losing a bonus or becoming Sundered never removes stored power. Aegis still calculates its own grant from personal stats.
+
+### Outrider and companions
+
+The optional promotion field `mount` accepts `"horse"`. The optional `shield_with` list identifies available weapons that carry a shield, replacing the origin’s equipment for this promotion. The ordinary promotion key, weapon ID and tree choices are sufficient to save the lineup. No horse is stored in a save.
+
+On deployment, `canRide` grants riding access and `mounted` applies the Move and dagger reach adjustments. Each companion has its own battle ID, HP and copied defenses. Its `companion` record holds `kind`, the permanent `ownerId` and an optional `coveredBy` rider ID. Only uncovered horses participate in board targeting. Shared squares follow the rider during mounted movement, placement and Undo. A mounted unit records its actual `rideRoute` from the origin onward. Mounting deducts `mountedSpent` steps from the new Move budget. Both movement fields reset with the next phase for that side.
+
+Skill shape `charge` records the positive strike `bonus`, the thrown dagger `side_fraction` and the sword and dagger descriptions. The main description covers the lance. Range is the on-foot limit. The preview and resolution use the same route, stop, hit list and push result. The battle log uses the existing `cast` event with the departure square as origin and the primary target as centre. Companions are excluded from party fates and key events.
 
 ### Ranger
 
@@ -630,7 +640,7 @@ A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a
 
 ### Skill presentation
 
-The 1.33 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
+The 1.34 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
 
 For an example, add this object to the registry’s `skills` array to define a single-target magic skill using the existing damage and targeting rules. Give its id to a unit in the roster to make it available. The scene finds the skill by the event name among that unit’s skills, so give it a distinct name within the unit’s list.
 

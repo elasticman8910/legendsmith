@@ -29,6 +29,11 @@ export type BattleUnit = {
   column: number;
   row: number;
   readonly level?: number;
+  companion?: import("./riding").Companion;
+  canRide?: true;
+  mounted?: true;
+  rideRoute?: Tile[];
+  mountedSpent?: number;
   creature?: import("./creatures").Bond;
   form?: import("./creatures").CreatureForm;
   readonly exactSpeed: number;
@@ -215,7 +220,7 @@ export type BattleState = {
 
 export function openingSide(units: BattleUnit[]) {
   function average(side: BattleState["phase"]) {
-    const team = units.filter(unit => !unit.creature && unit.faction === side);
+    const team = units.filter(unit => !unit.creature && !unit.companion && unit.faction === side);
     return team.reduce((total, unit) => total + unit.stats.speed, 0) / team.length;
   }
   return average("enemy") > average("ally") ? "enemy" : "ally";
@@ -345,7 +350,7 @@ export function deselect(state: BattleState): BattleState {
 export function selectUnit(state: BattleState, unitId: string): BattleState {
   const unit = state.units.find(unit => unit.id === unitId);
   if (state.outcome || state.phase !== "ally" || selectionLocked(state, unit)) return state;
-  if (!unit || !isInBattle(unit) || unit.faction !== "ally" || unit.hasActed) return state;
+  if (!unit || unit.companion || !isInBattle(unit) || unit.faction !== "ally" || unit.hasActed) return state;
   if (state.selectedUnitId === unitId) return deselect(state);
   return { ...state, selectedUnitId: unitId };
 }
@@ -358,13 +363,13 @@ export function waitUnitById(state: BattleState, id: string): BattleState {
   if (state.outcome || state.phase !== "ally") return state;
   const ally = state.units.find(unit => unit.id === id);
   if (state.selectedUnitId !== id && selectionLocked(state, ally)) return state;
-  if (!ally || ally.faction !== "ally" || !isInBattle(ally) || ally.hasActed || ally.chill === 3) return state;
+  if (!ally || ally.companion || ally.faction !== "ally" || !isInBattle(ally) || ally.hasActed || ally.chill === 3) return state;
   const units = state.units.map(unit => unit === ally ? { ...unit, hasActed: true } : unit);
   return finishWait({ ...state, selectedUnitId: null, undoableUnitId: id, units }, id);
 }
 
 export function allAlliesFinished(state: BattleState) {
-  const allies = state.units.filter(unit => unit.faction === "ally" && isInBattle(unit));
+  const allies = state.units.filter(unit => !unit.companion && unit.faction === "ally" && isInBattle(unit));
   return allies.length > 0 && allies.every(unit => unit.hasActed || unit.chill === 3);
 }
 
@@ -390,7 +395,7 @@ export function endPhase(state: BattleState): BattleState {
     for (const [id, turns] of Object.entries(unit.cooldowns)) {
       if (turns > 0) cooldowns[id] = turns - 1;
     }
-    return { ...unit, cooldowns, hasActed: false, hasMoved: false, hasAttacked: false, movedFrom: null,
+    return { ...unit, ...(unit.canRide && { rideRoute: undefined, mountedSpent: undefined }), cooldowns, hasActed: !!unit.companion, hasMoved: false, hasAttacked: false, movedFrom: null,
       facingBeforeMove: undefined, priorRune: undefined };
   });
   return advanceChannels(startStatuses({

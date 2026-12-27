@@ -13,6 +13,13 @@ export default function AreaPanel({ skill, preview }: {
   const { user, hits, result } = preview;
   const edge = skill.area?.shape === "front" ? user.edge?.weapon : user.edge?.spell;
   const emptyBoost = !hits.length && edge && <div>Arcane Edge +{edge * 100}%</div>;
+  if ("ride" in preview) {
+    const push = preview.ride.push;
+    return <div className="attack-preview area-preview" aria-live="polite">
+      <b>Charge · Stop on gold</b>{push && (push.blocked ? " · Push blocked" : " · Push to teal")}
+      {preview.friendly && <div className="own-hit">Your units will be hit</div>}
+    </div>;
+  }
   if (skill.channel) {
     const pending = result.units.find(u => u.id === user.id)?.channel;
     const target = "follow" in preview && result.units.find(u => u.id === preview.follow);

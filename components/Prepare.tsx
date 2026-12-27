@@ -11,7 +11,7 @@ import { FocusPicker, growthLabel, statNames, type FocusEditor } from "./FocusPi
 import { equippedMove } from "../src/translate/weapons";
 import { skillDescription } from "../src/engine/core/area";
 import { PromotionPanel, WeaponPanel, type PromotionChoice } from "./PromotionPanel";
-import { promotionGear, promotionWeapon, promotionFor, selectedPromotion } from "../src/translate/promotions";
+import { loadout, promotionWeapon, promotionFor, selectedPromotion } from "../src/translate/promotions";
 import { LabPanels, type EnemyControls } from "./LabPanels";
 import { levelChoices } from "../src/translate/standaloneParty";
 import type { BattleInstruction, SavedStory, Story } from "../src/story/schema";
@@ -42,7 +42,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
   const base = choice && role.weapons;
   const weapon = base && promotionWeapon(base, promoted, choice.weapon);
   const gains = earned(promoted, level ?? 1, promoted && tree?.steps[promoted.key]);
-  const equipment = promotionGear(role.equipment, promoted?.equipment);
+  const equipment = loadout(role.equipment, promoted, weapon?.id);
   const grown = statsAtLevel({ ...role, equipment }, level ?? 1, mods, editor?.focus, weapon, gains.stats, promoted?.needs.stats.map(n => n.stat)).stats;
   const { move, range, ...stats } = grown;
   const skills = [...role.skills, ...(promoted?.skills ?? []).map(s => s.id), ...gains.skills.map(s => s.id)];
@@ -63,7 +63,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
           <dd>{stats[key]}{editor && <small>{growthLabel(key, editor.focus)}</small>}</dd>
         </div>;
       })}</dl>
-      <p>Move <b>{move}</b> · Range <b>{weapon?.range ?? range}</b></p>
+      <p>Move <b>{move + Number(!!promoted?.mount)}</b> · Range <b>{promoted?.mount && weapon?.id === "daggers" ? 2 : weapon?.range ?? range}</b>{promoted?.mount && " · Mounted"}</p>
     </section>
     {editor && role.focus && (rule && !editing
       ? <section className="focus-summary">
@@ -162,7 +162,7 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
         const role = classes.get(member.unit)!;
         const weapon = side && role.weapons && promotionWeapon(role.weapons, promoted, side.weapons?.[id]);
         const checked = chosen.includes(id);
-        const detail = weapon ? `Move ${equippedMove(role.stats.move, weapon, promotionGear(role.equipment, promoted?.equipment))} · Range ${weapon.range}` : member.detail;
+        const detail = weapon ? `Move ${equippedMove(role.stats.move, weapon, loadout(role.equipment, promoted, weapon.id)) + Number(!!promoted?.mount)} · Range ${promoted?.mount && weapon.id === "daggers" ? 2 : weapon.range}` : member.detail;
         const secondary = enemy ? "Focus: " + enemy.focus[id].map(stat => statNames[stat]).join(" + ") : detail;
         return <div key={id} className={checked ? "party-row chosen" : "party-row"}>
           <button onClick={() => { setSheet(member); window.scrollTo(0, 0); }}>

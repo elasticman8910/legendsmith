@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.13",
+  "schema_version": "1.14",
   "promotions": [
     {
       "base": "unit_fighter", "variant": "unit_fighter_speed",
@@ -162,9 +162,22 @@
       "base": "unit_scout", "variant": "unit_scout_attack", "hybrid": "ranger",
       "name": "Ranger", "letters": "RA", "weapons": ["bow"], "skills": ["charged_shot"],
       "needs": {"level": 10, "stats": [{"stat": "speed", "value": 16}, {"stat": "attack", "value": 28}]}
+    },
+    {
+      "base": "unit_scout", "variant": "unit_scout_attack", "hybrid": "outrider",
+      "name": "Outrider", "letters": "OR", "weapons": ["sword", "lance"], "skills": ["charge"],
+      "mount": "horse", "shield_with": ["sword", "lance"],
+      "needs": {"level": 10, "stats": [{"stat": "speed", "value": 16}, {"stat": "defense", "value": 11}]}
+    },
+    {
+      "base": "unit_guard", "variant": "unit_guard_hp", "hybrid": "outrider",
+      "name": "Outrider", "letters": "OR", "weapons": ["daggers", "lance"], "skills": ["charge"],
+      "mount": "horse", "shield_with": ["sword", "lance"],
+      "needs": {"level": 10, "stats": [{"stat": "defense", "value": 16}, {"stat": "speed", "value": 11}]}
     }
   ],
   "trees": {
+    "OR": {"13": {"choose": [{"stat": "speed"}, {"stat": "defense"}]}, "22": {"choose": [{"stat": "speed"}, {"stat": "defense"}]}},
     "RA": {"13": {"choose": [{"stat": "attack"}, {"stat": "speed"}]}, "16": {"skill": "open_wound"}, "19": {"skill": "volley"}, "22": {"choose": [{"stat": "attack"}, {"stat": "speed"}]}},
     "SL": {"13": {"stat": "attack"}, "22": {"stat": "attack"}},
     "JU": {"13": {"stat": "hp"}, "22": {"stat": "hp"}},

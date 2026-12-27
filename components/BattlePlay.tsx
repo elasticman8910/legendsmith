@@ -1,5 +1,6 @@
 "use client";
 
+import { canBoard, canMount, dismount, dropSquares, mount } from "../src/engine/core/riding";
 import dynamic from "next/dynamic";
 import { ActionSheet, SkillPanel, DispelPanel, DownPanel, GameOver, keyDeath } from "./BattleSkills";
 import { BattleActions, remainingActions } from "./BattleActions";
@@ -113,7 +114,8 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   const rune = focus?.kind === "shield" ? focus.rune : undefined;
   const hold = focus?.kind === "shield" && focus.hold;
   const direction = focus?.kind === "shield" ? focus.facing : null;
-  const aiming = !!direction || approach || !!area || !!actionId || focus?.kind === "attack" || focus?.kind === "shortcut";
+  const dropping = focus?.kind === "drop";
+  const aiming = dropping || !!direction || approach || !!area || !!actionId || focus?.kind === "attack" || focus?.kind === "shortcut";
   const preview = state && selected && focused && aiming && !actionId
     ? previewAttack(state, selected.id, focused.id) : null;
 
@@ -146,6 +148,11 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
     if (warning || sheet || ask || state?.phase !== "ally" || state.outcome) return;
     if (focus?.kind === "wait") return setFocus(null);
     const tap = { column, row, time };
+    if (dropping) {
+      const next = dismount(state, tap);
+      if (next !== state) apply(next);
+      return;
+    }
     if (direction && selected) {
       const next = shieldTap(state, selected, direction, previousTap.current, tap, hold, rune);
       previousTap.current = next?.previousTap ?? null;
@@ -203,6 +210,10 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
       if (owner) return setFocus({ kind: "illusion", id: owner.id });
       if (touched) return setFocus({ kind: "mark", id: touched.caster.id });
       return apply(deselect(state));
+    }
+    if (selected && canBoard(state, selected, unit)) {
+      const next = moveUnit(state, column, row);
+      if (next !== state) return apply(next);
     }
     if (unit === selected && unit.hasMoved) {
       if (inspecting) setFocus(null);
@@ -270,7 +281,8 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                 confirm={() => { setState(warning.next); setFocus(warning.focus); setWarning(null); }} />
             ) : (
               <>
-                {direction && selected ? <ShieldAim hold={hold} unit={selected} facing={direction} /> : ask && area && focus?.kind === "area" ? (
+                {dropping ? <div className="attack-preview">Tap a gold square on your route to leave the horse there.</div>
+                  : direction && selected ? <ShieldAim hold={hold} unit={selected} facing={direction} /> : ask && area && focus?.kind === "area" ? (
                   <TargetBox caster={selected!} focus={focus} skill={area} unit={ask} choose={choice => updateAction(confirmAction(state, choice))}
                     cancel={() => focus.beforeMove ? updateAction(cancelAction(state, focus)) : setFocus({ ...focus, ask: undefined, centre: null })} />
                 ) : approach && selected && focused && preview ? (
@@ -296,11 +308,16 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                       <>Choose a marked target.<br />Red brackets: enemy · Amber dashes: ally</>
                     ) : shown ? (
                       <UnitDetails state={state} unit={shown} phase={state.phase} inspecting={inspecting}
+                        ride={inspecting || !shown.canRide || finished ? undefined :
+                          canMount(state, shown) ? () => apply(mount(state)) :
+                          dropSquares(state, shown).length ? () => shown.hasMoved
+                            ? setFocus({ kind: "drop", id: null }) : apply(dismount(state)) : undefined}
                         actions={!inspecting && selected ? remainingActions(state, shown, canAttack) : undefined} />
                     ) : finished ? "All units have acted." : state.phase === "ally" && "Tap an ally to select it or an enemy to inspect."}
                   </div>
                 )}
-                {approach || ask ? null : aiming ? (
+                {dropping ? <div className="actions"><button onClick={() => setFocus(null)}>Cancel</button></div>
+                  : approach || ask ? null : aiming ? (
                   <div className="actions">
                     <button className={rock?.hit?.friendly || cast?.friendly || preview?.friendly || actionPreview?.friendly ? "caution" : "primary"} disabled={!rock && !direction && !summon && !dispel && !cast && !preview && !actionPreview}
                       onClick={() => action ? updateAction(confirmAction(state, action))

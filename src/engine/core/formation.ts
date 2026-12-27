@@ -1,3 +1,4 @@
+import { syncHorses } from "./riding";
 import { quicken } from "./support";
 import { faceOpponents } from "./facing";
 import { openingSide, type BattleState, type Tile } from "./battleState";
@@ -28,10 +29,10 @@ export type Formation = {
 };
 
 export function openFormation(initial: BattleState, deployment?: Deployment): Formation {
-  const allies = initial.units.filter(u => u.faction === "ally");
+  const allies = initial.units.filter(u => !u.companion && u.faction === "ally");
   const zone = deploymentZone(allies.length, deployment);
   const ambush = deployment?.ambush ?? false;
-  const visible = ambush ? allies : initial.units;
+  const visible = ambush ? allies : initial.units.filter(u => !u.companion);
   // Preserve ordinary placement whenever it fits. Compact bottom-up otherwise.
   const fits = allies.every(u => zone.some(t => same(t, u)));
   const units = fits ? visible : visible.map(u => {
@@ -69,8 +70,8 @@ export function formationTap(formation: Formation, tile: Tile): Formation {
 
 // Only ally coordinates cross into the pristine turn-one state.
 export function startBattle(initial: BattleState, formation: Formation, deployment?: Deployment): BattleState | null {
-  const allies = initial.units.filter(u => u.faction === "ally");
-  const positions = formation.board.units.filter(u => u.faction === "ally");
+  const allies = initial.units.filter(u => !u.companion && u.faction === "ally");
+  const positions = formation.board.units.filter(u => !u.companion && u.faction === "ally");
   if (!allies.length || positions.length !== allies.length) return null;
   const zone = deploymentZone(allies.length, deployment);
   const occupied = initial.units.filter(u => u.faction === "enemy");
@@ -81,12 +82,12 @@ export function startBattle(initial: BattleState, formation: Formation, deployme
     occupied.push(position);
   }
   const units = initial.units.map(u => {
-    if (u.faction === "enemy") return u;
+    if (u.companion || u.faction === "enemy") return u;
     const { column, row } = positions.find(p => p.id === u.id)!;
     return { ...u, column, row };
   });
   const firstMover = formation.ambush ? openingSide(units) : initial.firstMover;
-  return quicken({ ...initial, units: faceOpponents(units), firstMover, phase: firstMover, selectedUnitId: null });
+  return quicken(syncHorses({ ...initial, units: faceOpponents(units), firstMover, phase: firstMover, selectedUnitId: null }));
 }
 
 export function retryBattle(start: BattleState, deployment?: Deployment) {

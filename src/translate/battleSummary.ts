@@ -90,6 +90,7 @@ function keyEvents(state: BattleState) {
 
     if (entry.type === "died") {
       const unit = units.get(entry.unitId)!;
+      if (unit.companion) return;
       if (state.rules.defeat_rule === "downed") {
         const detail = `died on turn ${turn}`;
         candidates.push(unit === failed
@@ -100,7 +101,7 @@ function keyEvents(state: BattleState) {
     }
     if (entry.type !== "attack" || entry.downCount !== undefined) return;
     const unit = units.get(entry.targetId)!;
-    if (unit.creature) return;
+    if (unit.creature || unit.companion) return;
     if (entry.defeated) {
       const attacker = units.get(entry.attackerId)!;
       const cause = `by ${objectName(attacker.name)} on turn ${turn}`;
@@ -142,7 +143,7 @@ function keyEvents(state: BattleState) {
 export function summarizeBattle(state: BattleState): SummaryResult {
   if (!state.outcome) return { ok: false, error: "The battle is still in progress." };
 
-  const participants = state.units.filter(u => !u.creature);
+  const participants = state.units.filter(u => !u.creature && !u.companion);
   const schema = battleSummarySchema.refine(summary =>
     Object.keys(summary.unit_fates).length === participants.length &&
     participants.every(unit => Object.hasOwn(summary.unit_fates, unit.id)),

@@ -52,10 +52,10 @@ function lab() {
   return state;
 }
 
-test("Guard has five options, compact unmet rows and full eligible rows", () => {
+test("Guard has six options, compact unmet rows and full eligible rows", () => {
   const stats = get(lab(),"guard").stats;
   const html = renderToStaticMarkup(<PromotionPanel id="unit_guard" level={10} stats={stats} choice={{ active:false }} />);
-  expect(html.match(/<article><b>\w+/g)).toEqual(["Guardian","Knight","Sentinel","Paladin","Runeknight"].map(n => "<article><b>"+n));
+  expect(html.match(/<article><b>\w+/g)).toEqual(["Guardian","Knight","Sentinel","Paladin","Runeknight","Outrider"].map(n => "<article><b>"+n));
   expect(html.match(/Promote to \w+/g)).toEqual(["Promote to Paladin"]);
   expect(html).toContain("Raise Defense and Resistance");
   expect(html.match(/needs 10</g)).toHaveLength(1);

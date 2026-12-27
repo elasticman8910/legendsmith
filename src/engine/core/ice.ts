@@ -5,10 +5,10 @@ import type { BattleState, BattleUnit, Tile } from "./battleState";
 export { chillNames } from "./statusEffects";
 
 export function moveLeft(unit: BattleUnit, stacks = unit.chill ?? 0) {
-  if (unit.pinned) return 0;
+  if (unit.pinned || unit.companion) return 0;
   const move = unit.stats.move + (unit.quickening ?? 0);
   const limit = stacks >= 2 ? 0 : stacks ? Math.max(1, Math.floor(move / 2)) : move;
-  return Math.max(0, limit - (unit.iceMove ?? 0));
+  return Math.max(0, limit - (unit.iceMove ?? 0) - (unit.mountedSpent ?? 0));
 }
 
 export function canUseAction(unit: BattleUnit) {
