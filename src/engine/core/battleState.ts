@@ -32,6 +32,7 @@ export type BattleUnit = {
   companion?: import("./riding").Companion;
   borrowed?: import("./beasts").Borrowed;
   hideSpent?: true;
+  flies?: true;
   canRide?: true;
   mounted?: true;
   rideRoute?: Tile[];

@@ -27,7 +27,7 @@ export function breakIllusions(state: BattleState, tiles: Tile[]) {
 }
 
 export function chillOnEntry(state: BattleState, unit: BattleUnit, tile: Tile, stacks: number) {
-  if (!canChill(unit)) return stacks;
+  if (unit.flies || !canChill(unit)) return stacks;
   for (const owner of state.units) {
     if (owner.faction !== unit.faction && atIllusion(owner, tile)) stacks = Math.min(3, stacks + 1);
   }

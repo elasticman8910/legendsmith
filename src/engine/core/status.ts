@@ -1,4 +1,4 @@
-import { syncBeasts } from "./beasts";
+import { syncBeasts, revealHidden, type Reveal } from "./beasts";
 import { syncHorses } from "./riding";
 import { tickBleed, healHp } from "./bleed";
 import { endHaste } from "./purify";
@@ -17,7 +17,7 @@ export function activeEffects(unit: BattleUnit, disposition: "helpful" | "harmfu
     .map(({ field, name }) => ({ field, name: typeof name === "string" ? name : name(unit) }));
 }
 
-export type StatusEvent =
+export type StatusEvent = Reveal
   | { type: "bleed"; turn: number; unitId: string; lost: number; held: boolean }
   | { type: "recovery" | "stealth"; turn: number; unitId: string }
   | { type: "tether" | "wellspring"; turn: number; unitId: string; healed: number }
@@ -103,7 +103,7 @@ export function tether(unit: BattleUnit) {
 }
 
 export function startStatuses(state: BattleState): BattleState {
-  state = tickBleed(decayRubble(state));
+  state = revealHidden(tickBleed(decayRubble(state)));
   if (state.outcome) return state;
   const log = [...state.log];
   const units = state.units.map(unit => {

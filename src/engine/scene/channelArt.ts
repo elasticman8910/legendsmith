@@ -57,9 +57,12 @@ export function clock(ctx: Context, mark: Mark, occupied: boolean) {
   ctx.fillText(String(mark.turns), 0, 19, 54);
 }
 
-function sightMark(ctx: Context, blind: boolean) {
+function sightMark(ctx: Context, blind: boolean, hide: boolean) {
   ctx.save();
-  ctx.translate(blind ? 102 : 18, 17);
+  if (hide) {
+    ctx.translate(blind ? 106 : 13, blind ? 37 : 15);
+    ctx.scale(.74, .74);
+  } else ctx.translate(blind ? 102 : 18, 17);
   circle(ctx, 17);
   ctx.fillStyle = "#0d101d";
   ctx.fill();
@@ -75,15 +78,18 @@ function sightMark(ctx: Context, blind: boolean) {
   ctx.restore();
 }
 
-export function badge(ctx: Context, unit: BattleUnit) {
-  if (unit.dazzled) sightMark(ctx, false);
-  if (unit.blinded) sightMark(ctx, true);
+export function badge(ctx: Context, unit: BattleUnit, hide = false) {
+  if (unit.dazzled) sightMark(ctx, false, hide);
+  if (unit.blinded) sightMark(ctx, true, hide);
   if (!unit.channel && !unit.silencePhases) return;
   if (unit.channel) {
     ctx.translate(unit.dazzled ? 56 : 21, 20);
     circle(ctx, 18);
   } else {
-    ctx.translate(unit.dazzled ? 56 : 23, 23);
+    if (hide) {
+      ctx.translate(14, unit.dazzled || unit.pinned ? 46 : 16);
+      ctx.scale(.44, .44);
+    } else ctx.translate(unit.dazzled ? 56 : 23, 23);
     if (unit.facing === "up") ctx.scale(.78, .78);
     circle(ctx, 28);
   }

@@ -31,9 +31,10 @@ export function Icon({ name }: { name: keyof typeof paths }) {
 export function Badge({ unit }: { unit: Pick<BattleUnit, "name" | "faction" | "rosterRef" | "promotedLetters" | "creature" | "companion"> }) {
   if (unit.companion && unit.companion.kind !== "horse") return <span aria-hidden="true" className="mini creature beast">
     <svg viewBox="0 0 100 100" width="24" height="24">
+      {unit.companion.kind === "hawk" ? <path fill="#ccfff5" d="M0 16L39 32L50 20L61 32L100 16L84 44H74L82 50L60 59L66 81H34L40 59L18 50L26 44H16Z"/> : <>
       <path fill="#ccfff5" d={unit.companion.kind === "wolf" ? "M8 8L38 27H62L92 8L85 60L50 92L15 60Z"
         : "M20 40A17 17 0 1 1 36 24H64A17 17 0 1 1 80 40A35 33 0 1 1 20 40Z"} />
-      <path fill="#052c36" d="M25 40L42 46V53H30Z M75 40L58 46V53H70Z M40 62H60L50 74Z" />
+      <path fill="#052c36" d="M25 40L42 46V53H30Z M75 40L58 46V53H70Z M40 62H60L50 74Z" /></>}
     </svg>
   </span>;
   if (unit.companion) return <span aria-hidden="true" className="mini creature horse">

@@ -39,12 +39,12 @@ export function movementOptions(state: BattleState, unitId: string): MoveOption[
 export function stepAccess(state: BattleState, unit: BattleUnit, { column, row }: Tile) {
   if (!Number.isInteger(column) || !Number.isInteger(row) ||
       column < 0 || column >= GRID.columns || row < 0 || row >= GRID.rows) return "blocked";
-  if (rubbleAt(state, { column, row })) return "blocked";
+  if (rubbleAt(state, { column, row })) return unit.flies ? "pass" : "blocked";
   const other = state.units.find(u => u.id !== unit.id && u.column === column && u.row === row && onBoard(u));
   // A displaced creature may cross outlying tiles on its way back, but cannot end there.
   if (!other && unit.creature && distance(ownerOf(state, unit)!, { column, row }) > unit.creature.leash) return "pass";
   if (!other || canBoard(state, unit, other)) return "stop";
-  if (other.downed || other.faction === unit.faction || passesEnemies(unit)) return "pass";
+  if (unit.flies || other.downed || other.faction === unit.faction || passesEnemies(unit)) return "pass";
   return "blocked";
 }
 
@@ -64,7 +64,7 @@ export function walkingDistances(state: BattleState, unit: BattleUnit, inRange: 
 }
 
 export function heldByOpponent(state: BattleState, unit: BattleUnit, tile: Tile) {
-  return !!holderAt(state, unit, tile);
+  return !unit.flies && !!holderAt(state, unit, tile);
 }
 
 export function holderAt(state: BattleState, unit: BattleUnit, tile: Tile) {

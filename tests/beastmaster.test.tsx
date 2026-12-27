@@ -57,8 +57,9 @@ test.each([1,10,20])("Independent unfocused beast growth at %i", level => {
   for (const entry of beasts) {
     const grown = statsAtLevel(entry,level);
     const wolf = entry.id === "wolf";
-    const stats = (wolf ? [40,17,5,0,5,9] : [90,19,8,0,5,4]).map(n=>Math.round(n*(14+level)/15));
-    expect(Object.values(grown.stats)).toEqual([...stats,wolf ? 5 : 3,1]);
+    const hawk = entry.id === "hawk";
+    const stats = (hawk ? [30,12,4,0,6,10] : wolf ? [40,17,5,0,5,9] : [90,19,8,0,5,4]).map(n=>Math.round(n*(14+level)/15));
+    expect(Object.values(grown.stats)).toEqual([...stats,hawk ? 6 : wolf ? 5 : 3,1]);
     if (level >= 10) for (const ref of ["unit_scout","unit_monk"]) {
       const {pet} = setup(entry.id,ref,level);
       expect(pet).toMatchObject({...grown,level,attackType:"physical",maxHp:stats[0]});
@@ -128,7 +129,7 @@ test("Borrowed kit disappears on a fall, returns on revival and stays gone on de
   for (const state of [s,down,revived,dead]) {
     const user = get(state,owner.id);
     const active = state===s || state===revived;
-    expect(user.skills.map(k=>k.id)).toEqual(active ? ["stealth","rend","pounce"] : ["stealth"]);
+    expect(user.skills.map(k=>k.id)).toEqual(active ? ["stealth","tamer","lifeshare","rend","pounce"] : ["stealth","tamer","lifeshare"]);
     const pane = renderToStaticMarkup(<UnitDetails unit={user} inspecting={false} state={state}/>);
     const list = renderToStaticMarkup(<SkillList state={state} user={user} choose={()=>{}} cancel={()=>{}}/>);
     for (const text of [pane,list]) {

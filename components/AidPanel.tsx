@@ -10,6 +10,7 @@ export function AidPanel({ preview }: { preview: NonNullable<ReturnType<typeof p
     {skill.effect.type === "lifelink" && <div>You take half their damage. They heal for half the damage you take.</div>}
     {cost && <div>Costs {cost} HP · {user.hp} → {user.hp - cost}</div>}
     {restored?.map(({ unit, after, cleared }) => <div key={unit.id}>
+      {unit.downed && <b>Revives</b>}
       {unit !== user && <HitRow preview={{ hit: unit, damage: 0, targetHpAfter: after }} rule={rule} />}
       {!!cleared.length && <div>{unit === user ? "You · " : ""}Clears: {cleared.join(", ")}</div>}
     </div>)}

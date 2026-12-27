@@ -13,6 +13,7 @@ function eventText(state: Pick<BattleState, "log"> & { units: { id: string; name
     const note = hit.holdFast ? " · Hold Fast" : "";
     return skillText(name(hit.attackerId), hit.skill!, name(hit.targetId), false) + ": " + hit.damage + " damage" + note;
   }
+  if (event.type === "keen_eyes") return name(event.unitId) + " revealed " + name(event.targetId) + " with Keen Eyes";
   if (event.type === "aid") return name(event.unitId) + " used " + event.skill +
     (event.targetId === event.unitId ? "" : " on " + objectName(name(event.targetId)));
   if (event.type === "bleed") return "Bleed · " + name(event.unitId) + " −" + event.lost + (event.held ? " · Hold Fast" : "");
