@@ -17,6 +17,7 @@ export function purification(user: BattleUnit, target: BattleUnit, action: "heal
 export function cleanse(unit: BattleUnit, disposition: "harmful" | "helpful") {
   const cleared = { ...unit };
   for (const effect of activeEffects(unit, disposition)) delete cleared[effect.field];
+  if (!cleared.chill) delete cleared.shieldChill;
   if (!cleared.aegis) delete cleared.aegisSources;
   return cleared;
 }

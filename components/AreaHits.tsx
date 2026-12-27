@@ -1,5 +1,7 @@
 import type { previewArea } from "../src/engine/core/area";
 import type { BattleRules, BattleUnit, ImpactExtras } from "../src/engine/core/battleState";
+import { elementNames } from "../src/engine/core/creatures";
+import { runeNotes } from "./runeText";
 import { ShieldNote } from "./Shield";
 import { chillNames } from "../src/engine/core/ice";
 import { Badge } from "./BattleIcon";
@@ -12,7 +14,8 @@ type Hit = ImpactExtras & { edge?: number; swordEdge?: number; retaliate?: numbe
 export function HitRow({ preview, rule, own, path }: { preview: Hit; rule: DefeatRule; own?: boolean; path?: boolean }) {
   const { hit, targetHpAfter: hp, damage, secondDamage } = preview;
   const gain = hp - hit.hp;
-  const daggerTotal = damage + (preview.iceDamage ?? 0) + (secondDamage ?? 0) + (preview.secondIceDamage ?? 0);
+  const total = damage + (preview.iceDamage ?? preview.addedDamage ?? 0)
+    + (secondDamage ?? 0) + (preview.secondIceDamage ?? preview.secondAddedDamage ?? 0);
   const first = preview.immune ? "Immune" : damage ? "−" + damage : "0";
   const change = gain > 0 ? "+" + gain : first + (secondDamage ? " −" + secondDamage : "");
   const width = (amount: number) => amount / hit.maxHp * 100 + "%";
@@ -23,7 +26,7 @@ export function HitRow({ preview, rule, own, path }: { preview: Hit; rule: Defea
         <b className={own ? "own-hit" : undefined}>{hit.name}{own && " (yours)"}</b>
         <span>{hit.hp} → {hp}{hp === 0 && " " + (hit.creature ? "Vanishes" : defeatWord[rule])}
           {(!preview.statusOnly && (!preview.cleansed || gain > 0)) &&
-            <strong className={gain > 0 ? "gain" : undefined}>{preview.iceDamage ? "−" + daggerTotal : change}</strong>}
+            <strong className={gain > 0 ? "gain" : undefined}>{preview.iceDamage || preview.addedDamage ? "−" + total : change}</strong>}
         </span>
       </div>
       {preview.cleansed && <div className="gain">Cleansed</div>}
@@ -33,9 +36,10 @@ export function HitRow({ preview, rule, own, path }: { preview: Hit; rule: Defea
       {preview.retaliate && <div className="magic-note">Retaliate +{preview.retaliate * 100}%</div>}
       {preview.holdFast && <div className="magic-note">Hold Fast</div>}
       {path && <div className="magic-note">{preview.immune ? "Immune" : damage} Fire{secondDamage && " + " + secondDamage + " sword"}<ShieldNote amount={preview.unshieldedDamage} /></div>}
-      {preview.stopped && <div className="magic-note">{path ? "Elemental Shield stops the Fire" : "Shield stops this hit"}</div>}
+      {preview.addedDamage && preview.imbue && <div className="magic-note">{damage} physical + {preview.addedDamage} {elementNames[preview.imbue]}
+        {secondDamage && <div>{secondDamage} physical{preview.secondAddedDamage && ` + ${preview.secondAddedDamage} ${elementNames[preview.imbue]}`}</div>}</div>}
+      {runeNotes(preview).map(note => <div key={note} className="magic-note">{note}</div>)}
       {preview.immuneIce && <div className="ice-note">Ice · Immune</div>}
-      {preview.immuneFire && <div className="magic-note">Fire charge · Immune</div>}
       {preview.dazzles && <div className="magic-note">Dazzles</div>}
       {preview.blinds && <div>Blinds</div>}
       {preview.extendsDazzle && <div>Dazzled · 2 turns</div>}
@@ -45,7 +49,6 @@ export function HitRow({ preview, rule, own, path }: { preview: Hit; rule: Defea
         {secondDamage && <div>{secondDamage} physical{preview.secondIceDamage && ` + ${preview.secondIceDamage} magic`}</div>}</div>}
       {preview.chillHits && <div className="ice-note">{preview.statusOnly ? "+" + preview.chillHits + " Chill" : preview.chillHits === 2 ? "+1 Chill · +1 Chill" : "+1 Chill"}
         {hp > 0 && " · " + chillNames[Math.min(3, (hit.chill ?? 0) + preview.chillHits)]}</div>}
-      {preview.fireDamage && <div className="magic-note">Fire charge · −{preview.fireDamage} Magic damage</div>}
       <div className="damage-bar" aria-hidden="true">
         <span style={{ width: width(Math.min(hit.hp, hp)) }} />
         <span className={gain > 0 ? "gain" : undefined} style={{ width: width(Math.abs(gain)) }} />

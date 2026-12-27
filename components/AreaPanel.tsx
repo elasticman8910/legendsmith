@@ -51,14 +51,14 @@ export default function AreaPanel({ skill, preview }: {
     <b>{facing ? useText(user.name, skill.name) + ", facing " + facing : castText(user.name, skill.name, hits.length)}{reach && " · " + reach}</b>
     {emptyBoost}
     {facing && !hits.length && <div>Hits no one</div>}
-    <div>{hits.map(({ hit, friendly, damage, immune, fireDamage, unshieldedDamage }) => {
+    <div>{hits.map(({ hit, friendly, damage, immune, unshieldedDamage }) => {
       const after = result.units.find(u => u.id === hit.id)!;
       let effect = "";
       if (after.downed || after.saved) effect = " · down";
       if (after.defeated) effect = result.rules.defeat_rule === "fainted" ? " · defeated" : " · dead";
       if (after.fled) effect = " · fled";
       return <span key={hit.id} className={friendly ? "own-hit" : ""}>
-        {label(hit.name)} {immune ? "Immune" : "−" + damage}{fireDamage && " −" + fireDamage}{effect}{friendly && " (yours)"}<ShieldNote amount={unshieldedDamage} />
+        {label(hit.name)} {immune ? "Immune" : "−" + damage}{effect}{friendly && " (yours)"}<ShieldNote amount={unshieldedDamage} />
       </span>;
     })}</div>
     {facing && <div>{cooldownText(skill.cooldown)}</div>}

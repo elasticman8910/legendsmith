@@ -69,7 +69,7 @@ test("old weapon keys, alternatives, exclusions and strict gear validation", () 
   expect(weaponsSchema.safeParse({ ...weaponRegistry, weapons: [{...staff,move_penalty:-1}] }).success).toBe(false);
   expect(equippedMove(4,staff,["shield"])).toBe(2);
   expect(skillsById.get("ice_illusion")?.infusion).toEqual({element:"ice",percent:50});
-  expect(skillsById.get("elemental_shield")?.infusion).toEqual({element:"fire",percent:100});
+  expect(skillsById.get("elemental_shield")?.requires).toEqual(["shield"]);
   expect(equippedSkills([skillsById.get("shield_bash")!]).skills).toHaveLength(1);
 });
 
@@ -152,13 +152,13 @@ test.each([["battlemage","sword"],["trickster","daggers"]])("Mage %s casts a sho
     expect(previewArea(s,mage.id,cross.id,centre)!.hits.some(h => h.hit === mage)).toBe(false);
   }
   Object.assign(guard,tile(5,4));
-  Object.assign(enemy,tile(4,4),{elementalShield:true});
+  Object.assign(enemy,tile(4,4),{elementalShield:"fire"});
   const p = previewArea(s,mage.id,cross.id,enemy)!;
   expect(p.friendly).toBe(true);
-  expect(p.hits.find(h => h.hit === enemy)).toMatchObject({ stopped:true, damage:0 });
+  expect(p.hits.find(h => h.hit === enemy)).toMatchObject({ halved:"fire", damage:Math.round((mage.stats.magic-enemy.stats.resistance)/2) });
   expect(unit(p.result,guard.id).hp).toBeLessThan(guard.hp);
   expect(unit(p.result,mage.id).hp).toBe(mage.hp);
-  expect(unit(p.result,enemy.id).elementalShield).toBeUndefined();
+  expect(unit(p.result,enemy.id).elementalShield).toBe("fire");
   const html = renderToStaticMarkup(<AreaPanel skill={cross} preview={p}/>);
   expect(html).toContain("adjacent squares");
   expect(html).toContain("(yours)");

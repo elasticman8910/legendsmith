@@ -52,7 +52,7 @@ test.each([
 
 const harmful = { silencePhases:1, sunderedUntil:"enemy", chill:2 } as const;
 const helpful = {
-  fortifyBonus:8, sanctuary:9, aegis:14, elementalShield:true, fireCharge:true, iced:true,
+  fortifyBonus:8, sanctuary:9, aegis:14, elementalShield:"fire", imbue:"fire", iced:true,
   stealth:{hidden:true,bonus:.5},
 } as const;
 
@@ -87,7 +87,7 @@ test("an enemy loses all helpful effects, keeps every harmful effect and takes n
   const s = battle();
   const target = Object.assign(get(s,enemy), helpful, harmful);
   const preview = previewDispel(s,skill.id,target)!;
-  expect(preview.removed).toEqual(["Fortify","Sanctuary","Aegis","Elemental Shield","Fire charge","Iced weapon","Stealth"]);
+  expect(preview.removed).toEqual(["Fortify","Sanctuary","Aegis","Elemental Shield","Imbued weapon","Iced weapon","Stealth"]);
   const cleared = get(preview.result,enemy);
   expect(cleared).toMatchObject({ ...harmful, hp:target.hp, stats:target.stats });
   for (const key of Object.keys(helpful)) expect(cleared).not.toHaveProperty(key);
@@ -135,7 +135,7 @@ test.each([false,true])("keeps stances, spell, cooldowns and down count, unit co
   u.cooldowns = { [spell.id]:2 };
   expect(previewDispel(s,skill.id,u)).toBeNull();
   const before = structuredClone(u);
-  u.fireCharge = true;
+  u.imbue = "fire";
   const result = previewDispel(s,skill.id,u)!.result;
   expect(get(result,u.id)).toEqual(before);
   expect(channelMarks(result)[0].turns).toBe(2);
@@ -151,7 +151,7 @@ test("a fallen unit on a dispelled mark stays down with the same count", () => {
 test("only meaningful squares within three steps, including self, can be chosen", () => {
   const s = battle();
   const user = get(s,"mage");
-  get(s,"fighter").fireCharge = true;
+  get(s,"fighter").imbue = "fire";
   get(s,enemy).chill = 2;
   get(s,enemy).illusion = at(8);
   expect(dispelTargets(s,user,skill)).toEqual([]);

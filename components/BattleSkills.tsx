@@ -16,8 +16,8 @@ import { recoveryAmount } from "../src/engine/core/status";
 import Link from "next/link";
 import type { BattleState, BattleUnit } from "../src/engine/core/battleState";
 import { itemsById } from "../src/translate/itemRegistry";
-import { itemStatus, previewDispel, previewSkill, skillStatus, fortifyBonus, fortifyGroup } from "../src/engine/core/skills";
-import { ShieldNote } from "./Shield";
+import { useSkill, itemStatus, previewDispel, previewSkill, skillStatus, fortifyBonus, fortifyGroup } from "../src/engine/core/skills";
+import { WardChoice, ShieldNote } from "./Shield";
 import { Icon } from "./BattleIcon";
 
 type ListProps = {
@@ -29,6 +29,9 @@ export function ActionSheet({ state, user, items, setFocus, apply }: Pick<ListPr
 }) {
   const [summonId, setSummonId] = useState<string | null>(null);
   const [form, setForm] = useState<Element | "leave" | null>(null);
+  const [ward, setWard] = useState<string | null>(null);
+  if (ward) return <WardChoice cancel={() => setWard(null)}
+    choose={element => apply(useSkill(state, ward, user.id, element))} />;
   if (form === "leave") return <FormConfirmation cancel={() => setForm(null)}
     confirm={() => apply(leaveForm(state))} />;
   const offer = form && previewForm(state, form);
@@ -45,6 +48,10 @@ export function ActionSheet({ state, user, items, setFocus, apply }: Pick<ListPr
     if (items) return setFocus({ kind: "item", id: null, actionId });
     const skill = user.skills.find(s => s.id === actionId);
     if (skill?.effect.type === "summon") return setSummonId(actionId);
+    if (skill?.effect.type === "elemental_shield") {
+      if (user.rune) return setWard(actionId);
+      return apply(useSkill(state, actionId, user.id));
+    }
     if (skill?.area) {
       const centre = skill.range === 0 ? { column: user.column, row: user.row } : null;
       return setFocus({ kind: "area", id: null, actionId, centre });
@@ -139,7 +146,7 @@ export function SkillPanel(props: SkillPanelProps) {
     <SkillDetails {...props} />
     {"judgment" in preview.skill && preview.skill.judgment && <div>Store {props.user.judgment}</div>}
     {removed && <div>{removed.length ? "Breaks: " + removed.join(", ") : "Nothing to break"}</div>}
-    {"pin" in preview.skill && preview.skill.pin && <div>Pins the target</div>}
+    {"pin" in preview.skill && preview.skill.pin && preview.hit.rune !== "ice" && <div>Pins the target</div>}
     <BurnRow hits={[preview]} user={props.user} rule={props.state.rules.defeat_rule} />
     {!["ice_illusion", "aegis", "elemental_shield", "fortify"].includes(preview.skill.effect.type) && <HitRow preview={preview} rule={props.state.rules.defeat_rule} />}
   </div>;
@@ -193,7 +200,7 @@ function SkillDetails({ state, user, actionId, item, preview }: SkillPanelProps)
   if (after.downed) consequence = ` · down count ${after.downCount}`;
   if (after.defeated) consequence = state.rules.defeat_rule === "fainted" ? " · defeated" : " · dead";
   if (after.defeated && hit.downCount === 1) consequence = " · dies immediately";
-  if ("silence" in skill && skill.silence) {
+  if ("silence" in skill && skill.silence && hit.rune !== "lightning") {
     const broken = hit.skills.find(s => s.id === hit.channel?.skillId);
     return <div>
       <b>{skillText(label(user.name), skill.name, label(aimed.name), false)}: −{damage}{shield}</b>

@@ -10,7 +10,8 @@ export function protectionMarks(ctx: Context, unit: BattleUnit) {
   ctx.lineWidth = 4;
   ctx.lineJoin = "round";
   // Leave the upper corners free for Wait and the directional shield.
-  const count = [unit.sanctuary, unit.aegis, unit.fireCharge, unit.elementalShield, unit.fortifyBonus].filter(Boolean).length;
+  const colors = { fire: "#ff9557", ice: "#91f4ff", lightning: "#ffea3d" };
+  const count = [unit.sanctuary, unit.aegis, unit.imbue, unit.elementalShield, unit.fortifyBonus].filter(Boolean).length;
   const width = Math.min(39, 116 / count);
   let left = 2 + width / 2;
   let right = 120 - left;
@@ -29,8 +30,8 @@ export function protectionMarks(ctx: Context, unit: BattleUnit) {
   if (unit.sanctuary) mark("M0 -18L16 0L0 18L-16 0Z", "#d5adff", true);
   if (unit.aegis) mark("M0 -19L7 -6L18 0L7 6L0 19L-7 6L-18 0L-7 -6Z", "#ffe087", true);
   if (unit.fortifyBonus) mark("M-18 14V-14H-9V-5H-4V-14H4V-5H9V-14H18V14Z", "#a8d9ff");
-  if (unit.elementalShield) mark("M-16 -14H16V0Q16 10 0 19Q-16 10 -16 0Z", "#ff9557");
-  if (unit.fireCharge) mark("M0 -20L-3 -3L-12 -9Q-21 12 0 17Q25 13 0 -20Z", "#ffcf54");
+  if (unit.elementalShield) mark("M-16 -14H16V0Q16 10 0 19Q-16 10 -16 0Z", colors[unit.elementalShield]);
+  if (unit.imbue) mark("M0 -20L-3 -3L-12 -9Q-21 12 0 17Q25 13 0 -20Z", colors[unit.imbue]);
   ctx.restore();
 }
 

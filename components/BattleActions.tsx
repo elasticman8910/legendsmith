@@ -21,7 +21,7 @@ export function remainingActions(state: BattleState, unit: BattleUnit, canAttack
     return unit.hasMoved || !reachableTiles(state, unit.id).length ? "Can use item" : "Move + act";
   }
   if (unit.hasMoved) {
-    if (!canAttack && hasWaitChoice(unit)) return canRaiseShield(unit) ? "Can raise shield" : "Can confront";
+    if (!canAttack && hasWaitChoice(unit)) return canRaiseShield(unit) ? "Can raise shield" : unit.rune ? "Can choose rune" : "Can confront";
     if (unit.castFortify) return "Can wait";
     return canAttack ? "Can act" : "Can use skill";
   }

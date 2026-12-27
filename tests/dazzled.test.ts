@@ -141,7 +141,7 @@ test.each(["dispel", "mend", "cleansing_fire"])("%s clears Dazzled and Blinded",
 });
 
 test.each(["flame_cross", "archmage_firestorm", "spellstrike", "cleansing_fire", "flare", "detonate"])(
-  "%s Blinds and Melts on the same impact, unless stopped", id => {
+  "%s Blinds and Melts on the same impact, including through Flame Shield", id => {
     const { s, user, foe } = setup();
     const spell = skill(id);
     if (spell.effect.type!== "damage") throw Error(id);
@@ -155,18 +155,18 @@ test.each(["flame_cross", "archmage_firestorm", "spellstrike", "cleansing_fire",
     const after = struckUnit(s, hit, user.id);
     expect(after.chill).toBeUndefined();
     expect(after).toMatchObject({ dazzled: 1, blinded: true });
-    foe.elementalShield = true;
-    expect(strike().blinds).toBeUndefined();
+    foe.elementalShield = "fire";
+    expect(strike()).toMatchObject({blinds:true,damage:Math.round(hit.damage/2)});
   });
 
-test("Fire charge, creature attack and a melee burn can all Blind", () => {
+test("Imbued weapon, creature attack and a melee burn can all Blind", () => {
   const { s, user, foe, ally } = setup();
   foe.dazzled = 1;
-  expect(hitResult({ ...user, fireCharge: true }, foe).blinds).toBe(true);
+  expect(hitResult({ ...user, imbue: "fire" }, foe).blinds).toBe(true);
   expect(hitResult({ ...user, creature: { element: "fire", leash: 3, ownerId: ally.id } }, foe).blinds).toBe(true);
   user.weapon = ally.weapon;
   user.dazzled = 1;
-  foe.elementalShield = true;
+  foe.elementalShield = "fire";
   const after = attackUnit(s, foe.id);
   expect(get(after, user.id).blinded).toBe(true);
   expect(latestEvent(after)).toContain("Blinds " + user.name);

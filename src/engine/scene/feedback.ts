@@ -93,7 +93,8 @@ export function feedbackSince(previous: BattleState, state: BattleState,
         }
         if (hit.iceDamage) pops.push({ unit, amount: -hit.iceDamage, delay: 120 });
         if (hit.secondIceDamage) pops.push({ unit, amount: -hit.secondIceDamage, delay: 370 });
-        if (hit.fireDamage) pops.push({ unit, amount: -hit.fireDamage, delay: 120 });
+        if (hit.addedDamage) pops.push({ unit, amount: -hit.addedDamage, delay: 120 });
+        if (hit.secondAddedDamage) pops.push({ unit, amount: -hit.secondAddedDamage, delay: 370 });
         if ("secondDamage" in hit && hit.secondDamage) {
           pops.push({ unit, amount: -hit.secondDamage, delay: 250 });
         }

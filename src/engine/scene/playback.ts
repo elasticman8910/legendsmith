@@ -105,7 +105,7 @@ export class Playback {
           if (this.stopped) return;
           await view.strike(user, target, ranged, async () => {
             if (this.stopped) return;
-            hp = index === count - 1 ? event.targetHpAfter : hp - event.damage - (event.fireDamage ?? 0) - (event.iceDamage ?? 0);
+            hp = index === count - 1 ? event.targetHpAfter : hp - event.damage - (event.addedDamage ?? 0) - (event.iceDamage ?? 0);
             pops.forEach((pop, i) => {
               if (Number(pop.delay >= 250) === index) view.numbers(pops, i);
             });

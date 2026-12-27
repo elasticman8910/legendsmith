@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.26",
+  "schema_version": "1.27",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -217,10 +217,15 @@
       }
     },
     {
-      "infusion": { "element": "fire", "percent": 100 },
+      "id": "rune_mastery", "name": "Rune Mastery",
+      "description": "Raise a Flame, Ice or Lightning Shield. Your rune gives a lasting effect.",
+      "range": 0, "effect": { "type": "rune_mastery", "fraction": 0.25 }
+    },
+    {
+      "requires": ["shield"],
       "id": "elemental_shield", "name": "Elemental Shield",
-      "description": "Burn a melee attacker or stop a ranged hit. If untouched, gain a Fire charge",
-      "range": 0, "effect": { "type": "elemental_shield" }, "cooldown": 1,
+      "description": "Raise a Flame Shield. If it is not triggered, your next attack is imbued with Fire",
+      "range": 0, "effect": { "type": "elemental_shield", "mastered": "Raise an elemental shield. If it is not triggered, your next attack is imbued" }, "cooldown": 1,
       "presentation": {
         "pose": "guard",
         "effects": [{"type": "pulse", "on": "user", "color": "fire"}]

@@ -1,3 +1,4 @@
+import { shieldNames, shieldRules, runeEffect } from "./runeText";
 import { devotionPercent, judgmentCap } from "../src/engine/core/paladin";
 import { elementNames, creatures, ownerOf } from "../src/engine/core/creatures";
 import { moveLeft } from "../src/engine/core/ice";
@@ -63,8 +64,9 @@ export function UnitDetails({ unit, inspecting, phase, actions, state }: Props) 
       {unit.pinned && <div>Pinned · Cannot move</div>}
       {unit.iced && <div className="ice-note">Iced weapon · Next attack</div>}
       {unit.aegis && <div>Aegis · Def +{unit.aegis} · Res +{unit.aegis}</div>}
-      {unit.elementalShield && <div>Elemental Shield · Burns melee attackers, stops one ranged hit</div>}
-      {unit.fireCharge && <div>Fire charge · Adds Magic damage to the next attack</div>}
+      {unit.rune && <div>Rune: {unit.rune === "none" ? "None" : elementNames[unit.rune]} · {runeEffect(unit, unit.rune)}</div>}
+      {unit.elementalShield && <div>{shieldNames[unit.elementalShield]} · {shieldRules[unit.elementalShield]}</div>}
+      {unit.imbue && <div>Weapon imbued: {elementNames[unit.imbue]} · next attack</div>}
       {unit.sanctuary && <div>Sanctuary · +{unit.sanctuary} Resistance</div>}
       {unit.fortifyBonus && <div>Fortify · +{unit.fortifyBonus} Defense</div>}
       {unit.sunderedUntil && <div>Sundered · Defense halved</div>}

@@ -1,4 +1,5 @@
-import { conduct, immune, reach } from "./elements";
+import { canChill } from "./runes";
+import { conduct, reach } from "./elements";
 import { cleanse, purification } from "./purify";
 import { spellPayment } from "./creatures";
 import { breakIllusions, canUseAction } from "./ice";
@@ -111,7 +112,7 @@ export function areaHits(state: BattleState, user: BattleUnit, skill: Skill, cen
   if (skill.element === "lightning") targets.sort((a, b) => distance(user, a) - distance(user, b));
   const hits = orderedImpacts(attackSource(state, user), targets, (source, unit) => {
     if (effect.type === "chill") {
-      if (immune(unit, skill.element)) return { hit: unit, damage: 0, targetHpAfter: unit.hp,
+      if (!canChill(unit)) return { hit: unit, damage: 0, targetHpAfter: unit.hp,
         defeats: false, friendly: false, immune: true };
       return { hit: unit, damage: 0, targetHpAfter: unit.hp, defeats: false, friendly: false,
         statusOnly: true, chillHits: effect.stacks, ...(unit.dazzled && { extendsDazzle: true as const }) };
@@ -124,10 +125,10 @@ export function areaHits(state: BattleState, user: BattleUnit, skill: Skill, cen
     const edge = area.shape === "front" ? source.edge?.weapon : source.edge?.spell;
     const hit = skillImpact(source, unit, effect, unit, skill.contact, skill.element, false, edge);
     if (skill.cleanse && !hit.immune) hit.cleared = purification(source, unit, "dispel").cleared;
-    if (skill.chill && !hit.stopped && !hit.immune) hit.chillHits = skill.chill;
+    if (skill.chill && !hit.stopped && canChill(unit)) hit.chillHits = skill.chill;
     return hit;
   });
-  if (skill.element === "lightning") conduct(state, hits);
+  conduct(state, hits, user, skill.element === "lightning");
   return hits;
 }
 
@@ -221,6 +222,15 @@ function charge(state: BattleState, user: BattleUnit, plan: PathPlan, updates: M
     targetHpAfter: next.hp, defeated: next.defeated,
     ...(target.downCount !== next.downCount && { downCount: next.downCount }) });
   const fire = hits.find(h => h.hit.id === target.id)!;
+  // A Flame shield passes the Fire and answers the closing sword strike.
+  if (sword.answered) {
+    fire.answered = sword.answered;
+    fire.burn = sword.burn;
+    fire.burnMelt = sword.burnMelt;
+    fire.burnBlinds = sword.burnBlinds;
+    fire.burnHeld = sword.burnHeld;
+    fire.immuneBack = sword.immuneBack;
+  }
   if (sword.prevented) fire.prevented = [...fire.prevented ?? [], ...sword.prevented];
   if (sword.holdFast) fire.holdFast = true;
   if (sword.edge) fire.swordEdge = sword.edge;

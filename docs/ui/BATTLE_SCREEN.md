@@ -63,11 +63,12 @@ Keep silence and reduced down count visible together, with all six actions above
 
 ## Lab promotions
 
-Paladin (PA) and Runeknight (RK) keep the starting class’s equipment and skills. Choose Aegis or Elemental Shield from Skills, double-tap a valid target to preview and double-tap again to confirm, or press Confirm. Both leave Wait available. A Guard starter may still choose Raise Shield.
+Paladin (PA) and Runeknight (RK) keep their starting skills. Choose Aegis from Skills, double-tap a valid target to preview and double-tap again to confirm, or press Confirm. Both leave Wait available. A Guard starter may still choose Raise Shield.
 
 - Aegis targets the Paladin or one adjacent ally. Preview each covered unit’s Defense and Resistance before and after the grant. Show a gold star and “Aegis · Def +N · Res +N” on the unit panel.
-- Elemental Shield targets the caster. Show an orange shield and “Elemental Shield · Burns melee attackers, stops one ranged hit”. An unused shield becomes a flame with “Fire charge · Adds Magic damage to the next attack”.
-- In attack, approach and skill previews use the same engine values for the hit rows and HP bars. Show “Shield stops this hit” and zero for a blocked strike. Keep a second strike separate. Show “You take N back” with the attacker’s HP row for a burn. Each charged hit row lists its extra magic damage on its own line. Latest names the attacker and the block or burn.
+- Tap Elemental Shield to raise Flame immediately below level 16. With Rune Mastery choose Flame, Ice or Lightning on the card. Each button describes its response and opening. The choice raises that shield and sets the rune. Show both on the sheet. At the next own phase an unused shield becomes “Weapon imbued: Fire · next attack” or its Ice or Lightning equivalent. Colour the shield and imbue marks orange, pale blue or yellow respectively.
+- On turns without a cast, Wait, a double tap and automatic completion open a two-column rune choice above the available finish buttons. Highlight the current rune and describe the selected effect. Confirm with Wait or a legal Raise Shield direction. Cancel leaves the rune alone, Undo restores the previous one and End turn keeps it. A Mage starter has only Wait. After casting, omit the rune row and offer the ordinary stance card only to an eligible Guard starter.
+- Hit rows and Latest report Burned, Nullified, Chilled, Dazzled and matching shield reductions from the calculated impact. Keep damage back on the attacker's HP bar. Show the sword's extra elemental amounts separately or the staff element and effect. Only ordinary attacks use an imbue.
 
 At level 16 the Paladin lists Devotion as a passive. Show “Devotion · 8%” using the rounded personal percentage. Latest reports the name and HP gained, and “Keeping vigil over <name>” when a vigil begins. A gold star beside the down count and “Vigil · revives next turn” on the downed ally’s panel identify the target. Undoing Wait restores the previous marks and HP. A successful vigil reports the revival and HP.
 
@@ -157,7 +158,7 @@ A Battlemage (BM) keeps its chosen weapon for the fight. A Fighter starter on a 
 
 - Staff can aim at empty ground. Highlight the path in orange and keep the caster in place.
 - Sword marks eligible enemies with brackets. Show the chosen landing in gold and the other free orthogonal neighbours with dashed teal edges. On a held landing square, draw the landing outline inside the red dashed edge so both marks remain visible. A single tap on a landing changes the preview. Double tap a marked landing to choose it and cast there. Double tapping the target or pressing Confirm casts with the current choice. A held empty square can cut the path short. Show “Stopped by” with the holder’s name and mark the actual stop in gold.
-- List one HP bar per affected unit. Show Fire and sword amounts separately with the combined HP change. Warn about allies and use caution Confirm. A stopped charge or a target downed by Fire has no sword amount. Show Elemental Shield blocking Fire and judge Raise Shield from the chosen landing.
+- List one HP bar per affected unit. Show Fire and sword amounts separately with the combined HP change. Warn about allies and use caution Confirm. A stopped charge or a target downed by Fire has no sword amount. Show the elemental response to each part and judge Raise Shield from the chosen landing.
 - Play the Fire burst before sliding to the landing and striking. Latest names the targets and both amounts where applicable.
 
 ## Equipped weapons

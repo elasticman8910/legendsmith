@@ -1,4 +1,4 @@
-import { reach } from "./elements";
+import { reach, conduct } from "./elements";
 import { moveLeft } from "./ice";
 import { healAlly, priestSupport } from "./enemySupport";
 import { inAttackRange } from "./thrust";
@@ -35,7 +35,7 @@ function nearest(tile: Tile, targets: BattleUnit[]) {
 type Hit = ReturnType<typeof hitResult>;
 
 function totalDamage(attack: Hit) {
-  return attack.damage + (attack.secondDamage ?? 0) + (attack.fireDamage ?? 0) - (attack.burn ?? 0);
+  return attack.damage + (attack.secondDamage ?? 0) + (attack.addedDamage ?? 0) + (attack.secondAddedDamage ?? 0) - (attack.burn ?? 0);
 }
 
 function priority(a: Hit, b: Hit) {
@@ -233,6 +233,7 @@ export function nextEnemyAction(state: BattleState): BattleState {
     const target = moved.units.find(u => u.id === action.targetId)!;
     const user = moved.units.find(u => u.id === enemy.id)!;
     const impact = skillImpact(user, target, action.shot.effect, target, action.shot.contact);
+    conduct(moved, [impact], user, action.shot.element === "lightning");
     result = dealDamage(moved, enemy.id, target.id, impact, action.shot);
   } else if ("target" in action && action.target) {
     result = beginChannel(moved, enemy.id, action.skillId, action.target);

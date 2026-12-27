@@ -177,7 +177,7 @@ Rejected along the way: a push on the axe (it moved to Shield Bash), and two ear
 | Attack + Defense | Knight | **Guarded Strike** makes one adjacent sword hit, then raises a shield toward the target and ends the turn. Cooldown 1. | Level 10. Fighter needs Attack 33 and Defense 11. Guard needs Defense 16 and Attack 28. |
 | HP + Defense | Sentinel | **Confront** is a Wait choice. Opponents starting beside the Sentinel may leave. Pushes do not trigger it. | Level 10. Guard needs Defense 16 and HP 105. Monk needs HP 155 and Defense 11. |
 | Defense + Resistance | Paladin | **Aegis** protects the caster and optionally one adjacent ally. | Level 10. Guard needs Defense 16 and Resistance 11. Acolyte needs Resistance 16 and Defense 11. |
-| Magic + Defense | Runeknight | **Elemental Shield** reacts to one hit from any direction. | Level 10. Mage needs Magic 33 and Defense 11. Guard needs Defense 16 and Magic 28. |
+| Magic + Defense | Runeknight | **Elemental Shield** answers the first applicable hit from any direction. | Level 10. Mage needs Magic 33 and Defense 11. Guard needs Defense 16 and Magic 28. |
 | Attack + Magic | Battlemage | **Spellstrike** hits a line with Fire. A sword adds a charge and one physical hit. | Level 10. Fighter needs Attack 33 and Magic 28. Mage needs Magic 33 and Attack 28. |
 | Speed + Magic | Trickster | **Ice Illusion** leaves a decoy and ices the next ordinary attack. | Level 10. Scout needs Speed 16 and Magic 28. Mage needs Magic 33 and Speed 11. |
 | Magic + Resistance | Sage | **Dispel** clears harmful effects on allies, helpful effects on enemies and ice illusions. | Level 10. Mage needs Magic 33 and Resistance 11. Acolyte needs Resistance 16 and Magic 28. |
@@ -188,8 +188,24 @@ Variants follow the same requirements. The two-stat focus for a pair meets both 
 Aegis and Elemental Shield use the action with cooldown 1. A Guard starter may still finish with Raise Shield.
 
 - Aegis grants both Defense and Resistance until the caster’s next turn. Use half the sum of the caster’s own Defense and Resistance, rounded halves up. At level 10, 16 and 11 give +14 to each.
-- Elemental Shield stops a ranged hit including its effects. A melee hit still lands and burns the attacker for one normal magic hit, even if the Runeknight falls. Raise Shield applies independently. Only the first hit meets Elemental Shield.
-- An untouched shield becomes one Fire charge at the next own turn. Keep it until the next damaging action. Add one magic hit per damaged unit, once even on doubles. Staff attacks and spells are ranged at any distance. A lance thrust is melee even at range 2.
+
+### Runeknight
+
+Both origins carry a shield and choose Sword (Move 3) or Staff (Move 2). At level 10 Elemental Shield raises Flame. At 16 Rune Mastery adds Ice and Lightning. Each shield covers all sides until the first hit it answers or the start of the next friendly phase. Distance never changes contact. A lance and sword Judgment Strike are melee. Staff hits and spells are ranged magic.
+
+| Shield | Melee | Ranged physical | Ranged magic |
+| --- | --- | --- | --- |
+| Flame | Burn attacker | Nullify damage and effects | Open |
+| Ice | Chill attacker | Open | Chill attacker |
+| Lightning | Open | Strike back and Dazzle | Strike back and Dazzle |
+
+All hits except a nullified shot land normally. Open hits, immunity and non-damaging effects leave the shield up. Resolve each hit separately, including Spellstrike’s Fire followed by its sword. Halve matching elemental damage before dropping the shield, rounding halves up with a minimum of 1. On an imbued sword halve only the matching extra part. Raise Shield remains independent.
+
+Damage back uses one ordinary magic hit even if the defender falls. Fire can Melt and Blind. Lightning can Conduct. An answer never triggers another answer. Attacker immunity prevents the return effect but still spends the shield. Chill and Dazzled from a shield last through the first turn the attacker begins afterwards. They also apply immediately.
+
+An unused shield imbues the next ordinary attack with its element. A new imbue replaces the old one. Skills never benefit or spend it. Sword hits add 100% magic damage, scaling a second addition by Speed. Each staff hit takes the element and gives +50% additive damage for Fire, one chill for Ice or Dazzled for Lightning.
+
+Rune Mastery starts on Fire. Fire adds a quarter of Magic to Defense, rounded half up before defensive bonuses and Sunder. Ice prevents new chill and Pin. Lightning prevents new Silence. None grants nothing. Switching never cures an existing effect. Casting sets the matching rune. Otherwise the unit can choose one when finishing its turn.
 
 ### Summoner
 
@@ -216,7 +232,7 @@ At zero HP, on losing the owner or on failing the leash check, the creature vani
 
 ### Sage and Dispel
 
-Both origins keep a staff and their starting skill. Dispel spends the action with cooldown 1. Aim at a square up to three steps away, including the caster’s square. It can reveal a hidden enemy. An ally loses Silence, Sunder, Pinned and all chill. An enemy loses Fortify, Sanctuary, Aegis, Elemental Shield, Fire charge, an iced weapon and Stealth, including its follow-up benefits. Remove any ice illusion there as well, regardless of side or occupancy.
+Both origins keep a staff and their starting skill. Dispel spends the action with cooldown 1. Aim at a square up to three steps away, including the caster’s square. It can reveal a hidden enemy. An ally loses Silence, Sunder, Pinned and all chill. An enemy loses Fortify, Sanctuary, Aegis, Elemental Shield, weapon imbue, an iced weapon and Stealth, including its follow-up benefits. Remove any ice illusion there as well, regardless of side or occupancy.
 
 At 16, Purify lets Dispel restore half the Sage’s Magic to another standing ally, rounded half up and capped at maximum HP. A hurt ally can be targeted even without an effect to remove. The Sage can clear its own square without healing itself. Mend and healing items also remove harmful effects from the recipient, including a Sage using an item on itself. Revival is unchanged.
 
@@ -238,15 +254,15 @@ An allied Trickster on the mark ices its next ordinary attack until the start of
 | 2 | Frostbound | Cannot move | 200% |
 | 3 | Frozen | Cannot move or act | 250% |
 
-Stacks cap at three. They clear on falling or completing the unit's turn. Skipped turns count at phase end, including for pending spells. Melt consumes all stacks on the first Fire hit that lands, including friendly fire, a Fire charge or Elemental Shield retaliation. A stopped hit leaves them intact.
+Stacks cap at three. They clear on falling or completing the unit's turn. Skipped turns count at phase end, including for pending spells. Melt consumes all stacks on the first Fire hit that lands, including friendly fire, a weapon imbue or Elemental Shield retaliation. A stopped hit leaves them intact.
 
 ## Weapons
 
 In The Proving Ground, Fighters and Guards carry swords, Scouts daggers, Monks fists, and Mages and Acolytes staves. Variants follow their class. Staves target one unit at range 2. Swords, axes, daggers and fists target one at range 1. Choose one weapon before battle and keep it for the fight.
 
-Base Move is 4 for Fighter, Guard, Mage and Acolyte, 5 for Scout and 3 for Monk. Each staff and each shield subtracts 1. Every Guard starter carries a shield throughout promotion. Nobody else carries one. Apply chill and remaining movement after equipment. A staff gives a Scout Trickster Move 4 and a Fighter Battlemage Move 3. Switching away from a staff gives either Mage hybrid Move 4.
+Base Move is 4 for Fighter, Guard, Mage and Acolyte, 5 for Scout and 3 for Monk. Each staff and each shield subtracts 1. Every Guard starter carries a shield throughout promotion. A Mage gains one on becoming a Runeknight. Apply chill and remaining movement after equipment. A staff gives a Scout Trickster Move 4 and a Fighter Battlemage Move 3. Switching away from a staff gives a Mage-born Trickster or Battlemage Move 4.
 
-Sweep and Guarded Strike need a sword, Sunder an axe and Backstab daggers. Shield Bash, Raise Shield and Hold the Line need a shield. All other skills work regardless of gear. With a staff, Flame Cross reaches range 4. Without one, aim at an adjacent orthogonal square. Hit the centre and the squares beyond and beside it, excluding the caster. Friendly fire and ranged spell protection still apply.
+Sweep and Guarded Strike need a sword, Sunder an axe and Backstab daggers. Shield Bash, Raise Shield, Hold the Line and Elemental Shield need a shield. All other skills work regardless of gear. With a staff, Flame Cross reaches range 4. Without one, aim at an adjacent orthogonal square. Hit the centre and the squares beyond and beside it, excluding the caster. Friendly fire and ranged spell protection still apply.
 
 A Battlemage starts with the weapon of its original class and can choose a sword or staff on Prepare. Only a Fighter starter knows Sweep and it needs a sword. Only a Mage starter knows Flame Cross and either weapon allows it. The weapon sets the ordinary attack type and reach.
 
@@ -358,7 +374,7 @@ The eight older battles still run on the old stat lines and are untouched. They 
 
 ## Lightning and creature immunity
 
-Lightning Bolt and Arc are instant ranged spells. They pass through units, hitting friends and foes for 75% of an ordinary magic hit, rounded half up. Each damaged unit becomes Dazzled. An Elemental Shield stops the hit on its holder.
+Lightning Bolt and Arc are instant ranged spells. They pass through units, hitting friends and foes for 75% of an ordinary magic hit, rounded half up. Each damaged unit becomes Dazzled. Lightning Shield halves the hit and answers it.
 
 - Dazzled restricts aimed attacks, skills and items to orthogonal neighbours. Legal self targets and centred actions remain available. Lines reach one square, Flame Cross uses its short form and other areas retain their shape. Movement and channels already in progress continue normally.
 - Dazzled starts at one turn. Repeat applications do not stack. Ice hits set the count to two, even without adding chill. Each completed turn subtracts one.

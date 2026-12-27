@@ -163,7 +163,7 @@ export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, ins
   }
   tokenBody(ctx, unit, finished, inspected);
   iceMarks(ctx, unit);
-  if (unit.sanctuary || unit.fortifyBonus || unit.aegis || unit.elementalShield || unit.fireCharge) {
+  if (unit.sanctuary || unit.fortifyBonus || unit.aegis || unit.elementalShield || unit.imbue) {
     protectionMarks(ctx, unit);
   }
   if (unit.sunderedUntil) {

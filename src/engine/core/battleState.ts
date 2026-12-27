@@ -1,3 +1,4 @@
+import type { Element } from "./creatures";
 import { checkVigils } from "./paladin";
 import { committedGroup, groupId } from "./creatures";
 import { exactStat, growingStats, growthStep, stepUnits, validFocus, type Focus, type Stat } from "./focus";
@@ -56,8 +57,11 @@ export type BattleUnit = {
   aegisSources?: Record<string, number>;
   judgment?: number;
   vigil?: string;
-  elementalShield?: boolean;
-  fireCharge?: boolean;
+  elementalShield?: Element;
+  imbue?: Element;
+  rune?: Element | "none";
+  priorRune?: BattleUnit["rune"];
+  shieldChill?: number;
   sanctuary?: number;
   fortifyBonus?: number;
   castFortify?: boolean;
@@ -88,7 +92,14 @@ export type BattleUnit = {
 export type ImpactExtras = {
   immune?: true;
   immuneIce?: true;
-  immuneFire?: true;
+  immuneBonus?: true;
+  imbue?: Element;
+  imbuedStaff?: true;
+  answered?: Element;
+  halved?: Element;
+  chilledBack?: true;
+  dazzledBack?: true;
+  immuneBack?: true;
   dazzles?: true;
   blinds?: true;
   burnBlinds?: true;
@@ -102,7 +113,8 @@ export type ImpactExtras = {
   burnHeld?: true;
   stopped?: boolean;
   burn?: number;
-  fireDamage?: number;
+  addedDamage?: number;
+  secondAddedDamage?: number;
   iceDamage?: number;
   secondIceDamage?: number;
   chillHits?: number;
@@ -360,7 +372,7 @@ export function endPhase(state: BattleState): BattleState {
       if (turns > 0) cooldowns[id] = turns - 1;
     }
     return { ...unit, cooldowns, hasActed: false, hasMoved: false, hasAttacked: false, movedFrom: null,
-      facingBeforeMove: undefined };
+      facingBeforeMove: undefined, priorRune: undefined };
   });
   return advanceChannels(startStatuses({
     ...state, beforeWaitTick: undefined,

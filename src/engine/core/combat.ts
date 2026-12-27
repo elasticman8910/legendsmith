@@ -1,3 +1,4 @@
+import { canChooseRune } from "./runes";
 import { applyConduct, conduct, reach } from "./elements";
 import { credit } from "./paladin";
 import { holdsFast, markAttacker, primeEdge, withoutGuard } from "./treeCombat";
@@ -87,7 +88,7 @@ export function previewAttack(state: BattleState, attackerId: string, aimedId: s
     ? orderedImpacts(attacker, inLine(state, attacker, option.aimed),
         (source, target) => hitResult(source, target, state.rules.second_hit))
     : [hitResult(attackSource(state, attacker), option.hit, state.rules.second_hit, option.aimed)];
-  if ((attacker.creature ?? attacker.form)?.element === "lightning") conduct(state, hits);
+  conduct(state, hits, attacker, (attacker.creature ?? attacker.form)?.element === "lightning" || attacker.imbue === "lightning");
   const primary = hits.find(h => h.hit === option.hit)!;
   return { ...primary, ...(hits.length > 1 && { hits }), friendly: hits.some(h => h.friendly) };
 }
@@ -109,7 +110,7 @@ export function attackUnitById(state: BattleState, attackerId: string, aimedId: 
       if (damage === undefined) continue;
       const hit = next.units.find(u => u.id === result.hit.id)!;
       const extra = second ? {} : extras(result);
-      const remaining = hit.hp - damage - (extra.fireDamage ?? 0);
+      const remaining = hit.hp - damage - (extra.addedDamage ?? 0);
       const held = holdsFast(hit, remaining);
       if (!held) delete extra.holdFast;
       else extra.holdFast = true;
@@ -129,7 +130,7 @@ export function damagedUnit(state: BattleState, hit: BattleUnit, hp: number): Ba
   return { ...hit, hp, downCount, downed, defeated: hp === 0 && !downed };
 }
 
-// Consume a ward on contact, including a stopped shot. Resolve retaliation before checking goals.
+// Consume only a shield that answered this impact. Resolve retaliation before checking goals.
 export function struckUnit(state: BattleState, impact: Impact, source: string) {
   const next = damagedUnit(state, impact.hit, impact.targetHpAfter);
   if (impact.immune) return next;
@@ -138,22 +139,23 @@ export function struckUnit(state: BattleState, impact: Impact, source: string) {
   if (impact.extendsDazzle) next.dazzled = 2;
   markAttacker(next, source);
   if (impact.holdFast) next.holdFastUsed = true;
-  if (impact.melt) delete next.chill;
+  if (impact.melt) { delete next.chill; delete next.shieldChill; }
   if (impact.chillHits) next.chill = Math.min(3, (next.chill ?? 0) + impact.chillHits);
-  if (next.elementalShield) delete next.elementalShield;
+  if (impact.answered) delete next.elementalShield;
   return next;
 }
 
 export function afterImpacts(state: BattleState, attackerId: string, impacts: Impact[]) {
   state = applyConduct(state, impacts);
   const burn = impacts.reduce((sum, hit) => sum + (hit.burn ?? 0), 0);
-  const spent = impacts.some(hit => hit.fireDamage || hit.immuneFire);
+  const spent = impacts.some(hit => hit.imbue && (!hit.stopped || hit.secondDamage));
+  const chilled = impacts.some(h => h.chilledBack);
   for (const impact of impacts) {
     for (const { source, amount } of impact.prevented ?? []) {
       state = { ...state, units: state.units.map(u => u.id === source ? credit(u, amount) : u) };
     }
   }
-  if (!burn && !spent) return state;
+  if (!burn && !spent && !chilled) return state;
   const units = state.units.map(unit => {
     if (unit.id !== attackerId) return unit;
     let hp = unit.hp;
@@ -164,9 +166,17 @@ export function afterImpacts(state: BattleState, attackerId: string, impacts: Im
     }
     const next = burn ? damagedUnit(state, unit, Math.max(0, hp)) : { ...unit };
     if (held) next.holdFastUsed = true;
-    if (burn) delete next.chill;
-    if (impacts.some(h => h.burnBlinds)) next.blinded = true;
-    if (spent) delete next.fireCharge;
+    const ownTurn = state.phase === unit.faction && !unit.hasActed;
+    for (const hit of impacts) {
+      if (hit.burnMelt) { delete next.chill; delete next.shieldChill; }
+      if (hit.burnBlinds) next.blinded = true;
+      if (hit.chilledBack && (next.chill ?? 0) < 3) {
+        next.chill = (next.chill ?? 0) + 1;
+        if (ownTurn) next.shieldChill = (next.shieldChill ?? 0) + 1;
+      }
+      if (hit.dazzledBack) next.dazzled = ownTurn || next.dazzled === 2 ? 2 : 1;
+    }
+    if (spent) delete next.imbue;
     return next;
   });
   return { ...state, units };
@@ -191,7 +201,7 @@ function applyHit(state: BattleState, attackerId: string, aimedId: string,
   const { damage, targetHpAfter, hit } = preview;
   let updated = struckUnit(state, preview, attackerId);
   if (skill?.break_guard) updated = withoutGuard(updated);
-  if (skill?.pin && targetHpAfter) updated.pinned = true;
+  if (skill?.pin && targetHpAfter && hit.rune !== "ice") updated.pinned = true;
   if (!preview.stopped && skill?.sunder) updated.sunderedUntil = state.phase;
   const push = !preview.stopped && skill?.push && targetHpAfter > 0
     ? pushPlan(state, state.units.find(u => u.id === attackerId)!, hit) : null;
@@ -226,8 +236,9 @@ function applyHit(state: BattleState, attackerId: string, aimedId: string,
 // Attacks, skills and items share the same action slot, commitment and movement rules.
 export function spendAction(state: BattleState, attackerId: string, aim: Tile, action?: Skill | Item, resolve = true): BattleState {
   const attacker = state.units.find(unit => unit.id === attackerId)!;
-  const keepsWait = (action?.effect.type === "fortify" && !action.effect.stat)
-    || action?.effect.type === "aegis" || action?.effect.type === "elemental_shield";
+  const keepsWait = action?.effect.type === "elemental_shield"
+    ? attacker.skills.some(s => s.end_turn)
+    : canChooseRune(attacker) || (action?.effect.type === "fortify" && !action.effect.stat) || action?.effect.type === "aegis";
   const guard = action && "guard" in action && action.guard;
   const finished = !keepsWait && (!!guard || attacker.hasMoved || state.rules.action_order === "move_then_attack");
   const cooldowns = action && "cooldown" in action && action.cooldown !== undefined

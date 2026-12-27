@@ -172,14 +172,14 @@ test("a surrounded or hidden target is unavailable, a blocked approach uses the 
   expect(pathTargets(s, user, spell)).not.toContainEqual(tile(8, 4));
 });
 
-test("the Fire consumes Elemental Shield, then the sword strikes without retaliation", () => {
+test("Flame Shield halves the Fire, then answers the sword", () => {
   const { user, target, preview } = lab();
-  target.elementalShield = true;
+  target.elementalShield = "fire";
   const p = preview()!;
-  expect(p.hits[0]).toMatchObject({ damage: 0, stopped: true, secondDamage: 23 });
+  expect(p.hits[0]).toMatchObject({ damage: 9, halved: "fire", secondDamage: 23 });
   expect(get(p.result, target.id).elementalShield).toBeUndefined();
-  expect(get(p.result, target.id).hp).toBe(target.hp - 23);
-  expect(get(p.result, user.id).hp).toBe(user.hp);
+  expect(get(p.result, target.id).hp).toBe(target.hp - 32);
+  expect(get(p.result, user.id).hp).toBeLessThan(user.hp);
 });
 
 test("after a move, lethal Fire still lands the caster but skips the sword", () => {

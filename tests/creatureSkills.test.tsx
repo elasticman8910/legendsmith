@@ -100,7 +100,7 @@ test.each([
   expect(get(cast.result, owner.id).hp).toBe(35);
 });
 
-test.each(["fire", "ice"] as const)("%s is stopped by Elemental Shield and uses live Magic", element => {
+test.each(["fire", "ice"] as const)("%s against Flame Shield and uses live Magic", element => {
   const { s, body, owner } = ready(element);
   const aim = element === "fire" ? body : at(6);
   owner.stats.magic = 50;
@@ -108,11 +108,11 @@ test.each(["fire", "ice"] as const)("%s is stopped by Elemental Shield and uses 
   const preview = () => previewArea(s, body.id, body.skills[0].id, aim);
   expect(preview()!.hits[0].damage).toBe(element === "fire" ? 40 : 30);
   const target = get(s, enemy);
-  target.elementalShield = true;
+  target.elementalShield = "fire";
   const after = get(preview()!.result, enemy);
-  expect(after.hp).toBe(target.hp);
-  expect(after.chill).toBeUndefined();
-  expect(after.elementalShield).toBeUndefined();
+  expect(after.hp).toBe(target.hp - (element === "fire" ? 20 : 30));
+  expect(after.chill).toBe(element === "fire" ? undefined : 1);
+  expect(after.elementalShield).toBe("fire");
   body.chill = 3;
   expect(preview()).toBeNull();
 });

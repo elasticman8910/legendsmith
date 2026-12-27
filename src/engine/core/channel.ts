@@ -150,7 +150,7 @@ export function finishUnitTurn(state: BattleState, id: string): BattleState {
       ? { ...u, dazzled: u.dazzled === 2 ? 1 as const : undefined, blinded: undefined } : u) };
   }
   if (unit.chill || unit.pinned || unit.marks) {
-    state = { ...state, units: state.units.map(u => u.id === id ? { ...u, chill: undefined, pinned: undefined, marks: undefined } : u) };
+    state = { ...state, units: state.units.map(u => u.id === id ? { ...u, chill: u.shieldChill, shieldChill: undefined, pinned: undefined, marks: undefined } : u) };
   }
   // Explicit waits already set hasActed. End turn must also finish each body in order.
   const owner = ownerOf(state, unit)!;

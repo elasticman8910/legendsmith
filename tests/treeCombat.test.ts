@@ -43,15 +43,15 @@ test("Retaliate marks an attacker until the Knight finishes, including Wait undo
   expect(unit(endPhase(allies), knight.id).marks).toBeUndefined();
 });
 
-test("Skill hits, area hits and even stopped spells mark their sources", () => {
+test("Skill hits, area hits and even halved spells mark their sources", () => {
   const {s, knight, guard, arch} = setup();
   s.phase = "enemy";
   const bash = previewSkillById(s, guard.id, "guard_bash", knight.id)!;
   expect(unit(bash.result, knight.id).marks).toEqual([guard.id]);
   for (const shield of [false,true]) {
-    if (shield) knight.elementalShield = true;
+    if (shield) knight.elementalShield = "fire";
     const after = unit(previewArea(s,arch.id,"flame_cross",knight)!.result, knight.id);
-    expect(after.hp === knight.hp).toBe(shield);
+    expect(after.hp).toBe(knight.hp - Math.round((arch.stats.magic - knight.stats.resistance)/(shield ? 2 : 1)));
     expect(after.marks).toEqual([arch.id]);
   }
 });
@@ -110,7 +110,7 @@ test("Shieldbreaker strips only physical protections and triggers a melee burn",
   const kept = {sanctuary:8, recovery:0.2, stealth:{hidden:false,bonus:0.5}, chill:1, sunderedUntil:"ally"};
   Object.assign(foe, kept);
   const expected = hitResult(knight, foe).damage;
-  Object.assign(foe, ...cases.map(([,fields]) => fields), {elementalShield:true});
+  Object.assign(foe, ...cases.map(([,fields]) => fields), {elementalShield:"fire"});
   const preview = previewSkillById(s,knight.id,"shieldbreaker",foe.id)!;
   expect(preview.damage).toBe(expected);
   expect(gearReason(skillsById.get("shieldbreaker")!)).toBe("Needs the sword");
@@ -153,7 +153,7 @@ test("Hold Fast works on a lethal area spell or friendly Sweep and on reflected 
     expect(preview.hits.find(h => h.hit.id === sentinel.id)).toMatchObject({holdFast:true,targetHpAfter:1});
     expect(unit(preview.result,sentinel.id)).toMatchObject({hp:1,holdFastUsed:true});
   }
-  foe.elementalShield = true;
+  foe.elementalShield = "fire";
   const burn = previewSkillById(s,sentinel.id,"pin",foe.id)!;
   expect(unit(burn.result,sentinel.id)).toMatchObject({hp:1,holdFastUsed:true});
 });

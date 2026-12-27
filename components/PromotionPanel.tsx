@@ -70,6 +70,8 @@ export function WeaponPanel({ weapon, equipment, options, equip, hybrid }: {
       </div>
       <p aria-live="polite">{hybrid === "trickster" ? weapon.contact === "melee"
         ? "Iced daggers add half a magic hit" : "Iced staff adds 1 Chill per hit"
+        : hybrid === "runeknight" ? weapon.contact === "melee"
+        ? "Physical · range 1" : "Magic · range 2"
         : hybrid ? weapon.contact === "melee"
         ? "Spellstrike charges and strikes" : "Spellstrike casts a line of Fire" : weapon.note}{penalty(weapon)}</p>
     </>}

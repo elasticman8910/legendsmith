@@ -11,10 +11,10 @@ import { goals } from "./battleGoals";
 import { latestEvent } from "./latestEvent";
 import { AttackPanel } from "./AttackPanel";
 import { ShieldAim, ShieldChoice } from "./Shield";
-import { raiseShield } from "../src/engine/core/shield";
+import { chooseRune, raiseShield } from "../src/engine/core/shield";
 import { summarizeBattle, type BattleSummary as Summary } from "../src/translate/battleSummary";
 import BattleSummary from "./BattleSummary";
-import { allyDoubleTap, DOUBLE_TAP_MS, isDoubleTap, shieldTap } from "./gridTap";
+import { autoRuneChoice, allyDoubleTap, DOUBLE_TAP_MS, isDoubleTap, shieldTap } from "./gridTap";
 import { useRef, useState } from "react";
 import { attackDestination } from "../src/engine/core/boardReach";
 import { useEnemyTurn } from "./useEnemyTurn";
@@ -75,7 +75,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
       }
     }
     setState(next);
-    setFocus(focus);
+    setFocus(focus ?? autoRuneChoice(state, next));
   }
   function updateAction(next: ReturnType<typeof actionTap | typeof attackTap>) {
     previousTap.current = next.previousTap;
@@ -105,6 +105,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   const result = state?.outcome ? summarizeBattle(state) : null;
   const dead = state && keyDeath(state);
   const options = state && selected ? attackOptions(state, selected.id) : [];
+  const rune = focus?.kind === "shield" ? focus.rune : undefined;
   const hold = focus?.kind === "shield" && focus.hold;
   const direction = focus?.kind === "shield" ? focus.facing : null;
   const aiming = !!direction || approach || !!area || !!actionId || focus?.kind === "attack" || focus?.kind === "shortcut";
@@ -141,7 +142,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
     if (focus?.kind === "wait") return setFocus(null);
     const tap = { column, row, time };
     if (direction && selected) {
-      const next = shieldTap(state, selected, direction, previousTap.current, tap, hold);
+      const next = shieldTap(state, selected, direction, previousTap.current, tap, hold, rune);
       previousTap.current = next?.previousTap ?? null;
       if (next) {
         setState(next.state);
@@ -284,7 +285,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                   <div className="actions">
                     <button className={cast?.friendly || preview?.friendly || actionPreview?.friendly ? "caution" : "primary"} disabled={!direction && !summon && !dispel && !cast && !preview && !actionPreview}
                       onClick={() => action ? updateAction(confirmAction(state, action))
-                        : apply(direction ? raiseShield(state, direction, state.selectedUnitId, hold) : attackUnit(state, focused!.id))}>
+                        : apply(direction ? raiseShield(chooseRune(state, rune), direction, state.selectedUnitId, hold) : attackUnit(state, focused!.id))}>
                       <Icon name="confirm" />Confirm
                     </button>
                     <button onClick={() => action ? updateAction(cancelAction(state, action)) : setFocus(null)}>
@@ -304,8 +305,8 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
           </section>
         )}
         {focus?.kind === "wait" && selected && state && (
-          <ShieldChoice unit={selected} wait={() => apply(waitUnit(state))} cancel={() => setFocus(null)}
-            aim={hold => setFocus({ kind: "shield", hold, id: selected.id, facing: selected.facing })} />
+          <ShieldChoice unit={selected} wait={choice => apply(waitUnit(chooseRune(state, choice)))} cancel={() => setFocus(null)}
+            aim={(hold, rune) => setFocus({ kind: "shield", hold, rune, id: selected.id, facing: selected.facing })} />
         )}
         {sheet && state && selected && (
           <ActionSheet apply={apply} user={selected} state={state} items={focus.kind === "items"} setFocus={setFocus} />

@@ -204,12 +204,12 @@ function gearBlocked() {
 test.each([false,true])("Elemental Shield reacts to Judgment contact (staff %s)", staff => {
   const {s,pa,foe} = lab(staff);
   pa.judgment=23;
-  foe.elementalShield=true;
+  foe.elementalShield="fire";
   const next = useSkill(s,"judgment_strike",foe.id);
   expect(get(next,pa).judgment).toBe(0);
-  expect(get(next,foe).elementalShield).toBeUndefined();
+  expect(get(next,foe).elementalShield).toBe(staff ? "fire" : undefined);
   expect(get(next,pa).hp < pa.hp).toBe(!staff);
-  expect(get(next,foe).hp < foe.hp).toBe(!staff);
+  expect(get(next,foe).hp).toBeLessThan(foe.hp);
   expect(latestEvent(next)).toContain("Judgment Strike");
 });
 

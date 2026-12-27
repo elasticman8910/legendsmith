@@ -72,14 +72,14 @@ test.each([false,true])("charge uses only the marks present before casting, prim
   expect(sheet(next)).toContain("Arcane Edge · next weapon hit +25%");
 });
 
-test("staff Spellstrike marks only weapon, even stopped, then a stopped staff attack primes spell", () => {
+test("staff Spellstrike marks only weapon, even halved, then a staff attack primes spell", () => {
   const s = lab("mage");
-  Object.assign(byId(s,foe), {elementalShield:true,exactSpeed:20});
+  Object.assign(byId(s,foe), {elementalShield:"fire",exactSpeed:20});
   const cast = previewArea(s,"mage","spellstrike",at(4,4))!;
-  expect(cast.hits[0]).toMatchObject({stopped:true,damage:0});
+  expect(cast.hits[0]).toMatchObject({halved:"fire",damage:Math.round((actor(s).stats.magic-byId(s,foe).stats.resistance)/2)});
   const next = round(cast.result,"mage");
   expect(actor(next).edge).toEqual({weapon:.25});
-  byId(next,foe).elementalShield = true;
+  byId(next,foe).elementalShield = "fire";
   expect(byId(attackUnit(next,foe),"mage").edge).toEqual({spell:.25});
 });
 

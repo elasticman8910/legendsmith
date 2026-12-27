@@ -29,7 +29,8 @@ for (const [id,variant,path,partner,weapon,skills] of paths) {
     expect(eligiblePromotions({ promotions },10,focus,base)).toEqual(promotions);
     const plain = fieldLineup(base,4,team,10,focus);
     const promoted = fieldLineup(base,4,team,10,focus,promotions);
-    expect(promoted.units.map(u => u.stats)).toEqual(plain.units.map(u => u.stats));
+    expect(promoted.units.map(u => u.stats)).toEqual(plain.units.map((u,i) =>
+      path === "runeknight" && weapon === "staff" && i < 2 ? {...u.stats,move:2} : u.stats));
     expect(promoted.units.slice(2)).toEqual(plain.units.slice(2));
     for (const member of promoted.units.slice(0,2)) {
       expect(member.promotedLetters).toBe(path === "paladin" ? "PA" : "RK");

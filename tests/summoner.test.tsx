@@ -136,17 +136,18 @@ test("a creature copies only permanent defenses but reads live Magic and Melts o
   expect(sheet).toContain("Mag <b>40</b>");
 });
 
-test("Ice adds no stacks, a ranged ward stops Fire without melting, friendly fire follows battle rules", () => {
+test("Ice adds no stacks, Flame Shield halves Fire after Melt, friendly fire follows battle rules", () => {
   const ice = cast("ice"), id = creatures(ice,"mage")[0].id;
   expect(get(attackUnitById(ice,id,enemy),enemy).chill).toBeUndefined();
   expect(previewAttack(ice,id,"mage")).toMatchObject({ friendly: true, damage: 23 });
   const safe = { ...ice, rules: { ...ice.rules, friendly_fire: false } };
   expect(previewAttack(safe,id,"mage")).toBeNull();
   const fire = cast();
-  Object.assign(get(fire,enemy), { elementalShield: true, chill: 2 });
+  Object.assign(get(fire,enemy), { elementalShield: "fire", chill: 2 });
   const result = attackUnitById(fire,creatures(fire,"mage")[0].id,enemy);
-  expect(get(result,enemy)).toMatchObject({ hp: get(fire,enemy).hp, chill: 2 });
-  expect(get(result,enemy).elementalShield).toBeUndefined();
+  expect(get(result,enemy).hp).toBe(get(fire,enemy).hp - (get(fire,"mage").stats.magic - get(fire,enemy).stats.resistance));
+  expect(get(result,enemy).chill).toBeUndefined();
+  expect(get(result,enemy).elementalShield).toBe("fire");
 });
 
 test("allies can Mend and use a Tonic on the creature, which cannot use items itself", () => {
