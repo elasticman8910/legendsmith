@@ -33,7 +33,7 @@ export function revive(unit: BattleUnit, hp: number): BattleUnit {
     movedFrom: null, facingBeforeMove: undefined, ...(unit.castFortify && { castFortify: undefined }) };
 }
 
-function restored(unit: BattleUnit, percent: number) {
+export function restored(unit: BattleUnit, percent: number) {
   return Math.min(unit.maxHp - unit.hp, Math.max(1, Math.round(unit.maxHp * percent / 100)));
 }
 

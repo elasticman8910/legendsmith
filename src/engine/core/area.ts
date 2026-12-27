@@ -15,6 +15,7 @@ import { resolveBattle } from "./resolution";
 import type { Skill } from "../../translate/skillRegistry";
 import { isInBattle, type BattleState, type BattleUnit, type CastEvent, type Tile } from "./battleState";
 import { pathPlan, ray, type PathPlan } from "./spellstrike";
+import { splitHits } from "./lifelink";
 import { extras, hitResult, orderedImpacts, type Impact } from "./impact";
 import { damagedUnit, attackSource, struckUnit, afterImpacts, distance, skillImpact, spendAction } from "./combat";
 import { GRID } from "./placeUnits";
@@ -149,6 +150,7 @@ export function areaHits(state: BattleState, user: BattleUnit, skill: Skill, cen
     }
     return hit;
   });
+  splitHits(state, user, hits);
   for (const hit of hits) wardStatuses(hit);
   conduct(state, hits, user, skill.element === "lightning");
   return hits;
@@ -249,12 +251,17 @@ function charge(state: BattleState, user: BattleUnit, plan: PathPlan, updates: M
   const target = plan.target && updates.get(plan.target.id);
   if (!target || !isInBattle(target)) return;
   const sword = hitResult(moved, target, false);
+  const fire = hits.find(h => h.hit.id === target.id)!;
+  const share = fire.shared;
+  const owner = share && state.units.find(u => u.id === share.id);
+  if (!share || (owner && owner.hp > share.damage)) splitHits(state, moved, [sword]);
   const next = struckUnit(state, sword, user.id);
   updates.set(target.id, next);
   event.hits.push({ ...extras(sword), sword: true, targetId: target.id, damage: sword.damage,
     targetHpAfter: next.hp, defeated: next.defeated,
     ...(target.downCount !== next.downCount && { downCount: next.downCount }) });
-  const fire = hits.find(h => h.hit.id === target.id)!;
+  if (sword.shared) fire.shared = { ...sword.shared, damage: fire.shared?.damage ?? 0, second: sword.shared.damage };
+  if (sword.sharedBack) fire.sharedBack = sword.sharedBack;
   // A shield left up after the Fire can answer the sword from its landing square.
   if (sword.answered) {
     fire.answered = sword.answered;

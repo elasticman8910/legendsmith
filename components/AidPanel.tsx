@@ -1,0 +1,26 @@
+import type { previewAid } from "../src/engine/core/support";
+import { BurnRow, HitList, HitRow } from "./AreaHits";
+
+export function AidPanel({ preview }: { preview: NonNullable<ReturnType<typeof previewAid>> }) {
+  const { support, skill, user, hit } = preview;
+  const { release, cost, speed, restored, cooldowns } = support;
+  const rule = preview.result.rules.defeat_rule;
+  return <div className={`attack-preview single-preview skill-preview ${preview.friendly ? "warning" : "help"}`} aria-live="polite">
+    <b>{skill.name}{user !== hit && " · " + hit.name}</b>
+    {skill.effect.type === "lifelink" && <div>You take half their damage. They heal for half the damage you take.</div>}
+    {cost && <div>Costs {cost} HP · {user.hp} → {user.hp - cost}</div>}
+    {restored?.map(({ unit, after, cleared }) => <div key={unit.id}>
+      {unit !== user && <HitRow preview={{ hit: unit, damage: 0, targetHpAfter: after }} rule={rule} />}
+      {!!cleared.length && <div>{unit === user ? "You · " : ""}Clears: {cleared.join(", ")}</div>}
+    </div>)}
+    {speed && <div>Speed {hit.stats.speed} → {speed}</div>}
+    {cooldowns?.map(c => <div key={c.name}>{c.name} · {c.before || "Next turn"} → {c.after || "Ready"}</div>)}
+    {release === null && <div>Out of range · fizzles</div>}
+    {release && <>
+      <b>Lands now · {release.skill.name}</b>
+      {release.friendly && <strong>Hits your allies</strong>}
+      <HitList hits={release.hits} rule={rule} />
+      <BurnRow hits={release.hits} user={hit} rule={rule} />
+    </>}
+  </div>;
+}

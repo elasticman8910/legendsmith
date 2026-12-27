@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.30",
+  "schema_version": "1.31",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -455,6 +455,40 @@
       "contact": "melee", "cooldown": 2, "drain": 0.5,
       "effect": {"type": "damage", "bonus": 0},
       "presentation": {"pose": "strike", "effects": [{"type": "burst", "color": "steel"}]}
+    },
+    {
+      "id": "lifelink", "name": "Lifelink", "range": 2,
+      "description": "Link an ally within 2 · you take half its damage · it heals for half the damage you take",
+      "effect": {"type": "lifelink"}, "cooldown": 1,
+      "presentation": {"pose": "cast", "effects": [{"type": "pulse", "color": "gold", "on": "target"}]}
+    },
+    {
+      "id": "wellspring", "name": "Wellspring", "range": 0,
+      "description": "Regains HP each turn, based on its Resistance.",
+      "effect": {"type": "wellspring", "fraction": 0.5}
+    },
+    {
+      "id": "sacrifice", "name": "Sacrifice", "range": 0,
+      "description": "Spend 20% of max HP · adjacent allies heal that much · cleanses you and them",
+      "effect": {"type": "sacrifice", "cost": 0.2}, "cooldown": 2,
+      "presentation": {"pose": "cast", "effects": [{"type": "pulse", "color": "heal", "on": "group"}]}
+    },
+    {
+      "id": "haste", "name": "Haste", "range": 2,
+      "description": "An ally within 2 gains half your Speed until your next turn",
+      "effect": {"type": "haste", "fraction": 0.5}, "cooldown": 1,
+      "presentation": {"pose": "cast", "effects": [{"type": "pulse", "color": "arcane", "on": "target"}]}
+    },
+    {
+      "id": "quickening", "name": "Quickening", "range": 0,
+      "description": "Allies that start the turn beside it get +1 Move.",
+      "effect": {"type": "quickening", "amount": 1}
+    },
+    {
+      "id": "time_slip", "name": "Time Slip", "range": 3,
+      "description": "An ally within 3: cooldowns drop by 1 and its countdown lands now",
+      "effect": {"type": "time_slip"}, "cooldown": 2,
+      "presentation": {"pose": "cast", "effects": [{"type": "pulse", "color": "arcane", "on": "target"}]}
     }
   ]
 }

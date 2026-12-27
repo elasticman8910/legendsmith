@@ -61,7 +61,7 @@ export function eventClip(before: BattleState, after: BattleState, event: Event)
     const skill = user.skills.find(s => s.effect.type === event.type);
     return { user, event, presentation: lookup(skill?.id), centre: event.square, tiles: [event.square] };
   }
-  if (event.type !== "cast" && event.type !== "attack" && event.type !== "heal" &&
+  if (event.type !== "aid" && event.type !== "cast" && event.type !== "attack" && event.type !== "heal" &&
       event.type !== "revive" && event.type !== "item" && event.type !== "recovered") return null;
   if (event.type === "attack" && !event.skill) return null;
   const id = event.type === "cast" ? event.casterId : event.type === "attack" ? event.attackerId : event.unitId;

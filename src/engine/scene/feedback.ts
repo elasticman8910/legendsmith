@@ -87,6 +87,12 @@ export function feedbackSince(previous: BattleState, state: BattleState,
         const unit = state.units.find(u => u.id === hit.targetId)!;
         if (hit.healed) pops.push({ unit, amount: hit.healed, delay: 0 });
         if (!hit.immune && !hit.cleansed && !hit.statusOnly) pops.push({ unit, amount: -hit.damage, delay: 0 });
+        for (const share of [hit.shared, hit.sharedBack]) {
+          if (!share) continue;
+          const owner = state.units.find(u => u.id === share.id)!;
+          if (share.damage) pops.push({ unit: owner, amount: -share.damage, delay: 0 });
+          if ("second" in share && share.second) pops.push({ unit: owner, amount: -share.second, delay: 250 });
+        }
         if (hit.burn) {
           const id = event.type === "attack" ? event.attackerId : event.casterId;
           pops.push({ unit: state.units.find(u => u.id === id)!, amount: -hit.burn, delay: 0 });
@@ -99,10 +105,15 @@ export function feedbackSince(previous: BattleState, state: BattleState,
           pops.push({ unit, amount: -hit.secondDamage, delay: 250 });
         }
       }
+    } else if (event.type === "aid" && event.targetId === event.unitId) {
+      for (const unit of state.units) {
+        const old = previous.units.find(u => u.id === unit.id)!;
+        if (unit.hp !== old.hp) pops.push({ unit, amount: unit.hp - old.hp, delay: 0 });
+      }
     } else if ((event.type === "devotion" || event.type === "dispel") && event.targetId && event.healed) {
       const unit = state.units.find(u => u.id === event.targetId)!;
       pops.push({ unit, amount: event.healed, delay: 0 });
-    } else if (event.type === "recovered" || event.type === "tether") {
+    } else if (event.type === "recovered" || event.type === "tether" || event.type === "wellspring") {
       const unit = state.units.find(u => u.id === event.unitId)!;
       pops.push({ unit, amount: event.healed, delay: 0 });
     } else if (event.type === "heal" || event.type === "item" || event.type === "revive") {

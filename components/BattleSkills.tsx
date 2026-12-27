@@ -1,3 +1,4 @@
+import { AidPanel } from "./AidPanel";
 import { breaks } from "../src/engine/core/treeCombat";
 import { useState } from "react";
 import type { ActionFocus } from "./actionTap";
@@ -57,7 +58,7 @@ export function ActionSheet({ state, user, items, setFocus, apply }: Pick<ListPr
       const centre = skill.range === 0 ? { column: user.column, row: user.row } : null;
       return setFocus({ kind: "area", id: null, actionId, centre });
     }
-    const self = skill && ["ice_illusion", "fortify", "recovery", "stealth"].includes(skill.effect.type);
+    const self = skill && ["sacrifice", "ice_illusion", "fortify", "recovery", "stealth"].includes(skill.effect.type);
     setFocus({ kind: "skill", id: self ? user.id : null, actionId });
   }
   const List = items ? ItemList : SkillList;
@@ -144,6 +145,7 @@ type SkillPanelProps = {
 export function SkillPanel(props: SkillPanelProps) {
   if (!props.preview) return <SkillDetails {...props} />;
   const { preview } = props;
+  if ("support" in preview) return <AidPanel preview={preview} />;
   const cost = "reckless" in preview.skill ? strikeCost(preview.skill, props.user) : 0;
   const after = preview.result.units.find(u => u.id === props.user.id)!;
   const condemn = "condemn" in preview.skill && preview.skill.condemn;

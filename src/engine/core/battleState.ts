@@ -55,6 +55,9 @@ export type BattleUnit = {
   recovery?: number;
   aegis?: number;
   aegisSources?: Record<string, number>;
+  lifelink?: string;
+  haste?: { base: number; bonus: number };
+  quickening?: number;
   ward?: boolean;
   recklessAgain?: true;
   judgment?: number;
@@ -112,6 +115,8 @@ export type ImpactExtras = {
   cleared?: string[];
   healed?: number;
   statusOnly?: true;
+  shared?: { id: string; name: string; damage: number; second?: number };
+  sharedBack?: { id: string; name: string; damage: number };
   warded?: true;
   wardedBack?: true;
   wardedConduct?: string[];
@@ -166,6 +171,7 @@ export type CastEvent = {
 type BattleEvent =
   | ChannelEvent | StatusEvent | import("./creatures").CreatureEvent
   | { type: "chill_step"; afterIce: boolean; turn: number; unitId: string; gains: { targetId: string; amount: number; warded?: boolean }[] }
+  | { type: "aid"; turn: number; unitId: string; targetId: string; skill: string }
   | { type: "devotion"; turn: number; unitId: string; healed: number; targetId?: string; vigil?: string }
   | { type: "dispel"; turn: number; unitId: string; targetId?: string; square: Tile; removed: string[]; healed?: number }
   | CastEvent

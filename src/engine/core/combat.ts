@@ -1,3 +1,4 @@
+import { splitHits, settleLinks } from "./lifelink";
 import { strikeCost } from "./hybridStrikes";
 import { blockedShot, rubbleAt, damageRubble } from "./rubble";
 import { blocksStatus } from "./statusEffects";
@@ -93,6 +94,7 @@ export function previewAttack(state: BattleState, attackerId: string, aimedId: s
     ? orderedImpacts(attacker, inLine(state, attacker, option.aimed),
         (source, target) => hitResult(source, target, state.rules.second_hit))
     : [hitResult(attackSource(state, attacker), option.hit, state.rules.second_hit, option.aimed)];
+  splitHits(state, attacker, hits);
   conduct(state, hits, attacker, (attacker.creature ?? attacker.form)?.element === "lightning" || attacker.imbue === "lightning");
   const primary = hits.find(h => h.hit === option.hit)!;
   return { ...primary, ...(hits.length > 1 && { hits }), friendly: hits.some(h => h.friendly) };
@@ -116,6 +118,10 @@ export function attackUnitById(state: BattleState, attackerId: string, aimedId: 
       if (damage === undefined) continue;
       const hit = next.units.find(u => u.id === result.hit.id)!;
       const extra = second ? {} : extras(result);
+      if (result.shared) {
+        const { id, name } = result.shared;
+        extra.shared = { id, name, damage: second ? result.shared.second ?? 0 : result.shared.damage };
+      }
       const remaining = hit.hp - damage - (extra.addedDamage ?? 0);
       const held = holdsFast(hit, remaining);
       if (!held) delete extra.holdFast;
@@ -153,7 +159,7 @@ export function struckUnit(state: BattleState, impact: Impact, source: string) {
 }
 
 export function afterImpacts(state: BattleState, attackerId: string, impacts: Impact[]) {
-  state = applyConduct(state, impacts);
+  state = settleLinks(applyConduct(state, impacts), impacts, damagedUnit);
   const burn = impacts.reduce((sum, hit) => sum + (hit.burn ?? 0), 0);
   const spent = impacts.some(hit => hit.imbue);
   const chilled = impacts.some(h => h.chilledBack);
@@ -202,6 +208,7 @@ export function pushPlan(state: BattleState, user: Tile, hit: BattleUnit) {
 export function dealDamage(state: BattleState, attackerId: string, aimedId: string,
   preview: ReturnType<typeof hitResult>, skill?: Skill): BattleState {
   const aim = state.units.find(unit => unit.id === aimedId)!;
+  if (!preview.shared && !preview.sharedBack) splitHits(state, state.units.find(u => u.id === attackerId)!, [preview]);
   let next = applyHit(state, attackerId, aimedId, preview, skill);
   if (skill?.reckless || skill?.drain) {
     const user = next.units.find(u => u.id === attackerId)!;

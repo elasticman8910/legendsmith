@@ -105,7 +105,8 @@ export type Impact = ImpactExtras & {
 
 export function extras(hit: ImpactExtras): ImpactExtras {
   const { burn, addedDamage, secondAddedDamage, melt, burnMelt, iceDamage, secondIceDamage, chillHits } = hit;
-  return { ...reactionFields(hit), ...(hit.warded && { warded: true }), ...(hit.silenced && { silenced: true }), ...(hit.earthDamage !== undefined && {earthDamage:hit.earthDamage}), ...(hit.cleansed && { cleansed: true, healed: hit.healed }), ...(hit.cleared && { cleared: hit.cleared }),
+  return { ...(hit.shared && { shared: hit.shared }), ...(hit.sharedBack && { sharedBack: hit.sharedBack }),
+    ...reactionFields(hit), ...(hit.warded && { warded: true }), ...(hit.silenced && { silenced: true }), ...(hit.earthDamage !== undefined && {earthDamage:hit.earthDamage}), ...(hit.cleansed && { cleansed: true, healed: hit.healed }), ...(hit.cleared && { cleared: hit.cleared }),
     ...(hit.statusOnly && { statusOnly: true }), ...(hit.holdFast && { holdFast: true }), ...(hit.burnHeld && { burnHeld: true }),
     ...(burn && { burn }), ...(addedDamage && { addedDamage }), ...(secondAddedDamage && { secondAddedDamage }),
     ...(melt && { melt }), ...(burnMelt && { burnMelt }), ...(iceDamage && { iceDamage }),
@@ -246,7 +247,8 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
       first.defeats = !first.targetHpAfter;
     }
   }
-  if (!secondHit || first.defeats) return first;
+  const linkedSurvival = target.lifelink && target.hp > Math.ceil(first.damage / 2) + Math.ceil((first.iceDamage ?? first.addedDamage ?? 0) / 2);
+  if (!secondHit || (first.defeats && !linkedSurvival)) return first;
 
   const strength = secondHitStrength(attacker.exactSpeed, target.exactSpeed);
   const difference = magic ? attacker.stats.magic - effectiveResistance(target)

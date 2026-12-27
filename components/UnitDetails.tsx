@@ -27,6 +27,7 @@ export function UnitDetails({ unit, inspecting, phase, actions, state }: Props) 
   const { attack, magic, speed, range } = unit.stats;
   const percent = devotionPercent(unit);
   const showLevel = (unit.level ?? 1) > 1;
+  const peers = state?.units.filter(u => unit.lifelink === u.id || u.lifelink === unit.id);
   const owner = state && unit.creature && ownerOf(state, unit);
   const bodies = state ? creatures(state, unit.id) : [];
   const element = (unit.form ?? unit.creature)?.element;
@@ -41,13 +42,16 @@ export function UnitDetails({ unit, inspecting, phase, actions, state }: Props) 
       </div>
       <div className="unit-stats">
         Atk <b>{attack}</b> · Def <b>{effectiveDefense(unit)}</b> · Mag <b>{owner?.stats.magic ?? magic}</b> · Res <b>{effectiveResistance(unit)}</b><br />
-        Spd <b>{speed}</b> · Move <b>{moveLeft(unit)}</b> · Range <b>{range}</b>{unit.weapon && " · " + unit.weapon.name}
+        Spd <b>{unit.haste ? Math.round(unit.haste.base) + " + " + (speed - Math.round(unit.haste.base)) : speed}</b> · Move <b>{moveLeft(unit)}</b> · Range <b>{range}</b>{unit.weapon && " · " + unit.weapon.name}
       </div>
       {element && <div>Attacks with {elementName} · range {range} · Leash {(unit.form ?? unit.creature)?.leash}</div>}
       {bodies.map(body => <div key={body.id}>{body.name} · HP {body.hp}/{body.maxHp}</div>)}
       {!unit.form && <CarriedItems unit={unit} />}
       {actions && <div className="remaining">{actions}{unit.hasMoved && " · Moved"}</div>}
       <div>{showLevel && inspecting && "Inspecting · "}Facing {unit.facing}</div>
+      {!!peers?.length && <div className="gain">Linked · {peers.map(u => u.name).join(", ")}</div>}
+      {unit.haste && <div className="magic-note">Haste</div>}
+      {unit.quickening && <div className="gain">Quickening · +{unit.quickening} Move</div>}
       {unit.ward && <div className="magic-note">Ward · ready</div>}
       {unit.skills.some(s => s.effect.type === "bloodrage") && <div>Bloodrage +{bloodrage(unit)}%</div>}
       {unit.dazzled && <div className="magic-note">Dazzled · adjacent squares only{unit.dazzled === 2 && " · 2 turns"}</div>}

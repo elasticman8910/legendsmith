@@ -1,3 +1,4 @@
+import { quicken } from "./support";
 import { faceOpponents } from "./facing";
 import { openingSide, type BattleState, type Tile } from "./battleState";
 import type { BattleConfig } from "../../translate/battleConfig";
@@ -85,7 +86,7 @@ export function startBattle(initial: BattleState, formation: Formation, deployme
     return { ...u, column, row };
   });
   const firstMover = formation.ambush ? openingSide(units) : initial.firstMover;
-  return { ...initial, units: faceOpponents(units), firstMover, phase: firstMover, selectedUnitId: null };
+  return quicken({ ...initial, units: faceOpponents(units), firstMover, phase: firstMover, selectedUnitId: null });
 }
 
 export function retryBattle(start: BattleState, deployment?: Deployment) {

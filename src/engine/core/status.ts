@@ -1,5 +1,8 @@
+import { endHaste } from "./purify";
+import { quicken } from "./support";
+import { effectiveResistance } from "./impact";
 import { decayRubble } from "./rubble";
-import { checkVigils, resolveVigils } from "./paladin";
+import { checkVigils, resolveVigils, restored } from "./paladin";
 import { checkBonds, creatures } from "./creatures";
 import { blocksStatus, statusEffects } from "./statusEffects";
 import { isInBattle } from "./resolution";
@@ -13,7 +16,7 @@ export function activeEffects(unit: BattleUnit, disposition: "helpful" | "harmfu
 
 export type StatusEvent =
   | { type: "recovery" | "stealth"; turn: number; unitId: string }
-  | { type: "tether"; turn: number; unitId: string; healed: number }
+  | { type: "tether" | "wellspring"; turn: number; unitId: string; healed: number }
   | { type: "recovered"; turn: number; unitId: string; healed: number }
   | { type: "silenced"; turn: number; unitId: string; sourceId: string; broken?: string }
   | { type: "silence_ended"; turn: number; unitId: string };
@@ -75,7 +78,11 @@ export function clearOnFall(state: BattleState) {
     if (unit.channel) state = endChannel(state, unit.id, "caster_down");
     if (unit.silencePhases) state = clearSilence(state, unit.id);
   }
-  return checkVigils(checkBonds(state));
+  state = checkVigils(checkBonds(state));
+  if (!state.units.some(u => u.lifelink)) return state;
+  return { ...state, units: state.units.map(u => u.lifelink &&
+    (!isInBattle(u) || !state.units.some(w => w.id === u.lifelink && isInBattle(w)))
+    ? { ...u, lifelink: undefined } : u) };
 }
 
 export function canTarget(user: BattleUnit, target: BattleUnit) {
@@ -100,6 +107,16 @@ export function startStatuses(state: BattleState): BattleState {
     if (unit.illusion || unit.iced || unit.iceMove !== undefined || unit.walked || unit.beforeIceMove) {
       unit = { ...clearIce(unit), chill: unit.chill };
     }
+    unit = endHaste(unit);
+    if (unit.lifelink) unit = { ...unit, lifelink: undefined };
+    // Read Resistance before expiring the previous phase's protection.
+    const spring = unit.skills.find(s => s.effect.type === "wellspring")?.effect;
+    if (spring?.type === "wellspring" && isInBattle(unit) && unit.hp < unit.maxHp) {
+      const percent = effectiveResistance(unit) * spring.fraction;
+      const healed = restored(unit, percent);
+      log.push({ type: "wellspring", unitId: unit.id, turn: state.turn, healed });
+      unit = { ...unit, hp: unit.hp + healed };
+    }
     if (unit.aegis) unit = { ...unit, aegis: undefined, aegisSources: undefined };
     if (unit.elementalShield) unit = { ...unit, elementalShield: undefined, imbue: unit.elementalShield };
     if (unit.sanctuary) unit = { ...unit, sanctuary: undefined };
@@ -122,11 +139,14 @@ export function startStatuses(state: BattleState): BattleState {
     if (healed) log.push({ type: "recovered", turn: state.turn, unitId: unit.id, healed });
     return { ...unit, hp: unit.hp + healed, recovery: unit.recovery / 2 };
   });
-  return resolveVigils({ ...state, units, log });
+  return quicken(resolveVigils({ ...state, units, log }));
 }
 
 export function endStatuses(state: BattleState): BattleState {
-  const units = state.units.map(unit => unit.faction === state.phase && unit.stealth && !unit.stealth.hidden
-    ? { ...unit, stealth: undefined } : unit);
+  const units = state.units.map(unit => {
+    if (unit.faction !== state.phase) return unit;
+    if (unit.quickening) unit = { ...unit, quickening: undefined };
+    return unit.stealth && !unit.stealth.hidden ? { ...unit, stealth: undefined } : unit;
+  });
   return expireSilences({ ...state, units });
 }
