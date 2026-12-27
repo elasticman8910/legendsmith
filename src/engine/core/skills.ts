@@ -1,3 +1,4 @@
+import { syncBeasts } from "./beasts";
 import { chargeDirections } from "./charge";
 import { rideStops } from "./rideThrough";
 import { healHp } from "./bleed";
@@ -122,6 +123,8 @@ export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) 
   if (payment && payment.hpAfter <= 0) return "Summoner needs more than " + payment.cost + " HP";
   if (skill.effect.type === "summon") return summonOptions(state, user, skill)!.status;
   if (skill.effect.type === "dispel") return dispelTargets(state, user, skill).length ? "Ready" : "No target in range";
+  if (skill.area?.shape === "pounce") return user.blinded ? "Blinded" :
+    areaCentres(user, skill, state).length ? "Ready" : "No target in range";
   if (skill.area?.shape === "charge") return chargeDirections(state, user, skill).length ? "Ready" : "No target in range";
   if (skill.area?.shape === "ride_through") return rideStops(state, user, skill).length ? "Ready" : "No target in range";
   if (skill.area?.shape === "charged" && user.weapon?.id === "daggers" && user.blinded) return "Blinded";
@@ -238,7 +241,7 @@ function previewSupport(state: BattleState, user: BattleUnit, hit: BattleUnit, s
   const bag = isSkill ? state.bag : state.bag
     .map(stack => stack.id === skill.id ? { ...stack, count: stack.count - 1 } : stack)
     .filter(stack => stack.count > 0);
-  const result = spendAction(checkVigils({ ...state, bag, units, log: [...state.log, event] }), user.id, hit, skill);
+  const result = spendAction(syncBeasts(checkVigils({ ...state, bag, units, log: [...state.log, event] })), user.id, hit, skill);
   return { skill, user, aimed: hit, hit, targetHpAfter, cleared, damage: 0, defeats: false, friendly: false, result };
 }
 

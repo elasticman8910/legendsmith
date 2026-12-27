@@ -1,6 +1,6 @@
 import { growingStats, validFocus } from "../engine/core/focus";
 import { z } from "zod";
-import { skillRules, skillsById } from "./skillRegistry";
+import { isPassive, skillRules, skillsById } from "./skillRegistry";
 import mechanics from "../../data/mechanics_registry.json";
 import { equipmentList, weaponList, weaponRegistry } from "./weapons";
 import roster from "../../data/unit_roster.json";
@@ -33,7 +33,15 @@ export const statsSchema = z.strictObject({
 export const focusSchema = z.array(z.enum(growingStats)).refine(validFocus, "Choose one or two distinct stats");
 
 export const rosterSchema = z.strictObject({
-  schema_version: z.literal("1.12"),
+  schema_version: z.literal("1.13"),
+  beasts: z.array(z.strictObject({
+    id: z.enum(["wolf", "bear"]), name: label, stats: statsSchema,
+    passive: label.refine(id => isPassive(skillsById.get(id)?.effect.type ?? ""), "Unknown passive"),
+    ability: label.refine(id => {
+      const skill = skillsById.get(id);
+      return skill && !isPassive(skill.effect.type) && skill.cooldown !== undefined;
+    }, "Unknown ability"),
+  })).length(2).refine(rows => new Set(rows.map(b => b.id)).size === rows.length, "Duplicate beast"),
   units: z.array(z.strictObject({
     id: label, name: label, role: label, stats: statsSchema,
     weapons: weaponList.optional(),

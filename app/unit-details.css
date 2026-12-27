@@ -43,6 +43,8 @@
 .shield-choice .elements:has(:nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; }
 
 .mini.horse::before { background: #ffbf57; }
+.mini.beast::before { background: #09857e; }
+.mini.beast svg { position: relative; }
 .ride-choice {
   min-height: 44px;
   margin-left: 4px;
@@ -54,3 +56,4 @@
   font: 700 13px var(--sans);
   cursor: pointer;
 }
+.unit-details .lost-kit { color: var(--muted); }

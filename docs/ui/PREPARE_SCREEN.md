@@ -111,3 +111,9 @@ In The Proving Ground, focus Scout or Guard on Speed and Defense. The level 10 t
 | Guard | Move 5, Range 2 | Move 4, Range 1 | Move 4, Range 2 |
 
 The Tree shows Charge, separate Speed or Defense choices at 13 and 22, Horsemanship at 16 and Ride Through at 19. Both origins gain the same steps with every weapon set. The horse shares the rider’s formation square. It takes no party slot, item allocation or separate placement.
+
+## Beastmaster
+
+In The Proving Ground, choose Speed and HP for a Scout or Monk and promote to Beastmaster at level 10 once both requirements are met. The Tree shows Companion at 10, separate Speed or HP choices at 13 and 22, and “Not yet available” at 16 and 19.
+
+The Beast panel follows Weapon. Tap the Wolf or Bear card to select it. The highlighted card shows the current choice. Both cards show stats at the chosen level, the passive and the ability. Wolf is the default. Starting battle saves each owner's choice with the lineup. The beast needs a free adjacent square when battle starts and takes no formation slot.

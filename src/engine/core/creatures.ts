@@ -28,6 +28,7 @@ export function spellPayment(state: BattleState, unit: BattleUnit, skill: Battle
 }
 
 export function groupId(unit: BattleUnit) {
+  if (unit.companion && unit.companion.kind !== "horse") return unit.companion.ownerId;
   return unit.creature?.ownerId ?? unit.id;
 }
 
@@ -36,15 +37,15 @@ export function creatures(state: BattleState, ownerId: string) {
 }
 
 export function ownerOf(state: BattleState, unit: BattleUnit) {
-  return unit.creature ? state.units.find(u => u.id === groupId(unit)) : unit;
+  return groupId(unit) !== unit.id ? state.units.find(u => u.id === groupId(unit)) : unit;
 }
 
 // A completed body can still bind its unfinished partners after selection clears.
 export function committedGroup(state: BattleState) {
   if (state.phase !== "ally" || !state.rules.unit_commitment) return;
   for (const body of state.units) {
-    if (!body.creature || (!isInBattle(body) && !body.hasActed)) continue;
-    const id = body.creature.ownerId;
+    const id = groupId(body);
+    if (id === body.id || (!isInBattle(body) && !body.hasActed)) continue;
     const group = state.units.filter(u => groupId(u) === id && isInBattle(u));
     if ((body.hasActed || group.some(u => u.hasMoved || u.hasAttacked || u.hasActed)) &&
         group.some(u => !u.hasActed && u.chill !== 3)) return id;

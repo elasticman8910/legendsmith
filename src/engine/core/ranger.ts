@@ -1,3 +1,4 @@
+import { hasHide } from "./beasts";
 import type { Skill } from "../../translate/skillRegistry";
 import type { BattleState, BattleUnit, CastEvent, Tile } from "./battleState";
 import { faceToward, frontTiles } from "./facing";
@@ -67,6 +68,10 @@ export function rangerHits(state: BattleState, user: BattleUnit, area: Area, aim
     const hit = hitResult(source, unit, charged && state.rules.second_hit, weapon === "bow" && charged ? aim : unit, bonus);
     const copies = weapon !== "daggers" ? 1 : charged ? 2 : unit === spare ? 4 - targets.length : 1;
     const parts = Array<number>(copies).fill(hit.damage);
+    if (copies > 1 && hasHide(unit)) {
+      const unguarded = { ...unit, hideSpent: true as const };
+      parts.fill(hitResult(source, unguarded, false, unit, bonus).damage, 1);
+    }
     if (hit.secondDamage) parts.push(...Array<number>(copies).fill(hit.secondDamage));
     hit.strikes = parts;
     return hit;

@@ -1,5 +1,15 @@
 {
-  "schema_version": "1.12",
+  "schema_version": "1.13",
+  "beasts": [
+    {
+      "id": "wolf", "name": "Wolf", "passive": "rend", "ability": "pounce",
+      "stats": { "hp": 40, "attack": 17, "defense": 5, "magic": 0, "resistance": 5, "speed": 9, "move": 5, "range": 1 }
+    },
+    {
+      "id": "bear", "name": "Bear", "passive": "thick_hide", "ability": "maul",
+      "stats": { "hp": 90, "attack": 19, "defense": 8, "magic": 0, "resistance": 5, "speed": 4, "move": 3, "range": 1 }
+    }
+  ],
   "units": [
     {
       "id": "unit_hero_swordsman",

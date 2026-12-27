@@ -12,6 +12,7 @@ export const supportEffect = z.union([
 const blade = z.strictObject({ range: amount, multiplier: z.number().positive(), description: label });
 const forms = z.strictObject({ sword: blade, daggers: blade, bow: blade.omit({ description: true }) });
 const area = z.discriminatedUnion("shape", [
+  z.strictObject({ shape: z.literal("pounce"), bonus: z.number().positive() }),
   z.strictObject({ shape: z.literal("ride_through") }),
   z.strictObject({ shape: z.literal("charge"), bonus: z.number().positive(), side_fraction: z.number().positive().max(1),
     sword: label, daggers: label }),
@@ -76,6 +77,8 @@ const skill = z.strictObject({
     z.strictObject({ type: z.literal("chill"), stacks: z.int().min(1).max(3) }),
     z.strictObject({ type: z.literal("devotion"), fraction: z.number().positive().max(1) }),
     z.strictObject({ type: z.literal("arcane_edge"), bonus: z.number().positive() }),
+    z.strictObject({ type: z.literal("companion") }),
+    z.strictObject({ type: z.literal("thick_hide") }),
     z.strictObject({ type: z.literal("horsemanship") }),
     z.strictObject({ type: z.literal("open_wound") }),
     z.strictObject({ type: z.literal("chill_step") }),
@@ -109,6 +112,8 @@ const skill = z.strictObject({
 }).refine(s => !(s.weapon && s.requires), "Use one form of equipment requirement")
   .refine(s => !s.area || s.effect.type === "damage" || s.effect.type === "chill", "Invalid area effect")
   .refine(s => !(s.effect.type === "aegis" || s.effect.type === "summon") || s.range === 1, "Requires range 1")
+  .refine(s => s.area?.shape !== "pounce" || (s.range === 2 && !s.channel && s.contact === "melee" &&
+    s.effect.type === "damage" && "bonus" in s.effect), "Pounce needs an instant two-square leap")
   .refine(s => s.area?.shape !== "ride_through" || (!s.channel && s.contact === "melee" &&
     s.effect.type === "damage" && "fraction" in s.effect), "Ride Through needs an instant physical strike")
   .refine(s => s.area?.shape !== "smite" || (s.silence && s.range === 2 && !s.channel &&
@@ -165,16 +170,16 @@ const skill = z.strictObject({
   .refine(s => s.sacrifice || s.effect.type === "sacrifice" || s.effect.type === "chill" || s.area?.shape === "adjacent" || s.end_turn || s.effect.type === "ice_illusion" || s.effect.type === "elemental_shield" || isPassive(s.effect.type) || s.effect.type === "fortify" || s.effect.type === "recovery" || s.effect.type === "stealth"
     ? s.range === 0 : s.range > 0 || s.effect.type === "heal", "Invalid range for skill effect");
 
-export function isPassive(type: string): type is "horsemanship" | "open_wound" | "wellspring" | "quickening" | "spell_ward" | "bloodrage" | "rune_mastery" | "purify" | "tether" | "arcane_edge" | "chill_step" | "devotion" | "backstab" | "retaliate" | "hold_fast" {
-  return type === "horsemanship" || type === "open_wound" || type === "wellspring" || type === "quickening" || type === "spell_ward" || type === "bloodrage" || type === "rune_mastery" || type === "purify" || type === "tether" || type === "arcane_edge" || type === "chill_step" || type === "devotion" || type === "backstab" || type === "retaliate" || type === "hold_fast";
+export function isPassive(type: string): type is "companion" | "thick_hide" | "horsemanship" | "open_wound" | "wellspring" | "quickening" | "spell_ward" | "bloodrage" | "rune_mastery" | "purify" | "tether" | "arcane_edge" | "chill_step" | "devotion" | "backstab" | "retaliate" | "hold_fast" {
+  return type === "companion" || type === "thick_hide" || type === "horsemanship" || type === "open_wound" || type === "wellspring" || type === "quickening" || type === "spell_ward" || type === "bloodrage" || type === "rune_mastery" || type === "purify" || type === "tether" || type === "arcane_edge" || type === "chill_step" || type === "devotion" || type === "backstab" || type === "retaliate" || type === "hold_fast";
 }
 
 export type Skill = z.infer<typeof skill>;
 export const skillsSchema = z.strictObject({
-  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25", "1.26", "1.27", "1.28", "1.29", "1.30", "1.31", "1.32", "1.33", "1.34", "1.35"]),
+  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25", "1.26", "1.27", "1.28", "1.29", "1.30", "1.31", "1.32", "1.33", "1.34", "1.35", "1.36"]),
   skills: z.array(skill).min(1).refine(list => new Set(list.map(s => s.id)).size === list.length,
     "Skill ids must be unique"),
-}).refine(data => !["1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25", "1.26", "1.27", "1.28", "1.29", "1.30", "1.31", "1.32", "1.33", "1.34", "1.35"].includes(data.schema_version) ||
+}).refine(data => !["1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25", "1.26", "1.27", "1.28", "1.29", "1.30", "1.31", "1.32", "1.33", "1.34", "1.35", "1.36"].includes(data.schema_version) ||
   data.skills.every(s => s.effect.type !== "damage" || s.contact), "Damage skills need contact");
 
 export function startingSpell(skill: Skill) {
@@ -183,7 +188,7 @@ export function startingSpell(skill: Skill) {
     (area?.shape === "line" && !area.chain) || area?.shape === "spike" || area?.shape === "adjacent");
 }
 
-export const skillRegistry = skillsSchema.safeExtend({ schema_version: z.literal("1.35") })
+export const skillRegistry = skillsSchema.safeExtend({ schema_version: z.literal("1.36") })
   .refine(({ skills }) => ["fire", "ice", "lightning", "earth"].every(element =>
     skills.filter(s => startingSpell(s) && s.element === element).length === 1),
   "Each creature needs exactly one starting spell").parse(data);

@@ -1,6 +1,34 @@
 {
-  "schema_version": "1.35",
+  "schema_version": "1.36",
   "skills": [
+    {
+      "id": "companion", "name": "Companion", "range": 0,
+      "description": "Bring a beast and share its passive and ability while it stands.",
+      "effect": {"type": "companion"}
+    },
+    {
+      "id": "rend", "name": "Rend", "range": 0,
+      "description": "attacks leave Bleed, up to 3 stacks",
+      "effect": {"type": "open_wound"}
+    },
+    {
+      "id": "pounce", "name": "Pounce", "range": 2, "cooldown": 1, "contact": "melee",
+      "description": "leap over an adjacent unit and strike for +25%",
+      "area": {"shape": "pounce", "bonus": 0.25},
+      "effect": {"type": "damage", "bonus": 0},
+      "presentation": {"pose": "strike", "effects": [{"type": "burst", "color": "steel"}]}
+    },
+    {
+      "id": "thick_hide", "name": "Thick Hide", "range": 0,
+      "description": "the first hit each round does half damage",
+      "effect": {"type": "thick_hide"}
+    },
+    {
+      "id": "maul", "name": "Maul", "range": 1, "contact": "melee", "pin": true,
+      "description": "strike and stop the target's movement through its next turn",
+      "effect": {"type": "damage", "fraction": 0.75}, "cooldown": 2,
+      "presentation": {"pose": "strike", "effects": [{"type": "burst", "color": "steel"}]}
+    },
     {
       "id": "horsemanship", "name": "Horsemanship", "range": 0,
       "description": "Mounting and dismounting do not use its action.",

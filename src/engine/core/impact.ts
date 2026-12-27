@@ -1,3 +1,4 @@
+import { hasHide } from "./beasts";
 import { bloodrage, wardStatuses } from "./hybridStrikes";
 import { blocksStatus } from "./statusEffects";
 import { answer, canChill, fireDefense, half } from "./runes";
@@ -127,6 +128,7 @@ function firstHit(user: BattleUnit, hit: BattleUnit, damage: number,
   const response = answer(user, hit, magic, magicHit);
   const halved = element && hit.elementalShield === element;
   if (halved) damage = half(damage);
+  if (damage && hasHide(hit)) damage = half(damage);
   const melt = element === "fire" && damage ? (hit.chill ?? 0) * 50 : 0;
   const remaining = hit.hp - damage;
   const holdFast = holdsFast(hit, remaining);

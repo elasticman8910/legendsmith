@@ -1,3 +1,4 @@
+import { placeBeasts } from "./beasts";
 import { syncHorses } from "./riding";
 import { quicken } from "./support";
 import { faceOpponents } from "./facing";
@@ -87,7 +88,8 @@ export function startBattle(initial: BattleState, formation: Formation, deployme
     return { ...u, column, row };
   });
   const firstMover = formation.ambush ? openingSide(units) : initial.firstMover;
-  return quicken(syncHorses({ ...initial, units: faceOpponents(units), firstMover, phase: firstMover, selectedUnitId: null }));
+  const placed = placeBeasts(syncHorses({ ...initial, units, firstMover, phase: firstMover, selectedUnitId: null }));
+  return placed && quicken({ ...placed, units: faceOpponents(placed.units) });
 }
 
 export function retryBattle(start: BattleState, deployment?: Deployment) {

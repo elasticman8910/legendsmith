@@ -57,7 +57,7 @@ export function spellAction(state: BattleState, enemy: BattleUnit, positions: Po
         const hits = areaHits(ready, caster, skill, centre);
         const count = hits.filter(h => !h.friendly).length;
         if (count < 2 || count * 2 < hits.length) continue;
-        const followed = !caster.blinded && hits.find(h => !h.friendly && !h.hit.companion && canTarget(caster, h.hit) && !distance(h.hit, centre));
+        const followed = !caster.blinded && hits.find(h => !h.friendly && h.hit.companion?.kind !== "horse" && canTarget(caster, h.hit) && !distance(h.hit, centre));
         if (best && (count < best.count || (count === best.count &&
           (!followed || best.target.kind === "unit")))) continue;
         const target: ChannelTarget = followed ? { kind: "unit", unitId: followed.hit.id } : { kind: "area", centre };

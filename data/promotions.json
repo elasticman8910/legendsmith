@@ -174,9 +174,20 @@
       "name": "Outrider", "letters": "OR", "weapons": ["daggers", "lance"], "skills": ["charge"],
       "mount": "horse", "shield_with": ["sword", "lance"],
       "needs": {"level": 10, "stats": [{"stat": "defense", "value": 16}, {"stat": "speed", "value": 11}]}
+    },
+    {
+      "hybrid": "beastmaster", "base": "unit_scout", "variant": "unit_scout_attack",
+      "name": "Beastmaster", "letters": "BS", "skills": ["companion"],
+      "needs": {"level": 10, "stats": [{"stat": "speed", "value": 16}, {"stat": "hp", "value": 88}]}
+    },
+    {
+      "hybrid": "beastmaster", "base": "unit_monk", "variant": "unit_monk_defense",
+      "name": "Beastmaster", "letters": "BS", "skills": ["companion"],
+      "needs": {"level": 10, "stats": [{"stat": "hp", "value": 155}, {"stat": "speed", "value": 11}]}
     }
   ],
   "trees": {
+    "BS": {"13": {"choose": [{"stat": "speed"}, {"stat": "hp"}]}, "22": {"choose": [{"stat": "speed"}, {"stat": "hp"}]}},
     "OR": {"13": {"choose": [{"stat": "speed"}, {"stat": "defense"}]}, "16": {"skill": "horsemanship"}, "19": {"skill": "ride_through"}, "22": {"choose": [{"stat": "speed"}, {"stat": "defense"}]}},
     "RA": {"13": {"choose": [{"stat": "attack"}, {"stat": "speed"}]}, "16": {"skill": "open_wound"}, "19": {"skill": "volley"}, "22": {"choose": [{"stat": "attack"}, {"stat": "speed"}]}},
     "SL": {"13": {"stat": "attack"}, "22": {"stat": "attack"}},

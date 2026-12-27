@@ -152,3 +152,12 @@
 .level-choice.slot-options { grid-template-columns: 1fr; }
 .prepare .carried-slots button, .prepare .slot-options button { min-height: 44px; font-size: 13px; }
 .prepare :is(.carried-slots, .slot-options) button:disabled { color: var(--muted); background: transparent; cursor: default; }
+
+.beast-choice button {
+  display: block; width: 100%; text-align: left; margin-top: 6px; padding: 9px;
+  min-height: 44px; background: #121725; color: #efe9de; border: 1px solid #414b64;
+  font: 13px/1.3 var(--sans); border-radius: 8px;
+}
+.beast-choice button[aria-pressed=true] { border-color: #6fe2d6; background: #163237; }
+.beast-choice small { margin-top: 4px; }
+.beast-choice b { color: #86eee2; }

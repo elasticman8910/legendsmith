@@ -233,7 +233,8 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
     ctx.stroke(shape);
   }
   if (unit.stealth?.hidden) ctx.globalAlpha = .38;
-  ctx.fillStyle = unit.companion ? "#ffbb4f" : gradient;
+  const beast = unit.companion && unit.companion.kind !== "horse" && unit.companion.kind;
+  ctx.fillStyle = beast ? (finished ? "#416766" : "#09857e") : unit.companion ? "#ffbb4f" : gradient;
   ctx.fill(shape);
   ctx.strokeStyle = ally ? (finished ? "#bcbec2" : "#d7ebff") : "#2a0a06";
   ctx.lineWidth = 5;
@@ -250,7 +251,15 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
   else if (finished) ctx.globalAlpha = 0.7;
   const letters = classLabel(unit.rosterRef, unit.name, unit.promotedLetters);
   const variant = classCodes.get(unit.rosterRef)?.length === 3;
-  if (unit.companion) horseshoe(ctx, 60, 49, 1);
+  if (beast) {
+    const face = new Path2D(beast === "wolf"
+      ? "M26 22L49 35Q60 32 71 35L94 22L88 58L60 84L32 58Z"
+      : "M36 45A13 13 0 1 1 51 35Q60 33 69 35A13 13 0 1 1 84 45A29 26 0 1 1 36 45Z");
+    ctx.fillStyle = "#ccfff5";
+    ctx.fill(face);
+    ctx.fillStyle = "#052c36";
+    ctx.fill(new Path2D("M40 47L53 51L50 56L42 54Z M80 47L67 51L70 56L78 54Z M51 63H69Q60 80 51 63Z"));
+  } else if (unit.companion) horseshoe(ctx, 60, 49, 1);
   else if (unit.form) {
     drawElement(ctx, unit.form.element);
     ctx.font = "900 33px Arial, sans-serif";

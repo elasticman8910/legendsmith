@@ -1,3 +1,4 @@
+import { hasHide } from "./beasts";
 import { afterAction, onFoot } from "./riding";
 import { healHp, inflictBleed } from "./bleed";
 import { splitHits, settleLinks } from "./lifelink";
@@ -151,6 +152,7 @@ export function damagedUnit(state: BattleState, hit: BattleUnit, hp: number): Ba
 export function struckUnit(state: BattleState, impact: Impact, source: string) {
   const next = damagedUnit(state, impact.hit, impact.targetHpAfter);
   if (impact.immune) return next;
+  if (impact.damage && hasHide(impact.hit)) next.hideSpent = true;
   if (impact.bleedHits) next.bleed = (next.bleed ?? 0) + impact.bleedHits;
   if (impact.warded) next.ward = false;
   if (impact.dazzles) next.dazzled ??= 1;

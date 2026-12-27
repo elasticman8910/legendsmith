@@ -13,6 +13,9 @@ export default function AreaPanel({ skill, preview }: {
   const { user, hits, result } = preview;
   const edge = skill.area?.shape === "front" ? user.edge?.weapon : user.edge?.spell;
   const emptyBoost = !hits.length && edge && <div>Arcane Edge +{edge * 100}%</div>;
+  if ("leap" in preview) return <div className="attack-preview area-preview">
+    <b>Pounce · Land on gold</b><br />{preview.leap.targets.length > 1 ? "Tap a marked enemy to choose" : "Strike " + hits[0].hit.name}
+  </div>;
   if ("ride" in preview) {
     const push = preview.ride.push;
     const falls = skill.area?.shape === "ride_through" && result.units.find(u => u.id === user.id)?.hp === 0;

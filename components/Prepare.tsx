@@ -1,5 +1,6 @@
 "use client";
 
+import { BeastChoice, type BeastEditor } from "./BeastChoice";
 import { ClassTree, type TreeEditor } from "./ClassTree";
 import { earned } from "../src/translate/classTree";
 import { ItemSlots, Stash, type Supplies } from "./ItemSlots";
@@ -29,8 +30,8 @@ type Row = {
   locked?: boolean; protagonist?: boolean; character?: string;
 };
 
-export function UnitSheet({ member, supplies, level, mods, editor, choice, tree, back }: {
-  tree?: TreeEditor;
+export function UnitSheet({ member, supplies, level, mods, editor, choice, tree, beast, back }: {
+  beast?: BeastEditor; tree?: TreeEditor;
   supplies?: Supplies; editor?: FocusEditor; choice?: PromotionChoice;
   member: Row; level?: number; mods?: BattleUnit["statMods"]; back: () => void;
 }) {
@@ -75,6 +76,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
     {promoted && level && <ClassTree rule={promoted} weapon={weapon} level={level} base={role.stats} editor={tree} />}
     {base && weapon && <WeaponPanel weapon={weapon} equipment={equipment} options={[...base, ...(promoted?.weapons ?? [])]}
       hybrid={promoted?.hybrid} equip={choice.equip} />}
+    {beast && promoted?.hybrid === "beastmaster" && <BeastChoice level={level!} editor={beast} />}
     {supplies && <ItemSlots supplies={supplies} id={member.id} />}
     <section>
       <h2>Skills</h2>
@@ -112,7 +114,7 @@ export default function Prepare({ story, save, screen, battle, start }: Props) {
 
 type ViewProps = {
   levelChoice?: {
-    enemy: EnemyControls; supplies?: Supplies; tree?: TreeEditor;
+    beast?: (id: string) => BeastEditor; enemy: EnemyControls; supplies?: Supplies; tree?: TreeEditor;
     weapons?: Record<string,string>; chooseWeapon?: (id: string, weapon: string) => void;
     promotions: string[]; togglePromotion: (id: string, key?: string) => void;
     level: number; setLevel: (level: number) => void;
@@ -145,7 +147,7 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
       weapon: side.weapons?.[sheet.id], equip: (id: string) => side.chooseWeapon?.(sheet.id, id),
       active: !!promotion, promotion, toggle: (key?: string) => levelChoice?.togglePromotion(sheet.id, key),
     };
-    return <UnitSheet tree={enemy ? undefined : levelChoice?.tree} supplies={enemy ? undefined : levelChoice?.supplies} choice={choice} member={sheet} level={side?.level} mods={original?.statMods} editor={editor}
+    return <UnitSheet beast={enemy ? undefined : levelChoice?.beast?.(sheet.id)} tree={enemy ? undefined : levelChoice?.tree} supplies={enemy ? undefined : levelChoice?.supplies} choice={choice} member={sheet} level={side?.level} mods={original?.statMods} editor={editor}
       back={() => setSheet(null)} />;
   }
   function open(next: typeof picker) {

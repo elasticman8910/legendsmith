@@ -359,3 +359,11 @@ A small amber horseshoe at the lower right marks a mounted rider. Select the Out
 - **Mount** appears for a rider on foot sharing a standing allied horse’s square. Tap the horse’s square to move there, then Mount. From level 16, Horsemanship makes this free. The sheet reads “Mounted · +1 Move · free to mount” or “On foot · free to mount”. The movement overlay shows what remains, including the mounted bonus.
 - **Skills → Charge** marks valid directions. Tap the adjacent marker or the first enemy in that direction. The amber line shows the ride, gold shows the stop, and teal shows a successful sword push. The card reports a blocked push. Hit rows include thrown daggers or the second lance target, with a warning for an ally. Confirm or repeat the target gesture to commit. Charge spends movement and the action together.
 - **Skills → Ride Through** at level 19 highlights free stopping squares beyond enemies in straight lines. On foot the description adds “2 squares on foot”. Tap a stop to see the amber path, gold stop and one damage row for each enemy crossed. If a shield answer would down the rider, gold marks the fall square and later enemies drop out of the preview. Confirm or repeat the target gesture to spend both movement and action. There is no Undo.
+
+## Beastmaster
+
+Tap the round teal token with pointed ears for Wolf or round ears for Bear. Its card shows name, level, HP, owner, stats and both skills. The Beastmaster's card and Skills list name the source of each borrowed skill, for example “Rend · from Wolf”. Both rows dim and say “Wolf is down” while unavailable. Reviving the beast restores them.
+
+Switch between the beast and owner until both have finished. Each can move, attack or use its own ability and Wait. The pair shares the turn lock without a leash. Hide appears independently on the Bear and its owner while each guard is ready.
+
+For Pounce, choose a marked landing square two steps away. Gold marks the landing. The crosshair and HP preview show the selected enemy. Tap another marked adjacent enemy to change the target, then Confirm. The leap cannot be undone. Maul uses the ordinary adjacent attack preview with “Pins the target” when it applies.

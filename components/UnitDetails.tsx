@@ -1,3 +1,4 @@
+import { hasHide } from "../src/engine/core/beasts";
 import { horsemanship } from "../src/engine/core/riding";
 import { bloodrage } from "../src/engine/core/hybridStrikes";
 import { shieldNames, shieldRules, runeEffect } from "./runeText";
@@ -59,6 +60,11 @@ export function UnitDetails({ unit, inspecting, phase, actions, state, ride }: P
       {unit.haste && <div className="magic-note">Haste</div>}
       {unit.quickening && <div className="gain">Quickening · +{unit.quickening} Move</div>}
       {unit.bleed && <div className="own-hit">Bleed ×{unit.bleed} · loses {unit.bleed * 5}% of max HP each turn · any heal stops it</div>}
+      {unit.companion && unit.companion.kind !== "horse" && <div>{unit.skills.map(s => s.name).join(" · ")}</div>}
+      {unit.borrowed?.skills.map(s => <div key={s.id} className={unit.skills.some(k => k.id === s.id) ? "" : "lost-kit"}>
+        {s.name} · from {unit.borrowed!.name}{!unit.skills.some(k => k.id === s.id) && " · " + unit.borrowed!.name + " is down"}
+      </div>)}
+      {hasHide(unit) && <div>Hide · ready</div>}
       {unit.ward && <div className="magic-note">Ward · ready</div>}
       {unit.skills.some(s => s.effect.type === "bloodrage") && <div>Bloodrage +{bloodrage(unit)}%</div>}
       {unit.dazzled && <div className="magic-note">Dazzled · adjacent squares only{unit.dazzled === 2 && " · 2 turns"}</div>}
