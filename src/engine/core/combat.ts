@@ -1,3 +1,4 @@
+import { healHp, inflictBleed } from "./bleed";
 import { splitHits, settleLinks } from "./lifelink";
 import { strikeCost } from "./hybridStrikes";
 import { blockedShot, rubbleAt, damageRubble } from "./rubble";
@@ -95,6 +96,9 @@ export function previewAttack(state: BattleState, attackerId: string, aimedId: s
         (source, target) => hitResult(source, target, state.rules.second_hit))
     : [hitResult(attackSource(state, attacker), option.hit, state.rules.second_hit, option.aimed)];
   splitHits(state, attacker, hits);
+  if (attacker.skills.some(s => s.effect.type === "open_wound")) {
+    for (const hit of hits) if (hit.damage) inflictBleed(hit, hit.secondDamage ? 2 : 1);
+  }
   conduct(state, hits, attacker, (attacker.creature ?? attacker.form)?.element === "lightning" || attacker.imbue === "lightning");
   const primary = hits.find(h => h.hit === option.hit)!;
   return { ...primary, ...(hits.length > 1 && { hits }), friendly: hits.some(h => h.friendly) };
@@ -146,6 +150,7 @@ export function damagedUnit(state: BattleState, hit: BattleUnit, hp: number): Ba
 export function struckUnit(state: BattleState, impact: Impact, source: string) {
   const next = damagedUnit(state, impact.hit, impact.targetHpAfter);
   if (impact.immune) return next;
+  if (impact.bleedHits) next.bleed = (next.bleed ?? 0) + impact.bleedHits;
   if (impact.warded) next.ward = false;
   if (impact.dazzles) next.dazzled ??= 1;
   if (impact.blinds) next.blinded = true;
@@ -215,7 +220,7 @@ export function dealDamage(state: BattleState, attackerId: string, aimedId: stri
     // Damage uses pre-payment HP. A lethal cost cannot cancel the hit.
     const drained = Math.floor((preview.hit.hp - preview.targetHpAfter) * (skill.drain ?? 0));
     const hp = Math.max(0, Math.min(user.maxHp, user.hp + (user.hp ? drained : 0) - strikeCost(skill, user)));
-    const paid = !hp && user.hp ? damagedUnit(next, user, 0) : { ...user, hp };
+    const paid = !hp && user.hp ? damagedUnit(next, user, 0) : healHp(user, hp);
     const again = skill.reckless && !user.recklessAgain && hp && preview.defeats;
     const updated: BattleUnit = again ? { ...paid, recklessAgain: true, hasMoved: false, movedFrom: null,
       facing: faceToward(user, aim), facingBeforeMove: undefined, recovery: undefined } : { ...paid, recklessAgain: undefined };

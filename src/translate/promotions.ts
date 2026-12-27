@@ -10,7 +10,7 @@ import { equippedSkills, masteredSkill, skillsById } from "./skillRegistry";
 const units = new Map(loadRegistries().roster.units.map(u => [u.id, u]));
 const rosterId = z.string().refine(id => units.has(id), "Unknown promotion class");
 export const promotionSchema = z.strictObject({
-  schema_version: z.literal("1.12"),
+  schema_version: z.literal("1.13"),
   trees: z.record(z.string(), treeSchema),
   promotions: z.array(z.strictObject({
     hybrid: z.string().regex(/^[a-z_]+$/).optional(),

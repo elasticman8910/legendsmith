@@ -4,8 +4,9 @@ export const chillNames = ["", "Chilled", "Frostbound", "Frozen"];
 
 type Disable = "movement" | "action" | "neither";
 
-// Only timed effects with a disposition participate. Stances and channels have their own lifetimes.
+// Only effects with a disposition participate. Stances and channels have their own lifetimes.
 export const statusEffects = [
+  { field: "bleed", disable: "neither", disposition: "harmful", name: "Bleed" },
   { field: "dazzled", disable: "neither", disposition: "harmful", name: "Dazzled" },
   { field: "blinded", disable: "action", disposition: "harmful", name: "Blinded" },
   { field: "silencePhases", disable: "action", disposition: "harmful", name: "Silence" },

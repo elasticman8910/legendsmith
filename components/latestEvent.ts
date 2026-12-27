@@ -15,6 +15,7 @@ function eventText(state: Pick<BattleState, "log"> & { units: { id: string; name
   }
   if (event.type === "aid") return name(event.unitId) + " used " + event.skill +
     (event.targetId === event.unitId ? "" : " on " + objectName(name(event.targetId)));
+  if (event.type === "bleed") return "Bleed · " + name(event.unitId) + " −" + event.lost + (event.held ? " · Hold Fast" : "");
   if (event.type === "wellspring") return "Wellspring: " + name(event.unitId) + " +" + event.healed;
   if (event.type === "tether") return "Tether: " + name(event.unitId) + " +" + event.healed;
   if (event.type === "chill_step") {

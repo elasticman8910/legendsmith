@@ -171,7 +171,7 @@ test.each([false,true])("Judgment matches its weapon (staff %s) and spends the s
   const skill = pa.skills.find(sk => sk.judgment)!;
   expect(skill).toMatchObject({range:staff?2:1,contact:staff?"ranged":"melee",cooldown:1});
   expect(equippedSkills([skill]).skills).toEqual([]);
-  expect(gearBlocked()).toEqual(["axe","daggers","fists","lance"]);
+  expect(gearBlocked()).toEqual(["axe","bow","daggers","fists","lance"]);
   pa.judgment=1;
   place(foe,4,7);
   expect(!!previewSkill(s,skill.id,foe.id)).toBe(staff);

@@ -86,7 +86,8 @@ export function feedbackSince(previous: BattleState, state: BattleState,
       for (const hit of event.type === "cast" ? event.hits : [event]) {
         const unit = state.units.find(u => u.id === hit.targetId)!;
         if (hit.healed) pops.push({ unit, amount: hit.healed, delay: 0 });
-        if (!hit.immune && !hit.cleansed && !hit.statusOnly) pops.push({ unit, amount: -hit.damage, delay: 0 });
+        if (hit.strikes) hit.strikes.forEach((n, i) => pops.push({ unit, amount: -n, delay: i * 140 }));
+        else if (!hit.immune && !hit.cleansed && !hit.statusOnly) pops.push({ unit, amount: -hit.damage, delay: 0 });
         for (const share of [hit.shared, hit.sharedBack]) {
           if (!share) continue;
           const owner = state.units.find(u => u.id === share.id)!;
@@ -113,6 +114,9 @@ export function feedbackSince(previous: BattleState, state: BattleState,
     } else if ((event.type === "devotion" || event.type === "dispel") && event.targetId && event.healed) {
       const unit = state.units.find(u => u.id === event.targetId)!;
       pops.push({ unit, amount: event.healed, delay: 0 });
+    } else if (event.type === "bleed") {
+      const unit = state.units.find(u => u.id === event.unitId)!;
+      pops.push({ unit, amount: -event.lost, delay: 0 });
     } else if (event.type === "recovered" || event.type === "tether" || event.type === "wellspring") {
       const unit = state.units.find(u => u.id === event.unitId)!;
       pops.push({ unit, amount: event.healed, delay: 0 });

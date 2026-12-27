@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.12",
+  "schema_version": "1.13",
   "promotions": [
     {
       "base": "unit_fighter", "variant": "unit_fighter_speed",
@@ -152,9 +152,20 @@
       "base": "unit_acolyte", "variant": "unit_acolyte_magic", "hybrid": "chronomancer",
       "name": "Chronomancer", "letters": "CH", "weapons": ["daggers"], "skills": ["haste"],
       "needs": {"level": 10, "stats": [{"stat": "resistance", "value": 16}, {"stat": "speed", "value": 11}]}
+    },
+    {
+      "base": "unit_fighter", "variant": "unit_fighter_speed", "hybrid": "ranger",
+      "name": "Ranger", "letters": "RA", "weapons": ["bow"], "skills": ["charged_shot"],
+      "needs": {"level": 10, "stats": [{"stat": "attack", "value": 33}, {"stat": "speed", "value": 11}]}
+    },
+    {
+      "base": "unit_scout", "variant": "unit_scout_attack", "hybrid": "ranger",
+      "name": "Ranger", "letters": "RA", "weapons": ["bow"], "skills": ["charged_shot"],
+      "needs": {"level": 10, "stats": [{"stat": "speed", "value": 16}, {"stat": "attack", "value": 28}]}
     }
   ],
   "trees": {
+    "RA": {"13": {"choose": [{"stat": "attack"}, {"stat": "speed"}]}, "16": {"skill": "open_wound"}, "19": {"skill": "volley"}, "22": {"choose": [{"stat": "attack"}, {"stat": "speed"}]}},
     "SL": {"13": {"stat": "attack"}, "22": {"stat": "attack"}},
     "JU": {"13": {"stat": "hp"}, "22": {"stat": "hp"}},
     "AS": {"13": {"stat": "speed"}, "22": {"stat": "speed"}},

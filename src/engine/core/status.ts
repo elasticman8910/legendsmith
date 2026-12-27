@@ -1,3 +1,4 @@
+import { tickBleed, healHp } from "./bleed";
 import { endHaste } from "./purify";
 import { quicken } from "./support";
 import { effectiveResistance } from "./impact";
@@ -15,6 +16,7 @@ export function activeEffects(unit: BattleUnit, disposition: "helpful" | "harmfu
 }
 
 export type StatusEvent =
+  | { type: "bleed"; turn: number; unitId: string; lost: number; held: boolean }
   | { type: "recovery" | "stealth"; turn: number; unitId: string }
   | { type: "tether" | "wellspring"; turn: number; unitId: string; healed: number }
   | { type: "recovered"; turn: number; unitId: string; healed: number }
@@ -99,7 +101,8 @@ export function tether(unit: BattleUnit) {
 }
 
 export function startStatuses(state: BattleState): BattleState {
-  state = decayRubble(state);
+  state = tickBleed(decayRubble(state));
+  if (state.outcome) return state;
   const log = [...state.log];
   const units = state.units.map(unit => {
     if (unit.sunderedUntil === state.phase) unit = { ...unit, sunderedUntil: undefined };
@@ -115,7 +118,7 @@ export function startStatuses(state: BattleState): BattleState {
       const percent = effectiveResistance(unit) * spring.fraction;
       const healed = restored(unit, percent);
       log.push({ type: "wellspring", unitId: unit.id, turn: state.turn, healed });
-      unit = { ...unit, hp: unit.hp + healed };
+      unit = healHp(unit, unit.hp + healed);
     }
     if (unit.aegis) unit = { ...unit, aegis: undefined, aegisSources: undefined };
     if (unit.elementalShield) unit = { ...unit, elementalShield: undefined, imbue: unit.elementalShield };
@@ -131,13 +134,13 @@ export function startStatuses(state: BattleState): BattleState {
       const healed = Math.min(unit.maxHp - unit.hp, Math.round(unit.maxHp * share * count));
       if (healed) {
         log.push({ type: "tether", turn: state.turn, unitId: unit.id, healed });
-        unit = { ...unit, hp: unit.hp + healed };
+        unit = healHp(unit, unit.hp + healed);
       }
     }
     if (!unit.recovery) return unit;
     const healed = Math.min(unit.maxHp - unit.hp, recoveryAmount(unit.maxHp, unit.recovery));
     if (healed) log.push({ type: "recovered", turn: state.turn, unitId: unit.id, healed });
-    return { ...unit, hp: unit.hp + healed, recovery: unit.recovery / 2 };
+    return { ...healHp(unit, unit.hp + healed), recovery: unit.recovery / 2 };
   });
   return quicken(resolveVigils({ ...state, units, log }));
 }

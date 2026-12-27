@@ -13,16 +13,17 @@ export function TargetBox({ focus, skill, unit, caster, choose, cancel }: {
   caster: BattleUnit;
   focus: Extract<ActionFocus, {kind:"area"}>; skill: Skill; unit: BattleUnit; choose: (f: ActionFocus) => void; cancel: () => void;
 }) {
+  const shot = skill.area?.shape === "charged";
   const name = objectName(label(unit.name));
   return <section className="decision" aria-label="Choose spell target">
     <h2>Aim {skill.name} at…</h2>
     <p>{label(unit.name)} {unit.name === "You" ? "are" : "is"} on this tile.</p>
     <div className="actions">
       <button onClick={() => choose({ ...focus, follow: unit.id })}>Follow {name}
-        <small>Moves with {name}. Cannot miss.</small>
+        <small>{shot ? "First unit in the line, within 5." : <>Moves with {name}. Cannot miss.</>}</small>
       </button>
       <button onClick={() => choose(focus)}>This area
-        <small>Stays on these {areaTiles(focus.centre!, skill.area!, caster).length} tiles.</small>
+        <small>{shot ? "Aim here at release." : <>Stays on these {areaTiles(focus.centre!, skill.area!, caster).length} tiles.</>}</small>
       </button>
     </div>
     <div className="actions"><button onClick={cancel}>Cancel</button></div>

@@ -40,6 +40,7 @@ export type BattleUnit = {
   creatureSkills?: Skill[];
   unavailableSkills?: Skill[];
   channel?: Channel;
+  bleed?: number;
   chill?: number;
   dazzled?: 1 | 2;
   blinded?: true;
@@ -95,6 +96,8 @@ export type BattleUnit = {
 };
 
 export type ImpactExtras = {
+  bleedHits?: number;
+  strikes?: number[];
   earthDamage?: number;
   immune?: true;
   immuneIce?: true;

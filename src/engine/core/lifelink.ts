@@ -1,12 +1,31 @@
+import { healHp } from "./bleed";
 import type { BattleState, BattleUnit } from "./battleState";
 import type { Impact } from "./impact";
 import { isInBattle } from "./resolution";
 import { holdsFast } from "./treeCombat";
 
+// One row per victim, retaining each separate blow for protection, HP, and the preview.
+function applyStrikes(hit: Impact, parts: number[], split: (amount: number) => number) {
+  let hp = hit.hit.hp;
+  delete hit.holdFast;
+  delete hit.secondDamage;
+  hit.strikes = [];
+  for (const raw of parts) {
+    const amount = split(raw);
+    hp -= amount;
+    hit.strikes.push(amount);
+    if (!hit.holdFast && holdsFast(hit.hit, hp)) { hit.holdFast = true; hp = 1; }
+    if (hp <= 0) break;
+  }
+  hit.damage = hit.strikes.reduce((sum, n) => sum + n, 0);
+  hit.targetHpAfter = Math.max(0, hp);
+  hit.defeats = hp <= 0;
+}
+
 // The share is taken from the finished hit, after all reductions. Never roll a
 // second attack against the Warden. A first share may end a link mid-double.
 export function splitHits(state: BattleState, user: BattleUnit, hits: Impact[]) {
-  if (!user.lifelink && !hits.some(h => h.hit.lifelink)) return;
+  if (!user.lifelink && !hits.some(h => h.hit.lifelink || h.strikes)) return;
   const reserve = new Map<string, number>();
   function share(ally: BattleUnit, damage: number) {
     if (!ally.lifelink || damage < 2) return;
@@ -20,7 +39,15 @@ export function splitHits(state: BattleState, user: BattleUnit, hits: Impact[]) 
   }
   for (const h of hits) {
     const { hit } = h;
-    if (hit.lifelink && h.damage && !h.shared) {
+    if (h.strikes) {
+      applyStrikes(h, h.strikes, amount => {
+        const portion = share(hit, amount);
+        if (!portion) return amount;
+        if (h.shared) h.shared.damage += portion.damage;
+        else h.shared = portion;
+        return amount - portion.damage;
+      });
+    } else if (hit.lifelink && h.damage && !h.shared) {
       const first = share(hit, h.damage);
       const extra = share(hit, h.iceDamage ?? h.addedDamage ?? 0);
       const second = share(hit, h.secondDamage ?? 0);
@@ -71,7 +98,7 @@ export function settleLinks(state: BattleState, hits: Impact[],
         const actual = h.hit.hp - h.targetHpAfter;
         const first = Math.min(actual, h.damage + (h.addedDamage ?? h.iceDamage ?? 0));
         const gain = Math.floor(first / 2) + Math.floor((actual - first) / 2);
-        u = { ...u, hp: Math.min(u.maxHp, u.hp + gain) };
+        u = healHp(u, Math.min(u.maxHp, u.hp + gain));
       }
     }
     return u;
