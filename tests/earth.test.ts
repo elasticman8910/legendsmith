@@ -134,7 +134,7 @@ test.each(axes)("Earth creature and Rockfall (%i, %i)", (x, y) => {
   Object.assign(user, at(4-y, 5+x));
   Object.assign(foe, at(4+x, 5+y));
   const { result, creature } = previewSummon(s, "earth", at(4))!;
-  expect(creature.skills.map(v=>v.id)).toEqual(["rockfall"]);
+  expect(creature.skills.map(v=>v.id)).toEqual(["rockfall", "bastion"]);
   expect(creature.stats.range).toBe(2);
   expect(summonOptions(result, user, skill("summon"))!.elements).not.toContain("earth");
   const ready = selectUnit(result, creature.id);
@@ -161,7 +161,7 @@ test("creature and form ignore either side's Earth magic but cannot walk through
   const formed = { ...s, units: s.units.map(u=>u===user?form: u), rubble };
   expect(reachableTiles(formed, user.id)).not.toContainEqual(at(3, 4));
   for (const body of [creature, form]) {
-    expect(body.skills.map(v=>v.id)).toEqual(["rockfall"]);
+    expect(body.skills.map(v=>v.id)).toEqual(["rockfall", "bastion"]);
     for (const source of [foe, ally]) {
       const effect = skill(wall).effect;
       if (effect.type !== "damage") throw Error();

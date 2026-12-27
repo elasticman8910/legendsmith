@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.11",
+  "schema_version": "1.12",
   "promotions": [
     {
       "base": "unit_fighter", "variant": "unit_fighter_speed",
@@ -172,6 +172,6 @@
     "BE": {"13": {"choose": [{"stat": "attack"}, {"stat": "hp"}]}, "16": {"skill": "bloodrage"}, "19": {"skill": "bloodthirst"}, "22": {"choose": [{"stat": "attack"}, {"stat": "hp"}]}},
     "WA": {"13": {"choose": [{"stat": "resistance"}, {"stat": "hp"}]}, "16": {"skill": "wellspring"}, "19": {"skill": "sacrifice"}, "22": {"choose": [{"stat": "resistance"}, {"stat": "hp"}]}},
     "CH": {"13": {"choose": [{"stat": "speed"}, {"stat": "resistance"}]}, "16": {"skill": "quickening"}, "19": {"skill": "time_slip"}, "22": {"choose": [{"stat": "speed"}, {"stat": "resistance"}]}},
-    "SU": {"13": {"choose": [{"stat": "magic"}, {"stat": "hp"}]}, "16": {"skill": "tether"}, "19": {"creature_skills": ["detonate", "frost_nova", "chain_lightning"]}, "22": {"choose": [{"stat": "magic"}, {"stat": "hp"}]}}
+    "SU": {"13": {"choose": [{"stat": "magic"}, {"stat": "hp"}]}, "16": {"skill": "tether"}, "19": {"creature_skills": ["detonate", "frost_nova", "chain_lightning", "bastion"]}, "22": {"choose": [{"stat": "magic"}, {"stat": "hp"}]}}
   }
 }

@@ -146,7 +146,7 @@ Some classes get an extra button beside Wait. These are not abilities and have n
 - **Trickster, level 16.** Chill Step adds one chill per pass through a standing enemy, including a hidden one. After Ice Illusion or on emerging from Stealth, a drawn route spends Move on every step, including the return path. Two passes through one enemy can leave it Frostbound. Held squares still stop movement.
 - **Trickster, level 19.** Frost Shards uses the Archmage's countdown and has cooldown 2. Aim at a unit or tile within 4 with a staff or an orthogonal neighbour otherwise. The centre and two diagonals beyond it take 75% of a normal magic hit and gain one chill each, including allies. The direction stays fixed at cast time.
 - **Sage.** Purify at 16 links healing and dispelling. Cleansing Fire at 19 burns enemies and cleanses allies.
-- **Summoner.** Tether at 16 heals the owner. At 19 Fire learns Detonate, Ice learns Frost Nova and Lightning learns Chain Lightning.
+- **Summoner.** Tether at 16 heals the owner. At 19 Fire learns Detonate, Ice learns Frost Nova, Lightning learns Chain Lightning and Earth learns Bastion.
 - **Runeknight.** Rune Mastery at 16 and Stone Wall at 19.
 - **Templar.** Spell Ward at 16 and Condemn at 19.
 - **Berserker.** Bloodrage at 16 and Bloodthirst at 19.
@@ -258,16 +258,17 @@ A creature can spend its action on a spell with no cooldown. For Flare, Ice Spik
 
 - Flare hits the four orthogonal neighbours for full magic damage and Melts chill.
 - Arc uses the same Lightning line as Lightning Bolt.
-- Rockfall deals half magic damage across the row of three immediately ahead and builds rubble on empty tiles. The Summoner owns the rubble. Earth has no second spell.
+- Rockfall deals half magic damage across the row of three immediately ahead and builds rubble on empty tiles. The Summoner owns the rubble.
 - Ice Spike hits one square ahead and both squares one step farther and one to either side. It deals 75% of each normal magic hit, rounded half up. Each landed hit adds one chill stack unless the target resists chill.
 
 At level 16, Tether restores 5% of maximum HP for each living bound creature, including the owner’s own creature form. At the start of the owner’s phase, count them together, round half up once and cap at maximum HP before Recovery heals. Silence has no effect. A downed owner receives nothing.
 
-At level 19 Fire, Ice and Lightning add a second spell to the creature and the matching form. These use the same action and payment rules at 20% of the owner's maximum HP.
+At level 19 each creature and its matching form gain a second spell. These use the same action and payment rules at 20% of the owner's maximum HP.
 
 - Detonate immediately deals a full Fire magic hit to every other standing unit within two orthogonal steps, including allies and the owner. Melt applies. Then the caster vanishes, freeing its slot. A caster in creature form goes down and loses its companion.
 - Chain Lightning travels up to four squares in one cardinal direction, or one square while Dazzled. Resolve each standing unit on the line from nearest to farthest, then its occupied left and right neighbours before continuing. Each unit takes one 75% Lightning hit, including allies and the owner. Each damaged unit becomes Dazzled. Conduct follows strike order.
 - Frost Nova adds two chill stacks to every standing enemy on the eight surrounding tiles, capped at three. It deals no damage and leaves allies alone.
+- Bastion draws three sides of a 5-by-3 rectangle directly ahead. The five far squares and two more on each side form the wall. The six squares inside stay open toward the caster. Drop off-board squares and require at least one wall square. Each standing unit on the wall, friend or foe, takes half a magic hit from the Summoner, rounded half up. Earth creatures and Earth forms are immune. Downed squares stay untouched. Empty squares lose any illusion and gain one stack of rubble owned by the Summoner, up to three stacks.
 
 At or below the summon price, the Summoner can spend its action to take an unused element’s form for free, even if surrounded. This occupies one of the two creature slots. The owner remains a party member with the same HP, stats, statuses, down count and leash. It gains the creature’s attack and spells, paying from its own HP. Allies may heal it. It cannot use items. Dispel leaves the form intact. Leaving voluntarily or reaching zero HP applies normal downed rules and dismisses any companion. Revival restores the original Summoner.
 
