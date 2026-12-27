@@ -337,5 +337,5 @@ Choose another ally for Lifelink, Haste or Time Slip. Confirm with the usual sec
 
 - A teal chain marks both ends of Lifelink. Tap either token for “Linked” and the other unit’s name. A split hit shows both shares, for example “18 + 18 to Warden”. Wellspring reports the actual heal in Latest.
 - Sacrifice shows the HP payment, remaining HP, adjacent allies’ HP rows and each unit’s cleared effects. At or below the cost the button reads “Not enough HP”.
-- Haste previews Speed before and after. Gold chevrons mark the recipient. Show the original displayed Speed plus the increase in displayed Speed, so the numbers add up even when exact Speed contains fractions. Quickening shows “+1 Move” beside the unit’s current movement information.
+- Haste previews Speed before and after adding a quarter of the Chronomancer’s exact Speed. Gold chevrons mark the recipient. Show the original displayed Speed plus the increase in displayed Speed, so the numbers add up even when exact Speed contains fractions. Quickening shows “+1 Move” beside the unit’s current movement information.
 - Time Slip lists the affected cooldowns before and after. A pending countdown adds “Lands now”, the spell’s hit rows and any friendly-fire warning. Show “Nothing to speed up” when no target has a running cooldown or countdown.
