@@ -112,7 +112,7 @@ test.each(["fire", "ice"] as const)("%s against Flame Shield and uses live Magic
   const after = get(preview()!.result, enemy);
   expect(after.hp).toBe(target.hp - (element === "fire" ? 20 : 30));
   expect(after.chill).toBe(element === "fire" ? undefined : 1);
-  expect(after.elementalShield).toBe("fire");
+  expect(after.elementalShield).toBeUndefined();
   body.chill = 3;
   expect(preview()).toBeNull();
 });

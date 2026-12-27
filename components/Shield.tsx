@@ -35,6 +35,7 @@ export function ShieldChoice({ unit, wait, aim, cancel }: {
     <h2>End {who} turn</h2>
     <button aria-label="Cancel" onClick={cancel}><Icon name="cancel" /></button>
     {rune && <>
+      <strong>Rune</strong>
       <div className="actions rune-row" role="group" aria-label="Rune">
         {(["fire", "ice", "lightning", "none"] as const).map(option =>
           <button key={option} aria-pressed={option === rune} onClick={() => setRune(option)}>

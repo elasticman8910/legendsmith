@@ -1,3 +1,4 @@
+import { blocksStatus } from "./statusEffects";
 import { canChooseRune } from "./runes";
 import { applyConduct, conduct, reach } from "./elements";
 import { credit } from "./paladin";
@@ -148,7 +149,7 @@ export function struckUnit(state: BattleState, impact: Impact, source: string) {
 export function afterImpacts(state: BattleState, attackerId: string, impacts: Impact[]) {
   state = applyConduct(state, impacts);
   const burn = impacts.reduce((sum, hit) => sum + (hit.burn ?? 0), 0);
-  const spent = impacts.some(hit => hit.imbue && (!hit.stopped || hit.secondDamage));
+  const spent = impacts.some(hit => hit.imbue);
   const chilled = impacts.some(h => h.chilledBack);
   for (const impact of impacts) {
     for (const { source, amount } of impact.prevented ?? []) {
@@ -170,6 +171,7 @@ export function afterImpacts(state: BattleState, attackerId: string, impacts: Im
     for (const hit of impacts) {
       if (hit.burnMelt) { delete next.chill; delete next.shieldChill; }
       if (hit.burnBlinds) next.blinded = true;
+      if (hit.backExtendsDazzle) next.dazzled = 2;
       if (hit.chilledBack && (next.chill ?? 0) < 3) {
         next.chill = (next.chill ?? 0) + 1;
         if (ownTurn) next.shieldChill = (next.shieldChill ?? 0) + 1;
@@ -201,9 +203,9 @@ function applyHit(state: BattleState, attackerId: string, aimedId: string,
   const { damage, targetHpAfter, hit } = preview;
   let updated = struckUnit(state, preview, attackerId);
   if (skill?.break_guard) updated = withoutGuard(updated);
-  if (skill?.pin && targetHpAfter && hit.rune !== "ice") updated.pinned = true;
-  if (!preview.stopped && skill?.sunder) updated.sunderedUntil = state.phase;
-  const push = !preview.stopped && skill?.push && targetHpAfter > 0
+  if (skill?.pin && targetHpAfter && !blocksStatus(hit, "pinned")) updated.pinned = true;
+  if (skill?.sunder) updated.sunderedUntil = state.phase;
+  const push = skill?.push && targetHpAfter > 0
     ? pushPlan(state, state.units.find(u => u.id === attackerId)!, hit) : null;
   if (push && !push.blocked) {
     Object.assign(updated, push.tile);
@@ -229,7 +231,7 @@ function applyHit(state: BattleState, attackerId: string, aimedId: string,
   }
   let damaged = clearOnFall(afterImpacts({ ...state, units, log }, attackerId, [preview]));
   damaged = breakIllusions(damaged, preview.burn ? [hit, state.units.find(u => u.id === attackerId)!] : [hit]);
-  if (!preview.stopped && skill?.silence) damaged = silence(damaged, attackerId, hit.id);
+  if (skill?.silence) damaged = silence(damaged, attackerId, hit.id);
   return damaged;
 }
 

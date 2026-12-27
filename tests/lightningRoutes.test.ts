@@ -13,7 +13,7 @@ import { defaultTicks, fieldLineup } from "../src/translate/standaloneParty";
 
 type Square = [number, number];
 type Play = [id: string, action: string | Square, move?: Square];
-type Route = { hybrid: "battlemage" | "summoner"; formation: Square[]; turns: Play[][] };
+type Route = { chain?: boolean; hybrid: "battlemage" | "summoner"; formation: Square[]; turns: Play[][] };
 const routes: Route[] = [
   { hybrid: "battlemage", formation: [[7, 8], [2, 8], [3, 9], [4, 8]], turns: [
     [["mage", [3, 2], [3, 6]], ["guard", "fortify guard"], ["scout", "enemy_fighter", [3, 5]]],
@@ -29,6 +29,14 @@ const routes: Route[] = [
     [["fighter", "cut enemy_monk"], ["mage", [5, 3], [8, 3]], ["scout", "enemy_monk", [4, 4]]],
     [["scout", "enemy_monk", [7, 4]], ["mage", "enemy_guard"], ["guard", "fortify guard"]],
     [["mage", [8, 1], [6, 3]]],
+  ] },
+  { hybrid: "summoner", chain: true, formation: [[5, 8], [4, 8], [5, 9], [2, 9]], turns: [
+    [["mage", "summon lightning 3 6", [2, 6]], ["lightning", "chain_lightning 3 3", [3, 4]]],
+    [["scout", "enemy_mage", [5, 4]], ["fighter", "cut enemy_scout", [4, 5]], ["mage", [4, 3], [5, 6]]],
+    [["guard", "revive mage", [5, 7]], ["fighter", "enemy_fighter", [3, 6]], ["scout", "enemy_fighter", [4, 7]], ["mage", "enemy_guard", [5, 4]]],
+    [["mage", [6, 3], [6, 5]], ["scout", "enemy_monk", [5, 3]], ["fighter", "cut enemy_guard", [5, 4]]],
+    [["fighter", "enemy_monk", [7, 4]], ["scout", "enemy_monk", [8, 5]], ["mage", "enemy_monk", [8, 4]], ["guard", "enemy_monk", [6, 5]]],
+    [["guard", "enemy_monk", [8, 6]], ["mage", [9, 7], [7, 5]]],
   ] },
 ];
 
@@ -49,6 +57,7 @@ function act(s: BattleState, [name, action, move]: Play) {
   const [verb, target, x, y] = action.split(" ");
   switch (verb) {
     case "summon": return previewSummon(state, "lightning", { column: Number(x), row: Number(y) })!.result;
+    case "chain_lightning":
     case "arc":
     case "lightning_bolt": return previewArea(state, id, verb, { column: Number(target), row: Number(x) })!.result;
     case "fortify": return raiseShield(useSkill(state, "fortify", id), "up", id, true);
@@ -58,7 +67,7 @@ function act(s: BattleState, [name, action, move]: Play) {
   }
 }
 
-test.each(routes)("level 20 victory with a Mage-born $hybrid against the default five", ({ hybrid, formation, turns }) => {
+test.each(routes)("route %# · level 20 victory with a Mage-born $hybrid against the default five", ({ hybrid, chain, formation, turns }) => {
   const base = prepareBattle("the-proving-ground")!.initialState!;
   const team = defaultTicks(base);
   const mage = "unit_class_mage:" + hybrid;
@@ -98,6 +107,9 @@ test.each(routes)("level 20 victory with a Mage-born $hybrid against the default
     expect(target.dazzles).toBe(true);
     expect(casts.some(e => e.skill === "Flame Cross" && e.casterId === bolt.casterId && e.turn > bolt.turn &&
       e.hits.some(h => h.targetId === target.targetId && h.blinds))).toBe(true);
+  } else if (chain) {
+    const cast = casts.find(e => e.skill === "Chain Lightning")!;
+    expect(new Set(cast.hits.filter(h => h.damage > 0).map(h => h.targetId)).size).toBeGreaterThanOrEqual(3);
   } else {
     expect(casts.some(e => e.skill === "Arc" && e.hits.some(h => h.dazzles))).toBe(true);
   }

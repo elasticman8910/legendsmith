@@ -28,38 +28,47 @@ function lab(ward?: Element, staff = false) {
   return {s,user,target};
 }
 
-test.each([
-  ["fire","melee",22,true], ["fire","shot",0,true], ["fire","staff",27,false],
-  ["ice","melee",22,true], ["ice","shot",25,false], ["ice","staff",27,true],
-  ["lightning","melee",22,false], ["lightning","shot",25,true], ["lightning","staff",27,true],
-] as const)("%s shield vs %s", (element,attack,damage,answered) => {
-  const {s,user,target} = lab(element,attack==="staff");
-  user.skills.push(skillsById.get("aimed_shot")!);
-  const result = attack==="shot" ? useSkill(s,"aimed_shot",target.id) : attackUnit(s,target.id);
-  const after = get(result,user.id);
-  expect(get(result,target.id).hp).toBe(target.hp-damage);
-  expect(get(result,target.id).elementalShield).toBe(answered?undefined:element);
-  expect(after.chill).toBe(answered && element==="ice" ? 1 : undefined);
-  expect(after.dazzled).toBe(answered && element==="lightning" ? 2 : undefined);
-  const returned = element==="lightning" && answered || element==="fire" && attack==="melee";
-  expect(after.hp).toBe(user.hp-(returned?27:0));
-  if (answered) {
-    const note = element==="ice" ? "Chilled" : element==="lightning" ? "Dazzled" : returned ? "Burned 27" : "Nullified";
-    expect(latestEvent(result)).toContain(note);
-  }
+for (const ward of wards) {
+  test.each([
+    ["sword",1,22], ["shot",1,25], ["shot",2,25], ["staff",1,27], ["staff",2,27],
+  ] as const)(ward + " shield vs %s at distance %i", (attack, steps, damage) => {
+    const {s,user,target} = lab(ward,attack==="staff");
+    target.row = user.row - steps;
+    const answered = ward==="fire" ? steps===1 : ward==="ice" ? attack!=="staff" : steps===2;
+    user.skills.push(skillsById.get("aimed_shot")!);
+    const result = attack==="shot" ? useSkill(s,"aimed_shot",target.id) : attackUnit(s,target.id);
+    const after = get(result,user.id);
+    expect(get(result,target.id).hp).toBe(target.hp-damage);
+    expect(get(result,target.id).elementalShield).toBe(answered?undefined:ward);
+    expect(after.chill).toBe(answered && ward==="ice" ? 1 : undefined);
+    expect(after.dazzled).toBe(answered && ward==="lightning" ? 2 : undefined);
+    expect(after.hp).toBe(user.hp-(answered?27:0));
+    if (answered) {
+      expect(latestEvent(result)).toContain("27 back");
+      if (ward!=="fire") expect(latestEvent(result)).toContain(ward==="ice" ? "Chilled" : "Dazzled");
+    }
+  });
+}
+
+test.each(wards)("a diagonal is near for %s", ward => {
+  const {user,target} = lab(ward);
+  target.column++;
+  expect(hitResult(user,target).answered).toBe(ward==="lightning" ? undefined : ward);
+  expect(skillImpact(user,target,magic).answered).toBe(ward==="fire" ? ward : undefined);
 });
 
 test.each(wards)("sword Spellstrike tests the Fire before the sword against %s", ward => {
   const {s,user,target} = lab(ward);
+  target.row = 2;
   // The charging unit is a sword Battlemage, without a rune choice on finish.
   delete user.rune;
   user.skills = [skillsById.get("spellstrike")!];
   const cast = previewArea(s,user.id,"spellstrike",target)!;
   expect(cast.hits[0]).toMatchObject({damage:ward==="fire"?14:27,secondDamage:22});
-  expect(cast.result.log.find(e=>e.type==="cast")!.hits.map(h=>h.answered)).toEqual(ward==="fire"?[undefined,"fire"]:[ward,undefined]);
+  expect(cast.result.log.find(e=>e.type==="cast")!.hits.map(h=>h.answered)).toEqual(ward==="lightning"?[ward,undefined]:[undefined,ward]);
   expect(get(cast.result,target.id).elementalShield).toBeUndefined();
   const after = get(cast.result,user.id);
-  expect(after.hp).toBe(user.hp-(ward==="ice"?0:27));
+  expect(after.hp).toBe(user.hp-27);
   expect(after.chill).toBe(ward==="ice"?1:undefined);
   expect(after.dazzled).toBe(ward==="lightning"?1:undefined);
 });
@@ -69,26 +78,27 @@ test.each(wards)("resistance to matching %s only, including the answering hit", 
   for (const incoming of wards) {
     const hit = skillImpact(user,target,magic,target,"ranged",incoming);
     expect(hit.damage).toBe(element===incoming?14:27);
-    expect(hit.answered).toBe(element==="fire"?undefined:element);
+    expect(hit.answered).toBe(element==="fire"?element:undefined);
   }
   user.stats.magic=1;
   expect(skillImpact(user,target,magic,target,"ranged",element).damage).toBe(1);
 });
 
-test.each(wards)("%s sword imbue adds a separate scaled hit, no staff status", element => {
+test.each(wards)("%s sword imbue adds a separate scaled hit with the staff effect", element => {
   const {s,user,target} = lab();
   user.imbue=element;
   Object.assign(user,{exactSpeed:15});
-  expect(previewAttack(s,user.id,target.id)).toMatchObject({damage:22,addedDamage:27,secondDamage:11,secondAddedDamage:14});
+  const first = element==="fire" ? 41 : 27, second = element==="fire" ? 21 : 14;
+  expect(previewAttack(s,user.id,target.id)).toMatchObject({damage:22,addedDamage:first,secondDamage:11,secondAddedDamage:second});
   const after = attackUnit(s,target.id);
-  expect(get(after,target.id).hp).toBe(target.hp-74);
-  expect(latestEvent(after)).toContain("22 + 27 " + element[0].toUpperCase() + element.slice(1) + " and 11 + 14");
-  expect(get(after,target.id).chill).toBeUndefined();
-  expect(get(after,target.id).dazzled).toBeUndefined();
+  expect(get(after,target.id).hp).toBe(target.hp-33-first-second);
+  expect(latestEvent(after)).toContain("22 + " + first + " " + element[0].toUpperCase() + element.slice(1) + " and 11 + " + second);
+  expect(get(after,target.id).chill).toBe(element==="ice"?2:undefined);
+  expect(get(after,target.id).dazzled).toBe(element==="lightning"?1:undefined);
   expect(get(after,user.id).imbue).toBeUndefined();
   target.elementalShield=element;
-  expect(hitResult(user,target,true)).toMatchObject({damage:22,addedDamage:14,secondDamage:11,
-    secondAddedDamage:element==="lightning"?7:14});
+  expect(hitResult(user,target,true)).toMatchObject({damage:22,addedDamage:Math.round(first/2),secondDamage:11,
+    secondAddedDamage:element==="lightning"?7:second});
 });
 
 test.each(wards)("%s staff changes both hits and gives the staff effect", element => {
@@ -104,11 +114,12 @@ test.each(wards)("%s staff changes both hits and gives the staff effect", elemen
   expect(after.dazzled).toBe(element==="lightning"?1:undefined);
   target.elementalShield=element;
   expect(hitResult(user,target,true)).toMatchObject({damage:Math.round(amount/2),
-    secondDamage:element==="fire"?21:27});
+    secondDamage:element==="fire"?41:14});
 });
 
 test.each(["ice","lightning"] as const)("%s response survives just the attacker's current turn", ward => {
-  const {s,user,target} = lab(ward,true);
+  const {s,user,target} = lab(ward,ward==="lightning");
+  if (ward==="lightning") target.row=3;
   user.chill=1;
   const hit=attackUnit(s,target.id);
   const now=get(hit,user.id);
@@ -126,16 +137,19 @@ test.each(["ice","lightning"] as const)("%s response survives just the attacker'
   expect(expired.dazzled).toBeUndefined();
 });
 
-test.each(["ice","lightning"] as const)("Firestorm outside the caster's phase gets one turn of %s", ward => {
+test.each(["fire","lightning"] as const)("Firestorm outside the caster's phase gets one turn of %s", ward => {
   const {s,user,target} = lab(ward,true);
   user.skills.push(skillsById.get("archmage_firestorm")!);
   target.row=2;
   const cast=beginChannel(s,user.id,"archmage_firestorm",{kind:"unit",unitId:target.id});
   const enemy=endPhase(cast);
   get(enemy,target.id).elementalShield=ward;
-  const result=releasePreview(enemy,get(enemy,user.id))!.result;
+  if (ward==="fire") get(enemy,user.id).row=3;
+  const plan=releasePreview(enemy,get(enemy,user.id))!;
+  expect(plan.hits.find(h=>h.hit.id===target.id)?.answered).toBe(ward);
+  const result=plan.result;
   const caster=get(result,user.id);
-  expect(caster.chill).toBe(ward==="ice"?1:undefined);
+  expect(caster.chill).toBeUndefined();
   expect(caster.dazzled).toBe(ward==="lightning"?1:undefined);
   expect(caster.shieldChill).toBeUndefined();
   const expired=get(endPhase(endPhase(result)),user.id);
@@ -143,8 +157,9 @@ test.each(["ice","lightning"] as const)("Firestorm outside the caster's phase ge
 });
 
 test.each(wards)("a %s creature is immune to the answer but spends the shield", element => {
-  const {s,user,target} = lab(element,element!=="fire");
-  // Only a synthetic melee contact can return Fire to a Fire creature.
+  const {s,user,target} = lab(element,element!=="ice");
+  if (element==="lightning") target.row=3;
+  // A physical fixture exercises Ice immunity to the answer.
   user.creature={element,ownerId:"mage",leash:3};
   const next=attackUnit(s,target.id);
   expect(get(next,target.id).elementalShield).toBeUndefined();
@@ -179,7 +194,7 @@ test("an ally's Fire melts the retained shield chill before completion", () => {
   expect(get(cast.result,user.id).shieldChill).toBeUndefined();
 });
 
-test("a shield left open to magic becomes an imbue that persists until replaced", () => {
+test("a Flame Shield left up after distant magic becomes an imbue that persists until replaced", () => {
   const {s,user,target}=lab();
   user.imbue="lightning";
   let state=endPhase(useSkill(s,"elemental_shield",user.id,"fire"));
@@ -206,6 +221,7 @@ test("an immune imbued staff hit spends the imbue but leaves the shield in place
 
 test("removing an answered Lightning Shield on a double prevents a second reply", () => {
   const {s,user,target} = lab("lightning",true);
+  target.row=3;
   Object.assign(user,{exactSpeed:20,imbue:"lightning"});
   const result=attackUnit(s,target.id);
   expect(get(result,target.id)).toMatchObject({hp:target.hp-14-27,dazzled:1});
@@ -220,14 +236,56 @@ test("the Ice rune prevents a stack even when the Ice hit deals damage", () => {
   const result=attackUnit(s,target.id);
   expect(get(result,target.id).hp).toBe(target.hp-14);
   expect(get(result,target.id).chill).toBeUndefined();
-  expect(get(result,user.id).chill).toBe(1);
+  expect(get(result,user.id).chill).toBeUndefined();
+  expect(latestEvent(result)).toContain("Blocked by rune");
 });
 
 test("a real Fire creature halves its matching spell attack without spending Flame Shield", () => {
   const {s,user,target} = lab("fire",true);
+  target.row=3;
   user.creature={element:"fire",ownerId:"mage",leash:3};
   const owner=get(s,"mage");
   const result=attackUnit(s,target.id);
   expect(get(result,target.id)).toMatchObject({hp:target.hp-Math.round((owner.stats.magic-14)/2),elementalShield:"fire"});
   expect(get(result,user.id).hp).toBe(user.hp);
+});
+
+test("Ice answers a physical strike with damage and extends existing Dazzled", () => {
+  const {s,user,target} = lab("ice");
+  user.dazzled = 1;
+  user.iced = true;
+  const preview = previewAttack(s,user.id,target.id)!;
+  expect(preview).toMatchObject({ damage:22, iceDamage:7, burn:27, backExtendsDazzle:true });
+  const result = attackUnit(s,target.id);
+  expect(get(result,user.id)).toMatchObject({hp:user.hp-27,dazzled:2,chill:1});
+  expect(get(result,target.id).chill).toBeUndefined();
+});
+
+test.each(wards)("an immune target still takes the physical hit of a %s sword", element => {
+  const {s,user,target}=lab();
+  user.imbue=element;
+  target.creature={element,ownerId:"enemy_mage",leash:3};
+  const result=attackUnit(s,target.id);
+  const victim=get(result,target.id);
+  expect(victim.hp).toBe(target.hp-22);
+  expect([victim.chill,victim.dazzled,get(result,user.id).imbue]).toEqual([undefined,undefined,undefined]);
+});
+
+test("Fire's sword bonus adds to Melt on the first elemental part only", () => {
+  const {s,user,target}=lab();
+  user.imbue="fire";
+  Object.assign(user,{exactSpeed:20});
+  target.chill=1;
+  expect(previewAttack(s,user.id,target.id)).toMatchObject({damage:22,addedDamage:54,secondDamage:22,secondAddedDamage:41});
+  expect(get(attackUnit(s,target.id),target.id).chill).toBeUndefined();
+});
+
+test.each([1,2])("a creature at distance %i takes any answer instead of its owner", steps => {
+  const {s,user,target}=lab("fire",true);
+  target.row=user.row-steps;
+  user.creature={element:"ice",ownerId:"mage",leash:3};
+  const result=attackUnit(s,target.id);
+  expect(get(result,user.id).hp).toBe(user.hp-(steps===1 ? 27 : 0));
+  expect(get(result,target.id).elementalShield).toBe(steps===1 ? undefined : "fire");
+  expect(get(result,"mage").hp).toBe(get(s,"mage").hp);
 });

@@ -201,14 +201,14 @@ function gearBlocked() {
     .skills.length).map(([id]) => id).sort();
 }
 
-test.each([false,true])("Elemental Shield reacts to Judgment contact (staff %s)", staff => {
+test.each([false,true])("Elemental Shield answers adjacent Judgment Strike (staff %s)", staff => {
   const {s,pa,foe} = lab(staff);
   pa.judgment=23;
   foe.elementalShield="fire";
   const next = useSkill(s,"judgment_strike",foe.id);
   expect(get(next,pa).judgment).toBe(0);
-  expect(get(next,foe).elementalShield).toBe(staff ? "fire" : undefined);
-  expect(get(next,pa).hp < pa.hp).toBe(!staff);
+  expect(get(next,foe).elementalShield).toBeUndefined();
+  expect(get(next,pa).hp).toBeLessThan(pa.hp);
   expect(get(next,foe).hp).toBeLessThan(foe.hp);
   expect(latestEvent(next)).toContain("Judgment Strike");
 });
@@ -285,4 +285,15 @@ test("Devotion after a moved Judgment starts the next store, and Latest reports 
   expect(get(next,pa).judgment).toBe(11);
   expect(latestEvent(next)).toContain("Judgment Strike on Enemy Slayer: 9 damage");
   expect(latestEvent(next)).toContain("Devotion: Fighter +11");
+});
+
+test("sword Judgment Strike uses magic and leaves an Ice Shield raised", () => {
+  const {s,pa,foe} = lab(false);
+  pa.judgment=23;
+  foe.elementalShield="ice";
+  const next = useSkill(s,"judgment_strike",foe.id);
+  expect(get(next,foe).elementalShield).toBe("ice");
+  expect(get(next,foe).hp).toBeLessThan(foe.hp);
+  expect(get(next,pa).hp).toBe(pa.hp);
+  expect(get(next,pa).chill).toBeUndefined();
 });

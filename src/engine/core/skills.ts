@@ -1,3 +1,4 @@
+import { blocksStatus } from "./statusEffects";
 import type { Element } from "./creatures";
 import { conduct, reach } from "./elements";
 import { ownDefense, credit, revive, checkVigils } from "./paladin";
@@ -159,6 +160,8 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
   if (effect.type === "damage") {
     const source = skill.judgment ? { ...user, stats: { ...user.stats, magic: user.judgment ?? 0 } } : user;
     const impact = skillImpact(source, hit, effect, aimed, skill.contact, skill.element, skill.break_guard);
+    if (skill.pin && blocksStatus(hit, "pinned")) impact.blockedStatus = "Pinned";
+    if (skill.silence && blocksStatus(hit, "silencePhases")) impact.blockedStatus = "Silence";
     // Include resolution so a last defender dying or a target fleeing is visible before Confirm.
     conduct(state, [impact], user, skill.element === "lightning");
     const result = dealDamage(state, user.id, aimedId, impact, skill);

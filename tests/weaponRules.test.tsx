@@ -157,8 +157,8 @@ test.each([["battlemage","sword"],["trickster","daggers"]])("Mage %s casts a sho
   expect(p.friendly).toBe(true);
   expect(p.hits.find(h => h.hit === enemy)).toMatchObject({ halved:"fire", damage:Math.round((mage.stats.magic-enemy.stats.resistance)/2) });
   expect(unit(p.result,guard.id).hp).toBeLessThan(guard.hp);
-  expect(unit(p.result,mage.id).hp).toBe(mage.hp);
-  expect(unit(p.result,enemy.id).elementalShield).toBe("fire");
+  expect(unit(p.result,mage.id).hp).toBeLessThan(mage.hp);
+  expect(unit(p.result,enemy.id).elementalShield).toBeUndefined();
   const html = renderToStaticMarkup(<AreaPanel skill={cross} preview={p}/>);
   expect(html).toContain("adjacent squares");
   expect(html).toContain("(yours)");

@@ -2,7 +2,7 @@ import { canChill } from "./runes";
 import { isInBattle } from "./resolution";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
 
-export const chillNames = ["", "Chilled", "Frostbound", "Frozen"];
+export { chillNames } from "./statusEffects";
 
 export function moveLeft(unit: BattleUnit, stacks = unit.chill ?? 0) {
   if (unit.pinned) return 0;

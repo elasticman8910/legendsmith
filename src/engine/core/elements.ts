@@ -1,6 +1,7 @@
 import type { BattleState, BattleUnit, ImpactExtras } from "./battleState";
 import type { Element } from "./creatures";
 import type { Impact } from "./impact";
+import { blocksStatus } from "./statusEffects";
 import { canChill } from "./runes";
 import { isInBattle } from "./resolution";
 
@@ -13,7 +14,10 @@ export function reach(unit: Pick<BattleUnit, "dazzled">, range: number) {
 export function reactions(hit: Impact, element?: Element, spell = false) {
   const landed = hit.imbue && !hit.imbuedStaff ? hit.addedDamage : hit.damage || hit.secondDamage;
   if (hit.hit.dazzled) {
-    if ((element === "fire" && landed)) hit.blinds = true;
+    if (element === "fire" && landed) {
+      if (blocksStatus(hit.hit, "blinded")) hit.blockedStatus = "Blinded";
+      else hit.blinds = true;
+    }
     if ((element === "ice" && landed) || hit.iceDamage || hit.chillHits) hit.extendsDazzle = true;
   }
   if (element === "lightning" && spell && landed) hit.dazzles = true;
@@ -75,6 +79,9 @@ export function reactionFields(hit: ImpactExtras) {
     ...(hit.immuneIce && { immuneIce: true as const }),
     ...(hit.dazzles && { dazzles: true as const }),
     ...(hit.blinds && { blinds: true as const }),
+    ...(hit.blockedBack && { blockedBack: hit.blockedBack }),
+    ...(hit.blockedStatus && { blockedStatus: hit.blockedStatus }),
+    ...(hit.backExtendsDazzle && { backExtendsDazzle: true as const }),
     ...(hit.burnBlinds && { burnBlinds: true as const }),
     ...(hit.extendsDazzle && { extendsDazzle: true as const }),
     ...(hit.conduct && { conduct: hit.conduct }),

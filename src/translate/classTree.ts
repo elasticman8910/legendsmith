@@ -10,7 +10,7 @@ function secondSpell(element: string) {
 }
 
 const creatureSkills = z.strictObject({
-  creature_skills: z.tuple([secondSpell("fire"), secondSpell("ice")]),
+  creature_skills: z.tuple([secondSpell("fire"), secondSpell("ice"), secondSpell("lightning")]),
 });
 const grant = z.union([
   creatureSkills,

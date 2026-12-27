@@ -111,7 +111,9 @@ export type ImpactExtras = {
   statusOnly?: true;
   holdFast?: true;
   burnHeld?: true;
-  stopped?: boolean;
+  blockedStatus?: string;
+  blockedBack?: string;
+  backExtendsDazzle?: true;
   burn?: number;
   addedDamage?: number;
   secondAddedDamage?: number;
