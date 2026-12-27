@@ -1,3 +1,4 @@
+import { blocksStatus } from "./statusEffects";
 import { canChill } from "./runes";
 import { conduct, reach } from "./elements";
 import { cleanse, purification } from "./purify";
@@ -52,14 +53,23 @@ export function areaCentres(user: Origin, skill: Skill) {
   return tiles;
 }
 
-export function areaTiles(centre: Tile, area: Area, user?: Origin, direction?: Facing) {
+export function areaTiles(centre: Tile, area: Area, user?: Origin, direction?: Facing, units: BattleUnit[] = []) {
   if (area.shape === "line") {
     if (!user || distance(user, centre) !== 1) return [];
     const dx = centre.column - user.column, dy = centre.row - user.row;
     const tiles: Tile[] = [];
+    const occupied = (x: number, y: number) => units.some(u => u.column === x && u.row === y && isInBattle(u));
     for (let i = 1; i <= reach(user, area.size); i++) {
       const column = user.column + i * dx, row = user.row + i * dy;
-      if (column >= 0 && row >= 0 && column < GRID.columns && row < GRID.rows) tiles.push({ column, row });
+      if (column < 0 || row < 0 || column >= GRID.columns || row >= GRID.rows) break;
+      tiles.push({ column, row });
+      // Only the main line branches. Insert the caster's left before its right for Conduct.
+      if (area.chain && occupied(column, row)) {
+        for (const side of [1, -1]) {
+          const x = column + side * dy, y = row - side * dx;
+          if (occupied(x, y)) tiles.push({ column: x, row: y });
+        }
+      }
     }
     return tiles;
   }
@@ -104,14 +114,19 @@ export function areaHits(state: BattleState, user: BattleUnit, skill: Skill, cen
   if (!area || (effect.type !== "damage" && effect.type !== "chill")) return [];
   const tiles = area.shape === "path"
     ? (plan ?? pathPlan(state, user, skill, centre))?.tiles ?? []
-    : areaTiles(centre, area, user, direction ?? user.channel?.direction);
+    : areaTiles(centre, area, user, direction ?? user.channel?.direction, state.units);
   const targets = state.units.filter(unit => isInBattle(unit) && tiles.some(t => distance(unit, t) === 0) &&
       !(skill.sacrifice && unit.id === user.id) &&
       (unit.faction !== user.faction || skill.cleanse || (state.rules.friendly_fire && effect.type === "damage")))
     .sort((a, b) => a.row - b.row || a.column - b.column);
-  if (skill.element === "lightning") targets.sort((a, b) => distance(user, a) - distance(user, b));
+  if (area.shape === "line" && area.chain) {
+    const index = (u: BattleUnit) => tiles.findIndex(t => !distance(u, t));
+    targets.sort((a, b) => index(a) - index(b));
+  } else if (skill.element === "lightning") targets.sort((a, b) => distance(user, a) - distance(user, b));
   const hits = orderedImpacts(attackSource(state, user), targets, (source, unit) => {
     if (effect.type === "chill") {
+      if (blocksStatus(unit, "chill")) return { hit: unit, damage: 0, targetHpAfter: unit.hp,
+        defeats: false, friendly: false, statusOnly: true, blockedStatus: "Chill" };
       if (!canChill(unit)) return { hit: unit, damage: 0, targetHpAfter: unit.hp,
         defeats: false, friendly: false, immune: true };
       return { hit: unit, damage: 0, targetHpAfter: unit.hp, defeats: false, friendly: false,
@@ -125,7 +140,10 @@ export function areaHits(state: BattleState, user: BattleUnit, skill: Skill, cen
     const edge = area.shape === "front" ? source.edge?.weapon : source.edge?.spell;
     const hit = skillImpact(source, unit, effect, unit, skill.contact, skill.element, false, edge);
     if (skill.cleanse && !hit.immune) hit.cleared = purification(source, unit, "dispel").cleared;
-    if (skill.chill && !hit.stopped && canChill(unit)) hit.chillHits = skill.chill;
+    if (skill.chill && !hit.immune) {
+      if (blocksStatus(unit, "chill")) hit.blockedStatus = "Chill";
+      else hit.chillHits = skill.chill;
+    }
     return hit;
   });
   conduct(state, hits, user, skill.element === "lightning");
@@ -172,7 +190,7 @@ export function resolveArea(state: BattleState, user: BattleUnit, skill: Skill, 
     type: "cast", ...(released && { released: true as const }), casterId, followUps: 0, turn: state.turn, skill: skill.name,
     ...(skill.area?.shape === "front" && { facing: faceToward(user, centre) }),
     origin: { column: user.column, row: user.row },
-    centre: { column, row }, tiles: plan?.tiles ?? areaTiles(centre, skill.area!, user, direction),
+    centre: { column, row }, tiles: plan?.tiles ?? areaTiles(centre, skill.area!, user, direction, state.units),
     ...(plan && { path: true }),
     ...(plan?.landing && { landing: plan.landing }),
     ...(plan?.stoppedBy && { stoppedBy: plan.stoppedBy.id }),
@@ -202,7 +220,11 @@ export function resolveArea(state: BattleState, user: BattleUnit, skill: Skill, 
 
 function affectedUnit(state: BattleState, impact: Impact, casterId: string) {
   const { hit, targetHpAfter } = impact;
-  if (impact.statusOnly) return { ...hit, ...(impact.extendsDazzle && {dazzled: 2 as const}), chill: Math.min(3, (hit.chill ?? 0) + impact.chillHits!) };
+  if (impact.statusOnly) {
+    if (!impact.chillHits) return hit;
+    return { ...hit, ...(impact.extendsDazzle && { dazzled: 2 as const }),
+      chill: Math.min(3, (hit.chill ?? 0) + impact.chillHits) };
+  }
   if (impact.cleansed) return { ...cleanse(hit, "harmful"), hp: targetHpAfter };
   const struck = struckUnit(state, impact, casterId);
   return impact.cleared ? cleanse(struck, "helpful") : struck;
@@ -222,7 +244,7 @@ function charge(state: BattleState, user: BattleUnit, plan: PathPlan, updates: M
     targetHpAfter: next.hp, defeated: next.defeated,
     ...(target.downCount !== next.downCount && { downCount: next.downCount }) });
   const fire = hits.find(h => h.hit.id === target.id)!;
-  // A Flame shield passes the Fire and answers the closing sword strike.
+  // A shield left up after the Fire can answer the sword from its landing square.
   if (sword.answered) {
     fire.answered = sword.answered;
     fire.burn = sword.burn;
@@ -230,6 +252,9 @@ function charge(state: BattleState, user: BattleUnit, plan: PathPlan, updates: M
     fire.burnBlinds = sword.burnBlinds;
     fire.burnHeld = sword.burnHeld;
     fire.immuneBack = sword.immuneBack;
+    fire.chilledBack = sword.chilledBack;
+    fire.backExtendsDazzle = sword.backExtendsDazzle;
+    fire.blockedBack = sword.blockedBack;
   }
   if (sword.prevented) fire.prevented = [...fire.prevented ?? [], ...sword.prevented];
   if (sword.holdFast) fire.holdFast = true;

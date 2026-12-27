@@ -146,7 +146,7 @@ Some classes get an extra button beside Wait. These are not abilities and have n
 - **Trickster, level 16.** Chill Step adds one chill per pass through a standing enemy, including a hidden one. After Ice Illusion or on emerging from Stealth, a drawn route spends Move on every step, including the return path. Two passes through one enemy can leave it Frostbound. Held squares still stop movement.
 - **Trickster, level 19.** Frost Shards uses the Archmage's countdown and has cooldown 2. Aim at a unit or tile within 4 with a staff or an orthogonal neighbour otherwise. The centre and two diagonals beyond it take 75% of a normal magic hit and gain one chill each, including allies. The direction stays fixed at cast time.
 - **Sage.** Purify at 16 links healing and dispelling. Cleansing Fire at 19 burns enemies and cleanses allies.
-- **Summoner.** Tether at 16 heals the owner. At 19 Fire learns Detonate and Ice learns Frost Nova. Lightning keeps Arc alone.
+- **Summoner.** Tether at 16 heals the owner. At 19 Fire learns Detonate, Ice learns Frost Nova and Lightning learns Chain Lightning.
 - Other level 16 and 19 grants are unavailable. Level 25 stays locked.
 - **Hybrids cross over.** A pair of stats gives the same promoted class whichever starter the unit began as (15 possible pairs). A unit keeps the skills from its starter tree and gains the promoted class's tree. Hybrids are balanced classes with modest abilities.
 - The Director wants to design all of the promoted classes.
@@ -191,21 +191,21 @@ Aegis and Elemental Shield use the action with cooldown 1. A Guard starter may s
 
 ### Runeknight
 
-Both origins carry a shield and choose Sword (Move 3) or Staff (Move 2). At level 10 Elemental Shield raises Flame. At 16 Rune Mastery adds Ice and Lightning. Each shield covers all sides until the first hit it answers or the start of the next friendly phase. Distance never changes contact. A lance and sword Judgment Strike are melee. Staff hits and spells are ranged magic.
+Both origins carry a shield and choose Sword (Move 3) or Staff (Move 2). At level 10 Elemental Shield raises Flame. At 16 Rune Mastery adds Ice and Lightning. Each shield covers all sides until the first hit it answers or the start of the next friendly phase. The eight surrounding squares are near, including diagonals. Judge distance at impact from the attacking body. Use the caster’s position at release for countdowns and the creature’s position for its attacks. Spellstrike uses the charge origin for Fire and the landing square for the sword.
 
-| Shield | Melee | Ranged physical | Ranged magic |
-| --- | --- | --- | --- |
-| Flame | Burn attacker | Nullify damage and effects | Open |
-| Ice | Chill attacker | Open | Chill attacker |
-| Lightning | Open | Strike back and Dazzle | Strike back and Dazzle |
+| Shield | Answers | Additional effect |
+| --- | --- | --- |
+| Flame | Any near hit | Fire can Melt and Blind |
+| Ice | Physical hits at any distance | One chill stack and the usual Ice extension of Dazzled |
+| Lightning | Any far hit | Dazzles and can Conduct |
 
-All hits except a nullified shot land normally. Open hits, immunity and non-damaging effects leave the shield up. Resolve each hit separately, including Spellstrike’s Fire followed by its sword. Halve matching elemental damage before dropping the shield, rounding halves up with a minimum of 1. On an imbued sword halve only the matching extra part. Raise Shield remains independent.
+The incoming hit lands. An answer spends the shield and deals one ordinary magic hit of its element back to the attacker, even if the defender falls. A return cannot trigger another answer. Immunity to the return still spends the shield. Shield chill and Dazzled apply immediately and last through the first turn the attacker begins afterwards.
 
-Damage back uses one ordinary magic hit even if the defender falls. Fire can Melt and Blind. Lightning can Conduct. An answer never triggers another answer. Attacker immunity prevents the return effect but still spends the shield. Chill and Dazzled from a shield last through the first turn the attacker begins afterwards. They also apply immediately.
+Open hits, immune incoming hits and non-damaging effects leave the shield up. Each strike of a double is separate. Iced daggers and imbued swords count as one physical hit per strike. Judgment Strike is magic on either weapon. While raised, a shield halves matching elemental damage, including on the answering hit, rounded half up with a minimum of 1. On a physical weapon only the matching added part is halved. Raise Shield remains independent.
 
-An unused shield imbues the next ordinary attack with its element. A new imbue replaces the old one. Skills never benefit or spend it. Sword hits add 100% magic damage, scaling a second addition by Speed. Each staff hit takes the element and gives +50% additive damage for Fire, one chill for Ice or Dazzled for Lightning.
+An unused shield imbues the next ordinary attack. A new imbue replaces the old one. Skills never benefit or spend it. Swords add a full magic hit per strike, scaling a second addition by Speed. Staff hits take the element directly. Either weapon’s elemental part adds 50 percentage points for Fire, one chill per Ice hit or Dazzled for Lightning. Against elemental immunity the sword’s physical damage still lands. Iced daggers continue to add no chill.
 
-Rune Mastery starts on Fire. Fire adds a quarter of Magic to Defense, rounded half up before defensive bonuses and Sunder. Ice prevents new chill and Pin. Lightning prevents new Silence. None grants nothing. Switching never cures an existing effect. Casting sets the matching rune. Otherwise the unit can choose one when finishing its turn.
+Rune Mastery starts on Fire. Fire adds a quarter of Magic to Defense, rounded half up before defensive bonuses and Sunder. Ice blocks new movement disables (all chill levels and Pin). Lightning blocks new action disables (Silence and Blind). Dazzled can land on either. Neither stops Hold the Line or Confront. None grants nothing. Switching never cures an existing effect. Casting sets the matching rune. Otherwise the unit can choose one when finishing its turn.
 
 ### Summoner
 
@@ -213,17 +213,18 @@ The owner can have up to two creatures, each of a different element. Creature fo
 
 Creatures copy the owner’s own Defense and Resistance before temporary bonuses or cuts, plus Speed and equipped Move. Effects applied to a creature afterwards work normally. Their single-target ranged attacks use the owner’s current Magic at range 2, with ordinary second hits. Fire Melts, Ice adds no stacks and Lightning Conducts without applying Dazzled. They can be healed. Each can move and take one action within the shared turn. The group counts once for countdown spells. A creature must finish its move within three steps of its owner. Check for separation only at group completion, allowing time to recover after a push or a Summoner move.
 
-A creature can spend its action on a spell with no cooldown. For Flare, Ice Spike and Arc the owner pays 10% of maximum HP, rounded half up, and must have more than that amount. Payment happens before friendly fire. The creature uses its own ability to act and the owner’s current Magic. All three spells hit allies, skip the caster and count as ranged against Elemental Shield.
+A creature can spend its action on a spell with no cooldown. For Flare, Ice Spike and Arc the owner pays 10% of maximum HP, rounded half up, and must have more than that amount. Payment happens before friendly fire. The creature uses its own ability to act and the owner’s current Magic. All three spells hit allies, skip the caster and count as magic from the acting body.
 
 - Flare hits the four orthogonal neighbours for full magic damage and Melts chill.
 - Arc uses the same Lightning line as Lightning Bolt.
-- Ice Spike hits one square ahead and both squares one step farther and one to either side. It deals 75% of each normal magic hit, rounded half up. Each unstopped hit adds one chill stack.
+- Ice Spike hits one square ahead and both squares one step farther and one to either side. It deals 75% of each normal magic hit, rounded half up. Each landed hit adds one chill stack unless the target resists chill.
 
 At level 16, Tether restores 5% of maximum HP for each living bound creature, including the owner’s own creature form. At the start of the owner’s phase, count them together, round half up once and cap at maximum HP before Recovery heals. Silence has no effect. A downed owner receives nothing.
 
-At level 19 Fire and Ice each add a second spell to the creature and the matching form. These use the same action and payment rules at 20% of the owner's maximum HP.
+At level 19 all three elements add a second spell to the creature and the matching form. These use the same action and payment rules at 20% of the owner's maximum HP.
 
 - Detonate immediately deals a full Fire magic hit to every other standing unit within two orthogonal steps, including allies and the owner. Melt applies. Then the caster vanishes, freeing its slot. A caster in creature form goes down and loses its companion.
+- Chain Lightning travels up to four squares in one cardinal direction, or one square while Dazzled. Resolve each standing unit on the line from nearest to farthest, then its occupied left and right neighbours before continuing. Each unit takes one 75% Lightning hit, including allies and the owner. Each damaged unit becomes Dazzled. Conduct follows strike order.
 - Frost Nova adds two chill stacks to every standing enemy on the eight surrounding tiles, capped at three. It deals no damage and leaves allies alone.
 
 At or below the summon price, the Summoner can spend its action to take an unused element’s form for free, even if surrounded. This occupies one of the two creature slots. The owner remains a party member with the same HP, stats, statuses, down count and leash. It gains the creature’s attack and spells, paying from its own HP. Allies may heal it. It cannot use items. Dispel leaves the form intact. Leaving voluntarily or reaching zero HP applies normal downed rules and dismisses any companion. Revival restores the original Summoner.
@@ -232,7 +233,7 @@ At zero HP, on losing the owner or on failing the leash check, the creature vani
 
 ### Sage and Dispel
 
-Both origins keep a staff and their starting skill. Dispel spends the action with cooldown 1. Aim at a square up to three steps away, including the caster’s square. It can reveal a hidden enemy. An ally loses Silence, Sunder, Pinned and all chill. An enemy loses Fortify, Sanctuary, Aegis, Elemental Shield, weapon imbue, an iced weapon and Stealth, including its follow-up benefits. Remove any ice illusion there as well, regardless of side or occupancy.
+Both origins keep a staff and their starting skill. Dispel spends the action with cooldown 1. Aim at a square up to three steps away, including the caster’s square. It can reveal a hidden enemy. An ally loses Silence, Sunder, Pinned, Dazzled, Blinded and all chill. An enemy loses Fortify, Sanctuary, Aegis, Elemental Shield, weapon imbue, an iced weapon and Stealth, including its follow-up benefits. Remove any ice illusion there as well, regardless of side or occupancy.
 
 At 16, Purify lets Dispel restore half the Sage’s Magic to another standing ally, rounded half up and capped at maximum HP. A hurt ally can be targeted even without an effect to remove. The Sage can clear its own square without healing itself. Mend and healing items also remove harmful effects from the recipient, including a Sage using an item on itself. Revival is unchanged.
 
@@ -246,7 +247,7 @@ A Scout starts with daggers and keeps Stealth with either weapon. Its first atta
 
 Ice Illusion has cooldown 1. Cast it before spending the action, even after walking. It leaves a visible floor mark. The Trickster can use its remaining Move once, passing through opponents but respecting Hold the Line and Confront, and make one ordinary attack in either order. The mark expires on a hit to the square, the caster falling or the start of its next turn. Opponents walking in gain a stack and can always stop there if vacant. Further steps must fit within the reduced allowance for the whole path.
 
-An allied Trickster on the mark ices its next ordinary attack until the start of its next turn. Iced daggers add half a normal magic hit to the first strike, including the quarter floor before halving. On the second strike, multiply Magic minus Resistance by the exact Speed strength, round halves up with no minimum, then halve. Round halves up again on both strikes and omit any zero magic part. Apply Stealth after rounding. Raise Shield halves only the physical part. At level 10 against Defense 17 and Resistance 10, 9 physical + 9 magic followed by 6 physical + 6 magic totals 30. Against Defense 10 the same attack deals 16 + 9 then 10 + 6 for 41. An iced staff adds one chill per landed hit. Elemental Shield treats daggers as melee and a staff as ranged.
+An allied Trickster on the mark ices its next ordinary attack until the start of its next turn. Iced daggers add half a normal magic hit to the first strike, including the quarter floor before halving. On the second strike, multiply Magic minus Resistance by the exact Speed strength, round halves up with no minimum, then halve. Round halves up again on both strikes and omit any zero magic part. Apply Stealth after rounding. Raise Shield halves only the physical part. At level 10 against Defense 17 and Resistance 10, 9 physical + 9 magic followed by 6 physical + 6 magic totals 30. Against Defense 10 the same attack deals 16 + 9 then 10 + 6 for 41. An iced staff adds one chill per landed hit. Elemental shields judge daggers as physical and a staff as magic.
 
 | Stacks | Status | Limit | Fire damage |
 |---|---|---|---|
@@ -374,10 +375,10 @@ The eight older battles still run on the old stat lines and are untouched. They 
 
 ## Lightning and creature immunity
 
-Lightning Bolt and Arc are instant ranged spells. They pass through units, hitting friends and foes for 75% of an ordinary magic hit, rounded half up. Each damaged unit becomes Dazzled. Lightning Shield halves the hit and answers it.
+Lightning Bolt, Arc and Chain Lightning are instant ranged spells. They pass through units, hitting friends and foes for 75% of an ordinary magic hit, rounded half up. Each damaged unit becomes Dazzled. Lightning Shield halves the hit and answers only from far away.
 
 - Dazzled restricts aimed attacks, skills and items to orthogonal neighbours. Legal self targets and centred actions remain available. Lines reach one square, Flame Cross uses its short form and other areas retain their shape. Movement and channels already in progress continue normally.
 - Dazzled starts at one turn. Repeat applications do not stack. Ice hits set the count to two, even without adding chill. Each completed turn subtracts one.
-- Fire damage while Dazzled also causes Blinded, alongside any Melt. Until the unit finishes its turn it cannot attack or aim damaging skills at units. Tile, direction, support, item and stance choices remain. Ice never extends Blinded. Removing Dazzled clears Blinded. Both are harmful.
+- Fire damage while Dazzled also causes Blinded unless blocked by the Lightning rune, alongside any Melt. Until the unit finishes its turn it cannot attack or aim damaging skills at units. Tile, direction, support, item and stance choices remain. Ice never extends Blinded. Removing Dazzled clears Blinded. Both are harmful.
 - Conduct resolves nearest first for each Lightning hit. A target with N chill keeps its stacks. Each standing orthogonal neighbour of either side below N gains one. Later hits see earlier gains. A blocked or immune hit cannot Conduct.
 - Creatures and owners in form ignore their own element. Ice also prevents all new chill, Lightning prevents Dazzled and Blinded. Iced daggers still deal physical damage to Ice creatures. Immunity leaves other targets and illusion removal unchanged.

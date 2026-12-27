@@ -1,7 +1,7 @@
 import type { previewArea } from "../src/engine/core/area";
 import type { BattleRules, BattleUnit, ImpactExtras } from "../src/engine/core/battleState";
 import { elementNames } from "../src/engine/core/creatures";
-import { runeNotes } from "./runeText";
+import { answerNotes, runeNotes } from "./runeText";
 import { ShieldNote } from "./Shield";
 import { chillNames } from "../src/engine/core/ice";
 import { Badge } from "./BattleIcon";
@@ -64,6 +64,7 @@ export function BurnRow({ hits, user, rule }: { hits: Hit[]; user: BattleUnit; r
   const hp = hits.reduce((hp, h) => h.burnHeld ? 1 : Math.max(0, hp - (h.burn ?? 0)), user.hp);
   return <div className="burn-preview">
     <b>You take {burn} back</b>
+    {[...new Set(hits.flatMap(answerNotes))].map(note => <div key={note}>{note}</div>)}
     {hits.some(h => h.burnBlinds) && <div>Blinds</div>}
     {melt && <div className="magic-note">Melt +{melt}%</div>}
     <HitRow rule={rule} preview={{ hit: user, damage: burn, targetHpAfter: hp, holdFast: hits.find(h => h.burnHeld)?.burnHeld }} />

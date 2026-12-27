@@ -9,6 +9,9 @@ import { cleanse } from "../src/engine/core/purify";
 import { canChill, canChooseRune } from "../src/engine/core/runes";
 import { canRaiseShield, chooseRune, hasWaitChoice } from "../src/engine/core/shield";
 import { previewSkillById, useSkill } from "../src/engine/core/skills";
+import { blocksStatus } from "../src/engine/core/statusEffects";
+import { areaHits, resolveArea } from "../src/engine/core/area";
+import { HitRow } from "../components/AreaHits";
 import { silence } from "../src/engine/core/status";
 import { prepareBattle } from "../src/translate/prepareBattle";
 import { weaponsFor } from "../src/translate/promotions";
@@ -87,6 +90,10 @@ test("Ice prevents new chill and Pin without removing old effects or passing Con
   actor.rune = "ice";
   Object.assign(foe, {column:5,row:4});
   expect(moveUnit(s,4,3).units[1].row).toBe(3);
+  actor.elementalShield = "ice";
+  foe.shield = {holding:true, fraction:.5, priorFacing:"down"};
+  expect(moveUnit(s,4,3)).toBe(s);
+  delete foe.shield;
   foe.confronting = {priorFacing:"down"};
   expect(canChill(actor)).toBe(false);
   expect(moveUnit(s,4,3)).toBe(s);
@@ -94,7 +101,9 @@ test("Ice prevents new chill and Pin without removing old effects or passing Con
   foe.column = 4;
   s.phase = "enemy";
   foe.skills = [skillsById.get("pin")!];
-  const struck = previewSkillById(s,foe.id,"pin",actor.id)!.result.units[1];
+  const preview = previewSkillById(s,foe.id,"pin",actor.id)!;
+  expect(renderToStaticMarkup(<HitRow preview={preview} rule="downed"/>)).toContain("Pinned · Blocked by rune");
+  const struck = preview.result.units[1];
   expect(struck.hp).toBeLessThan(actor.hp);
   expect(struck.pinned).toBeUndefined();
   actor.rune = "none";
@@ -164,4 +173,44 @@ test("running out of actions on a move opens a rune card, an available cast leav
   actor.slots=[null,null];
   const exhausted = moveUnit(s,3,5);
   expect(autoRuneChoice(s,exhausted)).toEqual({kind:"wait",id:actor.id});
+});
+
+test("a new status needs only its disable category", () => {
+  const {actor}=lab();
+  const slow = { field:"testSlow", disable:"movement" } as const;
+  const stun = { field:"testStun", disable:"action" } as const;
+  actor.rune="ice";
+  expect([blocksStatus(actor,slow),blocksStatus(actor,stun)]).toEqual([true,false]);
+  actor.rune="lightning";
+  expect([blocksStatus(actor,slow),blocksStatus(actor,stun)]).toEqual([false,true]);
+});
+
+test.each(["none","fire","ice","lightning"] as const)("%s rune distinguishes Blind, Silence, Dazzled and Frozen", rune => {
+  const {s,actor,foe}=lab();
+  actor.rune=rune;
+  const spell = (id:string) => skillsById.get(id)!;
+  const bolt=resolveArea(s,foe,spell("lightning_bolt"),{column:4,row:4},false).result;
+  expect(bolt.units[1].dazzled).toBe(1);
+  actor.dazzled=1;
+  const cross=resolveArea(s,foe,spell("flame_cross"),actor,false);
+  expect(cross.result.units[1].blinded).toBe(rune==="lightning"?undefined:true);
+  expect(silence(s,foe.id,actor.id).units[1].silencePhases).toBe(rune==="lightning"?undefined:2);
+  const hit=cross.hits.find(h=>h.hit===actor)!;
+  if (rune==="lightning") {
+    expect(renderToStaticMarkup(<HitRow preview={hit} rule="downed"/>)).toContain("Blinded · Blocked by rune");
+  }
+  actor.chill=2;
+  actor.elementalShield="ice";
+  const frost=resolveArea(s,foe,spell("frost_shards"),actor,false);
+  expect(frost.result.units[1].chill).toBe(rune==="ice"?2:3);
+  if (rune==="ice") {
+    const nova=areaHits(s,{...foe,row:4},spell("frost_nova"),{column:4,row:4})[0];
+    expect(nova.blockedStatus).toBe("Chill");
+  }
+});
+
+test("switching to Lightning retains Blind and Silence", () => {
+  const {s,actor}=lab();
+  Object.assign(actor,{blinded:true,dazzled:1,silencePhases:1});
+  expect(chooseRune(s,"lightning").units[1]).toMatchObject({rune:"lightning",blinded:true,dazzled:1,silencePhases:1});
 });

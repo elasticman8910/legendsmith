@@ -146,7 +146,7 @@ export function SkillPanel(props: SkillPanelProps) {
     <SkillDetails {...props} />
     {"judgment" in preview.skill && preview.skill.judgment && <div>Store {props.user.judgment}</div>}
     {removed && <div>{removed.length ? "Breaks: " + removed.join(", ") : "Nothing to break"}</div>}
-    {"pin" in preview.skill && preview.skill.pin && preview.hit.rune !== "ice" && <div>Pins the target</div>}
+    {"pin" in preview.skill && preview.skill.pin && !("blockedStatus" in preview && preview.blockedStatus === "Pinned") && <div>Pins the target</div>}
     <BurnRow hits={[preview]} user={props.user} rule={props.state.rules.defeat_rule} />
     {!["ice_illusion", "aegis", "elemental_shield", "fortify"].includes(preview.skill.effect.type) && <HitRow preview={preview} rule={props.state.rules.defeat_rule} />}
   </div>;
@@ -183,9 +183,6 @@ function SkillDetails({ state, user, actionId, item, preview }: SkillPanelProps)
   if ("cooldown" in skill && skill.effect.type === "elemental_shield") {
     return <div><b>{skill.name}</b><div>{skill.description}</div><div>{cooldownText(skill.cooldown)}</div></div>;
   }
-  if ("stopped" in preview && preview.stopped) {
-    return <div>{skillText(label(user.name), skill.name, label(hit.name), false)} · 0 damage</div>;
-  }
   if ("cooldown" in skill && skill.effect.type === "fortify") {
     return <div>
       <b>{skill.name} · +{fortifyBonus(user, skill.effect.fraction, skill.effect.stat)} {skill.effect.stat ? "Resistance" : "Defense"} until your next turn</b>
@@ -200,7 +197,7 @@ function SkillDetails({ state, user, actionId, item, preview }: SkillPanelProps)
   if (after.downed) consequence = ` · down count ${after.downCount}`;
   if (after.defeated) consequence = state.rules.defeat_rule === "fainted" ? " · defeated" : " · dead";
   if (after.defeated && hit.downCount === 1) consequence = " · dies immediately";
-  if ("silence" in skill && skill.silence && hit.rune !== "lightning") {
+  if ("silence" in skill && skill.silence && !("blockedStatus" in preview && preview.blockedStatus === "Silence")) {
     const broken = hit.skills.find(s => s.id === hit.channel?.skillId);
     return <div>
       <b>{skillText(label(user.name), skill.name, label(aimed.name), false)}: −{damage}{shield}</b>

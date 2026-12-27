@@ -42,7 +42,7 @@ export function spellAction(state: BattleState, enemy: BattleUnit, positions: Po
         if (skillOptions(ready, enemy.id, shot.id).some(o => o.aimed === target && o.hit === target)) {
           if (shot.effect.type === "damage") {
             const hit = skillImpact(caster, target, shot.effect, target, shot.contact);
-            if (hit.stopped || unsafeBurn(enemy, [hit])) continue;
+            if (unsafeBurn(enemy, [hit])) continue;
           }
           return { tile, shot, targetId: target.id };
         }
@@ -55,8 +55,8 @@ export function spellAction(state: BattleState, enemy: BattleUnit, positions: Po
     for (const skill of spells) {
       for (const centre of areaCentres(caster, skill)) {
         const hits = areaHits(ready, caster, skill, centre);
-        const count = hits.filter(h => !h.friendly && !h.stopped).length;
-        if (count < 2 || count * 2 < hits.filter(h => !h.stopped).length) continue;
+        const count = hits.filter(h => !h.friendly).length;
+        if (count < 2 || count * 2 < hits.length) continue;
         const followed = !caster.blinded && hits.find(h => !h.friendly && canTarget(caster, h.hit) && !distance(h.hit, centre));
         if (best && (count < best.count || (count === best.count &&
           (!followed || best.target.kind === "unit")))) continue;

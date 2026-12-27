@@ -147,7 +147,7 @@ test("Ice adds no stacks, Flame Shield halves Fire after Melt, friendly fire fol
   const result = attackUnitById(fire,creatures(fire,"mage")[0].id,enemy);
   expect(get(result,enemy).hp).toBe(get(fire,enemy).hp - (get(fire,"mage").stats.magic - get(fire,enemy).stats.resistance));
   expect(get(result,enemy).chill).toBeUndefined();
-  expect(get(result,enemy).elementalShield).toBe("fire");
+  expect(get(result,enemy).elementalShield).toBeUndefined();
 });
 
 test("allies can Mend and use a Tonic on the creature, which cannot use items itself", () => {

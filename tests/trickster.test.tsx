@@ -225,7 +225,7 @@ test.each([1,2,3])("retaliation and Imbued weapon each melt %i stacks once", sta
   // A Frozen unit cannot initiate. Test the impact for that stack count directly.
   const hit = hitResult(user,target,true);
   expect(hit.burn).toBe(Math.round(16*(1+stacks/2)));
-  expect(hit.addedDamage).toBe(Math.round(9*(1+stacks/2)));
+  expect(hit.addedDamage).toBe(Math.round(Math.round(18*(1.5+stacks/2))/2));
   expect(renderToStaticMarkup(<BurnRow hits={[hit]} rule="downed" user={user}/>)).toContain("Melt +" + stacks*50 + "%");
   const result = dealDamage(s,user.id,target.id,hit);
   expect(unit(result,user.id).chill).toBeUndefined();

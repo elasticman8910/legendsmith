@@ -1,28 +1,9 @@
 import { checkVigils, resolveVigils } from "./paladin";
 import { checkBonds, creatures } from "./creatures";
-import { chillNames } from "./ice";
+import { blocksStatus, statusEffects } from "./statusEffects";
 import { isInBattle } from "./resolution";
 import type { BattleState, BattleUnit } from "./battleState";
 import { endChannel } from "./channel";
-
-// Only timed effects with a disposition participate. Stances and channels have their own lifetimes.
-const statusEffects = [
-  { field: "dazzled", disposition: "harmful", name: "Dazzled" },
-  { field: "blinded", disposition: "harmful", name: "Blinded" },
-  { field: "silencePhases", disposition: "harmful", name: "Silence" },
-  { field: "sunderedUntil", disposition: "harmful", name: "Sunder" },
-  { field: "pinned", disposition: "harmful", name: "Pinned" },
-  { field: "chill", disposition: "harmful", name: (u: BattleUnit) => chillNames[u.chill!] },
-  { field: "fortifyBonus", disposition: "helpful", name: "Fortify" },
-  { field: "sanctuary", disposition: "helpful", name: "Sanctuary" },
-  { field: "aegis", disposition: "helpful", name: "Aegis" },
-  { field: "elementalShield", disposition: "helpful", name: "Elemental Shield" },
-  { field: "imbue", disposition: "helpful", name: "Imbued weapon" },
-  { field: "iced", disposition: "helpful", name: "Iced weapon" },
-  { field: "stealth", disposition: "helpful", name: "Stealth" },
-] as const satisfies readonly {
-  field: keyof BattleUnit; disposition: "harmful" | "helpful"; name: string | ((u: BattleUnit) => string);
-}[];
 
 export function activeEffects(unit: BattleUnit, disposition: "helpful" | "harmful") {
   return statusEffects.filter(effect => effect.disposition === disposition && unit[effect.field])
@@ -38,7 +19,7 @@ export type StatusEvent =
 
 export function silence(state: BattleState, sourceId: string, unitId: string): BattleState {
   const target = state.units.find(u => u.id === unitId)!;
-  if (target.downed || target.defeated || target.silencePhases || target.rune === "lightning") return state;
+  if (target.downed || target.defeated || target.silencePhases || blocksStatus(target, "silencePhases")) return state;
   const broken = target.skills.find(s => s.id === target.channel?.skillId)?.name;
   if (target.channel) state = endChannel(state, unitId, "interrupted");
   // An interception on the archer's own side must also last through its next phase.

@@ -84,19 +84,19 @@ test.each(["shield", "immunity"])("Lightning through %s checks Dazzled, damage a
   expect(hits[0].damage).toBe(shield ? Math.round((user.stats.magic - foe.stats.resistance)*.75) : 0);
   expect(get(result, user.id).chill).toBe(shield ? 1 : undefined);
   expect(get(result, foe.id).dazzled).toBe(shield ? 1 : undefined);
-  expect(get(result, foe.id).elementalShield).toBe(shield ? "fire" : undefined);
+  expect(get(result, foe.id).elementalShield).toBeUndefined();
   if (kind === "immunity") {
     expect(renderToStaticMarkup(<HitRow preview={hits[0]} rule="downed"/>)).toContain("Immune");
     expect(latestEvent(result)).toContain("Immune");
   }
 });
 
-test("Lightning is a third choice with just Arc, paying 10% of owner max HP", () => {
+test("Lightning is a third choice with Arc and Chain Lightning, paying 10% of owner max HP", () => {
   const { s, user, foe } = setup("summoner");
   Object.assign(foe, at(6));
   expect(summonOptions(s, user, skill("summon"))!.elements).toEqual(["fire", "ice", "lightning"]);
   const { creature, result } = previewSummon(s, "lightning", at(5))!;
-  expect(creature.skills.map(x => x.id)).toEqual(["arc"]);
+  expect(creature.skills.map(x => x.id)).toEqual(["arc","chain_lightning"]);
   expect(creature.stats.range).toBe(2);
   expect(summonOptions(result, user, skill("summon"))!.elements).toEqual(["fire", "ice"]);
   const selected = selectUnit(result, creature.id);
@@ -140,7 +140,7 @@ test.each(["fire", "ice", "lightning"] as const)("%s form gains and loses its im
   const form = get(previewForm(s, element)!.result, user.id);
   expect(immune(form, element)).toBe(true);
   if (element === "lightning") {
-    expect(form.skills.map(x => x.id)).toEqual(["arc"]);
+    expect(form.skills.map(x => x.id)).toEqual(["arc","chain_lightning"]);
     expect(form.dazzled).toBeUndefined();
   }
   expect(immune(damagedUnit(s, form, 0), element)).toBe(false);
@@ -197,7 +197,7 @@ test("immunity leaves shields and chill alone while the same cast still breaks i
   expect(get(result, ally.id).illusion).toBeUndefined();
 });
 
-test("Arc passes Flame Shield and stops at the first square while Dazzled", () => {
+test("Arc triggers a nearby Flame Shield and stops at the first square while Dazzled", () => {
   const { s, foe, ally } = setup("summoner");
   Object.assign(foe, at(6), { elementalShield: "fire", chill: 2 });
   Object.assign(ally, at(7));
@@ -206,6 +206,7 @@ test("Arc passes Flame Shield and stops at the first square while Dazzled", () =
   const arc = () => previewArea(selected, creature.id, "arc", at(6))!;
   expect(arc().hits[0].damage).toBeGreaterThan(0);
   expect(arc().hits[0].conduct).toBeDefined();
+  expect(arc().hits[0].answered).toBe("fire");
   expect(get(arc().result, foe.id).dazzled).toBe(1);
   expect(get(arc().result, ally.id).dazzled).toBe(1);
   get(selected, creature.id).dazzled = 1;
@@ -220,4 +221,36 @@ test("a later hit cannot Conduct back into a unit already felled by the bolt", (
   expect(cast.hits[0].defeats).toBe(true);
   expect(cast.hits[1].conduct).toBeUndefined();
   expect(get(cast.result, foe.id).chill).toBeUndefined();
+});
+
+test("the Ice rune blocks chill from movement, weapons, spells, Conduct and shield answers", () => {
+  const { s, user, foe, ally } = setup();
+  foe.rune = "ice";
+  user.illusion = at(5);
+  user.skills = [...user.skills, skill("chill_step")];
+  user.stealth = { hidden: false, bonus: 0.5 };
+  expect(crossingGains(s,user,[user,foe,at(6)]).size).toBe(0);
+  expect(chillOnEntry(s,foe,foe,0)).toBe(0);
+
+  for (const id of ["frost_nova","ice_spike","frost_shards"]) {
+    const [hit] = areaHits(s,user,skill(id),id==="frost_nova"?user:foe);
+    expect(hit.blockedStatus).toBe("Chill");
+    expect(hit.chillHits).toBeUndefined();
+    expect(hit.immune).toBeUndefined();
+  }
+  const staff = hitResult({...user,iced:true},foe);
+  expect(staff.damage).toBeGreaterThan(0);
+  expect(staff.blockedStatus).toBe("Chill");
+  const sword = hitResult({...ally,imbue:"ice"},foe);
+  expect(sword.addedDamage).toBeGreaterThan(0);
+  expect(sword.chillHits).toBeUndefined();
+  const reply = hitResult(foe,{...user,elementalShield:"ice"});
+  expect(reply.blockedBack).toBe("Chill");
+  expect(reply.chilledBack).toBeUndefined();
+  expect(reply.burn).toBeGreaterThan(0);
+
+  Object.assign(ally,at(6),{chill:2});
+  const preview=previewArea(s,user.id,bolt,foe)!;
+  expect(get(preview.result,foe.id).chill).toBeUndefined();
+  expect(get(preview.result,foe.id).dazzled).toBe(1);
 });

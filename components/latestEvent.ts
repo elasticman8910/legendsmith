@@ -1,4 +1,4 @@
-import { runeNotes } from "./runeText";
+import { answerNotes, runeNotes } from "./runeText";
 import { elementNames } from "../src/engine/core/creatures";
 import { itemsById } from "../src/translate/itemRegistry";
 import { mendText, pushText, channelText, silenceText, castText, skillText, label, objectName, shot } from "../src/translate/battleWords";
@@ -10,8 +10,7 @@ function eventText(state: Pick<BattleState, "log"> & { units: { id: string; name
   if (!event || event.type === "outcome") return null;
   const name = (id: string) => label(state.units.find(unit => unit.id === id)!.name);
   function judgmentText(hit: Extract<BattleState["log"][number], { type: "attack" }>) {
-    const note = hit.stopped ? " · Shield stops this hit" : hit.burn ? " · Took " + hit.burn + " back" :
-      hit.holdFast ? " · Hold Fast" : "";
+    const note = hit.holdFast ? " · Hold Fast" : "";
     return skillText(name(hit.attackerId), hit.skill!, name(hit.targetId), false) + ": " + hit.damage + " damage" + note;
   }
   if (event.type === "tether") return "Tether: " + name(event.unitId) + " +" + event.healed;
@@ -69,18 +68,12 @@ function eventText(state: Pick<BattleState, "log"> & { units: { id: string; name
     }
     const burn = hits.reduce((total, h) => total + (h.burn ?? 0), 0);
     if (burn && (entry.type === "cast" || entry.skill)) return who + " used " + entry.skill;
-    if (hits.some(h => h.stopped)) {
-      const second = entry.type === "attack" && entry.secondDamage;
-      return (who === "You" ? "Your" : who + "'s") + " " + (entry.skill ?? "hit")
-        + (second ? " · Second hit for " + second : "");
-    }
     break;
   }
   // A thrust records ordinary impacts nearest first, then any second hits.
   const damage = new Map<string, number>();
   let attackerId: string | undefined;
   let turn: number | undefined;
-  let thrustBurn = 0;
   for (let i = state.log.length - 1; i >= 0; i--) {
     const hit = state.log[i];
     if (hit.type === "died" || hit.type === "fled" || hit.type === "outcome") continue;
@@ -88,12 +81,11 @@ function eventText(state: Pick<BattleState, "log"> & { units: { id: string; name
     attackerId ??= hit.attackerId;
     turn ??= hit.turn;
     if (hit.attackerId !== attackerId || hit.turn !== turn) break;
-    thrustBurn += hit.burn ?? 0;
     damage.set(hit.targetId, (damage.get(hit.targetId) ?? 0) + hit.damage + (hit.secondDamage ?? 0));
   }
   if (attackerId && damage.size > 1) {
     const hits = [...damage].reverse().map(([id, amount]) => objectName(name(id)) + " for " + amount);
-    return name(attackerId) + " hit " + hits.join(" and ") + (thrustBurn ? " · took " + thrustBurn + " back" : "");
+    return name(attackerId) + " hit " + hits.join(" and ");
   }
   // Keep the cast visible through the exits and deaths it resolved.
   for (let i = state.log.length - 1; i >= 0; i--) {
@@ -171,14 +163,25 @@ function eventText(state: Pick<BattleState, "log"> & { units: { id: string; name
 
 export function latestEvent(state: Parameters<typeof eventText>[0]) {
   const text = eventText(state);
-  const event = state.log.findLast(e => e.type !== "outcome" && e.type !== "died" && e.type !== "fled");
+  // A skill can append a status or a disappearance after its damage.
+  const event = state.log.findLast(e => e.type !== "outcome" && e.type !== "died" && e.type !== "fled"
+    && e.type !== "silenced" && e.type !== "interrupted" && !(e.type === "vanish" && e.reason === "defeated"));
   if (!text || !event || (event.type !== "attack" && event.type !== "cast")) return text;
-  const hits = event.type === "cast" ? event.hits : [event];
+  const hits = event.type === "cast" ? [...event.hits] : [event];
+  if (event.type === "attack" && !event.skill) {
+    for (let i = state.log.indexOf(event) - 1; i >= 0; i--) {
+      const prior = state.log[i];
+      if (prior.type !== "attack" || prior.skill || prior.attackerId !== event.attackerId || prior.turn !== event.turn) break;
+      hits.unshift(prior);
+    }
+  }
   const notes = new Set<string>();
+  const back = hits.reduce((sum, h) => sum + (h.burn ?? 0), 0);
+  if (back) notes.add(back + " back");
   const conducted = new Map<string, { name: string; amount: number }>();
   for (const hit of hits) {
     const name = state.units.find(u => u.id === hit.targetId)?.name;
-    for (const note of runeNotes(hit)) notes.add(note);
+    for (const note of [...runeNotes(hit), ...answerNotes(hit)]) notes.add(note);
     if ((hit.immune && !hit.imbue) || hit.immuneIce) notes.add(name + " · Immune");
     if (hit.imbue && hit.chillHits) notes.add("+" + hit.chillHits + " Chill");
     if (hit.dazzles) notes.add("Dazzles " + name);

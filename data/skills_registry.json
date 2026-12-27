@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.27",
+  "schema_version": "1.28",
   "skills": [
     {
       "id": "field_dressing", "name": "Field Dressing",
@@ -391,6 +391,14 @@
       "id": "arc", "name": "Arc", "range": 1, "summoner_cost": 0.1,
       "description": "Lightning on three squares in a line · 75% · Dazzles · costs 10% of Summoner max HP",
       "area": { "shape": "line", "size": 3 },
+      "element": "lightning", "contact": "ranged",
+      "effect": { "type": "damage", "magic": true, "power": 0, "multiplier": 0.75 },
+      "presentation": { "pose": "cast", "effects": [{"type": "burst", "color": "gold"}] }
+    },
+    {
+      "id": "chain_lightning", "name": "Chain Lightning", "range": 1, "summoner_cost": 0.2,
+      "description": "Lightning on four squares in a line, and on units beside each one struck · 75% · Dazzles · costs 20% of Summoner max HP",
+      "area": { "shape": "line", "size": 4, "chain": true },
       "element": "lightning", "contact": "ranged",
       "effect": { "type": "damage", "magic": true, "power": 0, "multiplier": 0.75 },
       "presentation": { "pose": "cast", "effects": [{"type": "burst", "color": "gold"}] }

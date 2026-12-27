@@ -1,5 +1,6 @@
 import type { BattleUnit, ImpactExtras } from "./battleState";
 import type { Element } from "./creatures";
+import { blocksStatus } from "./statusEffects";
 import { holdsFast } from "./treeCombat";
 
 export type Rune = Element | "none";
@@ -19,30 +20,37 @@ export function immune(unit: BattleUnit, element?: Element) {
 }
 
 export function canChill(unit: BattleUnit) {
-  return unit.rune !== "ice" && !immune(unit, "ice");
+  return !blocksStatus(unit, "chill") && !immune(unit, "ice");
 }
 
 export function half(damage: number) {
   return Math.max(1, Math.round(damage / 2));
 }
 
-// Contact takes precedence over damage type. Distance never enters this decision.
-export function answer(user: BattleUnit, hit: BattleUnit, melee: boolean, magic: boolean,
+// Measure from the body striking now, including diagonal neighbours.
+export function answer(user: BattleUnit, hit: BattleUnit, magic: boolean,
   magicHit: (source: BattleUnit, target: BattleUnit, bonus: number) => number): ImpactExtras {
   const answered = hit.elementalShield;
   if (!answered) return {};
-  if (answered === "fire" && !melee) return magic ? {} : { answered, stopped: true };
-  if (answered === "lightning" && melee) return {};
-  if (answered === "ice" && !melee && !magic) return {};
+  const near = Math.max(Math.abs(user.column - hit.column), Math.abs(user.row - hit.row)) === 1;
+  if (answered === "fire" && !near) return {};
+  if (answered === "ice" && magic) return {};
+  if (answered === "lightning" && near) return {};
   if (immune(user, answered)) return { answered, immuneBack: true };
-  if (answered === "ice") return canChill(user) && user.chill !== 3 ? { answered, chilledBack: true } : { answered };
 
   // Damage back never answers another shield. A matching shield still halves it.
-  const burnMelt = answered === "fire" ? (user.chill ?? 0) * 50 : 0;
+  const fire = answered === "fire";
+  const ice = answered === "ice";
+  const burnMelt = fire ? (user.chill ?? 0) * 50 : 0;
   const raw = magicHit(hit, user, burnMelt / 100);
   const burn = user.elementalShield === answered ? half(raw) : raw;
+  const blocked = ice && blocksStatus(user, "chill") ? "Chill"
+    : fire && user.dazzled && blocksStatus(user, "blinded") ? "Blinded" : undefined;
   return { answered, burn, ...(burnMelt && { burnMelt }),
+    ...(blocked && { blockedBack: blocked }),
+    ...(ice && !blocked && user.chill !== 3 && { chilledBack: true }),
+    ...(ice && user.dazzled && { backExtendsDazzle: true }),
     ...(answered === "lightning" && { dazzledBack: true }),
-    ...(answered === "fire" && user.dazzled && { burnBlinds: true }),
+    ...(fire && user.dazzled && !blocked && { burnBlinds: true }),
     ...(holdsFast(user, user.hp - burn) && { burnHeld: true }) };
 }
