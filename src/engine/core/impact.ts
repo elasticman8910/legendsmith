@@ -1,4 +1,4 @@
-import { hasHide } from "./beasts";
+import { hasHide, tamerBonus } from "./beasts";
 import { bloodrage, wardStatuses } from "./hybridStrikes";
 import { blocksStatus } from "./statusEffects";
 import { answer, canChill, fireDefense, half } from "./runes";
@@ -168,7 +168,7 @@ function skillStrike(user: BattleUnit, hit: BattleUnit, effect: DamageEffect, ai
   element?: Skill["element"], breakGuard = false, edge = 0, strike = 0): Impact {
   if (immune(hit, element)) return immuneHit(user, hit);
   const defense = breakGuard ? withoutGuard(hit) : hit;
-  const bonus = rearBonus(user, hit, aim) + retaliate(user, hit) + edge + strike + bloodrage(user) / 100;
+  const bonus = rearBonus(user, hit, aim) + retaliate(user, hit) + edge + strike + tamerBonus(user, hit) + bloodrage(user) / 100;
   const raw = damageBeforeChannel(user, defense, effect);
   const base = Math.round(raw * (1 + bonus));
   const fraction = "magic" in effect ? 1 : shieldFraction(user, defense, aim);
@@ -197,7 +197,7 @@ function ordinary(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, 
   const fraction = attacker.attackType === "magic" ? 1 : shieldFraction(attacker, target, aim);
   const edge = attacker.edge?.weapon;
   const mountedBonus = target.mounted && attacker.weapon?.pattern === "line" ? 0.5 : 0;
-  const bonus = mountedBonus + strikeBonus + bloodrage(attacker) / 100 + (edge ?? 0) + rearBonus(attacker, target, aim) + retaliate(attacker, target) +
+  const bonus = mountedBonus + strikeBonus + tamerBonus(attacker, target) + bloodrage(attacker) / 100 + (edge ?? 0) + rearBonus(attacker, target, aim) + retaliate(attacker, target) +
     (attacker.stealth && !attacker.stealth.hidden ? attacker.stealth.bonus : 0);
   const result = reactions(strikes(attacker, target, secondHit, fraction, bonus, element), element ?? attacker.imbue, attacker.imbue === "lightning");
   const icedStaff = attacker.iced && attacker.attackType === "magic";

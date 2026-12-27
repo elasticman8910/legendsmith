@@ -188,7 +188,7 @@ export class TokenView implements BoardView {
         else drawToken(ctx, unit, finished, inspected, previewing);
       });
       const clockHere = clocks.some(c => c.column === unit.column && c.row === unit.row);
-      if (unit.companion?.kind !== "horse" && !pose?.tip) drawNotch(notches, previewing ? { ...unit, facing: direction } : unit, unit, clockHere, opacity);
+      if (unit.companion?.kind !== "horse" && !pose?.tip) drawNotch(notches, previewing ? { ...unit, facing: direction } : unit, unit, clockHere, opacity, hasHide(unit));
       if (unit.downed && state.units.some(u => u.vigil === unit.id)) atTile(ctx, unit, () => {
         const star = new Path2D("M24 0L31 16L48 23L31 30L24 46L17 30L0 23L17 16Z");
         ctx.lineWidth = 6;
@@ -237,13 +237,13 @@ export class TokenView implements BoardView {
         ctx.strokeStyle = "#8cf6db";
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.roundRect(52, 1, 66, 32, 8);
+        ctx.roundRect(28, 1, 64, 30, 7);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = "#baffed";
         ctx.font = "bold 26px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("Hide", 85, 26);
+        ctx.fillText("Hide", 60, 25, 59);
       });
       if (unit.ward && !unit.downed) atTile(ctx, unit, () => {
         ctx.lineWidth = 6;
@@ -261,10 +261,13 @@ export class TokenView implements BoardView {
         ctx.lineWidth = 7;
         ctx.strokeStyle = "#131620";
         if (unit.pinned) {
+          ctx.save();
+          if (hasHide(unit)) ctx.scale(.63, .75);
           const pin = new Path2D("M7 10H39L32 30L23 44L14 30Z");
           ctx.fillStyle = "#99e2ff";
           ctx.stroke(pin);
           ctx.fill(pin);
+          ctx.restore();
         }
         if (marks?.includes(unit.id)) {
           const arrows = new Path2D("M76 10L88 10L100 24L88 38H76L88 24Z M94 10H106L118 24L106 38H94L106 24Z");
@@ -275,7 +278,7 @@ export class TokenView implements BoardView {
       });
       if (unit.dazzled || unit.channel || unit.silencePhases) atTile(ctx, unit, () => {
         ctx.globalAlpha = opacity;
-        badge(ctx, unit);
+        badge(ctx, unit, hasHide(unit));
       });
     }
     this.kit.draw(ctx, false);

@@ -1,6 +1,28 @@
 {
-  "schema_version": "1.36",
+  "schema_version": "1.37",
   "skills": [
+    {
+      "id": "keen_eyes", "name": "Keen Eyes", "range": 0,
+      "description": "reveals hidden enemies within 3 squares",
+      "effect": {"type": "keen_eyes", "radius": 3}
+    },
+    {
+      "id": "dive", "name": "Dive", "range": 3, "cooldown": 1, "contact": "ranged", "dive": true,
+      "description": "strike an enemy within 3 squares, over anything in the way",
+      "effect": {"type": "damage", "bonus": 0},
+      "presentation": {"pose": "strike", "effects": [{"type": "burst", "color": "steel"}]}
+    },
+    {
+      "id": "tamer", "name": "Tamer", "range": 0,
+      "description": "Deals 50% more damage to beasts, summoned creatures and riderless horses.",
+      "effect": {"type": "tamer", "bonus": 0.5}
+    },
+    {
+      "id": "lifeshare", "name": "Lifeshare", "range": 3, "cooldown": 2,
+      "description": "Spend 20% of max HP to heal your beast by that much, or revive it · range 3",
+      "effect": {"type": "lifeshare", "cost": 0.2},
+      "presentation": {"pose": "cast", "effects": [{"type": "pulse", "color": "heal", "on": "target"}]}
+    },
     {
       "id": "companion", "name": "Companion", "range": 0,
       "description": "Bring a beast and share its passive and ability while it stands.",

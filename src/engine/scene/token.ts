@@ -1,4 +1,5 @@
 import { drawElement } from "./creatureArt";
+import { hasHide } from "../core/beasts";
 import { iceMarks } from "./iceArt";
 import { protectionMarks, recoveryGreen, stanceBadge } from "./stanceBadges";
 import { roundedRect } from "./roundedRect";
@@ -251,7 +252,12 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
   else if (finished) ctx.globalAlpha = 0.7;
   const letters = classLabel(unit.rosterRef, unit.name, unit.promotedLetters);
   const variant = classCodes.get(unit.rosterRef)?.length === 3;
-  if (beast) {
+  if (beast === "hawk") {
+    ctx.fillStyle = "#ccfff5";
+    ctx.fill(new Path2D("M19 27L50 40L60 29L70 40L101 27L89 49H78L86 54L68 61L74 80H46L52 61L34 54L42 49H31Z"));
+    ctx.fillStyle = "#073b40";
+    ctx.fill(new Path2D("M53 43H67L60 53Z"));
+  } else if (beast) {
     const face = new Path2D(beast === "wolf"
       ? "M26 22L49 35Q60 32 71 35L94 22L88 58L60 84L32 58Z"
       : "M36 45A13 13 0 1 1 51 35Q60 33 69 35A13 13 0 1 1 84 45A29 26 0 1 1 36 45Z");
@@ -273,7 +279,7 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
   } else if (unit.creature) drawElement(ctx, unit.creature.element);
   else if (letters) {
     // Keep longer labels above the shield point, with room for the check.
-    const baseline = unit.channel || unit.dazzled ? 56 : variant ? (finished || unit.facing === "up" ? 47 : 37) : (finished ? 59 : ally ? 46 : 54);
+    const baseline = hasHide(unit) || unit.channel || unit.dazzled ? 56 : variant ? (finished || unit.facing === "up" ? 47 : 37) : (finished ? 59 : ally ? 46 : 54);
     const width = variant && finished ? 72 : unit.facing === "left" || unit.facing === "right" ? 78 : 88;
     ctx.font = unit.channel ? "bold 46px Arial, sans-serif" : variant ? "bold 50px Arial, sans-serif" : "bold 56px Arial, sans-serif";
     ctx.textAlign = "center";
@@ -312,14 +318,14 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
   ctx.globalAlpha = 1;
   if (finished) {
     ctx.save();
-    if (unit.blinded) {
+    if (unit.blinded || hasHide(unit)) {
       ctx.translate(-10, 66);
       ctx.scale(.7, .7);
     } else if (!unit.channel) {
       if (unit.recovery && unit.confronting) ctx.translate(0, 47);
       else if (unit.recovery || unit.stealth?.bonus || unit.confronting || unit.shield) ctx.translate(-73, 0);
     }
-    if (!unit.blinded && (variant || unit.channel)) {
+    if (!hasHide(unit) && !unit.blinded && (variant || unit.channel)) {
       ctx.translate(32, 0);
       ctx.scale(.72, .72);
     }

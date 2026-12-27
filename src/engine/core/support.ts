@@ -5,6 +5,9 @@ import { spendAction } from "./combat";
 import { distance } from "./impact";
 import { cleanse } from "./purify";
 import { isInBattle } from "./resolution";
+import { syncBeasts } from "./beasts";
+import { healHp } from "./bleed";
+import { checkVigils, revive } from "./paladin";
 import { activeEffects } from "./status";
 
 export function canAccelerate(unit: BattleUnit) {
@@ -37,6 +40,19 @@ export function previewAid(state: BattleState, user: BattleUnit, hit: BattleUnit
   const support: SupportChange = {};
   let next = state;
   switch (effect.type) {
+    case "lifeshare": {
+      const cost = Math.ceil(user.maxHp * effect.cost);
+      const after = Math.min(hit.maxHp, hit.hp + cost);
+      support.cost = cost;
+      support.restored = [{ unit: hit, after, cleared: hit.bleed ? ["Bleed"] : [] }];
+      const units = state.units.map(u => {
+        if (u === user) return { ...u, hp: u.hp - cost };
+        if (u === hit) return hit.downed ? revive(hit, after) : healHp(hit, after);
+        return u;
+      });
+      next = syncBeasts(checkVigils({ ...state, units }));
+      break;
+    }
     case "lifelink":
       next = { ...next, units: state.units.map(u => u === hit ? { ...u, lifelink: user.id }
         : u.lifelink === user.id ? { ...u, lifelink: undefined } : u) };

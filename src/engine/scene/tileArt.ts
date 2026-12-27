@@ -53,13 +53,13 @@ export function drawRoute(ctx: Context, layer: Phaser.GameObjects.Graphics, stat
 }
 
 // A separate layer keeps notches visible above the selection rim and crosshair.
-export function drawNotch(layer: Phaser.GameObjects.Graphics, unit: Pick<BattleUnit, "facing" | "downed">, tile: Tile, clockHere: boolean, opacity = 1) {
+export function drawNotch(layer: Phaser.GameObjects.Graphics, unit: Pick<BattleUnit, "facing" | "downed">, tile: Tile, clockHere: boolean, opacity = 1, hide = false) {
   const { facing, downed } = unit;
   const { x, y } = squareToScreen(tile);
   const horizontal = facing === "left" || facing === "right";
   const sign = facing === "up" || facing === "left" ? -1 : 1;
   // Leave room for the spell timer at bottom right and status badges at the top.
-  const verticalX = clockHere && facing === "down" ? 36 : downed ? 42 : 60;
+  const verticalX = hide && facing === "up" && !downed ? 105 : clockHere && facing === "down" ? 36 : downed ? 42 : 60;
   const cx = x + (horizontal ? 60 + sign * 57 : verticalX);
   const horizontalY = clockHere && facing === "right" ? 34 : downed ? 76 : 65;
   const cy = y + (horizontal ? horizontalY : facing === "up" ? 3 : downed ? 94 : 96);

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.13",
+  "schema_version": "1.14",
   "beasts": [
     {
       "id": "wolf", "name": "Wolf", "passive": "rend", "ability": "pounce",
@@ -8,6 +8,10 @@
     {
       "id": "bear", "name": "Bear", "passive": "thick_hide", "ability": "maul",
       "stats": { "hp": 90, "attack": 19, "defense": 8, "magic": 0, "resistance": 5, "speed": 4, "move": 3, "range": 1 }
+    },
+    {
+      "id": "hawk", "name": "Hawk", "passive": "keen_eyes", "ability": "dive", "flies": true,
+      "stats": { "hp": 30, "attack": 12, "defense": 4, "magic": 0, "resistance": 6, "speed": 10, "move": 6, "range": 1 }
     }
   ],
   "units": [

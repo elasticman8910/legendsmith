@@ -362,8 +362,14 @@ A small amber horseshoe at the lower right marks a mounted rider. Select the Out
 
 ## Beastmaster
 
-Tap the round teal token with pointed ears for Wolf or round ears for Bear. Its card shows name, level, HP, owner, stats and both skills. The Beastmaster's card and Skills list name the source of each borrowed skill, for example “Rend · from Wolf”. Both rows dim and say “Wolf is down” while unavailable. Reviving the beast restores them.
+Tap the round teal token with pointed ears for Wolf, round ears for Bear or spread wings for Hawk. Its card shows name, level, HP, owner, stats and both skills. The Beastmaster's card and Skills list name the source of each borrowed skill, for example “Rend · from Wolf”. Both rows dim and say “Wolf is down” while unavailable. Reviving the beast restores them.
 
-Switch between the beast and owner until both have finished. Each can move, attack or use its own ability and Wait. The pair shares the turn lock without a leash. Hide appears independently on the Bear and its owner while each guard is ready.
+Switch between the beast and owner until both have finished. Each can move, attack or use its own ability and Wait. The pair shares the turn lock without a leash. Hide appears independently on the Bear and its owner while each guard is ready. The label sits above the face, clear of the facing arrow and HP bar.
 
 For Pounce, choose a marked landing square two steps away. Gold marks the landing. The crosshair and HP preview show the selected enemy. Tap another marked adjacent enemy to change the target, then Confirm. The leap cannot be undone. Maul uses the ordinary adjacent attack preview with “Pins the target” when it applies.
+
+The Hawk's move overlay shows free landing squares across units, held squares, rubble and illusions. Keen Eyes reveals hidden enemies within three squares of the Hawk or its owner. Latest names the reveal. Choose Dive and double tap an enemy within three squares to preview one physical hit over intervening obstacles. Confirm to strike in place.
+
+With Horse selected the sheet reads “Rides a Horse”. Use the usual Mount and Dismount controls. Tamer's damage bonus is included in hit previews from level 16.
+
+At level 19 choose Lifeshare and target the owner's beast within three squares. Tap the rider for a Horse sharing its square. The preview shows the HP cost, the owner's remaining HP and the beast's HP change or “Revives”. “Not enough HP” means paying the cost would leave the owner at zero or below.

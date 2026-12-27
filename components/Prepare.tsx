@@ -45,6 +45,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
   const gains = earned(promoted, level ?? 1, promoted && tree?.steps[promoted.key]);
   const equipment = loadout(role.equipment, promoted, weapon?.id);
   const grown = statsAtLevel({ ...role, equipment }, level ?? 1, mods, editor?.focus, weapon, gains.stats, promoted?.needs.stats.map(n => n.stat)).stats;
+  const mounted = promoted?.mount || (promoted?.hybrid === "beastmaster" && beast?.selected === "horse");
   const { move, range, ...stats } = grown;
   const skills = [...role.skills, ...(promoted?.skills ?? []).map(s => s.id), ...gains.skills.map(s => s.id)];
   return <main className="prepare">
@@ -64,7 +65,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
           <dd>{stats[key]}{editor && <small>{growthLabel(key, editor.focus)}</small>}</dd>
         </div>;
       })}</dl>
-      <p>Move <b>{move + Number(!!promoted?.mount)}</b> · Range <b>{promoted?.mount && weapon?.id === "daggers" ? 2 : weapon?.range ?? range}</b>{promoted?.mount && " · Mounted"}</p>
+      <p>Move <b>{move + Number(!!mounted)}</b> · Range <b>{mounted && weapon?.id === "daggers" ? 2 : weapon?.range ?? range}</b>{mounted && " · Mounted"}</p>
     </section>
     {editor && role.focus && (rule && !editing
       ? <section className="focus-summary">
@@ -76,7 +77,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
     {promoted && level && <ClassTree rule={promoted} weapon={weapon} level={level} base={role.stats} editor={tree} />}
     {base && weapon && <WeaponPanel weapon={weapon} equipment={equipment} options={[...base, ...(promoted?.weapons ?? [])]}
       hybrid={promoted?.hybrid} equip={choice.equip} />}
-    {beast && promoted?.hybrid === "beastmaster" && <BeastChoice level={level!} editor={beast} />}
+    {beast && promoted?.hybrid === "beastmaster" && <BeastChoice owner={grown} level={level!} editor={beast} />}
     {supplies && <ItemSlots supplies={supplies} id={member.id} />}
     <section>
       <h2>Skills</h2>
@@ -164,7 +165,8 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
         const role = classes.get(member.unit)!;
         const weapon = side && role.weapons && promotionWeapon(role.weapons, promoted, side.weapons?.[id]);
         const checked = chosen.includes(id);
-        const detail = weapon ? `Move ${equippedMove(role.stats.move, weapon, loadout(role.equipment, promoted, weapon.id)) + Number(!!promoted?.mount)} · Range ${promoted?.mount && weapon.id === "daggers" ? 2 : weapon.range}` : member.detail;
+        const mounted = promoted?.mount || (promoted?.hybrid === "beastmaster" && levelChoice?.beast?.(id).selected === "horse");
+        const detail = weapon ? `Move ${equippedMove(role.stats.move, weapon, loadout(role.equipment, promoted, weapon.id)) + Number(!!mounted)} · Range ${mounted && weapon.id === "daggers" ? 2 : weapon.range}` : member.detail;
         const secondary = enemy ? "Focus: " + enemy.focus[id].map(stat => statNames[stat]).join(" + ") : detail;
         return <div key={id} className={checked ? "party-row chosen" : "party-row"}>
           <button onClick={() => { setSheet(member); window.scrollTo(0, 0); }}>

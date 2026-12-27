@@ -114,6 +114,6 @@ The Tree shows Charge, separate Speed or Defense choices at 13 and 22, Horsemans
 
 ## Beastmaster
 
-In The Proving Ground, choose Speed and HP for a Scout or Monk and promote to Beastmaster at level 10 once both requirements are met. The Tree shows Companion at 10, separate Speed or HP choices at 13 and 22, and “Not yet available” at 16 and 19.
+In The Proving Ground, choose Speed and HP for a Scout or Monk and promote to Beastmaster at level 10 once both requirements are met. The Tree shows Companion at 10, separate Speed or HP choices at 13 and 22, Tamer at 16 and Lifeshare at 19.
 
-The Beast panel follows Weapon. Tap the Wolf or Bear card to select it. The highlighted card shows the current choice. Both cards show stats at the chosen level, the passive and the ability. Wolf is the default. Starting battle saves each owner's choice with the lineup. The beast needs a free adjacent square when battle starts and takes no formation slot.
+The Beast panel follows Weapon. Tap Wolf, Bear, Hawk or Horse to highlight that choice. Wolf is the default. Starting battle saves each owner's choice with the lineup. Each fighting beast shows its stats at the chosen level, passive and ability. It starts on a free adjacent square and takes no formation slot. The Horse card shows stats derived from the rider. The Beastmaster starts mounted with +1 Move and gains no borrowed skills.

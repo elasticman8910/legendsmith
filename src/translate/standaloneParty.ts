@@ -117,6 +117,6 @@ export function fieldLineup(state: BattleState, max: number, chosen: string[], l
     return promoteUnit(ready, promotions, unit.faction === "ally" ? weapons : enemy?.weapons, focus, steps);
   });
   const firstMover = opponents.length ? openingSide(units) : "ally";
-  const team = withHorses(state.stash ? equipItems(units, state.stash, slots) : units);
-  return placeBeasts({ ...state, units: withBeasts(team, beasts), firstMover, phase: firstMover })!;
+  const team = withBeasts(state.stash ? equipItems(units, state.stash, slots) : units, beasts);
+  return placeBeasts({ ...state, units: withHorses(team), firstMover, phase: firstMover })!;
 }

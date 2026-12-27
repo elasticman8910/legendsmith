@@ -1,3 +1,4 @@
+import { revealHidden, undoReveal } from "./beasts";
 import { syncHorses, canMount } from "./riding";
 import { rubbleAt } from "./rubble";
 import { rubbleTargets } from "./rubbleAttack";
@@ -42,7 +43,7 @@ function applyMove(state: BattleState, unit: BattleUnit, route: Tile[], facing: 
     ...iceOnRoute(state, unit, route), column, row, hasMoved: true, facing, facingBeforeMove: unit.facing,
     movedFrom: { column: unit.column, row: unit.row },
   };
-  const moved = syncHorses(chillCrossings(replaceUnit(state, walker), unit, route));
+  const moved = revealHidden(syncHorses(chillCrossings(replaceUnit(state, walker), unit, route)), unit.id, route);
   if (unit.faction !== "ally") return moved;
 
   const next = { ...moved, selectedUnitId: unit.id, undoableUnitId: null };
@@ -89,7 +90,7 @@ export function undoMove(state: BattleState): BattleState {
   if (canUndoChannel(state, unit) && state.undoableUnitId !== unit.id) {
     return endChannel(state, unit.id, "undone");
   }
-  state = undoCrossings(state, unit);
+  state = undoCrossings(undoReveal(state, unit), unit);
   const lowered = undoShield(unit);
   // Undoing Wait after a drop-off cannot refund the ride that placed the horse.
   if ((unit.castFortify || (unit.rune && unit.hasAttacked) || unit.rideRoute) && !unit.movedFrom) {

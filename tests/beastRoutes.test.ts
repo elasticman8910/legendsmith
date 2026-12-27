@@ -1,9 +1,9 @@
 import { summarizeBattle } from "../src/translate/battleSummary";
 import { get } from "./lightningSetup";
 import { expect, test } from "vitest";
-import { endPhase, selectUnit, waitUnit, type BattleState } from "../src/engine/core/battleState";
+import { isInBattle, endPhase, selectUnit, waitUnit, type BattleState } from "../src/engine/core/battleState";
 import { previewArea } from "../src/engine/core/area";
-import { attackUnit } from "../src/engine/core/combat";
+import { attackUnit, shotPath, distance } from "../src/engine/core/combat";
 import { nextEnemyAction } from "../src/engine/core/enemy";
 import { formationTap, openFormation, startBattle } from "../src/engine/core/formation";
 import { moveUnit } from "../src/engine/core/movement";
@@ -14,7 +14,7 @@ import { defaultTicks, fieldLineup } from "../src/translate/standaloneParty";
 
 type Square = [number, number];
 type Play = [id: string, action: string | Square, move?: Square];
-type Route = { kit: "rend" | "bear" | "revive"; formation: Square[]; turns: Play[][] };
+type Route = { kit: "rend" | "bear" | "revive" | "hawk" | "horse" | "lifeshare"; formation: Square[]; turns: Play[][] };
 const routes: Route[] = [
   { kit: "rend", formation: [[4, 9], [6, 9], [4, 8], [3, 8]], turns: [
     [["scout", "enemy_mage", [5, 4]], ["scout_beast", "enemy_mage", [4, 3]], ["mage", [3, 4]]],
@@ -38,6 +38,27 @@ const routes: Route[] = [
     [["scout", "enemy_fighter", [2, 3]], ["mage", "enemy_fighter", [2, 4]], ["fighter", "cut enemy_guard"], ["guard", "enemy_guard", [4, 4]]],
     [["scout", "enemy_monk", [1, 5]], ["mage", "enemy_monk"]],
   ] },
+  { kit: "hawk", formation: [[3, 8], [7, 8], [5, 9], [6, 9]], turns: [
+    [["scout_beast", "dive enemy_scout", [4, 4]], ["scout", "enemy_mage", [5, 4]], ["mage", [5, 3], [6, 6]], ["guard", "fortify guard"]],
+    [["scout", "enemy_monk", [7, 4]], ["guard", "enemy_scout", [7, 5]], ["mage", "enemy_scout", [6, 7]], ["fighter", "revive scout_beast", [4, 5]]],
+    [["fighter", "cut enemy_fighter", [6, 3]], ["guard", "revive scout_beast", [5, 4]], ["scout", "enemy_fighter", [7, 2]], ["scout_beast", "enemy_fighter", [8, 3]], ["mage", [7, 4]]],
+    [["scout", "enemy_monk", [7, 4]], ["scout_beast", "enemy_monk", [9, 4]], ["guard", "enemy_guard"], ["mage", "enemy_monk", [8, 6]], ["fighter", "enemy_monk", [8, 5]]],
+    [["guard", "enemy_guard", [7, 3]], ["mage", [5, 3], [8, 3]], ["fighter", "cut enemy_guard", [6, 4]], ["scout_beast", "enemy_guard", [6, 2]], ["scout", "enemy_guard", [5, 3]]],
+  ] },
+  { kit: "horse", formation: [[5, 8], [6, 8], [3, 8], [5, 9]], turns: [
+    [["fighter", "cut enemy_mage", [5, 4]], ["guard", "fortify guard"], ["scout", "enemy_guard", [2, 3]], ["mage", [4, 3], [4, 7]]],
+    [["fighter", "revive mage", [5, 7]], ["scout", "enemy_fighter", [3, 7]], ["guard", "enemy_fighter", [5, 6]], ["mage", "enemy_fighter"]],
+    [["guard", "revive mage", [4, 8]], ["fighter", "cut enemy_scout", [5, 9]], ["scout", "enemy_scout", [6, 9]], ["mage", "enemy_scout", [6, 7]]],
+    [["fighter", "enemy_guard", [5, 6]], ["mage", [6, 5], [7, 8]], ["scout", "enemy_monk", [6, 5]], ["guard", "enemy_monk", [4, 5]]],
+    [["fighter", "cut enemy_monk", [5, 4]], ["mage", "enemy_monk", [5, 7]], ["scout", "enemy_monk"], ["guard", "enemy_monk", [5, 6]]],
+  ] },
+  { kit: "lifeshare", formation: [[3, 8], [3, 9], [5, 8], [6, 8]], turns: [
+    [["mage", [5, 2], [5, 6]], ["guard", "fortify guard"], ["scout", "enemy_mage", [5, 4]], ["scout_beast", "enemy_guard", [4, 3]]],
+    [["mage", "enemy_scout", [4, 5]], ["fighter", "cut enemy_scout", [3, 4]], ["scout", "lifeshare scout_beast", [5, 2]], ["scout_beast", "enemy_scout", [5, 4]]],
+    [["guard", "fortify guard"], ["scout_beast", "enemy_monk", [6, 3]], ["mage", [5, 2], [3, 3]], ["fighter", "revive scout", [5, 3]]],
+    [["guard", "raise"], ["scout", "enemy_fighter", [7, 2]], ["mage", "enemy_monk", [5, 2]], ["fighter", "cut enemy_fighter", [7, 4]]],
+    [["fighter", "enemy_monk", [6, 3]], ["mage", [6, 1], [5, 4]]],
+  ] },
 ];
 
 function act(s: BattleState, [id, action, move]: Play) {
@@ -51,6 +72,15 @@ function act(s: BattleState, [id, action, move]: Play) {
   const [verb, target] = action.split(" ");
   switch (verb) {
     case "wait": return waitUnit(state);
+    case "dive": {
+      const hawk = get(state, id);
+      const assassin = get(state, target);
+      expect(state.log.some(e => e.type === "keen_eyes" && e.unitId === id && e.targetId === target)).toBe(true);
+      expect(assassin.stealth).toBeUndefined();
+      expect(shotPath(hawk, assassin).some(tile => state.units.some(u => isInBattle(u) && !distance(tile,u)))).toBe(true);
+      return useSkill(state, "dive", target);
+    }
+    case "lifeshare": return useSkill(state, "lifeshare", target);
     case "maul": return useSkill(state, "maul", target);
     case "raise": return raiseShield(state, "up");
     case "fortify": return raiseShield(useSkill(state, "fortify", id), "up", id, true);
@@ -68,7 +98,7 @@ test.each(routes)("level 20 $kit against the default five", ({ kit, formation, t
   const team = defaultTicks(base).map(id => id === "unit_scout" ? ref : id);
   const initial = fieldLineup(base, 4, team, 20, { [ref]: ["hp","speed"] },
     team.map(id => id === ref ? id + ":beastmaster" : id), {}, undefined, undefined, undefined,
-    { [ref]: kit === "bear" ? "bear" : "wolf" });
+    { [ref]: kit === "horse" || kit === "hawk" || kit === "bear" ? kit : "wolf" });
   let guarded = false, mauled = false, revived = false, regained = false, shared = false;
   let placing = openFormation(initial);
   formation.forEach(([column, row], i) => {
@@ -93,13 +123,20 @@ test.each(routes)("level 20 $kit against the default five", ({ kit, formation, t
     for (const play of actions) {
       const next = act(state, play);
       expect(next).not.toBe(state);
+      if (play[1] === "lifeshare " + pet) {
+        expect(get(state,pet).downed).toBe(true);
+        expect(get(next,pet).hp).toBe(Math.ceil(get(state,owner).maxHp / 5));
+        expect(get(next,owner).skills.some(s => s.id === "rend")).toBe(true);
+      }
       if (play[0] === pet && String(play[1]).startsWith("maul ")) {
         mauled ||= !!get(next,String(play[1]).split(" ")[1]).pinned;
       }
-      if (play[1] === "revive " + pet) {
+      if (kit !== "hawk" && play[1] === "revive " + pet) {
         expect(get(state,pet).downed).toBe(true);
-        expect(get(state,owner).skills).toHaveLength(1);
-        expect(get(next,owner).skills).toHaveLength(3);
+        const retained = [kit === "bear" ? "recovery" : "stealth", "tamer", "lifeshare"];
+        const borrowed = kit === "bear" ? ["thick_hide", "maul"] : ["rend", "pounce"];
+        expect(get(state,owner).skills.map(s => s.id)).toEqual(retained);
+        expect(get(next,owner).skills.map(s => s.id)).toEqual([...retained, ...borrowed]);
         revived = !get(next,pet).downed;
       }
       if (play[0] === owner || play[0] === pet) {
@@ -117,6 +154,10 @@ test.each(routes)("level 20 $kit against the default five", ({ kit, formation, t
   const summary = summarizeBattle(state);
   if (!summary.ok) throw new Error(summary.error);
   expect(Object.keys(summary.summary.unit_fates)).toHaveLength(9);
+  if (kit === "horse") expect(get(state,owner).mounted).toBe(true);
+  if (kit === "hawk") expect(state.log.some(e => e.type === "attack" && e.skill === "Dive" &&
+    e.attackerId === pet && e.targetId === "enemy_scout" && e.damage > 0)).toBe(true);
+  if (kit === "lifeshare") expect(state.log.some(e => e.type === "aid" && e.skill === "Lifeshare" && e.targetId === pet)).toBe(true);
   if (kit === "rend") expect(shared).toBe(true);
   if (kit === "bear") expect({ guarded, mauled }).toEqual({ guarded:true, mauled:true });
   if (kit === "revive") expect(regained).toBe(true);

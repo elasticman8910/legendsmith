@@ -1,4 +1,4 @@
-import { syncBeasts } from "./beasts";
+import { revealHidden, syncBeasts } from "./beasts";
 import { chargeDirections } from "./charge";
 import { rideStops } from "./rideThrough";
 import { healHp } from "./bleed";
@@ -21,7 +21,8 @@ import { pathTargets } from "./spellstrike";
 import { inventory } from "./carriedItems";
 import { itemsById, type Item } from "../../translate/itemRegistry";
 import { isInBattle, type BattleState, type BattleUnit, type Tile } from "./battleState";
-import { attackOptions, dealDamage, distance, skillImpact, spendAction } from "./combat";
+import { canTarget } from "./status";
+import { hitResult, attackOptions, dealDamage, distance, skillImpact, spendAction } from "./combat";
 import { isPassive, type Skill } from "../../translate/skillRegistry";
 
 export function fortifyGroup(state: BattleState, user: BattleUnit) {
@@ -75,6 +76,15 @@ export function skillOptions(state: BattleState, userId: string, skillId: string
     return dispelTargets(state, user, skill).flatMap(({ target }) => target ? [{ aimed: target, hit: target }] : []);
   }
 
+  if (skill.effect.type === "lifeshare") {
+    if (user.hp <= Math.ceil(user.maxHp * skill.effect.cost)) return [];
+    const hit = state.units.find(u => u.companion?.ownerId === user.id);
+    if (!hit || hit.defeated || hit.hp >= hit.maxHp || distance(user, hit) > reach(user, skill.range)) return [];
+    const aimed = state.units.find(u => u.id === hit.companion?.coveredBy) ?? hit;
+    return [{ aimed, hit }];
+  }
+  if (skill.dive) return user.blinded ? [] : state.units.filter(u => u.faction !== user.faction &&
+    canTarget(user, u) && distance(user, u) <= reach(user, skill.range)).map(hit => ({ aimed: hit, hit }));
   if (skill.effect.type === "sacrifice") return user.hp > Math.ceil(user.maxHp * skill.effect.cost)
     ? [{ aimed: user, hit: user }] : [];
   if (skill.judgment && !user.judgment) return [];
@@ -117,7 +127,7 @@ export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) 
     return turns === 0 ? "Ready next turn" : `Ready in ${turns + 1} turns`;
   }
   if (!canUseAction(user) || user.hasActed || user.hasAttacked) return "Already acted";
-  if (skill.effect.type === "sacrifice" && user.hp <= Math.ceil(user.maxHp * skill.effect.cost)) return "Not enough HP";
+  if ((skill.effect.type === "sacrifice" || skill.effect.type === "lifeshare") && user.hp <= Math.ceil(user.maxHp * skill.effect.cost)) return "Not enough HP";
   if (skill.effect.type === "time_slip" && !supportOptions(state, user, skill).length) return "Nothing to speed up";
   const payment = spellPayment(state, user, skill);
   if (payment && payment.hpAfter <= 0) return "Summoner needs more than " + payment.cost + " HP";
@@ -145,7 +155,8 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
   const user = state.units.find(unit => unit.id === userId);
   const skill = user?.skills.find(s => s.id === skillId);
   if (!user || !skill) return null;
-  const option = skillOptions(state, user.id, skillId).find(o => o.aimed.id === aimedId);
+  const option = skillOptions(state, user.id, skillId).find(o => o.aimed.id === aimedId ||
+    (skill.effect.type === "lifeshare" && o.hit.id === aimedId));
   if (!option) return null;
   const { aimed, hit } = option;
   const aid = previewAid(state, user, hit, skill);
@@ -184,7 +195,7 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
   }
   if (effect.type === "damage") {
     const source = skill.judgment ? { ...user, stats: { ...user.stats, magic: user.judgment ?? 0 } } : user;
-    const impact = skillImpact(source, hit, effect, aimed, skill.contact, skill.element, skill.break_guard, 0, strikeBonus(skill, hit));
+    const impact = skill.dive ? hitResult(user, hit) : skillImpact(source, hit, effect, aimed, skill.contact, skill.element, skill.break_guard, 0, strikeBonus(skill, hit));
     if (skill.pin && blocksStatus(hit, "pinned")) impact.blockedStatus = "Pinned";
     if (skill.silence && blocksStatus(hit, "silencePhases")) impact.blockedStatus = "Silence";
     // Include resolution so a last defender dying or a target fleeing is visible before Confirm.
@@ -198,7 +209,7 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
     const spent = spendAction(state, user.id, user, skill);
     const units = spent.units.map(u => u.id === user.id ? { ...u, ...status } : u);
     const event = { type: effect.type, unitId: user.id, turn: state.turn };
-    const result: BattleState = { ...spent, units, log: [...spent.log, event] };
+    const result = revealHidden({ ...spent, units, log: [...spent.log, event] });
     return { skill, user, aimed, hit, targetHpAfter: user.hp, damage: 0, defeats: false, friendly: false, result };
   }
   if (effect.type === "heal" || effect.type === "revive") return previewSupport(state, user, hit, skill, effect);
