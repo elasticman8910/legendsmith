@@ -152,6 +152,7 @@ Some classes get an extra button beside Wait. These are not abilities and have n
 - **Berserker.** Bloodrage at 16 and Bloodthirst at 19.
 - **Warden.** Wellspring at 16 and Sacrifice at 19.
 - **Chronomancer.** Quickening at 16 and Time Slip at 19.
+- **Ranger.** Open Wound at 16 and Volley at 19.
 - Other level 16 and 19 grants are unavailable. Level 25 stays locked.
 - **Hybrids cross over.** A pair of stats gives the same promoted class whichever starter the unit began as (15 possible pairs). A unit keeps the skills from its starter tree and gains the promoted class's tree. Hybrids are balanced classes with modest abilities.
 - The Director wants to design all of the promoted classes.
@@ -188,6 +189,7 @@ Rejected along the way: a push on the axe (it moved to Shield Bash), and two ear
 | Magic + Resistance | Sage | **Dispel** clears harmful effects on allies, helpful effects on enemies and ice illusions. | Level 10. Mage needs Magic 33 and Resistance 11. Acolyte needs Resistance 16 and Magic 28. |
 | Attack + Resistance | Templar | **Smite** strikes along a direction and Silences. | Level 10. Fighter needs Attack 33 and Resistance 11. Acolyte needs Resistance 16 and Attack 28. |
 | Resistance + HP | Warden | **Lifelink** shares damage with one ally. | Level 10. Acolyte needs Resistance 16 and HP 88. Monk needs HP 155 and Resistance 11. |
+| Attack + Speed | Ranger | **Charged Shot** follows the equipped weapon. | Level 10. Fighter needs Attack 33 and Speed 11. Scout needs Speed 16 and Attack 28. |
 | Speed + Resistance | Chronomancer | **Haste** grants a quarter of the caster’s Speed. | Level 10. Scout needs Speed 16 and Resistance 11. Acolyte needs Resistance 16 and Speed 11. |
 | Attack + HP | Berserker | **Reckless Strike** spends HP for extra damage and a possible second action. | Level 10. Fighter needs Attack 33 and HP 105. Monk needs HP 155 and Attack 28. |
 | Magic + HP | Summoner | **Summon** spends half maximum HP to bind a Fire, Ice, Lightning or Earth creature. | Level 10. Mage needs Magic 33 and HP 88. Monk needs HP 155 and Magic 28. |
@@ -197,6 +199,22 @@ Variants follow the same requirements. The two-stat focus for a pair meets both 
 Aegis and Elemental Shield use the action with cooldown 1. A Guard starter may still finish with Raise Shield.
 
 - Aegis grants both Defense and Resistance until the caster’s next turn. Use half the sum of the caster’s own Defense and Resistance, rounded halves up. At level 10, 16 and 11 give +14 to each.
+
+### Ranger
+
+The Fighter keeps its sword and Sweep. The Scout keeps daggers and Stealth. Either can choose a bow in Prepare. The bow makes a physical ranged attack on one unit at distance 1–4, at full power even adjacent. Normal sight, rubble, Speed follow-ups and Stealth apply. There is no Move or HP cost.
+
+**Charged Shot** uses the same countdown, vulnerability, interruption and release deadline as the Archmage’s Firestorm. Cooldown 1 starts on cast and stays spent on a miss. Recheck the Ranger’s position and aim on release. All three forms are physical and never apply Bleed.
+
+| Weapon | Charged Shot | Volley at level 19 |
+| --- | --- | --- |
+| Bow | Lock a square or follow a unit within 5. Lose the shot beyond 5. The first standing body along the sight path takes +25%, including a Speed follow-up. Blocking rubble takes one hit. | Pick a centre within 4. Each standing unit in the five-square cross takes 75% once, with no Bleed. The arrows pass over obstacles. |
+| Sword | Fix one of eight directions. Hit two squares straight or one diagonal at +50%, checking Speed per target. Stop at rubble and remove a stack. Step back one even on a miss unless outside the board, occupied, held or blocked by rubble. | Hit each unit across the three front squares once for 75% and one Bleed stack. |
+| Daggers | Lock an adjacent unit. If still adjacent at release, strike twice and repeat the Speed follow-up twice when earned. | Throw three daggers at standing units across the front. Each hit deals 25% and adds one Bleed. At least one target is required. |
+
+Volley is immediate, costs the action and has cooldown 2. Physical areas chip rubble. Each occupied dagger target gets one hit before spares go to the enemy with most current HP, falling back to allies. Prefer centre then the Ranger’s left on ties. Allies can be hit by all three weapons.
+
+**Open Wound** at 16 gives one Bleed stack per damaging ordinary hit. Bleed persists up to three stacks. At phase start, before regeneration, lose 5% of max HP rounded up separately per stack. Hold Fast can save the unit from this loss. Hit reactions, mitigation and Lifelink do not apply. Any restored HP, revival or harmful-effect cleanse clears all stacks. Spell Ward blocks one application, runes allow it and Condemn counts each stack.
 
 ### Warden
 
@@ -318,9 +336,7 @@ A Slayer starts with an axe for Sunder and may choose a sword for Sweep or a lan
 
 - **A unit never forgets a weapon it could use.** Skills and weapons are gained at promotion, never lost.
 - Equipment is restricted by class.
-- **Bow with Volley** (range 3, arcs over units, 50% damage in a cross, cooldown 1): a later Fighter-line weapon. Which promoted class learns it is open. The Lead suggests the Attack and Speed hybrid.
 - **Slingshot:** an accessory a Scout can equip, which grants the slingshot ability. Range 3, half the damage of a normal attack (worked out after armor), no second hit.
-- **Bow, general:** range 4, full damage, arrows can double hit. Costs while equipped: minus 1 Move and lower HP.
 - **No bows on a Speed-line class with HP in it.** The HP and Speed hybrid is a melee shape.
 - Range is worth one free volley, paid for in HP. Mage and Acolyte have 50 HP.
 - A melee unit reaches an archer that shot from range 4 in 3 steps. With equal Move the exchange is even. An archer with 1 more Move than its chaser gets about two shots per hit taken.
@@ -355,7 +371,7 @@ The Priest’s existing adjacent support check runs first. Otherwise an enemy he
 ## Still open
 
 1. Final names for Fighter, Guard and Scout.
-4. Names, abilities and weapons for the other five hybrids.
+4. Names, abilities and weapons for the remaining hybrids.
 6. Whether the HP and Speed hybrid differs by road (Scout: 75 HP, Move 5. Monk: 90 HP, Move 3).
 7. Enemy stat lines and a rebalance of the eight existing battles on the new scale.
 8. Cast speed numbers under the ratio rule.

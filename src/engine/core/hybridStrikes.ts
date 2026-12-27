@@ -12,7 +12,7 @@ export function bloodrage(unit: BattleUnit) {
 export function effectCount(target: BattleUnit, limit: number) {
   return Math.min(limit, statusEffects.reduce((count, effect) =>
     effect.disposition !== "harmful" || !target[effect.field] ? count :
-      count + (effect.field === "chill" ? target.chill! : 1), 0));
+      count + (effect.field === "chill" || effect.field === "bleed" ? target[effect.field]! : 1), 0));
 }
 
 export function strikeBonus(skill: Skill, target: BattleUnit) {

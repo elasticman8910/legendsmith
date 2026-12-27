@@ -1,3 +1,4 @@
+import { healHp } from "./bleed";
 import { canAccelerate, previewAid } from "./support";
 import { wallStrike } from "./wall";
 import { rubbleAt, breakRubble } from "./rubble";
@@ -119,7 +120,8 @@ export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) 
   if (payment && payment.hpAfter <= 0) return "Summoner needs more than " + payment.cost + " HP";
   if (skill.effect.type === "summon") return summonOptions(state, user, skill)!.status;
   if (skill.effect.type === "dispel") return dispelTargets(state, user, skill).length ? "Ready" : "No target in range";
-  if (wallStrike(skill.area, user.weapon) && !areaCentres(user, skill, state).length) return "No target in range";
+  if (skill.area?.shape === "charged" && user.weapon?.id === "daggers" && user.blinded) return "Blinded";
+  if ((wallStrike(skill.area, user.weapon) || (skill.area && "forms" in skill.area)) && !areaCentres(user, skill, state).length) return "No target in range";
   if (skill.area?.shape === "path" && !pathTargets(state, user, skill).length) return "No target in range";
   if (skill.area || rubbleTargets(state, user, skill).length || skillOptions(state, user.id, skill.id).length) return "Ready";
   if (skill.effect.type === "heal" && !("scale" in skill.effect) && isInBattle(user) && user.hp === user.maxHp) {
@@ -213,7 +215,7 @@ function previewSupport(state: BattleState, user: BattleUnit, hit: BattleUnit, s
     let updated = unit;
     if (unit === hit) {
       const clean = cleared.length ? cleanse(hit, "harmful") : hit;
-      updated = type === "revive" ? revive(hit, targetHpAfter) : { ...clean, hp: targetHpAfter };
+      updated = type === "revive" ? revive(hit, targetHpAfter) : healHp(clean, targetHpAfter);
     }
     return unit === user && skill.id === "mend" ? credit(updated, targetHpAfter - hit.hp) : updated;
   });

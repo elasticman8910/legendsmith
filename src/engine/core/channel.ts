@@ -4,7 +4,7 @@ import { rubbleAt } from "./rubble";
 import { canUseAction } from "./ice";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
 import { faceToward, type Facing } from "./facing";
-import { adjacentAim, areaTiles, resolveArea } from "./area";
+import { adjacentAim, areaCentres, areaTiles, resolveArea } from "./area";
 import { canTarget } from "./status";
 import { distance, spendAction } from "./combat";
 import { GRID } from "./placeUnits";
@@ -17,6 +17,7 @@ export type Channel = {
   remaining: number;
   opponentTurns?: true;
   direction?: Facing;
+  offset?: Tile;
   started: number;
   order: number;
   priorMove: Tile | null;
@@ -36,14 +37,21 @@ export function channelCentre(state: BattleState, target: ChannelTarget): Tile {
   return { column, row };
 }
 
+function currentAim(state: BattleState, caster: BattleUnit, channel: Channel) {
+  if (!channel.offset) return channelCentre(state, channel.target);
+  return { column: caster.column + channel.offset.column, row: caster.row + channel.offset.row };
+}
+
 export function channelMarks(state: BattleState) {
   return state.units.flatMap(caster => {
     const channel = caster.channel;
     if (!channel) return [];
     const skill = caster.skills.find(s => s.id === channel.skillId)!;
-    const centre = channelCentre(state, channel.target);
+    const centre = currentAim(state, caster, channel);
     const followed = channel.target.kind === "unit" ? channel.target.unitId : null;
-    return [{ caster, skill, centre, followed, turns: channel.remaining, tiles: areaTiles(centre, skill.area!, caster, channel.direction) }];
+    return [{ caster, skill, centre, followed, turns: channel.remaining, tiles: skill.area?.shape === "charged"
+      ? areaTiles(centre, skill.area, caster, undefined, state.units, state.rubble)
+      : areaTiles(centre, skill.area!, caster, channel.direction) }];
   });
 }
 
@@ -72,12 +80,22 @@ export function beginChannel(state: BattleState, casterId: string, skillId: stri
     row < 0 || row >= GRID.rows || distance(user, centre) > skill.range) return state;
 
   if (adjacentAim(skill.area, user.weapon, user.dazzled) && distance(user, centre) !== 1) return state;
+  let offset: Tile | undefined;
+  if (skill.area.shape === "charged") {
+    if (!areaCentres(user, skill, state).some(t => !distance(t, centre))) return state;
+    if (user.weapon?.id === "daggers" && target.kind !== "unit") return state;
+    if (user.weapon?.id === "sword") {
+      if (target.kind !== "area") return state;
+      offset = { column: column - user.column, row: row - user.row };
+    }
+  }
   const direction = skill.area.shape === "spike" ? faceToward(user, centre) : undefined;
   const counted = "opponent_turns" in skill.channel;
   const turns = "turns" in skill.channel ? skill.channel.turns : opponentTurns(state, user);
   const event: ChannelEvent = { type: "channel_began", casterId, skill: skill.name, turn: state.turn,
-    target, tiles: areaTiles(centre, skill.area, user, direction), turns };
-  const channel = { skillId, target, ...(direction && { direction }), remaining: turns, ...(counted && { opponentTurns: true as const }), started: state.turn,
+    target, tiles: areaTiles(centre, skill.area, user, direction, state.units, state.rubble), turns };
+  const channel = { skillId, target, ...(offset && { offset }), ...(direction && { direction }),
+    remaining: turns, ...(counted && { opponentTurns: true as const }), started: state.turn,
     order: state.log.length, priorMove: user.movedFrom, priorFacing: user.facing };
   const units = state.units.map(u => u === user ? { ...user, channel } : u);
   return spendAction({ ...state, units, log: [...state.log, event] }, casterId, centre, skill, false);
@@ -150,10 +168,10 @@ export function finishUnitTurn(state: BattleState, id: string): BattleState {
   if (unit.recklessAgain) {
     state = { ...state, units: state.units.map(u => u.id === id ? { ...u, recklessAgain: undefined } : u) };
   }
-  if (unit.dazzled || unit.blinded) {
-    state = { ...state, units: state.units.map(u => u.id === id
-      ? { ...u, dazzled: u.dazzled === 2 ? 1 as const : undefined, blinded: undefined } : u) };
-  }
+  // A shot released by this completion still has the Ranger's targeting restrictions.
+  const checkSight = (unit.dazzled || unit.blinded) && releasesOnFinish(state, unit) &&
+    unit.skills.some(s => s.id === unit.channel?.skillId && s.area?.shape === "charged");
+  if (!checkSight && (unit.dazzled || unit.blinded)) state = endSightEffects(state, id);
   if (unit.chill || unit.pinned || unit.marks) {
     state = { ...state, units: state.units.map(u => u.id === id ? { ...u, chill: u.shieldChill, shieldChill: undefined, pinned: undefined, marks: undefined } : u) };
   }
@@ -170,7 +188,13 @@ export function finishUnitTurn(state: BattleState, id: string): BattleState {
     const units = state.units.map(u => u.id === owner.id ? { ...u, hasAttacked: true, hasActed: true } : u);
     state = { ...state, units };
   }
-  return advanceChannels(devotion(state, unit), owner.id);
+  const finished = advanceChannels(devotion(state, unit), owner.id);
+  return checkSight ? endSightEffects(finished, id) : finished;
+}
+
+function endSightEffects(state: BattleState, id: string): BattleState {
+  return { ...state, units: state.units.map(u => u.id === id
+    ? { ...u, dazzled: u.dazzled === 2 ? 1 as const : undefined, blinded: undefined } : u) };
 }
 
 // A sacrificed body is already off the board, so it cannot use the standing-unit finish path.
@@ -206,7 +230,14 @@ export function releasePreview(state: BattleState, user: BattleUnit) {
   const channel = user.channel;
   if (!channel) return null;
   const skill = user.skills.find(s => s.id === channel.skillId)!;
-  const centre = channelCentre(state, channel.target);
+  const centre = currentAim(state, user, channel);
+  if (skill.area?.shape === "charged") {
+    if (channel.target.kind === "unit" && user.blinded) return null;
+    if (!channel.offset && (distance(user, centre) > skill.range || !distance(user, centre))) return null;
+    if (user.dazzled && distance(user, centre) !== 1) return null;
+    if (user.weapon?.id === "daggers" && !state.units.some(u => channel.target.kind === "unit" &&
+        u.id === channel.target.unitId && isInBattle(u))) return null;
+  }
   if (channel.target.kind === "unit" && skill.max_range !== undefined && distance(user, centre) > skill.max_range) {
     return null;
   }

@@ -1,6 +1,36 @@
 {
-  "schema_version": "1.32",
+  "schema_version": "1.33",
   "skills": [
+    {
+      "id": "charged_shot", "name": "Charged Shot", "range": 5, "cooldown": 1, "channel": {"opponent_turns": true},
+      "description": "Charge, then shoot the first unit in the line · +25% · range 5",
+      "contact": "ranged", "effect": {"type": "damage", "bonus": 0},
+      "area": {"shape": "charged", "forms": {
+        "bow": {"range": 5, "multiplier": 1.25},
+        "sword": {"range": 2, "multiplier": 1.5, "description": "Charge, then strike 2 squares in a line or 1 diagonal · +50% · step back 1"},
+        "daggers": {"range": 1, "multiplier": 1, "description": "Charge, then strike an adjacent unit twice · twice more with a Speed lead"}
+      }},
+      "presentation": {
+        "pose": "cast", "effects": [{"type": "pulse", "color": "steel", "on": "user"}],
+        "release": [{"type": "burst", "color": "steel"}]
+      }
+    },
+    {
+      "id": "open_wound", "name": "Open Wound", "range": 0,
+      "description": "Its attacks leave Bleed, up to 3 stacks.",
+      "effect": {"type": "open_wound"}
+    },
+    {
+      "id": "volley", "name": "Volley", "range": 4, "cooldown": 2,
+      "description": "Arrows on 5 squares in a cross · 75% · range 4",
+      "contact": "ranged", "effect": {"type": "damage", "bonus": 0},
+      "area": {"shape": "volley", "forms": {
+        "bow": {"range": 4, "multiplier": 0.75},
+        "sword": {"range": 1, "multiplier": 0.75, "description": "Hit the three squares across your front for 75% · Bleed"},
+        "daggers": {"range": 1, "multiplier": 0.25, "description": "Throw 3 daggers across your front · 25% each · Bleed · spares go to the healthiest enemy"}
+      }},
+      "presentation": {"pose": "strike", "effects": [{"type": "burst", "color": "steel"}]}
+    },
     {
       "id": "field_dressing", "name": "Field Dressing",
       "description": "Revive an adjacent ally at 25% HP",

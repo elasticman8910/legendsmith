@@ -341,3 +341,12 @@ Choose another ally for Lifelink, Haste or Time Slip. Confirm with the usual sec
 - Sacrifice shows the HP payment, remaining HP, adjacent allies’ HP rows and each unit’s cleared effects. At or below the cost the button reads “Not enough HP”.
 - Haste previews Speed before and after adding a quarter of the Chronomancer’s exact Speed. Gold chevrons mark the recipient. Show the original displayed Speed plus the increase in displayed Speed, so the numbers add up even when exact Speed contains fractions. Quickening shows “+1 Move” beside the unit’s current movement information.
 - Time Slip lists the affected cooldowns before and after. A pending countdown adds “Lands now”, the spell’s hit rows and any friendly-fire warning. Show “Nothing to speed up” when no target has a running cooldown or countdown.
+
+## Ranger
+
+- The bow reaches one to four squares. Check the HP row for the actual unit in the line. Open Wound adds a Bleed preview for damaging ordinary hits from level 16.
+- Select Charged Shot. With a bow, aim within five squares. On an occupied square choose between following the unit and keeping the square. The highlighted path ends at the first body or blocking rubble. With a sword choose a neighbouring direction, diagonals included. With daggers choose an adjacent unit. The preview lists the hits that would land now.
+- The counter on the Ranger and the marked lock or direction update during the countdown. The sword line moves with the Ranger. After release the Ranger steps back if the square is free and unheld. A lost lock still costs the cooldown.
+- Dazzled limits aim to adjacent squares and shortens the sword line to one square. Blinded rules out unit locks. Square and directional aim remain available. At release, Ice Shield answers all three physical forms, Flame Shield answers nearby hits and Lightning Shield answers distant ones.
+- Volley highlights a cross with the bow or three front squares with blades. Check ally warnings, repeated dagger hits and Bleed gains in the hit list before confirming.
+- A numbered red drop shows Bleed. Tap the unit for the total percentage of max HP lost each turn. Healing or a harmful-effect cleanse removes the drop. Latest reports the start-of-turn loss and any Hold Fast save.

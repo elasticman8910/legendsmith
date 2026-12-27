@@ -6,7 +6,7 @@ import type { Rubble } from "./rubble";
 
 type Origin = Tile & Pick<BattleUnit, "weapon" | "dazzled">;
 
-export function lineArea(user: Origin, centre: Tile, area: Extract<Area, { shape: "line" | "smite" }>,
+export function lineArea(user: Origin, centre: Tile, area: Extract<Area, { shape: "line" }> | { shape: "smite" },
   units: BattleUnit[], rubble?: Rubble[]) {
   const smite = area.shape === "smite";
   const staff = smite && user.weapon?.attack_type === "magic";

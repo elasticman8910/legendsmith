@@ -52,6 +52,7 @@ export function UnitDetails({ unit, inspecting, phase, actions, state }: Props) 
       {!!peers?.length && <div className="gain">Linked · {peers.map(u => u.name).join(", ")}</div>}
       {unit.haste && <div className="magic-note">Haste</div>}
       {unit.quickening && <div className="gain">Quickening · +{unit.quickening} Move</div>}
+      {unit.bleed && <div className="own-hit">Bleed ×{unit.bleed} · loses {unit.bleed * 5}% of max HP each turn · any heal stops it</div>}
       {unit.ward && <div className="magic-note">Ward · ready</div>}
       {unit.skills.some(s => s.effect.type === "bloodrage") && <div>Bloodrage +{bloodrage(unit)}%</div>}
       {unit.dazzled && <div className="magic-note">Dazzled · adjacent squares only{unit.dazzled === 2 && " · 2 turns"}</div>}

@@ -29,6 +29,11 @@ export function HitRow({ preview, rule, own, path }: { preview: Hit; rule: Defea
             <strong className={gain > 0 ? "gain" : undefined}>{preview.iceDamage || preview.addedDamage ? "−" + total : change}</strong>}
         </span>
       </div>
+      {preview.strikes && preview.strikes.length > 1 && <div>
+        {preview.bleedHits && preview.strikes.every(n => n === preview.strikes![0])
+          ? preview.strikes[0] + " × " + preview.strikes.length : preview.strikes.join(" + ")}
+      </div>}
+      {preview.bleedHits && <div className="own-hit">+{preview.bleedHits} Bleed</div>}
       {preview.cleansed && <div className="gain">Cleansed</div>}
       {!!preview.cleared?.length && <div>{preview.cleansed || gain > 0 ? "Clears: " : "Removes: "}{preview.cleared.join(", ")}</div>}
       {preview.edge && <div className="magic-note">{path && "Fire · "}Arcane Edge +{preview.edge * 100}%</div>}

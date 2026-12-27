@@ -9,7 +9,11 @@ export const supportEffect = z.union([
   z.strictObject({ type: z.literal("heal"), amount }),
   z.strictObject({ type: z.literal("revive"), fraction: z.number().positive().max(1) }),
 ]);
+const blade = z.strictObject({ range: amount, multiplier: z.number().positive(), description: label });
+const forms = z.strictObject({ sword: blade, daggers: blade, bow: blade.omit({ description: true }) });
 const area = z.discriminatedUnion("shape", [
+  z.strictObject({ shape: z.literal("charged"), forms }),
+  z.strictObject({ shape: z.literal("volley"), forms }),
   z.strictObject({ shape: z.literal("path"), charge_weapon: weaponId }),
   z.strictObject({
     shape: z.literal("wall"),
@@ -69,6 +73,7 @@ const skill = z.strictObject({
     z.strictObject({ type: z.literal("chill"), stacks: z.int().min(1).max(3) }),
     z.strictObject({ type: z.literal("devotion"), fraction: z.number().positive().max(1) }),
     z.strictObject({ type: z.literal("arcane_edge"), bonus: z.number().positive() }),
+    z.strictObject({ type: z.literal("open_wound") }),
     z.strictObject({ type: z.literal("chill_step") }),
     z.strictObject({ type: z.literal("bloodrage"), cap: z.number().positive() }),
     z.strictObject({ type: z.literal("lifelink") }),
@@ -114,6 +119,9 @@ const skill = z.strictObject({
     "Sunder needs an adjacent physical strike")
   .refine(s => s.area?.shape !== "path" ||
     (!s.channel && s.contact === "ranged" && "magic" in s.effect), "Paths require instant ranged magic")
+  .refine(s => !s.area || !("forms" in s.area) || ("bonus" in s.effect &&
+    (s.area.shape === "charged" ? s.channel && "opponent_turns" in s.channel : !s.channel)),
+    "Ranger strikes need physical damage and only Charged Shot uses a countdown")
   .refine(s => !s.channel || !!s.area, "Channeling needs an area")
   .refine(s => s.max_range === undefined || !!s.channel, "Maximum range requires a channel")
   .refine(s => !s.push || (!s.area && s.effect.type === "damage"), "Push requires single-target damage")
@@ -151,16 +159,16 @@ const skill = z.strictObject({
   .refine(s => s.sacrifice || s.effect.type === "sacrifice" || s.effect.type === "chill" || s.area?.shape === "adjacent" || s.end_turn || s.effect.type === "ice_illusion" || s.effect.type === "elemental_shield" || isPassive(s.effect.type) || s.effect.type === "fortify" || s.effect.type === "recovery" || s.effect.type === "stealth"
     ? s.range === 0 : s.range > 0 || s.effect.type === "heal", "Invalid range for skill effect");
 
-export function isPassive(type: string): type is "wellspring" | "quickening" | "spell_ward" | "bloodrage" | "rune_mastery" | "purify" | "tether" | "arcane_edge" | "chill_step" | "devotion" | "backstab" | "retaliate" | "hold_fast" {
-  return type === "wellspring" || type === "quickening" || type === "spell_ward" || type === "bloodrage" || type === "rune_mastery" || type === "purify" || type === "tether" || type === "arcane_edge" || type === "chill_step" || type === "devotion" || type === "backstab" || type === "retaliate" || type === "hold_fast";
+export function isPassive(type: string): type is "open_wound" | "wellspring" | "quickening" | "spell_ward" | "bloodrage" | "rune_mastery" | "purify" | "tether" | "arcane_edge" | "chill_step" | "devotion" | "backstab" | "retaliate" | "hold_fast" {
+  return type === "open_wound" || type === "wellspring" || type === "quickening" || type === "spell_ward" || type === "bloodrage" || type === "rune_mastery" || type === "purify" || type === "tether" || type === "arcane_edge" || type === "chill_step" || type === "devotion" || type === "backstab" || type === "retaliate" || type === "hold_fast";
 }
 
 export type Skill = z.infer<typeof skill>;
 export const skillsSchema = z.strictObject({
-  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25", "1.26", "1.27", "1.28", "1.29", "1.30", "1.31", "1.32"]),
+  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25", "1.26", "1.27", "1.28", "1.29", "1.30", "1.31", "1.32", "1.33"]),
   skills: z.array(skill).min(1).refine(list => new Set(list.map(s => s.id)).size === list.length,
     "Skill ids must be unique"),
-}).refine(data => !["1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25", "1.26", "1.27", "1.28", "1.29", "1.30", "1.31", "1.32"].includes(data.schema_version) ||
+}).refine(data => !["1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25", "1.26", "1.27", "1.28", "1.29", "1.30", "1.31", "1.32", "1.33"].includes(data.schema_version) ||
   data.skills.every(s => s.effect.type !== "damage" || s.contact), "Damage skills need contact");
 
 export function startingSpell(skill: Skill) {
@@ -169,7 +177,7 @@ export function startingSpell(skill: Skill) {
     (area?.shape === "line" && !area.chain) || area?.shape === "spike" || area?.shape === "adjacent");
 }
 
-export const skillRegistry = skillsSchema.safeExtend({ schema_version: z.literal("1.32") })
+export const skillRegistry = skillsSchema.safeExtend({ schema_version: z.literal("1.33") })
   .refine(({ skills }) => ["fire", "ice", "lightning", "earth"].every(element =>
     skills.filter(s => startingSpell(s) && s.element === element).length === 1),
   "Each creature needs exactly one starting spell").parse(data);
@@ -207,7 +215,13 @@ export function equippedSkills(learned: Skill[], weapon?: Weapon, equipment?: st
   const unavailableSkills: Skill[] = [];
   for (const skill of learned) {
     if (gearReason(skill, weapon, equipment)) unavailableSkills.push(skill);
-    else if (skill.area?.shape === "wall" && skill.area.strike && skill.area.strike.weapon === weapon?.id) {
+    else if (skill.area && "forms" in skill.area && weapon) {
+      const id = weapon.id;
+      if (id !== "sword" && id !== "daggers" && id !== "bow") continue;
+      const form = skill.area.forms[id];
+      skills.push({ ...skill, range: form.range, contact: weapon.contact,
+        description: "description" in form ? form.description : skill.description });
+    } else if (skill.area?.shape === "wall" && skill.area.strike && skill.area.strike.weapon === weapon?.id) {
       skills.push({ ...skill, range: 1, contact: "melee", description: skill.area.strike.description });
     } else if (skill.judgment && weapon) skills.push({
       ...skill, range: weapon.range, contact: weapon.contact,

@@ -55,6 +55,7 @@ export function physical(skill: Skill) {
 // Check occupancy before damage, so even a lethal hit leaves the square clear.
 export function areaGround(before: BattleState, after: BattleState, user: BattleUnit, skill: Skill, tiles: Tile[]) {
   if (skill.cleanse) return breakRubble(after, tiles, 3);
+  if (skill.area?.shape === "charged" && user.weapon?.id === "bow") return breakRubble(after, tiles.slice(-1));
   if (physical(skill)) return breakRubble(after, tiles);
   if (skill.area?.shape !== "wall") return after;
   const rubble = [...(after.rubble ?? [])];

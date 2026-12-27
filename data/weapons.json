@@ -1,6 +1,7 @@
 {
   "schema_version": "1.4",
   "weapons": [
+    { "id": "bow", "name": "Bow", "note": "One target within 4 squares", "range": 4, "pattern": "single", "attack_type": "physical", "contact": "ranged" },
     { "id": "sword", "name": "Sword", "note": "Sweep", "range": 1, "pattern": "single", "attack_type": "physical", "contact": "melee" },
     { "id": "axe", "name": "Axe", "note": "Sunder", "range": 1, "pattern": "single", "attack_type": "physical", "contact": "melee" },
     { "id": "lance", "name": "Lance", "note": "Reaches 2 squares in a straight line and hits both", "range": 2, "pattern": "line", "attack_type": "physical", "contact": "melee" },

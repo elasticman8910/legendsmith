@@ -92,3 +92,11 @@ At 320×568 and 390×844, use at least 12px text and 44px tap targets. No horizo
 In The Proving Ground, Stash shows each item’s remaining and total copies. Start with one Smelling Salts for each of the first two members present. Deal Healing Tonics one per member in party order, repeating until slots or stock run out. Removing a member releases both items immediately. Adding a member gives two empty slots.
 
 Under Weapon on an ally sheet, show two 44px or taller buttons with names or Empty. Slots are disabled for unchosen members. Tap a slot to see Empty and the remaining counts below. Disable exhausted supplies except the current choice. Choosing closes the list. Enemy sheets have no Items section. Save with the lineup on Start battle.
+
+## Ranger
+
+In The Proving Ground, focus a Fighter or Scout on Attack and Speed at level 10. Ranger (RA) needs Attack 33 and Speed 11 from Fighter, or Speed 16 and Attack 28 from Scout. Variants qualify on the same terms.
+
+The Weapon row starts on Sword for Fighter and Daggers for Scout. Both offer Bow, one target within four squares. Move stays 4 or 5 respectively. Sweep needs the sword. Stealth works with either Scout weapon. Save the weapon with the lineup.
+
+The Tree shows Charged Shot on promotion, independent Attack or Speed choices at 13 and 22, Open Wound at 16 and Volley at 19. The skill descriptions follow the selected weapon.

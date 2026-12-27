@@ -105,7 +105,8 @@ export type Impact = ImpactExtras & {
 
 export function extras(hit: ImpactExtras): ImpactExtras {
   const { burn, addedDamage, secondAddedDamage, melt, burnMelt, iceDamage, secondIceDamage, chillHits } = hit;
-  return { ...(hit.shared && { shared: hit.shared }), ...(hit.sharedBack && { sharedBack: hit.sharedBack }),
+  return { ...(hit.bleedHits && { bleedHits: hit.bleedHits }), ...(hit.strikes && { strikes: hit.strikes }),
+    ...(hit.shared && { shared: hit.shared }), ...(hit.sharedBack && { sharedBack: hit.sharedBack }),
     ...reactionFields(hit), ...(hit.warded && { warded: true }), ...(hit.silenced && { silenced: true }), ...(hit.earthDamage !== undefined && {earthDamage:hit.earthDamage}), ...(hit.cleansed && { cleansed: true, healed: hit.healed }), ...(hit.cleared && { cleared: hit.cleared }),
     ...(hit.statusOnly && { statusOnly: true }), ...(hit.holdFast && { holdFast: true }), ...(hit.burnHeld && { burnHeld: true }),
     ...(burn && { burn }), ...(addedDamage && { addedDamage }), ...(secondAddedDamage && { secondAddedDamage }),
@@ -183,17 +184,17 @@ export function secondHitStrength(speed: number, targetSpeed: number) {
   return Math.min(1, Math.max(0, (speed - targetSpeed) / targetSpeed));
 }
 
-export function hitResult(attacker: BattleUnit, target: BattleUnit, secondHit = false, aim: Tile = target) {
-  return withPrevention(attacker, target, (source, hit) => ordinary(source, hit, secondHit, aim));
+export function hitResult(attacker: BattleUnit, target: BattleUnit, secondHit = false, aim: Tile = target, strikeBonus = 0) {
+  return withPrevention(attacker, target, (source, hit) => ordinary(source, hit, secondHit, aim, strikeBonus));
 }
 
-function ordinary(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, aim: Tile): Impact {
+function ordinary(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, aim: Tile, strikeBonus: number): Impact {
   const element = (attacker.creature ?? attacker.form)?.element ?? (attacker.attackType === "magic" ? attacker.imbue : undefined) ??
     (attacker.iced && attacker.attackType === "magic" ? "ice" : undefined);
   if (immune(target, element)) return { ...immuneHit(attacker, target), ...(attacker.imbue && { imbue: attacker.imbue, imbuedStaff: true as const }) };
   const fraction = attacker.attackType === "magic" ? 1 : shieldFraction(attacker, target, aim);
   const edge = attacker.edge?.weapon;
-  const bonus = bloodrage(attacker) / 100 + (edge ?? 0) + rearBonus(attacker, target, aim) + retaliate(attacker, target) +
+  const bonus = strikeBonus + bloodrage(attacker) / 100 + (edge ?? 0) + rearBonus(attacker, target, aim) + retaliate(attacker, target) +
     (attacker.stealth && !attacker.stealth.hidden ? attacker.stealth.bonus : 0);
   const result = reactions(strikes(attacker, target, secondHit, fraction, bonus, element), element ?? attacker.imbue, attacker.imbue === "lightning");
   const icedStaff = attacker.iced && attacker.attackType === "magic";

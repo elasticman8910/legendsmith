@@ -1,3 +1,4 @@
+import { healHp } from "./bleed";
 import type { BattleState, BattleUnit } from "./battleState";
 import { distance, effectiveDefense, effectiveResistance } from "./impact";
 import { neighbors } from "./reachability";
@@ -29,7 +30,7 @@ export function devotionPercent(unit: BattleUnit) {
 }
 
 export function revive(unit: BattleUnit, hp: number): BattleUnit {
-  return { ...unit, hp, downed: false, hasActed: false, hasMoved: false, hasAttacked: false,
+  return { ...unit, bleed: undefined, hp, downed: false, hasActed: false, hasMoved: false, hasAttacked: false,
     movedFrom: null, facingBeforeMove: undefined, ...(unit.castFortify && { castFortify: undefined }) };
 }
 
@@ -56,7 +57,7 @@ export function devotion(state: BattleState, user: BattleUnit): BattleState {
   if (!patient && !fallen) return state;
   const healed = patient ? restored(patient, percent) : 0;
   const units = state.units.map(u => {
-    if (u === patient) return { ...u, hp: u.hp + healed };
+    if (u === patient) return healHp(u, u.hp + healed);
     if (u.id !== user.id) return u;
     return credit(fallen ? { ...u, vigil: fallen.id } : u, healed);
   });
