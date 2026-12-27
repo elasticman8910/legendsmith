@@ -13,6 +13,9 @@ function eventText(state: Pick<BattleState, "log"> & { units: { id: string; name
     const note = hit.holdFast ? " · Hold Fast" : "";
     return skillText(name(hit.attackerId), hit.skill!, name(hit.targetId), false) + ": " + hit.damage + " damage" + note;
   }
+  if (event.type === "aid") return name(event.unitId) + " used " + event.skill +
+    (event.targetId === event.unitId ? "" : " on " + objectName(name(event.targetId)));
+  if (event.type === "wellspring") return "Wellspring: " + name(event.unitId) + " +" + event.healed;
   if (event.type === "tether") return "Tether: " + name(event.unitId) + " +" + event.healed;
   if (event.type === "chill_step") {
     return "Chill Step: " + event.gains.map(g => name(g.targetId) + (g.amount ? " +" + g.amount : " · Ward")).join(", ");
@@ -183,6 +186,7 @@ export function latestEvent(state: Parameters<typeof eventText>[0]) {
     const name = state.units.find(u => u.id === hit.targetId)?.name;
     for (const note of [...runeNotes(hit), ...answerNotes(hit)]) notes.add(note);
     if ((hit.immune && !hit.imbue) || hit.immuneIce) notes.add(name + " · Immune");
+    if (hit.shared) notes.add(hit.shared.name + " took " + (hit.shared.damage + (hit.shared.second ?? 0)) + " via Lifelink");
     if (hit.warded) notes.add(name + " · Spell Ward");
     if (hit.imbue && hit.chillHits) notes.add("+" + hit.chillHits + " Chill");
     if (hit.dazzles) notes.add("Dazzles " + name);

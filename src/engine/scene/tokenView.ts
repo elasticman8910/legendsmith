@@ -196,6 +196,29 @@ export class TokenView implements BoardView {
         ctx.stroke(star);
         ctx.fill(star);
       });
+      const linked = unit.lifelink || state.units.some(u => u.lifelink === unit.id);
+      if (linked || unit.haste) atTile(ctx, unit, () => {
+        // Keep the centre letters and HP bar clear.
+        for (const x of [17, 103]) {
+          if (x === 17 ? !linked : !unit.haste) continue;
+          ctx.save();
+          ctx.translate(x, 71);
+          ctx.beginPath();
+          ctx.arc(0, 0, 19, 0, 2 * Math.PI);
+          ctx.fillStyle = "#111629";
+          ctx.fill();
+          ctx.strokeStyle = x === 17 ? "#70f5d3" : "#ffd577";
+          ctx.lineWidth = 5;
+          if (x === 17) {
+            for (const dx of [-6, 6]) {
+              ctx.beginPath();
+              ctx.arc(dx, 0, 8, 0, 2 * Math.PI);
+              ctx.stroke();
+            }
+          } else ctx.stroke(new Path2D("M-10 10L0 1L10 10 M-10 0L0 -9L10 0"));
+          ctx.restore();
+        }
+      });
       if (unit.ward && !unit.downed) atTile(ctx, unit, () => {
         ctx.lineWidth = 6;
         ctx.strokeStyle = "#14172a";

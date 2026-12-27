@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.10",
+  "schema_version": "1.11",
   "promotions": [
     {
       "base": "unit_fighter", "variant": "unit_fighter_speed",
@@ -132,6 +132,26 @@
       "base": "unit_monk", "variant": "unit_monk_defense", "hybrid": "berserker",
       "name": "Berserker", "letters": "BE", "skills": ["reckless_strike"],
       "needs": {"level": 10, "stats": [{"stat": "hp", "value": 155}, {"stat": "attack", "value": 28}]}
+    },
+    {
+      "base": "unit_acolyte", "variant": "unit_acolyte_magic", "hybrid": "warden",
+      "name": "Warden", "letters": "WA", "skills": ["lifelink"],
+      "needs": {"level": 10, "stats": [{"stat": "resistance", "value": 16}, {"stat": "hp", "value": 88}]}
+    },
+    {
+      "base": "unit_monk", "variant": "unit_monk_defense", "hybrid": "warden",
+      "name": "Warden", "letters": "WA", "skills": ["lifelink"],
+      "needs": {"level": 10, "stats": [{"stat": "hp", "value": 155}, {"stat": "resistance", "value": 11}]}
+    },
+    {
+      "base": "unit_scout", "variant": "unit_scout_attack", "hybrid": "chronomancer",
+      "name": "Chronomancer", "letters": "CH", "weapons": ["staff"], "skills": ["haste"],
+      "needs": {"level": 10, "stats": [{"stat": "speed", "value": 16}, {"stat": "resistance", "value": 11}]}
+    },
+    {
+      "base": "unit_acolyte", "variant": "unit_acolyte_magic", "hybrid": "chronomancer",
+      "name": "Chronomancer", "letters": "CH", "weapons": ["daggers"], "skills": ["haste"],
+      "needs": {"level": 10, "stats": [{"stat": "resistance", "value": 16}, {"stat": "speed", "value": 11}]}
     }
   ],
   "trees": {
@@ -150,6 +170,8 @@
     "SG": {"13": {"choose": [{"stat": "magic"}, {"stat": "resistance"}]}, "16": {"skill": "purify"}, "19": {"skill": "cleansing_fire"}, "22": {"choose": [{"stat": "magic"}, {"stat": "resistance"}]}},
     "TE": {"13": {"choose": [{"stat": "attack"}, {"stat": "resistance"}]}, "16": {"skill": "spell_ward"}, "19": {"skill": "condemn"}, "22": {"choose": [{"stat": "attack"}, {"stat": "resistance"}]}},
     "BE": {"13": {"choose": [{"stat": "attack"}, {"stat": "hp"}]}, "16": {"skill": "bloodrage"}, "19": {"skill": "bloodthirst"}, "22": {"choose": [{"stat": "attack"}, {"stat": "hp"}]}},
+    "WA": {"13": {"choose": [{"stat": "resistance"}, {"stat": "hp"}]}, "16": {"skill": "wellspring"}, "19": {"skill": "sacrifice"}, "22": {"choose": [{"stat": "resistance"}, {"stat": "hp"}]}},
+    "CH": {"13": {"choose": [{"stat": "speed"}, {"stat": "resistance"}]}, "16": {"skill": "quickening"}, "19": {"skill": "time_slip"}, "22": {"choose": [{"stat": "speed"}, {"stat": "resistance"}]}},
     "SU": {"13": {"choose": [{"stat": "magic"}, {"stat": "hp"}]}, "16": {"skill": "tether"}, "19": {"creature_skills": ["detonate", "frost_nova", "chain_lightning"]}, "22": {"choose": [{"stat": "magic"}, {"stat": "hp"}]}}
   }
 }

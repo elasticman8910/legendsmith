@@ -1,3 +1,4 @@
+import { canAccelerate, previewAid } from "./support";
 import { wallStrike } from "./wall";
 import { rubbleAt, breakRubble } from "./rubble";
 import { rubbleTargets } from "./rubbleAttack";
@@ -70,6 +71,8 @@ export function skillOptions(state: BattleState, userId: string, skillId: string
     return dispelTargets(state, user, skill).flatMap(({ target }) => target ? [{ aimed: target, hit: target }] : []);
   }
 
+  if (skill.effect.type === "sacrifice") return user.hp > Math.ceil(user.maxHp * skill.effect.cost)
+    ? [{ aimed: user, hit: user }] : [];
   if (skill.judgment && !user.judgment) return [];
   if (skill.effect.type === "recovery" && user.recovery) return [];
   if (skill.effect.type === "aegis") return fortifyGroup(state, user).map(hit => ({ aimed: hit, hit }));
@@ -86,6 +89,8 @@ function supportOptions(state: BattleState, user: BattleUnit, skill: Skill | Ite
   return state.units.filter(unit => {
     if (unit.faction !== user.faction || distance(user, unit) > reach(user, skill.range)) return false;
     if (skill.effect.type === "revive") return unit.downed;
+    if (skill.effect.type === "time_slip") return unit !== user && isInBattle(unit) && canAccelerate(unit);
+    if (skill.effect.type === "lifelink" || skill.effect.type === "haste") return unit !== user && isInBattle(unit);
     if (skill.effect.type === "dispel") {
       const { healed, cleared } = purification(user, unit, "dispel");
       return isInBattle(unit) && (healed > 0 || cleared.length > 0);
@@ -108,6 +113,8 @@ export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) 
     return turns === 0 ? "Ready next turn" : `Ready in ${turns + 1} turns`;
   }
   if (!canUseAction(user) || user.hasActed || user.hasAttacked) return "Already acted";
+  if (skill.effect.type === "sacrifice" && user.hp <= Math.ceil(user.maxHp * skill.effect.cost)) return "Not enough HP";
+  if (skill.effect.type === "time_slip" && !supportOptions(state, user, skill).length) return "Nothing to speed up";
   const payment = spellPayment(state, user, skill);
   if (payment && payment.hpAfter <= 0) return "Summoner needs more than " + payment.cost + " HP";
   if (skill.effect.type === "summon") return summonOptions(state, user, skill)!.status;
@@ -132,6 +139,8 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
   const option = skillOptions(state, user.id, skillId).find(o => o.aimed.id === aimedId);
   if (!option) return null;
   const { aimed, hit } = option;
+  const aid = previewAid(state, user, hit, skill);
+  if (aid) return aid;
   const effect = skill.effect;
   if (effect.type === "summon" || effect.type === "shield" || effect.type === "confront") return null;
   if (effect.type === "dispel") {

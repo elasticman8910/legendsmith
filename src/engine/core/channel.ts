@@ -49,8 +49,9 @@ export function channelMarks(state: BattleState) {
 
 export function opponentTurns(state: BattleState, caster: BattleUnit) {
   const opponents = state.units.filter(u => !u.creature && u.faction !== caster.faction && isInBattle(u));
-  // Compare in whole sixtieths so equality at either threshold survives decimal growth.
-  const speedUnits = (unit: BattleUnit) => Math.round(unit.exactSpeed * 60);
+  // Each Haste can halve a previous exact bonus. Allow one halving per caster.
+  const scale = 60 * 2 ** state.units.filter(u => u.haste).length;
+  const speedUnits = (unit: BattleUnit) => Math.round(unit.exactSpeed * scale);
   const total = opponents.reduce((sum, unit) => sum + speedUnits(unit), 0);
   const speed = speedUnits(caster) * opponents.length;
   return speed >= 2 * total ? 2 : speed >= 1.5 * total ? 3 : 4;

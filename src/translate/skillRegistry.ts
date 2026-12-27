@@ -67,6 +67,12 @@ const skill = z.strictObject({
     z.strictObject({ type: z.literal("arcane_edge"), bonus: z.number().positive() }),
     z.strictObject({ type: z.literal("chill_step") }),
     z.strictObject({ type: z.literal("bloodrage"), cap: z.number().positive() }),
+    z.strictObject({ type: z.literal("lifelink") }),
+    z.strictObject({ type: z.literal("wellspring"), fraction: z.number().positive().max(1) }),
+    z.strictObject({ type: z.literal("sacrifice"), cost: z.number().positive().lt(1) }),
+    z.strictObject({ type: z.literal("haste"), fraction: z.number().positive().max(1) }),
+    z.strictObject({ type: z.literal("quickening"), amount }),
+    z.strictObject({ type: z.literal("time_slip") }),
     z.strictObject({ type: z.literal("spell_ward") }),
     z.strictObject({ type: z.literal("hold_fast") }),
     z.strictObject({ type: z.literal("retaliate"), bonus: z.number().positive() }),
@@ -137,26 +143,26 @@ const skill = z.strictObject({
     "Creature spells require the matching element and area")
   .refine(s => (isPassive(s.effect.type) || s.effect.type === "summon" || !!s.summoner_cost) === (s.cooldown === undefined),
     "Only passives, Summon and creature spells omit cooldown")
-  .refine(s => s.sacrifice || s.effect.type === "chill" || s.area?.shape === "adjacent" || s.end_turn || s.effect.type === "ice_illusion" || s.effect.type === "elemental_shield" || isPassive(s.effect.type) || s.effect.type === "fortify" || s.effect.type === "recovery" || s.effect.type === "stealth"
+  .refine(s => s.sacrifice || s.effect.type === "sacrifice" || s.effect.type === "chill" || s.area?.shape === "adjacent" || s.end_turn || s.effect.type === "ice_illusion" || s.effect.type === "elemental_shield" || isPassive(s.effect.type) || s.effect.type === "fortify" || s.effect.type === "recovery" || s.effect.type === "stealth"
     ? s.range === 0 : s.range > 0 || s.effect.type === "heal", "Invalid range for skill effect");
 
-export function isPassive(type: string): type is "spell_ward" | "bloodrage" | "rune_mastery" | "purify" | "tether" | "arcane_edge" | "chill_step" | "devotion" | "backstab" | "retaliate" | "hold_fast" {
-  return type === "spell_ward" || type === "bloodrage" || type === "rune_mastery" || type === "purify" || type === "tether" || type === "arcane_edge" || type === "chill_step" || type === "devotion" || type === "backstab" || type === "retaliate" || type === "hold_fast";
+export function isPassive(type: string): type is "wellspring" | "quickening" | "spell_ward" | "bloodrage" | "rune_mastery" | "purify" | "tether" | "arcane_edge" | "chill_step" | "devotion" | "backstab" | "retaliate" | "hold_fast" {
+  return type === "wellspring" || type === "quickening" || type === "spell_ward" || type === "bloodrage" || type === "rune_mastery" || type === "purify" || type === "tether" || type === "arcane_edge" || type === "chill_step" || type === "devotion" || type === "backstab" || type === "retaliate" || type === "hold_fast";
 }
 
 export type Skill = z.infer<typeof skill>;
 export const skillsSchema = z.strictObject({
-  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25", "1.26", "1.27", "1.28", "1.29", "1.30"]),
+  schema_version: z.enum(["1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25", "1.26", "1.27", "1.28", "1.29", "1.30", "1.31"]),
   skills: z.array(skill).min(1).refine(list => new Set(list.map(s => s.id)).size === list.length,
     "Skill ids must be unique"),
-}).refine(data => !["1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25", "1.26", "1.27", "1.28", "1.29", "1.30"].includes(data.schema_version) ||
+}).refine(data => !["1.15", "1.16", "1.17", "1.18", "1.19", "1.20", "1.21", "1.22", "1.23", "1.24", "1.25", "1.26", "1.27", "1.28", "1.29", "1.30", "1.31"].includes(data.schema_version) ||
   data.skills.every(s => s.effect.type !== "damage" || s.contact), "Damage skills need contact");
 
 export function startingSpell(skill: Skill) {
   return !!skill.summoner_cost && (skill.area?.shape === "wall" || (skill.area?.shape === "line" && !skill.area.chain) || skill.area?.shape === "spike" || skill.area?.shape === "adjacent");
 }
 
-export const skillRegistry = skillsSchema.safeExtend({ schema_version: z.literal("1.30") })
+export const skillRegistry = skillsSchema.safeExtend({ schema_version: z.literal("1.31") })
   .refine(({ skills }) => ["fire", "ice", "lightning", "earth"].every(element =>
     skills.filter(s => startingSpell(s) && s.element === element).length === 1),
   "Each creature needs exactly one starting spell").parse(data);

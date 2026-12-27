@@ -150,6 +150,8 @@ Some classes get an extra button beside Wait. These are not abilities and have n
 - **Runeknight.** Rune Mastery at 16 and Stone Wall at 19.
 - **Templar.** Spell Ward at 16 and Condemn at 19.
 - **Berserker.** Bloodrage at 16 and Bloodthirst at 19.
+- **Warden.** Wellspring at 16 and Sacrifice at 19.
+- **Chronomancer.** Quickening at 16 and Time Slip at 19.
 - Other level 16 and 19 grants are unavailable. Level 25 stays locked.
 - **Hybrids cross over.** A pair of stats gives the same promoted class whichever starter the unit began as (15 possible pairs). A unit keeps the skills from its starter tree and gains the promoted class's tree. Hybrids are balanced classes with modest abilities.
 - The Director wants to design all of the promoted classes.
@@ -185,6 +187,8 @@ Rejected along the way: a push on the axe (it moved to Shield Bash), and two ear
 | Speed + Magic | Trickster | **Ice Illusion** leaves a decoy and ices the next ordinary attack. | Level 10. Scout needs Speed 16 and Magic 28. Mage needs Magic 33 and Speed 11. |
 | Magic + Resistance | Sage | **Dispel** clears harmful effects on allies, helpful effects on enemies and ice illusions. | Level 10. Mage needs Magic 33 and Resistance 11. Acolyte needs Resistance 16 and Magic 28. |
 | Attack + Resistance | Templar | **Smite** strikes along a direction and Silences. | Level 10. Fighter needs Attack 33 and Resistance 11. Acolyte needs Resistance 16 and Attack 28. |
+| Resistance + HP | Warden | **Lifelink** shares damage with one ally. | Level 10. Acolyte needs Resistance 16 and HP 88. Monk needs HP 155 and Resistance 11. |
+| Speed + Resistance | Chronomancer | **Haste** grants half the caster’s Speed. | Level 10. Scout needs Speed 16 and Resistance 11. Acolyte needs Resistance 16 and Speed 11. |
 | Attack + HP | Berserker | **Reckless Strike** spends HP for extra damage and a possible second action. | Level 10. Fighter needs Attack 33 and HP 105. Monk needs HP 155 and Attack 28. |
 | Magic + HP | Summoner | **Summon** spends half maximum HP to bind a Fire, Ice, Lightning or Earth creature. | Level 10. Mage needs Magic 33 and HP 88. Monk needs HP 155 and Magic 28. |
 
@@ -193,6 +197,22 @@ Variants follow the same requirements. The two-stat focus for a pair meets both 
 Aegis and Elemental Shield use the action with cooldown 1. A Guard starter may still finish with Raise Shield.
 
 - Aegis grants both Defense and Resistance until the caster’s next turn. Use half the sum of the caster’s own Defense and Resistance, rounded halves up. At level 10, 16 and 11 give +14 to each.
+
+### Warden
+
+**Lifelink** links one other standing ally within two squares until the Warden’s next phase. The Warden takes half of each hit on that ally, rounded down after protection, and the ally takes the rest. This includes friendly damage. The share bypasses the Warden’s protection and triggers no hit effects. Direct attacks and skills on the Warden restore half its actual HP loss to the ally, rounded down. Shared damage and HP costs never generate this heal. Falling breaks the link immediately. A new link replaces a previous link on either endpoint in the same role. Dispel can clear it from the recipient. Cooldown 1.
+
+**Wellspring** at 16 heals a standing Warden at phase start. Half its current Resistance, including protection about to expire, is the percentage of maximum HP restored. Round HP half up, with a minimum of one and a ceiling of full HP.
+
+**Sacrifice** at 19 spends 20% of maximum HP rounded up, leaving at least one HP. Each standing ally one square up, down, left or right heals that much up to full. The Warden and those allies lose all harmful effects. It works even when the Warden is alone. Cooldown 2.
+
+### Chronomancer
+
+**Haste** gives another standing ally within two squares half the caster’s current exact Speed through the enemy phase. Only the largest bonus applies. Use it for both sides of a second-hit comparison and when starting countdowns. Dispel can remove it. Cooldown 1.
+
+**Quickening** at 16 gives every other standing ally orthogonally adjacent at phase start one extra Move that phase. Check the opening formation too. Do not stack it. Apply it after gear and before chill. Pin and immobilising chill still prevent movement.
+
+**Time Slip** at 19 reduces each running cooldown on another standing ally within three squares by one. A value of one or less becomes ready immediately. Release any pending unit-counted spell on that ally through the usual landing rules, including friendly damage. The target must have a cooldown or a pending countdown. Cooldown 2. These four active skills each commit the unit’s action.
 
 ### Templar
 

@@ -14,8 +14,14 @@ export function purification(user: BattleUnit, target: BattleUnit, action: "heal
   return { healed, cleared: effects.map(e => e.name) };
 }
 
+export function endHaste(unit: BattleUnit): BattleUnit {
+  if (!unit.haste) return unit;
+  const { haste, ...rest } = unit;
+  return { ...rest, exactSpeed: haste.base, stats: { ...unit.stats, speed: Math.round(haste.base) } };
+}
+
 export function cleanse(unit: BattleUnit, disposition: "harmful" | "helpful") {
-  const cleared = { ...unit };
+  const cleared = { ...(disposition === "helpful" ? endHaste(unit) : unit) };
   for (const effect of activeEffects(unit, disposition)) delete cleared[effect.field];
   if (!cleared.chill) delete cleared.shieldChill;
   if (!cleared.aegis) delete cleared.aegisSources;

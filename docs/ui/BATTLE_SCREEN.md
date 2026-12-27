@@ -330,3 +330,12 @@ Choose Skills → Stone Wall. With the staff aim at a tile within four steps, ad
 Stone Wall and Rockfall tint the row in stone colours. Mark each available square “Rubble” and each standing target with damage or immunity. Highlight friendly damage in amber. Downed squares stay clear of labels.
 
 Draw a grey rock with a dark edge and a stack badge. Tap it to show “Rubble ×2 · blocks movement and straight shots · each weapon hit removes one” with the actual count. Attack or a physical skill marks reachable piles and previews the stack change. Movement, drag routes and Reach reflect the obstruction. Lightning lines end before the rock. A blocked Spellstrike charge highlights the actual stopping square in gold.
+
+## Warden and Chronomancer
+
+Choose another ally for Lifelink, Haste or Time Slip. Confirm with the usual second double tap or Confirm button. The cast commits the action. Sacrifice opens its own preview immediately.
+
+- A teal chain marks both ends of Lifelink. Tap either token for “Linked” and the other unit’s name. A split hit shows both shares, for example “18 + 18 to Warden”. Wellspring reports the actual heal in Latest.
+- Sacrifice shows the HP payment, remaining HP, adjacent allies’ HP rows and each unit’s cleared effects. At or below the cost the button reads “Not enough HP”.
+- Haste previews Speed before and after. Gold chevrons mark the recipient. Show the original displayed Speed plus the increase in displayed Speed, so the numbers add up even when exact Speed contains fractions. Quickening shows “+1 Move” beside the unit’s current movement information.
+- Time Slip lists the affected cooldowns before and after. A pending countdown adds “Lands now”, the spell’s hit rows and any friendly-fire warning. Show “Nothing to speed up” when no target has a running cooldown or countdown.
