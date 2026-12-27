@@ -1,3 +1,4 @@
+import { bloodrage, wardStatuses } from "./hybridStrikes";
 import { blocksStatus } from "./statusEffects";
 import { answer, canChill, fireDefense, half } from "./runes";
 import { immune, reactions, reactionFields } from "./elements";
@@ -104,7 +105,7 @@ export type Impact = ImpactExtras & {
 
 export function extras(hit: ImpactExtras): ImpactExtras {
   const { burn, addedDamage, secondAddedDamage, melt, burnMelt, iceDamage, secondIceDamage, chillHits } = hit;
-  return { ...reactionFields(hit), ...(hit.earthDamage !== undefined && {earthDamage:hit.earthDamage}), ...(hit.cleansed && { cleansed: true, healed: hit.healed }), ...(hit.cleared && { cleared: hit.cleared }),
+  return { ...reactionFields(hit), ...(hit.warded && { warded: true }), ...(hit.silenced && { silenced: true }), ...(hit.earthDamage !== undefined && {earthDamage:hit.earthDamage}), ...(hit.cleansed && { cleansed: true, healed: hit.healed }), ...(hit.cleared && { cleared: hit.cleared }),
     ...(hit.statusOnly && { statusOnly: true }), ...(hit.holdFast && { holdFast: true }), ...(hit.burnHeld && { burnHeld: true }),
     ...(burn && { burn }), ...(addedDamage && { addedDamage }), ...(secondAddedDamage && { secondAddedDamage }),
     ...(melt && { melt }), ...(burnMelt && { burnMelt }), ...(iceDamage && { iceDamage }),
@@ -139,6 +140,7 @@ export function orderedImpacts(user: BattleUnit, targets: BattleUnit[],
   strike: (source: BattleUnit, target: BattleUnit) => Impact) {
   return targets.map(target => {
     const result = strike(user, target);
+    if (result.wardedBack) user = { ...user, ward: false };
     if (result.dazzledBack) user = { ...user, dazzled: user.dazzled ?? 1 };
     if (result.chilledBack) user = { ...user, chill: Math.min(3, (user.chill ?? 0) + 1) };
     if (result.burn) user = { ...user, ...(result.burnMelt && { chill: undefined }), hp: result.burnHeld ? 1 : user.hp - result.burn,
@@ -153,16 +155,16 @@ function immuneHit(user: BattleUnit, hit: BattleUnit): Impact {
 }
 
 export function skillImpact(user: BattleUnit, hit: BattleUnit, effect: DamageEffect, aim: Tile = hit,
-  _contact?: Skill["contact"], element?: Skill["element"], breakGuard = false, edge = 0): Impact {
+  _contact?: Skill["contact"], element?: Skill["element"], breakGuard = false, edge = 0, strike = 0): Impact {
   return withPrevention(user, hit, (source, target) =>
-    skillStrike(source, target, effect, aim, element, breakGuard, edge));
+    skillStrike(source, target, effect, aim, element, breakGuard, edge, strike));
 }
 
 function skillStrike(user: BattleUnit, hit: BattleUnit, effect: DamageEffect, aim: Tile,
-  element?: Skill["element"], breakGuard = false, edge = 0): Impact {
+  element?: Skill["element"], breakGuard = false, edge = 0, strike = 0): Impact {
   if (immune(hit, element)) return immuneHit(user, hit);
   const defense = breakGuard ? withoutGuard(hit) : hit;
-  const bonus = rearBonus(user, hit, aim) + retaliate(user, hit) + edge;
+  const bonus = rearBonus(user, hit, aim) + retaliate(user, hit) + edge + strike + bloodrage(user) / 100;
   const raw = damageBeforeChannel(user, defense, effect);
   const base = Math.round(raw * (1 + bonus));
   const fraction = "magic" in effect ? 1 : shieldFraction(user, defense, aim);
@@ -170,7 +172,9 @@ function skillStrike(user: BattleUnit, hit: BattleUnit, effect: DamageEffect, ai
   const melt = fire ? (hit.chill ?? 0) / 2 : 0;
   const damage = applyShield(hit, edge ? Math.round(raw * (1 + bonus + melt)) : Math.round(base * (1 + melt)), fraction);
   const comparison = fraction < 1 ? { unshieldedDamage: applyChannelPenalty(hit, base) } : {};
-  const impact = firstHit(user, hit, damage, "magic" in effect, element);
+  const warded = hit.ward && "magic" in effect && damage > 0;
+  const impact = firstHit(user, hit, warded ? half(damage) : damage, "magic" in effect, element);
+  if (warded) impact.warded = true;
   return reactions({ ...(edge && { edge }), ...comparison, ...impact }, element, true);
 }
 
@@ -188,7 +192,7 @@ function ordinary(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, 
   if (immune(target, element)) return { ...immuneHit(attacker, target), ...(attacker.imbue && { imbue: attacker.imbue, imbuedStaff: true as const }) };
   const fraction = attacker.attackType === "magic" ? 1 : shieldFraction(attacker, target, aim);
   const edge = attacker.edge?.weapon;
-  const bonus = (edge ?? 0) + rearBonus(attacker, target, aim) + retaliate(attacker, target) +
+  const bonus = bloodrage(attacker) / 100 + (edge ?? 0) + rearBonus(attacker, target, aim) + retaliate(attacker, target) +
     (attacker.stealth && !attacker.stealth.hidden ? attacker.stealth.bonus : 0);
   const result = reactions(strikes(attacker, target, secondHit, fraction, bonus, element), element ?? attacker.imbue, attacker.imbue === "lightning");
   const icedStaff = attacker.iced && attacker.attackType === "magic";
@@ -197,6 +201,7 @@ function ordinary(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, 
     if (blocksStatus(target, "chill")) result.blockedStatus = "Chill";
     else if (canChill(target)) result.chillHits = secondIce ? 2 : 1;
   }
+  wardStatuses(result, true);
   if (edge) result.edge = edge;
   if (fraction === 1) return result;
   const normal = strikes(attacker, target, secondHit, 1, bonus, element);

@@ -48,13 +48,15 @@ export type BattleUnit = {
   walked?: number;
   // Move already spent when Ice Illusion was cast. Cleared at the next own phase.
   iceMove?: number;
-  beforeIceMove?: Pick<BattleUnit, "iced" | "chill" | "walked">;
+  beforeIceMove?: Pick<BattleUnit, "iced" | "chill" | "walked" | "ward">;
   promotedLetters?: string;
   sunderedUntil?: BattleState["phase"];
   silencePhases?: number;
   recovery?: number;
   aegis?: number;
   aegisSources?: Record<string, number>;
+  ward?: boolean;
+  recklessAgain?: true;
   judgment?: number;
   vigil?: string;
   elementalShield?: ShieldElement;
@@ -110,6 +112,10 @@ export type ImpactExtras = {
   cleared?: string[];
   healed?: number;
   statusOnly?: true;
+  warded?: true;
+  wardedBack?: true;
+  wardedConduct?: string[];
+  silenced?: true;
   holdFast?: true;
   burnHeld?: true;
   blockedStatus?: string;
@@ -159,7 +165,7 @@ export type CastEvent = {
 };
 type BattleEvent =
   | ChannelEvent | StatusEvent | import("./creatures").CreatureEvent
-  | { type: "chill_step"; afterIce: boolean; turn: number; unitId: string; gains: { targetId: string; amount: number }[] }
+  | { type: "chill_step"; afterIce: boolean; turn: number; unitId: string; gains: { targetId: string; amount: number; warded?: boolean }[] }
   | { type: "devotion"; turn: number; unitId: string; healed: number; targetId?: string; vigil?: string }
   | { type: "dispel"; turn: number; unitId: string; targetId?: string; square: Tile; removed: string[]; healed?: number }
   | CastEvent
@@ -318,7 +324,7 @@ export function selectionLocked(state: BattleState, next?: BattleUnit) {
   const selected = state.units.find(unit => unit.id === state.selectedUnitId);
   if (!selected || selected.hasActed) return false;
   return state.rules.unit_commitment
-    ? selected.hasMoved || selected.hasAttacked || selected.iceMove !== undefined
+    ? !!selected.recklessAgain || selected.hasMoved || selected.hasAttacked || selected.iceMove !== undefined
     : canUndoMove(selected);
 }
 

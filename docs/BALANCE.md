@@ -148,6 +148,8 @@ Some classes get an extra button beside Wait. These are not abilities and have n
 - **Sage.** Purify at 16 links healing and dispelling. Cleansing Fire at 19 burns enemies and cleanses allies.
 - **Summoner.** Tether at 16 heals the owner. At 19 Fire learns Detonate, Ice learns Frost Nova and Lightning learns Chain Lightning.
 - **Runeknight.** Rune Mastery at 16 and Stone Wall at 19.
+- **Templar.** Spell Ward at 16 and Condemn at 19.
+- **Berserker.** Bloodrage at 16 and Bloodthirst at 19.
 - Other level 16 and 19 grants are unavailable. Level 25 stays locked.
 - **Hybrids cross over.** A pair of stats gives the same promoted class whichever starter the unit began as (15 possible pairs). A unit keeps the skills from its starter tree and gains the promoted class's tree. Hybrids are balanced classes with modest abilities.
 - The Director wants to design all of the promoted classes.
@@ -182,6 +184,8 @@ Rejected along the way: a push on the axe (it moved to Shield Bash), and two ear
 | Attack + Magic | Battlemage | **Spellstrike** hits a line with Fire. A sword adds a charge and one physical hit. | Level 10. Fighter needs Attack 33 and Magic 28. Mage needs Magic 33 and Attack 28. |
 | Speed + Magic | Trickster | **Ice Illusion** leaves a decoy and ices the next ordinary attack. | Level 10. Scout needs Speed 16 and Magic 28. Mage needs Magic 33 and Speed 11. |
 | Magic + Resistance | Sage | **Dispel** clears harmful effects on allies, helpful effects on enemies and ice illusions. | Level 10. Mage needs Magic 33 and Resistance 11. Acolyte needs Resistance 16 and Magic 28. |
+| Attack + Resistance | Templar | **Smite** strikes along a direction and Silences. | Level 10. Fighter needs Attack 33 and Resistance 11. Acolyte needs Resistance 16 and Attack 28. |
+| Attack + HP | Berserker | **Reckless Strike** spends HP for extra damage and a possible second action. | Level 10. Fighter needs Attack 33 and HP 105. Monk needs HP 155 and Attack 28. |
 | Magic + HP | Summoner | **Summon** spends half maximum HP to bind a Fire, Ice, Lightning or Earth creature. | Level 10. Mage needs Magic 33 and HP 88. Monk needs HP 155 and Magic 28. |
 
 Variants follow the same requirements. The two-stat focus for a pair meets both thresholds at level 10. Promotion itself keeps base stats, weapon and starting skills. Reached stat steps apply separately. A Fighter keeps Sweep, a Monk keeps Recovery, an Acolyte keeps Mend, a Mage keeps Flame Cross and only a Guard keeps Shield Bash and the Raise Shield choice. Expiring a shield or Confront never skips Recovery or a Stealth reveal.
@@ -189,6 +193,22 @@ Variants follow the same requirements. The two-stat focus for a pair meets both 
 Aegis and Elemental Shield use the action with cooldown 1. A Guard starter may still finish with Raise Shield.
 
 - Aegis grants both Defense and Resistance until the caster’s next turn. Use half the sum of the caster’s own Defense and Resistance, rounded halves up. At level 10, 16 and 11 give +14 to each.
+
+### Templar
+
+Either origin can choose sword (Move 4) or staff (Move 3). At level 10, Smite takes the action with cooldown 2. Pick a direction. A straight line covers two squares and a diagonal covers one. Sword hits each standing unit in order for one physical strike and removes one stack at the first rubble. Staff hits only the first standing unit for one magic strike and stops at rubble without breaking it. Allies count. Each surviving target is Silenced through its next turn, interrupting a channel unless protected. Dazzled reduces either line to one orthogonal square. Blinded still allows direction selection. Flame answers nearby hits including diagonals, Lightning answers the second square, and Ice answers only the sword.
+
+At 16, Spell Ward starts ready and refills at the start of each friendly phase. The first damaging magic skill deals half damage, rounded half up, or the first harmful effect is blocked. A spell carrying both spends one ward for both protections. Friendly sources count. Ordinary magic attacks bypass the damage reduction, but an attached harmful effect can spend the ward. Existing effects remain.
+
+At 19, Condemn uses the equipped weapon’s damage type and range. Each harmful effect adds 50% to the hit after defenses, up to three effects. Each chill stack counts separately. The effects remain. Cooldown 2. Neither strike gains a Speed follow-up.
+
+### Berserker
+
+A Fighter keeps sword and Sweep with Move 4. A Monk keeps fists and Recovery with Move 3. At 10, Reckless Strike hits one adjacent enemy once at +50% damage and costs 25% of max HP rounded up. The strike lands even if the cost downs its user. Payment bypasses damage reactions. Downing an enemy while surviving restores full Move and permits just one more Reckless Strike at 50% max HP rounded up, or Wait. No third strike and no cooldown.
+
+At 16, Bloodrage adds one point of damage percentage per whole percent of max HP missing, capped at +50%. Check HP before each strike’s payment. The increase adds to other bonuses, so a half-health Reckless Strike deals double damage. It also applies to ordinary hits, Sweep and Bloodthirst.
+
+At 19, Bloodthirst makes one ordinary adjacent strike and restores half the HP actually taken, rounded down and capped at maximum HP. This is self-recovery and gives no healing credit. Cooldown 2. All four active skills of these two classes commit on confirmation.
 
 ### Runeknight
 
@@ -314,7 +334,7 @@ The Priest’s existing adjacent support check runs first. Otherwise an enemy he
 ## Still open
 
 1. Final names for Fighter, Guard and Scout.
-4. Names, abilities and weapons for the other eight hybrids.
+4. Names, abilities and weapons for the other five hybrids.
 6. Whether the HP and Speed hybrid differs by road (Scout: 75 HP, Move 5. Monk: 90 HP, Move 3).
 7. Enemy stat lines and a rebalance of the eight existing battles on the new scale.
 8. Cast speed numbers under the ratio rule.

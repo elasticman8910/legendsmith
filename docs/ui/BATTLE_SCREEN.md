@@ -317,6 +317,12 @@ The `effects` and `release` lists each contain one to six ordered pieces. Use `c
 
 Each piece returns a promise on the unit clock. A burst or shake can run alongside reactions. The next action waits for all pieces and reactions. Numbers and HP changes for damage start at impact. Enemy area warnings still precede casting. Skipping clears both drawing layers and resets the camera. Fast halves the durations. Off and reduced motion bypass the kit.
 
+## Templar and Berserker
+
+Smite highlights eight neighbouring direction choices, reduced to four when Dazzled. Tap a direction to see the actual line, clipped at rubble, the board edge or the staff’s first target. Each hit row includes HP, damage and Silence or protection. Allies use the existing warning. The Templar’s gold W shield and “Ward · ready” show the available ward. A protected preview names Spell Ward. Condemn shows the multiplier and capped effect count, for example “×2.0 · 2 effects”.
+
+The Berserker’s unit card shows its current Bloodrage percentage. Reckless Strike previews the cost, HP before and after, and “This will down you” when lethal. If a kill restores Move, the card offers another move and only Reckless Strike or Wait. The second preview uses the higher cost. Bloodthirst shows the user’s HP change alongside the target row. Confirm and the usual second double tap commit each action.
+
 ## Stone Wall and rubble
 
 Choose Skills → Stone Wall. With the staff aim at a tile within four steps, adjacent only when Dazzled. With the sword choose a neighbouring unit. The row forms beyond that unit and the hit list separates the sword and Earth amounts. Blinded disables the sword form. Confirm or double tap a previewed target as usual.

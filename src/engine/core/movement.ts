@@ -54,7 +54,7 @@ export function hasActionAfterMove(next: BattleState, walker: BattleUnit, unit =
     rubbleTargets(next, walker).length > 0 || unit.skills.some(skill =>
     (skill.effect.type === "summon" && skillStatus(next, walker, skill) === "Ready") ||
     (skill.effect.type === "dispel" && dispelTargets(next, walker, skill).length) ||
-    (skill.area && (!skill.summoner_cost || skillStatus(next, walker, skill) === "Ready") && unit.iceMove === undefined && !unit.silencePhases && !Object.hasOwn(unit.cooldowns, skill.id) &&
+    (!unit.recklessAgain && skill.area && (!skill.summoner_cost || skillStatus(next, walker, skill) === "Ready") && unit.iceMove === undefined && !unit.silencePhases && !Object.hasOwn(unit.cooldowns, skill.id) &&
       (skill.area.shape !== "path" || pathTargets(next, unit, skill).length)) ||
     skillOptions(next, unit.id, skill.id).some(({ hit }) => skill.effect.type !== "damage" || hit.faction !== unit.faction)
   ) || inventory(next, unit).some(stack => itemOptions(next, unit.id, stack.id).length);

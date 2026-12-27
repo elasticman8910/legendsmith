@@ -30,12 +30,18 @@ export function conduct(state: BattleState, ordered: Impact[], user: BattleUnit,
   if (!lightning && !ordered.some(h => h.dazzledBack)) return;
   const gains = new Map<string, number>();
   const fallen = new Set<string>();
+  const spent = new Set(ordered.filter(h => h.warded).map(h => h.hit.id));
   const stacks = (u: BattleUnit) => (u.chill ?? 0) + (gains.get(u.id) ?? 0);
   function spread(impact: Impact, source: BattleUnit, hits: number) {
     for (let i = 0; i < hits && stacks(source); i++) {
       for (const other of state.units) {
         if (Math.abs(other.column - source.column) + Math.abs(other.row - source.row) !== 1 ||
             !isInBattle(other) || fallen.has(other.id) || !canChill(other) || stacks(other) >= stacks(source)) continue;
+        if (other.ward && !spent.has(other.id)) {
+          spent.add(other.id);
+          (impact.wardedConduct ??= []).push(other.id);
+          continue;
+        }
         gains.set(other.id, (gains.get(other.id) ?? 0) + 1);
         const list = impact.conduct ??= [];
         const entry = list.find(g => g.targetId === other.id);
@@ -58,8 +64,10 @@ export function conduct(state: BattleState, ordered: Impact[], user: BattleUnit,
 
 export function applyConduct(state: BattleState, impacts: ImpactExtras[]) {
   const gains = impacts.flatMap(h => h.conduct ?? []);
-  if (!gains.length) return state;
+  const spent = impacts.flatMap(h => h.wardedConduct ?? []);
+  if (!gains.length && !spent.length) return state;
   return { ...state, units: state.units.map(unit => {
+    if (spent.includes(unit.id)) unit = { ...unit, ward: false };
     const amount = gains.reduce((n, g) => g.targetId === unit.id ? n + g.amount : n, 0);
     return amount && isInBattle(unit) ? { ...unit, chill: Math.min(3, (unit.chill ?? 0) + amount) } : unit;
   }) };
@@ -67,6 +75,7 @@ export function applyConduct(state: BattleState, impacts: ImpactExtras[]) {
 
 export function reactionFields(hit: ImpactExtras) {
   return {
+    ...(hit.wardedBack && { wardedBack: true as const }),
     ...(hit.immune && { immune: true as const }),
     ...(hit.immuneBonus && { immuneBonus: true as const }),
     ...(hit.imbue && { imbue: hit.imbue }),

@@ -10,7 +10,7 @@ import { equippedSkills, masteredSkill, skillsById } from "./skillRegistry";
 const units = new Map(loadRegistries().roster.units.map(u => [u.id, u]));
 const rosterId = z.string().refine(id => units.has(id), "Unknown promotion class");
 export const promotionSchema = z.strictObject({
-  schema_version: z.literal("1.9"),
+  schema_version: z.literal("1.10"),
   trees: z.record(z.string(), treeSchema),
   promotions: z.array(z.strictObject({
     hybrid: z.string().regex(/^[a-z_]+$/).optional(),
@@ -136,6 +136,7 @@ export function promoteUnit(unit: BattleUnit, chosen: string[], choices: WeaponC
     stats: { ...stats, range: weapon?.range ?? stats.range }, hp: stats.hp, maxHp: stats.hp, exactSpeed,
     ...(weapon && { weapon, attackType: weapon.attack_type }),
     name: unit.name.replace(rule.original, rule.name),
+    ...(skills.some(s => s.effect.type === "spell_ward") && { ward: true }),
     ...(skills.some(s => s.judgment) && { judgment: 0 }),
     ...(gains.creatureSkills && { creatureSkills: gains.creatureSkills }),
     promotedLetters: rule.letters,

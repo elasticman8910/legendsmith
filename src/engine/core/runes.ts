@@ -46,11 +46,12 @@ export function answer(user: BattleUnit, hit: BattleUnit, magic: boolean,
   const burn = user.elementalShield === answered ? half(raw) : raw;
   const blocked = ice && blocksStatus(user, "chill") ? "Chill"
     : fire && user.dazzled && blocksStatus(user, "blinded") ? "Blinded" : undefined;
-  return { answered, burn, ...(burnMelt && { burnMelt }),
+  const ward = user.ward && (ice || answered === "lightning" || user.dazzled) && !blocked;
+  return { answered, burn, ...(ward && { wardedBack: true }), ...(burnMelt && { burnMelt }),
     ...(blocked && { blockedBack: blocked }),
-    ...(ice && !blocked && user.chill !== 3 && { chilledBack: true }),
-    ...(ice && user.dazzled && { backExtendsDazzle: true }),
-    ...(answered === "lightning" && { dazzledBack: true }),
-    ...(fire && user.dazzled && !blocked && { burnBlinds: true }),
+    ...(!ward && ice && !blocked && user.chill !== 3 && { chilledBack: true }),
+    ...(!ward && ice && user.dazzled && { backExtendsDazzle: true }),
+    ...(!ward && answered === "lightning" && { dazzledBack: true }),
+    ...(!ward && fire && user.dazzled && !blocked && { burnBlinds: true }),
     ...(holdsFast(user, user.hp - burn) && { burnHeld: true }) };
 }

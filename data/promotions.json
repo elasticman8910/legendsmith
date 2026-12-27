@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.9",
+  "schema_version": "1.10",
   "promotions": [
     {
       "base": "unit_fighter", "variant": "unit_fighter_speed",
@@ -112,6 +112,26 @@
       "base": "unit_monk", "variant": "unit_monk_defense", "hybrid": "summoner",
       "name": "Summoner", "letters": "SU", "skills": ["summon"],
       "needs": {"level": 10, "stats": [{"stat": "hp", "value": 155}, {"stat": "magic", "value": 28}]}
+    },
+    {
+      "base": "unit_fighter", "variant": "unit_fighter_speed", "hybrid": "templar",
+      "name": "Templar", "letters": "TE", "weapons": ["staff"], "skills": ["smite"],
+      "needs": {"level": 10, "stats": [{"stat": "attack", "value": 33}, {"stat": "resistance", "value": 11}]}
+    },
+    {
+      "base": "unit_acolyte", "variant": "unit_acolyte_magic", "hybrid": "templar",
+      "name": "Templar", "letters": "TE", "weapons": ["sword"], "skills": ["smite"],
+      "needs": {"level": 10, "stats": [{"stat": "resistance", "value": 16}, {"stat": "attack", "value": 28}]}
+    },
+    {
+      "base": "unit_fighter", "variant": "unit_fighter_speed", "hybrid": "berserker",
+      "name": "Berserker", "letters": "BE", "skills": ["reckless_strike"],
+      "needs": {"level": 10, "stats": [{"stat": "attack", "value": 33}, {"stat": "hp", "value": 105}]}
+    },
+    {
+      "base": "unit_monk", "variant": "unit_monk_defense", "hybrid": "berserker",
+      "name": "Berserker", "letters": "BE", "skills": ["reckless_strike"],
+      "needs": {"level": 10, "stats": [{"stat": "hp", "value": 155}, {"stat": "attack", "value": 28}]}
     }
   ],
   "trees": {
@@ -128,6 +148,8 @@
     "BM": {"13": {"choose": [{"stat": "attack"}, {"stat": "magic"}]}, "16": {"skill": "arcane_edge"}, "19": {"skill": "lightning_bolt"}, "22": {"choose": [{"stat": "attack"}, {"stat": "magic"}]}},
     "TR": {"13": {"choose": [{"stat": "speed"}, {"stat": "magic"}]}, "16": {"skill": "chill_step"}, "19": {"skill": "frost_shards"}, "22": {"choose": [{"stat": "speed"}, {"stat": "magic"}]}},
     "SG": {"13": {"choose": [{"stat": "magic"}, {"stat": "resistance"}]}, "16": {"skill": "purify"}, "19": {"skill": "cleansing_fire"}, "22": {"choose": [{"stat": "magic"}, {"stat": "resistance"}]}},
+    "TE": {"13": {"choose": [{"stat": "attack"}, {"stat": "resistance"}]}, "16": {"skill": "spell_ward"}, "19": {"skill": "condemn"}, "22": {"choose": [{"stat": "attack"}, {"stat": "resistance"}]}},
+    "BE": {"13": {"choose": [{"stat": "attack"}, {"stat": "hp"}]}, "16": {"skill": "bloodrage"}, "19": {"skill": "bloodthirst"}, "22": {"choose": [{"stat": "attack"}, {"stat": "hp"}]}},
     "SU": {"13": {"choose": [{"stat": "magic"}, {"stat": "hp"}]}, "16": {"skill": "tether"}, "19": {"creature_skills": ["detonate", "frost_nova", "chain_lightning"]}, "22": {"choose": [{"stat": "magic"}, {"stat": "hp"}]}}
   }
 }

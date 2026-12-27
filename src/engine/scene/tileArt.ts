@@ -39,7 +39,7 @@ export function drawRoute(ctx: Context, layer: Phaser.GameObjects.Graphics, stat
       }
     });
   }
-  for (const [enemy, amount] of crossingGains(state, unit, route)) atTile(ctx, enemy, () => {
+  for (const [enemy, amount] of crossingGains(state, unit, route)) if (amount) atTile(ctx, enemy, () => {
     ctx.fillStyle = "#0b3049";
     const top = enemy.row ? -14 : 0;
     ctx.fillRect(2, top, 62, 44);

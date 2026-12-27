@@ -78,7 +78,8 @@ function index(tile: Tile) {
 function walk(state: BattleState, unit: BattleUnit, starts: Tile[], limit: number,
   trace?: { previous: Map<Tile, Tile>; verticalLast: boolean }): MoveOption[] {
   const stops = starts.map(({ column, row }) => ({ column, row, steps: 0 }));
-  const initial = unit.chill ?? 0;
+  // The first illusion spends a ready ward without cutting the remaining move.
+  const initial = (unit.chill ?? 0) - Number(!!unit.ward);
   const visited = new Map(starts.map(tile => [index(tile), initial]));
   let frontier = starts.map(tile => ({ tile, stacks: initial }));
   const hazards = limit !== Infinity && state.units.some(u => u.illusion && u.faction !== unit.faction);
@@ -98,7 +99,7 @@ function walk(state: BattleState, unit: BattleUnit, starts: Tile[], limit: numbe
       const position = { ...tile, steps: step };
       trace?.previous.set(position, from.tile);
       // An illusion can cut off the next step, never the legal step onto it.
-      if (limit === Infinity || (step < moveLeft(unit, stacks) && !heldByOpponent(state, unit, tile))) {
+      if (limit === Infinity || (step < moveLeft(unit, Math.max(unit.chill ?? 0, stacks)) && !heldByOpponent(state, unit, tile))) {
         next.push({ tile: position, stacks });
       }
       if (seen === undefined && access === "stop") stops.push(position);
