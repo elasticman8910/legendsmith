@@ -8,6 +8,11 @@ export function AidPanel({ preview }: { preview: NonNullable<ReturnType<typeof p
   return <div className={`attack-preview single-preview skill-preview ${preview.friendly ? "warning" : "help"}`} aria-live="polite">
     <b>{skill.name}{user !== hit && " · " + hit.name}</b>
     {skill.effect.type === "lifelink" && <div>You take half their damage. They heal for half the damage you take.</div>}
+    {support.hex && <>
+      <div>Resistance {support.hex.before} → {support.hex.after}</div>
+      {support.hex.blocked && <div>Spell Ward blocks Hexed</div>}
+      <div>{support.hex.removed.length ? "Removes: " + support.hex.removed.join(", ") : "Nothing to remove"}</div>
+    </>}
     {cost && <div>Costs {cost} HP · {user.hp} → {user.hp - cost}</div>}
     {restored?.map(({ unit, after, cleared }) => <div key={unit.id}>
       {unit.downed && <b>Revives</b>}

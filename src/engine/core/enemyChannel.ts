@@ -12,7 +12,7 @@ function order(a: Tile, b: Tile) {
 }
 
 export function safePositions(state: BattleState, enemy: BattleUnit, positions: Position[]) {
-  const threats = channelMarks(state).filter(m => m.caster.faction !== enemy.faction && m.followed !== enemy.id);
+  const threats = channelMarks(state).filter(m => m.skill.effect.type !== "prayer" && m.caster.faction !== enemy.faction && m.followed !== enemy.id);
   if (!threats.length) return positions;
   const safe = positions.filter(tile => !threats.some(m => m.tiles.some(t => !distance(tile, t))));
   return safe.length ? safe : positions;

@@ -185,7 +185,7 @@ Place enemies in test party order with the ordinary centred placement. Retain th
 
 ### Promotions in The Proving Ground
 
-`data/promotions.json` version 1.14 lists the choices for each starting class. Each entry names `base` and `variant` roster IDs, a promoted `name`, two uppercase `letters`, a nonempty list of distinct registry IDs in `skills` and optional `weapons`. A roster ID can appear once per promotion. The pure entry omits `hybrid`. Hybrid entries identify the choice with `hybrid` (for example `knight`).
+`data/promotions.json` version 1.15 lists the choices for each starting class. Each entry names `base` and `variant` roster IDs, a promoted `name`, two uppercase `letters`, a nonempty list of distinct registry IDs in `skills` and optional `weapons`. A roster ID can appear once per promotion. The pure entry omits `hybrid`. Hybrid entries identify the choice with `hybrid` (for example `knight`).
 
 `needs` contains a minimum `level` and a `stats` array of distinct growing stats, each with a `stat` and minimum `value`. A pure promotion checks one stat and a hybrid checks two. All thresholds must pass after focus growth, rounding and modifiers. Keep the roster ID, variant prefix and suffix, starting weapon, skills and stats. Append grants in order, then filter skills by equipped weapon.
 
@@ -235,6 +235,16 @@ The lineup preference’s `promotions` list defaults to empty and includes unsel
 The promotion file maps class letters to a single tree in `trees`, shared across origins and variants. The promotion grants its signature skills at 10. Keys `13` and `22` are required stat steps. Optional keys `16` and `19` reference a passive and an active skill respectively. A fixed grant normally has a `stat` or a registry `skill` ID. The Summoner's fixed step 19 instead has `"creature_skills": ["detonate", "frost_nova", "chain_lightning", "bastion"]` in Fire, Ice, Lightning, Earth order. Attach these to the promoted owner's `creatureSkills` for the corresponding creatures and forms only. A choice wraps at least two grants of the appropriate kind in `choose`. Only hybrid stat grants currently use choices. The level 25 row has no grant.
 
 Check promotion eligibility on ordinary growth first. Only promoted units receive grants at or below their level. A fixed stat grant adds 12 sixtieths of the starting class's level-one value. For a hybrid, compare both grants in points (5 HP equals 1 point). If one is below half the other, raise it to half, converting back to HP where appropriate. Keep amounts as whole sixtieths of a stat point, rounding a fractional sixtieth upward. Add both earned amounts to exact growth before rounding or applying battle modifiers. Saves keep stat names so previous choices get the corrected amounts automatically. Keep exact Speed for second hits. Automatic enemy promotion receives stat steps only after level 10. Both the battle and the Prepare sheet omit step 16 and 19 grants for enemies. Player grants use the normal equipment checks.
+
+Skills 1.40 and promotions 1.15 add three more player-only pairs. The existing faction check excludes both steps from enemy units.
+
+| Passive at 16 | Active at 19 |
+|---|---|
+| `focus` reads `bonus` (0.1 per enemy) for a square and `solo` (2) for an isolated unit lock. Pass the lock through release so the landing area determines the bonus. | `hex` uses enemy targeting at range 4. Strip the helpful effects listed by Dispel, then use `hexedUntil` for the caster's side. Halve effective Resistance after bonuses using Sunder rounding. |
+| `stalwart` prevents forced displacement and halves second-hit damage. | `challenge` is a range-zero radius-2 action. Store the Guardian ID in `challenged`, clearing it at the Guardian's next phase start or immediately on its fall. Check single targets and area coverage when choosing a damaging action, leaving existing channels alone. |
+| `blessing` sets the Priest's Mend range to `reach` (3) when applying the tree. | `prayer` shares the radius-2 area and uses `"channel": {"opponent_turns": true, "fixed": 4}`. Only the initial count is fixed. Follow the Priest as the unit target, including on early release by Time Slip. Keep the usual channel vulnerability, deadline and interruption rules. |
+
+Hexed and Challenged are harmful effects with no disable category. Spell Ward blocks their application, Condemn counts them and harmful-effect cleanses remove them. Prayer heals by Magic and clears all harmful effects on both sides, including Bleed and all chill stacks. Neither Prayer nor Challenge deals a hit or affects terrain.
 
 Skills 1.39 adds three passive effect types and three instant physical area shapes. Their registry IDs are the tree grants for SL, AS and JU.
 
@@ -338,7 +348,7 @@ or they will drift apart.
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` (1.15) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.2) — unique id, name, single-line description, range and a heal, revive or dispel effect. No current item dispels directly. All four items have range one. Healing Tonic uses `{"type":"heal","fraction":0.3}`. A heal fraction must be positive and at most one. Multiply by target maximum HP, round halves up and cap at full HP. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.39) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon and creature spells omit cooldown. Optional `element` accepts `"fire"`, `"ice"`, `"lightning"` or `"earth"`. Flame Cross, both Firestorms, Flare, Detonate, Cleansing Fire and Spellstrike deal Fire. Ice Spike and Frost Shards deal Ice. Ice Illusion grants the ice attack for the equipped weapon.
+- `data/skills_registry.json` (1.40) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon and creature spells omit cooldown. Optional `element` accepts `"fire"`, `"ice"`, `"lightning"` or `"earth"`. Flame Cross, both Firestorms, Flare, Detonate, Cleansing Fire and Spellstrike deal Fire. Ice Spike and Frost Shards deal Ice. Ice Illusion grants the ice attack for the equipped weapon.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -672,7 +682,7 @@ A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a
 
 ### Skill presentation
 
-The 1.39 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
+The 1.40 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
 
 For an example, add this object to the registry’s `skills` array to define a single-target magic skill using the existing damage and targeting rules. Give its id to a unit in the roster to make it available. The scene finds the skill by the event name among that unit’s skills, so give it a distinct name within the unit’s list.
 

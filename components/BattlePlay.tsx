@@ -283,7 +283,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
               <>
                 {dropping ? <div className="attack-preview">Tap a gold square on your route to leave the horse there.</div>
                   : direction && selected ? <ShieldAim hold={hold} unit={selected} facing={direction} /> : ask && area && focus?.kind === "area" ? (
-                  <TargetBox caster={selected!} focus={focus} skill={area} unit={ask} choose={choice => updateAction(confirmAction(state, choice))}
+                  <TargetBox state={state} caster={selected!} focus={focus} skill={area} unit={ask} choose={choice => updateAction(confirmAction(state, choice))}
                     cancel={() => focus.beforeMove ? updateAction(cancelAction(state, focus)) : setFocus({ ...focus, ask: undefined, centre: null })} />
                 ) : approach && selected && focused && preview ? (
                   <ApproachBox rule={state.rules.defeat_rule} user={selected} target={focused} preview={preview}

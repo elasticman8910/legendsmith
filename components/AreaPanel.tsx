@@ -44,17 +44,23 @@ export default function AreaPanel({ skill, preview, chooseSide }: {
       {preview.friendly && <div className="own-hit">Your units will be hit</div>}
     </div>;
   }
+  if (skill.effect.type === "challenge") return <div className="attack-preview area-preview">
+    <b>Challenge · within 2 squares</b>
+    <div>{hits.length ? hits.map(h => label(h.hit.name) + (h.warded ? " (Spell Ward)" : "")).join(", ") : "No enemies in reach"}</div>
+  </div>;
   if (skill.channel) {
     const pending = result.units.find(u => u.id === user.id)?.channel;
     const target = "follow" in preview && result.units.find(u => u.id === preview.follow);
     return <div className="attack-preview area-preview channel-info" aria-live="polite">
       <b>{channelText(user.name, skill.name, target ? label(target.name) : undefined, target && target.id === user.id)}</b>
       {pending?.opponentTurns && <div>{countdownText(result, user, pending.remaining)}</div>}
+      {hits[0]?.focus && <b>{hits[0].focus}</b>}
+      {skill.effect.type === "prayer" ? <div>Follows the Priest · heals and cleanses enemies too</div> :
       <div>In the area now: {hits.length ? hits.map(({hit, damage, friendly, immune}) =>
         <span key={hit.id} className={friendly && !skill.cleanse ? "own-hit" : ""}>
           {label(hit.name)} {immune ? "Immune" : friendly && skill.cleanse ? "Cleansed" : "−" + damage}
         </span>
-      ) : "no one"}</div>
+      ) : "no one"}</div>}
     </div>;
   }
   if ("plan" in preview && preview.plan) {
@@ -89,6 +95,7 @@ export default function AreaPanel({ skill, preview, chooseSide }: {
   const facing = "event" in preview && preview.event.facing;
   return <div className="attack-preview area-preview" aria-live="polite">
     <b>{facing ? useText(user.name, skill.name) + ", facing " + facing : castText(user.name, skill.name, hits.length)}{reach && " · " + reach}</b>
+    {hits[0]?.focus && <b>{hits[0].focus}</b>}
     {emptyBoost}
     {facing && !hits.length && <div>Hits no one</div>}
     <div>{hits.map(({ hit, friendly, damage, immune, unshieldedDamage }) => {

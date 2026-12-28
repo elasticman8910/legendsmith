@@ -1,3 +1,4 @@
+import { clearChallenges } from "./circleEffects";
 import { syncBeasts, revealHidden, type Reveal } from "./beasts";
 import { syncHorses } from "./riding";
 import { tickBleed, healHp } from "./bleed";
@@ -82,6 +83,7 @@ export function clearOnFall(state: BattleState) {
     if (unit.channel) state = endChannel(state, unit.id, "caster_down");
     if (unit.silencePhases) state = clearSilence(state, unit.id);
   }
+  state = clearChallenges(state);
   state = syncBeasts(syncHorses(checkVigils(checkBonds(state))));
   if (!state.units.some(u => u.lifelink)) return state;
   return { ...state, units: state.units.map(u => u.lifelink &&
@@ -107,6 +109,10 @@ export function startStatuses(state: BattleState): BattleState {
   if (state.outcome) return state;
   const log = [...state.log];
   const units = state.units.map(unit => {
+    if (unit.challenged && state.units.some(g => g.id === unit.challenged && g.faction === state.phase)) {
+      unit = { ...unit, challenged: undefined };
+    }
+    if (unit.hexedUntil === state.phase) unit = { ...unit, hexedUntil: undefined };
     if (unit.sunderedUntil === state.phase) unit = { ...unit, sunderedUntil: undefined };
     if (unit.faction !== state.phase) return unit;
     if (unit.illusion || unit.iced || unit.iceMove !== undefined || unit.walked || unit.beforeIceMove) {

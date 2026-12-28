@@ -46,7 +46,8 @@ export function effectiveDefense(unit: BattleUnit) {
 }
 
 export function effectiveResistance(unit: BattleUnit) {
-  return unit.stats.resistance + Math.max(unit.sanctuary ?? 0, unit.aegis ?? 0);
+  const resistance = unit.stats.resistance + Math.max(unit.sanctuary ?? 0, unit.aegis ?? 0);
+  return unit.hexedUntil ? Math.round(resistance / 2) : resistance;
 }
 
 function damageBeforeChannel(user: BattleUnit, target: BattleUnit, effect: DamageEffect): number {
@@ -106,8 +107,9 @@ export type Impact = ImpactExtras & {
 
 export function extras(hit: ImpactExtras): ImpactExtras {
   const { burn, addedDamage, secondAddedDamage, melt, burnMelt, iceDamage, secondIceDamage, chillHits } = hit;
-  return { ...(hit.bleedHits && { bleedHits: hit.bleedHits }), ...(hit.strikes && { strikes: hit.strikes }),
+  return { ...(hit.focus && { focus: hit.focus }), ...(hit.bleedHits && { bleedHits: hit.bleedHits }), ...(hit.strikes && { strikes: hit.strikes }),
     ...(hit.shared && { shared: hit.shared }), ...(hit.sharedBack && { sharedBack: hit.sharedBack }),
+    ...(hit.challenged && { challenged: true }), ...(hit.prayer && { prayer: true }),
     ...reactionFields(hit), ...(hit.warded && { warded: true }), ...(hit.silenced && { silenced: true }), ...(hit.earthDamage !== undefined && {earthDamage:hit.earthDamage}), ...(hit.cleansed && { cleansed: true, healed: hit.healed }), ...(hit.cleared && { cleared: hit.cleared }),
     ...(hit.statusOnly && { statusOnly: true }), ...(hit.holdFast && { holdFast: true }), ...(hit.burnHeld && { burnHeld: true }),
     ...(burn && { burn }), ...(addedDamage && { addedDamage }), ...(secondAddedDamage && { secondAddedDamage }),
@@ -264,13 +266,16 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
   if (base <= 0) return first;
   const stillHalved = first.halved && !first.answered;
   const followUp = strike(base, 0, first.targetHpAfter);
-  const secondDamage = stillHalved && magic ? half(followUp) : followUp;
+  const stalwart = target.skills.some(s => s.effect.type === "stalwart");
+  const followDamage = stillHalved && magic ? half(followUp) : followUp;
+  const secondDamage = stalwart ? half(followDamage) : followDamage;
   if (first.addedDamage || first.iceDamage) {
     const scaled = Math.round(strength * (attacker.stats.magic - effectiveResistance(target)));
     const amount = imbue ? scaled : Math.round(scaled * iceShare);
     if (amount > 0) {
       const applied = applyChannelPenalty(target, Math.round(amount * (1 + bonus + fireBonus)));
-      const added = stillHalved ? half(applied) : applied;
+      const extra = stillHalved ? half(applied) : applied;
+      const added = stalwart ? half(extra) : extra;
       if (imbue) first.secondAddedDamage = added;
       else first.secondIceDamage = added;
     }

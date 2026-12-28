@@ -378,6 +378,13 @@ Tamer's damage bonus is included in hit previews from level 16.
 
 At level 19 choose Lifeshare and target the owner's beast within three squares. Tap the rider for a Horse sharing its square. The preview shows the HP cost, the owner's remaining HP and the beast's HP change or “Revives”. “Not enough HP” means paying the cost would leave the owner at zero or below.
 
+### Archmage, Guardian and Priest in The Proving Ground
+
+- Show **Focus +30%** for a square spell hitting three enemies. Display the adjusted damage on all rows, allies included. Firestorm's aim choice also previews **Focus ×2** when following one isolated unit. Update the pending preview when units move.
+- For **Hex**, select an enemy within four squares and show Resistance before and after, helpful effects removed and any ward block.
+- For **Challenge**, preview the two-square radius and affected enemies. Mark each affected token **Challenged**. Tapping it identifies the Guardian it may attack. Remove the marks when the effect ends.
+- **Blessing** extends the usual Mend highlights to three squares. Preview **Prayer** on the Priest's own square. Show heals and effects cleared for everyone in range, labelling enemies explicitly. Keep the area centred on the Priest during the countdown and show the count on the caster. It starts at four regardless of Speed.
+
 ### Slayer, Assassin and Juggernaut in The Proving Ground
 
 The player's level-16 passives apply automatically. Executioner damage is already included in previews, including when the first hit takes an enemy below half HP for the second. Latest names Vanish when a kill grants Stealth and shows Composure with the HP regained at turn start.

@@ -89,6 +89,8 @@ export function UnitDetails({ unit, inspecting, phase, actions, state, ride }: P
       {unit.imbue && <div>Weapon imbued: {elementNames[unit.imbue]} · next attack</div>}
       {unit.sanctuary && <div>Sanctuary · +{unit.sanctuary} Resistance</div>}
       {unit.fortifyBonus && <div>Fortify · +{unit.fortifyBonus} Defense</div>}
+      {unit.hexedUntil && <div>Hexed · Resistance halved</div>}
+      {unit.challenged && <div>Challenged · Can attack only {state?.units.find(u => u.id === unit.challenged)?.name ?? "Guardian"}</div>}
       {unit.sunderedUntil && <div>Sundered · Defense halved</div>}
       {unit.confronting && <div>Confronting · Enemies stop beside this unit</div>}
       {unit.shield && <div>{unit.shield.holding ? "Holding the line" : "Shield raised"}: halves physical attacks from its front</div>}

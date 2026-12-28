@@ -99,6 +99,8 @@ function eventText(state: Pick<BattleState, "log"> & { units: { id: string; name
     const entry = state.log[i];
     if (entry.type === "cast" && i + entry.followUps === state.log.length - 1) {
       if (entry.released) return entry.skill + " goes off: " + (entry.hits.length ? entry.hits.length + " hit" : "Hits no one");
+      if (entry.hits.some(h => h.prayer)) return name(entry.casterId) + " · Prayer healed and cleansed " + entry.hits.length + " units";
+      if (entry.skill === "Challenge") return name(entry.casterId) + " used Challenge · " + entry.hits.filter(h => h.challenged).length + " challenged";
       return castText(name(entry.casterId), entry.skill, entry.hits.length, !!entry.facing);
     }
     if (!["died", "fled", "outcome"].includes(entry.type)) break;

@@ -1,8 +1,9 @@
+import { hexTarget } from "./circleEffects";
 import type { Skill } from "../../translate/skillRegistry";
 import type { BattleState, BattleUnit } from "./battleState";
 import { endChannel, releasePreview } from "./channel";
 import { spendAction } from "./combat";
-import { distance } from "./impact";
+import { distance, effectiveResistance } from "./impact";
 import { cleanse } from "./purify";
 import { isInBattle } from "./resolution";
 import { syncBeasts } from "./beasts";
@@ -30,6 +31,7 @@ export function quicken(state: BattleState): BattleState {
 export type SupportChange = {
   cost?: number;
   restored?: { unit: BattleUnit; after: number; cleared: string[] }[];
+  hex?: { before: number; after: number; removed: string[]; blocked: boolean };
   speed?: number;
   cooldowns?: { name: string; before: number; after: number }[];
   release?: ReturnType<typeof releasePreview>;
@@ -40,6 +42,13 @@ export function previewAid(state: BattleState, user: BattleUnit, hit: BattleUnit
   const support: SupportChange = {};
   let next = state;
   switch (effect.type) {
+    case "hex": {
+      const target = hexTarget(hit, state.phase);
+      support.hex = { before: effectiveResistance(hit), after: effectiveResistance(target),
+        removed: activeEffects(hit, "helpful").map(e => e.name), blocked: !!hit.ward };
+      next = { ...state, units: state.units.map(u => u === hit ? target : u) };
+      break;
+    }
     case "lifeshare": {
       const cost = Math.ceil(user.maxHp * effect.cost);
       const after = Math.min(hit.maxHp, hit.hp + cost);

@@ -10,7 +10,7 @@ import { equippedSkills, masteredSkill, skillsById } from "./skillRegistry";
 const units = new Map(loadRegistries().roster.units.map(u => [u.id, u]));
 const rosterId = z.string().refine(id => units.has(id), "Unknown promotion class");
 export const promotionSchema = z.strictObject({
-  schema_version: z.literal("1.14"),
+  schema_version: z.literal("1.15"),
   trees: z.record(z.string(), treeSchema),
   promotions: z.array(z.strictObject({
     hybrid: z.string().regex(/^[a-z_]+$/).optional(),
@@ -141,7 +141,11 @@ export function promoteUnit(unit: BattleUnit, chosen: string[], choices: WeaponC
   const mastered = gains.skills.some(s => s.effect.type === "rune_mastery");
   const { stats, exactSpeed } = statsAtLevel({ ...entry, equipment }, unit.level, unit.statMods, focus, weapon, gains.stats, rule.needs.stats.map(n => n.stat));
   const learned = [...unit.skills, ...(unit.unavailableSkills ?? []), ...rule.skills, ...gains.skills];
-  const { skills, unavailableSkills } = equippedSkills(learned.map(s => masteredSkill(s, mastered)), weapon, equipment);
+  const blessing = gains.skills.find(s => s.effect.type === "blessing")?.effect;
+  const { skills, unavailableSkills } = equippedSkills(learned.map(s =>
+    blessing?.type === "blessing" && s.effect.type === "heal" && "scale" in s.effect
+      ? { ...s, range: blessing.reach, description: s.description.replace("an adjacent ally", "an ally within " + blessing.reach + " squares") }
+      : masteredSkill(s, mastered)), weapon, equipment);
   return {
     ...unit,
     stats: { ...stats, range: weapon?.range ?? stats.range }, hp: stats.hp, maxHp: stats.hp, exactSpeed,

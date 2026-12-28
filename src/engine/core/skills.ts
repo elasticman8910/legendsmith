@@ -83,6 +83,8 @@ export function skillOptions(state: BattleState, userId: string, skillId: string
     const aimed = state.units.find(u => u.id === hit.companion?.coveredBy) ?? hit;
     return [{ aimed, hit }];
   }
+  if (skill.effect.type === "hex") return attackOptions(state, userId, skill.range, true)
+    .filter(o => o.aimed.faction !== user.faction && o.hit === o.aimed);
   if (skill.dive) return user.blinded ? [] : state.units.filter(u => u.faction !== user.faction &&
     canTarget(user, u) && distance(user, u) <= reach(user, skill.range)).map(hit => ({ aimed: hit, hit }));
   if (skill.effect.type === "sacrifice") return user.hp > Math.ceil(user.maxHp * skill.effect.cost)
