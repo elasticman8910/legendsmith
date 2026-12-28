@@ -36,7 +36,7 @@ An existing or blocked effect adds nothing. The countdown estimate uses the rele
 
 ## Position
 
-Read the unit's kit and stats on the current board. A healer or protector is support. Of the rest, an attack or damage skill reaching two or more squares makes a ranged unit. A shield stance or a place in the upper half of standing teammates by durability makes a front-liner. Durability is maximum HP times one plus the sum of Defense and Resistance divided by 100. Equal durability gets the same rank. Everyone else is a striker.
+Read the unit's kit and stats on the current board. A shield stance makes the unit a front-liner, even if it also has Fortify. Among the remaining units a healer or protector is support. Of the rest, an attack or damage skill reaching two or more squares makes a ranged unit. A place in the upper half of standing teammates by durability makes a front-liner. Durability is maximum HP times one plus the sum of Defense and Resistance divided by 100. Equal durability gets the same rank. Everyone else is a striker.
 
 Use grid distance to the closest visible player. All the following percentages use the **acting unit's** maximum HP.
 

@@ -6,12 +6,13 @@ import { statusEffects } from "./statusEffects";
 
 export function role(user: BattleUnit, side: BattleUnit[]) {
   const skills = user.skills;
+  if (skills.some(s => s.effect.type === "shield")) return "front";
   if (skills.some(s => ["heal", "revive", "fortify", "aegis", "lifelink"].includes(s.effect.type))) return "support";
   if (user.stats.range >= 2 || skills.some(s => s.range >= 2 && s.effect.type === "damage")) return "ranged";
   const toughness = (u: BattleUnit) => u.maxHp * (100 + u.stats.defense + u.stats.resistance);
   const standing = side.filter(u => isInBattle(u) && u.faction === user.faction);
   const stronger = standing.filter(u => toughness(u) > toughness(user)).length;
-  if (skills.some(s => s.effect.type === "shield") || stronger < standing.length / 2) return "front";
+  if (stronger < standing.length / 2) return "front";
   return "striker";
 }
 
