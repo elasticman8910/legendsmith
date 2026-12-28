@@ -12,6 +12,7 @@ const base = z.strictObject({
   title: line,
   description: line,
   party: z.strictObject({ max: z.int().min(1).max(12) }).optional(),
+  enemy_ai: z.enum(["priority", "scored"]).optional(),
   second_hit: z.boolean().optional(),
   defeat_rule: z.enum(["fainted", "downed", "death"]).optional(),
 });
@@ -19,7 +20,8 @@ const base = z.strictObject({
 const entry = z.union([
   base.extend({ bag: bagSchema.optional() }),
   base.extend({
-    schema_version: z.literal("1.1"), item_slots: z.literal(2),
+    schema_version: z.enum(["1.1", "1.2"]),
+    item_slots: z.literal(2),
     stash: bagSchema.refine(items => items.length > 0),
     party: base.shape.party.unwrap(),
   }),
@@ -44,5 +46,6 @@ export function loadBattle(id: string) {
   const input: unknown = JSON.parse(readFileSync(path, "utf8"));
   return { party: battle.party, bag: "bag" in battle ? battle.bag : undefined,
     stash: "stash" in battle ? battle.stash : undefined, title: battle.title, second_hit: battle.second_hit,
+    enemy_ai: battle.enemy_ai,
     defeat_rule: battle.defeat_rule, result: validateBattleConfig(input) };
 }

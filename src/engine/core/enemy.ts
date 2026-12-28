@@ -1,3 +1,4 @@
+import { scoredTurn } from "./scoredTurn";
 import { challengedBy } from "./circleEffects";
 import { obstacleTarget, previewRubble } from "./rubbleAttack";
 import { blockedShot } from "./rubble";
@@ -221,6 +222,7 @@ export function nextEnemyAction(state: BattleState): BattleState {
     unit.faction === "enemy" && unit.chill !== 3 && isInBattle(unit) && !unit.hasActed
   );
   if (!enemy) return state;
+  if (state.rules.enemy_ai === "scored") return scoredTurn(state, enemy);
 
   const support = priestSupport(state, enemy);
   if (support) return finishTurn(support, enemy.id);

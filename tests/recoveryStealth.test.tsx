@@ -1,3 +1,4 @@
+import { priorityAction } from "./priorityAction";
 import { weaponsById } from "../src/translate/weapons";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
@@ -214,14 +215,14 @@ test("with everyone hidden enemies approach the nearest and wait, even with a re
   const s = enemyTurn("enemy_scout");
   for (const ally of s.units.filter(u => u.faction === "ally")) ally.stealth = { hidden: true, bonus: .5 };
   Object.assign(unit(s, "guard"), { column: 4, row: 3 });
-  const result = nextEnemyAction(s);
+  const result = priorityAction(s);
   expect(unit(result, "enemy_scout")).toMatchObject({ column: 4, row: 2, hasActed: true, hasAttacked: false });
   expect(result.log).toEqual([]);
 });
 
 test("an enemy Scout moves, hides and on its next phase crosses a Guard to hit the weaker target twice", () => {
   const s = enemyTurn("enemy_scout");
-  const result = nextEnemyAction(s);
+  const result = priorityAction(s);
   const scout = unit(result, "enemy_scout");
   expect(scout).toMatchObject({ hasActed: true, hasMoved: true, stealth: { hidden: true } });
   expect(result.log.at(-1)).toMatchObject({ type: "stealth", unitId: scout.id });
@@ -229,7 +230,7 @@ test("an enemy Scout moves, hides and on its next phase crosses a Guard to hit t
   Object.assign(unit(next, "guard"), { column: scout.column, row: scout.row + 1 });
   Object.assign(unit(next, "fighter"), { column: scout.column, row: scout.row + 3, hp: 29 });
   unit(next, scout.id).stats.move = 2;
-  const attack = nextEnemyAction(next);
+  const attack = priorityAction(next);
   expect(attack.log.at(-1)).toMatchObject({ type: "attack", targetId: "fighter", damage: 15, secondDamage: 8 });
   expect(unit(attack, scout.id)).toMatchObject({ column: scout.column, row: scout.row + 2 });
 });
@@ -247,15 +248,15 @@ test("enemy Monk recovers after approaching only at half HP or less, then attack
   const s = enemyTurn("enemy_monk");
   const monk = unit(s, "enemy_monk");
   monk.hp = 46;
-  expect(nextEnemyAction(s).log).toEqual([]);
+  expect(priorityAction(s).log).toEqual([]);
   monk.hp = 45;
-  const entered = nextEnemyAction(s);
+  const entered = priorityAction(s);
   expect(unit(entered, monk.id)).toMatchObject({ hasMoved: true, hasActed: true, recovery: .2 });
   const next = round(entered);
   expect(unit(next, monk.id).hp).toBe(63);
   unit(next, monk.id).hp = 40;
   Object.assign(unit(next, "fighter"), { column: unit(next, monk.id).column, row: unit(next, monk.id).row + 2 });
-  const attack = nextEnemyAction(next);
+  const attack = priorityAction(next);
   expect(attack.log.at(-1)).toMatchObject({ type: "attack", targetId: "fighter" });
   expect(unit(attack, monk.id).recovery).toBeUndefined();
 });

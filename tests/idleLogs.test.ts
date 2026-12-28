@@ -12,6 +12,7 @@ test.each(["bandit-ambush","hold-the-pass","protect-the-villager","slay-the-brut
     const formation = openFormation(initialState!, deployment);
     let state = startBattle(initialState!, formation, deployment)!;
     expect(state).toEqual(initialState);
+    if (state.rules.enemy_ai === "scored") state = { ...state, enemySeed: 22 };
     for (let i = 0; i < 500 && !state.outcome; i++) {
       const next = nextEnemyAction(state);
       state = next === state ? endPhase(state) : next;

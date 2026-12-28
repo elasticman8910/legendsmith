@@ -1,3 +1,4 @@
+import { priorityAction } from "./priorityAction";
 import { test, expect, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { shuffleEnemy } from "../components/LabPanels";
@@ -123,7 +124,7 @@ test("a healer moves to the lowest HP share below half and ticks Firestorm exact
   const { s, healer, one, two } = support(1);
   one.hp = 30;
   two.hp = 10;
-  const result = nextEnemyAction(s);
+  const result = priorityAction(s);
   expect(result.log.at(-1)).toMatchObject({ type: "heal", targetId: two.id });
   expect(result.units[4].column).not.toBe(healer.column);
   expect(result.units[4].hasActed).toBe(true);
@@ -133,17 +134,17 @@ test("a healer moves to the lowest HP share below half and ticks Firestorm exact
 test("a lethal attack takes precedence over healing, and exactly half HP does not qualify", () => {
   const { s, one } = support(1);
   one.hp = one.maxHp / 2;
-  expect(nextEnemyAction(s).log.some(e => e.type === "heal")).toBe(false);
+  expect(priorityAction(s).log.some(e => e.type === "heal")).toBe(false);
   one.hp--;
   Object.assign(s.units[0], { row: 3, column: 3, hp: 1 });
-  expect(nextEnemyAction(s).units[0].hp).toBe(0);
+  expect(priorityAction(s).units[0].hp).toBe(0);
 });
 
 test("Sanctuary or adjacent Mend finishes once, even with movement left", () => {
   const { s, one } = support(10);
   for (const injured of [false, true]) {
     if (injured) one.hp = 2;
-    const result = nextEnemyAction(s);
+    const result = priorityAction(s);
     expect(result.units[3].channel?.remaining).toBe(3);
     expect(result.units[4].hasActed).toBe(true);
     if (injured) expect(result.log.at(-1)?.type).toBe("heal");

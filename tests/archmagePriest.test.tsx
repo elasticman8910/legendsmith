@@ -1,3 +1,4 @@
+import { priorityAction } from "./priorityAction";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test, vi } from "vitest";
 import AreaPanel from "../components/AreaPanel";
@@ -101,9 +102,9 @@ test("an enemy Priest uses Sanctuary with a neighbour unless it can Mend", () =>
   const ally = unit(s,"enemy_guard");
   Object.assign(ally,tile(6,8));
   s.phase = "enemy";
-  expect(unit(nextEnemyAction(s),ally.id).sanctuary).toBe(9);
+  expect(unit(priorityAction(s),ally.id).sanctuary).toBe(9);
   ally.hp--;
-  expect(nextEnemyAction(s).log.at(-1)).toMatchObject({type:"heal",skill:"Mend",targetId:ally.id});
+  expect(priorityAction(s).log.at(-1)).toMatchObject({type:"heal",skill:"Mend",targetId:ally.id});
 });
 
 function incoming(speed = 20) {

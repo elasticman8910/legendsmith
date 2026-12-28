@@ -1,10 +1,10 @@
+import { priorityAction } from "./priorityAction";
 import { expect, test } from "vitest";
 import { endPhase, isInBattle, selectUnit, waitUnit } from "../src/engine/core/battleState";
 import { moveUnit, reachableTiles, undoableUnit } from "../src/engine/core/movement";
 import { canMount, dismount, mount, syncHorses } from "../src/engine/core/riding";
 import { attackUnitById, hitResult, previewAttack } from "../src/engine/core/combat";
 import { previewSkill, useItem, useSkill } from "../src/engine/core/skills";
-import { nextEnemyAction } from "../src/engine/core/enemy";
 import { moveLeft } from "../src/engine/core/ice";
 import { groupId } from "../src/engine/core/creatures";
 import { defaultTicks, fieldLineup } from "../src/translate/standaloneParty";
@@ -75,7 +75,7 @@ test("A free fighting Horse is a normal target and takes the Tamer bonus", () =>
   const baseHit = hitResult({ ...other, skills: [] }, pet);
   expect(hitResult(other, pet).damage).toBe(Math.round(baseHit.damage * 1.5));
   pet.hp = 1;
-  const hit = nextEnemyAction({ ...s, phase: "enemy" });
+  const hit = priorityAction({ ...s, phase: "enemy" });
   expect(get(hit, horse).downed).toBe(true);
   expect(get(hit, rider).hp).toBe(master.hp);
 });

@@ -1,3 +1,4 @@
+import { priorityAction } from "./priorityAction";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test, vi } from "vitest";
 import { SkillList } from "../components/BattleSkills";
@@ -182,11 +183,11 @@ test("enemy Guardian uses Fortify with company and always holds on a quiet turn"
   s.phase = "enemy";
   s.selectedUnitId = null;
   s.units = [guard,ally,unit(s,"fighter")];
-  const result = nextEnemyAction(s);
+  const result = priorityAction(s);
   expect(unit(result,guard.id)).toMatchObject({ castFortify:true, shield:{holding:true} });
   expect(unit(result,ally.id).fortifyBonus).toBe(9);
   s.units.splice(1,1);
-  const solo = unit(nextEnemyAction(s),guard.id);
+  const solo = unit(priorityAction(s),guard.id);
   expect(solo.shield?.holding).toBe(true);
   expect(solo.castFortify).toBeFalsy();
 });

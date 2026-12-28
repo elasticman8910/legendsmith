@@ -1,3 +1,4 @@
+import { priorityAction } from "./priorityAction";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import AreaPanel from "../components/AreaPanel";
@@ -184,10 +185,10 @@ test("the enemy Guard moves then raises toward the nearest standing ally, unless
   const s = endPhase(setup());
   s.units = [unit(s,"enemy_guard"),unit(s,"fighter")];
   Object.assign(unit(s,"fighter"),tile(8,7));
-  const moved = nextEnemyAction(s);
+  const moved = priorityAction(s);
   expect(moved.units[0]).toMatchObject({ hasMoved:true, hasActed:true, facing:"down", shield:{fraction:.5} });
   Object.assign(unit(s,"fighter"),tile(4,1));
-  const hit = nextEnemyAction(s);
+  const hit = priorityAction(s);
   expect(hit.log[0]).toMatchObject({ type:"attack" });
   expect(hit.units[0].shield).toBeUndefined();
 });

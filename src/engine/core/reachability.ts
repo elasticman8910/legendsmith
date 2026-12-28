@@ -112,15 +112,22 @@ function walk(state: BattleState, unit: BattleUnit, starts: Tile[], limit: numbe
 
 // Trace the same path used by the movement preview, including any icy crossings.
 export function shortestRoute(state: BattleState, unit: BattleUnit, end: Tile) {
+  const verticalLast = Math.abs(end.row - unit.row) >= Math.abs(end.column - unit.column);
+  return routeMap(state, unit, verticalLast)(end);
+}
+
+// A search supplies every route with the same tie order.
+export function routeMap(state: BattleState, unit: BattleUnit, verticalLast: boolean) {
   const start = { column: unit.column, row: unit.row };
   const previous = new Map<Tile, Tile>();
-  const verticalLast = Math.abs(end.row - start.row) >= Math.abs(end.column - start.column);
   const stops = walk(state, unit, [start], moveLeft(unit), { previous, verticalLast });
-  let tile: Tile | undefined = stops.find(t => t.column === end.column && t.row === end.row);
-  const path: Tile[] = [];
-  while (tile) {
-    path.unshift({ column: tile.column, row: tile.row });
-    tile = previous.get(tile);
-  }
-  return path;
+  return (end: Tile) => {
+    let tile: Tile | undefined = stops.find(t => t.column === end.column && t.row === end.row);
+    const path: Tile[] = [];
+    while (tile) {
+      path.unshift({ column: tile.column, row: tile.row });
+      tile = previous.get(tile);
+    }
+    return path;
+  };
 }

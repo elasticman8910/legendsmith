@@ -4,7 +4,7 @@ import { UnitSheet } from "../components/Prepare";
 import { UnitDetails } from "../components/UnitDetails";
 import { endPhase, statsAtLevel, type BattleState } from "../src/engine/core/battleState";
 import { effectiveDefense, hitResult, skillImpact } from "../src/engine/core/combat";
-import { nextEnemyAction } from "../src/engine/core/enemy";
+import { priorityAction } from "./priorityAction";
 import { previewSkillById, useSkill } from "../src/engine/core/skills";
 import { classLabel } from "../src/engine/scene/token";
 import { loadStandaloneLineup, saveStandaloneLineup } from "../src/story/storage";
@@ -191,7 +191,7 @@ function enemyStrike(id: string, hp: number, acted: boolean) {
   const friend = Object.assign(unit(s,"enemy_guard"), { row: 5, column: 7, hasActed: acted });
   s.units = [user,friend,target];
   s.phase = "enemy";
-  const event = nextEnemyAction(s).log.find(e => e.type === "attack");
+  const event = priorityAction(s).log.find(e => e.type === "attack");
   expect(event?.targetId).toBe(target.id);
   return event?.skill;
 }

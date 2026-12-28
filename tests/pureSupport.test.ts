@@ -1,3 +1,4 @@
+import { priorityAction } from "./priorityAction";
 import { expect, test } from "vitest";
 import { fieldLineup } from "../src/translate/standaloneParty";
 import { base } from "./outriderSetup";
@@ -8,7 +9,6 @@ import { attackOptions, attackUnitById, effectiveResistance, hitResult } from ".
 import { skillOptions, useSkill, previewDispel, previewSkill } from "../src/engine/core/skills";
 import { activeEffects, startStatuses, silence } from "../src/engine/core/status";
 import { moveUnit } from "../src/engine/core/movement";
-import { nextEnemyAction } from "../src/engine/core/enemy";
 import { effectCount } from "../src/engine/core/hybridStrikes";
 import { statusEffects } from "../src/engine/core/statusEffects";
 import { endPhase, waitUnitById, type BattleState } from "../src/engine/core/battleState";
@@ -164,14 +164,14 @@ test("A challenged enemy cannot attack a substitute, can move, and can heal", ()
   Object.assign(foe, at(1, 1), { challenged: guard.id });
   Object.assign(mage, at(2, 1));
   expect(attackOptions(s, foe.id)).toEqual([]);
-  const moved = nextEnemyAction(s);
+  const moved = priorityAction(s);
   expect(get(moved, foe.id)).not.toMatchObject(at(1, 1));
   expect(get(moved, mage.id).hp).toBe(mage.hp);
   Object.assign(other, at(1, 2), { hp: 1 });
   foe.skills.push(skill("mend"));
-  expect(get(nextEnemyAction(s), other.id).hp).toBeGreaterThan(1);
+  expect(get(priorityAction(s), other.id).hp).toBeGreaterThan(1);
   Object.assign(foe, at(4, 6));
-  expect(get(nextEnemyAction(s), guard.id).hp).toBeLessThan(guard.hp);
+  expect(get(priorityAction(s), guard.id).hp).toBeLessThan(guard.hp);
 });
 
 test("Enemy area casts and countdowns must include the Guardian when started", () => {

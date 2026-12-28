@@ -1,0 +1,19 @@
+import { z } from "zod";
+import data from "../../data/enemy_ai.json";
+
+const n = z.number().nonnegative();
+export const enemyWeights = z.strictObject({
+  schema_version: z.literal("1.0"),
+  damage: n, down: n, friendlyDamage: n, friendlyDown: n,
+  status: z.strictObject({
+    interrupt: n, silencePhases: n, pinned: n, sunderedUntil: n,
+    hexedUntil: n, chill: n, dazzled: n, blinded: n, bleed: n, other: n,
+  }),
+  heal: n, revive: n, protection: n, cost: n, exposure: n, lethal: n, countdown: n,
+  setup: z.record(z.string(), n),
+  position: z.strictObject({
+    frontAdvance: n, escort: n, behind: n, atRange: n, patient: n, advance: n,
+    overextend: n, lead: n,
+  }),
+  band: z.strictObject({ fraction: n, minimum: n, rankPower: z.number().positive() }),
+}).parse(data);

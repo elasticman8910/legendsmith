@@ -424,7 +424,11 @@ An ally spends its action to use one of its own items, even when silenced. A Hea
 
 In The Proving Ground the player can choose one to five enemies and set their focus and weapons independently at the party’s level. The default five remain Fighter, Guard, Scout, Mage and Monk.
 
-The Priest’s existing adjacent support check runs first. Otherwise an enemy healer that cannot defeat a unit this turn heals a reachable teammate below half HP, choosing the lowest fraction of maximum HP. It moves first if needed. Healing and Sanctuary each count as one finished enemy turn.
+The Proving Ground uses [scored enemy turns](ENEMY_AI.md). Damage, downing, statuses, healing, protection and position compete with friendly fire, costs and exposure. Healing earns a point per HP restored even above half HP. The best candidates share a seeded choice band. The level 16 and 19 steps remain player-only.
+
+With seed 22 the default five defeat a waiting party on turns 7, 7, 6, 6, 5 and 5 at levels 1, 5, 10, 20, 30 and 40 respectively. A smaller defensive lineup can hold back indefinitely when advancing costs more in exposure than it earns in position.
+
+Under the original priority rule, the Priest’s adjacent support check runs first. Otherwise an enemy healer that cannot defeat a unit this turn heals a reachable teammate below half HP, choosing the lowest fraction of maximum HP. It moves first if needed. Healing and Sanctuary each count as one finished enemy turn.
 
 - The Acolyte line are the healers. The core heals sit in the Acolyte's starter skill tree.
 - Healing strength is tied to Magic, not Resistance. An Acolyte who trains Magic is the strongest healer.
