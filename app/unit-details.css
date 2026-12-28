@@ -57,3 +57,5 @@
   cursor: pointer;
 }
 .unit-details .lost-kit { color: var(--muted); }
+.enemy-skills { margin-top: 4px; max-height: 8em; overflow-y: auto; overflow-wrap: anywhere; }
+.enemy-skills b { color: var(--gold-hi); }

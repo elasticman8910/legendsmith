@@ -42,7 +42,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
   const role = classes.get(member.unit)!;
   const base = choice && role.weapons;
   const weapon = base && promotionWeapon(base, promoted, choice.weapon);
-  const gains = earned(promoted, level ?? 1, promoted && tree?.steps[promoted.key], choice?.enemy);
+  const gains = earned(promoted, level ?? 1, promoted && tree?.steps[promoted.key]);
   const equipment = loadout(role.equipment, promoted, weapon?.id);
   const grown = statsAtLevel({ ...role, equipment }, level ?? 1, mods, editor?.focus, weapon, gains.stats, promoted?.needs.stats.map(n => n.stat)).stats;
   const mounted = promoted?.mount || (promoted?.hybrid === "beastmaster" && beast?.selected === "horse");
@@ -74,7 +74,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
       </section>
       : <FocusPicker {...editor} preset={role.focus} />)}
     {choice && level && <PromotionPanel id={member.unit} stats={grown} level={level} choice={choice} />}
-    {promoted && level && <ClassTree rule={promoted} statsOnly={choice?.enemy} weapon={weapon} level={level} base={role.stats} editor={tree} />}
+    {promoted && level && <ClassTree rule={promoted} weapon={weapon} level={level} base={role.stats} editor={tree} />}
     {base && weapon && <WeaponPanel weapon={weapon} equipment={equipment} options={[...base, ...(promoted?.weapons ?? [])]}
       hybrid={promoted?.hybrid} equip={choice.equip} />}
     {beast && promoted?.hybrid === "beastmaster" && <BeastChoice level={level!} editor={beast} />}

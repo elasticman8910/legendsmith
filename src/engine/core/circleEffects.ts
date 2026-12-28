@@ -15,7 +15,7 @@ export function circleEffects(user: BattleUnit, targets: BattleUnit[], prayer: b
 }
 
 export function challengedBy(user: BattleUnit) {
-  return user.faction === "enemy" ? user.challenged : undefined;
+  return user.challenged;
 }
 
 export function clearChallenges(state: BattleState): BattleState {

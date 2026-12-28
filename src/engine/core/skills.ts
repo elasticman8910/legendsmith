@@ -16,7 +16,7 @@ import { strikeBonus } from "./hybridStrikes";
 import { canUseAction, leaveIllusion, atIllusion, breakIllusions } from "./ice";
 import { cleanse, purification } from "./purify";
 import { onBoard } from "./resolution";
-import { areaCentres, tilesWithin } from "./area";
+import { areaCentres, tilesWithin, previewArea } from "./area";
 import { pathTargets } from "./spellstrike";
 import { inventory } from "./carriedItems";
 import { itemsById, type Item } from "../../translate/itemRegistry";
@@ -85,7 +85,7 @@ export function skillOptions(state: BattleState, userId: string, skillId: string
   }
   if (skill.effect.type === "hex") return attackOptions(state, userId, skill.range, true)
     .filter(o => o.aimed.faction !== user.faction && o.hit === o.aimed);
-  if (skill.dive) return user.blinded ? [] : state.units.filter(u => u.faction !== user.faction &&
+  if (skill.dive) return user.blinded ? [] : state.units.filter(u => (!user.challenged || u.id === user.challenged) && u.faction !== user.faction &&
     canTarget(user, u) && distance(user, u) <= reach(user, skill.range)).map(hit => ({ aimed: hit, hit }));
   if (skill.effect.type === "sacrifice") return user.hp > Math.ceil(user.maxHp * skill.effect.cost)
     ? [{ aimed: user, hit: user }] : [];
@@ -116,6 +116,14 @@ function supportOptions(state: BattleState, user: BattleUnit, skill: Skill | Ite
   }).map(unit => ({ aimed: unit, hit: unit }));
 }
 
+// Use actual impacts for Challenge. A line may stop short of the Guardian.
+export function damagingAims(state: BattleState, user: BattleUnit, skill: Skill) {
+  const aims = skill.area?.shape === "path" ? pathTargets(state, user, skill) : areaCentres(user, skill, state);
+  if (!user.challenged || skill.effect.type !== "damage") return aims;
+  return aims.filter(tile => previewArea(state, user.id, skill.id, tile) ||
+    (skill.area?.shape === "rush" && previewArea(state, user.id, skill.id, tile, "right")));
+}
+
 export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) {
   if (user.recklessAgain && !skill.reckless) return "Reckless Strike only";
   if (user.blinded && skill.effect.type === "damage" &&
@@ -130,6 +138,8 @@ export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) 
   }
   if (!canUseAction(user, skill) || user.hasActed || user.hasAttacked) return "Already acted";
   if ((skill.effect.type === "sacrifice" || skill.effect.type === "lifeshare") && user.hp <= Math.ceil(user.maxHp * skill.effect.cost)) return "Not enough HP";
+  if (user.challenged && skill.effect.type === "damage" &&
+      !(skill.area ? damagingAims(state, user, skill) : skillOptions(state, user.id, skill.id)).length) return "Challenged";
   if (skill.effect.type === "time_slip" && !supportOptions(state, user, skill).length) return "Nothing to speed up";
   const payment = spellPayment(state, user, skill);
   if (payment && payment.hpAfter <= 0) return "Summoner needs more than " + payment.cost + " HP";

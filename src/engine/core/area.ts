@@ -141,8 +141,12 @@ export function previewArea(state: BattleState, casterId: string, skillId: strin
   if (!user || user.recklessAgain || !canUseAction(user, skill) || !skill?.area || state.outcome || !isInBattle(user) || user.faction !== state.phase ||
       user.channel || user.silencePhases || user.hasActed || user.hasAttacked || Object.hasOwn(user.cooldowns, skillId) ||
       (user.faction === "ally" && user.id !== state.selectedUnitId)) return null;
-  if (challengedBy(user) && skill.effect.type === "damage" &&
-      !areaHits(state, user, skill, centre).some(h => h.hit.id === user.challenged)) return null;
+  if (challengedBy(user) && skill.effect.type === "damage") {
+    // A different shove can let the run reach a Guardian behind the first unit.
+    const hits = skill.area.shape === "rush" ? previewRush(state, user, skill, centre, follow)?.hits
+      : areaHits(state, user, skill, centre);
+    if (!hits?.some(h => h.hit.id === user.challenged)) return null;
+  }
   if (skill.area.shape === "blink") return previewBlink(state, user, skill, centre, landing);
   if (skill.area.shape === "rush") return previewRush(state, user, skill, centre, follow);
   if (skill.area.shape === "whirlwind") {

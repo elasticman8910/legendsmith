@@ -112,7 +112,9 @@ export function actionTap(state: BattleState, focus: ActionFocus, tile: Tile & {
   }
   if (focus.kind === "area") {
     const valid = previewArea(state, user.id, focus.actionId, position);
-    return { state, focus: { ...focus, centre: valid ? position : null, ...(focus.follow && { follow: undefined }), landing: undefined, ask: undefined }, previousTap };
+    const right = !valid && user.challenged && user.skills.some(s => s.id === focus.actionId && s.area?.shape === "rush") &&
+      previewArea(state, user.id, focus.actionId, position, "right");
+    return { state, focus: { ...focus, centre: valid || right ? position : null, follow: right ? "right" : undefined, landing: undefined, ask: undefined }, previousTap };
   }
   const skill = focus.kind === "skill" && user.skills.find(s => s.id === focus.actionId);
   const caster = move ? state.units.find(u => u.id === user.id)! : user;

@@ -185,7 +185,7 @@ Scored boards carry a numeric `enemySeed` and `enemyDraws` cursor. Preserve both
 
 Scored battles also save `formedUp` and `quietPhases`, initially false and zero. During a phase, `enemyCouldAdvance` records whether anyone had a closer destination and `enemyPhaseStart` indexes the first log entry of the phase. These fields let a restored battle finish the phase exactly once.
 
-The scoring registry `data/enemy_ai.json` version 1.1 includes engagement multipliers for zero, one and two or more quiet phases alongside the HP, protection, cost, exposure, countdown, status, setup, position and selection weights. Setup entries use skill IDs and the status rates use battle-unit fields. See [enemy decisions and weights](ENEMY_AI.md).
+The scoring registry `data/enemy_ai.json` version 1.2 adds `status.challenged` (0.2) for each Challenged player unit that could attack a teammate of the Guardian. It includes engagement multipliers for zero, one and two or more quiet phases alongside the HP, protection, cost, exposure, countdown, status, setup, position and selection weights. Setup entries use skill IDs and the status rates use battle-unit fields. See [enemy decisions and weights](ENEMY_AI.md).
 
 ### Enemy lineup in The Proving Ground
 
@@ -244,9 +244,9 @@ The lineup preference’s `promotions` list defaults to empty and includes unsel
 
 The promotion file maps class letters to a single tree in `trees`, shared across origins and variants. The promotion grants its signature skills at 10. Keys `13` and `22` are required stat steps. Optional keys `16` and `19` reference a passive and an active skill respectively. A fixed grant normally has a `stat` or a registry `skill` ID. The Summoner's fixed step 19 instead has `"creature_skills": ["detonate", "frost_nova", "chain_lightning", "bastion"]` in Fire, Ice, Lightning, Earth order. Attach these to the promoted owner's `creatureSkills` for the corresponding creatures and forms only. A choice wraps at least two grants of the appropriate kind in `choose`. Only hybrid stat grants currently use choices. The level 25 row has no grant.
 
-Check promotion eligibility on ordinary growth first. Only promoted units receive grants at or below their level. A fixed stat grant adds 12 sixtieths of the starting class's level-one value. For a hybrid, compare both grants in points (5 HP equals 1 point). If one is below half the other, raise it to half, converting back to HP where appropriate. Keep amounts as whole sixtieths of a stat point, rounding a fractional sixtieth upward. Add both earned amounts to exact growth before rounding or applying battle modifiers. Saves keep stat names so previous choices get the corrected amounts automatically. Keep exact Speed for second hits. Automatic enemy promotion receives stat steps only after level 10. Both the battle and the Prepare sheet omit step 16 and 19 grants for enemies. Player grants use the normal equipment checks.
+Check promotion eligibility on ordinary growth first. Only promoted units receive grants at or below their level. A fixed stat grant adds 12 sixtieths of the starting class's level-one value. For a hybrid, compare both grants in points (5 HP equals 1 point). If one is below half the other, raise it to half, converting back to HP where appropriate. Keep amounts as whole sixtieths of a stat point, rounding a fractional sixtieth upward. Add both earned amounts to exact growth before rounding or applying battle modifiers. Saves keep stat names so previous choices get the corrected amounts automatically. Keep exact Speed for second hits. Automatic enemy promotions are pure. Both sides receive the passive at 16 and skill at 19 and use the normal equipment checks.
 
-Skills 1.40 and promotions 1.15 add three more player-only pairs. The existing faction check excludes both steps from enemy units.
+Skills 1.40 and promotions 1.15 add three more pure-class pairs.
 
 | Passive at 16 | Active at 19 |
 |---|---|

@@ -5,8 +5,9 @@ import { chargeImpact, chargePlan } from "../core/charge";
 import type Phaser from "phaser";
 import type { Skill } from "../../translate/skillRegistry";
 import type { BattleState, BattleUnit, Tile } from "../core/battleState";
-import { areaHits, areaTiles, areaCentres } from "../core/area";
-import { pathPlan, pathTargets, type PathPlan } from "../core/spellstrike";
+import { damagingAims } from "../core/skills";
+import { areaHits, areaTiles } from "../core/area";
+import { pathPlan, type PathPlan } from "../core/spellstrike";
 import type { ActionFocus } from "./battle";
 import { atTile, highlightArea, markTarget, tintTiles } from "./tileArt";
 import { heldByOpponent } from "../core/reachability";
@@ -18,7 +19,7 @@ type Aim = Extract<ActionFocus, { kind: "area" }>;
 export function drawAreaAim(ctx: Context, state: BattleState, user: BattleUnit, skill: Skill, aim: Aim) {
   if (!skill.area) return;
   const path = skill.area.shape === "path";
-  const targets = path ? pathTargets(state, user, skill) : areaCentres(user, skill, state);
+  const targets = damagingAims(state, user, skill);
   tintTiles(ctx, targets, "rgba(255,206,118,.24)");
   if (!aim.centre) return;
   if (skill.area.shape === "rush") {
@@ -48,7 +49,7 @@ export function drawAreaTargets(ctx: Context, pulse: Phaser.GameObjects.Graphics
   user: BattleUnit, skill: Skill, aim: Aim) {
   if (!aim.centre) {
     if (skill.area?.shape === "path" && user.weapon?.id === skill.area.charge_weapon) {
-      for (const tile of pathTargets(state, user, skill)) atTile(ctx, tile, () => markTarget(ctx, false, false, true));
+      for (const tile of damagingAims(state, user, skill)) atTile(ctx, tile, () => markTarget(ctx, false, false, true));
     }
     return;
   }

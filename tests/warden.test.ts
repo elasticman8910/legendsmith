@@ -61,6 +61,8 @@ test.each([true, false])("split each hit separately, Warden falls on first hit =
   Object.assign(get(linked, foe.id), { exactSpeed: 100 });
   if (falls) get(linked, user.id).hp = 16;
   get(linked, ally.id).hp = falls ? 34 : 60;
+  // Isolate the two shares from the Slayer’s low-HP damage bonus.
+  get(linked, foe.id).skills = foe.skills.filter(k => k.id !== "executioner");
   const preview = previewAttack(linked, foe.id, ally.id)!;
   expect(preview).toMatchObject({ damage: 18, secondDamage: falls ? 35 : 18 });
   const result = attackUnitById(linked, foe.id, ally.id);
@@ -166,8 +168,9 @@ test("a hostile area spell can hit both ends, sharing only the ally's hit", () =
   const mage = Object.assign(get(linked, "enemy_mage"), at(5, 3));
   linked.phase = "enemy";
   const p = previewArea(linked, mage.id, "flame_cross", at(5))!;
-  const share = Math.floor((mage.stats.magic - ally.stats.resistance) / 2);
-  const direct = mage.stats.magic - user.stats.resistance;
+  const focused = Math.round((mage.stats.magic - ally.stats.resistance) * 1.2);
+  const share = Math.floor(focused / 2);
+  const direct = Math.round((mage.stats.magic - user.stats.resistance) * 1.2);
   expect(get(p.result, user.id).hp).toBe(user.hp - share - direct);
-  expect(get(p.result, ally.id).hp).toBe(Math.min(ally.hp, ally.hp - (mage.stats.magic - ally.stats.resistance - share) + Math.floor(direct / 2)));
+  expect(get(p.result, ally.id).hp).toBe(Math.min(ally.hp, ally.hp - (focused - share) + Math.floor(direct / 2)));
 });

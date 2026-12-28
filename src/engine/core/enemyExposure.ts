@@ -13,14 +13,14 @@ export function exposure(hp: number, maxHp: number, incoming: number) {
 
 // Many different aims leave identical movement and ordinary attack possibilities.
 // Cache only for this one decision, never across turns or battles.
-export function threats() {
+export function threats(onlyAttacker?: string) {
   const cache = new Map<string, number>();
   return (state: BattleState, target: BattleUnit) => {
     if (target.stealth?.hidden || !isInBattle(target) || state.outcome) return 0;
     const key = [target.id, target.facing, target.hp, target.shield?.fraction, target.fortifyBonus,
       target.sanctuary, target.aegis, target.elementalShield, !!target.channel, state.rubble?.map(t => [t.column,t.row]).join(),
       ...state.units.map(u => [u.column,u.row,u.facing,!!u.shield?.holding,!!u.confronting,u.hp,u.chill,
-        !!u.pinned,!!u.blinded,u.dazzled,!!u.channel,u.stealth?.hidden,!!u.haste,!!u.lifelink].join())].join("|");
+        u.challenged,!!u.pinned,!!u.blinded,u.dazzled,!!u.channel,u.stealth?.hidden,!!u.haste,!!u.lifelink].join())].join("|");
     const cached = cache.get(key);
     if (cached !== undefined) return cached;
     const units = state.units.map(u => u.faction === "enemy" ? u : {
@@ -29,8 +29,9 @@ export function threats() {
     const next = { ...state, units, phase: "ally" as const };
     let total = 0;
     for (const u of units) {
+      if (onlyAttacker && u.id !== onlyAttacker) continue;
       if (u.faction !== "ally" || !isInBattle(u) || u.stealth?.hidden || u.channel || u.blinded ||
-          u.chill === 3 || u.companion?.mountOnly || distance(u, target) > moveLeft(u) + u.stats.range) continue;
+          (u.challenged && u.challenged !== target.id) || u.chill === 3 || u.companion?.mountOnly || distance(u, target) > moveLeft(u) + u.stats.range) continue;
       let best = 0;
       for (const tile of [u, ...movementOptions(next, u.id)]) {
         if (!inAttackRange(u, tile, target) || blockedShot(next, tile, target)) continue;

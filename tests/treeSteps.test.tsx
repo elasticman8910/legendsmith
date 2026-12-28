@@ -1,3 +1,4 @@
+import { UnitDetails } from "../components/UnitDetails";
 import { stepUnits, type Stat } from "../src/engine/core/focus";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test, vi } from "vitest";
@@ -132,10 +133,23 @@ test.each(origins)("%s to %s balances both choices for either variant", (id,hybr
   }
 });
 
-test("the enemy Slayer sheet shows both stat grants without the player's abilities", () => {
+test("the enemy Slayer sheet shows both stat grants and both abilities", () => {
   const rule = selectedPromotion(fighter, [fighter])!;
-  const tree = renderToStaticMarkup(<ClassTree level={30} rule={rule} base={classes.get(fighter)!.stats} statsOnly />);
+  const tree = renderToStaticMarkup(<ClassTree level={30} rule={rule} base={classes.get(fighter)!.stats} />);
   expect(tree.match(/Attack \+3\.8</g)).toHaveLength(2);
   expect(tree).toContain("Sunder");
-  expect(tree).not.toMatch(/Executioner|Whirlwind/);
+  expect(tree).toContain("Executioner");
+  expect(tree).toContain("Whirlwind");
+});
+
+test("inspecting an enemy Guardian lists its passive and Challenge with their descriptions", () => {
+  const team = ["unit_guard", fighter];
+  const state = fieldLineup(base, 4, team, 20, {}, team);
+  const unit = state.units.find(u => u.id === "enemy_guard")!;
+  const sheet = renderToStaticMarkup(<UnitDetails unit={unit} state={state} inspecting />);
+  expect(sheet).toContain("Enemy skills");
+  expect(sheet).toContain("Stalwart");
+  expect(sheet).toContain("second hits against it do half damage");
+  expect(sheet).toContain("Challenge");
+  expect(sheet).toContain("Enemies within 2 squares can attack only you");
 });

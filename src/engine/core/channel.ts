@@ -85,7 +85,7 @@ export function beginChannel(state: BattleState, casterId: string, skillId: stri
   if (prayer) target = { kind: "unit", unitId: user.id };
   const guardian = state.units.find(u => u.id === challengedBy(user));
   if (guardian && skill.effect.type === "damage" &&
-      !areaTiles(centre, skill.area, user).some(t => !distance(t, guardian))) return state;
+      !areaTiles(centre, skill.area, user, undefined, state.units, state.rubble).some(t => !distance(t, guardian))) return state;
   if (!prayer && adjacentAim(skill.area, user.weapon, user.dazzled) && distance(user, centre) !== 1) return state;
   let offset: Tile | undefined;
   if (skill.area.shape === "charged") {

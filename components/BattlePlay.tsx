@@ -281,6 +281,9 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                 confirm={() => { setState(warning.next); setFocus(warning.focus); setWarning(null); }} />
             ) : (
               <>
+                {selected?.challenged && (inspecting || focus?.kind === "attack" ||
+                  (action && selected.skills.some(s => s.id === action.actionId && s.effect.type === "damage"))) &&
+                  <div className="own-hit" role="status">Challenged · Attacks must hit {state.units.find(u => u.id === selected.challenged)?.name ?? "Guardian"}</div>}
                 {dropping ? <div className="attack-preview">Tap a gold square on your route to leave the horse there.</div>
                   : direction && selected ? <ShieldAim hold={hold} unit={selected} facing={direction} /> : ask && area && focus?.kind === "area" ? (
                   <TargetBox state={state} caster={selected!} focus={focus} skill={area} unit={ask} choose={choice => updateAction(confirmAction(state, choice))}

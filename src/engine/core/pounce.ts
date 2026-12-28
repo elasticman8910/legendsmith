@@ -14,7 +14,7 @@ export function leaps(state: BattleState, user: BattleUnit) {
     if (!rubbleAt(state, over) && !state.units.some(u => onBoard(u) && !distance(u, over))) return [];
     const stop = { column: 2 * over.column - user.column, row: 2 * over.row - user.row };
     if (stepAccess(state, user, stop) !== "stop") return [];
-    const targets = state.units.filter(u => u.faction !== user.faction && canTarget(user, u) && distance(stop, u) === 1);
+    const targets = state.units.filter(u => u.faction !== user.faction && (!user.challenged || u.id === user.challenged) && canTarget(user, u) && distance(stop, u) === 1);
     return targets.length ? [{ over, stop, targets }] : [];
   });
 }

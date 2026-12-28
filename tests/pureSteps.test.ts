@@ -4,7 +4,7 @@ import { blinkPlan } from "../src/engine/core/pureStrikes";
 import { neighbors } from "../src/engine/core/reachability";
 import { moveUnit } from "../src/engine/core/movement";
 import { expect, test } from "vitest";
-import { fieldLineup } from "../src/translate/standaloneParty";
+import { enemyFor, fieldLineup } from "../src/translate/standaloneParty";
 import { base } from "./outriderSetup";
 import { get, at, skill } from "./lightningSetup";
 import { attackUnitById, hitResult, previewAttack, struckUnit, skillImpact } from "../src/engine/core/combat";
@@ -15,27 +15,27 @@ function battle(level = 20) {
   return fieldLineup(base, 4, team, level, {}, team);
 }
 
-test.each([15, 16, 18, 19, 20, 30])("Only the player receives pure abilities at %i", level => {
+test.each([15, 16, 18, 19, 20, 30])("Both sides receive pure abilities at %i", level => {
   const s = battle(level);
   const other = ["unit_class_mage", "unit_guard", "unit_acolyte"];
-  const support = fieldLineup(base, 4, other, level, {}, other);
+  const support = fieldLineup(base, 4, other, level, {}, other, {}, { ...enemyFor(base, level), chosen: other });
   expect(get(support,"unit_acolyte").skills.some(k => k.id === "prayer")).toBe(level >= 19);
   expect(get(support,"unit_acolyte").skills.some(k => k.id === "blessing")).toBe(level >= 16);
-  for (const [letters, passive, active] of [["AR", "focus", "hex"], ["GD", "stalwart", "challenge"],
+  for (const [letters, passive, active] of [["PR", "blessing", "prayer"], ["AR", "focus", "hex"], ["GD", "stalwart", "challenge"],
     ["SL", "executioner", "whirlwind"], ["AS", "vanish", "blink_strike"], ["JU", "composure", "bull_rush"]]) {
     const ally = [...s.units, ...support.units].find(u => u.faction === "ally" && u.promotedLetters === letters)!;
-    const foe = s.units.find(u => u.faction === "enemy" && u.promotedLetters === letters)!;
+    const foe = [...s.units, ...support.units].find(u => u.faction === "enemy" && u.promotedLetters === letters)!;
     expect(ally.skills.some(k => k.id === passive)).toBe(level >= 16);
-    expect(foe.skills.some(k => k.id === passive)).toBe(false);
+    expect(foe.skills.some(k => k.id === passive)).toBe(level >= 16);
     expect(ally.skills.some(k => k.id === active)).toBe(level >= 19);
-    expect(foe.skills.some(k => k.id === active)).toBe(false);
+    expect(foe.skills.some(k => k.id === active)).toBe(level >= 19);
     expect(ally.stats).toEqual(foe.stats);
   }
 });
 
 test("Executioner compares HP again before the follow-up and spares allies", () => {
   const s = battle();
-  const slayer = get(s, "fighter"), target = get(s, "enemy_guard");
+  const slayer = get(s, "fighter"), target = get(s, "enemy_monk");
   Object.assign(slayer, { exactSpeed: 50, stats: { ...slayer.stats, attack: target.stats.defense + 20 } });
   Object.assign(target, { hp: 50, maxHp: 100 });
   expect(hitResult(slayer, target, true)).toMatchObject({ damage: 20, secondDamage: 25 });
@@ -69,7 +69,7 @@ function arrange(id = "fighter", weapon = "axe") {
   s.phase = "ally";
   s.selectedUnitId = id;
   s.units.forEach((u, i) => Object.assign(u, at(i, 9)));
-  const user = get(s, id), foe = get(s, "enemy_guard"), ally = get(s, id === "fighter" ? "scout" : "fighter");
+  const user = get(s, id), foe = get(s, "enemy_scout"), ally = get(s, id === "fighter" ? "scout" : "fighter");
   Object.assign(user, at(4));
   Object.assign(foe, at(5), { hp: 200, maxHp: 200, facing: "left" });
   user.stats = { ...user.stats, attack: foe.stats.defense + 40 };
@@ -236,6 +236,7 @@ test("A paid HP cost leaves Composure available, capped at maximum", () => {
 test.each([[1,0],[-1,0],[0,1],[0,-1]])("Bull Rush along %i,%i shoves left or right then finishes", (dx, dy) => {
   const { s, user, ally, foe } = arrange("unit_monk");
   const finish = get(s, "enemy_fighter");
+  Object.assign(get(s, "enemy_guard"), at(0, 0)); // Keep the landing square free.
   const tile = (n: number, side = 0) => at(4 + dx*n + dy*side, 5 + dy*n - dx*side);
   for (const [i, u] of [ally, foe, finish].entries()) {
     Object.assign(u, tile(i + 1));

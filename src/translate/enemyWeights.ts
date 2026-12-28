@@ -3,11 +3,11 @@ import data from "../../data/enemy_ai.json";
 
 const n = z.number().nonnegative();
 export const enemyWeights = z.strictObject({
-  schema_version: z.literal("1.1"),
+  schema_version: z.literal("1.2"),
   damage: n, down: n, friendlyDamage: n, friendlyDown: n,
   status: z.strictObject({
     interrupt: n, silencePhases: n, pinned: n, sunderedUntil: n,
-    hexedUntil: n, chill: n, dazzled: n, blinded: n, bleed: n, other: n,
+    hexedUntil: n, challenged: n, chill: n, dazzled: n, blinded: n, bleed: n, other: n,
   }),
   heal: n, revive: n, protection: n, cost: n, exposure: n, lethal: n, countdown: n,
   setup: z.record(z.string(), n),

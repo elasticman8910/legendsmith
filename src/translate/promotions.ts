@@ -135,8 +135,7 @@ export function promoteUnit(unit: BattleUnit, chosen: string[], choices: WeaponC
   const entry = units.get(unit.rosterRef)!;
   const base = entry.weapons;
   const weapon = base && promotionWeapon(base, rule, choices[unit.rosterRef]);
-  // Enemy promotions retain both stat steps, but never learn the 16 or 19 abilities.
-  const gains = earned(rule, unit.level, steps?.[rule.key], unit.faction === "enemy");
+  const gains = earned(rule, unit.level, steps?.[rule.key]);
   const equipment = loadout(entry.equipment, rule, weapon?.id);
   const mastered = gains.skills.some(s => s.effect.type === "rune_mastery");
   const { stats, exactSpeed } = statsAtLevel({ ...entry, equipment }, unit.level, unit.statMods, focus, weapon, gains.stats, rule.needs.stats.map(n => n.stat));
