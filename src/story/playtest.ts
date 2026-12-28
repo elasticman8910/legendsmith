@@ -100,6 +100,39 @@ export function resumePaste(story: Story, previousEnds: string[], openEnds: stri
   return { save: next, restarted: false };
 }
 
+export function cleanAction(text: string) {
+  return text.replace(/\s+/g, " ").trim().slice(0, 200).trimEnd();
+}
+
+const prompt = z.object({
+  type: z.literal("choices"),
+  choices: z.array(z.object({ id: z.string(), text: z.string(), goto: z.string() })),
+});
+
+export function appendAction(raw: unknown, sceneId: string, input: string) {
+  const text = cleanAction(input);
+  const story = source.safeParse(raw).data;
+  if (!text || story?.id !== "playtest") return null;
+  const scene = story.scenes.find(s => s.id === sceneId);
+  const next = prompt.safeParse(scene?.next).data;
+  if (!scene || !next || next.choices.length < 2 || next.choices.length >= 4) return null;
+
+  // A destination already waiting for a pack also owns its scene id.
+  const used = new Set<string>();
+  for (const item of story.scenes) {
+    used.add(item.id);
+    for (const id of destinations(item.next)) used.add(id.trim());
+    for (const choice of prompt.safeParse(item.next).data?.choices ?? []) used.add(choice.id.trim());
+  }
+  const prefix = "own_" + sceneId + "_";
+  let number = 1;
+  while (used.has(prefix + number)) number++;
+  const id = prefix + number;
+  next.choices.push({ id, text, goto: id });
+  scene.next = next;
+  return { story, id };
+}
+
 function arrival(story: Story, save: SavedStory) {
   const record = save.battles.at(-1);
   const fight = story.scenes.find(scene => scene.id === record?.scene_id)?.next;
@@ -120,7 +153,10 @@ function arrival(story: Story, save: SavedStory) {
   if (pick && prompt?.type === "choices") {
     const choice = prompt.choices.find(option => option.id === pick.choice_id);
     if (choice?.goto === save.scene_id) {
-      return { type: "choice", scene: pick.scene_id, choice_id: choice.id, text: choice.text };
+      return {
+        type: "choice", scene: pick.scene_id, choice_id: choice.id, text: choice.text,
+        ...(choice.id.startsWith("own_") && { typed: true }),
+      };
     }
   }
   return { type: "jump" };
@@ -128,6 +164,10 @@ function arrival(story: Story, save: SavedStory) {
 
 export function turnText(story: Story, save: SavedStory, openEnds: string[]) {
   const names = new Map(story.characters.map(c => [c.id, c.name]));
+  const labels = new Map<string, string>();
+  for (const { next } of story.scenes) {
+    if (next.type === "choices") for (const choice of next.choices) labels.set(choice.id, choice.text);
+  }
   const turn = {
     waiting_for: save.scene_id,
     arrived_by: arrival(story, save),
@@ -143,6 +183,9 @@ export function turnText(story: Story, save: SavedStory, openEnds: string[]) {
       })),
       ...save.recaps.filter(r => r.locked).map(({ chapter, title, text }) => ({ chapter, title, text })),
     ],
+    choices: save.choices.map(({ scene_id, choice_id }) => ({
+      scene: scene_id, choice_id, text: labels.get(choice_id), typed: choice_id.startsWith("own_"),
+    })),
     open_ends: openEnds,
   };
   return "LEGENDSMITH TURN v1\n" + JSON.stringify(turn, null, 2);

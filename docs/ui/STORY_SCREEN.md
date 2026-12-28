@@ -32,11 +32,13 @@ Begin battle opens the battle within the story. During a fight, Menu → Leave b
 Battle ahead and the fight use story character names for cast allies. The player appears as “You”, with wording such as “Lose: you are defeated” and “You use Second Wind on yourself”. Keep long names on one line with an ellipsis. Preserve the grid and action row at both phone sizes. Standalone fights use roster names.
 
 ## Writing your own action
-Planned for the AI storyteller, not built yet. Handwritten stories offer fixed choices only.
-- Tab B: when a scene allows it, a "Write your own..." row appears under the choices, with a dashed outline.
+Built for the playtest story only while TEST_TOOLS is on. A storyteller in chat
+answers the player's action. Handwritten stories offer fixed choices only.
+- Tab B: when the playtest scene shows two or three choices, a "Write your own..." row appears under the choices, with a dashed outline.
 - Tab C: tapping it replaces the choices with a text box, a character counter with a 200-character limit, a "Choices" button that returns to the choices, and a gold "Send" button.
 - A scene that allows free typing offers at most three fixed choices.
-- What the player writes is checked against the content rules in docs/DESIGN.md before the storyteller sees it, and each written action is a story turn that costs credits.
+- Choices keeps the draft. Enter adds a line break. Only Send submits. Keep Send disabled for blank text.
+- Content checks and credits will arrive with the AI storyteller. At that point the game will check typed words against docs/DESIGN.md before sending them, and each written action will cost a story turn in credits.
 
 ## Rules that always hold
 - At 320 by 568 the header, scene panel, dialogue box and all choices are visible without scrolling. It must also look right at 390 by 844.

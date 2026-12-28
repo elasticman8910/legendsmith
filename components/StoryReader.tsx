@@ -4,6 +4,7 @@ import { useContext } from "react";
 import { OpenEnds } from "./playtest/PlaytestSession";
 import SkipBattle from "./playtest/SkipBattle";
 import { TEST_TOOLS } from "../src/story/testTools";
+import OwnAction from "./playtest/OwnAction";
 import OpenEnd from "./playtest/OpenEnd";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -41,6 +42,12 @@ export default function StoryReader() {
   const choices = visibleChoices(story, progress);
   const end = waiting ? null : ending(story, progress);
   const recap = endingRecap(story, progress);
+  const canWrite = TEST_TOOLS && story.id === "playtest" && (choices.length === 2 || choices.length === 3);
+  const buttons = choices.map(choice => (
+    <button key={choice.id} onClick={() => update(choose(story, progress, choice.id, now()))}>
+      {choice.text}
+    </button>
+  ));
 
   return (
     <main className="reader">
@@ -75,15 +82,8 @@ export default function StoryReader() {
           </button>
         )}
         {line && <LinePin />}
-        {choices.length > 0 && (
-          <div className="actions choices">
-            {choices.map(choice => (
-              <button key={choice.id} onClick={() => update(choose(story, progress, choice.id, now()))}>
-                {choice.text}
-              </button>
-            ))}
-          </div>
-        )}
+        {canWrite ? <OwnAction key={scene.id}>{buttons}</OwnAction> :
+          choices.length > 0 && <div className="actions choices">{buttons}</div>}
         {battle?.initialState && (
           <section className="fight" aria-label="Battle ahead">
             <div className="kicker">

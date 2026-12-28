@@ -217,3 +217,20 @@ uses the same version checks, migrations and route checks as normal save loading
 A successful jump or restore replaces playtest progress and forgets the separate
 playtest battle result. Cancellation, invalid input and unreachable destinations
 leave progress and the remembered result alone.
+
+In playtest choice scenes with two or three options, a typed action appends one
+ordinary choice to the raw source. Collapse each run of whitespace to one space,
+trim and limit the text to 200 characters. Reject blank actions, non-choice scenes
+and full choice lists. Use `own_<scene id>_<number>` for both id and goto. Start at
+1 and take the first number free across choice ids, scene ids and open ends.
+The new destination becomes an open end. No placeholder goes into storage.
+
+Check the updated source through the playtest route before writing anything.
+On failure keep the draft and previous story and save. On success write the raw
+story, choose the new option on the checked story and write the normal save before
+replacing the session story. The usual pack and scene entry rules apply.
+
+Every `LEGENDSMITH TURN v1` includes `choices` in save order. Each entry has
+`scene`, `choice_id`, the current story's `text` and a boolean `typed` that is
+true for ids beginning with `own_`. For a typed choice arrival also include
+`typed: true` in `arrived_by`. Other arrivals keep their existing fields.

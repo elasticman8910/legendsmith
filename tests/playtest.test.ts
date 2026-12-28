@@ -131,6 +131,8 @@ test("choice turns include only locked writing, with the exact envelope", () => 
     waiting_for: "tower", arrived_by: { type: "choice", scene: "boat", choice_id: "row", text: "Row to the tower." },
     chapter: "Chapter 1",
     party: [{ character: "char_player", name: "You", unit: "unit_hero_swordsman", protagonist: true }],
-    bag: [], pins: [], player_notes: [{ chapter: 1, title: "Mine", text: "Ring again" }], open_ends: openEnds,
+    bag: [], pins: [], player_notes: [{ chapter: 1, title: "Mine", text: "Ring again" }],
+    choices: [{ scene: "boat", choice_id: "row", text: "Row to the tower.", typed: false }],
+    open_ends: openEnds,
   }, null, 2));
 });
