@@ -6,6 +6,8 @@ import { StorySession } from "../StorySession";
 import TestTools from "./TestTools";
 import { restore, type State } from "./session";
 
+type Replacement = { raw: string; checked: NonNullable<State["checked"]> };
+export const ReplacePlaytest = createContext<((next: Replacement) => void) | null>(null);
 export const OpenEnds = createContext<string[] | null>(null);
 
 export default function PlaytestSession({ children }: { children: React.ReactNode }) {
@@ -23,7 +25,9 @@ export default function PlaytestSession({ children }: { children: React.ReactNod
   const { story, battles, openEnds } = state.checked;
   return (
     <OpenEnds.Provider value={openEnds}>
-      <StorySession story={story} battles={battles}>{children}</StorySession>
+      <ReplacePlaytest.Provider value={setState}>
+        <StorySession story={story} battles={battles}>{children}</StorySession>
+      </ReplacePlaytest.Provider>
     </OpenEnds.Provider>
   );
 }

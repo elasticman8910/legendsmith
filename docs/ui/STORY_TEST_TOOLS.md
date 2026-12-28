@@ -78,3 +78,22 @@ unchanged. Use the same dashed teal controls and TEST tags as the reader.
   Copy battle result is unavailable.
 - Start over and Clear all in Test tools forget the last result only when it
   belongs to the playtest story.
+
+## Write your own action
+
+Only the playtest reader with TEST_TOOLS on offers “Write your own...” under two
+or three choices. Use the regular reader colors and pen icon from the story mockup.
+The dashed row is as tall as a choice. Four choices fill every slot and hide the row.
+
+Tapping the row replaces the choices with a three-line, scrollable 16px text box,
+an “N / 200” counter, Choices and a gold Send button. Choices keeps the draft.
+Enter adds a newline. Disable Send for blank input and disable the editor and both
+buttons during the check. If the check fails, keep the words and show
+“Could not send. Try again.” Leave the stored story and progress alone.
+
+Send collapses whitespace and adds the words as a regular choice. Its id and
+destination are the first free `own_<scene id>_<number>` starting at 1. Check the
+story, store its source, then choose that option and save progress before refreshing
+the session. Show the player's words above Waiting for the storyteller. Copy my turn
+lists all choices in order and marks typed actions. Paste the storyteller's reply
+in Test tools to fill that open end. Typed choices remain available on later visits.
