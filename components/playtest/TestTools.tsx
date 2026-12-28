@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { loadMessage, pasteStory, resumePaste } from "../../src/story/playtest";
+import { jumpToScene, saveText } from "../../src/story/playtestJump";
+import type { SavedStory } from "../../src/story/schema";
 import { startStory } from "../../src/story/reader";
 import {
-  clearStory, loadStory, removePlaytestBattle, removePlaytestStory, saveStory, writePlaytestStory,
+  checkStorySave, clearStory, loadStory, removePlaytestBattle, removePlaytestStory, saveStory, writePlaytestStory,
 } from "../../src/story/storage";
 import { check, type State } from "./session";
 import Copy from "./Copy";
+import LoadSave from "./LoadSave";
 
 export default function TestTools({ state, update }: { state: State; update: (state: State) => void }) {
   const { raw, checked } = state;
@@ -18,6 +21,18 @@ export default function TestTools({ state, update }: { state: State; update: (st
   const [hint, setHint] = useState("");
   const [result, setResult] = useState("");
   const [errors, setErrors] = useState(state.errors);
+  const scene = useRef<HTMLSelectElement>(null);
+  const [saved, setSaved] = useState<SavedStory | null>(null);
+  const [loadingSave, setLoadingSave] = useState(false);
+  const [notice, setNotice] = useState<{ kind: "jump" | "error" | "load"; text: string }>();
+
+  useEffect(() => {
+    let active = true;
+    setNotice(undefined);
+    setSaved(null);
+    if (checked) loadStory(checked.story).then(save => { if (active) setSaved(save); });
+    return () => { active = false; };
+  }, [checked]);
 
   useEffect(() => {
     if (path !== "/story/playtest/tools") router.replace("/story/playtest/tools");
@@ -70,10 +85,42 @@ export default function TestTools({ state, update }: { state: State; update: (st
     }
   }
 
+  async function replaceSave(save: SavedStory) {
+    if (!checked) return false;
+    // Normal storage writes tolerate a full or blocked browser. Verify before reporting success.
+    const valid = checkStorySave(checked.story, save);
+    if (!valid) return false;
+    await saveStory(valid);
+    const stored = await loadStory(checked.story);
+    if (!stored || JSON.stringify(stored) !== JSON.stringify(valid)) return false;
+    removePlaytestBattle();
+    setSaved(stored);
+    setNotice(undefined);
+    return true;
+  }
+
+  async function jump() {
+    const id = scene.current?.value;
+    if (!checked || !id) return;
+    if (!confirm(`Jump to ${id}? This replaces your current place and notes. Copy your save first if you want it back.`)) return;
+    const save = jumpToScene(checked.story, id, new Date().toISOString());
+    if (!save) setNotice({ kind: "error", text: `No playable route reaches ${id}.` });
+    else if (await replaceSave(save)) setNotice({ kind: "jump", text: `Jumped to ${id}.` });
+    else setNotice({ kind: "error", text: "Cannot save your place in this browser." });
+  }
+
+  async function loadSave(save: SavedStory) {
+    if (!await replaceSave(save)) return false;
+    setNotice({ kind: "load", text: "Save loaded." });
+    return true;
+  }
+
   async function restart() {
     if (!checked || !confirm("Start over and erase your saved progress and all your notes?")) return;
-    removePlaytestBattle();
-    await saveStory(startStory(checked.story, new Date().toISOString()));
+    if (!await replaceSave(startStory(checked.story, new Date().toISOString()))) {
+      setErrors(["Cannot save your place in this browser."]);
+      return;
+    }
     setErrors(undefined);
     setResult("Started over.");
   }
@@ -122,6 +169,30 @@ export default function TestTools({ state, update }: { state: State; update: (st
           <button className="primary" disabled={!checked || busy}
             onClick={() => router.push("/story/playtest")}>Play from where I was</button>
         </div>
+        <section className="test-panel">
+          <h2><label htmlFor="jump-scene">Jump to a scene</label></h2>
+          <select className="test-control" id="jump-scene" ref={scene} disabled={!checked || busy}>
+            {checked?.story.scenes.map(({ id, chapter }) => (
+              <option key={id} value={id}>{id} — {chapter}{checked.openEnds.includes(id) ? " (open end)" : ""}</option>
+            ))}
+          </select>
+          <button className="test-control" onClick={jump} disabled={!checked || busy}>Jump</button>
+          {notice?.kind === "jump" && <p role="status" className="test-success">{notice.text}</p>}
+          {notice?.kind === "error" && <p role="alert">{notice.text}</p>}
+        </section>
+        <section className="test-panel">
+          <h2>Save as text</h2>
+          <div className="test-row">
+            {saved && checked && !busy ? <Copy key={saved.updated_at} label="Copy save" text={saveText(saved)} /> :
+              <button className="test-control" disabled>Copy save</button>}
+            <button className="test-control" disabled={!checked || busy} onClick={() => setLoadingSave(true)}>
+              Load save
+            </button>
+          </div>
+          {notice?.kind === "load" && <p role="status" className="test-success">{notice.text}</p>}
+          {loadingSave && checked &&
+            <LoadSave story={checked.story} close={() => setLoadingSave(false)} replace={loadSave} />}
+        </section>
         <section className="test-panel">
           <h2>Playtest story</h2>
           {raw ? <Copy label="Copy whole story" text={raw} /> :

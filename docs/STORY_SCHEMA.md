@@ -203,3 +203,17 @@ and only the fields from scene through fallen. Skips use the ordinary continuati
 with the default lineup, standing or dead fates and no inventory update.
 For a battle arrival, include `arrived_by.result` in the turn only when both story
 id and count match. Neither the save nor the battle summary gains fields.
+
+Jump to a scene starts fresh and searches breadth-first, keeping the first arrival
+at each scene. Read lines and follow jumps and choices in their usual order. At a
+battle try a five-turn win with nobody fallen, then a win with each default fighter
+fallen individually. Repeat for a loss. Ignore refused skips. Use the first route
+to the target only if its save passes `fitsStory`. This includes all normal scene
+entry effects and leaves the reader at line zero, even at an open end.
+
+Copy save writes `LEGENDSMITH SAVE v1`, a newline and the playtest save as two-space
+JSON. Load save reads from the first opening brace to the last closing brace and
+uses the same version checks, migrations and route checks as normal save loading.
+A successful jump or restore replaces playtest progress and forgets the separate
+playtest battle result. Cancellation, invalid input and unreachable destinations
+leave progress and the remembered result alone.

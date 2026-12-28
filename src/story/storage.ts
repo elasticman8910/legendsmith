@@ -15,8 +15,15 @@ function key(id: string) {
 export async function loadStory(story: Story): Promise<SavedStory | null> {
   try {
     const raw = localStorage.getItem(key(story.id));
-    if (!raw) return null;
-    const result = saveSchema.safeParse(JSON.parse(raw));
+    return raw ? checkStorySave(story, JSON.parse(raw)) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function checkStorySave(story: Story, value: unknown): SavedStory | null {
+  try {
+    const result = saveSchema.safeParse(value);
     if (!result.success) return null;
     const data = result.data;
     if (data.schema_version === "1.6") return fitsStory(story, data) ? data : null;

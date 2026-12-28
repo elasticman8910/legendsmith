@@ -307,3 +307,5 @@ textarea.test-control {
 }
 .battle-copy .test-tag { place-self: end center; margin-bottom: 4px; pointer-events: none; }
 .actions:has(> button + button + .battle-copy) { grid-template-columns: 1fr 1fr 1.35fr; }
+select.test-control { display: block; width: 100%; font-size: 16px; color-scheme: dark; }
+select.test-control option { background: var(--panel); }
