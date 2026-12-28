@@ -1,3 +1,5 @@
+import { readPlaytestBattle } from "./storage";
+import { TEST_TOOLS } from "./testTools";
 import { z } from "zod";
 import { currentScene, enterStoryScene, fitsStory, startStory } from "./reader";
 import type { SavedStory, Story } from "./schema";
@@ -107,7 +109,10 @@ function arrival(story: Story, save: SavedStory) {
     const target = typeof route === "string" ? route :
       route.find(entry => !entry.if_fallen || fallen.includes(entry.if_fallen))?.goto;
     if (target === save.scene_id) {
-      return { type: "battle", scene: record.scene_id, battle: fight.battle, outcome, turns, fallen, lineup };
+      const remembered = TEST_TOOLS ? readPlaytestBattle() : null;
+      const result = remembered?.story_id === save.story_id && remembered.count === save.battles.length
+        ? remembered.result : undefined;
+      return { type: "battle", scene: record.scene_id, battle: fight.battle, outcome, turns, fallen, lineup, result };
     }
   }
   const pick = save.choices.at(-1);
@@ -141,4 +146,10 @@ export function turnText(story: Story, save: SavedStory, openEnds: string[]) {
     open_ends: openEnds,
   };
   return "LEGENDSMITH TURN v1\n" + JSON.stringify(turn, null, 2);
+}
+
+export function loadMessage(added: number, replaced: number, ends: number) {
+  const scenes = added === 1 ? "scene" : "scenes";
+  const destinations = ends === 1 ? "open end" : "open ends";
+  return `Loaded. ${added} ${scenes} added, ${replaced} replaced. ${ends} ${destinations}.`;
 }

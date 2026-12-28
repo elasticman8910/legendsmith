@@ -5,6 +5,10 @@ import { useEffect, useState } from "react";
 import FormationScreen from "../../../../components/FormationScreen";
 import { useStory } from "../../../../components/StorySession";
 import type { BattleSummary } from "../../../../src/translate/battleSummary";
+import Copy from "../../../../components/playtest/Copy";
+import { battleResult, battleText } from "../../../../src/story/playtestBattle";
+import { writePlaytestBattle } from "../../../../src/story/storage";
+import { TEST_TOOLS } from "../../../../src/story/testTools";
 import Prepare from "../../../../components/Prepare";
 import { fieldParty } from "../../../../src/story/lineupBattle";
 import { continueStory, pendingBattle, startStoryFight } from "../../../../src/story/reader";
@@ -25,8 +29,13 @@ export default function StoryBattle() {
   }
   const base = battle.initialState!;
   const initial = lineup ? fieldParty(story, instruction, base, progress.party, lineup) : base;
+  const result = (summary: BattleSummary) =>
+    battleResult(progress, instruction, battle.title, initial, lineup, summary);
+
   function proceed(summary: BattleSummary) {
-    update(continueStory(story, progress, summary, new Date().toISOString(), lineup ?? undefined));
+    const next = continueStory(story, progress, summary, new Date().toISOString(), lineup ?? undefined);
+    if (TEST_TOOLS && next.battles.length > progress.battles.length) writePlaytestBattle(next, result(summary));
+    update(next);
     setStarted(false);
     router.replace(reader);
   }
@@ -41,6 +50,10 @@ export default function StoryBattle() {
           <button className={summary.outcome === "victory" ? "primary" : ""} onClick={() => proceed(summary)}>
             Continue story
           </button>
+          {TEST_TOOLS && <div className="battle-copy">
+            <Copy label="Copy battle result" text={battleText(result(summary))} />
+            <span className="test-tag">TEST</span>
+          </div>}
         </>
       )}
     />

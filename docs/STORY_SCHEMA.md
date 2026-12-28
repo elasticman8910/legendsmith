@@ -186,3 +186,20 @@ Copy my turn writes `LEGENDSMITH TURN v1`, a newline and two-space JSON. Include
 flags, `bag`, newest-first `pins`, `player_notes` (locked notes followed by locked recaps)
 and `open_ends`. Prefer the last battle when its first matching outcome exit leads here,
 then the last choice when its destination matches, otherwise report a jump.
+
+With TEST_TOOLS on, Copy battle result writes `LEGENDSMITH BATTLE v1`, a newline
+and two-space JSON. The object contains `scene`, `battle`, `title`, `defeat_rule`,
+`outcome`, `turns`, `lineup` (character ids, excluding guests), `fallen`, `units`,
+`key_events`, `items_used` and `items_left`. Missing item lists become empty arrays.
+Each summary unit contributes its id and fate. Include its display name and side
+when visible in the fielded state. Keep event order, tag, unit_id and detail,
+adding the same name when available. Hidden ambush enemies have no name or side
+in this export and their events have no name.
+
+Continue story in any story writes one separate browser entry at
+`legendsmith:playtest:battle` with `story_id`, the resulting battle record `count`
+and `result`. A real result uses the object above. A skip stores `skipped: true`
+and only the fields from scene through fallen. Skips use the ordinary continuation
+with the default lineup, standing or dead fates and no inventory update.
+For a battle arrival, include `arrived_by.result` in the turn only when both story
+id and count match. Neither the save nor the battle summary gains fields.

@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { pasteStory, resumePaste } from "../../src/story/playtest";
+import { loadMessage, pasteStory, resumePaste } from "../../src/story/playtest";
 import { startStory } from "../../src/story/reader";
-import { clearStory, loadStory, removePlaytestStory, saveStory, writePlaytestStory } from "../../src/story/storage";
+import {
+  clearStory, loadStory, removePlaytestBattle, removePlaytestStory, saveStory, writePlaytestStory,
+} from "../../src/story/storage";
 import { check, type State } from "./session";
 import Copy from "./Copy";
 
@@ -58,7 +60,7 @@ export default function TestTools({ state, update }: { state: State; update: (st
       update({ raw: json, checked: next });
       setResult(resume?.restarted
         ? "Loaded, but your saved place no longer fits. The story will start from the beginning."
-        : "Loaded. " + added + " scenes added, " + replaced + " replaced. " + next.openEnds.length + " open ends.");
+        : loadMessage(added, replaced, next.openEnds.length));
       setText("");
     } catch (error) {
       setErrors([error instanceof Error && !(error instanceof DOMException)
@@ -70,6 +72,7 @@ export default function TestTools({ state, update }: { state: State; update: (st
 
   async function restart() {
     if (!checked || !confirm("Start over and erase your saved progress and all your notes?")) return;
+    removePlaytestBattle();
     await saveStory(startStory(checked.story, new Date().toISOString()));
     setErrors(undefined);
     setResult("Started over.");
@@ -81,6 +84,7 @@ export default function TestTools({ state, update }: { state: State; update: (st
       setErrors(["Cannot remove the story from this browser."]);
       return;
     }
+    removePlaytestBattle();
     await clearStory("playtest");
     update({ raw: null });
     setErrors(undefined);

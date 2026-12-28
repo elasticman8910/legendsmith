@@ -2,6 +2,8 @@
 
 import { useContext } from "react";
 import { OpenEnds } from "./playtest/PlaytestSession";
+import SkipBattle from "./playtest/SkipBattle";
+import { TEST_TOOLS } from "../src/story/testTools";
 import OpenEnd from "./playtest/OpenEnd";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -98,6 +100,7 @@ export default function StoryReader() {
             <div className="actions">
               <button className="primary" onClick={beginBattle}>Begin battle</button>
             </div>
+            {TEST_TOOLS && <SkipBattle key={scene.id} />}
           </section>
         )}
         {end && (

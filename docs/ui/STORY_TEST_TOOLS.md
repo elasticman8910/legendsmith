@@ -12,7 +12,7 @@ on all playtest pages and makes the check return 404.
    TEST tag on the right. The tag has no action. Only the body below scrolls.
 3. “Paste from the storyteller” labels a five-line box with its own scrolling.
    Paste fills it or says “Press and hold in the box to paste.” Load it checks the
-   text. Show “Loaded. N scenes added, N replaced. N open ends.” in green.
+   text. Show “Loaded. N scenes added, N replaced. N open ends.” in green. Use “1 scene added” and “1 open end” for one.
    For a reset say “Loaded, but your saved place no longer fits. The story will start
    from the beginning.” In red show “Not loaded. Nothing was changed.” with the
    errors and “Copy errors for the storyteller” below. Copy errors as plain text.
@@ -36,3 +36,25 @@ Use a 1.5px dashed teal (#6fd6c8) border, teal text and faint teal fill for test
 Keep controls at least 44px tall, type at least 12px and inputs at 16px at both 320 × 568
 and 390 × 844. After any copy show “Copied” for about two seconds. If refused, show
 the text in a selectable box.
+
+## Story battles
+
+With TEST_TOOLS on, these controls appear in every story. Standalone battles stay
+unchanged. Use the same dashed teal controls and TEST tags as the reader.
+
+- Below Begin battle, Skip battle opens a bottom sheet with a dashed teal top edge.
+  Tag the button and the “Skip this battle” heading. Outcome starts on Won, with
+  Lost beside it. Who fell lists the default lineup by story name, including You,
+  or the cast for an older story. Start with every box clear. Turns starts at 5.
+  Minus and plus stop at 1 and 99.
+- Only Who fell can scroll. Four rows fit at 320 × 568. Cancel closes without saving.
+  Disable Continue story and show “The protagonist cannot die in this battle.”
+  if the chosen falls would remove the protagonist. Otherwise Continue story uses
+  the usual battle exits, history and party changes and keeps the bag.
+- Beside the real result actions, show Copy battle result with a TEST tag.
+  Copying leaves the result on screen and records nothing. Use the same Copied
+  message and manual fallback as Copy my turn. A key character’s death under
+  Downed or Death can cause game over. There are no result buttons there, so
+  Copy battle result is unavailable.
+- Start over and Clear all in Test tools forget the last result only when it
+  belongs to the playtest story.
