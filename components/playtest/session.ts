@@ -1,5 +1,6 @@
 import type { Story } from "../../src/story/schema";
 import type { ScreenBattle } from "../screenBattle";
+
 export const storyKey = "legendsmith:playtest:story";
 
 type Checked = {
@@ -36,4 +37,3 @@ export async function restore(): Promise<State> {
     return { raw, errors: ["Could not read the saved playtest story."] };
   }
 }
-

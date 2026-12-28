@@ -93,7 +93,8 @@ export function resumePaste(story: Story, previousEnds: string[], openEnds: stri
   const filled = previousEnds.includes(save.scene_id) && !openEnds.includes(save.scene_id)
     && story.scenes.some(scene => scene.id === save.scene_id);
   const next = filled ? enterStoryScene(story, { ...save, line_index: 0, updated_at: now }) : save;
-  if (!fitsStory(story, next)) return { save: startStory(story, now), restarted: true };
+  const pastEnd = openEnds.includes(next.scene_id) && (next.finished || next.line_index !== 0);
+  if (pastEnd || !fitsStory(story, next)) return { save: startStory(story, now), restarted: true };
   return { save: next, restarted: false };
 }
 

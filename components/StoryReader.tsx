@@ -34,9 +34,10 @@ export default function StoryReader() {
   const ends = useContext(OpenEnds);
   const scene = currentScene(story, progress);
   const history = earlierLines(story, progress);
-  const line = currentLine(story, progress);
+  const waiting = ends?.includes(scene.id);
+  const line = waiting ? null : currentLine(story, progress);
   const choices = visibleChoices(story, progress);
-  const end = ending(story, progress);
+  const end = waiting ? null : ending(story, progress);
   const recap = endingRecap(story, progress);
 
   return (
@@ -61,7 +62,7 @@ export default function StoryReader() {
         </div>
       </section>
       <section className="story-controls" aria-live="polite">
-        {ends?.includes(scene.id) ? <OpenEnd ends={ends} /> : <>
+        {waiting && ends && <OpenEnd ends={ends} />}
         {line && (
           <button className="dialogue" disabled={choices.length > 0}
             onClick={() => update(advance(story, progress, now()))}>
@@ -113,7 +114,6 @@ export default function StoryReader() {
             </div>
           </div>
         )}
-        </>}
       </section>
     </main>
   );
