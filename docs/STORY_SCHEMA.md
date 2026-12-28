@@ -159,3 +159,30 @@ The reader gives a 1.0 save an empty battle list. Versions 1.0 and 1.1 receive s
 ```
 
 An unreadable save, an unsupported version or a route or position that no longer matches the story starts a fresh reading.
+
+## Playtest story (test tools)
+
+The catalog reserves `playtest`. With `TEST_TOOLS` on, the browser keeps one raw story at
+`legendsmith:playtest:story` and its ordinary save at `legendsmith:story:playtest`.
+Read from the first opening brace to the last closing brace. A whole story replaces the
+source and takes the reserved id. A pack contains only `scenes`, `characters` or both.
+Replace matching ids in place and append new entries in pack order. A pack needs an
+existing story. Check the complete result before changing either document.
+
+POST `{ "story": … }` to `/api/playtest` (300 KB maximum). For each missing choice,
+jump or battle destination, including conditional exits, append one temporary ending
+with the first referring scene's chapter and place. Its narration is “The story is not
+written past this point yet.” and its ending is “Waiting for the storyteller.”
+Run the regular story validator and prepare all battle screens. Return the checked
+story, battles and ordered `openEnds` separately. Errors leave both documents intact.
+Only the browser keeps the source. Temporary scenes never enter it.
+
+Wait at line zero. When a paste fills the current end, run ordinary scene entry once,
+including remember instructions and automatic pins, before checking save compatibility.
+Restart an incompatible save. Keep other progress unchanged.
+
+Copy my turn writes `LEGENDSMITH TURN v1`, a newline and two-space JSON. Include
+`waiting_for`, `arrived_by`, `chapter`, the ordered `party` with names and protagonist
+flags, `bag`, newest-first `pins`, `player_notes` (locked notes followed by locked recaps)
+and `open_ends`. Prefer the last battle when its first matching outcome exit leads here,
+then the last choice when its destination matches, otherwise report a jump.

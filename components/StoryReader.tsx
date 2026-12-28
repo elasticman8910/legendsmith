@@ -1,5 +1,8 @@
 "use client";
 
+import { useContext } from "react";
+import { OpenEnds } from "./playtest/PlaytestSession";
+import OpenEnd from "./playtest/OpenEnd";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { goals } from "./battleGoals";
@@ -28,17 +31,20 @@ export default function StoryReader() {
     return id === "char_player" ? "You" : story.characters.find(c => c.id === id)?.name;
   }
 
+  const ends = useContext(OpenEnds);
   const scene = currentScene(story, progress);
   const history = earlierLines(story, progress);
-  const line = currentLine(story, progress);
+  const waiting = ends?.includes(scene.id);
+  const line = waiting ? null : currentLine(story, progress);
   const choices = visibleChoices(story, progress);
-  const end = ending(story, progress);
+  const end = waiting ? null : ending(story, progress);
   const recap = endingRecap(story, progress);
 
   return (
     <main className="reader">
       <header>
-        <Link href="/story"><Icon name="back" />Stories</Link>
+        {ends ? <Link className="test-control" href="/story/playtest/tools">Test tools</Link>
+          : <Link href="/story"><Icon name="back" />Stories</Link>}
         <Link className="notes-link" href={`/story/${story.id}/notes`}><NoteIcon name="notes" />Notes</Link>
         <h1>{story.title}</h1>
         <div className="turn">{scene.chapter}</div>
@@ -56,6 +62,7 @@ export default function StoryReader() {
         </div>
       </section>
       <section className="story-controls" aria-live="polite">
+        {waiting && ends && <OpenEnd ends={ends} />}
         {line && (
           <button className="dialogue" disabled={choices.length > 0}
             onClick={() => update(advance(story, progress, now()))}>

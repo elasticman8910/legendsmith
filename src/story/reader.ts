@@ -7,12 +7,12 @@ import type { BattleInstruction, SavedStory, Story, StoryLine } from "./schema";
 
 import { pinDisplayed, pinsFit } from "./pins";
 
-function enter(story: Story, save: SavedStory) {
+export function enterStoryScene(story: Story, save: SavedStory) {
   return pinDisplayed(story, enterScene(story, save), true);
 }
 
 export function startStory(story: Story, now: string): SavedStory {
-  return enter(story, {
+  return enterStoryScene(story, {
     ...startingMemory(story), schema_version: "1.6", party: story.party ?? [], bag: story.bag ?? [],
     pins: [], attempted_pins: [], battles: [], story_id: story.id, scene_id: story.start,
     line_index: 0, choices: [], finished: false, updated_at: now,
@@ -62,7 +62,7 @@ export function advance(story: Story, save: SavedStory, now: string): SavedStory
   if (save.line_index >= lines.length) return save;
   const index = save.line_index + 1;
   if (index === lines.length && next.type === "goto") {
-    return enter(story, { ...save, scene_id: next.scene, line_index: 0, updated_at: now });
+    return enterStoryScene(story, { ...save, scene_id: next.scene, line_index: 0, updated_at: now });
   }
   const advanced = {
     ...save, line_index: index, updated_at: now,
@@ -75,7 +75,7 @@ export function advance(story: Story, save: SavedStory, now: string): SavedStory
 export function choose(story: Story, save: SavedStory, id: string, now: string): SavedStory {
   const choice = visibleChoices(story, save).find(option => option.id === id);
   if (!choice) return save;
-  return enter(story, {
+  return enterStoryScene(story, {
     ...save, scene_id: choice.goto, line_index: 0, updated_at: now,
     choices: [...save.choices, { scene_id: save.scene_id, choice_id: id }],
   });
@@ -123,7 +123,7 @@ export function continueStory(
     const line = { chapter, text: `Was struck down in the battle at ${title}.` };
     return { ...note, history: [line, ...note.history] };
   });
-  return enter(story, {
+  return enterStoryScene(story, {
     ...save, party, notes, bag: summary.items_left ?? save.bag, scene_id: destination(battle[outcome], fallen), line_index: 0, updated_at: now,
     battles: [...save.battles, { scene_id: save.scene_id, outcome, turns, fallen, lineup }],
   });

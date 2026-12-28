@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { TEST_TOOLS } from "../src/story/testTools";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Story, SavedStory } from "../src/story/schema";
@@ -48,5 +50,12 @@ function StoryCard({ story }: { story: Story }) {
 }
 
 export default function StoryList({ stories }: { stories: Story[] }) {
-  return <nav aria-label="Choose a story">{stories.map(story => <StoryCard key={story.id} story={story} />)}</nav>;
+  return <nav aria-label="Choose a story">
+    {stories.map(story => <StoryCard key={story.id} story={story} />)}
+    {TEST_TOOLS && <article className="test-panel">
+      <h2>Playtest story <span className="test-tag">TEST</span></h2>
+      <p>Play scenes written by the storyteller in chat. Not a real story.</p>
+      <Link className="test-control" href="/story/playtest/tools">Open test tools</Link>
+    </article>}
+  </nav>;
 }

@@ -4,6 +4,9 @@ import { z } from "zod";
 import index from "../../data/stories/index.json";
 import { storySchema } from "./schema";
 
+export const catalogStory = storySchema.refine(story => story.id !== "playtest",
+  "The playtest id is reserved for test tools.");
+
 const entries = z.array(z.strictObject({
   id: z.string().regex(/^[a-z0-9-]+$/),
   file: z.string().regex(/^[a-z0-9_]+\.json$/),
@@ -14,7 +17,7 @@ const entries = z.array(z.strictObject({
 
 export const stories = entries.map(entry => {
   const path = join(process.cwd(), "data", "stories", entry.file);
-  const story = storySchema.parse(JSON.parse(readFileSync(path, "utf8")));
+  const story = catalogStory.parse(JSON.parse(readFileSync(path, "utf8")));
   if (story.id !== entry.id || story.title !== entry.title || story.description !== entry.description) {
     throw new Error(`Story metadata differs from the index in ${entry.file}.`);
   }

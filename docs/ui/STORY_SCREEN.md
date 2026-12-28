@@ -42,3 +42,5 @@ Planned for the AI storyteller, not built yet. Handwritten stories offer fixed c
 - At 320 by 568 the header, scene panel, dialogue box and all choices are visible without scrolling. It must also look right at 390 by 844.
 - Every button and link is at least 44px tall. No text under 12px. The current line is 16px.
 - All wording comes from the story data, not from the mockup.
+
+For the playtest back link and waiting card, see [Story test tools](STORY_TEST_TOOLS.md).

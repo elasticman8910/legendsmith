@@ -64,6 +64,34 @@ export async function clearStory(id: string) {
   }
 }
 
+const playtestKey = "legendsmith:playtest:story";
+
+export function readPlaytestStory() {
+  try {
+    return localStorage.getItem(playtestKey);
+  } catch {
+    return null;
+  }
+}
+
+export function writePlaytestStory(raw: string) {
+  try {
+    localStorage.setItem(playtestKey, raw);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function removePlaytestStory() {
+  try {
+    localStorage.removeItem(playtestKey);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // Standalone preferences never share a key or a document with story progress.
 export function loadStandaloneLineup(id: string): unknown {
   try {
