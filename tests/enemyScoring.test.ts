@@ -241,7 +241,7 @@ test("a rubble blocker and a Challenge constrain aims before scoring", () => {
 test("setup values favour useful preparations on a quiet turn", () => {
   for (const [id, value] of [["stealth",.5],["recovery",.25]] as const) {
     const unit = {...foe,hasMoved:true,skills:[skill(id)]};
-    const s = lab(unit,{...player,row:9});
+    const s = { ...lab(unit,{...player,row:9}), formedUp: true };
     const action = Array.from(candidates(s,unit)).find(c => c.skill);
     expect(action?.score).toBe(value);
   }

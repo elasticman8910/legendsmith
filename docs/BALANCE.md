@@ -426,7 +426,7 @@ In The Proving Ground the player can choose one to five enemies and set their fo
 
 The Proving Ground uses [scored enemy turns](ENEMY_AI.md). Damage, downing, statuses, healing, protection and position compete with friendly fire, costs and exposure. Healing earns a point per HP restored even above half HP. The best candidates share a seeded choice band. The level 16 and 19 steps remain player-only.
 
-With seed 22 the default five defeat a waiting party on turns 7, 7, 6, 6, 5 and 5 at levels 1, 5, 10, 20, 30 and 40 respectively. A smaller defensive lineup can hold back indefinitely when advancing costs more in exposure than it earns in position.
+With seed 22 the default five defeat a waiting party on turns 6, 5, 4, 4, 5 and 5 at levels 1, 5, 10, 20, 30 and 40 respectively. The front line aims for safe squares just outside player reach. After one quiet phase in formation, the enemy halves the value of caution and setup and triples the general advance bonus. After two, caution and setup drop to zero and the advance bonus reaches six times its normal value. Front-liners and strikers hold ground between hits unless below half HP with a healer standing. Casters and support may withdraw. Attacking then stepping back is always allowed. After a quiet phase the team must make progress. Hurting a player unit resets the count.
 
 Under the original priority rule, the Priest’s adjacent support check runs first. Otherwise an enemy healer that cannot defeat a unit this turn heals a reachable teammate below half HP, choosing the lowest fraction of maximum HP. It moves first if needed. Healing and Sanctuary each count as one finished enemy turn.
 

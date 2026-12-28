@@ -183,7 +183,9 @@ The battle index accepts an optional `enemy_ai` of `priority` or `scored`. Witho
 
 Scored boards carry a numeric `enemySeed` and `enemyDraws` cursor. Preserve both when serializing a battle. Only a decision with more than one option in the top band advances the cursor. A fresh start from Prepare supplies a new unsigned 32-bit seed. Retry retains the seed and starts the cursor at zero. The lineup preference stores neither.
 
-The scoring registry `data/enemy_ai.json` version 1.0 includes the HP, protection, cost, exposure, countdown, status, setup, position and selection weights. Setup entries use skill IDs and the status rates use battle-unit fields. See [enemy decisions and weights](ENEMY_AI.md).
+Scored battles also save `formedUp` and `quietPhases`, initially false and zero. During a phase, `enemyCouldAdvance` records whether anyone had a closer destination and `enemyPhaseStart` indexes the first log entry of the phase. These fields let a restored battle finish the phase exactly once.
+
+The scoring registry `data/enemy_ai.json` version 1.1 includes engagement multipliers for zero, one and two or more quiet phases alongside the HP, protection, cost, exposure, countdown, status, setup, position and selection weights. Setup entries use skill IDs and the status rates use battle-unit fields. See [enemy decisions and weights](ENEMY_AI.md).
 
 ### Enemy lineup in The Proving Ground
 

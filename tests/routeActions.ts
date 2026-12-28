@@ -1,3 +1,5 @@
+import { attackUnit } from "../src/engine/core/combat";
+import { moveUnit } from "../src/engine/core/movement";
 import { previewArea } from "../src/engine/core/area";
 import { waitUnit, type BattleState } from "../src/engine/core/battleState";
 import { raiseShield } from "../src/engine/core/shield";
@@ -8,6 +10,12 @@ export function extraPlay(state: BattleState, id: string, action: string) {
   const [verb, target, y, x2, y2] = action.split(" ");
   const tile = { column: Number(target), row: Number(y) };
   switch (verb) {
+    case "+march": return moveUnit(state, tile.column, tile.row);
+    case "+attack": return moveUnit(attackUnit(state, target), Number(y), Number(x2));
+    case "+cross": {
+      const cast = previewArea(state, id, "flame_cross", tile)!.result;
+      return moveUnit(cast, Number(x2), Number(y2));
+    }
     case "+walk": return waitUnit(state);
     case "+aegis": return useSkill(state, "aegis", id);
     case "+hide": return useSkill(state, "stealth", id);

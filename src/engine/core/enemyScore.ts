@@ -15,7 +15,7 @@ export function role(user: BattleUnit, side: BattleUnit[]) {
   return "striker";
 }
 
-export function positioning(user: BattleUnit, units: BattleUnit[]) {
+export function positioning(user: BattleUnit, units: BattleUnit[], beat = w.engagement[0]) {
   const a = w.position;
   const side = units.filter(u => u.faction === user.faction && isInBattle(u));
   const players = units.filter(u => u.faction !== user.faction && isInBattle(u) && !u.stealth?.hidden);
@@ -37,9 +37,9 @@ export function positioning(user: BattleUnit, units: BattleUnit[]) {
       if (job === "ranged" && players.some(p => distance(end, p) === user.stats.range)) share += a.atRange;
       if (job === "support" && others.some(o => o.u.hp < o.u.maxHp && distance(o.u, end) <= heal)) share += a.patient;
     }
-    if (!damaging) {
-      share += a.advance * (start - gap);
-      if (job !== "front" && Number.isFinite(front)) share -= a.overextend * Math.max(0, front - gap - a.lead);
+    if (!damaging || !beat.lead) {
+      share += beat.advance * a.advance * (start - gap);
+      if (beat.lead && job !== "front" && Number.isFinite(front)) share -= a.overextend * Math.max(0, front - gap - a.lead);
     }
     return user.maxHp * share;
   };

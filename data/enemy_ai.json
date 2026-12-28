@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "damage": 1,
   "down": 0.5,
   "friendlyDamage": 1.5,
@@ -16,7 +16,14 @@
   "lethal": 0.5,
   "countdown": 0.6,
   "setup": { "stealth": 0.5, "recovery": 0.25 },
+  "retreatBelow": 0.5,
+  "engagement": [
+    { "caution": 1, "setup": 1, "advance": 1, "lead": true },
+    { "caution": 0.5, "setup": 0.5, "advance": 3, "lead": false },
+    { "caution": 0, "setup": 0, "advance": 6, "lead": false }
+  ],
   "position": {
+    "edge": 0.05,
     "frontAdvance": 0.02, "escort": 0.03, "behind": 0.05, "atRange": 0.03,
     "patient": 0.03, "advance": 0.01, "overextend": 0.05, "lead": 2
   },

@@ -1,3 +1,4 @@
+import { atEdge, engagement, formationLine } from "./engagement";
 import { enemyWeights as weights } from "../../translate/enemyWeights";
 import { isPassive, type Skill } from "../../translate/skillRegistry";
 import { areaCentres, previewArea } from "./area";
@@ -7,7 +8,7 @@ import { strikeCost } from "./hybridStrikes";
 import { finishUnitTurn, releasePreview } from "./channel";
 import { attackOptions, attackUnitById, canStrikeIllusion, distance, strikeIllusion } from "./combat";
 import { threats, exposure } from "./enemyExposure";
-import { changes, positioning } from "./enemyScore";
+import { changes, positioning, role } from "./enemyScore";
 import { possibleMoves } from "./movement";
 import { isInBattle } from "./resolution";
 import { previewRubble, rubbleTargets } from "./rubbleAttack";
@@ -16,7 +17,7 @@ import { previewSkillById, skillOptions } from "./skills";
 import { canTarget } from "./status";
 
 type Plan = { result: BattleState; skill?: Skill };
-type Candidate = Plan & { score: number; downs: number; damage: number; left: number; steps: number };
+type Candidate = Plan & { ahead: boolean; closer: boolean; score: number; downs: number; damage: number; left: number; steps: number };
 const find = (s: BattleState, id: string) => s.units.find(u => u.id === id)!;
 
 // Each plan is an actual immutable engine result. Nothing is replayed with
@@ -104,7 +105,11 @@ function* turns(state: BattleState, user: BattleUnit): Generator<Plan> {
 }
 
 export function* candidates(state: BattleState, user: BattleUnit): Generator<Candidate> {
-  const position = positioning(user, state.units);
+  const beat = engagement(state.quietPhases);
+  const position = positioning(user, state.units, beat);
+  const forming = beat.lead && !state.formedUp;
+  const { leaders, line, gap } = formationLine(state);
+  const leading = leaders.includes(user);
   const incoming = threats();
   for (const { result, skill } of turns(state, user)) {
     const end = find(result, user.id);
@@ -117,13 +122,14 @@ export function* candidates(state: BattleState, user: BattleUnit): Generator<Can
     const future = projected && changes(result, projected.result, user.id);
     const damage = actual.damage + (future?.damage ?? 0);
     let score = actual.score + (future?.score ?? 0) * weights.countdown;
-    if (skill) score += weights.setup[skill.id] ?? 0;
-    for (const unit of actual.covered) if (incoming(result, unit)) score += weights.protection * unit.maxHp;
+    if (skill) score += (weights.setup[skill.id] ?? 0) * beat.setup;
+    for (const unit of actual.covered) if (incoming(result, unit)) score += beat.setup * weights.protection * unit.maxHp;
     if (isInBattle(end)) {
       score += position(end, damage > 0);
-      score -= exposure(end.hp, end.maxHp, incoming(result, end));
+      if (forming && leading && atEdge(result, end, incoming)) score += weights.position.edge * end.maxHp;
+      score -= beat.caution * exposure(end.hp, end.maxHp, incoming(result, end));
     }
-    yield { result, skill, score, damage, steps: distance(user, end),
+    yield { result, skill, score, damage, ahead: forming && !leading && gap(end) < line, closer: gap(end) < gap(user), steps: distance(user, end),
       downs: actual.downs + (future?.downs ?? 0), left: Math.min(actual.left, future?.left ?? Infinity) };
   }
 }
@@ -136,14 +142,53 @@ function draw(seed: number, cursor: number) {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 
+// Score every turn first. A formation commits by choosing within a
+// smaller set of plans, so all the normal priorities and seed still apply.
+export function committedPlans(state: BattleState, user: BattleUnit, plans: Candidate[]) {
+  if (!state.formedUp) return plans;
+  const { gap } = formationLine(state);
+  const start = gap(user);
+  const remaining = (c: Candidate) => gap(find(c.result, user.id));
+  const team = state.units.filter(u => u.faction === user.faction && isInBattle(u));
+  const job = role(user, team);
+  // Damage includes the projected landing of a countdown. An actual
+  // supporting heal or revival counts even if the healer walks away.
+  const hit = (c: Candidate) => c.damage > 0 || (job === "support" &&
+    (c.skill?.effect.type === "heal" || c.skill?.effect.type === "revive") &&
+    state.units.some(u => u.faction === user.faction && u !== user && find(c.result, u.id)?.hp > u.hp));
+  const hits = plans.filter(hit);
+  if (!state.quietPhases) {
+    if (hits.length && start > user.stats.range) return hits;
+    if (job === "support" || job === "ranged") return plans;
+    if (user.hp < user.maxHp * weights.retreatBelow &&
+        team.some(u => u.skills.some(s => s.effect.type === "heal"))) return plans;
+    const hold = plans.filter(c => hit(c) || remaining(c) <= start);
+    return hold.length ? hold : plans;
+  }
+  if (hits.length) return hits;
+  // A ranged unit can make progress without closing to melee. Let it
+  // choose an approach within one move and an ordinary shot of contact.
+  if (job === "ranged") {
+    const reach = user.stats.move + user.stats.range;
+    const progress = plans.filter(c => remaining(c) < start && remaining(c) <= reach);
+    if (progress.length) return progress;
+  }
+  const closest = Math.min(...plans.map(remaining));
+  return plans.filter(c => remaining(c) === closest);
+}
+
 export function scoredTurn(state: BattleState, user: BattleUnit) {
-  const options = Array.from(candidates(state, user));
+  const all = Array.from(candidates(state, user));
+  const behind = all.filter(c => !c.ahead);
+  const legal = behind.length ? behind : all;
+  const options = committedPlans(state, user, legal);
+  const enemyCouldAdvance = state.enemyCouldAdvance || legal.some(c => c.closer);
   const best = options.reduce((v, c) => Math.max(v, c.score), -Infinity);
   const floor = best - Math.max(weights.band.minimum, Math.abs(best) * weights.band.fraction);
   const band = options.filter(c => c.score >= floor).sort((a, b) =>
     b.score - a.score || b.downs - a.downs || b.damage - a.damage || a.left - b.left || a.steps - b.steps);
-  if (band.length === 1) return band[0].result;
+  if (band.length === 1) return { ...band[0].result, enemyCouldAdvance };
   const cursor = state.enemyDraws ?? 0;
   const index = Math.floor(draw(state.enemySeed ?? 1, cursor) ** weights.band.rankPower * band.length);
-  return { ...band[index].result, enemyDraws: cursor + 1 };
+  return { ...band[index].result, enemyCouldAdvance, enemyDraws: cursor + 1 };
 }

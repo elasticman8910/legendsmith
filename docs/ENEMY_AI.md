@@ -48,7 +48,35 @@ Use grid distance to the closest visible player. All the following percentages u
 | Support | +3% with a hurt teammate inside healing reach |
 | Any role without a damaging result | +1% per square of advance, −5% per square more than two ahead of the leading front-liner |
 
-Retreat reverses the advance term. With no standing front-liner there is no penalty for getting ahead. The score does not force an advance. For example, the optional level 10 Fighter, Guard and Acolyte lineup can stay outside a waiting party's reach for 30 turns because the exposure cost outweighs closing the gap.
+Retreat reverses the advance term. With no standing front-liner there is no penalty for getting ahead.
+
+## Forming a line
+
+The edge is a safe square next to an exposed one. Check the four neighbours with the same ordinary attacks used for exposure, moving the prospective target off its old square for each check. Use the full exposure estimate even when the team has stopped worrying about incoming damage.
+
+While forming up, a front-liner earns another 5% of its maximum HP for reaching the edge. Other units stay level with or behind the leading front-liner, measured by distance to the nearest visible opponent. If no front-liner stands, the closest striker leads. If everyone is ranged or support, the closest standing unit leads. Board order breaks ties. If a unit already ahead cannot get back in line, it still gets a turn.
+
+Check the line at the end of each enemy phase. The team is formed up if a leader is at the edge or exposed, or nobody could move closer. Recheck each phase so losing contact can clear the flag. Only a completed, formed-up phase without HP lost by a player unit to the enemy counts as quiet. A hit resets the count. Walking up to form the line does not accumulate quiet phases.
+
+## Commitment
+
+Use the number of consecutive quiet phases **already completed** to choose the next phase's row from `engagement` in the weights file.
+
+| Quiet phases | Exposure and lethal penalty | Protection and setup | General advance | Keep behind the line while forming and apply normal overextension penalty |
+| --- | ---: | ---: | ---: | --- |
+| 0 | ×1 | ×1 | ×1 on turns without damage | Yes |
+| 1 | ×0.5 | ×0.5 | ×3 on every turn | No |
+| 2 or more | ×0 | ×0 | ×6 on every turn | No |
+
+The advance multiplier applies to the general 1% per square. The front-liner's separate 2% remains. The setup multiplier covers both fixed setup values and all protection points. Healing and actual damage retain their value.
+
+A team can still stall if every way forward looks too risky. Once formed, it uses the following rules before applying the score band.
+
+For these choices a hit includes any damaging play, including starting a countdown with projected damage. A support unit can also commit by healing or reviving a teammate. Only actual enemy damage to the player resets the quiet count.
+
+- At zero quiet phases, a formed unit outside ordinary attack range takes a hit if one is available. Otherwise front-liners and strikers avoid ending farther away without a hit when they can hold their ground. They may retreat below half HP if a healer is standing on their side. The fraction is `retreatBelow` in the weights file. Support and ranged units may back away from threats. Everyone may hit and then step back.
+- After one quiet phase, take a hit if possible. Otherwise close as much of the gap as possible. Ranged units can choose any closer square within one move plus ordinary attack range of contact. That lets them keep their distance while advancing.
+- At two or more quiet phases, keep this preference for hits, now without the exposure and setup points. The normal score and seeded choice apply within the eligible options throughout.
 
 ## Variety and replay
 
@@ -56,4 +84,4 @@ Keep every score within the larger of two points and 10% of the absolute best sc
 
 A single choice needs no random draw. Otherwise a Mulberry32 draw in [0, 1) raised to the sixth power selects a fraction of the way down the band. This favours the best-scoring choices while leaving every entry possible. The power is a data setting. No movement destinations are pruned. Route searches and repeated exposure calculations are reused within the decision.
 
-Start battle draws a 32-bit seed. Try again keeps the seed and restarts at draw zero. Returning to Prepare starts a fresh run. Keep both `enemySeed` and `enemyDraws` with a saved battle board. Replaying the same formation and player actions from the same seed reproduces the choices. The saved lineup is independent of a battle's seed.
+Start battle draws a 32-bit seed. Try again keeps the seed and restarts at draw zero. Returning to Prepare starts a fresh run. Keep both `enemySeed` and `enemyDraws` with a saved battle board. The board also stores `formedUp`, `quietPhases`, whether a closer move was available and the log offset for the current phase. Replaying the same formation and player actions from the same seed reproduces the choices. The saved lineup is independent of a battle's seed.
