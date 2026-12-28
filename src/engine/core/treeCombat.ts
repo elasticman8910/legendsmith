@@ -2,6 +2,12 @@ import type { Skill } from "../../translate/skillRegistry";
 import type { Item } from "../../translate/itemRegistry";
 import type { BattleUnit } from "./battleState";
 
+export function executioner(user: BattleUnit, target: BattleUnit, hp = target.hp) {
+  if (target.faction === user.faction || hp * 2 >= target.maxHp) return 0;
+  const effect = user.skills.find(skill => skill.effect.type === "executioner")?.effect;
+  return effect?.type === "executioner" ? effect.bonus : 0;
+}
+
 export function retaliate(user: BattleUnit, target: BattleUnit) {
   if (!user.marks?.includes(target.id)) return 0;
   const effect = user.skills.find(skill => skill.effect.type === "retaliate")?.effect;

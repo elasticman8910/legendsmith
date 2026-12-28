@@ -157,6 +157,18 @@ Some classes get an extra button beside Wait. These are not abilities and have n
 - **Hybrids cross over.** A pair of stats gives the same promoted class whichever starter the unit began as (15 possible pairs). A unit keeps the skills from its starter tree and gains the promoted class's tree. Hybrids are balanced classes with modest abilities.
 - The Director wants to design all of the promoted classes.
 
+### Player tree steps for Slayer, Assassin and Juggernaut
+
+These steps apply in The Proving Ground. Enemies keep the promotion skills at 10 and automatic stat increases at 13 and 22. Only player units gain these passives at 16 and skills at 19. All three active skills have cooldown 2 and commit on confirmation.
+
+| Class | 16 | 19 |
+|---|---|---|
+| Slayer | **Executioner** adds 25% against enemies strictly below half HP. Check again on each hit, including a follow-up and each enemy in a skill. | **Whirlwind** jumps up to two squares or stays put. Sword strikes eight neighbours at 75%, axe strikes four orthogonal neighbours at 100%, lance adds the four two-square cardinal targets to the sword shape at 50%. Each unit takes one physical hit, allies included. No Sunder or mounted bonus. Each covered rubble square loses one stack. |
+| Assassin | **Vanish** gives ordinary Stealth immediately on downing an enemy, once per turn, without touching the Stealth cooldown. Dispel and Keen Eyes can reveal it. | **Blink Strike** targets an enemy within two. Appear on a free orthogonal neighbour facing the target. The rear square needs a cast from one square away. Use the normal attack including Backstab, Stealth and Speed. A kill can trigger Vanish. |
+| Juggernaut | **Composure** restores 10% of maximum HP, rounded half up and capped, at the start of a turn after taking no attack or skill damage since the previous start. Friendly fire and shield answers count. Bleed ticks first and HP costs also leave Composure available. Healing clears Bleed. | **Bull Rush** spends movement and action and ends Recovery. Aim one to three squares straight ahead. Read HP once and use Body Slam rounding and minimum damage with 10% HP for each side shove and 25% for the final push. Each collision hits once, allies included. |
+
+Whirlwind and Blink Strike preserve any unused move and jump over obstacles and held squares. Whirlwind can spin in place even when movement is disabled. Bull Rush stops before rubble, a downed unit, a held square or a unit it cannot clear. A blocked side shove still deals its hit and prevents the finish. The finish uses Shield Bash push rules.
+
 ### The six pure classes
 
 | From | Becomes | Gains | Status |

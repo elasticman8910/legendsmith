@@ -12,8 +12,13 @@ export function moveLeft(unit: BattleUnit, stacks = unit.chill ?? 0) {
   return Math.max(0, limit - (unit.iceMove ?? 0) - (unit.mountedSpent ?? 0));
 }
 
-export function canUseAction(unit: BattleUnit) {
-  return unit.chill !== 3 && unit.iceMove === undefined;
+export function canUseAction(unit: BattleUnit, skill?: BattleUnit["skills"][number]) {
+  return (unit.chill !== 3 || skill?.area?.shape === "whirlwind") && unit.iceMove === undefined;
+}
+
+export function frozenSpin(unit: BattleUnit) {
+  return unit.chill === 3 && !unit.silencePhases && !unit.channel && !unit.hasAttacked &&
+    unit.skills.some(s => s.area?.shape === "whirlwind" && !Object.hasOwn(unit.cooldowns, s.id));
 }
 
 export function atIllusion(owner: BattleUnit, tile: Tile) {

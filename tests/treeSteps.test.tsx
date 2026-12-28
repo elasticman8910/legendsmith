@@ -75,7 +75,7 @@ test("picks round-trip under the lineup key, validating each level and falling b
   } finally { vi.unstubAllGlobals(); }
 });
 
-test("all six rows, buttons only on reached choices, pure class placeholders and locked final form", () => {
+test("all six rows, buttons only on reached choices, pure class skills and locked final form", () => {
   const render = (rule:typeof knight,level:number) => renderToStaticMarkup(
     <ClassTree level={level} rule={rule} base={classes.get(fighter)!.stats} editor={{steps:{},change:vi.fn()}} />);
   const html = render(knight,20);
@@ -85,7 +85,8 @@ test("all six rows, buttons only on reached choices, pure class placeholders and
   expect(html.match(/<button/g)).toHaveLength(2);
   expect(render(knight,30).match(/<button/g)).toHaveLength(4);
   const pure = render(selectedPromotion(fighter,[fighter])!,40);
-  expect(pure.match(/Not yet available/g)).toHaveLength(2);
+  expect(pure).toContain("Executioner");
+  expect(pure).toContain("Whirlwind");
   expect(pure).not.toContain("<button");
   expect(pure.match(/Attack \+3\.8</g)).toHaveLength(2);
 });
@@ -129,4 +130,12 @@ test.each(origins)("%s to %s balances both choices for either variant", (id,hybr
       if (stat==="speed") expect(unit.exactSpeed).toBeCloseTo(exact);
     }
   }
+});
+
+test("the enemy Slayer sheet shows both stat grants without the player's abilities", () => {
+  const rule = selectedPromotion(fighter, [fighter])!;
+  const tree = renderToStaticMarkup(<ClassTree level={30} rule={rule} base={classes.get(fighter)!.stats} statsOnly />);
+  expect(tree.match(/Attack \+3\.8</g)).toHaveLength(2);
+  expect(tree).toContain("Sunder");
+  expect(tree).not.toMatch(/Executioner|Whirlwind/);
 });

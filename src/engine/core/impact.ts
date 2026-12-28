@@ -4,7 +4,7 @@ import { blocksStatus } from "./statusEffects";
 import { answer, canChill, fireDefense, half } from "./runes";
 import { immune, reactions, reactionFields } from "./elements";
 import { withPrevention, type Prevention } from "./protection";
-import { holdsFast, retaliate, withoutGuard } from "./treeCombat";
+import { executioner, holdsFast, retaliate, withoutGuard } from "./treeCombat";
 import { frontTiles, rearTiles } from "./facing";
 import type { BattleUnit, ImpactExtras, Tile } from "./battleState";
 import { skillRules, type Skill } from "../../translate/skillRegistry";
@@ -168,7 +168,7 @@ function skillStrike(user: BattleUnit, hit: BattleUnit, effect: DamageEffect, ai
   element?: Skill["element"], breakGuard = false, edge = 0, strike = 0): Impact {
   if (immune(hit, element)) return immuneHit(user, hit);
   const defense = breakGuard ? withoutGuard(hit) : hit;
-  const bonus = rearBonus(user, hit, aim) + retaliate(user, hit) + edge + strike + tamerBonus(user, hit) + bloodrage(user) / 100;
+  const bonus = rearBonus(user, hit, aim) + retaliate(user, hit) + edge + strike + executioner(user, hit) + tamerBonus(user, hit) + bloodrage(user) / 100;
   const raw = damageBeforeChannel(user, defense, effect);
   const base = Math.round(raw * (1 + bonus));
   const fraction = "magic" in effect ? 1 : shieldFraction(user, defense, aim);
@@ -219,9 +219,12 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
   const magic = attacker.attackType === "magic";
   const imbue = attacker.imbue;
   const fireBonus = imbue === "fire" ? 0.5 : 0;
-  const strike = (base: number, melt = 0) => applyShield(target, magic && fireBonus
-    ? Math.round(base * (1 + bonus + fireBonus + melt))
-    : Math.round(Math.round(base * (1 + melt)) * (1 + bonus)), fraction);
+  const strike = (base: number, melt = 0, hp = target.hp) => {
+    const boost = bonus + executioner(attacker, target, hp);
+    return applyShield(target, magic && fireBonus
+      ? Math.round(base * (1 + boost + fireBonus + melt))
+      : Math.round(Math.round(base * (1 + melt)) * (1 + boost)), fraction);
+  };
   const raw = damageBeforeChannel(attacker, target, magic
     ? { type: "damage", magic: true, power: 0 } : { type: "damage", bonus: 0 });
   const first = firstHit(attacker, target, strike(raw, element === "fire" ? (target.chill ?? 0) / 2 : 0),
@@ -260,7 +263,8 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
   const base = Math.round(strength * difference);
   if (base <= 0) return first;
   const stillHalved = first.halved && !first.answered;
-  const secondDamage = stillHalved && magic ? half(strike(base)) : strike(base);
+  const followUp = strike(base, 0, first.targetHpAfter);
+  const secondDamage = stillHalved && magic ? half(followUp) : followUp;
   if (first.addedDamage || first.iceDamage) {
     const scaled = Math.round(strength * (attacker.stats.magic - effectiveResistance(target)));
     const amount = imbue ? scaled : Math.round(scaled * iceShare);

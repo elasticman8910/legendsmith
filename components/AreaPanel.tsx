@@ -6,13 +6,33 @@ import { cooldownText } from "./BattleSkills";
 import { ShieldNote } from "./Shield";
 import { channelText, castText, useText, label } from "../src/translate/battleWords";
 
-export default function AreaPanel({ skill, preview }: {
+export default function AreaPanel({ skill, preview, chooseSide }: {
+  chooseSide?: (side: "left" | "right") => void;
   skill: Skill; preview: ReturnType<typeof previewArea>;
 }) {
   if (!preview) return <div className="attack-preview">{skill.name}<br />Choose a marked tile.</div>;
   const { user, hits, result } = preview;
   const edge = skill.area?.shape === "front" ? user.edge?.weapon : user.edge?.spell;
   const emptyBoost = !hits.length && edge && <div>Arcane Edge +{edge * 100}%</div>;
+  if ("blink" in preview) return <div className="attack-preview area-preview">
+    <b>Blink Strike · {preview.blink.back ? "Backstab" : "Land on gold"}</b>
+    <div>Tap an outlined square to appear there.{preview.blink.choices.some(t => t.back) && " B marks the back."}</div>
+  </div>;
+  if ("rush" in preview) return <div className="attack-preview area-preview">
+    <b>Stop on gold · {preview.rush.pushes.some(p => p.blocked) ? "Blocked push" : "Pushes in teal"}</b>
+    <div>{hits.map(h => <span key={h.hit.id} className={h.friendly ? "own-hit" : ""}>
+      {label(h.hit.name)} −{h.damage}
+    </span>)}</div>
+    {preview.friendly && <div className="own-hit">Your units will be hit</div>}
+    <div className="actions">{(["left", "right"] as const).map(side =>
+      <button key={side} aria-pressed={preview.rush.side === side} className={preview.rush.side === side ? "primary" : ""}
+        onClick={() => chooseSide?.(side)}>Shove {side}</button>)}</div>
+  </div>;
+  if (skill.area?.shape === "whirlwind") return <div className="attack-preview area-preview">
+    <b>Whirlwind · Land on gold · {hits.length} hit</b>
+    <div>{skill.description}</div>
+    {preview.friendly && <div className="own-hit">Your units will be hit</div>}
+  </div>;
   if ("leap" in preview) return <div className="attack-preview area-preview">
     <b>Pounce · Land on gold</b><br />{preview.leap.targets.length > 1 ? "Tap a marked enemy to choose" : "Strike " + hits[0].hit.name}
   </div>;

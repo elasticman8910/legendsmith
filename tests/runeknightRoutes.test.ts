@@ -20,6 +20,8 @@ const routes: Route[] = [
     [["mage", [3, 3], [4, 5]], ["guard", "enemy_scout", [6, 4]], ["fighter", "enemy_fighter"], ["scout", "enemy_fighter", [4, 2]]],
     [["guard", "revive fighter", [3, 4]], ["mage", "enemy_guard", [3, 6]], ["scout", "enemy_monk", [3, 1]], ["fighter", "cut enemy_monk", [2, 2]]],
     [["mage", [2, 5], [1, 6]], ["fighter", "enemy_monk", [1, 4]], ["guard", "enemy_guard"], ["scout", "enemy_monk", [2, 5]]],
+    [["mage", "enemy_monk", [2, 4]], ["guard", "enemy_monk", [2, 3]], ["fighter", "cut enemy_monk"], ["scout", "enemy_monk", [1, 2]]],
+    [["scout", "enemy_monk", [0, 4]]],
   ] },
   { origin: "mage", formation: [[6, 8], [2, 9], [5, 8], [4, 8]], turns: [
     [["mage", "ward", [4, 6]], ["scout", "hide"], ["guard", "fortify guard"]],

@@ -9,7 +9,8 @@ import "./tree.css";
 
 export type TreeEditor = { steps: PartySteps; change: (next: PartySteps) => void };
 
-export function ClassTree({ rule, level, base, editor, weapon }: {
+export function ClassTree({ rule, level, base, editor, weapon, statsOnly }: {
+  statsOnly?: boolean;
   weapon?: BattleUnit["weapon"];
   rule: NonNullable<ReturnType<typeof promotionFor>>; level: number;
   base: BattleUnit["stats"]; editor?: TreeEditor;
@@ -24,7 +25,7 @@ export function ClassTree({ rule, level, base, editor, weapon }: {
   return <section className="class-tree">
     <h2>Tree <small>{rule.name}</small></h2>
     <div><b>10 · Reached</b><span>{rule.skills.map(s => s.name).join(", ")}</span></div>
-    {treeSteps(rule, level, picks).map(({ key, reached, grants, selected }) => {
+    {treeSteps(rule, level, picks, statsOnly).map(({ key, reached, grants, selected }) => {
       const skill = selected && "skill" in selected && skillsById.get(selected.skill);
       return <div key={key} className={reached && selected ? undefined : "locked"}>
         <b>{key} · {reached && selected ? "Reached" : "Locked"}</b>

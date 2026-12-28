@@ -22,7 +22,7 @@ const routes: Route[] = [
     [["mage", "enemy_scout", [3, 5]], ["fighter", "cut enemy_scout", [4, 5]], ["guard", "fortify guard"], ["scout", "enemy_monk", [3, 1]]],
     [["fighter", "revive scout_beast", [5, 3]], ["mage", [2, 4], [5, 5]], ["scout_beast", "enemy_fighter", [3, 3]], ["scout", "enemy_monk", [1, 4]]],
     [["fighter", "cut enemy_fighter"], ["mage", "enemy_guard", [6, 5]], ["scout", "enemy_guard", [4, 4]]],
-    [["guard", "fortify guard"], ["mage", [5, 5], [8, 5]], ["fighter", "enemy_monk", [6, 5]], ["scout", "enemy_monk", [5, 6]]],
+    [["guard", "fortify guard"], ["mage", [5, 5], [8, 5]], ["fighter", "enemy_monk", [6, 5]]],
   ] },
   { kit: "bear", formation: [[5, 8], [6, 9], [2, 8], [3, 8]], turns: [
     [["mage", [2, 3], [2, 7]], ["unit_monk_beast", "maul enemy_fighter", [3, 4]], ["unit_monk", "wait"], ["fighter", "cut enemy_mage", [5, 4]]],
@@ -58,14 +58,15 @@ const routes: Route[] = [
     [["mage", "enemy_scout", [4, 5]], ["fighter", "cut enemy_scout", [3, 4]], ["scout", "lifeshare scout_beast", [5, 2]], ["scout_beast", "enemy_scout", [5, 4]]],
     [["guard", "fortify guard"], ["scout_beast", "enemy_monk", [6, 3]], ["mage", [5, 2], [3, 3]], ["fighter", "revive scout", [5, 3]]],
     [["guard", "raise"], ["scout", "enemy_fighter", [7, 2]], ["mage", "enemy_monk", [5, 2]], ["fighter", "cut enemy_fighter", [7, 4]]],
-    [["fighter", "enemy_monk", [6, 3]], ["mage", [6, 1], [5, 4]]],
+    [["fighter", "enemy_monk", [6, 3]]],
   ] },
   { kit: "horse kick", formation: [[4, 8], [5, 8], [7, 8], [2, 9]], turns: [
     [["scout", "enemy_mage", [5, 4]], ["scout_horse", "kick enemy_mage", [6, 3]], ["mage", [2, 3], [2, 7]], ["fighter", "enemy_mage", [4, 4]]],
     [["mage", "enemy_guard", [2, 5]], ["guard", "fortify guard"], ["fighter", "revive scout_horse", [6, 4]], ["scout", "enemy_fighter", [6, 3]]],
-    [["guard", "enemy_scout", [5, 5]], ["fighter", "cut enemy_scout", [6, 6]], ["scout", "kick enemy_scout", [7, 5]], ["scout_horse", "kick enemy_fighter", [3, 4]], ["mage", [2, 5], [0, 4]]],
-    [["guard", "revive scout_horse", [4, 4]], ["fighter", "enemy_guard", [4, 5]], ["mage", "enemy_monk", [2, 3]], ["scout", "enemy_monk", [4, 3]], ["scout_horse", "enemy_monk"]],
-    [["scout", "enemy_monk", [3, 2]], ["scout_horse", "kick enemy_monk"], ["mage", [2, 3], [2, 1]], ["fighter", "cut enemy_monk", [2, 3]], ["guard", "enemy_monk", [4, 3]]],
+    [["guard", "enemy_scout", [5, 5]], ["fighter", "cut enemy_scout", [6, 6]], ["mage", [2, 5], [4, 6]], ["scout", "enemy_guard", [4, 5]]],
+    [["fighter", "enemy_fighter", [5, 4]], ["scout", "enemy_monk"], ["mage", "enemy_monk", [3, 4]], ["guard", "revive scout_horse", [6, 4]]],
+    [["scout", "enemy_monk"], ["scout_horse", "enemy_monk", [4, 3]], ["fighter", "cut enemy_monk"], ["mage", "enemy_monk", [3, 3]]],
+    [["mage", [3, 4], [1, 2]]],
   ] },
   { kit: "borrowed kick", formation: [[7, 8], [4, 8], [5, 8], [4, 9]], turns: [
     [["scout", "kick enemy_mage", [4, 3]], ["scout_horse", "enemy_mage", [5, 4]], ["guard", "fortify guard"], ["mage", [4, 3], [4, 6]]],

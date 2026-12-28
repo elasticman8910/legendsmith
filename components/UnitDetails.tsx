@@ -4,7 +4,7 @@ import { bloodrage } from "../src/engine/core/hybridStrikes";
 import { shieldNames, shieldRules, runeEffect } from "./runeText";
 import { devotionPercent, judgmentCap } from "../src/engine/core/paladin";
 import { elementNames, creatures, ownerOf } from "../src/engine/core/creatures";
-import { moveLeft } from "../src/engine/core/ice";
+import { frozenSpin, moveLeft } from "../src/engine/core/ice";
 import { itemsById } from "../src/translate/itemRegistry";
 import type { BattleState, BattleUnit } from "../src/engine/core/battleState";
 import { label, objectName } from "../src/translate/battleWords";
@@ -69,7 +69,7 @@ export function UnitDetails({ unit, inspecting, phase, actions, state, ride }: P
       {unit.skills.some(s => s.effect.type === "bloodrage") && <div>Bloodrage +{bloodrage(unit)}%</div>}
       {unit.dazzled && <div className="magic-note">Dazzled · adjacent squares only{unit.dazzled === 2 && " · 2 turns"}</div>}
       {unit.blinded && <div>Blinded · cannot aim at units</div>}
-      {!!unit.chill && <div className="ice-note">{["", "Chilled · Move halved", "Frostbound · Cannot move", "Frozen · Cannot move or act"][unit.chill]}</div>}
+      {!!unit.chill && <div className="ice-note">{["", "Chilled · Move halved", "Frostbound · Cannot move", frozenSpin(unit) ? "Frozen · Whirlwind in place only" : "Frozen · Cannot move or act"][unit.chill]}</div>}
       {unit.skills.some(s => s.effect.type === "purify") && <div>Purify · dispels heal, heals dispel</div>}
       {!!tether(unit) && <div>Tether · +{tether(unit) * 100}% per creature</div>}
       {unit.skills.some(s => s.effect.type === "chill_step") && <div>Chill Step · chills enemies you move through</div>}

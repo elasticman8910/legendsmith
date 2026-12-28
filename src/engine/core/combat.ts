@@ -1,4 +1,4 @@
-import { hasHide } from "./beasts";
+import { hasHide, revealHidden } from "./beasts";
 import { afterAction, onFoot } from "./riding";
 import { healHp, inflictBleed } from "./bleed";
 import { splitHits, settleLinks } from "./lifelink";
@@ -152,6 +152,7 @@ export function damagedUnit(state: BattleState, hit: BattleUnit, hp: number): Ba
 export function struckUnit(state: BattleState, impact: Impact, source: string) {
   const next = damagedUnit(state, impact.hit, impact.targetHpAfter);
   if (impact.immune) return next;
+  if (next.hp < impact.hit.hp && next.skills.some(s => s.effect.type === "composure")) next.damagedSinceStart = true;
   if (impact.damage && hasHide(impact.hit)) next.hideSpent = true;
   if (impact.bleedHits) next.bleed = (next.bleed ?? 0) + impact.bleedHits;
   if (impact.warded) next.ward = false;
@@ -186,6 +187,7 @@ export function afterImpacts(state: BattleState, attackerId: string, impacts: Im
       if (hit.burnHeld) { hp = 1; held = true; }
     }
     const next = burn ? damagedUnit(state, unit, Math.max(0, hp)) : { ...unit };
+    if (next.hp < unit.hp && unit.skills.some(s => s.effect.type === "composure")) next.damagedSinceStart = true;
     if (held) next.holdFastUsed = true;
     const ownTurn = state.phase === unit.faction && !unit.hasActed;
     for (const hit of impacts) {
@@ -236,7 +238,16 @@ export function dealDamage(state: BattleState, attackerId: string, aimedId: stri
     next = clearOnFall({ ...next, units: next.units.map(u => u === user ? updated : u), undoableUnitId: null });
     if (again) return resolveBattle(next);
   }
-  return spendAction(next, attackerId, aim, skill);
+  const acted = spendAction(next, attackerId, aim, skill);
+  if (preview.friendly || !preview.defeats) return acted;
+  const attacker = acted.units.find(u => u.id === attackerId)!;
+  if (!isInBattle(attacker) || attacker.vanished || !attacker.skills.some(s => s.effect.type === "vanish")) return acted;
+  const stealth = attacker.skills.find(s => s.effect.type === "stealth")?.effect;
+  if (stealth?.type !== "stealth") return acted;
+  const units = acted.units.map(u => u !== attacker ? u : { ...u, vanished: true as const,
+    stealth: { hidden: true, bonus: stealth.bonus } });
+  const event = { type: "assassin_vanish" as const, turn: acted.turn, unitId: attackerId };
+  return revealHidden({ ...acted, units, log: [...acted.log, event] });
 }
 
 function applyHit(state: BattleState, attackerId: string, aimedId: string,
@@ -281,7 +292,8 @@ export function spendAction(state: BattleState, attackerId: string, aim: Tile, a
     ? attacker.skills.some(s => s.end_turn)
     : canChooseRune(attacker) || (action?.effect.type === "fortify" && !action.effect.stat) || action?.effect.type === "aegis";
   const guard = action && "guard" in action && action.guard;
-  const finished = !keepsWait && (!!guard || attacker.hasMoved || state.rules.action_order === "move_then_attack");
+  const frozenSpin = attacker.chill === 3 && action && "area" in action && action.area?.shape === "whirlwind";
+  const finished = !keepsWait && (frozenSpin || !!guard || attacker.hasMoved || state.rules.action_order === "move_then_attack");
   const cooldowns = action && "cooldown" in action && action.cooldown !== undefined
     ? { ...attacker.cooldowns, [action.id]: action.cooldown } : attacker.cooldowns;
   const units = state.units.map(unit => unit === attacker

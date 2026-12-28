@@ -1,3 +1,4 @@
+import { previewBlink, previewRush, pureAim, spinTiles } from "./pureStrikes";
 import { leaps, previewPounce } from "./pounce";
 import { previewRideThrough, rideImpact, rideStops } from "./rideThrough";
 import { chargeDescription, chargeDirections, chargeImpact, previewCharge } from "./charge";
@@ -10,7 +11,7 @@ import { canChill } from "./runes";
 import { conduct } from "./elements";
 import { cleanse, purification } from "./purify";
 import { spellPayment } from "./creatures";
-import { breakIllusions, canUseAction } from "./ice";
+import { iceOnRoute, breakIllusions, canUseAction } from "./ice";
 import { faceToward, frontTiles, type Facing } from "./facing";
 import { beginChannel, finishSacrifice } from "./channel";
 import { wardStatuses } from "./hybridStrikes";
@@ -47,6 +48,7 @@ export function crossReach(skill: Skill, weapon?: BattleUnit["weapon"], dazzled?
 }
 
 export function skillDescription(skill: Skill, weapon?: BattleUnit["weapon"], dazzled?: number, onFoot = false) {
+  if (skill.area?.shape === "whirlwind" && (weapon?.id === "sword" || weapon?.id === "lance")) return skill.area[weapon.id].description;
   if (skill.area?.shape === "charge" || skill.area?.shape === "ride_through") return chargeDescription(skill, weapon?.id, onFoot);
   if (skill.area && "forms" in skill.area && (weapon?.id === "daggers" || weapon?.id === "sword")) return skill.area.forms[weapon.id].description;
   if (skill.area?.shape === "wall" && skill.area.strike && skill.area.strike.weapon === weapon?.id) return skill.area.strike.description;
@@ -57,6 +59,10 @@ export function skillDescription(skill: Skill, weapon?: BattleUnit["weapon"], da
 
 export function areaCentres(user: Origin, skill: Skill, state?: BattleState) {
   const area = skill.area;
+  if (area?.shape === "blink" || area?.shape === "rush" || area?.shape === "whirlwind") {
+    const actor = state?.units.find(u => isInBattle(u) && !distance(user, u));
+    return actor && state ? tilesWithin(user, skill.range).filter(t => pureAim(state, actor, skill, t)) : [];
+  }
   if (area?.shape === "pounce") {
     const actor = state?.units.find(u => isInBattle(u) && !distance(user, u));
     return actor && state ? leaps(state, actor).map(l => l.stop) : [];
@@ -85,6 +91,8 @@ export function areaCentres(user: Origin, skill: Skill, state?: BattleState) {
 }
 
 export function areaTiles(centre: Tile, area: Area, user?: Origin, direction?: Facing, units: BattleUnit[] = [], rubble?: Rubble[]) {
+  if (area.shape === "whirlwind") return spinTiles(centre, user?.weapon?.id);
+  if (area.shape === "rush" || area.shape === "blink") return [];
   if (area.shape === "pounce" || area.shape === "charge" || area.shape === "ride_through") return [];
   if ("forms" in area) return user ? rangerTiles(user, area, centre, units, rubble) : [];
   if (area.shape === "wall") return user ? wallTiles(user, centre, area) : [];
@@ -130,13 +138,16 @@ export function tilesWithin(centre: Tile, range: number) {
 export function areaHits(state: BattleState, user: BattleUnit, skill: Skill, centre: Tile, plan?: PathPlan, direction?: Facing) {
   const { area, effect } = skill;
   if (!area || (effect.type !== "damage" && effect.type !== "chill")) return [];
+  if (area.shape === "blink") return previewBlink(state, user, skill, centre)?.hits ?? [];
+  if (area.shape === "rush") return previewRush(state, user, skill, centre)?.hits ?? [];
+  if (area.shape === "whirlwind") user = { ...user, column: centre.column, row: centre.row };
   if (area.shape === "pounce") return previewPounce(state, user, skill, centre)?.hits ?? [];
   if (area.shape === "ride_through") return rideImpact(state, user, skill, centre)?.hits ?? [];
   if (area.shape === "charge") return chargeImpact(state, user, skill, centre)?.hits ?? [];
   const tiles = area.shape === "path"
     ? (plan ?? pathPlan(state, user, skill, centre))?.tiles ?? []
     : areaTiles(centre, area, user, direction ?? user.channel?.direction, state.units, state.rubble);
-  const targets = state.units.filter(unit => isInBattle(unit) && tiles.some(t => distance(unit, t) === 0) &&
+  const targets = state.units.filter(unit => (area.shape !== "whirlwind" || unit.id !== user.id) && isInBattle(unit) && tiles.some(t => distance(unit, t) === 0) &&
       !(skill.sacrifice && unit.id === user.id) &&
       (unit.faction !== user.faction || skill.cleanse || (state.rules.friendly_fire && effect.type === "damage")))
     .sort((a, b) => a.row - b.row || a.column - b.column);
@@ -182,9 +193,18 @@ export function areaHits(state: BattleState, user: BattleUnit, skill: Skill, cen
 export function previewArea(state: BattleState, casterId: string, skillId: string, centre: Tile, follow?: string, landing?: Tile) {
   const user = state.units.find(unit => unit.id === casterId);
   const skill = user?.skills.find(s => s.id === skillId);
-  if (!user || user.recklessAgain || !canUseAction(user) || !skill?.area || state.outcome || !isInBattle(user) || user.faction !== state.phase ||
+  if (!user || user.recklessAgain || !canUseAction(user, skill) || !skill?.area || state.outcome || !isInBattle(user) || user.faction !== state.phase ||
       user.channel || user.silencePhases || user.hasActed || user.hasAttacked || Object.hasOwn(user.cooldowns, skillId) ||
       (user.faction === "ally" && user.id !== state.selectedUnitId)) return null;
+  if (skill.area.shape === "blink") return previewBlink(state, user, skill, centre, landing);
+  if (skill.area.shape === "rush") return previewRush(state, user, skill, centre, follow);
+  if (skill.area.shape === "whirlwind") {
+    if (!pureAim(state, user, skill, centre)) return null;
+    const landed = { ...user, column: centre.column, row: centre.row, movedFrom: null,
+      ...(distance(user, centre) ? iceOnRoute(state, user, [user, centre]) : {}) };
+    const moved = { ...state, units: state.units.map(u => u === user ? landed : u) };
+    return resolveArea(moved, landed, skill, centre, false);
+  }
   if (skill.area.shape === "pounce") return previewPounce(state, user, skill, centre, follow);
   if (skill.area.shape === "ride_through") return previewRideThrough(state, user, skill, centre);
   if (skill.area.shape === "charge") return previewCharge(state, user, skill, centre);

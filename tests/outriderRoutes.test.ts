@@ -22,7 +22,8 @@ const routes: Route[] = [
     [["fighter", "revive mage", [6, 6]], ["mage", "enemy_fighter", [3, 5]], ["guard", "enemy_fighter", [3, 6]], ["scout", "enemy_fighter", [4, 7]]],
     [["guard", "revive mage"], ["mage", [4, 4], [3, 7]], ["fighter", "cut enemy_scout", [4, 4]], ["scout", "enemy_monk", [5, 3]]],
     [["mage", "enemy_guard", [3, 4]], ["guard", "enemy_guard", [3, 3]], ["fighter", "enemy_monk", [3, 2]], ["scout", "enemy_monk", [2, 1]]],
-    [["fighter", "cut enemy_monk", [2, 3]], ["mage", "enemy_monk"], ["guard", "charge 2 4", [2, 5]]],
+    [["fighter", "cut enemy_monk", [2, 3]], ["mage", "enemy_monk"], ["guard", "charge 4 4", [4, 5]]],
+    [["guard", "enemy_monk"], ["fighter", "cut enemy_monk", [5, 4]], ["scout", "enemy_monk", [4, 3]]],
   ] },
   { kit: "daggers", formation: [[7, 9], [7, 8], [5, 8], [5, 9]], turns: [
     [["scout", "charge 5 3", [4, 3]], ["mage", [4, 3], [5, 6]], ["guard", "fortify guard"]],
@@ -36,10 +37,10 @@ const routes: Route[] = [
   { kit: "lance", formation: [[5, 9], [3, 9], [4, 8], [6, 8]], turns: [
     [["mage", [6, 1], [6, 5]]],
     [["mage", "enemy_mage", [5, 5]], ["guard", "enemy_guard", [3, 5]], ["scout", "enemy_mage", [5, 4]]],
-    [["guard", "charge 4 6", [4, 7]], ["mage", [5, 5], [7, 5]], ["fighter", "cut enemy_scout", [5, 7]], ["scout", "enemy_scout", [5, 5]]],
-    [["fighter", "revive scout", [4, 5]], ["guard", "revive mage", [7, 6]], ["mage", "enemy_fighter", [6, 3]], ["scout", "enemy_fighter", [5, 3]]],
-    [["scout", "enemy_monk", [6, 5]], ["mage", [7, 4], [8, 2]], ["guard", "charge 6 4", [7, 4]], ["fighter", "cut enemy_guard", [6, 3]]],
-    [["guard", "enemy_monk", [5, 4]], ["scout", "enemy_monk", [5, 1]]],
+    [["guard", "charge 4 6", [4, 7]], ["fighter", "cut enemy_scout", [5, 7]], ["scout", "enemy_monk"]],
+    [["guard", "revive mage", [6, 5]], ["scout", "enemy_fighter", [7, 4]], ["fighter", "enemy_fighter", [5, 4]], ["mage", [4, 5], [6, 3]]],
+    [["scout", "enemy_scout", [5, 6]], ["fighter", "cut enemy_scout"], ["mage", "enemy_guard", [6, 2]], ["guard", "charge 5 3", [5, 2]]],
+    [["guard", "enemy_monk", [4, 5]], ["mage", "enemy_guard"], ["scout", "enemy_monk", [3, 6]]],
   ] },
   { kit: "remount", formation: [[3, 9], [7, 8], [6, 8], [5, 9]], turns: [
     [["scout", "foot enemy_mage", [6, 3]], ["mage", [5, 2], [5, 6]], ["guard", "fortify guard"]],
@@ -47,7 +48,7 @@ const routes: Route[] = [
     [["scout", "enemy_fighter", [7, 5]], ["fighter", "revive mage", [6, 7]], ["guard", "enemy_fighter"], ["mage", [8, 6], [6, 5]]],
     [["scout", "enemy_monk", [4, 5]], ["guard", "enemy_monk", [5, 6]], ["fighter", "cut enemy_guard", [7, 4]], ["mage", "enemy_monk", [4, 6]]],
     [["scout", "enemy_guard", [2, 3]], ["guard", "enemy_monk", [6, 5]], ["fighter", "enemy_monk", [6, 3]], ["mage", [4, 4], [3, 6]]],
-    [["fighter", "cut enemy_monk", [4, 4]], ["mage", "enemy_monk", [2, 5]]],
+    [["fighter", "cut enemy_monk", [4, 4]]],
   ] },
   { kit: "through", formation: [[5, 8], [4, 8], [5, 9], [2, 9]], turns: [
     [["guard", "fortify guard"], ["fighter", "enemy_mage", [5, 4]], ["scout", "enemy_mage", [4, 4]], ["mage", [2, 3], [2, 6]]],

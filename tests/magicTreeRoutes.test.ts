@@ -19,7 +19,7 @@ const routes: Route[] = [
     [["mage", [4, 3], [4, 7]], ["scout", "enemy_mage", [5, 4]], ["fighter", "spell enemy_fighter", [7, 5]]],
     [["mage", "enemy_fighter", [4, 6]], ["fighter", "enemy_scout", [4, 7]], ["scout", "enemy_scout", [5, 8]], ["guard", "enemy_scout", [4, 9]]],
     [["fighter", "spell enemy_monk", [2, 7]], ["guard", "revive mage", [4, 7]], ["mage", [4, 4], [5, 7]], ["scout", "enemy_guard", [3, 5]]],
-    [["mage", "enemy_monk", [5, 4]], ["scout", "enemy_monk", [3, 3]], ["fighter", "enemy_monk", [3, 5]], ["guard", "enemy_monk", [4, 4]]],
+    [["fighter", "enemy_monk", [4, 4]], ["guard", "enemy_monk", [5, 5]], ["mage", "enemy_monk", [6, 5]], ["scout", "enemy_monk", [6, 4]]],
   ] },
   { origin: "unit_scout", formation: [[7, 9], [6, 9], [6, 8], [4, 9]], turns: [
     [["guard", "fortify"], ["scout", "hide"]],
@@ -32,10 +32,10 @@ const routes: Route[] = [
   { origin: "unit_class_mage", formation: [[4, 8], [5, 9], [6, 8], [5, 8]], turns: [
     [["guard", "fortify"], ["mage", [5, 1], [5, 5]], ["scout", "hide"]],
     [["guard", "raise"], ["scout", "enemy_mage", [6, 3]], ["mage", "shards enemy_scout", [6, 6]], ["fighter", "cut enemy_scout", [5, 5]]],
-    [["guard", "enemy_scout", [5, 7]], ["scout", "enemy_fighter", [6, 1]], ["mage", [4, 6], [5, 4]], ["fighter", "enemy_fighter", [6, 3]]],
-    [["mage", "enemy_fighter", [5, 3]], ["guard", "enemy_monk", [4, 5]], ["scout", "enemy_monk", [5, 4]]],
-    [["mage", [4, 2], [7, 2]], ["guard", "revive fighter", [5, 3]], ["scout", "enemy_guard", [4, 2]]],
-    [["fighter", "cut enemy_monk", [5, 4]], ["scout", "enemy_monk", [6, 5]], ["mage", "enemy_monk", [6, 2]]],
+    [["guard", "enemy_scout", [5, 7]], ["fighter", "enemy_scout"], ["mage", [4, 4], [4, 7]], ["scout", "enemy_fighter", [3, 5]]],
+    [["guard", "revive fighter", [6, 5]], ["fighter", "cut enemy_monk", [6, 4]], ["mage", "enemy_guard", [6, 6]], ["scout", "enemy_monk", [5, 3]]],
+    [["mage", "enemy_guard"], ["scout", "enemy_monk", [4, 4]], ["guard", "enemy_monk", [5, 3]], ["fighter", "enemy_guard", [7, 7]]],
+    [["scout", "enemy_guard", [5, 7]]],
   ] },
 ];
 

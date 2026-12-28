@@ -45,7 +45,9 @@ const routes: Route[] = [
     [["unit_monk", "bloodthirst enemy_monk", [6, 6]], ["scout", "revive mage", [4, 2]], ["mage", [6, 4], [5, 5]], ["fighter", "enemy_monk", [6, 4]]],
     [["fighter", "revive mage", [6, 5]], ["mage", "enemy_fighter"], ["unit_monk", "enemy_fighter", [4, 6]], ["scout", "enemy_fighter", [3, 5]]],
     [["mage", [2, 4], [5, 3]], ["unit_monk", "enemy_monk", [2, 6]], ["fighter", "cut enemy_guard", [4, 4]], ["scout", "enemy_guard", [3, 3]]],
-    [["unit_monk", "bloodthirst enemy_monk", [2, 4]], ["mage", "enemy_monk", [3, 2]], ["fighter", "enemy_monk", [2, 2]]],
+    [["unit_monk", "bloodthirst enemy_monk", [2, 4]], ["scout", "enemy_monk", [6, 2]], ["mage", "enemy_guard", [4, 1]], ["fighter", "cut enemy_monk", [5, 3]]],
+    [["mage", [5, 1], [4, 2]], ["fighter", "enemy_monk", [4, 1]]],
+    [["mage", "enemy_guard", [5, 4]], ["fighter", "cut enemy_guard", [4, 2]]],
   ] },
 ];
 

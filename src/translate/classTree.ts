@@ -46,9 +46,9 @@ export type StepChoices = Partial<Record<Level, string>>;
 export type PartySteps = Record<string, StepChoices>;
 type Rule = { key: string; tree: Tree; mainStat: Stat };
 
-export function treeSteps(rule: Rule, level: number, choices: StepChoices = {}) {
+export function treeSteps(rule: Rule, level: number, choices: StepChoices = {}, statsOnly = false) {
   return stepLevels.map(key => {
-    const step = rule.tree[key];
+    const step = statsOnly && (key === "16" || key === "19") ? undefined : rule.tree[key];
     const grants = step ? options(step) : [];
     const selected = grants.find(g => grantId(g) === choices[key])
       ?? grants.find(g => "stat" in g && g.stat === rule.mainStat) ?? grants[0];
@@ -56,10 +56,10 @@ export function treeSteps(rule: Rule, level: number, choices: StepChoices = {}) 
   });
 }
 
-export function earned(rule: Rule | undefined, level: number, choices?: StepChoices) {
+export function earned(rule: Rule | undefined, level: number, choices?: StepChoices, statsOnly = false) {
   const stats: Stat[] = [], skills: Skill[] = [];
   const creatureSkills: Skill[] = [];
-  for (const step of rule ? treeSteps(rule, level, choices) : []) {
+  for (const step of rule ? treeSteps(rule, level, choices, statsOnly) : []) {
     if (!step.reached || !step.selected) continue;
     if ("stat" in step.selected) stats.push(step.selected.stat);
     else if ("creature_skills" in step.selected) creatureSkills.push(...step.selected.creature_skills.map(id => skillsById.get(id)!));

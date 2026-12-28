@@ -19,8 +19,8 @@ export function activeEffects(unit: BattleUnit, disposition: "helpful" | "harmfu
 
 export type StatusEvent = Reveal
   | { type: "bleed"; turn: number; unitId: string; lost: number; held: boolean }
-  | { type: "recovery" | "stealth"; turn: number; unitId: string }
-  | { type: "tether" | "wellspring"; turn: number; unitId: string; healed: number }
+  | { type: "recovery" | "stealth" | "assassin_vanish"; turn: number; unitId: string }
+  | { type: "tether" | "wellspring" | "composure"; turn: number; unitId: string; healed: number }
   | { type: "recovered"; turn: number; unitId: string; healed: number }
   | { type: "silenced"; turn: number; unitId: string; sourceId: string; broken?: string }
   | { type: "silence_ended"; turn: number; unitId: string };
@@ -126,6 +126,16 @@ export function startStatuses(state: BattleState): BattleState {
     if (unit.elementalShield) unit = { ...unit, elementalShield: undefined, imbue: unit.elementalShield };
     if (unit.sanctuary) unit = { ...unit, sanctuary: undefined };
     if (unit.fortifyBonus || unit.castFortify) unit = { ...unit, fortifyBonus: undefined, castFortify: undefined };
+    if (unit.vanished) unit = { ...unit, vanished: undefined };
+    const composure = unit.skills.find(s => s.effect.type === "composure")?.effect;
+    if (composure?.type === "composure") {
+      if (unit.damagedSinceStart) unit = { ...unit, damagedSinceStart: undefined };
+      else if (isInBattle(unit) && unit.hp < unit.maxHp) {
+        const healed = Math.min(unit.maxHp - unit.hp, Math.round(unit.maxHp * composure.fraction));
+        log.push({ type: "composure", turn: state.turn, unitId: unit.id, healed });
+        unit = healHp(unit, unit.hp + healed);
+      }
+    }
     if (unit.hideSpent) unit = { ...unit, hideSpent: undefined };
     if (!isInBattle(unit)) return unit;
     if (unit.ward === false) unit = { ...unit, ward: true };
