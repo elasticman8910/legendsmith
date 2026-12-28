@@ -18,9 +18,29 @@ on all playtest pages and makes the check return 404.
    errors and “Copy errors for the storyteller” below. Copy errors as plain text.
 4. “Play from where I was” is the one gold action. Disable it without a valid story.
    Opening any playtest page without a usable story shows these tools and the reason.
-5. Under “Playtest story”, Copy whole story copies the raw source. Start over asks
+5. “Jump to a scene” lists each scene id followed by the chapter, in story order.
+   Mark unfinished destinations “(open end)”. Disable the list and Jump until a story
+   passes the check.
+6. “Save as text” offers Copy save and Load save. Disable Copy save without a save
+   and Load save without a checked story.
+7. Under “Playtest story”, Copy whole story copies the raw source. Start over asks
    “Start over and erase your saved progress and all your notes?” and keeps the story.
    Clear all asks “Remove the playtest story and its save?” and removes both.
+
+## Jump and save controls
+
+These tools apply only to the playtest story. Jump asks “Jump to <scene id>? This
+replaces your current place and notes. Copy your save first if you want it back.”
+On confirmation show “Jumped to <scene id>.” or “No playable route reaches <scene id>.”
+Stay in Test tools. Tap Play from where I was to read.
+
+Copy save uses the usual Copied message or selectable text box. Load save opens a
+bottom sheet with a dashed teal top edge, “Load a save” and a TEST tag. The five-line
+text box scrolls inside itself. Paste fills it or says “Press and hold in the box to
+paste.” Cancel closes the sheet. Load it checks the save first. Keep an invalid save
+in the box and show “Not loaded. This save does not fit the current playtest story.”
+For a valid save ask “Replace your current place with this save?” On confirmation
+close the sheet and show “Save loaded.” Keep the whole sheet visible at 320 × 568.
 
 ## Reader
 
