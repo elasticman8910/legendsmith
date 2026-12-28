@@ -81,6 +81,14 @@ export function actionTap(state: BattleState, focus: ActionFocus, tile: Tile & {
         previewArea(state, user.id, skill.id, focus.centre, target.id)) {
       return { state, focus: { ...focus, follow: target.id }, previousTap };
     }
+    if (skill?.area?.shape === "blink" &&
+        previewArea(state, user.id, skill.id, focus.centre, undefined, position)) {
+      const chosen = { ...focus, landing: position };
+      if (tap && focus.landing && sameTile(focus.landing, position) && isDoubleTap(previous, tap, DOUBLE_TAP_MS)) {
+        return confirmAction(state, chosen);
+      }
+      return { state, focus: chosen, previousTap: tap };
+    }
     if (skill?.area?.shape === "path" && pathPlan(state, user, skill, focus.centre, position)?.landing) {
       const chosen = { ...focus, landing: position };
       if (tap && focus.landing && sameTile(focus.landing, position) && isDoubleTap(previous, tap, DOUBLE_TAP_MS)) {

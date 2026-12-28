@@ -47,7 +47,7 @@ test("level and shown stat both gate promotion, including variants and automatic
   expect(promoted.units.slice(0,4).map(u => classLabel(u.rosterRef, u.name, u.promotedLetters)))
     .toEqual(["SL", "SLs", "JU", "JUd"]);
   expect([promoted.units[0], promoted.units[2]].map(u => u.skills.map(s => s.id)))
-    .toEqual([["sunder"], ["recovery", "body_slam"]]);
+    .toEqual([["sunder", "executioner", "whirlwind"], ["recovery", "body_slam", "composure", "bull_rush"]]);
   expect(lab(5).units.every(u => !u.promotedLetters)).toBe(true);
 });
 

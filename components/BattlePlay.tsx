@@ -294,7 +294,10 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                   <div className="attack-preview">Rubble ×{rock.rock.stacks} → {rock.left || "Cleared"}
                     {rock.hit && <HitRow preview={rock.hit} own={rock.hit.friendly} rule={state.rules.defeat_rule} />}
                   </div>
-                ) : area ? <AreaPanel skill={area} preview={cast} /> : element ? <SummonPreview element={element} preview={summon} /> : dispel ? <DispelPanel preview={dispel} /> : actionId && selected ? (
+                ) : area ? <AreaPanel skill={area} preview={cast}
+                    chooseSide={side => {
+                      if (focus?.kind === "area") setFocus({ ...focus, follow: side });
+                    }} /> : element ? <SummonPreview element={element} preview={summon} /> : dispel ? <DispelPanel preview={dispel} /> : actionId && selected ? (
                   <SkillPanel state={state} user={selected} item={focus?.kind === "item"} actionId={actionId} preview={actionPreview} />
                 ) : mark && !aiming && !shown ? (
                   <ChannelInfo mark={mark} state={state} />

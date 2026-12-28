@@ -1,4 +1,4 @@
-import { canUseAction } from "../src/engine/core/ice";
+import { canUseAction, frozenSpin } from "../src/engine/core/ice";
 import { releasesOnFinish } from "../src/engine/core/channel";
 import { inventory } from "../src/engine/core/carriedItems";
 import { canRaiseShield, hasWaitChoice } from "../src/engine/core/shield";
@@ -9,6 +9,7 @@ import type { UnitFocus } from "../src/engine/scene/battle";
 import { Icon } from "./BattleIcon";
 
 export function remainingActions(state: BattleState, unit: BattleUnit, canAttack: boolean) {
+  if (frozenSpin(unit)) return "Whirlwind in place only";
   if (unit.chill === 3) return "Turn passes at End turn";
   if (unit.recklessAgain) return unit.hasMoved ? "Reckless Strike or Wait" : "Move + Reckless Strike or Wait";
   if (unit.iceMove !== undefined && !unit.hasAttacked) {
@@ -51,7 +52,7 @@ export function BattleActions({ state, selected, sheet, canAttack, setFocus, app
       <button className={!sheet && canAttack ? "primary" : ""} disabled={!canAttack || selected?.recklessAgain || selected?.blinded || selected?.chill === 3} onClick={() => setFocus({ kind: "attack", id: null })}>
         <Icon name="attack" />{selected?.blinded ? "Blinded" : "Attack"}
       </button>
-      <button disabled={locked || !hasSkills || !!selected.silencePhases || !!selected.channel} onClick={() => setFocus({ kind: "skills", id: null })}>
+      <button disabled={!selected || (locked && !frozenSpin(selected)) || !hasSkills || !!selected.silencePhases || !!selected.channel} onClick={() => setFocus({ kind: "skills", id: null })}>
         <Icon name="skills" />Skills
       </button>
       <button disabled={locked || selected.recklessAgain || !!selected.channel || !inventory(state, selected).length} onClick={() => setFocus({ kind: "items", id: null })}>

@@ -1,6 +1,43 @@
 {
-  "schema_version": "1.38",
+  "schema_version": "1.39",
   "skills": [
+    {
+      "id": "whirlwind", "name": "Whirlwind", "range": 2, "cooldown": 2, "contact": "melee",
+      "description": "Leap up to 2, then hit the 4 squares beside you for 100%",
+      "area": {"shape": "whirlwind",
+        "sword": {"fraction": 0.75, "description": "Leap up to 2, then hit the 8 squares around you for 75%"},
+        "lance": {"fraction": 0.5, "description": "Leap up to 2, then hit 12 squares around you for 50%"}
+      },
+      "effect": {"type": "damage", "fraction": 1},
+      "presentation": {"pose": "strike", "effects": [{"type": "burst", "color": "steel"}]}
+    },
+    {
+      "id": "blink_strike", "name": "Blink Strike", "range": 2, "cooldown": 2, "contact": "melee",
+      "description": "Appear beside an enemy within 2 and attack · from 1 square away you may appear behind it",
+      "area": {"shape": "blink"}, "effect": {"type": "damage", "bonus": 0},
+      "presentation": {"pose": "strike", "effects": [{"type": "burst", "color": "steel"}]}
+    },
+    {
+      "id": "bull_rush", "name": "Bull Rush", "range": 3, "cooldown": 2, "contact": "melee",
+      "description": "Run up to 2 squares · shove aside what you hit for 10% of your HP · slam the unit beyond for 25% and push it back",
+      "area": {"shape": "rush", "shove": 0.1}, "effect": {"type": "damage", "current_hp": 0.25},
+      "presentation": {"pose": "strike", "effects": [{"type": "burst", "color": "steel"}, {"type": "shake", "style": "strong"}]}
+    },
+    {
+      "id": "executioner", "name": "Executioner", "range": 0,
+      "description": "Deals 25% more damage to enemies below half HP, with attacks and skills.",
+      "effect": {"type": "executioner", "bonus": 0.25}
+    },
+    {
+      "id": "vanish", "name": "Vanish", "range": 0,
+      "description": "Downing an enemy puts it back into Stealth.",
+      "effect": {"type": "vanish"}
+    },
+    {
+      "id": "composure", "name": "Composure", "range": 0,
+      "description": "Regains 10% of max HP each turn it was not damaged.",
+      "effect": {"type": "composure", "fraction": 0.1}
+    },
     {
       "id": "fleet", "name": "Fleet", "range": 0, "description": "+1 Move",
       "effect": {"type": "fleet", "move": 1}

@@ -126,14 +126,15 @@ export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) 
     const turns = user.cooldowns[skill.id];
     return turns === 0 ? "Ready next turn" : `Ready in ${turns + 1} turns`;
   }
-  if (!canUseAction(user) || user.hasActed || user.hasAttacked) return "Already acted";
+  if (!canUseAction(user, skill) || user.hasActed || user.hasAttacked) return "Already acted";
   if ((skill.effect.type === "sacrifice" || skill.effect.type === "lifeshare") && user.hp <= Math.ceil(user.maxHp * skill.effect.cost)) return "Not enough HP";
   if (skill.effect.type === "time_slip" && !supportOptions(state, user, skill).length) return "Nothing to speed up";
   const payment = spellPayment(state, user, skill);
   if (payment && payment.hpAfter <= 0) return "Summoner needs more than " + payment.cost + " HP";
   if (skill.effect.type === "summon") return summonOptions(state, user, skill)!.status;
   if (skill.effect.type === "dispel") return dispelTargets(state, user, skill).length ? "Ready" : "No target in range";
-  if (skill.area?.shape === "pounce") return user.blinded ? "Blinded" :
+  if (skill.area?.shape === "rush" || skill.area?.shape === "whirlwind") return areaCentres(user, skill, state).length ? "Ready" : "No target in range";
+  if (skill.area?.shape === "pounce" || skill.area?.shape === "blink") return user.blinded ? "Blinded" :
     areaCentres(user, skill, state).length ? "Ready" : "No target in range";
   if (skill.area?.shape === "charge") return chargeDirections(state, user, skill).length ? "Ready" : "No target in range";
   if (skill.area?.shape === "ride_through") return rideStops(state, user, skill).length ? "Ready" : "No target in range";

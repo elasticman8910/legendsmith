@@ -377,3 +377,13 @@ Once the Horse is on a separate square, select its amber token to move, attack, 
 Tamer's damage bonus is included in hit previews from level 16.
 
 At level 19 choose Lifeshare and target the owner's beast within three squares. Tap the rider for a Horse sharing its square. The preview shows the HP cost, the owner's remaining HP and the beast's HP change or “Revives”. “Not enough HP” means paying the cost would leave the owner at zero or below.
+
+### Slayer, Assassin and Juggernaut in The Proving Ground
+
+The player's level-16 passives apply automatically. Executioner damage is already included in previews, including when the first hit takes an enemy below half HP for the second. Latest names Vanish when a kill grants Stealth and shows Composure with the HP regained at turn start.
+
+At level 19 choose the skill from Skills. Tap a marked square to preview, then Confirm or double tap the previewed aim. The list below the board shows each HP change and flags allies. A confirmed skill cannot be undone.
+
+- **Whirlwind** marks legal landings including the Slayer's own square. Gold shows the spin centre. The tint follows the current weapon. When Pinned, Frostbound or Frozen only the current square is legal. A Frozen Slayer has only this skill available.
+- **Blink Strike** marks enemies in range. Tap an enemy to see the free landing squares. Gold shows the current choice, teal the alternatives and B the permitted rear square. Tap an alternative to recalculate the attack or double tap it to commit. The Assassin faces its victim.
+- **Bull Rush** marks straight aims. Choose Shove left or Shove right relative to the run, with left selected initially. The preview updates the route, the gold stop, teal displacement destinations, any blocked push and the hit list in travel order. Confirm spends movement and the action.

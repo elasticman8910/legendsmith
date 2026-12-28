@@ -1,4 +1,5 @@
 import type { ShieldElement } from "./creatures";
+import { frozenSpin } from "./ice";
 import { checkVigils } from "./paladin";
 import { committedGroup, groupId } from "./creatures";
 import { exactStat, growingStats, growthStep, stepUnits, validFocus, type Focus, type Stat } from "./focus";
@@ -61,6 +62,8 @@ export type BattleUnit = {
   promotedLetters?: string;
   sunderedUntil?: BattleState["phase"];
   silencePhases?: number;
+  damagedSinceStart?: true;
+  vanished?: true;
   recovery?: number;
   aegis?: number;
   aegisSources?: Record<string, number>;
@@ -373,7 +376,7 @@ export function waitUnitById(state: BattleState, id: string): BattleState {
 
 export function allAlliesFinished(state: BattleState) {
   const allies = state.units.filter(unit => !unit.companion?.mountOnly && unit.faction === "ally" && isInBattle(unit));
-  return allies.length > 0 && allies.every(unit => unit.hasActed || unit.chill === 3);
+  return allies.length > 0 && allies.every(unit => unit.hasActed || (unit.chill === 3 && !frozenSpin(unit)));
 }
 
 export function endPhase(state: BattleState): BattleState {

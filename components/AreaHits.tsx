@@ -85,7 +85,9 @@ export function AreaHits({ preview }: { preview: NonNullable<ReturnType<typeof p
   if (!preview.hits.length) return null;
   return <section className="panel area-hits" aria-label="Units hit">
     {preview.skill.channel && <h3>Standing in the area now</h3>}
-    <HitList path={preview.skill.area?.shape === "path"} hits={preview.hits} rule={preview.result.rules.defeat_rule} />
+    {"rush" in preview ? preview.hits.map(h =>
+      <HitRow key={h.hit.id} preview={h} rule={preview.result.rules.defeat_rule} own={h.friendly} />)
+      : <HitList path={preview.skill.area?.shape === "path"} hits={preview.hits} rule={preview.result.rules.defeat_rule} />}
     <BurnRow hits={preview.hits} user={preview.user} rule={preview.result.rules.defeat_rule} />
   </section>;
 }

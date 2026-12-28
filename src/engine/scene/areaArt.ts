@@ -1,3 +1,4 @@
+import { blinkPlan, previewRush } from "../core/pureStrikes";
 import { leaps } from "../core/pounce";
 import { rideImpact } from "../core/rideThrough";
 import { chargeImpact, chargePlan } from "../core/charge";
@@ -20,6 +21,11 @@ export function drawAreaAim(ctx: Context, state: BattleState, user: BattleUnit, 
   const targets = path ? pathTargets(state, user, skill) : areaCentres(user, skill, state);
   tintTiles(ctx, targets, "rgba(255,206,118,.24)");
   if (!aim.centre) return;
+  if (skill.area.shape === "rush") {
+    const preview = previewRush(state, user, skill, aim.centre, aim.follow);
+    if (preview) tintTiles(ctx, preview.rush.route, "rgba(255,203,97,.42)");
+    return;
+  }
   if (skill.area.shape === "charge" || skill.area.shape === "ride_through") {
     const ride = skill.area.shape === "ride_through" ? rideImpact(state, user, skill, aim.centre)?.ride
       : chargePlan(state, user, skill, aim.centre);
@@ -46,6 +52,36 @@ export function drawAreaTargets(ctx: Context, pulse: Phaser.GameObjects.Graphics
     }
     return;
   }
+  const outline = (tile: Tile, color: string, back = false) => atTile(ctx, tile, () => {
+    ctx.strokeStyle = color; ctx.lineWidth = 9;
+    ctx.strokeRect(6, 6, 108, 108);
+    if (back) {
+      ctx.fillStyle = color;
+      ctx.textAlign = "center";
+      ctx.font = "bold 68px sans-serif";
+      ctx.fillText("B", 60, 84);
+    }
+  });
+  if (skill.area?.shape === "blink") {
+    const plan = blinkPlan(state, user, skill, aim.centre, aim.landing);
+    if (!plan) return;
+    for (const t of plan.choices) {
+      const chosen = t.column === plan.stop.column && t.row === plan.stop.row;
+      outline(t, chosen ? "#ffcc54" : "#56efcc", t.back);
+    }
+    crosshair(pulse, plan.target);
+    return;
+  }
+  if (skill.area?.shape === "rush") {
+    const preview = previewRush(state, user, skill, aim.centre, aim.follow);
+    if (!preview) return;
+    for (const h of preview.hits) atTile(ctx, h.hit, () => markTarget(ctx, h.friendly, false, true));
+    for (const push of preview.rush.pushes) if (!push.blocked) outline(push.to, "#56efcc");
+    outline(preview.rush.stop, "#ffcc54");
+    crosshair(pulse, aim.centre);
+    return;
+  }
+  if (skill.area?.shape === "whirlwind") outline(aim.centre, "#ffcc54");
   if (skill.area?.shape === "pounce") {
     const leap = leaps(state, user).find(l => l.stop.column === aim.centre?.column && l.stop.row === aim.centre.row);
     if (!leap) return;
@@ -63,10 +99,6 @@ export function drawAreaTargets(ctx: Context, pulse: Phaser.GameObjects.Graphics
       : chargeImpact(state, user, skill, aim.centre)?.ride;
     if (!ride) return;
     for (const target of ride.targets) atTile(ctx, target, () => markTarget(ctx, target.faction === user.faction, false, true));
-    const outline = (tile: Tile, color: string) => atTile(ctx, tile, () => {
-      ctx.strokeStyle = color; ctx.lineWidth = 9;
-      ctx.strokeRect(6, 6, 108, 108);
-    });
     outline(ride.stop, "#ffcc54");
     const push = ride.push;
     if (push && !push.blocked) outline(push.tile, "#56efcc");
