@@ -1,3 +1,4 @@
+import type { RememberedBattle } from "./playtestBattle";
 import type { PartySteps } from "../translate/classTree";
 import type { Loadout } from "../engine/core/carriedItems";
 import type { EnemyLineup } from "../translate/standaloneParty";
@@ -159,5 +160,32 @@ export function savePad(enabled: boolean) {
     localStorage.setItem("legendsmith:pad", enabled ? "on" : "off");
   } catch {
     // The pad still works for this battle.
+  }
+}
+
+const battleKey = "legendsmith:playtest:battle";
+
+export function readPlaytestBattle(): RememberedBattle | null {
+  try {
+    const raw = localStorage.getItem(battleKey);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writePlaytestBattle(save: SavedStory, result: RememberedBattle["result"]) {
+  try {
+    localStorage.setItem(battleKey, JSON.stringify({ story_id: save.story_id, count: save.battles.length, result }));
+  } catch {
+    // Copying a result is optional. Never interrupt the story.
+  }
+}
+
+export function removePlaytestBattle() {
+  try {
+    if (readPlaytestBattle()?.story_id === "playtest") localStorage.removeItem(battleKey);
+  } catch {
+    // Keep restart and clear available when storage is blocked.
   }
 }
