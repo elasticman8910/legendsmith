@@ -8,6 +8,12 @@ Keep the board's unit order. For the next standing enemy, try staying put and ev
 
 These trials use the battle engine's own movement, targeting, combat and turn completion. They include double hits, wards, shields, friendly fire, cooldowns and restrictions such as Challenge. Hidden opponents cannot be singled out and are omitted from target values and positioning. An area attack can still catch them. Only the chosen result becomes the live board. The next enemy sees that board. There is no search through future turns.
 
+### Skipping empty casts
+
+Before scoring, discard a skill that damages or heals nobody, changes no effect and creates or removes no rubble or illusion. Check a countdown using its projected landing on the current board. Turning, starting a cooldown or letting a stance expire does not justify a cast.
+
+A movement skill can still be worth using on an empty line. Compare the distance from the final square to the nearest visible player unit with the best distance from any ordinary move, including staying put. Keep the plan only if it gets strictly closer. This check happens before the random draw, so a tie with waiting cannot spend an empty skill. Waiting itself always remains available.
+
 ## Points
 
 The numbers below come from [enemy_ai.json](../data/enemy_ai.json). “Own side” means the acting enemy's team. Percentages are of the affected unit's maximum HP unless indicated otherwise.
@@ -42,7 +48,7 @@ An existing or blocked effect adds nothing. The countdown estimate uses the rele
 
 ## Position
 
-Read the unit's kit and stats on the current board. A shield stance makes the unit a front-liner, even if it also has Fortify. Among the remaining units a healer or protector is support. Of the rest, an attack or damage skill reaching two or more squares makes a ranged unit. A place in the upper half of standing teammates by durability makes a front-liner. Durability is maximum HP times one plus the sum of Defense and Resistance divided by 100. Equal durability gets the same rank. Everyone else is a striker.
+Read the unit's kit and stats on the current board. A shield stance makes the unit a front-liner, even if it also has Fortify. Among the remaining units a healer or protector is support. Of the rest, a unit is ranged if its ordinary attack reaches at least two squares or a damaging skill reaches that far while leaving the caster in place. The chooser reads the skill’s area shape and equipped weapon. Whirlwind, Blink Strike, Bull Rush, Pounce, Charge, Ride Through and sword Spellstrike move the user. Their reach does not make a unit ranged, even if a particular cast ends where it started. A place in the upper half of standing teammates by durability makes a front-liner. Durability is maximum HP times one plus the sum of Defense and Resistance divided by 100. Equal durability gets the same rank. Everyone else is a striker.
 
 Use grid distance to the closest visible player. All the following percentages use the **acting unit's** maximum HP.
 

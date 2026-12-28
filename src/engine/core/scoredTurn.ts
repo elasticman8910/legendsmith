@@ -2,18 +2,20 @@ import { atEdge, engagement, formationLine } from "./engagement";
 import { enemyWeights as weights } from "../../translate/enemyWeights";
 import { isPassive, type Skill } from "../../translate/skillRegistry";
 import { areaCentres, previewArea } from "./area";
-import type { BattleState, BattleUnit } from "./battleState";
+import type { BattleState, BattleUnit, Tile } from "./battleState";
 import { spellPayment } from "./creatures";
 import { strikeCost } from "./hybridStrikes";
 import { finishUnitTurn, releasePreview } from "./channel";
 import { attackOptions, attackUnitById, canStrikeIllusion, distance, strikeIllusion } from "./combat";
 import { threats, exposure } from "./enemyExposure";
-import { changes, positioning, role } from "./enemyScore";
+import { changes, movesCaster, positioning, role } from "./enemyScore";
 import { possibleMoves } from "./movement";
 import { isInBattle } from "./resolution";
+import { rubbleAt } from "./rubble";
 import { previewRubble, rubbleTargets } from "./rubbleAttack";
 import { hasWaitChoice, raiseShield } from "./shield";
 import { previewSkillById, skillOptions } from "./skills";
+import { statusEffects } from "./statusEffects";
 import { canTarget } from "./status";
 
 type Plan = { result: BattleState; skill?: Skill };
@@ -99,16 +101,41 @@ function* endings(s: BattleState, id: string) {
   yield finishUnitTurn({ ...s, units }, id);
 }
 
-function* turns(state: BattleState, user: BattleUnit): Generator<Plan> {
+// A cast can automatically finish a turn, ending Recovery, clearing chill
+// or ticking another caster's countdown. None makes an empty cast useful.
+function changedBoard(before: BattleState, after: BattleState) {
+  const event = after.log[before.log.length];
+  const miss = event?.type === "cast" && !event.hits.length;
+  if (before.rubble !== after.rubble && ((before.rubble?.length ?? 0) !== (after.rubble?.length ?? 0) ||
+      after.rubble?.some(r => rubbleAt(before, r)?.stacks !== r.stacks))) return true;
+  if (before.units.length !== after.units.length) return true;
+  return before.units.some((u, i) => {
+    const v = after.units[i];
+    if (u === v) return false;
+    if (u.illusion !== v.illusion) return true;
+    return !miss && (u.id !== v.id || u.hp !== v.hp || (!u.recovery && !!v.recovery) ||
+      u.ward !== v.ward || statusEffects.some(({ field }) => u[field] !== v[field]));
+  });
+}
+
+function* turns(state: BattleState, user: BattleUnit, gap: (square: Tile) => number): Generator<Plan> {
   const id = user.id;
-  // Waiting is also legal after just moving.
-  for (const s of [state, ...possibleMoves(state, user)]) {
+  const walks = [state, ...possibleMoves(state, user)];
+  const closest = Math.min(...walks.map(s => gap(find(s, id))));
+  for (const s of walks) {
+    // Waiting always survives the skill filter, even when no move is legal.
     for (const result of endings(s, id)) yield { result };
     for (const action of actions(s, find(s, id))) {
-      for (const result of endings(action.result, id)) yield { ...action, result };
-      if (s !== state || action.result.outcome) continue;
-      for (const moved of possibleMoves(action.result, find(action.result, id))) {
-        for (const result of endings(moved, id)) yield { ...action, result };
+      const { skill } = action;
+      const empty = skill && !skill.channel && !changedBoard(s, action.result);
+      if (empty && !movesCaster(skill, user)) continue;
+      const finishes = [action.result];
+      if (s === state && !action.result.outcome) {
+        finishes.push(...possibleMoves(action.result, find(action.result, id)));
+      }
+      for (const finish of finishes) {
+        if (empty && gap(find(finish, id)) >= closest) continue;
+        for (const result of endings(finish, id)) yield { skill, result };
       }
     }
   }
@@ -121,7 +148,7 @@ export function* candidates(state: BattleState, user: BattleUnit): Generator<Can
   const { leaders, line, gap } = formationLine(state);
   const leading = leaders.includes(user);
   const incoming = threats();
-  for (const { result, skill } of turns(state, user)) {
+  for (const { result, skill } of turns(state, user, gap)) {
     const end = find(result, user.id);
     const effect = skill?.effect;
     const payment = skill && spellPayment(state, user, skill);
@@ -129,6 +156,7 @@ export function* candidates(state: BattleState, user: BattleUnit): Generator<Can
       : skill ? strikeCost(skill, user) : 0);
     const actual = changes(state, result, payment?.owner.id ?? user.id, cost, effect?.type, beat.setup);
     const projected = skill?.channel && end.channel && releasePreview(result, end);
+    if (skill?.channel && (!projected || !changedBoard(result, projected.result))) continue;
     const future = projected && changes(result, projected.result, user.id, 0, effect?.type);
     const helpsPlayerMore = effect?.type === "prayer" && (future?.score ?? 0) < 0;
     const damage = actual.damage + (future?.damage ?? 0);

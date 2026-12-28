@@ -1,4 +1,5 @@
 import { openFormation, retryBattle, startBattle } from "../src/engine/core/formation";
+import { releasePreview } from "../src/engine/core/channel";
 import { reachableTiles } from "../src/engine/core/movement";
 import { expect, test } from "vitest";
 import { prepareBattle } from "../src/translate/prepareBattle";
@@ -361,4 +362,42 @@ test("a Prayer that helps the player more loses points for both healing and clea
   expect(prayer.helpsPlayerMore).toBe(true);
   // The player gets 10 HP back and loses Pin and two stacks of Bleed.
   expect(prayer.score - wait.score).toBeCloseTo(-.6 * (10 + 200 * (.1 + 2 * .05)));
+});
+
+test("an empty Bull Rush must beat every ordinary approach", () => {
+  const monk = piece("enemy_monk", 3, 0, { skills: [skill("bull_rush")], chill: 1 });
+  const target: BattleUnit = { ...player, pinned: true };
+  const run = (user: BattleUnit) => ({ ...lab(user, target), formedUp: true, quietPhases: 2 });
+  const slow = run(monk);
+  expect(Math.min(...reachableTiles(slow, monk.id).map(t => distance(t, target)))).toBe(3);
+  const rush = nextEnemyAction(slow);
+  expect(rush.log.at(-1)).toMatchObject({ type: "cast", skill: "Bull Rush", hits: [] });
+  expect(distance(get(rush, monk.id), target)).toBe(2);
+  const fast = { ...monk, chill: undefined };
+  expect(Array.from(candidates(run(fast), fast)).some(c => c.skill)).toBe(false);
+  expect(distance(get(nextEnemyAction(run(fast)), monk.id), target)).toBe(1);
+});
+
+test("expiring Recovery cannot justify an empty rush", () => {
+  const monk = piece("enemy_monk", 3, 0, { skills: [skill("bull_rush")], recovery: .1 });
+  expect(Array.from(candidates(lab(monk, player), monk)).some(c => c.skill)).toBe(false);
+});
+
+test("an empty spin must change terrain and an empty countdown cannot qualify", () => {
+  const slayer = { ...foe, hasMoved: true, pinned: true as const, skills: [skill("whirlwind")] };
+  const far = { ...player, row: 9 };
+  const rock = { column: 3, row: 4, ownerId: far.id, stacks: 2 };
+  const spins = (s: BattleState) => Array.from(candidates(s, slayer)).filter(c => c.skill);
+  expect(spins(lab(slayer, far))).toHaveLength(0);
+  expect(spins({ ...lab(slayer, far), rubble: [rock] })[0].result.rubble?.[0].stacks).toBe(1);
+  expect(spins(lab(slayer, { ...far, illusion: rock }))[0].result.units[1].illusion).toBeUndefined();
+
+  const caster = piece("enemy_mage", 0, 0, { hasMoved: true,
+    skills: [skill("flame_cross"), skill("archmage_firestorm")] });
+  // Self-damage is an effect. A cast hitting nobody is not.
+  for (const c of candidates(lab(caster, far), caster)) {
+    const end = get(c.result, caster.id);
+    if (c.skill?.channel) expect(releasePreview(c.result, end)?.hits.length).toBeGreaterThan(0);
+    else if (c.skill) expect(end.hp).toBeLessThan(caster.hp);
+  }
 });

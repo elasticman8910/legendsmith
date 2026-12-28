@@ -6,6 +6,9 @@ import { endPhase, isInBattle, type BattleState, type BattleUnit } from "../src/
 import { nextEnemyAction } from "../src/engine/core/enemy";
 import { atEdge, engagement, finishEngagement, formationLine } from "../src/engine/core/engagement";
 import { threats } from "../src/engine/core/enemyExposure";
+import { possibleMoves } from "../src/engine/core/movement";
+import { castText } from "../src/translate/battleWords";
+import { releasePreview } from "../src/engine/core/channel";
 import { candidates, committedPlans } from "../src/engine/core/scoredTurn";
 
 const base = prepareBattle("the-proving-ground")!.initialState!;
@@ -16,6 +19,24 @@ const lineups = [
   ...starter.map(id => [id]), [fighter, guard, scout, mage, monk], [fighter, guard, acolyte],
   [guard, acolyte], [monk, acolyte, guard], [fighter, scout, mage], [acolyte, acolyte, monk],
 ];
+
+function checkSkillLog(before: BattleState, after: BattleState) {
+  for (const event of after.log.slice(before.log.length)) {
+    if (event.type === "channel_began") {
+      const caster = after.units.find(u => u.id === event.casterId)!;
+      expect(releasePreview(after, caster)?.hits.length, event.skill).toBeGreaterThan(0);
+    }
+    if (event.type === "heal") expect(event.healed).toBeGreaterThan(0);
+    if (event.type !== "cast" || event.hits.length) continue;
+    const unit = before.units.find(u => u.id === event.casterId)!;
+    const end = after.units.find(u => u.id === unit.id)!;
+    const { gap } = formationLine(before);
+    const walks = [before, ...possibleMoves(before, unit)];
+    const best = Math.min(...walks.map(s => gap(s.units.find(u => u.id === unit.id)!)));
+    if (["Bull Rush", "Whirlwind"].includes(event.skill) && gap(end) < best) continue;
+    expect(castText(unit.id, event.skill, event.hits.length)).not.toMatch(/hits no one/i);
+  }
+}
 
 function idle(level: number, chosen: string[], enemySeed: number) {
   const config = { ...enemyFor(base, level), chosen };
@@ -28,11 +49,28 @@ function idle(level: number, chosen: string[], enemySeed: number) {
     pair[1].id += "_second";
   }
   let s = { ...initial, enemySeed } as BattleState;
+  const engaged = new Set<string>();
   let firstDamage = 0, lineReady = 0, quiet = 0, longestGap = 0;
   for (let i = 1; i <= 60 && !s.outcome; i++) {
     if (s.phase === "ally") s = endPhase(s);
     const before = s;
-    for (let j = 0; j < chosen.length && !s.outcome; j++) s = nextEnemyAction(s);
+    for (let j = 0; j < chosen.length && !s.outcome; j++) {
+      const start = s;
+      s = nextEnemyAction(s);
+      checkSkillLog(start, s);
+      if (i > 3) continue;
+      const { gap } = formationLine(s);
+      for (const unit of s.units) {
+        if (unit.faction === "enemy" && unit.hasActed && !start.units.find(u => u.id === unit.id)?.hasActed &&
+            isInBattle(unit) && gap(unit) === 1) engaged.add(unit.id);
+      }
+      const hurt = (h: { targetId: string; damage: number }) =>
+        h.damage > 0 && s.units.some(u => u.id === h.targetId && u.faction === "ally");
+      for (const e of s.log.slice(start.log.length)) {
+        if (e.type === "attack" && hurt(e)) engaged.add(e.attackerId);
+        if (e.type === "cast" && e.hits.some(hurt)) engaged.add(e.casterId);
+      }
+    }
     const hit = before.units.some(u => u.faction === "ally" && u.hp > s.units.find(v => v.id === u.id)!.hp);
     if (hit && !firstDamage) firstDamage = i;
     quiet = hit ? 0 : quiet + 1;
@@ -45,6 +83,10 @@ function idle(level: number, chosen: string[], enemySeed: number) {
           s.units.every(u => u.faction !== "enemy" || !isInBattle(u) || gap(u) >= line)) lineReady = i;
     }
     s = after;
+  }
+  if (chosen.length === 5 && level >= 20) {
+    expect(engaged).toContain("enemy_fighter");
+    expect(engaged).toContain("enemy_monk");
   }
   expect(lineReady).toBeGreaterThan(0);
   expect(lineReady).toBeLessThanOrEqual(3);

@@ -1,4 +1,5 @@
 import { enemyWeights as w } from "../../translate/enemyWeights";
+import type { Skill } from "../../translate/skillRegistry";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
 import { distance } from "./impact";
 import { isInBattle } from "./resolution";
@@ -6,11 +7,20 @@ import { threats } from "./enemyExposure";
 import { activeEffects } from "./status";
 import { statusEffects } from "./statusEffects";
 
+// Use the same shape and equipped variant as the engine's movement previews.
+export function movesCaster(skill: Skill, user: BattleUnit) {
+  const area = skill.area;
+  if (!area) return false;
+  if (area.shape === "path") return user.weapon?.id === area.charge_weapon;
+  if (area.shape === "charged") return user.weapon?.id === "sword";
+  return ["whirlwind", "blink", "rush", "pounce", "charge", "ride_through"].includes(area.shape);
+}
+
 export function role(user: BattleUnit, side: BattleUnit[]) {
   const skills = user.skills;
   if (skills.some(s => s.effect.type === "shield")) return "front";
   if (skills.some(s => ["heal", "revive", "fortify", "aegis", "lifelink"].includes(s.effect.type))) return "support";
-  if (user.stats.range >= 2 || skills.some(s => s.range >= 2 && s.effect.type === "damage")) return "ranged";
+  if (user.stats.range >= 2 || skills.some(s => s.range >= 2 && s.effect.type === "damage" && !movesCaster(s, user))) return "ranged";
   const toughness = (u: BattleUnit) => u.maxHp * (100 + u.stats.defense + u.stats.resistance);
   const standing = side.filter(u => isInBattle(u) && u.faction === user.faction);
   const stronger = standing.filter(u => toughness(u) > toughness(user)).length;

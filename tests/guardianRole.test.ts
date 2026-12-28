@@ -32,3 +32,14 @@ test.each([1, 2, 22, 99])("a healthy lone Guardian never retreats without hittin
     s = endPhase(result);
   }
 }, 30000);
+
+test.each([10, 18, 19, 20, 40])("mobile attacks do not turn melee roles into ranged roles at level %i", level => {
+  const side = battle(level).units.filter(u => u.faction === "enemy");
+  expect(Object.fromEntries(side.map(u => [u.id, role(u, side)]))).toEqual({
+    enemy_fighter: "front", enemy_guard: "front", enemy_scout: "striker",
+    enemy_mage: "ranged", enemy_monk: "front",
+  });
+  const config = { ...enemyFor(base, level), chosen: ["unit_acolyte"] };
+  const priest = fieldLineup(base, 4, party, level, {}, party, {}, config).units.find(u => u.faction === "enemy")!;
+  expect(role(priest, [priest])).toBe("support");
+});
