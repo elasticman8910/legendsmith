@@ -16,7 +16,7 @@ function creatureSpells(user: BattleUnit, element: Element) {
 }
 
 function ready(state: BattleState, unit: BattleUnit) {
-  return !state.outcome && state.phase === "ally" && unit.faction === state.phase && isInBattle(unit)
+  return !state.outcome && unit.faction === state.phase && isInBattle(unit)
     && canUseAction(unit) && !unit.channel && !unit.silencePhases && !unit.hasAttacked && !unit.hasActed;
 }
 

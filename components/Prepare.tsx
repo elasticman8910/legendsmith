@@ -70,7 +70,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
     {editor && role.focus && (rule && !editing
       ? <section className="focus-summary">
         <span>Focus: <b>{editor.focus.map(stat => statNames[stat]).join(" + ")}</b></span>
-        <button onClick={() => setEditing(true)}>Change focus</button>
+        {!choice?.enemy && <button onClick={() => setEditing(true)}>Change focus</button>}
       </section>
       : <FocusPicker {...editor} preset={role.focus} />)}
     {choice && level && <PromotionPanel id={member.unit} stats={grown} level={level} choice={choice} />}
@@ -140,15 +140,15 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
     const original = enemy ? undefined : levelChoice && state.units.find(u => u.faction === "ally" && u.rosterRef === sheet.unit);
     const editor = side && side.focus[sheet.unit] ? {
       focus: side.focus[sheet.unit],
-      change: (stats: Focus) => side.chooseFocus(sheet.unit, stats),
+      change: (stats: Focus) => levelChoice?.chooseFocus(sheet.unit, stats),
     } : undefined;
     const promotion = side && selectedPromotion(sheet.id, side.promotions);
     const choice = side && {
       enemy: !!enemy,
       weapon: side.weapons?.[sheet.id], equip: (id: string) => side.chooseWeapon?.(sheet.id, id),
-      active: !!promotion, promotion, toggle: (key?: string) => levelChoice?.togglePromotion(sheet.id, key),
+      active: !!promotion, promotion, toggle: (key?: string) => side.togglePromotion(sheet.id, key),
     };
-    return <UnitSheet beast={enemy ? undefined : levelChoice?.beast?.(sheet.id)} tree={enemy ? undefined : levelChoice?.tree} supplies={enemy ? undefined : levelChoice?.supplies} choice={choice} member={sheet} level={side?.level} mods={original?.statMods} editor={editor}
+    return <UnitSheet beast={side?.beast?.(sheet.id)} tree={side?.tree} supplies={enemy ? undefined : levelChoice?.supplies} choice={choice} member={sheet} level={side?.level} mods={original?.statMods} editor={editor}
       back={() => setSheet(null)} />;
   }
   function open(next: typeof picker) {
@@ -165,7 +165,7 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
         const role = classes.get(member.unit)!;
         const weapon = side && role.weapons && promotionWeapon(role.weapons, promoted, side.weapons?.[id]);
         const checked = chosen.includes(id);
-        const mounted = promoted?.mount || (promoted?.hybrid === "beastmaster" && levelChoice?.beast?.(id).selected === "horse");
+        const mounted = promoted?.mount || (promoted?.hybrid === "beastmaster" && side?.beast?.(id).selected === "horse");
         const detail = weapon ? `Move ${equippedMove(role.stats.move, weapon, loadout(role.equipment, promoted, weapon.id)) + Number(!!mounted)} · Range ${mounted && weapon.id === "daggers" ? 2 : weapon.range}` : member.detail;
         const secondary = enemy ? "Focus: " + enemy.focus[id].map(stat => statNames[stat]).join(" + ") : detail;
         return <div key={id} className={checked ? "party-row chosen" : "party-row"}>
@@ -185,7 +185,7 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
       })}
       {state.units.filter(u => guests?.includes(u.id)).map(u => <p key={u.id}>Joining you: {u.name}</p>)}
       <p className="party-hint">{enemy
-        ? "Tap a name to open that unit and change its focus or weapon. Tap the box to add or remove it."
+        ? "Tap a name to open that unit and choose its class and equipment. Tap the box to add or remove it."
         : "Tap a name to open that unit. Tap the box to bring them or leave them."}</p>
     </section>
   );

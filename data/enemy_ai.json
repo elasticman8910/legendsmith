@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.2",
+  "schema_version": "1.3",
   "damage": 1,
   "down": 0.5,
   "friendlyDamage": 1.5,
@@ -15,7 +15,14 @@
   "exposure": 0.5,
   "lethal": 0.5,
   "countdown": 0.6,
-  "setup": { "stealth": 0.5, "recovery": 0.25 },
+  "summon": 0.65,
+  "form": 0.05,
+  "setup": {
+    "stealth": 0.5, "recovery": 0.25,
+    "confront": 0.5, "aegis": 1, "elemental_shield": 2, "ice_illusion": 2,
+    "dispel": 2, "lifelink": 1, "haste": 3, "time_slip": 2,
+    "sacrifice": 1, "lifeshare": 1
+  },
   "retreatBelow": 0.5,
   "engagement": [
     { "caution": 1, "setup": 1, "advance": 1, "lead": true },

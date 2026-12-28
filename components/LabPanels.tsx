@@ -1,6 +1,7 @@
-import type { Focus } from "../src/engine/core/focus";
+import type { BeastEditor } from "./BeastChoice";
+import type { TreeEditor } from "./ClassTree";
 import { selectedPromotion } from "../src/translate/promotions";
-import { candidates, type EnemyLineup } from "../src/translate/standaloneParty";
+import { candidates, enemyTraining, type EnemyLineup } from "../src/translate/standaloneParty";
 import { classes } from "../src/story/lineupBattle";
 import { Badge } from "./BattleIcon";
 
@@ -8,13 +9,15 @@ export type EnemyControls = EnemyLineup & {
   max: number; promotions: string[]; level: number;
   shuffle: () => void; reset: () => void; toggle: (id: string) => void;
   chooseWeapon: (id: string, weapon: string) => void;
-  chooseFocus: (id: string, focus: Focus) => void;
+  tree: TreeEditor; beast: (id: string) => BeastEditor;
+  togglePromotion: (id: string, key?: string) => void;
 };
 
-export function shuffleEnemy(enemy: EnemyLineup, random: () => number): EnemyLineup {
+export function shuffleEnemy(enemy: EnemyLineup, random: () => number, level: number): EnemyLineup {
   const pool = [...candidates];
   const picks = enemy.chosen.map(() => pool.splice(Math.floor(random() * pool.length), 1)[0]);
-  return { ...enemy, chosen: candidates.filter(id => picks.includes(id)) };
+  const chosen = candidates.filter(id => picks.includes(id));
+  return { ...enemyTraining(level, chosen), chosen };
 }
 
 type Side = { chosen: string[]; promotions: string[]; max: number };

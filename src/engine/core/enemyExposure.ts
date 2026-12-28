@@ -17,7 +17,11 @@ export function threats(onlyAttacker?: string) {
   const cache = new Map<string, number>();
   return (state: BattleState, target: BattleUnit) => {
     if (target.stealth?.hidden || !isInBattle(target) || state.outcome) return 0;
-    const key = [target.id, target.facing, target.hp, target.shield?.fraction, target.fortifyBonus,
+    // Out of ordinary reach even on an empty board. This also avoids building
+    // large cache keys for every setup and facing while the sides close.
+    if (!state.units.some(u => u.faction === "ally" && isInBattle(u) &&
+        distance(u, target) <= moveLeft({ ...u, iceMove: undefined, mountedSpent: undefined }) + u.stats.range)) return 0;
+    const key = [target.id, target.rune, target.facing, target.hp, target.shield?.fraction, target.fortifyBonus,
       target.sanctuary, target.aegis, target.elementalShield, !!target.channel, state.rubble?.map(t => [t.column,t.row]).join(),
       ...state.units.map(u => [u.column,u.row,u.facing,!!u.shield?.holding,!!u.confronting,u.hp,u.chill,
         u.challenged,!!u.pinned,!!u.blinded,u.dazzled,!!u.channel,u.stealth?.hidden,!!u.haste,!!u.lifelink].join())].join("|");

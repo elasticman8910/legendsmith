@@ -185,11 +185,11 @@ Scored boards carry a numeric `enemySeed` and `enemyDraws` cursor. Preserve both
 
 Scored battles also save `formedUp` and `quietPhases`, initially false and zero. During a phase, `enemyCouldAdvance` records whether anyone had a closer destination and `enemyPhaseStart` indexes the first log entry of the phase. These fields let a restored battle finish the phase exactly once.
 
-The scoring registry `data/enemy_ai.json` version 1.2 adds `status.challenged` (0.2) for each Challenged player unit that could attack a teammate of the Guardian. It includes engagement multipliers for zero, one and two or more quiet phases alongside the HP, protection, cost, exposure, countdown, status, setup, position and selection weights. Setup entries use skill IDs and the status rates use battle-unit fields. See [enemy decisions and weights](ENEMY_AI.md).
+The scoring registry `data/enemy_ai.json` version 1.3 adds hybrid `setup` points and the `summon` and `form` fractions of caster max HP. See [the values](ENEMY_AI.md#hybrid-setup). It retains `status.challenged` (0.2) for each Challenged player unit that could attack a teammate of the Guardian. It includes engagement multipliers for zero, one and two or more quiet phases alongside the HP, protection, cost, exposure, countdown, status, setup, position and selection weights. Setup entries use skill IDs and the status rates use battle-unit fields. See [enemy decisions and weights](ENEMY_AI.md).
 
 ### Enemy lineup in The Proving Ground
 
-The optional `enemy` preference contains `chosen` (one to five distinct party roster IDs), `focus` (per roster ID, including unchosen units) and `weapons` (per eligible roster ID). Missing or invalid selection restores the battle file’s five enemies and their defaults. Ignore stale promotions. Recompute them from the shared level and each enemy’s own shown stats. Discard weapon choices that no longer qualify. The two sides have independent preferences.
+The optional `enemy` preference contains `chosen` (one to five distinct roster IDs) and uses the same `promotions`, `weapons`, `steps` and `beasts` formats as the party. For example, `unit_scout:beastmaster` can have `{"unit_scout":"hawk"}` in `beasts`. A missing or invalid selection restores the default five. Missing promotion choices, including older saves, default to pure. Derive `focus` from each selected path’s required stats, ignoring saved focus. Recheck eligibility and equipment at the shared level. Each side keeps independent choices, even for matching roster IDs. Enemies have no item slots.
 
 Place enemies in test party order with the ordinary centred placement. Retain the original five IDs and use `enemy_` followed by the roster ID for additions. Compute first mover from the two deployed sides. Only the screen shuffles. The engine receives an ordered lineup.
 
@@ -238,13 +238,13 @@ Place enemies in test party order with the ordinary centred placement. Retain th
 | Fighter | Berserker (BE) | Level 10, Attack 33, HP 105 | Reckless Strike |
 | Monk | Berserker (BE) | Level 10, HP 155, Attack 28 | Reckless Strike |
 
-The lineup preference’s `promotions` list defaults to empty and includes unselected members. A bare roster ID still means the pure promotion. A hybrid uses `<roster ID>:<hybrid>`, for example `unit_guard:sentinel`, `unit_guard:paladin` or `unit_class_mage:runeknight`. Keep only the first eligible choice per unit. Recheck on load and every level or focus change. Players choose explicitly, including after regaining eligibility. Enemies automatically take only their pure promotion.
+The lineup preference’s `promotions` list defaults to empty and includes unselected members. A bare roster ID still means the pure promotion. A hybrid uses `<roster ID>:<hybrid>`, for example `unit_guard:sentinel`, `unit_guard:paladin` or `unit_class_mage:runeknight`. Keep only the first eligible choice per unit. Recheck on load and every level or focus change. Players choose explicitly, including after regaining eligibility. Enemies use their configured path and default to pure.
 
 #### Class trees in The Proving Ground
 
 The promotion file maps class letters to a single tree in `trees`, shared across origins and variants. The promotion grants its signature skills at 10. Keys `13` and `22` are required stat steps. Optional keys `16` and `19` reference a passive and an active skill respectively. A fixed grant normally has a `stat` or a registry `skill` ID. The Summoner's fixed step 19 instead has `"creature_skills": ["detonate", "frost_nova", "chain_lightning", "bastion"]` in Fire, Ice, Lightning, Earth order. Attach these to the promoted owner's `creatureSkills` for the corresponding creatures and forms only. A choice wraps at least two grants of the appropriate kind in `choose`. Only hybrid stat grants currently use choices. The level 25 row has no grant.
 
-Check promotion eligibility on ordinary growth first. Only promoted units receive grants at or below their level. A fixed stat grant adds 12 sixtieths of the starting class's level-one value. For a hybrid, compare both grants in points (5 HP equals 1 point). If one is below half the other, raise it to half, converting back to HP where appropriate. Keep amounts as whole sixtieths of a stat point, rounding a fractional sixtieth upward. Add both earned amounts to exact growth before rounding or applying battle modifiers. Saves keep stat names so previous choices get the corrected amounts automatically. Keep exact Speed for second hits. Automatic enemy promotions are pure. Both sides receive the passive at 16 and skill at 19 and use the normal equipment checks.
+Check promotion eligibility on ordinary growth first. Only promoted units receive grants at or below their level. A fixed stat grant adds 12 sixtieths of the starting class's level-one value. For a hybrid, compare both grants in points (5 HP equals 1 point). If one is below half the other, raise it to half, converting back to HP where appropriate. Keep amounts as whole sixtieths of a stat point, rounding a fractional sixtieth upward. Add both earned amounts to exact growth before rounding or applying battle modifiers. Saves keep stat names so previous choices get the corrected amounts automatically. Keep exact Speed for second hits. Both sides receive the passive at 16 and skill at 19 and use the normal equipment checks.
 
 Skills 1.40 and promotions 1.15 add three more pure-class pairs.
 
@@ -525,7 +525,7 @@ The `ride_through` area requires an instant melee damage effect with `fraction` 
 
 ### Warden and Chronomancer
 
-The player may save `warden` and `chronomancer` with the usual roster ID and hybrid key, weapon map and independent level 13 and 22 stat choices. Variants use the same requirements. Neither changes the battle file or enemy lineup.
+The player may save `warden` and `chronomancer` with the usual roster ID and hybrid key, weapon map and independent level 13 and 22 stat choices. Variants use the same requirements.
 
 - Each new skill ID also names its effect type. The passives `wellspring` (fraction 0.5 of effective Resistance as a percent) and `quickening` (amount 1) omit cooldown. Resolve Wellspring before protection expires. Snapshot Quickening after revivals and clear it at phase end.
 - `lifelink` and `haste` are range 2, cooldown 1. The recipient stores the Warden’s ID in `lifelink`, or the original exact Speed and largest bonus in `haste`. Haste uses fraction 0.25 of the caster’s exact Speed at cast time. Both are helpful effects and expire at the next own phase. Restore exact and shown Speed on expiry or removal.
@@ -534,7 +534,7 @@ The player may save `warden` and `chronomancer` with the usual roster ID and hyb
 
 ### Templar and Berserker
 
-In The Proving Ground, `templar` and `berserker` use the existing hybrid keys, weapon map and independent stat choices at 13 and 22. TE chooses Attack or Resistance and BE chooses Attack or HP. Neither is available to enemies.
+In The Proving Ground, `templar` and `berserker` use the existing hybrid keys, weapon map and independent stat choices at 13 and 22. TE chooses Attack or Resistance and BE chooses Attack or HP.
 
 - `smite` uses `area.shape = "smite"`, `staff_description`, range 2 and `silence`. The adjacent aim selects a direction. The equipped weapon supplies contact and damage type for Smite and Condemn. `condemn` supplies `bonus` per harmful effect and a `limit`, and takes its range from the weapon.
 - At 16, `spell_ward` initializes the battle-only boolean `ward`. False means spent. A protected hit can carry `warded` or `wardedBack`. Smite hits can carry `silenced` and use existing Silence events. Chill Step records ward use so Undo can restore it.
@@ -593,7 +593,7 @@ The local log records `summon` with caster, creature ID, square and HP, and `van
 
 ### Sage and Dispel
 
-The Proving Ground uses the existing hybrid keys such as `unit_class_mage:sage` and `unit_acolyte:sage`. Both variants qualify like their starters. Retain the staff, stats and Flame Cross or Mend respectively. Only players choose hybrids.
+The Proving Ground uses the existing hybrid keys such as `unit_class_mage:sage` and `unit_acolyte:sage`. Both variants qualify like their starters. Retain the staff, stats and Flame Cross or Mend respectively.
 
 - `dispel` targets a square within three orthogonal steps. The caster’s tile counts. Ignore interception and Stealth. Offer squares with something removable or a legal Purify heal.
 - Status definitions in `statusEffects.ts` carry a field, a display name, a disposition and a `disable` category. Chill through Frozen and Pinned use `movement`, Silence and Blinded use `action`, and the rest including Dazzled use `neither`. Rune checks use that category. Clear `harmful` effects on the caster’s side (Silence, Sunder, Pinned, Dazzled, Blinded and any level of chill) and `helpful` ones on opponents (Fortify, Sanctuary, Aegis, Elemental Shield, weapon imbue, iced weapon and Stealth in either phase). Resolve the ground separately. Clear every ice illusion there, even on an occupied square.
@@ -604,7 +604,7 @@ The Proving Ground uses the existing hybrid keys such as `unit_class_mage:sage` 
 
 ### Trickster and Ice Illusion
 
-The Proving Ground stores a Trickster promotion by origin, for example `unit_scout:trickster`, with the weapon in the existing per-unit map. Variants inherit the same offer. Scouts start with daggers and retain Stealth on a staff, including its attack bonus after hiding. Mages start with staves and retain Flame Cross on daggers. Either can equip the other weapon. Enemies still promote only to pure classes.
+The Proving Ground stores a Trickster promotion by origin, for example `unit_scout:trickster`, with the weapon in the existing per-unit map. Variants inherit the same offer. Scouts start with daggers and retain Stealth on a staff, including its attack bonus after hiding. Mages start with staves and retain Flame Cross on daggers. Either can equip the other weapon.
 
 - Level 16 grants `chill_step`. Only a move already allowed through opponents by Ice Illusion or Stealth can revisit squares in a drawn route. Each orthogonal visit costs one step, even returning to the vacated start. The endpoint must be free. Hold the Line and Confront still stop movement. Automatic paths use the usual shortest route.
 - Count each visit to a standing opponent on the actual route, including hidden enemies without revealing them. Apply one chill per visit up to three. The internal `chill_step` log records the mover, turn, whether the move followed Ice Illusion and actual gains by target. Undo reverses only that move's gains and log entry.
@@ -633,7 +633,7 @@ At level 16, `arcane_edge` keeps independent `weapon` and `spell` marks on the B
 
 Spend the applicable marks from the start of the action. On resolution, even with zero damage, weapon actions prime spell and spell actions prime weapon. Sword Spellstrike primes both for the next action. Marks persist through movement, items, stances and Wait. Falling clears both. Level 19 grants `lightning_bolt` to both origins.
 
-Only allies in The Proving Ground can choose Battlemage. Spellstrike (`spellstrike`) is instant ranged magic with power 0, range 4, cooldown 1 and area `{"shape":"path","charge_weapon":"sword"}`. The caster spends its action and cannot undo it. There is no Speed hit.
+Both sides in The Proving Ground can choose Battlemage. Spellstrike (`spellstrike`) is instant ranged magic with power 0, range 4, cooldown 1 and area `{"shape":"path","charge_weapon":"sword"}`. The caster spends its action and cannot undo it. There is no Speed hit.
 
 - Count one to four steps along one of eight rays. Both coordinates must change by equal amounts on a diagonal. Exclude the caster’s square and include the aim square. Units do not intercept. Apply the normal magic floor and Resistance separately to each standing unit, including hidden bystanders and allies under friendly fire.
 - With a staff, aim at any such square, including empty ground. The caster keeps its position and any unused move.
