@@ -103,7 +103,7 @@ export function previewRush(state: BattleState, user: BattleUnit, skill: Skill, 
       if (!hit.defeats) {
         const to = { column: tile.column + sign * dy, row: tile.row - sign * dx };
         const push = finish ? pushPlan(current, runner, target) : {
-          tile: to, blocked: !inside(to) || !!rubbleAt(current, to) || heldByOpponent(current, target, to) ||
+          tile: to, blocked: target.skills.some(s => s.effect.type === "stalwart") || !inside(to) || !!rubbleAt(current, to) || heldByOpponent(current, target, to) ||
             current.units.some(u => onBoard(u) && !distance(u, to)),
         };
         pushes.push({ from: tile, to: push.tile, finish, blocked: push.blocked });

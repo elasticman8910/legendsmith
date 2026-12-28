@@ -1,3 +1,4 @@
+import { challengedBy } from "./circleEffects";
 import { obstacleTarget, previewRubble } from "./rubbleAttack";
 import { blockedShot } from "./rubble";
 import { reach, conduct } from "./elements";
@@ -181,14 +182,14 @@ function chooseAction(state: BattleState, enemy: BattleUnit) {
     const tile = approach(start, moves, option => nearest(option, keys));
     return attacks.find(attack => attack.tile === tile) ?? { tile };
   }
-  if (!attacks.some(a => a.damage || a.secondDamage)) {
+  if (!challengedBy(enemy) && !attacks.some(a => a.damage || a.secondDamage)) {
     const target = obstacleTarget(state,enemy,positions,allies) ?? illusionTarget(state, enemy, positions);
     if (target) return target;
   }
   if (attacks.length) return attacks[0];
 
   const players = allies.filter(u => !u.companion?.mountOnly);
-  const target = preferredTarget(enemy, players.length ? players : allies, keys, state.rules.second_hit);
+  const target = allies.find(u => u.id === challengedBy(enemy)) ?? preferredTarget(enemy, players.length ? players : allies, keys, state.rules.second_hit);
   const walking = walkingDistances(state, enemy, tile => !blockedShot(state,tile,target) && (enemy.weapon?.pattern === "line"
     ? inAttackRange(enemy, tile, target) : distance(tile, target) <= reach(enemy, enemy.stats.range)));
   // Every legal move is connected to the origin, so either all have a route or none do.

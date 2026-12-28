@@ -1,3 +1,4 @@
+import { challengedBy } from "./circleEffects";
 import { hasHide, revealHidden } from "./beasts";
 import { afterAction, onFoot } from "./riding";
 import { healHp, inflictBleed } from "./bleed";
@@ -36,11 +37,11 @@ function hitUnit(state: BattleState, attacker: BattleUnit, aimed: BattleUnit) {
   return aimed;
 }
 
-export function attackOptions(state: BattleState, unitId: string, range?: number) {
+export function attackOptions(state: BattleState, unitId: string, range?: number, harmfulSpell = false) {
   const attacker = state.units.find(unit => unit.id === unitId);
   if (state.outcome || !attacker || !isInBattle(attacker)) return [];
   if (range === undefined && attacker.recklessAgain) return [];
-  if (attacker.blinded || attacker.chill === 3 || attacker.channel || attacker.hasAttacked || attacker.hasActed || attacker.faction !== state.phase) return [];
+  if ((!harmfulSpell && attacker.blinded) || attacker.chill === 3 || attacker.channel || attacker.hasAttacked || attacker.hasActed || attacker.faction !== state.phase) return [];
 
   const line = range === undefined && attacker.weapon?.pattern === "line";
   const options: { aimed: BattleUnit; hit: BattleUnit }[] = [];
@@ -51,6 +52,8 @@ export function attackOptions(state: BattleState, unitId: string, range?: number
     if (line && (aimed.stealth?.hidden || !inAttackRange(attacker, attacker, aimed))) continue;
     const hit = line ? aimed : hitUnit(state, attacker, aimed);
     if (!state.rules.friendly_fire && hit.faction === attacker.faction) continue;
+    const guardian = challengedBy(attacker);
+    if (!harmfulSpell && guardian && (aimed.id !== guardian || hit.id !== guardian)) continue;
     options.push({ aimed, hit });
   }
   return options;
@@ -63,7 +66,7 @@ export function attackTargets(state: BattleState, unitId: string): BattleUnit[] 
 
 // Illusions are empty targets, never interceptors or substitute battle units.
 export function canStrikeIllusion(state: BattleState, user: BattleUnit, tile: Tile) {
-  return !user.recklessAgain && !state.outcome && user.faction === state.phase && isInBattle(user) && !user.hasActed &&
+  return !challengedBy(user) && !user.recklessAgain && !state.outcome && user.faction === state.phase && isInBattle(user) && !user.hasActed &&
     !user.blinded && !user.hasAttacked && !user.channel && user.chill !== 3 && inAttackRange(user, user, tile) && !blockedShot(state,user,tile) &&
     state.units.some(owner => owner.faction !== user.faction && atIllusion(owner, tile)) &&
     !state.units.some(u => onBoard(u) && distance(u, tile) === 0) &&
@@ -217,7 +220,7 @@ export function pushPlan(state: BattleState, user: Tile, hit: BattleUnit) {
   const column = hit.column + Math.sign(hit.column - user.column);
   const row = hit.row + Math.sign(hit.row - user.row);
   const offBoard = column < 0 || row < 0 || column >= GRID.columns || row >= GRID.rows;
-  const blocked = !!hit.shield || offBoard || !!rubbleAt(state,{ column,row }) || state.units.some(u => onBoard(u) && u.column === column && u.row === row);
+  const blocked = hit.skills.some(s => s.effect.type === "stalwart") || !!hit.shield || offBoard || !!rubbleAt(state,{ column,row }) || state.units.some(u => onBoard(u) && u.column === column && u.row === row);
   return { tile: { column, row }, blocked, offBoard };
 }
 

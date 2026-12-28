@@ -18,9 +18,9 @@ const routes: Route[] = [
     [["guard", "fortify guard"], ["scout", "hide"]],
     [["guard", "raise"], ["fighter", "condemn enemy_mage", [5, 4]], ["mage", [4, 3], [4, 7]]],
     [["scout", "enemy_scout", [4, 9]], ["guard", "revive mage", [3, 7]], ["mage", "enemy_scout", [5, 9]], ["fighter", "enemy_scout", [5, 8]]],
-    [["mage", [6, 7], [7, 9]], ["fighter", "smite 5 7", [4, 7]], ["guard", "enemy_fighter", [5, 6]], ["scout", "enemy_monk", [6, 6]]],
-    [["scout", "enemy_monk", [7, 7]], ["guard", "enemy_monk", [6, 8]], ["fighter", "condemn enemy_guard", [5, 6]], ["mage", "enemy_monk"]],
-    [["mage", [5, 7]], ["scout", "enemy_guard", [4, 8]]],
+    [["fighter", "smite 5 7", [4, 7]], ["mage", [6, 7], [5, 8]], ["guard", "enemy_guard", [2, 6]], ["scout", "enemy_monk", [6, 6]]],
+    [["fighter", "enemy_monk", [7, 8]], ["guard", "enemy_guard", [3, 6]], ["mage", "enemy_monk", [7, 9]], ["scout", "enemy_monk", [5, 8]]],
+    [["fighter", "enemy_guard", [6, 6]], ["mage", [7, 5], [6, 7]]],
   ] },
   { origin: "unit_acolyte", hybrid: "templar", formation: [[6, 9], [3, 9], [5, 8], [4, 8]], turns: [
     [["scout", "hide"], ["mage", [5, 1], [5, 5]]],
@@ -47,7 +47,7 @@ const routes: Route[] = [
     [["mage", [2, 4], [5, 3]], ["unit_monk", "enemy_monk", [2, 6]], ["fighter", "cut enemy_guard", [4, 4]], ["scout", "enemy_guard", [3, 3]]],
     [["unit_monk", "bloodthirst enemy_monk", [2, 4]], ["scout", "enemy_monk", [6, 2]], ["mage", "enemy_guard", [4, 1]], ["fighter", "cut enemy_monk", [5, 3]]],
     [["mage", [5, 1], [4, 2]], ["fighter", "enemy_monk", [4, 1]]],
-    [["mage", "enemy_guard", [5, 4]], ["fighter", "cut enemy_guard", [4, 2]]],
+    [["mage", "enemy_guard", [5, 4]]],
   ] },
 ];
 

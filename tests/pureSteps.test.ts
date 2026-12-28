@@ -17,8 +17,13 @@ function battle(level = 20) {
 
 test.each([15, 16, 18, 19, 20, 30])("Only the player receives pure abilities at %i", level => {
   const s = battle(level);
-  for (const [letters, passive, active] of [["SL", "executioner", "whirlwind"], ["AS", "vanish", "blink_strike"], ["JU", "composure", "bull_rush"]]) {
-    const ally = s.units.find(u => u.faction === "ally" && u.promotedLetters === letters)!;
+  const other = ["unit_class_mage", "unit_guard", "unit_acolyte"];
+  const support = fieldLineup(base, 4, other, level, {}, other);
+  expect(get(support,"unit_acolyte").skills.some(k => k.id === "prayer")).toBe(level >= 19);
+  expect(get(support,"unit_acolyte").skills.some(k => k.id === "blessing")).toBe(level >= 16);
+  for (const [letters, passive, active] of [["AR", "focus", "hex"], ["GD", "stalwart", "challenge"],
+    ["SL", "executioner", "whirlwind"], ["AS", "vanish", "blink_strike"], ["JU", "composure", "bull_rush"]]) {
+    const ally = [...s.units, ...support.units].find(u => u.faction === "ally" && u.promotedLetters === letters)!;
     const foe = s.units.find(u => u.faction === "enemy" && u.promotedLetters === letters)!;
     expect(ally.skills.some(k => k.id === passive)).toBe(level >= 16);
     expect(foe.skills.some(k => k.id === passive)).toBe(false);

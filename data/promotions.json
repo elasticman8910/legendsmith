@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.14",
+  "schema_version": "1.15",
   "promotions": [
     {
       "base": "unit_fighter", "variant": "unit_fighter_speed",
@@ -193,9 +193,9 @@
     "SL": {"13": {"stat": "attack"}, "16": {"skill": "executioner"}, "19": {"skill": "whirlwind"}, "22": {"stat": "attack"}},
     "JU": {"13": {"stat": "hp"}, "16": {"skill": "composure"}, "19": {"skill": "bull_rush"}, "22": {"stat": "hp"}},
     "AS": {"13": {"stat": "speed"}, "16": {"skill": "vanish"}, "19": {"skill": "blink_strike"}, "22": {"stat": "speed"}},
-    "GD": {"13": {"stat": "defense"}, "22": {"stat": "defense"}},
-    "AR": {"13": {"stat": "magic"}, "22": {"stat": "magic"}},
-    "PR": {"13": {"stat": "resistance"}, "22": {"stat": "resistance"}},
+    "GD": {"13": {"stat": "defense"}, "16": {"skill": "stalwart"}, "19": {"skill": "challenge"}, "22": {"stat": "defense"}},
+    "AR": {"13": {"stat": "magic"}, "16": {"skill": "focus"}, "19": {"skill": "hex"}, "22": {"stat": "magic"}},
+    "PR": {"13": {"stat": "resistance"}, "16": {"skill": "blessing"}, "19": {"skill": "prayer"}, "22": {"stat": "resistance"}},
     "KN": {"13": {"choose": [{"stat": "attack"}, {"stat": "defense"}]}, "16": {"skill": "retaliate"}, "19": {"skill": "shieldbreaker"}, "22": {"choose": [{"stat": "attack"}, {"stat": "defense"}]}},
     "SN": {"13": {"choose": [{"stat": "defense"}, {"stat": "hp"}]}, "16": {"skill": "hold_fast"}, "19": {"skill": "pin"}, "22": {"choose": [{"stat": "defense"}, {"stat": "hp"}]}},
     "PA": {"13": {"choose": [{"stat": "defense"}, {"stat": "resistance"}]}, "16": {"skill": "devotion"}, "19": {"skill": "judgment_strike"}, "22": {"choose": [{"stat": "defense"}, {"stat": "resistance"}]}},

@@ -276,6 +276,14 @@ export class TokenView implements BoardView {
           ctx.fill(arrows);
         }
       });
+      if (unit.challenged && !unit.downed) atTile(ctx, unit, () => {
+        ctx.fillStyle = "#341e27";
+        ctx.fillRect(1, 1, 118, 30);
+        ctx.fillStyle = "#ffce72";
+        ctx.font = "bold 24px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Challenged", 60, 24, 115);
+      });
       if (unit.dazzled || unit.channel || unit.silencePhases) atTile(ctx, unit, () => {
         ctx.globalAlpha = opacity;
         badge(ctx, unit, hasHide(unit));

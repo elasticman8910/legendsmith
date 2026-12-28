@@ -11,6 +11,8 @@ export const statusEffects = [
   { field: "blinded", disable: "action", disposition: "harmful", name: "Blinded" },
   { field: "silencePhases", disable: "action", disposition: "harmful", name: "Silence" },
   { field: "sunderedUntil", disable: "neither", disposition: "harmful", name: "Sunder" },
+  { field: "challenged", disable: "neither", disposition: "harmful", name: "Challenged" },
+  { field: "hexedUntil", disable: "neither", disposition: "harmful", name: "Hexed" },
   { field: "pinned", disable: "movement", disposition: "harmful", name: "Pinned" },
   { field: "chill", disable: "movement", disposition: "harmful", name: (u: BattleUnit) => chillNames[u.chill!] },
   { field: "lifelink", disable: "neither", disposition: "helpful", name: "Lifelink" },

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.39",
+  "schema_version": "1.40",
   "skills": [
     {
       "id": "whirlwind", "name": "Whirlwind", "range": 2, "cooldown": 2, "contact": "melee",
@@ -22,6 +22,57 @@
       "description": "Run up to 2 squares · shove aside what you hit for 10% of your HP · slam the unit beyond for 25% and push it back",
       "area": {"shape": "rush", "shove": 0.1}, "effect": {"type": "damage", "current_hp": 0.25},
       "presentation": {"pose": "strike", "effects": [{"type": "burst", "color": "steel"}, {"type": "shake", "style": "strong"}]}
+    },
+    {
+      "id": "focus",
+      "name": "Focus",
+      "description": "Area spells aimed at a square deal 10% more per enemy hit · aimed at a unit and hitting it alone, double",
+      "range": 0,
+      "effect": {"type": "focus", "bonus": 0.1, "solo": 2}
+    },
+    {
+      "id": "hex",
+      "name": "Hex",
+      "description": "Halve an enemy's Resistance until your next turn and strip its helpful effects · range 4",
+      "range": 4,
+      "effect": {"type": "hex"},
+      "cooldown": 2,
+      "presentation": {"pose": "cast", "effects": [{"type": "pulse", "color": "arcane", "on": "target"}]}
+    },
+    {
+      "id": "stalwart",
+      "name": "Stalwart",
+      "description": "Cannot be pushed · second hits against it do half damage",
+      "range": 0,
+      "effect": {"type": "stalwart"}
+    },
+    {
+      "id": "challenge",
+      "name": "Challenge",
+      "description": "Enemies within 2 squares can attack only you until your next turn",
+      "range": 0,
+      "effect": {"type": "challenge"},
+      "cooldown": 2,
+      "presentation": {"pose": "cast", "effects": [{"type": "pulse", "color": "arcane", "on": "group"}]},
+      "area": {"shape": "radius", "size": 2}
+    },
+    {
+      "id": "blessing",
+      "name": "Blessing",
+      "description": "Mend reaches 3 squares.",
+      "range": 0,
+      "effect": {"type": "blessing", "reach": 3}
+    },
+    {
+      "id": "prayer",
+      "name": "Prayer",
+      "description": "After a count of 4, heal everyone within 2 squares by your Magic and clear their harmful effects · enemies too",
+      "range": 0,
+      "effect": {"type": "prayer"},
+      "cooldown": 2,
+      "presentation": {"pose": "cast", "effects": [{"type": "pulse", "color": "heal", "on": "group"}]},
+      "area": {"shape": "radius", "size": 2},
+      "channel": {"opponent_turns": true, "fixed": 4}
     },
     {
       "id": "executioner", "name": "Executioner", "range": 0,

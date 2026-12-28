@@ -26,13 +26,11 @@ const routes: Route[] = [
     [["guard", "enemy_monk"], ["fighter", "cut enemy_monk", [5, 4]], ["scout", "enemy_monk", [4, 3]]],
   ] },
   { kit: "daggers", formation: [[7, 9], [7, 8], [5, 8], [5, 9]], turns: [
-    [["scout", "charge 5 3", [4, 3]], ["mage", [4, 3], [5, 6]], ["guard", "fortify guard"]],
-    [["scout", "enemy_fighter", [3, 5]], ["fighter", "revive mage", [6, 6]], ["mage", "enemy_fighter", [6, 5]], ["guard", "enemy_scout", [6, 7]]],
-    [["guard", "enemy_scout", [8, 6]], ["fighter", "cut enemy_scout"], ["mage", [7, 7], [7, 5]]],
-    [["fighter", "enemy_guard", [8, 4]], ["guard", "revive mage", [8, 5]], ["mage", "enemy_guard", [8, 3]]],
-    [["mage", [7, 3], [9, 5]], ["fighter", "cut enemy_monk", [7, 5]], ["guard", "enemy_monk", [6, 4]]],
-    [["guard", "enemy_monk", [8, 4]], ["mage", "enemy_monk", [8, 3]], ["fighter", "enemy_monk", [9, 3]]],
-    [["guard", "enemy_monk", [8, 5]], ["fighter", "enemy_monk", [7, 4]]],
+    [["scout", "charge 5 3", [4, 3]], ["mage", [5, 2], [5, 6]]],
+    [["guard", "revive mage", [6, 6]], ["mage", "enemy_fighter", [6, 4]], ["fighter", "cut enemy_scout", [5, 8]], ["scout", "enemy_fighter", [5, 6]]],
+    [["scout", "enemy_monk", [4, 3]], ["mage", [4, 9], [6, 7]], ["fighter", "enemy_scout"], ["guard", "enemy_monk", [6, 4]]],
+    [["mage", "enemy_guard", [4, 8]], ["guard", "enemy_monk", [6, 3]], ["fighter", "cut enemy_guard", [6, 7]], ["scout", "enemy_monk", [5, 2]]],
+    [["fighter", "enemy_monk", [4, 6]], ["guard", "enemy_monk", [5, 5]], ["mage", [3, 5]], ["scout", "enemy_monk", [3, 6]]],
   ] },
   { kit: "lance", formation: [[5, 9], [3, 9], [4, 8], [6, 8]], turns: [
     [["mage", [6, 1], [6, 5]]],
@@ -61,7 +59,7 @@ const routes: Route[] = [
     [["scout", "remount enemy_mage", [5, 5]], ["guard", "fortify guard"], ["mage", [5, 2], [5, 6]]],
     [["fighter", "cut enemy_scout", [4, 7]], ["mage", "enemy_guard", [4, 6]], ["scout", "charge 5 6"], ["guard", "enemy_scout", [6, 7]]],
     [["scout", "enemy_fighter", [1, 5]], ["guard", "enemy_monk", [5, 6]], ["fighter", "enemy_fighter", [2, 5]], ["mage", [4, 5], [6, 6]]],
-    [["scout", "enemy_monk", [5, 4]], ["mage", "enemy_monk", [7, 5]], ["fighter", "cut enemy_monk", [5, 5]], ["guard", "enemy_monk", [6, 4]]],
+    [["scout", "enemy_monk", [5, 4]], ["mage", "enemy_monk", [7, 5]], ["fighter", "cut enemy_monk", [5, 5]]],
   ] },
 ];
 

@@ -16,10 +16,10 @@ type Route = { origin: string; formation: Square[]; turns: Play[][] };
 const routes: Route[] = [
   { origin: "unit_fighter", formation: [[7, 9], [6, 9], [6, 8], [4, 9]], turns: [
     [["scout", "hide"], ["guard", "fortify"]],
-    [["mage", [4, 3], [4, 7]], ["scout", "enemy_mage", [5, 4]], ["fighter", "spell enemy_fighter", [7, 5]]],
-    [["mage", "enemy_fighter", [4, 6]], ["fighter", "enemy_scout", [4, 7]], ["scout", "enemy_scout", [5, 8]], ["guard", "enemy_scout", [4, 9]]],
-    [["fighter", "spell enemy_monk", [2, 7]], ["guard", "revive mage", [4, 7]], ["mage", [4, 4], [5, 7]], ["scout", "enemy_guard", [3, 5]]],
-    [["fighter", "enemy_monk", [4, 4]], ["guard", "enemy_monk", [5, 5]], ["mage", "enemy_monk", [6, 5]], ["scout", "enemy_monk", [6, 4]]],
+    [["mage", [4, 3], [4, 7]], ["scout", "enemy_mage", [5, 4]], ["fighter", "spell enemy_guard", [6, 6]]],
+    [["fighter", "revive mage", [3, 7]], ["scout", "enemy_fighter", [4, 5]], ["mage", "enemy_guard", [3, 5]], ["guard", "enemy_scout", [4, 9]]],
+    [["mage", [2, 4], [2, 6]], ["fighter", "spell enemy_scout", [2, 8]], ["guard", "enemy_scout", [3, 7]], ["scout", "enemy_monk", [3, 3]]],
+    [["scout", "enemy_monk", [4, 6]], ["fighter", "enemy_monk", [3, 5]], ["mage", "enemy_monk", [2, 5]]],
   ] },
   { origin: "unit_scout", formation: [[7, 9], [6, 9], [6, 8], [4, 9]], turns: [
     [["guard", "fortify"], ["scout", "hide"]],
@@ -27,7 +27,7 @@ const routes: Route[] = [
     [["mage", "enemy_scout", [5, 8]], ["fighter", "cut enemy_scout", [4, 9]], ["guard", "fortify"], ["scout", "enemy_scout", [4, 7]]],
     [["scout", "icing enemy_fighter", [6, 7]], ["guard", "revive mage", [6, 8]], ["mage", [4, 4], [4, 6]], ["fighter", "enemy_fighter", [4, 7]]],
     [["guard", "fortify"], ["fighter", "cut enemy_monk", [2, 5]], ["scout", "enemy_monk", [3, 6]], ["mage", "enemy_monk", [2, 6]]],
-    [["fighter", "enemy_monk", [1, 5]], ["guard", "raise"], ["mage", [2, 4], [1, 7]], ["scout", "icing enemy_guard", [3, 4]]],
+    [["fighter", "enemy_monk", [1, 5]], ["guard", "raise"], ["mage", [2, 4], [1, 7]]],
   ] },
   { origin: "unit_class_mage", formation: [[4, 8], [5, 9], [6, 8], [5, 8]], turns: [
     [["guard", "fortify"], ["mage", [5, 1], [5, 5]], ["scout", "hide"]],

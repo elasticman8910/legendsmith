@@ -60,6 +60,8 @@ export type BattleUnit = {
   iceMove?: number;
   beforeIceMove?: Pick<BattleUnit, "iced" | "chill" | "walked" | "ward">;
   promotedLetters?: string;
+  challenged?: string;
+  hexedUntil?: BattleState["phase"];
   sunderedUntil?: BattleState["phase"];
   silencePhases?: number;
   damagedSinceStart?: true;
@@ -107,6 +109,7 @@ export type BattleUnit = {
 };
 
 export type ImpactExtras = {
+  focus?: string;
   bleedHits?: number;
   strikes?: number[];
   earthDamage?: number;
@@ -125,6 +128,8 @@ export type ImpactExtras = {
   burnBlinds?: true;
   extendsDazzle?: true;
   conduct?: { targetId: string; name: string; amount: number }[];
+  challenged?: true;
+  prayer?: true;
   cleansed?: true;
   cleared?: string[];
   healed?: number;
