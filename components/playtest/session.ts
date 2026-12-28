@@ -1,7 +1,6 @@
 import type { Story } from "../../src/story/schema";
 import type { ScreenBattle } from "../screenBattle";
-
-export const storyKey = "legendsmith:playtest:story";
+import { readPlaytestStory } from "../../src/story/storage";
 
 type Checked = {
   ok: true;
@@ -29,7 +28,7 @@ export async function check(story: unknown): Promise<Checked | { ok: false; erro
 export async function restore(): Promise<State> {
   let raw = null;
   try {
-    raw = localStorage.getItem(storyKey);
+    raw = readPlaytestStory();
     if (!raw) return { raw };
     const result = await check(JSON.parse(raw));
     return result.ok ? { raw, checked: result } : { raw, errors: result.errors };

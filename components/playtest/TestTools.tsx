@@ -3,8 +3,8 @@ import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { pasteStory, resumePaste } from "../../src/story/playtest";
 import { startStory } from "../../src/story/reader";
-import { clearStory, loadStory, saveStory } from "../../src/story/storage";
-import { check, storyKey, type State } from "./session";
+import { clearStory, loadStory, removePlaytestStory, saveStory, writePlaytestStory } from "../../src/story/storage";
+import { check, type State } from "./session";
 import Copy from "./Copy";
 
 export default function TestTools({ state, update }: { state: State; update: (state: State) => void }) {
@@ -50,7 +50,10 @@ export default function TestTools({ state, update }: { state: State; update: (st
       const resume = save && checked
         ? resumePaste(next.story, checked.openEnds, next.openEnds, save, new Date().toISOString()) : null;
       const json = JSON.stringify(story, null, 2);
-      localStorage.setItem(storyKey, json);
+      if (!writePlaytestStory(json)) {
+        setErrors(["Cannot save the story in this browser."]);
+        return;
+      }
       if (resume && resume.save !== save) await saveStory(resume.save);
       update({ raw: json, checked: next });
       setResult(resume?.restarted
@@ -74,16 +77,15 @@ export default function TestTools({ state, update }: { state: State; update: (st
 
   async function clear() {
     if (!confirm("Remove the playtest story and its save?")) return;
-    try {
-      localStorage.removeItem(storyKey);
-      await clearStory("playtest");
-      update({ raw: null });
-      setErrors(undefined);
-      setResult("");
-      setText("");
-    } catch {
+    if (!removePlaytestStory()) {
       setErrors(["Cannot remove the story from this browser."]);
+      return;
     }
+    await clearStory("playtest");
+    update({ raw: null });
+    setErrors(undefined);
+    setResult("");
+    setText("");
   }
 
   return (
