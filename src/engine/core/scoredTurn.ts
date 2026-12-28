@@ -14,11 +14,11 @@ import { isInBattle } from "./resolution";
 import { rubbleAt } from "./rubble";
 import { previewRubble, rubbleTargets } from "./rubbleAttack";
 import { hasWaitChoice, raiseShield } from "./shield";
-import { previewSkillById, skillOptions } from "./skills";
+import { formExit, rideChoices, runeChoices, specialChoices } from "./enemyChoices";
 import { statusEffects } from "./statusEffects";
 import { canTarget } from "./status";
 
-type Plan = { result: BattleState; skill?: Skill };
+type Plan = { result: BattleState; skill?: Skill; extraCost?: number };
 type Candidate = Plan & {
   healsTeammate: boolean; helpsPlayerMore: boolean; ahead: boolean; closer: boolean;
   score: number; downs: number; damage: number; left: number; steps: number;
@@ -35,7 +35,8 @@ function* actions(s: BattleState, user: BattleUnit): Generator<Plan> {
     if (u.illusion && canStrikeIllusion(s, user, u.illusion)) yield { result: strikeIllusion(s, id, u.illusion) };
   }
   for (const tile of rubbleTargets(s, user)) yield { result: previewRubble(s, user, tile)!.result };
-  if (user.silencePhases) return;
+  if (user.silencePhases || user.iceMove !== undefined) return;
+  yield* formExit(s, user);
   for (const skill of user.skills) {
     if (skill.end_turn || isPassive(skill.effect.type) || Object.hasOwn(user.cooldowns, skill.id)) continue;
     if (skill.area) {
@@ -74,10 +75,7 @@ function* actions(s: BattleState, user: BattleUnit): Generator<Plan> {
         }
       }
     } else {
-      for (const { aimed } of skillOptions(s, id, skill.id)) {
-        const p = previewSkillById(s, id, skill.id, aimed.id);
-        if (p) yield { result: p.result, skill };
-      }
+      for (const result of specialChoices(s, user, skill)) yield { result, skill };
       for (const tile of rubbleTargets(s, user, skill)) yield { result: previewRubble(s, user, tile, skill)!.result, skill };
     }
   }
@@ -103,7 +101,13 @@ function* endings(s: BattleState, id: string) {
 
 // A cast can automatically finish a turn, ending Recovery, clearing chill
 // or ticking another caster's countdown. None makes an empty cast useful.
-function changedBoard(before: BattleState, after: BattleState) {
+function changedBoard(before: BattleState, after: BattleState, skill?: Skill) {
+  if (skill?.effect.type === "time_slip") return before.units.some((u, i) =>
+    u.channel && !after.units[i].channel || Object.keys(u.cooldowns).some(k => u.cooldowns[k] !== after.units[i].cooldowns[k]));
+  if (skill?.effect.type === "haste") return before.units.some((u, i) => after.units[i].exactSpeed > u.exactSpeed);
+  if (skill?.effect.type === "summon") return true;
+  if (skill?.effect.type === "sacrifice") return before.units.some((u, i) =>
+    after.units[i].hp > u.hp || statusEffects.some(e => e.disposition === "harmful" && u[e.field] && !after.units[i][e.field]));
   const event = after.log[before.log.length];
   const miss = event?.type === "cast" && !event.hits.length;
   if (before.rubble !== after.rubble && ((before.rubble?.length ?? 0) !== (after.rubble?.length ?? 0) ||
@@ -120,22 +124,46 @@ function changedBoard(before: BattleState, after: BattleState) {
 
 function* turns(state: BattleState, user: BattleUnit, gap: (square: Tile) => number): Generator<Plan> {
   const id = user.id;
-  const walks = [state, ...possibleMoves(state, user)];
+  const ordinary = [state, ...possibleMoves(state, user)];
+  const walks = user.canRide ? [...ordinary, ...rideChoices(ordinary, user)] : ordinary;
   const closest = Math.min(...walks.map(s => gap(find(s, id))));
   for (const s of walks) {
     // Waiting always survives the skill filter, even when no move is legal.
-    for (const result of endings(s, id)) yield { result };
+    for (const choice of runeChoices(s, id)) {
+      for (const result of endings(choice, id)) yield { result };
+    }
     for (const action of actions(s, find(s, id))) {
       const { skill } = action;
-      const empty = skill && !skill.channel && !changedBoard(s, action.result);
+      const actor = find(action.result, id);
+      if (skill?.effect.type === "ice_illusion") {
+        // The remaining action is restricted to a normal attack. The engine
+        // deducts any distance walked before placing the illusion.
+        for (const next of turns(action.result, actor, gap)) yield { result: next.result, skill };
+        continue;
+      }
+      if (actor.recklessAgain) {
+        // A kill restores movement and allows exactly one more strike.
+        for (const next of turns(action.result, actor, gap)) {
+          yield { result: next.result, skill, extraCost: next.skill ? strikeCost(next.skill, actor) : 0 };
+        }
+        continue;
+      }
+      const empty = skill && !skill.channel && !changedBoard(s, action.result, skill);
       if (empty && !movesCaster(skill, user)) continue;
       const finishes = [action.result];
-      if (s === state && !action.result.outcome) {
+      if (!actor.hasMoved && !action.result.outcome) {
         finishes.push(...possibleMoves(action.result, find(action.result, id)));
       }
       for (const finish of finishes) {
         if (empty && gap(find(finish, id)) >= closest) continue;
-        for (const result of endings(finish, id)) yield { skill, result };
+        if (user.canRide && !find(finish,id).mounted) {
+          for (const mounted of rideChoices([finish], user)) {
+            for (const result of endings(mounted, id)) yield { skill, result };
+          }
+        }
+        for (const choice of runeChoices(finish, id)) {
+          for (const result of endings(choice, id)) yield { skill, result };
+        }
       }
     }
   }
@@ -148,12 +176,14 @@ export function* candidates(state: BattleState, user: BattleUnit): Generator<Can
   const { leaders, line, gap } = formationLine(state);
   const leading = leaders.includes(user);
   const incoming = threats();
-  for (const { result, skill } of turns(state, user, gap)) {
+  for (const { result: preview, skill, extraCost = 0 } of turns(state, user, gap)) {
+    const result = preview.selectedUnitId ? { ...preview, selectedUnitId: null } : preview;
     const end = find(result, user.id);
     const effect = skill?.effect;
     const payment = skill && spellPayment(state, user, skill);
-    const cost = payment?.cost ?? (effect && "cost" in effect ? Math.ceil(user.maxHp * effect.cost)
-      : skill ? strikeCost(skill, user) : 0);
+    const cost = effect?.type === "summon" ? (end.form ? 0 : Math.round(user.maxHp * effect.cost))
+      : payment?.cost ?? (effect && "cost" in effect ? Math.ceil(user.maxHp * effect.cost)
+      : skill ? strikeCost(skill, user) + extraCost : 0);
     const actual = changes(state, result, payment?.owner.id ?? user.id, cost, effect?.type, beat.setup);
     const projected = skill?.channel && end.channel && releasePreview(result, end);
     if (skill?.channel && (!projected || !changedBoard(result, projected.result))) continue;
@@ -162,6 +192,9 @@ export function* candidates(state: BattleState, user: BattleUnit): Generator<Can
     const damage = actual.damage + (future?.damage ?? 0);
     let score = actual.score + (future?.score ?? 0) * weights.countdown;
     if (skill) score += (weights.setup[skill.id] ?? 0) * beat.setup;
+    if (effect?.type === "summon") score += beat.setup * user.maxHp *
+      (end.form ? weights.form : weights.summon);
+    if (end.confronting && !user.confronting) score += beat.setup * weights.setup.confront;
     for (const unit of actual.covered) if (incoming(result, unit)) score += beat.setup * weights.protection * unit.maxHp;
     if (isInBattle(end)) {
       score += position(end, damage > 0);

@@ -130,7 +130,7 @@ export function savedSteps(saved: unknown, promoted: string[]) {
 }
 
 export function promoteUnit(unit: BattleUnit, chosen: string[], choices: WeaponChoices = {}, focus?: Focus, steps?: PartySteps) {
-  const rule = unit.faction === "ally" ? selectedPromotion(unit.rosterRef, chosen) : promotionFor(unit.rosterRef);
+  const rule = selectedPromotion(unit.rosterRef, chosen);
   if (!rule || !unit.level || !qualifies(rule.needs, unit.level, unit.stats) || unit.promotedLetters) return unit;
   const entry = units.get(unit.rosterRef)!;
   const base = entry.weapons;

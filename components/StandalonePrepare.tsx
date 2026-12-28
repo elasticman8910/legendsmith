@@ -5,7 +5,7 @@ import { assign, remaining, slotsFor } from "../src/engine/core/carriedItems";
 import { classes } from "../src/story/lineupBattle";
 import { loadStandaloneLineup, saveStandaloneLineup } from "../src/story/storage";
 import {
-  enemyFor, enemyLimit, enemyPromotions, focusForParty, candidates, defaultTicks, fieldLineup, preferencesFor, togglePick,
+  enemyFor, enemyLimit, enemyTraining, focusForParty, candidates, defaultTicks, fieldLineup, preferencesFor, togglePick,
 } from "../src/translate/standaloneParty";
 import { beastsFor } from "../src/translate/beastChoice";
 import { changePromotion, eligiblePromotions, savedSteps, weaponsFor, type WeaponChoices } from "../src/translate/promotions";
@@ -65,14 +65,22 @@ export default function StandalonePrepare({ id, screen, max }: Props) {
         choose: (id, index, item) => setSlots(assign(stash, slots, id, index, item)),
       },
       enemy: {
-        ...enemy, max: enemyLimit, level, promotions: enemyPromotions(level, enemy.focus),
-        toggle: id => setEnemy({ ...enemy, chosen: togglePick(enemy.chosen, id, enemyLimit) }),
+        ...enemy, max: enemyLimit, level,
+        toggle: id => {
+          const chosen = togglePick(enemy.chosen, id, enemyLimit);
+          setEnemy({ chosen, ...enemyTraining(level, chosen, enemy) });
+        },
         reset: () => setEnemy(enemyFor(initial, level)),
-        shuffle: () => setEnemy(shuffleEnemy(enemy, Math.random)),
+        shuffle: () => setEnemy(shuffleEnemy(enemy, Math.random, level)),
         chooseWeapon: (id, weapon) => setEnemy({ ...enemy, weapons: { ...enemy.weapons, [id]: weapon } }),
-        chooseFocus(id, stats) {
-          const focus = { ...enemy.focus, [id]: stats };
-          setEnemy({ ...enemy, focus, weapons: weaponsFor(enemy, enemyPromotions(level, focus)) });
+        tree: { steps: enemy.steps, change: steps => setEnemy({ ...enemy, steps }) },
+        beast: id => ({ selected: enemy.beasts[id], choose: kind =>
+          setEnemy({ ...enemy, beasts: { ...enemy.beasts, [id]: kind } }) }),
+        togglePromotion(id, key) {
+          const promotions = changePromotion(enemy.promotions, id, key);
+          const weapons = { ...enemy.weapons };
+          delete weapons[id];
+          setEnemy({ ...enemy, ...enemyTraining(level, enemy.chosen, { ...enemy, promotions, weapons }) });
         },
       },
       level, focus, beast: id => ({ selected: beasts[id], choose: kind => setBeasts({ ...beasts, [id]: kind }) }), tree: { steps, change: setSteps },

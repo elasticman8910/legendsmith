@@ -1,3 +1,4 @@
+import { groupId } from "./creatures";
 import { scoredTurn } from "./scoredTurn";
 import { challengedBy } from "./circleEffects";
 import { obstacleTarget, previewRubble } from "./rubbleAttack";
@@ -218,11 +219,19 @@ function guardAttack(state: BattleState, id: string, attack: Candidate) {
 
 export function nextEnemyAction(state: BattleState): BattleState {
   if (state.phase !== "enemy" || state.outcome) return state;
-  const enemy = state.units.find(unit =>
-    unit.faction === "enemy" && unit.chill !== 3 && isInBattle(unit) && !unit.hasActed
-  );
+  const ready = (u: BattleUnit) => u.faction === "enemy" && u.chill !== 3 && isInBattle(u) && !u.hasActed;
+  if (state.rules.enemy_ai === "scored") {
+    // Keep the owner's board order even for newly summoned bodies. Only the
+    // last body advances the clock, via the shared finishUnitTurn path.
+    for (const owner of state.units) {
+      if (owner.faction !== "enemy" || owner.companion || owner.creature) continue;
+      const body = ready(owner) ? owner : state.units.find(u => groupId(u) === owner.id && ready(u));
+      if (body) return scoredTurn(state, body);
+    }
+    return state;
+  }
+  const enemy = state.units.find(ready);
   if (!enemy) return state;
-  if (state.rules.enemy_ai === "scored") return scoredTurn(state, enemy);
 
   const support = priestSupport(state, enemy);
   if (support) return finishTurn(support, enemy.id);

@@ -1,7 +1,8 @@
 import { requiredGear } from "../src/translate/skillRegistry";
 import { equipmentById, weaponsById, type Weapon } from "../src/translate/weapons";
 import { promotionFor, promotionsFor, qualifies } from "../src/translate/promotions";
-import type { BattleUnit } from "../src/engine/core/battleState";
+import { classes } from "../src/story/lineupBattle";
+import { statsAtLevel, type BattleUnit } from "../src/engine/core/battleState";
 import { statNames } from "./FocusPicker";
 
 export type PromotionChoice = { active: boolean; enemy?: boolean; promotion?: ReturnType<typeof promotionFor>; toggle?: (key?: string) => void; weapon?: string; equip?: (weapon: string) => void };
@@ -12,16 +13,23 @@ export function PromotionPanel({ id, stats, level, choice }: {
   const promotion = choice.promotion ?? promotionFor(id);
   if (!promotion) return null;
   const { name, original } = promotion;
-  const options = choice.enemy ? [promotion] : promotionsFor(id);
-  const ready = options.filter(option => qualifies(option.needs, level, stats));
+  const options = promotionsFor(id).map(rule => {
+    const trained = choice.enemy
+      ? statsAtLevel(classes.get(id)!, level, undefined, rule.needs.stats.map(n => n.stat)).stats : stats;
+    return { rule, trained, ready: qualifies(rule.needs, level, trained) };
+  });
+  const sole = options.filter(o => o.ready).length === 1;
   return <section className="promotion">
     <h2>Promotion</h2>
-    {choice.active ? <div>
-      <span><b>{name}</b><small>{choice.enemy ? "Enemies promote by themselves when they qualify" :
-        "Promoted from " + original}</small></span>
+    {choice.active && <div>
+      <span><b>{name}</b><small>Promoted from {original}</small></span>
       {!choice.enemy && <button onClick={() => choice.toggle?.()}>Undo</button>}
-    </div> : options.map(option => <PromotionRow key={option.key} promotion={option}
-      level={level} stats={stats} choice={choice} ready={ready.includes(option)} sole={ready.length === 1} />)}
+    </div>}
+    {choice.enemy && <p>Choosing a class sets its focus automatically.</p>}
+    {(!choice.active || choice.enemy) && options.map(({ rule, trained, ready }) =>
+      choice.active && rule.key === promotion.key ? null :
+        <PromotionRow key={rule.key} promotion={rule}
+          level={level} stats={trained} choice={choice} ready={ready} sole={sole} />)}
   </section>;
 }
 
@@ -53,7 +61,7 @@ function PromotionRow({ promotion, level, stats, choice, ready, sole }: {
         {chip("Level", level, needs.level)}
         {needs.stats.map(({ stat, value }) => chip(statNames[stat], stats[stat], value))}
       </div>
-      {!choice.enemy && ready &&
+      {ready &&
         <button className={sole ? "primary" : undefined} onClick={() => choice.toggle?.(promotion.key)}>Promote to {name}</button>}
   </article>;
 }

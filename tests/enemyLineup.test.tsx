@@ -9,7 +9,7 @@ import { attackUnit } from "../src/engine/core/combat";
 import { nextEnemyAction } from "../src/engine/core/enemy";
 import { loadStandaloneLineup, saveStandaloneLineup } from "../src/story/storage";
 import { prepareBattle } from "../src/translate/prepareBattle";
-import { candidates, defaultTicks, enemyFor, enemyPromotions, fieldLineup, togglePick } from "../src/translate/standaloneParty";
+import { candidates, defaultTicks, enemyFor, fieldLineup, togglePick } from "../src/translate/standaloneParty";
 import { weaponsById } from "../src/translate/weapons";
 
 const id = "the-proving-ground";
@@ -24,18 +24,18 @@ function lab(level: number, chosen: string[], weapons: Record<string, string> = 
   return structuredClone(fieldLineup(base, 4, team, level, {}, team, {}, enemy));
 }
 
-test("picker enforces 1–5 unique members and a deterministic shuffle preserves all preferences", () => {
+test("picker enforces 1–5 unique members and a deterministic shuffle returns to pure classes", () => {
   const lineup = enemyFor(base, 10);
   expect(lineup.chosen).toEqual(defaults);
   expect(togglePick(defaults, variant, 5)).toEqual(defaults);
   expect(togglePick([fighter], fighter, 5)).toEqual([fighter]);
   expect(togglePick([fighter], variant, 5)).toEqual([fighter, variant]);
   lineup.weapons[fighter] = "lance";
-  const shuffled = shuffleEnemy(lineup, () => .95);
+  const shuffled = shuffleEnemy(lineup, () => .95, 10);
   expect(shuffled.chosen).toEqual(candidates.slice(-5));
-  expect(shuffled.focus).toEqual(lineup.focus);
-  expect(shuffled.weapons).toEqual(lineup.weapons);
-  expect(shuffleEnemy({ ...lineup, chosen: [variant] }, () => 0).chosen).toEqual([fighter]);
+  expect(shuffled.promotions.every(key => !key.includes(":"))).toBe(true);
+  expect(shuffled.weapons[fighter]).toBe("axe");
+  expect(shuffleEnemy({ ...lineup, chosen: [variant] }, () => 0, 10).chosen).toEqual([fighter]);
   for (const chosen of [[variant, variant], [], candidates, ["bad"]]) {
     expect(enemyFor(base, 10, { enemy: { chosen } }).chosen).toEqual(defaults);
   }
@@ -48,16 +48,13 @@ test.each([1,5,10,20,30,40])("default enemy selection preserves the full initial
     .toEqual(base.units.slice(4).map(u => [u.id, u.column, u.row]));
 });
 
-test("enemy focus alone distinguishes variants and drives automatic promotion and opening order", () => {
-  const enemy = { ...enemyFor(base, 10), chosen: [fighter, variant] };
-  const deploy = () => fieldLineup(base, 4, [fighter], 10, {}, [], {}, enemy);
-  expect(deploy().firstMover).toBe("enemy");
-  expect(deploy().units[2].name).toBe("Enemy Speed Fighter");
-  enemy.focus[variant] = ["attack"];
-  const [player, plain, fast] = deploy().units;
+test("adding variants trains the class stat and replaces legacy enemy focus", () => {
+  const enemy = enemyFor(base, 10, { enemy: { chosen: [fighter, variant], focus: { [variant]: ["speed"] } } });
+  const state = fieldLineup(base, 4, [fighter], 10, {}, [], {}, enemy);
+  const [player, plain, fast] = state.units;
   expect(plain.stats).toEqual(fast.stats);
   expect(fast).toMatchObject({ name: "Enemy Speed Slayer", id: "enemy_unit_fighter_speed", column: 5, row: 0 });
-  expect(deploy().firstMover).toBe("ally");
+  expect(state.firstMover).toBe("ally");
   expect(player.name).toBe("Fighter");
 });
 
@@ -75,8 +72,7 @@ test("old and new saves, dropped eligibility and invalid weapons", () => {
   try {
     saveStandaloneLineup(id, team, 10);
     expect(enemyFor(base, 10, loadStandaloneLineup(id)).chosen).toEqual(defaults);
-    const enemy = { ...enemyFor(base, 10), chosen: [variant] };
-    enemy.focus[variant] = ["attack"];
+    const enemy = enemyFor(base, 10, { enemy: { chosen: [variant] } });
     enemy.weapons[variant] = "lance";
     saveStandaloneLineup(id, team, 10, {}, [], {}, enemy);
     const saved = loadStandaloneLineup(id);
@@ -84,18 +80,18 @@ test("old and new saves, dropped eligibility and invalid weapons", () => {
     expect(enemyFor(base, 5, saved).weapons).toEqual({});
     enemy.focus[variant] = ["speed"];
     enemy.weapons[fighter] = "staff";
-    expect(enemyFor(base, 10, { enemy }).weapons).toEqual({ [fighter]: "axe" });
+    expect(enemyFor(base, 10, { enemy }).weapons).toEqual({ [fighter]: "axe", [variant]: "lance" });
   } finally { vi.unstubAllGlobals(); }
 });
 
-test("enemy promotion shows chips or automatic status, with no promotion controls and data-driven notes", () => {
+test("enemy promotion shows training requirements and class controls with weapon notes", () => {
   for (const level of [5,10]) {
-    const active = enemyPromotions(level, enemyFor(base, level).focus).includes(fighter);
+    const active = enemyFor(base, level).promotions.includes(fighter);
     const html = renderToStaticMarkup(<UnitSheet level={level} back={vi.fn()}
       member={{ id: fighter, unit: fighter, name: "Fighter", detail: "" }}
       choice={{ active, enemy: true, weapon: "lance" }} />);
-    expect(html).not.toMatch(/Promote to|Undo/);
-    expect(html).toContain(active ? "Enemies promote by themselves" : "needs 35");
+    expect(html).not.toMatch(/Change focus|Undo/);
+    expect(html).toContain(active ? "Promote to Knight" : "needs 35");
     expect(html).toContain(active ? weaponsById.get("lance")!.note : "Axe (Sunder) or Lance");
   }
 });
@@ -164,4 +160,28 @@ test("a safe two-target approach outranks a safe single, and Latest reports both
   const result = attackUnit(s, first.id);
   const amounts = [first,second].map(u => u.hp - result.units.find(t => t.id === u.id)!.hp);
   expect(latestEvent(result)).toBe("Slayer hit Enemy Slayer for " + amounts[0] + " and Enemy Guardian for " + amounts[1]);
+});
+
+test("the enemy keeps independent hybrid equipment, tree and beast choices across saves", () => {
+  const scout = "unit_scout";
+  const mage = fighter + ":battlemage";
+  const beast = scout + ":beastmaster";
+  const saved = {
+    chosen: [fighter, scout], promotions: [mage, beast],
+    weapons: { [fighter]: "staff" }, steps: { [mage]: { 13: "magic", 22: "attack" } },
+    beasts: { [scout]: "hawk" },
+  };
+  const enemy = enemyFor(base, 40, { enemy: saved });
+  expect(enemy).toMatchObject({ ...saved, promotions: expect.arrayContaining(saved.promotions) });
+  const restored = enemyFor(base, 40, JSON.parse(JSON.stringify({ enemy })));
+  expect(restored).toEqual(enemy);
+  const field = fieldLineup(base, 4, [scout], 40, { [scout]: ["speed", "hp"] }, [beast], {},
+    restored, undefined, {}, { [scout]: "wolf" });
+  expect(field.units.filter(u => u.companion).map(u => [u.faction, u.companion?.kind]))
+    .toEqual([["ally", "wolf"], ["enemy", "hawk"]]);
+  const fresh = shuffleEnemy(restored, () => 0, 40);
+  expect(fresh.promotions.some(key => key.includes(":"))).toBe(false);
+  expect(fresh.steps).toEqual({});
+  expect(fresh.beasts).toEqual({});
+  expect(enemyFor(base, 5, { enemy }).focus[fighter]).toEqual(["attack"]);
 });

@@ -131,7 +131,7 @@ Some classes get an extra button beside Wait. These are not abilities and have n
 
 ## Promotion
 
-- **First promotion from level 10.** In The Proving Ground the player can choose any one promotion whose level and shown stats are met, or wait. Undo before choosing another. Enemies take only their pure promotion.
+- **First promotion from level 10.** In The Proving Ground the player can choose any one promotion whose level and shown stats are met, or wait. Undo before choosing another. Enemies default to their pure promotion. Choosing a different class trains its two required stats automatically.
 - **Promoted growth in The Proving Ground.** After qualifying without tree bonuses, a promoted unit receives each reached step. At 13 and 22 start with 20% of the starting class's level-one stat each time, keeping fractions until final rounding. Pure promotions, including enemies, gain their main stat. Hybrids pick either qualifying stat independently each time and default to their starting class's main stat.
 - **Hybrid choices.** Compare the two increases in points, counting 5 HP as one point. Raise the smaller option to at least half the larger one. Round up only to a whole sixtieth of a stat point if necessary. For a Fighter-born Knight the options are 3.8 Attack and 1.9 Defense. A Monk-born Sentinel gets 18 HP or 1.8 Defense. Pure classes use the original 20% unchanged.
 - **Knight.** At 16 Retaliate adds 25 percentage points on all hits against each unit that struck the Knight since its last turn ended, including stopped hits. At 19 Shieldbreaker makes a single adjacent sword strike ignoring and then removing Raise Shield, Guarded Strike's shield, Hold the Line, Confront, Fortify and Aegis. Elemental Shield still reacts.
@@ -376,7 +376,7 @@ Dispel has no impact damage or retaliation. It leaves stances, channels, cooldow
 
 ### Trickster, chill and Melt
 
-A Scout starts with daggers and keeps Stealth with either weapon. Its first attack after hiding gets the usual bonus even with an iced staff. A Mage starts with a staff and keeps Flame Cross with either weapon. Either can switch weapons on Prepare. Only players can choose the hybrid.
+A Scout starts with daggers and keeps Stealth with either weapon. Its first attack after hiding gets the usual bonus even with an iced staff. A Mage starts with a staff and keeps Flame Cross with either weapon. Either can switch weapons on Prepare.
 
 Ice Illusion has cooldown 1. Cast it before spending the action, even after walking. It leaves a visible floor mark. The Trickster can use its remaining Move once, passing through opponents but respecting Hold the Line and Confront, and make one ordinary attack in either order. The mark expires on a hit to the square, the caster falling or the start of its next turn. Opponents walking in gain a stack and can always stop there if vacant. Further steps must fit within the reduced allowance for the whole path.
 
@@ -422,9 +422,9 @@ An ally spends its action to use one of its own items, even when silenced. A Hea
 
 ## Healing
 
-In The Proving Ground the player can choose one to five enemies and set their focus and weapons independently at the party’s level. The default five remain Fighter, Guard, Scout, Mage and Monk.
+In The Proving Ground choose one to five enemies at the party’s level. Each uses the same six promotion paths, weapons, tree grants and beast choices as its player counterpart. Enemies carry no items. The default five remain Fighter, Guard, Scout, Mage and Monk.
 
-The Proving Ground uses [scored enemy turns](ENEMY_AI.md). Damage, downing, statuses, healing, protection and position compete with friendly fire, costs and exposure. Healing earns a point per HP restored even above half HP. The best candidates share a seeded choice band. Enemies earn pure-class steps at 16 and 19. Guardians lead the formation even after learning Fortify.
+The Proving Ground uses [scored enemy turns](ENEMY_AI.md). Damage, downing, statuses, healing, protection and position compete with friendly fire, costs and exposure. Healing earns a point per HP restored even above half HP. The best candidates share a seeded choice band. Enemies earn their selected class’s steps at 16 and 19. The default five retain their pure classes. See the [class trials](ENEMY_AI.md#class-trials) for the usage counts at levels 10, 20 and 40. Guardians lead the formation even after learning Fortify.
 
 With seed 22 the default five defeat a waiting party on turns 6, 5, 4, 4, 5 and 4 at levels 1, 5, 10, 20, 30 and 40 respectively. The front line aims for safe squares just outside player reach. After one quiet phase in formation, the enemy halves the value of caution and setup and triples the general advance bonus. After two, caution and setup drop to zero and the advance bonus reaches six times its normal value. Front-liners and strikers hold ground between hits unless below half HP with a healer standing. Casters and support may withdraw. Attacking then stepping back is always allowed. After a quiet phase the team must make progress. Hurting a player unit resets the count.
 

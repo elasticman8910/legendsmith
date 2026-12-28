@@ -173,7 +173,8 @@ class BattleScene extends Phaser.Scene {
         tintTiles(ctx, area.attack, "rgba(217,85,58,.50)");
       }
     }
-    if (selected && !forming) drawLeash(ctx, state, selected);
+    const inspected = state.units.find(u => u.id === inspection);
+    if (!forming && (inspected || selected)) drawLeash(ctx, state, inspected ?? selected!);
     const action = focus?.kind === "skill" ? selected?.skills.find(s => s.id === focus.actionId) : undefined;
     const mend = action && "scale" in action.effect;
     if (selected && mend) {

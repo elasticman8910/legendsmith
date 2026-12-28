@@ -18,12 +18,12 @@ export function beastsFor(saved: unknown, promotions: string[]) {
   return choices;
 }
 
-export function withBeasts(team: BattleUnit[], choices: BeastChoices) {
+export function withBeasts(team: BattleUnit[], choices: BeastChoices, enemy: BeastChoices = {}) {
   const companions: BattleUnit[] = [];
   const party = team.map(owner => {
     const fights = owner.skills.some(s => s.effect.type === "companion");
     if (!fights && !owner.canRide) return owner;
-    const kind = fights ? choices[owner.rosterRef] : "horse";
+    const kind = fights ? (owner.faction === "enemy" ? enemy : choices)[owner.rosterRef] : "horse";
     const entry = beasts.find(b => b.id === kind) ?? beasts.find(b => b.id === "wolf")!;
     const horse = entry.id === "horse";
     const level = owner.level!;

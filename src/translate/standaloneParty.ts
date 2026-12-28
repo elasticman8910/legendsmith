@@ -1,7 +1,7 @@
-import { withBeasts } from "./beastChoice";
+import { beastsFor, withBeasts } from "./beastChoice";
 import { placeBeasts, type BeastChoices } from "../engine/core/beasts";
 import type { PartySteps } from "./classTree";
-import { promoteUnit, promotionFor, qualifies, weaponsFor, type WeaponChoices } from "./promotions";
+import { promoteUnit, promotionFor, qualifies, savedSteps, selectedPromotion, weaponsFor, type WeaponChoices } from "./promotions";
 import { equipItems, type Loadout } from "../engine/core/carriedItems";
 import { z } from "zod";
 import data from "../../data/test_party.json";
@@ -62,25 +62,40 @@ export function togglePick(chosen: string[], id: string, max: number) {
   return next.length && next.length <= max ? next : chosen;
 }
 
-export type EnemyLineup = { chosen: string[]; focus: PartyFocus; weapons: WeaponChoices };
 export const enemyLimit = 5;
 
-export function enemyPromotions(level: number, focus: PartyFocus) {
-  return candidates.filter(id => {
-    const rule = promotionFor(id);
+const savedEnemy = z.object({ enemy: z.object({ chosen: selection.max(enemyLimit) }).passthrough() });
+const savedClasses = z.object({ promotions: z.array(z.string()) });
+
+// Class choice drives training. Never trust saved focus or stat totals.
+export function enemyTraining(level: number, chosen: string[], saved?: unknown) {
+  const picks = savedClasses.safeParse(saved).data?.promotions ?? [];
+  const focus: PartyFocus = {};
+  const promotions: string[] = [];
+  for (const id of candidates) {
+    const picked = selectedPromotion(id, picks);
+    const rule = picked && level >= picked.needs.level ? picked : promotionFor(id)!;
     const entry = roster.units.find(u => u.id === id)!;
-    return rule && qualifies(rule.needs, level, statsAtLevel(entry, level, undefined, focus[id]).stats);
-  });
+    // Only untouched, unpromoted reserves still show their roster focus.
+    const trained = rule.needs.stats.map(n => n.stat);
+    const reserve = !chosen.includes(id) && !picks.includes(rule.key);
+    focus[id] = reserve && !qualifies(rule.needs, level, statsAtLevel(entry, level).stats)
+      ? entry.focus! : trained;
+    if (qualifies(rule.needs, level, statsAtLevel(entry, level, undefined, focus[id]).stats)) {
+      promotions.push(rule.key);
+    }
+  }
+  return { promotions, focus, weapons: weaponsFor(saved, promotions),
+    steps: savedSteps(saved, promotions), beasts: beastsFor(saved, promotions) };
 }
 
-const savedEnemy = z.object({ enemy: z.object({ chosen: selection.max(enemyLimit) }).passthrough() });
+export type EnemyLineup = ReturnType<typeof enemyTraining> & { chosen: string[] };
 
 export function enemyFor(state: BattleState, level: number, saved?: unknown): EnemyLineup {
   const data = savedEnemy.safeParse(saved).data?.enemy;
   const chosen = data ? candidates.filter(id => data.chosen.includes(id))
-    : state.units.filter(u => u.faction === "enemy").map(u => u.rosterRef);
-  const focus = focusForParty(data);
-  return { chosen, focus, weapons: weaponsFor(data, enemyPromotions(level, focus)) };
+    : state.units.filter(u => !u.companion && u.faction === "enemy").map(u => u.rosterRef);
+  return { chosen, ...enemyTraining(level, chosen, data) };
 }
 
 export function fieldLineup(state: BattleState, max: number, chosen: string[], level = 1,
@@ -106,16 +121,18 @@ export function fieldLineup(state: BattleState, max: number, chosen: string[], l
     }
     return original ? { ...original, ...placement.positions[unit.id], name: unit.name } : unit;
   });
+  const rivals = enemy ?? enemyTraining(level, [...enemies.keys()]);
   const units = placed.map(unit => {
-    const focus = unit.faction === "ally" ? partyFocus[unit.rosterRef] : enemy?.focus[unit.rosterRef];
+    const focus = unit.faction === "ally" ? partyFocus[unit.rosterRef] : rivals.focus[unit.rosterRef];
     if (unit.level === level && !focus) return unit;
     const base = roster.units.find(entry => entry.id === unit.rosterRef)!;
     const { stats, exactSpeed } = statsAtLevel(base, level, unit.statMods, focus);
     if (unit.weapon) stats.range = unit.weapon.range;
     const ready = { ...unit, level, stats, exactSpeed, hp: stats.hp, maxHp: stats.hp };
-    return promoteUnit(ready, promotions, unit.faction === "ally" ? weapons : enemy?.weapons, focus, steps);
+    return unit.faction === "ally" ? promoteUnit(ready, promotions, weapons, focus, steps)
+      : promoteUnit(ready, rivals.promotions, rivals.weapons, focus, rivals.steps);
   });
   const firstMover = opponents.length ? openingSide(units) : "ally";
-  const team = withBeasts(state.stash ? equipItems(units, state.stash, slots) : units, beasts);
+  const team = withBeasts(state.stash ? equipItems(units, state.stash, slots) : units, beasts, rivals.beasts);
   return placeBeasts({ ...state, units: team, firstMover, phase: firstMover })!;
 }
