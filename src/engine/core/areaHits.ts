@@ -52,7 +52,7 @@ export function areaHits(state: BattleState, user: BattleUnit, skill: Skill, cen
       (unit.faction !== user.faction || skill.cleanse || (state.rules.friendly_fire && effect.type === "damage")))
     .sort((a, b) => a.row - b.row || a.column - b.column);
   // Challenge restricts starting an attack, never a countdown already in flight.
-  if (!released && challengedBy(user) && !user.channel && !targets.some(t => t.id === user.challenged)) return [];
+  if (effect.type === "damage" && !released && challengedBy(user) && !user.channel && !targets.some(t => t.id === user.challenged)) return [];
   if ("forms" in area) return rangerHits(state, user, area, centre, targets);
   if (area.shape === "smite" || (area.shape === "line" && area.chain)) {
     const index = (u: BattleUnit) => tiles.findIndex(t => !distance(u, t));

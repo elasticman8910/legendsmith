@@ -220,6 +220,20 @@ export class TokenView implements BoardView {
           ctx.restore();
         }
       });
+      if (unit.hexedUntil && !unit.downed) atTile(ctx, unit, () => {
+        const x = linked ? 103 : 17;
+        ctx.beginPath();
+        ctx.arc(x, 71, 18, 0, 2 * Math.PI);
+        ctx.fillStyle = "#2a173f";
+        ctx.fill();
+        ctx.strokeStyle = "#e3aeff";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.fillStyle = "#f7daff";
+        ctx.font = "bold 30px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("H", x, 81);
+      });
       if (unit.bleed && !unit.downed) atTile(ctx, unit, () => {
         const drop = new Path2D("M98 39Q78 62 78 74A20 20 0 0 0 118 74Q118 62 98 39Z");
         ctx.lineWidth = 6;

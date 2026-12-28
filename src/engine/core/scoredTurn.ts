@@ -17,7 +17,10 @@ import { previewSkillById, skillOptions } from "./skills";
 import { canTarget } from "./status";
 
 type Plan = { result: BattleState; skill?: Skill };
-type Candidate = Plan & { ahead: boolean; closer: boolean; score: number; downs: number; damage: number; left: number; steps: number };
+type Candidate = Plan & {
+  healsTeammate: boolean; helpsPlayerMore: boolean; ahead: boolean; closer: boolean;
+  score: number; downs: number; damage: number; left: number; steps: number;
+};
 const find = (s: BattleState, id: string) => s.units.find(u => u.id === id)!;
 
 // Each plan is an actual immutable engine result. Nothing is replayed with
@@ -36,7 +39,14 @@ function* actions(s: BattleState, user: BattleUnit): Generator<Plan> {
     if (skill.area) {
       for (const tile of areaCentres(user, skill, s)) {
         const cast = previewArea(s, id, skill.id, tile);
-        if (!cast) continue;
+        if (!cast) {
+          // Challenge can rule out the left shove without ruling out the right one.
+          if (skill.area.shape === "rush" && user.challenged) {
+            const right = previewArea(s, id, skill.id, tile, "right");
+            if (right) yield { result: right.result, skill };
+          }
+          continue;
+        }
         yield { result: cast.result, skill };
         // Some area previews expose a second choice after the initial aim.
         const landings = "blink" in cast ? cast.blink.choices : "plan" in cast ? cast.plan?.choices : undefined;
@@ -117,9 +127,10 @@ export function* candidates(state: BattleState, user: BattleUnit): Generator<Can
     const payment = skill && spellPayment(state, user, skill);
     const cost = payment?.cost ?? (effect && "cost" in effect ? Math.ceil(user.maxHp * effect.cost)
       : skill ? strikeCost(skill, user) : 0);
-    const actual = changes(state, result, payment?.owner.id ?? user.id, cost);
+    const actual = changes(state, result, payment?.owner.id ?? user.id, cost, effect?.type, beat.setup);
     const projected = skill?.channel && end.channel && releasePreview(result, end);
-    const future = projected && changes(result, projected.result, user.id);
+    const future = projected && changes(result, projected.result, user.id, 0, effect?.type);
+    const helpsPlayerMore = effect?.type === "prayer" && (future?.score ?? 0) < 0;
     const damage = actual.damage + (future?.damage ?? 0);
     let score = actual.score + (future?.score ?? 0) * weights.countdown;
     if (skill) score += (weights.setup[skill.id] ?? 0) * beat.setup;
@@ -129,7 +140,8 @@ export function* candidates(state: BattleState, user: BattleUnit): Generator<Can
       if (forming && leading && atEdge(result, end, incoming)) score += weights.position.edge * end.maxHp;
       score -= beat.caution * exposure(end.hp, end.maxHp, incoming(result, end));
     }
-    yield { result, skill, score, damage, ahead: forming && !leading && gap(end) < line, closer: gap(end) < gap(user), steps: distance(user, end),
+    yield { result, skill, score, damage, helpsPlayerMore, healsTeammate: !!future?.healedTeammate,
+      ahead: forming && !leading && gap(end) < line, closer: gap(end) < gap(user), steps: distance(user, end),
       downs: actual.downs + (future?.downs ?? 0), left: Math.min(actual.left, future?.left ?? Infinity) };
   }
 }
@@ -154,8 +166,8 @@ export function committedPlans(state: BattleState, user: BattleUnit, plans: Cand
   // Damage includes the projected landing of a countdown. An actual
   // supporting heal or revival counts even if the healer walks away.
   const hit = (c: Candidate) => c.damage > 0 || (job === "support" &&
-    (c.skill?.effect.type === "heal" || c.skill?.effect.type === "revive") &&
-    state.units.some(u => u.faction === user.faction && u !== user && find(c.result, u.id)?.hp > u.hp));
+    (c.healsTeammate || (c.skill?.effect.type === "heal" || c.skill?.effect.type === "revive") &&
+    state.units.some(u => u.faction === user.faction && u !== user && find(c.result, u.id)?.hp > u.hp)));
   const hits = plans.filter(hit);
   if (!state.quietPhases) {
     if (hits.length && start > user.stats.range) return hits;
@@ -178,7 +190,8 @@ export function committedPlans(state: BattleState, user: BattleUnit, plans: Cand
 }
 
 export function scoredTurn(state: BattleState, user: BattleUnit) {
-  const all = Array.from(candidates(state, user));
+  // A net benefit to the player cannot qualify for commitment or a near tie.
+  const all = Array.from(candidates(state, user)).filter(c => !c.helpsPlayerMore);
   const behind = all.filter(c => !c.ahead);
   const legal = behind.length ? behind : all;
   const options = committedPlans(state, user, legal);

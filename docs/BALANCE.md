@@ -157,9 +157,9 @@ Some classes get an extra button beside Wait. These are not abilities and have n
 - **Hybrids cross over.** A pair of stats gives the same promoted class whichever starter the unit began as (15 possible pairs). A unit keeps the skills from its starter tree and gains the promoted class's tree. Hybrids are balanced classes with modest abilities.
 - The Director wants to design all of the promoted classes.
 
-### Player tree steps for Slayer, Assassin and Juggernaut
+### Pure tree steps for Slayer, Assassin and Juggernaut
 
-These steps apply in The Proving Ground. Enemies keep the promotion skills at 10 and automatic stat increases at 13 and 22. Only player units gain these passives at 16 and skills at 19. All three active skills have cooldown 2 and commit on confirmation.
+These steps apply in The Proving Ground. Both sides gain the promotion skill at 10, automatic stat increases at 13 and 22, the passive at 16 and the second skill at 19. All three active skills have cooldown 2 and commit on confirmation.
 
 | Class | 16 | 19 |
 |---|---|---|
@@ -169,9 +169,9 @@ These steps apply in The Proving Ground. Enemies keep the promotion skills at 10
 
 Whirlwind and Blink Strike preserve any unused move and jump over obstacles and held squares. Whirlwind can spin in place even when movement is disabled. Bull Rush stops before rubble, a downed unit, a held square or a unit it cannot clear. A blocked side shove still deals its hit and prevents the finish. The finish uses Shield Bash push rules.
 
-### Player tree steps for Archmage, Guardian and Priest
+### Pure tree steps for Archmage, Guardian and Priest
 
-In The Proving Ground these three classes also gain their passive at 16 and an action with cooldown 2 at 19. Enemy promotions keep only their level-10 kit and automatic stat steps.
+In The Proving Ground these three classes also gain their passive at 16 and an action with cooldown 2 at 19. This applies to both sides.
 
 - **Archmage.** Focus counts standing units at impact. For square targets, each enemy adds 10% after Resistance to every Flame Cross or Firestorm hit, including friendly fire. A Firestorm following a unit deals double damage if that unit is the only one hit, otherwise it gets no bonus. Creatures, beasts and free horses count. Illusions and rubble do not. Hex strips an enemy's helpful effects within four squares and halves Resistance until the Archmage's next turn, rounding half up. Spell Ward blocks the reduction only.
 - **Guardian.** Stalwart blocks pushes, shoves and throws while allowing the hit, and halves follow-up damage rounded half up. A blocked side shove ends Bull Rush. Challenge affects enemies within two squares at cast time. Until the Guardian's next turn or its fall, those enemies may attack only the Guardian or start damaging areas that include it. Movement, waiting, healing and support remain available.
@@ -424,9 +424,9 @@ An ally spends its action to use one of its own items, even when silenced. A Hea
 
 In The Proving Ground the player can choose one to five enemies and set their focus and weapons independently at the party’s level. The default five remain Fighter, Guard, Scout, Mage and Monk.
 
-The Proving Ground uses [scored enemy turns](ENEMY_AI.md). Damage, downing, statuses, healing, protection and position compete with friendly fire, costs and exposure. Healing earns a point per HP restored even above half HP. The best candidates share a seeded choice band. The level 16 and 19 steps remain player-only.
+The Proving Ground uses [scored enemy turns](ENEMY_AI.md). Damage, downing, statuses, healing, protection and position compete with friendly fire, costs and exposure. Healing earns a point per HP restored even above half HP. The best candidates share a seeded choice band. Enemies earn pure-class steps at 16 and 19. Guardians lead the formation even after learning Fortify.
 
-With seed 22 the default five defeat a waiting party on turns 6, 5, 4, 4, 5 and 5 at levels 1, 5, 10, 20, 30 and 40 respectively. The front line aims for safe squares just outside player reach. After one quiet phase in formation, the enemy halves the value of caution and setup and triples the general advance bonus. After two, caution and setup drop to zero and the advance bonus reaches six times its normal value. Front-liners and strikers hold ground between hits unless below half HP with a healer standing. Casters and support may withdraw. Attacking then stepping back is always allowed. After a quiet phase the team must make progress. Hurting a player unit resets the count.
+With seed 22 the default five defeat a waiting party on turns 6, 5, 4, 5, 5 and 4 at levels 1, 5, 10, 20, 30 and 40 respectively. The front line aims for safe squares just outside player reach. After one quiet phase in formation, the enemy halves the value of caution and setup and triples the general advance bonus. After two, caution and setup drop to zero and the advance bonus reaches six times its normal value. Front-liners and strikers hold ground between hits unless below half HP with a healer standing. Casters and support may withdraw. Attacking then stepping back is always allowed. After a quiet phase the team must make progress. Hurting a player unit resets the count.
 
 Under the original priority rule, the Priest’s adjacent support check runs first. Otherwise an enemy healer that cannot defeat a unit this turn heals a reachable teammate below half HP, choosing the lowest fraction of maximum HP. It moves first if needed. Healing and Sanctuary each count as one finished enemy turn.
 

@@ -1,3 +1,4 @@
+import { skillDescription } from "../src/engine/core/area";
 import { hasHide } from "../src/engine/core/beasts";
 import { horsemanship } from "../src/engine/core/riding";
 import { bloodrage } from "../src/engine/core/hybridStrikes";
@@ -99,6 +100,10 @@ export function UnitDetails({ unit, inspecting, phase, actions, state, ride }: P
         <div className="hidden-unit">In stealth until its next turn</div>
         {inspecting && <div>It cannot be targeted. Area attacks still hit it.</div>}
       </>}
+      {inspecting && unit.faction === "enemy" && state?.rules.enemy_ai === "scored" &&
+        <div role="region" aria-label="Enemy skills" tabIndex={0} className="enemy-skills">
+          {unit.skills.slice().reverse().map(skill => <div key={skill.id}><b>{skill.name}</b> · {skillDescription(skill, unit.weapon, unit.dazzled)}</div>)}
+        </div>}
       {unit.silencePhases && <div>Silenced: no skills {phase === unit.faction ? "this" : "next"} turn</div>}
       {unit.downCount !== undefined && unit.downCount < 3 && <div>Down count {unit.downCount} of 3{unit.downCount === 1 && " · next fall is death"}</div>}
     </div>

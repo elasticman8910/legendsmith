@@ -263,8 +263,8 @@ test("Aegis compares with Sanctuary on area hits and respects the damage floor",
   arch.stats.magic=48;
   const enemy = endPhase(useSkill(s,"aegis",up.id));
   const hit = previewArea(enemy,arch.id,"flame_cross",up)!.result;
-  // Fighter saves 5 over Sanctuary, Paladin takes 12 instead of 32.
-  expect(get(hit,pa).judgment).toBe(25);
+  // Focus increases both the actual hit and the comparison without Aegis.
+  expect(get(hit,pa).judgment).toBe(30);
 });
 
 test("Aegis and a raised shield each credit only their own contribution", () => {

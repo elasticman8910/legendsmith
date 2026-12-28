@@ -1,10 +1,10 @@
 # How enemies choose a turn
 
-The Proving Ground uses `scored`. Other battles default to `priority` and retain the original decisions. The switch does not grant skills. Enemies still promote to pure classes, gain their stat steps and skip the level 16 and 19 steps.
+The Proving Ground uses `scored`. Other battles default to `priority` and retain the original decisions. The switch does not grant skills. Enemies promote only to pure classes. They gain the same passive at level 16 and skill at 19 as the player, alongside their automatic stat steps at 13 and 22.
 
 ## One decision at a time
 
-Keep the board's unit order. For the next standing enemy, try staying put and every reachable destination. Try each ordinary attack, legal skill aim or wait there. Also try acting first and then moving wherever the rules still allow. A stance can include a choice of facing. A countdown can follow a target or aim at the floor.
+Keep the board's unit order. For the next standing enemy, try staying put and every reachable destination. Try each ordinary attack, legal skill aim or wait there. Also try acting first and then moving wherever the rules still allow. A stance can include a choice of facing. Compare every legal Whirlwind landing, Blink Strike destination and Bull Rush aim and shove side. Compare Focus on a unit lock and on a floor target. Prayer follows its Priest.
 
 These trials use the battle engine's own movement, targeting, combat and turn completion. They include double hits, wards, shields, friendly fire, cooldowns and restrictions such as Challenge. Hidden opponents cannot be singled out and are omitted from target values and positioning. An area attack can still catch them. Only the chosen result becomes the live board. The next enemy sees that board. There is no search through future turns.
 
@@ -20,6 +20,8 @@ The numbers below come from [enemy_ai.json](../data/enemy_ai.json). “Own side�
 | Own unit downed | −100% |
 | Silence interrupts a channel | +50% |
 | Other Silence, Sunder or Hexed | +15% each |
+| Helpful effect removed by Hex | +10% each (the other status rate) |
+| Challenged player who could attack a teammate of the Guardian | +20% per threatening unit, scaled by setup |
 | Pinned, Dazzled, Blinded or another harmful effect | +10% each |
 | Chill or Bleed | +5% per new stack |
 | HP restored on own side, up to missing HP | +1 per HP |
@@ -31,6 +33,10 @@ The numbers below come from [enemy_ai.json](../data/enemy_ai.json). “Own side�
 | Countdown impact on the current board | ×0.6 |
 | Stealth setup | +0.5 points |
 | Recovery setup | +0.25 points |
+
+For Challenge, test each affected player's ordinary attack after movement against the Guardian's teammates before applying the restriction. Count each player once, even if several teammates were in danger. Threats against the Guardian alone earn nothing. Hex earns points for the Resistance cut and separately for each helpful effect it strips.
+
+For Prayer, compare both sides at the projected landing. Add one point per HP restored and the normal status value for each harmful effect removed on the Priest's side. Subtract the same values for the player. Discount the result like other countdowns. The Priest declines a Prayer that helps the player more.
 
 An existing or blocked effect adds nothing. The countdown estimate uses the release preview from the final position. It discounts the projected impact, leaving movement, immediate costs and exposure at full weight. For exposure, take one ordinary attack per visible player unit, using its best reachable damage, including a possible second hit. The attack must be possible through the intervening units and rubble. Count the protection of a stance even when it is part of another action. Setup points favour getting ready on a quiet turn and are small compared with landing a hit.
 
@@ -45,7 +51,7 @@ Use grid distance to the closest visible player. All the following percentages u
 | Front-liner | +2% per square of advance, +3% per adjacent ranged or support teammate |
 | Ranged or support | +5% with a front-liner or striker closer to the player |
 | Ranged | +3% with an opponent at exactly ordinary attack range |
-| Support | +3% with a hurt teammate inside healing reach |
+| Support | +3% with a hurt teammate inside actual Mend reach (three with Blessing) |
 | Any role without a damaging result | +1% per square of advance, −5% per square more than two ahead of the leading front-liner |
 
 Retreat reverses the advance term. With no standing front-liner there is no penalty for getting ahead.
@@ -72,7 +78,7 @@ The advance multiplier applies to the general 1% per square. The front-liner's s
 
 A team can still stall if every way forward looks too risky. Once formed, it uses the following rules before applying the score band.
 
-For these choices a hit includes any damaging play, including starting a countdown with projected damage. A support unit can also commit by healing or reviving a teammate. Only actual enemy damage to the player resets the quiet count.
+For these choices a hit includes any damaging play, including starting a countdown with projected damage. A support unit can also commit by healing or reviving a teammate. Prayer qualifies if its projected landing restores HP to a teammate. Hex and Challenge do not count as hits. Only actual enemy damage to the player resets the quiet count.
 
 - At zero quiet phases, a formed unit outside ordinary attack range takes a hit if one is available. Otherwise front-liners and strikers avoid ending farther away without a hit when they can hold their ground. They may retreat below half HP if a healer is standing on their side. The fraction is `retreatBelow` in the weights file. Support and ranged units may back away from threats. Everyone may hit and then step back.
 - After one quiet phase, take a hit if possible. Otherwise close as much of the gap as possible. Ranged units can choose any closer square within one move plus ordinary attack range of contact. That lets them keep their distance while advancing.

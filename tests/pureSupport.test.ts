@@ -6,7 +6,7 @@ import { get, at, skill } from "./lightningSetup";
 import { areaHits, previewArea } from "../src/engine/core/area";
 import { advanceChannels, channelMarks, releasePreview, beginChannel } from "../src/engine/core/channel";
 import { attackOptions, attackUnitById, effectiveResistance, hitResult } from "../src/engine/core/combat";
-import { skillOptions, useSkill, previewDispel, previewSkill } from "../src/engine/core/skills";
+import { damagingAims, skillOptions, skillStatus, useSkill, previewDispel, previewSkill } from "../src/engine/core/skills";
 import { activeEffects, startStatuses, silence } from "../src/engine/core/status";
 import { moveUnit } from "../src/engine/core/movement";
 import { effectCount } from "../src/engine/core/hybridStrikes";
@@ -258,4 +258,25 @@ test("Silence interrupts Prayer and Time Slip can release it immediately", () =>
   const early = useSkill({ ...pending, selectedUnitId: mage.id }, "time_slip", priest.id);
   expect(get(early, priest.id).channel).toBeUndefined();
   expect(get(early, mage.id).hp).toBe(1 + priest.stats.magic);
+});
+
+test("an enemy Challenge limits the player's attack, skill buttons, marks and cast", () => {
+  const { s, mage, guard, foe, other } = lab();
+  Object.assign(other, at(4, 6));
+  Object.assign(foe, at(3, 7));
+  Object.assign(guard, at(2, 7));
+  const cast = previewArea({ ...s, phase: "enemy" }, other.id, "challenge", other)!;
+  const turn: BattleState = { ...cast.result, phase: "ally", selectedUnitId: mage.id };
+  const caster = get(turn, mage.id);
+  expect(caster.challenged).toBe(other.id);
+  expect(attackOptions(turn, mage.id).map(o => o.hit.id)).toEqual([other.id]);
+  expect(attackUnitById(turn, mage.id, foe.id)).toBe(turn);
+  const cross = skill("flame_cross");
+  const aims = damagingAims(turn, caster, cross);
+  expect(aims).toContainEqual(at(4, 5));
+  expect(aims).not.toContainEqual(at(3, 7));
+  expect(previewArea(turn, mage.id, cross.id, foe)).toBeNull();
+  expect(beginChannel(turn, mage.id, storm, { kind: "area", centre: at(2, 7) })).toBe(turn);
+  Object.assign(caster, at(9, 0));
+  expect(skillStatus(turn, caster, cross)).toBe("Challenged");
 });

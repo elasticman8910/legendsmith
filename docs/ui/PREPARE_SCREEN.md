@@ -59,9 +59,9 @@ Show the Tree between Promotion and Weapon only on promoted sheets. Each row sho
 
 At levels 13 and 22, pure classes show their automatic increase. Each reached hybrid row has two separate stat buttons at least 44px tall. Highlight the selected one and update the stats above immediately. Compare both 20% increases with 5 HP worth one point. Raise the smaller to half the larger if it falls below that threshold. Show fractional amounts to one decimal on both hybrid buttons and fixed pure steps. Omit the decimal for whole amounts such as “HP +12”. A Fighter-born Knight shows “Attack +3.8” and “Defense +1.9”. A Guard-born Paladin shows “Defense +1.8” and “Resistance +1.2”. Saved selections use the new amounts without reselecting. The total includes the exact increase before rounding, so the visible change can differ by one. Level 20 opens one choice and levels 30 and 40 open both. Default each to the starter's pure stat and remember choices with the lineup. Earlier saves use these defaults. Undoing or losing the promotion removes its choices.
 
-For the player's Archmage, Guardian and Priest, the Tree shows **Focus** and **Hex**, **Stalwart** and **Challenge**, and **Blessing** and **Prayer** respectively. At level 20 both ability rows are reached. The level-13 and level-22 increases remain automatic. Enemy Archmages and Guardians skip both ability grants.
+For either side's Archmage, Guardian and Priest, the Tree shows **Focus** and **Hex**, **Stalwart** and **Challenge**, and **Blessing** and **Prayer** respectively. At level 20 both ability rows are reached. The level-13 and level-22 increases remain automatic.
 
-For player pure promotions, show **Executioner** and **Whirlwind** on Slayer, **Vanish** and **Blink Strike** on Assassin, and **Composure** and **Bull Rush** on Juggernaut. Levels 16 and 19 use the existing tree rows. The Whirlwind description in both Tree and Skills follows the chosen weapon. The enemy sheet keeps both automatic stat steps and shows the two ability rows as unavailable.
+For pure promotions on both sides, show **Executioner** and **Whirlwind** on Slayer, **Vanish** and **Blink Strike** on Assassin, and **Composure** and **Bull Rush** on Juggernaut. Levels 16 and 19 use the existing tree rows. The Whirlwind description in both Tree and Skills follows the chosen weapon.
 
 ## Weapon
 

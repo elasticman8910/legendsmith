@@ -194,7 +194,7 @@ test("Downed rider protects its horse until removed", () => {
 });
 
 test.each([false,true])("Enemy chooses the horse only when it cannot attack the rider (near %s)", near => {
-  const { state, horse } = riding();
+  const { state, horse } = riding("daggers", "scout", false, 10);
   const s = moveUnit(dismount(state),4,4);
   Object.assign(get(s,"scout"),near ? at(5,4) : at(0,0));
   get(s,horse.id).hp = 1;

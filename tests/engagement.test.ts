@@ -40,7 +40,8 @@ function idle(level: number, chosen: string[], enemySeed: number) {
     const after = endPhase(s);
     if (!lineReady && after.formedUp) {
       const { leaders, gap, line } = formationLine(s);
-      if (leaders.some(u => atEdge(s, u)) &&
+      const incoming = threats();
+      if (leaders.some(u => atEdge(s, u, incoming) || incoming(s, u) > 0) &&
           s.units.every(u => u.faction !== "enemy" || !isInBattle(u) || gap(u) >= line)) lineReady = i;
     }
     s = after;

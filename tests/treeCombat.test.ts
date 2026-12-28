@@ -51,7 +51,7 @@ test("Skill hits, area hits and even halved spells mark their sources", () => {
   for (const shield of [false,true]) {
     if (shield) knight.elementalShield = "fire";
     const after = unit(previewArea(s,arch.id,"flame_cross",knight)!.result, knight.id);
-    expect(after.hp).toBe(knight.hp - Math.round((arch.stats.magic - knight.stats.resistance)/(shield ? 2 : 1)));
+    expect(after.hp).toBe(knight.hp - Math.round(Math.round(1.1 * (arch.stats.magic - knight.stats.resistance))/(shield ? 2 : 1)));
     expect(after.marks).toEqual([arch.id]);
   }
 });
@@ -205,7 +205,8 @@ test("Hold Fast can trigger on the second hit when the first is survivable", () 
   Object.assign(foe,{exactSpeed:sentinel.exactSpeed*2});
   const damage = hitResult(foe,sentinel).damage;
   sentinel.hp = damage + 5;
-  expect(hitResult(foe,sentinel,true)).toMatchObject({secondDamage:damage,holdFast:true,targetHpAfter:1});
+  sentinel.maxHp = sentinel.hp * 2; // Executioner starts on the follow-up.
+  expect(hitResult(foe,sentinel,true)).toMatchObject({secondDamage:Math.round(damage * 1.25),holdFast:true,targetHpAfter:1});
   const result = attackUnitById(s,foe.id,sentinel.id);
   expect(unit(result,sentinel.id)).toMatchObject({hp:1,holdFastUsed:true});
 });

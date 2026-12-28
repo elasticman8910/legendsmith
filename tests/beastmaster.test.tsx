@@ -141,7 +141,7 @@ test("Borrowed kit disappears on a fall, returns on revival and stays gone on de
 
 test.each(["owner","pet"] as const)("Rend and Thick Hide on the %s", key => {
   for (const kind of ["wolf","bear"] as const) {
-    const setupData = setup(kind);
+    const setupData = setup(kind, "unit_scout", 10);
     const {s,foe} = setupData;
     const body = setupData[key];
     Object.assign(body,at(4),{exactSpeed:100});

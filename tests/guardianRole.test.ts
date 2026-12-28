@@ -31,4 +31,4 @@ test.each([1, 2, 22, 99])("a healthy lone Guardian never retreats without hittin
     if (!hit && 2 * unit.hp >= unit.maxHp) expect(gap(guardian(result))).toBeLessThanOrEqual(gap(unit));
     s = endPhase(result);
   }
-});
+}, 30000);

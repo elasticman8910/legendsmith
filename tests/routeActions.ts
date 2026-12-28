@@ -18,6 +18,7 @@ export function extraPlay(state: BattleState, id: string, action: string) {
     }
     case "+walk": return waitUnit(state);
     case "+aegis": return useSkill(state, "aegis", id);
+    case "+mend": return useSkill(state, "mend", target);
     case "+hide": return useSkill(state, "stealth", id);
     case "+recover": return useSkill(state, "recovery", id);
     case "+bash": return useSkill(state, "guard_bash", target);

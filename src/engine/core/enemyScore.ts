@@ -2,6 +2,8 @@ import { enemyWeights as w } from "../../translate/enemyWeights";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
 import { distance } from "./impact";
 import { isInBattle } from "./resolution";
+import { threats } from "./enemyExposure";
+import { activeEffects } from "./status";
 import { statusEffects } from "./statusEffects";
 
 export function role(user: BattleUnit, side: BattleUnit[]) {
@@ -47,10 +49,11 @@ export function positioning(user: BattleUnit, units: BattleUnit[], beat = w.enga
 }
 
 const harmful = statusEffects.filter(e => e.disposition === "harmful");
-export function ailments(before: BattleUnit, after: BattleUnit) {
+export function ailments(before: BattleUnit, after: BattleUnit, cleansing = false) {
   let score = 0;
   for (const { field } of harmful) {
-    if (!after[field]) continue;
+    // Applying Challenge is conditional on a real threat to another unit.
+    if (!after[field] || (field === "challenged" && !cleansing)) continue;
     const gained = field === "chill" || field === "bleed"
       ? Math.max(0, after[field]! - (before[field] ?? 0)) : Number(!before[field]);
     const rate = field === "silencePhases" && before.channel ? w.status.interrupt
@@ -79,14 +82,35 @@ export function protectedBy(before: BattleUnit, after: BattleUnit) {
     (after.sanctuary ?? 0) > (before.sanctuary ?? 0));
 }
 
-export function changes(state: BattleState, result: BattleState, id: string, cost = 0) {
+function challengeValue(state: BattleState, target: BattleUnit, guardian: string) {
+  const incoming = threats(target.id);
+  return state.units.some(u => u.faction === "enemy" && u.id !== guardian && incoming(state, u) > 0)
+    ? target.maxHp * w.status.challenged : 0;
+}
+
+export function changes(state: BattleState, result: BattleState, id: string, cost = 0, effect?: string, setup = w.engagement[0].setup) {
   let score = 0, damage = 0, downs = 0, left = Infinity;
   const covered: BattleUnit[] = [];
+  let healedTeammate = false;
   for (const [i, before] of state.units.entries()) {
     if (before.faction === "ally" && before.stealth?.hidden) continue;
     const after = result.units[i]?.id === before.id ? result.units[i] : result.units.find(u => u.id === before.id);
     if (!after || before === after) continue;
     score += hpScore(before, after, before.id === id ? cost : 0);
+    if (effect === "prayer") {
+      const cleared = ailments(after, before, true);
+      if (before.faction === "ally") score -= cleared + w.heal * Math.max(0, after.hp - before.hp);
+      else {
+        score += cleared;
+        if (before.id !== id && after.hp > before.hp) healedTeammate = true;
+      }
+    }
+    if (effect === "hex" && before.faction === "ally") {
+      score += before.maxHp * w.status.other * activeEffects(before, "helpful").filter(e => !after[e.field]).length;
+    }
+    if (effect === "challenge" && !before.challenged && after.challenged === id) {
+      score += challengeValue(state, before, id) * setup;
+    }
     if (protectedBy(before, after)) covered.push(after);
     if (before.faction === "ally" && before.hp > after.hp) {
       damage += before.hp - after.hp;
@@ -94,5 +118,5 @@ export function changes(state: BattleState, result: BattleState, id: string, cos
       left = Math.min(left, after.hp);
     }
   }
-  return { score, damage, downs, left, covered };
+  return { score, damage, downs, left, covered, healedTeammate };
 }

@@ -1,12 +1,12 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "damage": 1,
   "down": 0.5,
   "friendlyDamage": 1.5,
   "friendlyDown": 1,
   "status": {
     "interrupt": 0.5, "silencePhases": 0.15, "pinned": 0.1, "sunderedUntil": 0.15,
-    "hexedUntil": 0.15, "chill": 0.05, "dazzled": 0.1, "blinded": 0.1, "bleed": 0.05, "other": 0.1
+    "hexedUntil": 0.15, "challenged": 0.2, "chill": 0.05, "dazzled": 0.1, "blinded": 0.1, "bleed": 0.05, "other": 0.1
   },
   "heal": 1,
   "revive": 0.5,

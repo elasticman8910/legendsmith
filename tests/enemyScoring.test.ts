@@ -41,7 +41,7 @@ test("score HP changes including overkill, overheal, costs, revival and lethal e
 test.each([
   ["silencePhases", 1, 15], ["pinned", true, 10], ["sunderedUntil","enemy",15],
   ["hexedUntil","enemy",15], ["chill",3,15], ["dazzled",2,10],
-  ["blinded",true,10], ["bleed",2,10], ["challenged","guard",10],
+  ["blinded",true,10], ["bleed",2,10], ["challenged","guard",0],
 ] as const)("only new, unblocked %s counts", (field,value,score) => {
   const after = { ...player, [field]: value };
   expect(ailments(player, after)).toBeCloseTo(score);
@@ -150,7 +150,7 @@ test("seeded ties replay after JSON save and restore, and alternate seeds vary",
   expect(nextEnemyAction({...s,enemySeed:4}).log).not.toEqual(replay.log);
 });
 
-test("priority is the legacy default. Only player units receive advanced steps", () => {
+test("priority is the legacy default. Both sides receive advanced steps", () => {
   expect(prepareBattle("bandit-ambush")!.initialState!.rules.enemy_ai).toBeUndefined();
   expect(base.rules.enemy_ai).toBe("scored");
   const s = fieldLineup(base,4,team,20,{},team,{},enemyFor(base,20));
@@ -158,7 +158,7 @@ test("priority is the legacy default. Only player units receive advanced steps",
   const advanced = ["executioner","whirlwind","vanish","blink_strike","composure","bull_rush",
     "hex","focus","stalwart","challenge","blessing","prayer"];
   for (const u of s.units.filter(u => u.faction === "enemy")) {
-    expect(u.skills.filter(skill => advanced.includes(skill.id))).toEqual([]);
+    expect(u.skills.filter(skill => advanced.includes(skill.id))).toHaveLength(2);
   }
 });
 
@@ -256,4 +256,109 @@ test("a retry starts at draw zero with the same seed, and the cursor survives a 
   expect(nextEnemyAction({ ...retry, phase:"enemy" })).toEqual(first);
   const restored = JSON.parse(JSON.stringify(first));
   expect(JSON.stringify(nextEnemyAction(restored))).toBe(JSON.stringify(nextEnemyAction(first)));
+});
+
+function promoted(id: string, column: number, row: number, fields: Partial<BattleUnit> = {}) {
+  const roster = id === "enemy_unit_acolyte" ? { ...enemyFor(base,20), chosen: ["unit_acolyte"] } : enemyFor(base,20);
+  const state = fieldLineup(base, 4, team, 20, {}, team, {}, roster);
+  return { ...get(state, id), column, row, hasMoved: true, ...fields };
+}
+const victim = (id: string, column: number, row: number) =>
+  piece(id, column, row, { pinned: true, hp: 200, maxHp: 200 });
+const decision = (...units: BattleUnit[]) => get(nextEnemyAction(lab(...units)), units[0].id);
+
+test("Whirlwind catches two opponents, but avoids hitting the Slayer's own side", () => {
+  const slayer = promoted("enemy_fighter", 4, 4, { pinned: true, exactSpeed: 1 });
+  const a = victim("guard", 4, 5), b = victim("mage", 5, 4);
+  expect(decision(slayer, a, b).cooldowns.whirlwind).toBe(2);
+  const friend = piece("enemy_mage", 4, 3, {hp: 1});
+  const safe = nextEnemyAction(lab(slayer, a, b, friend));
+  expect(get(safe, friend.id).hp).toBe(1);
+  expect(get(safe, slayer.id).cooldowns.whirlwind).toBeUndefined();
+  expect(get(safe, a.id).hp + get(safe, b.id).hp).toBeLessThan(400);
+});
+
+test.each([1, 2])("Blink Strike chooses among every landing from distance %i", gap => {
+  const assassin = promoted("enemy_scout", 4, 4 - gap);
+  const target = { ...victim("guard", 4, 4), facing: "up" as const };
+  const options = [...candidates(lab(assassin, target), assassin)].filter(c => c.skill?.id === "blink_strike");
+  expect(options).toHaveLength(3);
+  const chosen = decision(assassin, target);
+  expect(chosen.cooldowns.blink_strike).toBe(2);
+  expect(chosen.row === 5).toBe(gap === 1);
+});
+
+test.each([true, false])("Focus compares Firestorm locks and squares, isolated target preferred = %s", solo => {
+  const mage = promoted("enemy_mage", 4, 4, {cooldowns: {flame_cross: 1}});
+  const target = victim("guard", 4, 1);
+  const others = [victim("scout", 4, 7), victim("mage", 5, 7)];
+  if (solo) {
+    target.hp = 140;
+    for (const other of others) other.stats = { ...other.stats, resistance: 120 };
+  }
+  const chosen = decision(mage, target, ...others);
+  expect(chosen.channel?.target.kind).toBe(solo ? "unit" : "area");
+  if (solo) expect(chosen.channel?.target).toMatchObject({unitId: target.id});
+});
+
+test("Challenge scores only a real threat to someone else, scaled by commitment", () => {
+  const guard = promoted("enemy_guard", 4, 4);
+  const threat = victim("scout", 4, 6);
+  const patient = piece("enemy_mage", 4, 7, {hp: 1});
+  expect(decision(guard, threat, patient).cooldowns.challenge).toBe(2);
+  const alone = decision(guard, threat);
+  expect(alone.cooldowns.challenge).toBeUndefined();
+  const scores = [0, 1, 2].map(quietPhases => {
+    const plans = [...candidates({...lab(guard, threat, patient), formedUp: true, quietPhases}, guard)];
+    return plans.find(c => c.skill?.id === "challenge" && !get(c.result, guard.id).shield)!.score;
+  });
+  expect(scores[0]-scores[1]).toBeCloseTo(20);
+  expect(scores[1]-scores[2]).toBeCloseTo(20);
+});
+
+test("Prayer projects both sides and counts a teammate's heal toward commitment", () => {
+  const priest = promoted("enemy_unit_acolyte", 4, 4);
+  const team = [piece("enemy_fighter", 4, 3, { hp: 10 }), piece("enemy_scout", 4, 5, {hp: 10, bleed: 3})];
+  const distant = victim("fighter", 1, 1);
+  expect(priest.skills.find(s => s.id === "mend")?.range).toBe(3);
+  const s = {...lab(priest, ...team, distant), formedUp: true, quietPhases: 1};
+  expect(get(nextEnemyAction(s), priest.id).channel).toMatchObject({skillId: "prayer", remaining: 4});
+  const hurt = {...victim("mage", 3, 4), hp: 10, bleed: 3, pinned: true as const};
+  expect(decision(priest, {...team[0], hp: 99}, hurt).channel).toBeUndefined();
+});
+
+test("Bull Rush takes the clear shove side to land the finishing blow", () => {
+  const monk = promoted("enemy_monk", 4, 4, {hasMoved: false, stats: {...foe.stats, move: 1, attack: 10}});
+  const a = victim("fighter", 4, 5), b = victim("guard", 4, 6);
+  a.stats = { ...a.stats, defense: 80 };
+  const blocked = piece("enemy_guard", 3, 5);
+  const result = nextEnemyAction({ ...lab(monk, a, b, blocked), formedUp: true });
+  expect(get(result, monk.id).cooldowns.bull_rush).toBe(2);
+  expect(get(result, a.id).column).toBe(5);
+  expect(get(result, b.id).row).toBe(7);
+});
+
+test("Hex scores the Resistance cut and each stripped effect, without counting as a hit", () => {
+  const caster = promoted("enemy_mage", 4, 4);
+  const target = { ...victim("fighter", 4, 1), fortifyBonus: 5, sanctuary: 8 };
+  const plans = [...candidates(lab(caster, target), caster)];
+  const hex = plans.find(c => c.skill?.id === "hex")!;
+  const wait = plans.find(c => !c.skill)!;
+  expect(hex.damage).toBe(0);
+  expect(hex.score - wait.score).toBeCloseTo(200 * (.15 + 2 * .1));
+  const hit = get(hex.result, target.id);
+  expect(hit.hexedUntil).toBe("enemy");
+  expect(hit.fortifyBonus).toBeFalsy();
+  expect(hit.sanctuary).toBeFalsy();
+});
+
+test("a Prayer that helps the player more loses points for both healing and cleansing", () => {
+  const priest = promoted("enemy_unit_acolyte", 4, 4);
+  const other = { ...victim("scout", 4, 6), hp: 190, bleed: 2 };
+  const plans = [...candidates(lab(priest, other), priest)];
+  const prayer = plans.find(c => c.skill?.id === "prayer")!;
+  const wait = plans.find(c => !c.skill && !c.damage)!;
+  expect(prayer.helpsPlayerMore).toBe(true);
+  // The player gets 10 HP back and loses Pin and two stacks of Bleed.
+  expect(prayer.score - wait.score).toBeCloseTo(-.6 * (10 + 200 * (.1 + 2 * .05)));
 });

@@ -79,14 +79,14 @@ test("equal Speed, faster Scout, first-hit down, disabled rule and nonpositive d
   expect(doubleTargets(state, user, [target])).toEqual([]);
 });
 
-test("a Speed-focused Magic Acolyte uses Resistance on both hits through a raised shield", () => {
+test("a Speed-focused Magic Acolyte uses Resistance on both hits through a raised shield and Stalwart halves the second", () => {
   const id = "unit_acolyte_magic";
   const s = fieldLineup(base(), 4, [id], 40, { [id]: ["speed"] });
   const user = Object.assign(s.units[0], tile(4, 6));
   const guard = Object.assign(unit(s, "enemy_guard"), tile(4, 4));
   guard.facing = "down";
   guard.shield = { fraction: .5, priorFacing: "down" };
-  expect(hitResult(user, guard, true)).toMatchObject({ damage: 36, secondDamage: 13 });
+  expect(hitResult(user, guard, true)).toMatchObject({ damage: 36, secondDamage: 7 });
 });
 
 test("channel vulnerability rounds each magic hit separately", () => {

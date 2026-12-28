@@ -204,7 +204,7 @@ test("a Dazzled enemy Mage without movement cannot shoot two squares but can hit
 });
 
 test("a Blinded enemy Slayer cannot strike even when beside its target", () => {
-  const { s, user, foe } = setup();
+  const { s, user, foe } = setup("battlemage", 10);
   s.phase = "enemy";
   s.units = [foe, user];
   expect(foe.name).toBe("Enemy Slayer");
