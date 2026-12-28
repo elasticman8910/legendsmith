@@ -22,6 +22,10 @@ type Props = {
   ride?: () => void;
 };
 
+export function EnemySkillCaption() {
+  return <small style={{ fontSize: 12, color: "var(--muted)" }}>{"From this unit's side: 'you' is this unit."}</small>;
+}
+
 export function CarriedItems({ unit }: { unit: BattleUnit }) {
   if (!unit.slots) return null;
   return <div>Items: {unit.slots.map(id => id ? itemsById.get(id)!.name : "Empty").join(" · ")}</div>;
@@ -102,6 +106,7 @@ export function UnitDetails({ unit, inspecting, phase, actions, state, ride }: P
       </>}
       {inspecting && unit.faction === "enemy" && state?.rules.enemy_ai === "scored" &&
         <div role="region" aria-label="Enemy skills" tabIndex={0} className="enemy-skills">
+          <EnemySkillCaption />
           {unit.skills.slice().reverse().map(skill => <div key={skill.id}><b>{skill.name}</b> · {skillDescription(skill, unit.weapon, unit.dazzled)}</div>)}
         </div>}
       {unit.silencePhases && <div>Silenced: no skills {phase === unit.faction ? "this" : "next"} turn</div>}

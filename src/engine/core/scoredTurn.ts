@@ -110,13 +110,17 @@ function changedBoard(before: BattleState, after: BattleState, skill?: Skill) {
     after.units[i].hp > u.hp || statusEffects.some(e => e.disposition === "harmful" && u[e.field] && !after.units[i][e.field]));
   const event = after.log[before.log.length];
   const miss = event?.type === "cast" && !event.hits.length;
-  if (before.rubble !== after.rubble && ((before.rubble?.length ?? 0) !== (after.rubble?.length ?? 0) ||
-      after.rubble?.some(r => rubbleAt(before, r)?.stacks !== r.stacks))) return true;
+  if (before.rubble !== after.rubble) {
+    // Building counts anywhere. For a broken stack, check ownership before the hit.
+    if (after.rubble?.some(r => r.stacks > (rubbleAt(before, r)?.stacks ?? 0))) return true;
+    if (before.rubble?.some(r => r.stacks > (rubbleAt(after, r)?.stacks ?? 0) &&
+        before.units.some(u => u.id === r.ownerId && u.faction !== before.phase))) return true;
+  }
   if (before.units.length !== after.units.length) return true;
   return before.units.some((u, i) => {
     const v = after.units[i];
     if (u === v) return false;
-    if (u.illusion !== v.illusion) return true;
+    if (u.illusion !== v.illusion && (v.illusion || u.faction !== before.phase)) return true;
     return !miss && (u.id !== v.id || u.hp !== v.hp || (!u.recovery && !!v.recovery) ||
       u.ward !== v.ward || statusEffects.some(({ field }) => u[field] !== v[field]));
   });
