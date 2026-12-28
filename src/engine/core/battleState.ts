@@ -1,3 +1,4 @@
+import { finishEngagement } from "./engagement";
 import type { ShieldElement } from "./creatures";
 import { frozenSpin } from "./ice";
 import { checkVigils } from "./paladin";
@@ -202,6 +203,7 @@ type BattleEvent =
   | { type: "outcome"; turn: number; outcome: Outcome };
 
 export type BattleRules = {
+  readonly enemy_ai?: "priority" | "scored";
   readonly second_hit: boolean;
   readonly defeat_rule: "fainted" | "downed" | "death";
   readonly unit_commitment: boolean;
@@ -211,6 +213,12 @@ export type BattleRules = {
 };
 
 export type BattleState = {
+  enemySeed?: number;
+  enemyDraws?: number;
+  formedUp?: boolean;
+  quietPhases?: number;
+  enemyCouldAdvance?: boolean;
+  enemyPhaseStart?: number;
   rubble?: import("./rubble").Rubble[];
   readonly rules: BattleRules;
   objectives: BattleConfig["objectives"];
@@ -324,7 +332,9 @@ export function createBattleState(
   const units = faceOpponents(createUnits(config, positions, roster));
   const firstMover = openingSide(units);
   return {
+    ...(rules.enemy_ai === "scored" && { enemySeed: 1, enemyDraws: 0, formedUp: false, quietPhases: 0 }),
     rules: {
+      ...(rules.enemy_ai && { enemy_ai: rules.enemy_ai }),
       second_hit: rules.second_hit ?? false,
       defeat_rule: rules.defeat_rule ?? "fainted",
       action_order: rules.action_order ?? "free",
@@ -388,6 +398,9 @@ export function endPhase(state: BattleState): BattleState {
   if (state.outcome) return state;
   state = finishUnusedTurns(state);
   if (state.outcome) return state;
+  if (state.rules.enemy_ai === "scored") {
+    state = state.phase === "enemy" ? finishEngagement(state) : { ...state, enemyPhaseStart: state.log.length };
+  }
   state = endStatuses(state);
   if (state.rules.defeat_rule === "downed") {
     state = checkVigils(tickDowned(state));

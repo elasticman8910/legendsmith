@@ -1,3 +1,4 @@
+import { priorityAction } from "./priorityAction";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { Badge } from "../components/BattleIcon";
@@ -7,7 +8,6 @@ import { endPhase, selectUnit, type BattleState } from "../src/engine/core/battl
 import { castArea } from "../src/engine/core/area";
 import { beginChannel, channelMarks } from "../src/engine/core/channel";
 import { attackUnit, hitResult } from "../src/engine/core/combat";
-import { nextEnemyAction } from "../src/engine/core/enemy";
 import { previewSkill, useSkill } from "../src/engine/core/skills";
 import { doubleTargets, feedbackSince, positionFeedback } from "../src/engine/scene/feedback";
 import { prepareBattle } from "../src/translate/prepareBattle";
@@ -171,7 +171,7 @@ function enemyGuard() {
 
 test("the enemy Guard moves first then protects an adjacent caster with a ready, unblocked bash", () => {
   const s = enemyGuard();
-  const result = nextEnemyAction(s);
+  const result = priorityAction(s);
   expect(result.log[0]).toMatchObject({ targetId: "fighter", pushed: true, damage: 5, skill: "Shield Bash" });
   expect(unit(result, "fighter").row).toBe(6);
 });
@@ -185,7 +185,7 @@ test.each(["blocked", "distant", "down", "melee", "cooldown", "silenced"])("Guar
   if (reason === "melee") Object.assign(mage, { role: "melee" });
   if (reason === "cooldown") guard.cooldowns.guard_bash = 0;
   if (reason === "silenced") guard.silencePhases = 1;
-  const result = nextEnemyAction(s);
+  const result = priorityAction(s);
   expect(result.log[0]).toMatchObject({ targetId: "fighter", damage: 10 });
   expect(result.log[0]).not.toHaveProperty("skill");
 });

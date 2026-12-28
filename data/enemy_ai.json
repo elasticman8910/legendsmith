@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.1",
+  "damage": 1,
+  "down": 0.5,
+  "friendlyDamage": 1.5,
+  "friendlyDown": 1,
+  "status": {
+    "interrupt": 0.5, "silencePhases": 0.15, "pinned": 0.1, "sunderedUntil": 0.15,
+    "hexedUntil": 0.15, "chill": 0.05, "dazzled": 0.1, "blinded": 0.1, "bleed": 0.05, "other": 0.1
+  },
+  "heal": 1,
+  "revive": 0.5,
+  "protection": 0.1,
+  "cost": 1,
+  "exposure": 0.5,
+  "lethal": 0.5,
+  "countdown": 0.6,
+  "setup": { "stealth": 0.5, "recovery": 0.25 },
+  "retreatBelow": 0.5,
+  "engagement": [
+    { "caution": 1, "setup": 1, "advance": 1, "lead": true },
+    { "caution": 0.5, "setup": 0.5, "advance": 3, "lead": false },
+    { "caution": 0, "setup": 0, "advance": 6, "lead": false }
+  ],
+  "position": {
+    "edge": 0.05,
+    "frontAdvance": 0.02, "escort": 0.03, "behind": 0.05, "atRange": 0.03,
+    "patient": 0.03, "advance": 0.01, "overextend": 0.05, "lead": 2
+  },
+  "band": { "fraction": 0.1, "minimum": 2, "rankPower": 6 }
+}

@@ -1,3 +1,4 @@
+import { priorityAction } from "./priorityAction";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, expect, test, vi } from "vitest";
 import { SkillPanel } from "../components/BattleSkills";
@@ -8,7 +9,6 @@ import { ShieldChoice } from "../components/Shield";
 import { endPhase, type BattleState } from "../src/engine/core/battleState";
 import { attackDestination, inspectionArea } from "../src/engine/core/boardReach";
 import { attackUnitById, hitResult, pushPlan } from "../src/engine/core/combat";
-import { nextEnemyAction } from "../src/engine/core/enemy";
 import { enemyReach } from "../src/engine/core/enemyReach";
 import { heldTiles } from "../src/engine/core/facing";
 import { moveUnitById, reachableTiles, undoMove } from "../src/engine/core/movement";
@@ -163,7 +163,7 @@ test("enemy cannot walk through Confront to finish a weaker target", () => {
   const { s, user, foe } = duel("unit_guard","sentinel");
   const weak = { ...user, id:"weak", hp:1, ...tile(5,6) };
   s.units.push(weak);
-  const play = (state: BattleState) => unit(nextEnemyAction(endPhase(state)),foe.id);
+  const play = (state: BattleState) => unit(priorityAction(endPhase(state)),foe.id);
   expect(play(s)).toMatchObject(tile(5,5));
   const stopped = play(raiseShield(s,"up",user.id,"confront"));
   expect([tile(5,4),tile(4,3)]).toContainEqual(tile(stopped.column,stopped.row));

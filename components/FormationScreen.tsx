@@ -40,6 +40,7 @@ export default function FormationScreen(props: Props) {
   const { title, initialState, deployment, storyHref } = props;
   const [formation, setFormation] = useState(() => initialState && openFormation(initialState, deployment));
   const [playing, setPlaying] = useState<BattleState | null>(null);
+  const [seed, setSeed] = useState<number>();
   const [attempt, setAttempt] = useState(0);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -66,9 +67,14 @@ export default function FormationScreen(props: Props) {
         const enemies = revealed.units.filter(u => u.faction === "enemy");
         initial = { ...initialState, ...revealed, units: [...initialState.units, ...enemies] };
       }
+      if (initial.rules.enemy_ai === "scored") {
+        const enemySeed = seed ?? crypto.getRandomValues(new Uint32Array(1))[0];
+        initial = { ...initial, enemySeed };
+      }
       const first = startBattle(initial, formation, deployment);
       if (!first) return setError(initial.units.some(u => u.borrowed) ? "Leave a free square beside each Beastmaster." : "Place every ally on a different gold tile.");
       props.onStart?.();
+      setSeed(first.enemySeed);
       setPlaying(first);
       setFormation(null);
     } catch {

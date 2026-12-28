@@ -1,3 +1,4 @@
+import { priorityAction } from "./priorityAction";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { AttackPanel } from "../components/AttackPanel";
@@ -193,9 +194,9 @@ test("enemy avoids lethal retaliation unless its blow downs the Runeknight", () 
   attacker.hp = 1;
   attacker.skills = [];
   s.units = [attacker,rune,get(s,"scout")];
-  expect(get(nextEnemyAction(s),rune.id).hp).toBe(rune.hp);
+  expect(get(priorityAction(s),rune.id).hp).toBe(rune.hp);
   rune.hp = 1;
-  expect(get(nextEnemyAction(s),rune.id).hp).toBe(0);
+  expect(get(priorityAction(s),rune.id).hp).toBe(0);
 });
 
 test.each(["enemy_mage","enemy_fighter"])("%s prefers a safe attack over one that would take damage back", id => {
@@ -245,7 +246,7 @@ test.each(["fire","lightning"] as const)("enemy Mage picks a safe firing distanc
   rune.elementalShield=element;
   attacker.skills=[];
   s.units=[rune,attacker];
-  const next=nextEnemyAction(s);
+  const next=priorityAction(s);
   const mage=get(next,attacker.id);
   expect(get(next,rune.id).hp).toBeLessThan(rune.hp);
   expect(get(next,rune.id).elementalShield).toBe(element);

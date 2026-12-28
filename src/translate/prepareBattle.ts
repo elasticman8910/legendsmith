@@ -15,7 +15,7 @@ export function prepareBattle(id: string, mode: "standalone" | "story" = "standa
     return { title, initialState: null, messages: [placement.error, ...result.warnings] };
   }
   const initialState = createBattleState(result.config, placement.positions, loadRegistries().roster, {
-    defeat_rule: battle.defeat_rule, second_hit: mode === "standalone" && battle.second_hit,
+    enemy_ai: battle.enemy_ai, defeat_rule: battle.defeat_rule, second_hit: mode === "standalone" && battle.second_hit,
   }, battle.bag);
   const messages = result.warnings.length
     ? [`Battle config OK: ${initialState.units.length} units`, ...result.warnings] : [];

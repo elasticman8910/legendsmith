@@ -1,10 +1,10 @@
+import { priorityAction } from "./priorityAction";
 import { expect, test } from "vitest";
 import { latestEvent } from "../components/latestEvent";
 import { castArea, previewArea } from "../src/engine/core/area";
 import { selectUnit, type BattleState } from "../src/engine/core/battleState";
 import { attackDestination, inspectionArea } from "../src/engine/core/boardReach";
 import { attackUnit, hitResult, previewAttack } from "../src/engine/core/combat";
-import { nextEnemyAction } from "../src/engine/core/enemy";
 import { enemyReach } from "../src/engine/core/enemyReach";
 import { doubleTargets, feedbackSince } from "../src/engine/scene/feedback";
 import { attackDamageText } from "../src/translate/battleWords";
@@ -118,7 +118,7 @@ test("an enemy Mage moves into staff range and ranks two magic hits above a stro
   const slow = Object.assign(unit(s, "fighter"), tile(4, 5));
   slow.stats.resistance = 9;
   const fast = Object.assign(unit(s, "scout"), tile(5, 2));
-  const next = nextEnemyAction({ ...s, phase: "enemy", units: [fast, slow, enemy] });
+  const next = priorityAction({ ...s, phase: "enemy", units: [fast, slow, enemy] });
   expect(unit(next, enemy.id)).toMatchObject(tile(4, 3));
   expect(next.log.at(-1)).toMatchObject({ targetId: slow.id, damage: 10, secondDamage: 5 });
 });

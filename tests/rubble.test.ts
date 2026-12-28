@@ -1,3 +1,4 @@
+import { priorityAction } from "./priorityAction";
 import { expect, test } from "vitest";
 import { actionTap, cancelAction } from "../components/actionTap";
 import { areaHits, areaTiles, previewArea, resolveArea } from "../src/engine/core/area";
@@ -173,7 +174,7 @@ test("a stationary enemy staff cannot threaten through rubble and breaks the obs
   Object.assign(foe, { attackType: "magic" });
   expect(enemyReach(s)).not.toContainEqual(at(4));
   expect(inspectionArea(s, foe.id)!.attack).not.toContainEqual(at(4));
-  expect(nextEnemyAction(s).rubble![0].stacks).toBe(2);
+  expect(priorityAction(s).rubble![0].stacks).toBe(2);
   s.rubble = [];
   expect(enemyReach(s)).toContainEqual(at(4));
 });

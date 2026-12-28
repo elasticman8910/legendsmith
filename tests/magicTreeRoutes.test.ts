@@ -1,3 +1,4 @@
+import { extraPlay } from "./routeActions";
 import { expect, test } from "vitest";
 import { endPhase, selectUnit, waitUnit, type BattleState } from "../src/engine/core/battleState";
 import { previewArea } from "../src/engine/core/area";
@@ -12,30 +13,35 @@ import { defaultTicks, fieldLineup } from "../src/translate/standaloneParty";
 
 type Square = [number, number];
 type Play = [id: string, action: string | Square, move?: Square];
-type Route = { origin: string; formation: Square[]; turns: Play[][] };
+type Route = { seed: number; origin: string; formation: Square[]; turns: Play[][] };
 const routes: Route[] = [
-  { origin: "unit_fighter", formation: [[7, 9], [6, 9], [6, 8], [4, 9]], turns: [
-    [["scout", "hide"], ["guard", "fortify"]],
-    [["mage", [4, 3], [4, 7]], ["scout", "enemy_mage", [5, 4]], ["fighter", "spell enemy_guard", [6, 6]]],
-    [["fighter", "revive mage", [3, 7]], ["scout", "enemy_fighter", [4, 5]], ["mage", "enemy_guard", [3, 5]], ["guard", "enemy_scout", [4, 9]]],
-    [["mage", [2, 4], [2, 6]], ["fighter", "spell enemy_scout", [2, 8]], ["guard", "enemy_scout", [3, 7]], ["scout", "enemy_monk", [3, 3]]],
-    [["scout", "enemy_monk", [4, 6]], ["fighter", "enemy_monk", [3, 5]], ["mage", "enemy_monk", [2, 5]]],
+  { origin: "unit_fighter", formation: [[7, 9], [6, 9], [6, 8], [4, 9]], seed: 22, turns: [
+    [["guard", "+protect", [7, 8]], ["scout", "+hide", [5, 4]]],
+    [["fighter", "spell enemy_fighter", [5, 7]], ["mage", [4, 2], [4, 6]], ["guard", "+walk", [7, 5]], ["scout", "+blink 5 2 5 3", [4, 3]]],
+    [["scout", "enemy_monk", [7, 3]], ["mage", "+storm enemy_guard", [4, 3]], ["fighter", "+walk", [5, 6]], ["guard", "+challenge", [6, 3]]],
+    [["fighter", "spell enemy_guard", [3, 5]], ["guard", "revive mage", [4, 4]], ["scout", "enemy_fighter", [5, 2]]],
+    [["mage", [6, 3]], ["fighter", "enemy_scout", [6, 3]], ["scout", "+blink 8 3 9 3", [8, 4]], ["guard", "+protect"]],
+    [["guard", "+walk", [7, 4]], ["mage", "+walk", [6, 4]], ["scout", "enemy_monk", [8, 2]], ["fighter", "spell enemy_monk", [8, 1]]],
+    [["mage", [9, 3]], ["scout", "enemy_monk", [9, 3]]],
   ] },
-  { origin: "unit_scout", formation: [[7, 9], [6, 9], [6, 8], [4, 9]], turns: [
-    [["guard", "fortify"], ["scout", "hide"]],
-    [["guard", "raise"], ["scout", "icing enemy_mage", [5, 4]], ["mage", [4, 3], [4, 7]]],
-    [["mage", "enemy_scout", [5, 8]], ["fighter", "cut enemy_scout", [4, 9]], ["guard", "fortify"], ["scout", "enemy_scout", [4, 7]]],
-    [["scout", "icing enemy_fighter", [6, 7]], ["guard", "revive mage", [6, 8]], ["mage", [4, 4], [4, 6]], ["fighter", "enemy_fighter", [4, 7]]],
-    [["guard", "fortify"], ["fighter", "cut enemy_monk", [2, 5]], ["scout", "enemy_monk", [3, 6]], ["mage", "enemy_monk", [2, 6]]],
-    [["fighter", "enemy_monk", [1, 5]], ["guard", "raise"], ["mage", [2, 4], [1, 7]]],
+  { origin: "unit_scout", formation: [[7, 9], [6, 9], [6, 8], [4, 9]], seed: 22, turns: [
+    [["mage", "+walk", [4, 6]], ["fighter", "+walk", [6, 6]], ["guard", "+protect", [6, 7]], ["scout", "+hide", [6, 3]]],
+    [["scout", "icing enemy_mage", [6, 1]], ["mage", "+storm enemy_guard", [4, 3]], ["guard", "+challenge", [6, 4]], ["fighter", "+spin 7 2", [7, 4]]],
+    [["fighter", "revive mage", [5, 3]], ["guard", "enemy_scout", [7, 2]], ["scout", "enemy_fighter", [3, 2]]],
+    [["scout", "icing enemy_guard", [3, 5]], ["fighter", "enemy_fighter", [3, 2]], ["guard", "revive mage", [4, 2]]],
+    [["fighter", "cut enemy_guard", [3, 4]], ["guard", "+challenge"], ["scout", "enemy_monk", [5, 3]], ["mage", [5, 1]]],
+    [["guard", "enemy_monk", [5, 1]], ["scout", "icing enemy_monk"], ["fighter", "+spin 1 1", [1, 2]], ["mage", "enemy_monk", [3, 2]]],
+    [["mage", [4, 2], [3, 3]]],
   ] },
-  { origin: "unit_class_mage", formation: [[4, 8], [5, 9], [6, 8], [5, 8]], turns: [
-    [["guard", "fortify"], ["mage", [5, 1], [5, 5]], ["scout", "hide"]],
-    [["guard", "raise"], ["scout", "enemy_mage", [6, 3]], ["mage", "shards enemy_scout", [6, 6]], ["fighter", "cut enemy_scout", [5, 5]]],
-    [["guard", "enemy_scout", [5, 7]], ["fighter", "enemy_scout"], ["mage", [4, 4], [4, 7]], ["scout", "enemy_fighter", [3, 5]]],
-    [["guard", "revive fighter", [6, 5]], ["fighter", "cut enemy_monk", [6, 4]], ["mage", "enemy_guard", [6, 6]], ["scout", "enemy_monk", [5, 3]]],
-    [["mage", "enemy_guard"], ["scout", "enemy_monk", [4, 4]], ["guard", "enemy_monk", [5, 3]], ["fighter", "enemy_guard", [7, 7]]],
-    [["scout", "enemy_guard", [5, 7]]],
+  { origin: "unit_class_mage", formation: [[4, 8], [5, 9], [6, 8], [5, 8]], seed: 22, turns: [
+    [],
+    [["mage", "shards enemy_fighter", [2, 8]], ["fighter", "+spin 5 3", [4, 4]], ["guard", "+protect", [6, 9]], ["scout", "+blink 5 2 6 2", [6, 3]]],
+    [["mage", [4, 4], [4, 8]], ["guard", "+walk", [5, 7]], ["fighter", "enemy_scout", [6, 4]], ["scout", "enemy_scout", [4, 4]]],
+    [["fighter", "cut enemy_guard"], ["scout", "enemy_guard", [7, 3]], ["guard", "revive mage", [4, 7]]],
+    [["mage", "enemy_fighter", [1, 8]], ["scout", "enemy_monk", [6, 6]], ["guard", "+challenge", [2, 8]]],
+    [["scout", "+blink 2 7 2 6", [3, 7]], ["mage", [6, 6], [4, 8]], ["guard", "+protect", [3, 8]]],
+    [["mage", "enemy_monk", [5, 7]], ["guard", "enemy_monk", [5, 8]], ["scout", "enemy_monk", [6, 7]]],
+    [["mage", "enemy_monk", [6, 9]], ["scout", "enemy_monk", [7, 8]]],
   ] },
 ];
 
@@ -49,7 +55,7 @@ function nextTurn(state: BattleState) {
   throw Error("Enemy phase did not finish");
 }
 
-test.each(routes)("level 20 magic tree win from $origin", ({origin,formation,turns}) => {
+test.each(routes)("level 20 magic tree win from $origin", ({ seed, origin,formation,turns}) => {
   const base = prepareBattle("the-proving-ground")!.initialState!;
   const party = defaultTicks(base);
   const fighter = origin === "unit_fighter";
@@ -62,7 +68,7 @@ test.each(routes)("level 20 magic tree win from $origin", ({origin,formation,tur
     const unit = placing.board.units[i];
     if (unit.column !== column || unit.row !== row) placing = formationTap(formationTap(placing,unit),{column,row});
   });
-  let state = startBattle(initial,placing)!;
+  let state = startBattle({ ...initial, enemySeed: seed }, placing)!;
   let weapon = false, spell = false;
 
   function play([id,action,move]: Play) {
@@ -77,6 +83,7 @@ test.each(routes)("level 20 magic tree win from $origin", ({origin,formation,tur
       expect(moved).not.toBe(state);
       state = moved;
     }
+    if (typeof action === "string" && action.startsWith("+")) return extraPlay(state, id, action);
     if (typeof action !== "string") {
       return previewArea(state,id,"flame_cross",{column:action[0],row:action[1]})!.result;
     }

@@ -1,3 +1,4 @@
+import { extraPlay } from "./routeActions";
 import { inspectionArea } from "../src/engine/core/boardReach";
 import { expect, test } from "vitest";
 import { endPhase, selectUnit, waitUnit, type BattleState } from "../src/engine/core/battleState";
@@ -14,44 +15,59 @@ import { defaultTicks, fieldLineup } from "../src/translate/standaloneParty";
 
 type Square = [number, number];
 type Play = [id: string, action: string | Square, move?: Square];
-type Route = { kit: "sword" | "staff" | "earth" | "bastion"; formation: Square[]; turns: Play[][] };
+type Route = { seed: number; kit: "sword" | "staff" | "earth" | "bastion"; formation: Square[]; turns: Play[][] };
 const routes: Route[] = [
-  { kit: "sword", formation: [[7, 9], [3, 9], [3, 8], [4, 9]], turns: [
-    [["guard", "raise"], ["scout", "hide"]],
-    [["mage", [4, 3], [4, 7]], ["scout", "enemy_guard", [3, 4]], ["guard", "raise"]],
-    [["guard", "stone_wall 3 5", [3, 6]], ["mage", "enemy_mage", [5, 6]]],
-    [["guard", "revive scout", [2, 4]], ["mage", [5, 6], [5, 4]], ["fighter", "enemy_scout", [6, 7]], ["scout", "enemy_fighter", [5, 6]]],
-    [["scout", "enemy_monk", [4, 4]], ["guard", "enemy_monk"], ["fighter", "revive mage", [6, 4]], ["mage", "enemy_monk", [3, 3]]],
-    [["scout", "enemy_monk", [3, 5]], ["fighter", "cut enemy_monk", [4, 4]], ["guard", "enemy_monk"], ["mage", [3, 3], [1, 3]]],
-    [["mage", "enemy_guard"]],
+  { kit: "sword", formation: [[7, 9], [3, 9], [3, 8], [4, 9]], seed: 22, turns: [
+    [["fighter", "+walk", [7, 5]], ["guard", "stone_wall 3 8"], ["mage", "+walk", [5, 7]], ["scout", "+hide"]],
+    [["fighter", "+spin 7 0", [7, 1]], ["scout", "+blink 3 2 3 1", [3, 3]], ["mage", [5, 2], [6, 5]], ["guard", "+walk", [3, 6]]],
+    [["guard", "enemy_scout", [3, 3]], ["fighter", "cut enemy_mage", [6, 2]], ["mage", "+storm enemy_scout", [3, 5]]],
+    [["guard", "revive fighter", [6, 3]], ["mage", [5, 1], [4, 3]]],
+    [["fighter", "+spin 7 2", [8, 3]], ["mage", "enemy_guard", [3, 1]], ["guard", "enemy_monk"]],
+    [["fighter", "cut enemy_monk", [8, 3]], ["guard", "enemy_monk", [7, 4]], ["mage", "+storm enemy_guard", [5, 0]]],
+    [["fighter", "enemy_monk"], ["guard", "enemy_monk"]],
+    [["guard", "enemy_monk", [6, 3]], ["fighter", "+spin 8 3", [9, 3]]],
+    [["fighter", "cut enemy_guard", [5, 4]], ["guard", "enemy_guard"]],
+    [["guard", "enemy_guard", [5, 2]]],
+    [["guard", "enemy_guard", [6, 3]]],
+    [["guard", "+walk", [6, 1]]],
+    [["guard", "enemy_guard", [5, 2]]],
   ] },
-  { kit: "staff", formation: [[7, 9], [3, 9], [3, 8], [4, 9]], turns: [
-    [["scout", "hide"], ["guard", "fortify guard"]],
-    [["mage", [4, 3], [4, 7]]],
-    [["fighter", "cut enemy_scout", [6, 7]], ["scout", "enemy_mage", [3, 5]], ["mage", "stone_wall 3 4", [2, 7]]],
-    [["fighter", "enemy_scout", [5, 8]], ["mage", [4, 7], [2, 9]], ["guard", "enemy_monk", [3, 7]]],
-    [["fighter", "cut enemy_guard", [4, 7]], ["guard", "revive scout", [3, 4]], ["mage", "enemy_fighter", [1, 8]], ["scout", "enemy_fighter", [3, 7]]],
-    [["scout", "enemy_monk", [4, 9]], ["fighter", "enemy_monk", [3, 8]]],
-    [["fighter", "cut enemy_monk"]],
+  { kit: "staff", formation: [[7, 9], [3, 9], [3, 8], [4, 9]], seed: 22, turns: [
+    [["fighter", "+walk", [7, 5]], ["guard", "+protect"], ["mage", "+walk", [4, 7]], ["scout", "+hide", [3, 3]]],
+    [["mage", "stone_wall 4 1", [4, 5]], ["scout", "enemy_mage", [4, 0]], ["guard", "+walk", [3, 6]], ["fighter", "+spin 5 2", [6, 3]]],
+    [["guard", "+challenge", [4, 4]], ["mage", [5, 2], [4, 3]], ["scout", "enemy_scout", [7, 2]]],
+    [["scout", "+blink 4 5 4 6", [5, 5]], ["guard", "enemy_fighter"], ["mage", "enemy_guard"]],
+    [["scout", "enemy_monk", [4, 8]], ["guard", "enemy_monk", [4, 6]], ["mage", [3, 7], [4, 4]]],
+    [["scout", "enemy_monk"], ["mage", "+walk", [3, 4]], ["guard", "+challenge", [4, 9]]],
+    [["scout", "enemy_monk", [3, 8]], ["mage", [2, 9], [3, 6]], ["guard", "+protect", [3, 7]]],
+    [["guard", "enemy_monk", [2, 9]], ["mage", "enemy_guard", [4, 7]], ["scout", "enemy_monk", [4, 9]]],
+    [["scout", "enemy_monk", [3, 8]]],
   ] },
-  { kit: "earth", formation: [[4, 8], [4, 9], [5, 8], [6, 8]], turns: [
-    [["scout", "hide"], ["guard", "fortify guard"], ["mage", "summon earth 6 6", [7, 6]]],
-    [["mage", [6, 2], [5, 5]], ["earth", "rockfall 6 4", [5, 4]], ["scout", "enemy_mage", [5, 3]], ["guard", "raise"]],
-    [["scout", "enemy_monk", [7, 3]], ["guard", "enemy_guard", [4, 6]], ["mage", "enemy_scout", [5, 3]], ["fighter", "cut enemy_guard", [5, 5]]],
-    [["fighter", "enemy_scout", [6, 6]], ["scout", "enemy_scout", [7, 5]], ["guard", "enemy_monk", [5, 5]]],
-    [["guard", "revive fighter", [6, 7]], ["fighter", "revive mage", [6, 3]], ["scout", "enemy_monk", [3, 5]], ["mage", [5, 5], [4, 2]]],
-    [["scout", "enemy_fighter", [4, 2]], ["fighter", "cut enemy_fighter", [6, 2]]],
-    [["guard", "enemy_guard", [6, 4]], ["scout", "enemy_monk", [6, 0]], ["fighter", "enemy_monk", [5, 1]]],
-    [["fighter", "cut enemy_guard", [3, 2]], ["guard", "enemy_guard", [4, 3]]],
+  { kit: "earth", formation: [[4, 8], [4, 9], [5, 8], [6, 8]], seed: 22, turns: [
+    [["guard", "+protect", [6, 9]], ["mage", "summon earth 6 4", [6, 5]], ["earth", "rockfall 5 6", [6, 6]], ["fighter", "+walk", [4, 5]], ["scout", "+hide", [6, 4]]],
+    [["scout", "enemy_mage", [5, 1]], ["mage", [4, 0], [4, 4]]],
+    [["guard", "+protect", [4, 8]], ["scout", "+blink 3 4 2 4", [3, 3]], ["fighter", "revive mage"]],
+    [["fighter", "+spin 6 2", [6, 4]], ["guard", "revive mage", [4, 5]], ["scout", "enemy_fighter", [3, 5]]],
+    [["scout", "enemy_fighter", [4, 2]], ["guard", "+challenge", [5, 7]], ["mage", [7, 7], [4, 6]]],
+    [["mage", "+walk", [6, 5]], ["guard", "+protect", [6, 6]], ["scout", "+blink 5 1 5 0", [6, 1]]],
+    [["guard", "enemy_monk", [5, 5]], ["mage", [5, 3]]],
+    [["mage", "enemy_monk"], ["guard", "+challenge", [5, 3]]],
+    [["guard", "enemy_monk"], ["mage", [6, 2], [7, 3]]],
+    [["guard", "+protect", [8, 3]], ["mage", "enemy_monk", [6, 3]]],
+    [["guard", "+challenge", [6, 2]], ["mage", "enemy_monk", [4, 4]]],
+    [["mage", [5, 1]], ["guard", "+bash enemy_guard", [5, 1]]],
+    [["guard", "enemy_guard"], ["mage", "enemy_guard", [6, 3]]],
   ] },
-  { kit: "bastion", formation: [[6, 8], [6, 9], [5, 9], [2, 9]], turns: [
-    [["guard", "fortify guard"], ["mage", "summon earth 2 7", [2, 8]]],
-    [["scout", "enemy_mage", [5, 4]], ["mage", [4, 3], [4, 7]], ["earth", "bastion 4 5", [4, 6]]],
-    [["fighter", "cut enemy_scout", [3, 7]], ["scout", "enemy_scout", [2, 6]], ["mage", "enemy_scout", [5, 6]]],
-    [["fighter", "revive mage", [6, 6]], ["mage", [1, 5], [4, 6]], ["scout", "enemy_fighter", [5, 4]]],
-    [["fighter", "cut enemy_fighter", [5, 5]], ["guard", "fortify guard"], ["mage", "enemy_fighter", [5, 6]], ["scout", "enemy_monk", [3, 4]]],
-    [["scout", "enemy_monk", [3, 6]], ["guard", "revive mage", [6, 6]], ["fighter", "enemy_monk", [3, 4]], ["mage", [4, 5], [5, 3]]],
-    [["mage", "enemy_monk", [4, 4]]],
+  { kit: "bastion", formation: [[6, 8], [6, 9], [5, 9], [2, 9]], seed: 22, turns: [
+    [["mage", "summon earth 2 8"]],
+    [["scout", "+walk", [3, 6]], ["earth", "bastion 3 7", [3, 8]], ["mage", [3, 5], [3, 9]], ["fighter", "+spin 6 3", [6, 5]], ["guard", "+protect", [4, 9]]],
+    [["fighter", "enemy_mage", [4, 4]], ["guard", "revive mage", [2, 9]], ["scout", "+blink 4 8 4 7", [5, 9]]],
+    [["guard", "+protect", [3, 7]], ["scout", "enemy_monk", [3, 3]], ["fighter", "enemy_monk", [4, 2]], ["mage", [5, 4], [5, 8]]],
+    [["guard", "+challenge", [3, 4]], ["mage", "+walk", [5, 6]], ["scout", "enemy_monk", [2, 1]]],
+    [["guard", "enemy_fighter", [4, 5]], ["mage", [5, 4], [5, 8]], ["scout", "+blink 5 5 5 6", [5, 3]]],
+    [["scout", "enemy_guard", [3, 4]], ["guard", "enemy_guard"], ["mage", "+walk", [3, 7]]],
+    [["mage", [4, 2], [4, 6]], ["scout", "enemy_monk"], ["guard", "+challenge", [3, 5]]],
+    [["scout", "enemy_monk", [1, 5]], ["mage", "enemy_monk", [3, 4]], ["guard", "enemy_monk", [2, 4]]],
   ] },
 ];
 
@@ -63,6 +79,7 @@ function act(s: BattleState, [name, action, move]: Play) {
     state = moveUnit(state, ...move);
     expect(state.units.find(u => u.id === id)).toMatchObject({ column: move[0], row: move[1] });
   }
+  if (typeof action === "string" && action.startsWith("+")) return extraPlay(state, id, action);
   if (typeof action !== "string") return previewArea(state, id, "flame_cross", { column: action[0], row: action[1] })!.result;
   const [verb, target, x, y] = action.split(" ");
   switch (verb) {
@@ -91,7 +108,7 @@ function act(s: BattleState, [name, action, move]: Play) {
   }
 }
 
-test.each(routes)("level 20 $kit against the default five", ({ kit, formation, turns }) => {
+test.each(routes)("level 20 $kit against the default five", ({ seed, kit, formation, turns }) => {
   const base = prepareBattle("the-proving-ground")!.initialState!;
   const team = defaultTicks(base);
   const ref = kit === "sword" ? "unit_guard" : "unit_class_mage";
@@ -103,7 +120,7 @@ test.each(routes)("level 20 $kit against the default five", ({ kit, formation, t
     const unit = placing.board.units[i];
     if (unit.column !== column || unit.row !== row) placing = formationTap(formationTap(placing, unit), { column, row });
   });
-  let state = startBattle(initial, placing)!;
+  let state = startBattle({ ...initial, enemySeed: seed }, placing)!;
   for (const [i, actions] of turns.entries()) {
     if (i) {
       state = endPhase(state);

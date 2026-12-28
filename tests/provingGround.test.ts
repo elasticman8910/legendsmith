@@ -1,3 +1,4 @@
+import { extraPlay } from "./routeActions";
 import { createHash } from "node:crypto";
 import { expect, test } from "vitest";
 import { previewSummon } from "../src/engine/core/summon";
@@ -18,247 +19,358 @@ const party = defaultTicks(base);
 type Square = [number, number];
 // Act in order. A square target is Sweep or Flame Cross. The optional last square is the move before acting.
 type Action = [unit: string, target: string | Square, move?: Square];
-type Route = { hybrid?: "knight" | "sentinel" | "paladin" | "runeknight" | "battlemage" | "trickster" | "sage" | "summoner"; idle?: number; enemies?: string[]; monk?: boolean; level: number; formation: Square[]; turns: Action[][] };
+type Route = { seed: number; hybrid?: "knight" | "sentinel" | "paladin" | "runeknight" | "battlemage" | "trickster" | "sage" | "summoner"; idle?: number; enemies?: string[]; monk?: boolean; level: number; formation: Square[]; turns: Action[][] };
 
 const routes: Route[] = [
-  { level: 1, formation: [[2, 8], [4, 8], [6, 8], [5, 9]], turns: [
-    [["guard", "raise"], ["scout", "hide"]],
-    [["guard", "raise"], ["scout", "enemy_mage", [6, 3]], ["mage", [5, 2], [5, 6]]],
-    [["scout", "enemy_mage", [4, 4]], ["mage", "enemy_scout", [4, 5]], ["fighter", [5, 6], [4, 6]], ["guard", "enemy_scout", [5, 6]]],
-    [["fighter", [5, 5], [6, 5]], ["mage", [5, 5], [4, 7]], ["scout", "enemy_fighter"], ["guard", "enemy_fighter", [6, 4]]],
-    [["guard", "revive scout", [4, 3]], ["fighter", "enemy_guard", [7, 3]], ["mage", "enemy_monk"], ["scout", "enemy_guard", [5, 3]]],
-    [["fighter", [6, 5], [7, 5]], ["guard", "revive mage", [4, 6]], ["mage", [6, 6], [4, 5]], ["scout", "enemy_guard", [6, 7]]],
-    [["scout", "enemy_monk", [5, 6]], ["fighter", "enemy_monk", [6, 7]], ["guard", "enemy_monk", [5, 8]], ["mage", "enemy_monk", [4, 7]]],
+  { level: 1, formation: [[2, 8], [4, 8], [6, 8], [5, 9]], seed: 104, turns: [
+    [["guard", "+walk", [4, 5]], ["scout", "+hide", [5, 6]], ["mage", "+walk", [5, 7]], ["fighter", "+walk", [2, 6]]],
+    [["scout", "enemy_mage", [5, 2]], ["fighter", [2, 1], [2, 2]], ["mage", [4, 1], [5, 4]]],
+    [["guard", "enemy_mage", [6, 4]], ["mage", "enemy_mage"], ["scout", "enemy_monk"], ["fighter", [6, 1], [5, 1]]],
+    [["scout", "enemy_fighter", [8, 1]], ["mage", [9, 2], [8, 4]], ["guard", "revive fighter", [5, 2]]],
+    [["mage", "enemy_guard", [8, 2]], ["fighter", "enemy_monk"], ["guard", "revive scout", [7, 1]]],
+    [["guard", "enemy_scout", [6, 0]], ["mage", [5, 1]], ["scout", "enemy_guard", [9, 1]]],
+    [["guard", "enemy_monk", [5, 0]], ["mage", "enemy_guard", [8, 3]], ["scout", "enemy_guard"]],
+    [["guard", "enemy_scout"], ["scout", "enemy_scout", [6, 1]], ["mage", [3, 1], [5, 3]]],
+    [["mage", "enemy_monk", [6, 2]], ["scout", "enemy_monk"]],
   ] },
-  { level: 5, formation: [[2, 8], [4, 8], [6, 8], [5, 9]], turns: [
-    [["guard", "raise"], ["scout", "hide"]],
-    [["guard", "raise"], ["scout", "enemy_mage", [6, 3]], ["mage", [5, 2], [5, 6]]],
-    [["scout", "enemy_mage", [3, 5]], ["guard", "enemy_scout", [4, 5]], ["mage", "enemy_monk", [6, 4]], ["fighter", [5, 6], [4, 6]]],
-    [["guard", "revive mage", [6, 5]], ["mage", [6, 4], [6, 7]], ["fighter", "enemy_scout", [6, 4]], ["scout", "enemy_monk", [5, 5]]],
-    [["mage", "enemy_fighter", [8, 6]], ["scout", "enemy_fighter", [7, 6]], ["guard", "enemy_monk", [4, 5]], ["fighter", "enemy_guard", [8, 4]]],
-    [["mage", [6, 4], [9, 5]], ["scout", "enemy_monk", [7, 3]], ["fighter", "enemy_monk", [6, 2]], ["guard", "enemy_guard", [6, 4]]],
+  { level: 5, formation: [[2, 8], [4, 8], [6, 8], [5, 9]], seed: 22, turns: [
+    [["guard", "+walk", [4, 5]], ["scout", "+hide", [4, 6]], ["mage", "+walk", [5, 6]], ["fighter", "+walk", [3, 5]]],
+    [["mage", [5, 1], [5, 4]], ["fighter", [4, 1], [4, 2]], ["guard", "+walk", [4, 4]], ["scout", "enemy_mage", [5, 2]]],
+    [["fighter", [3, 3], [4, 3]], ["guard", "enemy_monk", [4, 2]], ["mage", "enemy_fighter", [3, 5]], ["scout", "enemy_fighter", [3, 4]]],
+    [["mage", [2, 1], [2, 5]], ["guard", "enemy_fighter", [2, 1]], ["scout", "enemy_monk", [5, 1]]],
+    [["guard", "revive fighter", [3, 3]], ["mage", "enemy_scout", [1, 5]], ["scout", "enemy_monk", [7, 0]]],
+    [["fighter", "revive guard", [3, 2]], ["scout", "enemy_monk", [9, 1]], ["mage", [1, 3], [2, 5]]],
+    [["guard", "+walk", [5, 2]], ["fighter", [8, 2], [7, 2]]],
+    [["guard", "enemy_monk", [6, 1]], ["fighter", "enemy_monk", [7, 0]], ["mage", "+walk", [5, 5]]],
+    [["guard", "enemy_monk", [6, 0]], ["mage", [8, 1], [5, 2]]],
+    [["guard", "enemy_guard"], ["mage", "enemy_guard", [4, 1]]],
+    [["mage", [5, 2], [4, 0]]],
   ] },
-  { level: 10, formation: [[7, 9], [3, 9], [3, 8], [4, 9]], turns: [
-    [["scout", "hide"], ["guard", "fortify"]],
-    [["mage", [4, 3], [4, 7]], ["guard", "hold"]],
-    [["mage", "enemy_monk", [5, 6]], ["scout", "enemy_mage", [3, 5]]],
-    [["mage", [5, 6], [6, 4]], ["guard", "revive scout", [3, 6]], ["scout", "enemy_guard", [4, 7]], ["fighter", "cut enemy_scout", [6, 7]]],
-    [["fighter", "revive mage", [7, 4]], ["scout", "enemy_fighter", [4, 4]], ["guard", "enemy_fighter", [5, 5]], ["mage", "enemy_monk"]],
-    [["fighter", "cut enemy_monk", [6, 6]], ["scout", "enemy_monk", [7, 5]]],
+  { level: 10, formation: [[7, 9], [3, 9], [3, 8], [4, 9]], seed: 122, turns: [
+    [["guard", "+protect", [4, 8]], ["scout", "+hide", [4, 4]]],
+    [["mage", [5, 3], [4, 6]], ["scout", "enemy_mage", [6, 3]], ["guard", "+walk", [4, 5]]],
+    [["mage", "+storm enemy_guard", [5, 5]], ["scout", "enemy_monk"], ["guard", "+protect", [5, 6]]],
+    [["guard", "enemy_scout", [6, 5]], ["mage", "+cross 6 3 5 8"]],
+    [["fighter", "enemy_guard", [6, 7]], ["mage", "enemy_fighter", [4, 6]], ["guard", "revive scout", [5, 3]]],
+    [["mage", "+cross 5 8 4 3"], ["guard", "+protect"], ["scout", "enemy_monk", [8, 0]], ["fighter", "cut enemy_fighter", [6, 9]]],
+    [["mage", "+storm enemy_guard", [6, 4]], ["fighter", "enemy_guard", [7, 8]], ["guard", "+walk", [6, 1]], ["scout", "enemy_monk", [9, 0]]],
+    [["guard", "enemy_monk", [8, 1]]],
+    [["guard", "enemy_monk", [7, 0]], ["mage", [8, 1], [6, 2]]],
+    [["guard", "enemy_monk", [8, 2]], ["mage", "enemy_monk"]],
   ] },
-  { level: 20, formation: [[5, 8], [2, 8], [2, 9], [5, 9]], turns: [
-    [["scout", "hide"], ["guard", "fortify"]],
-    [["mage", [4, 3], [4, 7]], ["fighter", "cut enemy_mage", [5, 4]]],
-    [["guard", "revive mage", [3, 7]], ["fighter", "enemy_scout", [5, 8]], ["scout", "enemy_scout", [4, 9]], ["mage", "enemy_scout", [3, 8]]],
-    [["fighter", "cut enemy_fighter", [2, 7]], ["scout", "enemy_fighter", [2, 9]], ["mage", [3, 5], [2, 6]], ["guard", "enemy_guard"]],
-    [["scout", "enemy_monk", [3, 5]], ["fighter", "revive mage", [2, 5]], ["mage", "enemy_guard", [1, 6]], ["guard", "enemy_monk"]],
-    [["guard", "enemy_monk", [3, 6]], ["scout", "enemy_monk", [2, 7]], ["fighter", "cut enemy_monk"]],
+  { level: 20, formation: [[5, 8], [2, 8], [2, 9], [5, 9]], seed: 104, turns: [
+    [["scout", "hide"], ["fighter", "+walk", [5, 4]], ["mage", "+walk", [5, 6]], ["guard", "+protect", [3, 6]]],
+    [["mage", [3, 1], [3, 5]], ["fighter", "+spin 4 0", [4, 2]], ["guard", "+challenge", [3, 3]], ["scout", "+walk", [1, 5]]],
+    [["scout", "+blink 0 5 0 6", [0, 4]], ["mage", "enemy_fighter", [1, 5]], ["guard", "enemy_scout", [4, 4]], ["fighter", "cut enemy_scout", [3, 3]]],
+    [["scout", "enemy_fighter", [1, 3]], ["fighter", "enemy_monk", [5, 2]], ["guard", "enemy_monk", [5, 4]], ["mage", [4, 3], [3, 5]]],
+    [["mage", "+storm enemy_guard", [4, 3]], ["scout", "enemy_guard", [4, 1]], ["guard", "revive fighter", [5, 3]]],
+    [["guard", "+challenge", [5, 1]], ["scout", "+blink 6 0 7 0", [5, 0]], ["mage", [4, 0], [4, 4]], ["fighter", "revive scout", [7, 1]]],
+    [["scout", "enemy_monk", [5, 3]], ["mage", "enemy_monk", [4, 1]]],
   ] },
-  { level: 30, formation: [[4, 8], [5, 9], [6, 8], [5, 8]], turns: [
-    [["mage", [5, 1], [5, 5]], ["guard", "fortify"], ["scout", "hide"]],
-    [["mage", "enemy_mage", [4, 3]], ["fighter", "cut enemy_scout", [5, 5]], ["guard", "raise"], ["scout", "enemy_monk", [6, 4]]],
-    [["guard", "enemy_scout", [5, 7]], ["scout", "enemy_fighter", [3, 4]], ["fighter", "enemy_scout", [6, 6]]],
-    [["scout", "enemy_fighter", [6, 3]], ["fighter", "revive mage", [5, 3]], ["mage", [6, 5], [5, 4]], ["guard", "enemy_monk", [5, 5]]],
-    [["scout", "enemy_monk", [4, 5]], ["fighter", "cut enemy_monk", [5, 6]], ["guard", "enemy_monk", [3, 6]], ["mage", "enemy_monk", [3, 5]]],
-    [["guard", "enemy_guard", [4, 4]], ["mage", [5, 3], [2, 4]], ["scout", "enemy_guard", [5, 3]]],
+  { level: 30, formation: [[4, 8], [5, 9], [6, 8], [5, 8]], seed: 22, turns: [
+    [["guard", "+protect", [4, 7]], ["scout", "+hide", [5, 6]]],
+    [["mage", "+storm enemy_mage", [4, 6]], ["scout", "+blink 5 3 5 2", [5, 4]], ["fighter", "+spin 2 5", [2, 7]], ["guard", "+challenge", [4, 4]]],
+    [["scout", "enemy_fighter", [4, 2]], ["mage", [4, 5], [2, 7]], ["fighter", "revive guard", [5, 4]]],
+    [["fighter", "cut enemy_monk"], ["mage", "enemy_guard"], ["scout", "enemy_monk", [7, 4]], ["guard", "enemy_monk", [6, 5]]],
+    [["scout", "+blink 6 4 6 3"], ["guard", "+challenge", [7, 4]], ["fighter", "+spin 6 5", [5, 5]]],
+    [["guard", "+protect", [6, 6]], ["scout", "+hide", [4, 6]]],
+    [["guard", "+bash enemy_guard", [3, 6]], ["scout", "enemy_scout", [5, 9]], ["fighter", "cut enemy_guard", [2, 5]]],
+    [["fighter", "+spin 2 8", [2, 6]], ["guard", "+protect", [3, 8]]],
+    [["guard", "revive scout", [4, 9]]],
+    [["guard", "enemy_scout", [3, 9]]],
   ] },
-  { level: 40, formation: [[5, 8], [2, 8], [2, 9], [5, 9]], turns: [
-    [["scout", "hide"], ["guard", "fortify"]],
-    [["mage", [4, 3], [4, 7]], ["guard", "raise"], ["fighter", "enemy_mage", [5, 4]]],
-    [["scout", "revive mage", [5, 7]], ["mage", "enemy_scout"], ["fighter", "cut enemy_scout", [5, 8]], ["guard", "enemy_scout", [4, 9]]],
-    [["mage", [4, 6], [3, 5]], ["scout", "enemy_fighter", [4, 5]], ["guard", "enemy_monk", [5, 7]], ["fighter", "enemy_monk", [6, 8]]],
-    [["scout", "enemy_monk", [6, 6]], ["fighter", "cut enemy_monk"], ["guard", "revive mage", [4, 5]], ["mage", "enemy_guard", [2, 5]]],
-    [["fighter", "enemy_monk", [5, 7]], ["scout", "enemy_monk"]],
+  { level: 40, formation: [[5, 8], [2, 8], [2, 9], [5, 9]], seed: 102, turns: [
+    [["guard", "+protect", [4, 7]], ["scout", "+hide", [4, 6]], ["mage", "+walk", [5, 6]], ["fighter", "+walk", [4, 5]]],
+    [["mage", [6, 2], [6, 6]], ["fighter", "+spin 6 2", [6, 4]], ["guard", "+walk", [3, 5]], ["scout", "+blink 7 2 7 3", [6, 3]]],
+    [["mage", "enemy_fighter", [3, 6]], ["scout", "enemy_monk", [9, 4]], ["guard", "+challenge", [5, 4]], ["fighter", "cut enemy_monk", [9, 2]]],
+    [["guard", "enemy_scout", [4, 5]], ["mage", "+storm enemy_guard", [6, 6]], ["fighter", "enemy_monk", [7, 3]], ["scout", "enemy_monk", [6, 4]]],
+    [["guard", "revive mage", [6, 5]], ["scout", "+blink 5 6 4 6", [5, 5]]],
+    [["guard", "+challenge"], ["mage", [5, 4], [5, 8]], ["scout", "revive fighter", [7, 4]]],
+    [["mage", "+storm enemy_scout", [2, 8]], ["guard", "enemy_guard", [6, 2]], ["fighter", "cut enemy_guard", [5, 1]], ["scout", "enemy_guard", [7, 1]]],
+    [["scout", "+blink 7 0 8 0", [7, 2]], ["fighter", "+spin 7 1", [7, 2]], ["guard", "+protect", [8, 1]]],
+    [["scout", "+hide"], ["guard", "+walk", [6, 2]]],
+    [["guard", "+challenge", [3, 2]]],
+    [["scout", "+hide", [4, 1]], ["fighter", "+spin 2 1", [3, 1]], ["guard", "enemy_scout"]],
+    [["guard", "+protect", [3, 1]], ["scout", "+blink 0 0 1 0", [0, 2]]],
   ] },
-  { monk: true, level: 10, formation: [[6, 9], [3, 9], [5, 9], [7, 9]], turns: [
-    [["guard", "fortify"], ["scout", "hide"]],
-    [],
-    [["unit_monk", "slam enemy_scout", [5, 8]], ["scout", "enemy_mage", [6, 6]], ["fighter", "cut enemy_scout", [6, 7]]],
-    [["guard", "enemy_fighter", [4, 7]], ["unit_monk", "revive fighter", [7, 7]], ["scout", "enemy_monk", [8, 6]], ["fighter", "enemy_fighter"]],
-    [["guard", "enemy_fighter", [5, 6]], ["unit_monk", "revive scout", [8, 5]], ["fighter", "cut enemy_fighter", [4, 7]], ["scout", "enemy_fighter", [5, 8]]],
-    [["scout", "enemy_monk", [6, 5]], ["unit_monk", "enemy_monk"], ["guard", "enemy_monk", [7, 6]], ["fighter", "enemy_guard", [5, 8]]],
-    [["guard", "enemy_monk"], ["unit_monk", "enemy_monk", [7, 4]], ["scout", "enemy_monk", [8, 5]]],
-    [["guard", "enemy_guard", [6, 5]], ["scout", "enemy_guard", [5, 4]], ["unit_monk", "enemy_guard"]],
-    [["guard", "enemy_guard"], ["unit_monk", "enemy_guard"]],
-    [["guard", "enemy_guard", [5, 4]], ["unit_monk", "enemy_guard"]],
+  { monk: true, level: 10, formation: [[6, 9], [3, 9], [5, 9], [7, 9]], seed: 103, turns: [
+    [["guard", "+protect", [2, 7]], ["scout", "+hide", [4, 5]]],
+    [["guard", "+walk", [4, 7]], ["unit_monk", "+walk", [7, 6]], ["scout", "enemy_mage", [5, 1]]],
+    [["scout", "enemy_mage", [5, 4]], ["unit_monk", "slam enemy_scout", [6, 7]], ["fighter", "cut enemy_scout", [5, 6]], ["guard", "+protect", [5, 7]]],
+    [["guard", "enemy_monk", [6, 5]], ["unit_monk", "revive scout", [6, 4]], ["fighter", "enemy_monk", [4, 5]]],
+    [["scout", "enemy_scout", [8, 4]], ["guard", "enemy_scout", [7, 5]], ["unit_monk", "enemy_monk", [5, 4]], ["fighter", "cut enemy_monk"]],
+    [["unit_monk", "revive fighter", [4, 6]], ["guard", "enemy_fighter", [5, 4]], ["scout", "enemy_fighter", [5, 2]]],
+    [["fighter", "enemy_monk", [6, 4]], ["guard", "enemy_monk", [5, 3]], ["unit_monk", "+recover"]],
+    [["unit_monk", "enemy_fighter", [4, 4]], ["fighter", "enemy_fighter", [3, 3]], ["guard", "enemy_monk", [3, 2]]],
+    [["unit_monk", "enemy_monk", [5, 2]], ["guard", "enemy_monk"], ["fighter", "cut enemy_guard", [4, 4]]],
+    [["guard", "+protect", [6, 2]], ["unit_monk", "+recover"]],
+    [["guard", "+walk", [5, 4]], ["unit_monk", "slam enemy_guard", [5, 5]]],
+    [["guard", "+protect", [4, 5]], ["unit_monk", "+recover"]],
+    [["unit_monk", "slam enemy_guard", [6, 4]], ["guard", "enemy_guard", [5, 5]]],
+    [["unit_monk", "+recover"], ["guard", "enemy_guard"]],
+    [["unit_monk", "slam enemy_guard"], ["guard", "enemy_guard"]],
+    [["unit_monk", "+recover"], ["guard", "+bash enemy_guard"]],
+    [["guard", "enemy_guard"], ["unit_monk", "slam enemy_guard"]],
+    [["unit_monk", "+recover"], ["guard", "+protect", [7, 4]]],
+    [["guard", "+walk", [5, 3]]],
+    [["unit_monk", "slam enemy_guard", [6, 2]], ["guard", "+bash enemy_guard", [4, 2]]],
   ] },
-  { monk: true, level: 20, formation: [[6, 9], [3, 9], [5, 9], [7, 9]], turns: [
-    [["guard", "fortify"], ["scout", "hide"]],
-    [],
-    [["unit_monk", "slam enemy_scout", [7, 8]], ["scout", "enemy_mage", [6, 6]], ["guard", "enemy_scout", [5, 8]], ["fighter", "cut enemy_fighter", [5, 6]]],
-    [["guard", "revive fighter", [4, 6]], ["unit_monk", "enemy_scout", [8, 7]], ["fighter", "enemy_scout", [7, 8]], ["scout", "enemy_fighter", [7, 5]]],
-    [["fighter", "cut enemy_guard", [6, 7]], ["guard", "enemy_monk", [3, 5]], ["unit_monk", "slam enemy_guard"], ["scout", "enemy_monk", [4, 4]]],
-    [["fighter", "enemy_guard", [7, 8]], ["guard", "enemy_monk", [5, 6]], ["scout", "enemy_monk", [6, 5]], ["unit_monk", "enemy_monk", [6, 7]]],
-    [["fighter", "cut enemy_monk", [8, 8]], ["unit_monk", "enemy_monk", [8, 6]]],
+  { monk: true, level: 20, formation: [[6, 9], [3, 9], [5, 9], [7, 9]], seed: 22, turns: [
+    [["guard", "+protect", [4, 7]], ["scout", "+hide", [4, 6]], ["fighter", "+walk", [6, 5]]],
+    [["fighter", "+spin 5 1", [5, 2]], ["guard", "+challenge", [4, 4]], ["scout", "+blink 4 1 3 1", [4, 3]]],
+    [["fighter", "cut enemy_fighter", [5, 3]], ["scout", "enemy_fighter", [5, 1]], ["unit_monk", "+walk", [7, 6]], ["guard", "+bash enemy_fighter", [4, 2]]],
+    [["unit_monk", "slam enemy_scout", [5, 5]], ["scout", "enemy_monk", [4, 0]], ["guard", "revive fighter", [6, 3]]],
+    [["unit_monk", "enemy_guard", [5, 2]], ["guard", "+challenge", [6, 1]], ["fighter", "+spin 0 3", [2, 3]], ["scout", "+blink 5 0 6 0"]],
+    [["unit_monk", "slam enemy_monk"], ["scout", "enemy_monk", [4, 1]], ["guard", "+protect", [5, 3]]],
+    [["scout", "enemy_scout", [5, 5]], ["guard", "enemy_monk", [4, 1]], ["unit_monk", "enemy_guard", [4, 2]]],
+    [["guard", "+challenge", [2, 1]], ["unit_monk", "slam enemy_guard", [1, 2]], ["scout", "+walk", [1, 4]]],
+    [["guard", "enemy_monk", [1, 0]], ["unit_monk", "enemy_guard", [0, 1]], ["scout", "+blink 2 0 2 1", [2, 2]]],
+    [["guard", "enemy_monk"], ["scout", "enemy_monk", [3, 0]], ["unit_monk", "slam enemy_monk", [2, 1]]],
+    [["unit_monk", "enemy_monk", [3, 2]], ["guard", "+challenge", [2, 1]]],
+    [["guard", "enemy_monk", [0, 0]], ["unit_monk", "slam enemy_guard", [2, 1]]],
+    [["unit_monk", "enemy_guard"], ["guard", "+protect", [1, 1]]],
+    [["unit_monk", "slam enemy_guard", [1, 0]], ["guard", "+challenge"]],
+    [["unit_monk", "enemy_guard", [3, 1]], ["guard", "enemy_guard", [2, 0]]],
+    [["unit_monk", "enemy_guard", [2, 2]]],
   ] },
-  { monk: true, level: 30, formation: [[6, 9], [3, 9], [5, 9], [7, 9]], turns: [
-    [],
-    [["scout", "enemy_mage", [5, 4]]],
-    [["fighter", "cut enemy_scout"], ["scout", "enemy_mage", [6, 4]], ["unit_monk", "slam enemy_scout", [7, 8]], ["guard", "enemy_scout", [5, 8]]],
-    [["scout", "enemy_fighter", [5, 6]], ["guard", "enemy_fighter"], ["fighter", "enemy_fighter", [6, 7]]],
-    [["guard", "revive scout", [5, 5]], ["fighter", "cut enemy_monk", [7, 6]], ["scout", "enemy_monk", [6, 5]], ["unit_monk", "slam enemy_monk", [6, 7]]],
-    [["scout", "enemy_monk", [5, 6]], ["unit_monk", "enemy_monk"], ["guard", "revive fighter", [7, 5]], ["fighter", "enemy_monk"]],
-    [["fighter", "cut enemy_guard", [4, 5]], ["unit_monk", "slam enemy_guard", [6, 5]], ["guard", "enemy_guard", [5, 4]], ["scout", "enemy_guard"]],
+  { monk: true, level: 30, formation: [[6, 9], [3, 9], [5, 9], [7, 9]], seed: 22, turns: [
+    [["guard", "+protect", [4, 7]], ["scout", "+hide", [4, 6]], ["fighter", "+walk", [6, 5]]],
+    [["fighter", "+spin 5 1", [5, 2]], ["guard", "+challenge", [4, 4]], ["scout", "+blink 4 1 3 1", [4, 3]]],
+    [["scout", "enemy_fighter", [5, 3]], ["fighter", "enemy_fighter", [4, 2]], ["unit_monk", "+walk", [5, 8]], ["guard", "enemy_scout", [5, 5]]],
+    [["scout", "enemy_monk", [7, 3]], ["unit_monk", "slam enemy_scout", [6, 9]], ["fighter", "cut enemy_monk", [6, 2]], ["guard", "enemy_monk", [5, 3]]],
+    [["scout", "enemy_monk", [7, 1]], ["guard", "revive fighter", [5, 2]], ["unit_monk", "+recover"]],
+    [["fighter", "cut enemy_monk", [4, 3]], ["unit_monk", "slam enemy_scout"], ["guard", "enemy_monk"], ["scout", "+blink 6 3 6 4", [7, 3]]],
+    [["fighter", "+spin 3 8", [4, 7]], ["unit_monk", "+recover"], ["guard", "+challenge", [7, 3]], ["scout", "enemy_guard", [9, 2]]],
+    [["guard", "+protect", [8, 2]], ["scout", "enemy_guard", [8, 6]], ["unit_monk", "+walk", [6, 6]]],
+    [["scout", "+blink 9 6 9 7", [8, 5]], ["guard", "+walk", [8, 5]], ["unit_monk", "slam enemy_guard", [8, 6]]],
+    [["scout", "enemy_guard", [9, 6]], ["guard", "+challenge", [9, 7]], ["unit_monk", "enemy_guard", [8, 5]], ["fighter", "+walk", [7, 8]]],
+    [["scout", "+hide"], ["guard", "+protect", [8, 6]], ["fighter", "+spin 9 4", [7, 4]]],
   ] },
-  { monk: true, level: 40, formation: [[6, 9], [3, 9], [5, 9], [7, 9]], turns: [
-    [],
-    [["scout", "enemy_mage", [5, 4]]],
-    [["guard", "enemy_scout", [5, 8]], ["scout", "enemy_mage", [7, 5]], ["fighter", "cut enemy_scout", [7, 8]], ["unit_monk", "slam enemy_scout", [6, 7]]],
-    [["guard", "enemy_monk", [4, 6]], ["unit_monk", "enemy_fighter"], ["scout", "enemy_monk", [5, 5]], ["fighter", "enemy_guard", [4, 7]]],
-    [["guard", "revive scout", [4, 5]], ["scout", "enemy_fighter", [5, 3]], ["unit_monk", "slam enemy_fighter", [5, 5]], ["fighter", "cut enemy_fighter", [4, 4]]],
-    [["scout", "enemy_monk", [3, 6]], ["guard", "enemy_monk"], ["unit_monk", "enemy_guard"], ["fighter", "enemy_guard", [6, 6]]],
-    [["guard", "enemy_monk"], ["unit_monk", "slam enemy_monk", [4, 7]], ["scout", "enemy_monk", [5, 6]]],
-    [["scout", "enemy_guard", [2, 7]], ["guard", "enemy_guard", [3, 6]], ["unit_monk", "enemy_guard"]],
+  { monk: true, level: 40, formation: [[6, 9], [3, 9], [5, 9], [7, 9]], seed: 22, turns: [
+    [["guard", "+protect", [4, 7]], ["scout", "+hide", [4, 6]], ["fighter", "+walk", [6, 5]]],
+    [["fighter", "+spin 5 1", [5, 2]], ["guard", "+challenge", [4, 4]], ["scout", "+blink 4 1 3 1", [4, 3]]],
+    [["scout", "enemy_fighter", [5, 3]], ["fighter", "enemy_fighter", [4, 2]], ["unit_monk", "+walk", [5, 8]], ["guard", "enemy_scout", [5, 5]]],
+    [["scout", "enemy_monk", [7, 3]], ["unit_monk", "slam enemy_scout", [6, 9]], ["fighter", "cut enemy_monk", [6, 2]], ["guard", "enemy_monk", [5, 3]]],
+    [["scout", "+blink 7 2 7 1"], ["guard", "revive fighter", [6, 1]], ["unit_monk", "enemy_scout", [7, 8]]],
+    [["scout", "enemy_monk", [7, 2]], ["fighter", "+spin 7 4", [5, 4]], ["unit_monk", "enemy_scout", [8, 7]], ["guard", "+challenge"]],
+    [["fighter", "cut enemy_guard", [6, 3]], ["unit_monk", "+recover"], ["scout", "enemy_guard"], ["guard", "enemy_guard", [5, 2]]],
+    [["unit_monk", "enemy_scout"], ["scout", "+blink 6 2 6 1"], ["guard", "enemy_guard"]],
     [["scout", "enemy_guard"]],
   ] },
   { idle: 11, enemies: ["unit_fighter", "unit_guard", "unit_acolyte"],
-    level: 10, formation: [[2, 8], [6, 8], [3, 8], [4, 8]], turns: [
-    [["mage", [4, 1], [4, 5]]],
-    [["scout", "enemy_fighter", [2, 4]], ["fighter", "cut enemy_fighter", [3, 5]], ["mage", "enemy_fighter", [5, 4]]],
-    [["guard", "fortify"], ["mage", [3, 3], [6, 3]], ["scout", "enemy_unit_acolyte", [3, 2]], ["fighter", "enemy_unit_acolyte", [4, 3]]],
-    [["fighter", "cut enemy_guard", [1, 2]], ["guard", "hold"], ["scout", "enemy_guard", [2, 1]], ["mage", "enemy_guard", [4, 2]]],
+    level: 10, formation: [[2, 8], [6, 8], [3, 8], [4, 8]], seed: 22, turns: [
+    [["guard", "+protect", [4, 7]], ["scout", "+hide", [4, 6]], ["mage", [4, 1], [4, 5]]],
+    [["mage", "+storm enemy_fighter", [3, 4]], ["guard", "+walk", [4, 4]]],
+    [["guard", "enemy_fighter", [4, 3]], ["scout", "enemy_fighter", [2, 3]], ["mage", [3, 2], [4, 5]]],
+    [["guard", "revive mage", [4, 4]], ["scout", "enemy_guard", [2, 5]]],
+    [["scout", "enemy_unit_acolyte", [6, 6]], ["mage", [6, 4], [2, 4]], ["guard", "enemy_unit_acolyte", [5, 5]]],
+    [["mage", "enemy_unit_acolyte", [4, 4]]],
   ] },
   { idle: 5, enemies: ["unit_guard_hp", "unit_scout_attack", "unit_class_mage", "unit_monk_defense"],
-    level: 10, formation: [[6, 9], [5, 8], [4, 8], [2, 8]], turns: [
-    [],
-    [["scout", "enemy_mage", [5, 4]], ["mage", [4, 3], [4, 7]]],
-    [["guard", "enemy_unit_scout_attack", [5, 6]], ["mage", "enemy_unit_guard_hp", [3, 5]], ["fighter", "cut enemy_unit_scout_attack", [4, 7]], ["scout", "enemy_unit_scout_attack", [4, 5]]],
-    [["fighter", "enemy_unit_monk_defense", [2, 6]], ["mage", [2, 4], [3, 7]], ["guard", "enemy_unit_monk_defense", [3, 5]], ["scout", "enemy_unit_monk_defense", [1, 5]]],
-    [["mage", "enemy_unit_monk_defense", [3, 4]], ["scout", "enemy_unit_monk_defense", [4, 5]], ["fighter", "cut enemy_unit_guard_hp", [2, 4]], ["guard", "enemy_unit_guard_hp", [1, 5]]],
+    level: 10, formation: [[6, 9], [5, 8], [4, 8], [2, 8]], seed: 22, turns: [
+    [["guard", "+protect", [3, 8]], ["scout", "hide"]],
+    [["mage", "+storm enemy_unit_guard_hp", [2, 5]], ["guard", "+walk", [5, 7]], ["scout", "enemy_mage", [4, 3]]],
+    [["guard", "enemy_mage", [5, 5]], ["scout", "enemy_mage", [4, 4]]],
+    [["fighter", "cut enemy_unit_monk_defense", [6, 6]], ["scout", "enemy_unit_monk_defense", [7, 5]], ["guard", "revive mage", [3, 5]]],
+    [["fighter", "enemy_unit_monk_defense"], ["scout", "enemy_unit_monk_defense", [6, 4]], ["guard", "enemy_unit_scout_attack", [2, 5]]],
+    [["guard", "enemy_unit_guard_hp", [1, 5]], ["scout", "+hide", [1, 4]]],
+    [["guard", "enemy_unit_guard_hp", [0, 6]], ["fighter", "cut enemy_unit_scout_attack", [3, 5]], ["scout", "enemy_unit_scout_attack", [2, 6]]],
+    [["guard", "enemy_unit_guard_hp", [1, 5]], ["scout", "enemy_unit_guard_hp"], ["fighter", "enemy_unit_guard_hp", [0, 6]]],
+    [["fighter", "revive scout", [2, 5]], ["guard", "enemy_unit_guard_hp", [0, 6]]],
+    [["fighter", "enemy_unit_guard_hp", [1, 5]], ["guard", "+bash enemy_unit_guard_hp"]],
   ] },
   { idle: 4, enemies: ["unit_fighter", "unit_guard", "unit_scout", "unit_class_mage", "unit_acolyte"],
-    level: 10, formation: [[7, 9], [6, 9], [6, 8], [4, 9]], turns: [
+    level: 10, formation: [[7, 9], [6, 9], [6, 8], [4, 9]], seed: 121, turns: [
+    [["guard", "+protect", [4, 8]], ["scout", "+hide", [5, 6]]],
+    [["mage", [4, 3], [4, 7]], ["guard", "+walk", [2, 7]], ["scout", "enemy_mage", [4, 3]]],
+    [["mage", "enemy_fighter", [2, 8]], ["guard", "enemy_fighter", [1, 6]], ["scout", "enemy_unit_acolyte", [8, 2]]],
+    [["mage", "+storm enemy_fighter", [0, 8]], ["guard", "enemy_fighter", [0, 5]], ["scout", "enemy_unit_acolyte", [9, 2]]],
+    [["guard", "+protect", [1, 3]]],
+    [["mage", "+walk", [3, 8]], ["guard", "+walk", [4, 3]]],
+    [["fighter", "cut enemy_unit_acolyte", [9, 7]], ["mage", [3, 4], [2, 6]], ["guard", "enemy_scout", [3, 4]]],
+    [["mage", "+storm enemy_scout", [1, 4]]],
     [],
-    [["scout", "enemy_unit_acolyte", [6, 4]], ["guard", "fortify"], ["mage", [5, 5], [5, 9]]],
-    [["fighter", "cut enemy_mage", [7, 5]], ["mage", "enemy_scout", [6, 8]], ["scout", "enemy_mage", [7, 3]], ["guard", "enemy_scout", [5, 9]]],
-    [["scout", "enemy_fighter", [6, 6]], ["guard", "revive mage", [5, 8]], ["mage", [7, 7], [5, 9]], ["fighter", "enemy_fighter", [6, 8]]],
-    [["fighter", "revive scout", [7, 6]], ["guard", "enemy_unit_acolyte", [5, 7]], ["scout", "enemy_unit_acolyte", [4, 6]], ["mage", "enemy_unit_acolyte", [4, 7]]],
-    [["fighter", "cut enemy_guard", [5, 5]], ["scout", "enemy_guard", [4, 4]], ["guard", "enemy_guard", [4, 6]], ["mage", [3, 5], [2, 7]]],
-  ] },
-  { hybrid: "knight", level: 10, formation: [[7, 9], [3, 9], [3, 8], [4, 9]], turns: [
-    [["scout", "hide"], ["guard", "fortify"]],
-    [["guard", "hold"], ["mage", [4, 3], [4, 7]]],
-    [["scout", "enemy_mage", [4, 6]], ["mage", "enemy_mage", [5, 6]], ["fighter", [6, 5], [6, 6]]],
-    [["guard", "enemy_scout", [4, 8]], ["scout", "enemy_fighter", [2, 6]], ["fighter", "strike enemy_scout", [4, 6]], ["mage", [3, 7], [5, 9]]],
-    [["guard", "revive scout", [3, 6]], ["fighter", "enemy_scout", [6, 8]], ["mage", "enemy_guard"], ["scout", "enemy_guard", [3, 9]]],
-    [["fighter", "revive mage", [5, 8]], ["mage", "enemy_fighter", [4, 7]], ["scout", "enemy_monk", [5, 7]], ["guard", "enemy_monk", [6, 6]]],
-    [["guard", "enemy_monk"], ["mage", [7, 7], [6, 8]], ["scout", "enemy_monk", [7, 7]], ["fighter", "strike enemy_monk", [5, 7]]],
-  ] },
-  { hybrid: "knight", level: 20, formation: [[5, 8], [2, 8], [2, 9], [5, 9]], turns: [
-    [["scout", "hide"], ["guard", "fortify"]],
-    [["mage", [4, 3], [4, 7]], ["guard", "raise"], ["fighter", "enemy_mage", [5, 4]]],
-    [["fighter", "strike enemy_scout", [5, 8]], ["scout", "enemy_fighter", [3, 6]], ["guard", "revive mage", [3, 7]]],
-    [["fighter", "revive mage", [4, 8]], ["mage", [2, 5]], ["scout", "enemy_scout", [1, 6]], ["guard", "enemy_fighter", [3, 6]]],
-    [["mage", "enemy_fighter", [6, 6]], ["scout", "enemy_monk", [3, 4]], ["fighter", "strike enemy_fighter", [4, 7]], ["guard", "enemy_monk", [4, 5]]],
-    [["fighter", "enemy_monk", [3, 5]], ["guard", "enemy_monk", [2, 6]], ["mage", [3, 7]], ["scout", "enemy_monk", [3, 7]]],
-  ] },
-  { hybrid: "knight", level: 40, formation: [[5, 8], [2, 8], [2, 9], [5, 9]], turns: [
-    [["scout", "hide"], ["guard", "fortify"]],
-    [["mage", [4, 3], [4, 7]], ["fighter", "strike enemy_mage", [5, 4]]],
-    [["guard", "revive mage", [3, 7]], ["mage", "enemy_scout", [2, 8]], ["scout", "enemy_scout", [4, 9]], ["fighter", "enemy_scout", [5, 8]]],
-    [["guard", "enemy_monk", [4, 6]], ["fighter", "strike enemy_fighter", [3, 7]], ["scout", "enemy_fighter", [1, 7]], ["mage", [3, 5]]],
-    [["fighter", "enemy_monk", [2, 6]], ["guard", "enemy_monk", [3, 7]], ["scout", "enemy_monk", [3, 5]], ["mage", "enemy_guard", [0, 8]]],
-    [["fighter", "strike enemy_monk", [4, 7]], ["mage", [4, 9], [2, 9]]],
-  ] },
-  { hybrid: "sentinel", level: 10, formation: [[7, 9], [6, 9], [6, 8], [4, 9]], turns: [
     [],
-    [["scout", "enemy_monk", [6, 4]], ["mage", [4, 5], [5, 7]]],
-    [["fighter", "cut enemy_scout", [5, 9]], ["guard", "enemy_scout", [4, 8]], ["mage", "enemy_scout", [4, 7]], ["scout", "enemy_mage", [4, 3]]],
-    [["fighter", "revive mage", [3, 7]], ["guard", "enemy_fighter", [5, 6]], ["mage", [5, 3], [5, 5]], ["scout", "enemy_fighter", [4, 5]]],
-    [["fighter", "enemy_guard", [3, 4]], ["guard", "revive scout", [3, 5]], ["mage", "enemy_guard", [5, 3]], ["scout", "enemy_guard", [4, 3]]],
-    [["mage", [5, 4], [5, 2]], ["fighter", "cut enemy_monk", [5, 3]], ["scout", "enemy_monk", [7, 3]]],
-    [["fighter", "enemy_monk"], ["mage", "enemy_monk", [5, 4]]],
+    [["fighter", "cut enemy_guard", [6, 7]]],
+    [["fighter", "enemy_guard", [5, 6]]],
+    [["fighter", "cut enemy_guard"]],
+    [["fighter", "enemy_guard", [5, 7]]],
+    [["fighter", "cut enemy_guard", [6, 8]]],
+    [["fighter", "enemy_guard", [3, 8]]],
+    [["fighter", "enemy_guard", [4, 7]]],
   ] },
-  { hybrid: "sentinel", level: 20, formation: [[5, 8], [2, 8], [2, 9], [5, 9]], turns: [
-    [["scout", "hide"], ["guard", "confront"]],
-    [["mage", [4, 3], [4, 7]], ["guard", "confront"], ["fighter", "cut enemy_mage", [5, 4]]],
-    [["guard", "revive mage", [3, 7]], ["mage", "enemy_scout", [6, 8]], ["scout", "enemy_scout", [4, 9]], ["fighter", "enemy_scout", [5, 8]]],
-    [["scout", "enemy_fighter", [6, 6]], ["fighter", "cut enemy_fighter", [5, 7]], ["guard", "enemy_guard", [4, 6]], ["mage", [7, 7], [7, 9]]],
-    [["fighter", "revive mage", [6, 9]], ["guard", "enemy_guard", [5, 7]], ["scout", "enemy_monk", [7, 7]], ["mage", "enemy_guard", [5, 8]]],
-    [["mage", [5, 8], [2, 8]], ["guard", "enemy_monk", [6, 7]], ["fighter", "cut enemy_monk", [5, 8]], ["scout", "enemy_monk", [6, 9]]],
+  { hybrid: "knight", level: 10, formation: [[7, 9], [3, 9], [3, 8], [4, 9]], seed: 102, turns: [
+    [["scout", "+hide", [2, 6]]],
+    [["mage", "+storm enemy_scout", [4, 6]], ["fighter", "+walk", [7, 6]], ["guard", "+protect", [4, 7]], ["scout", "enemy_fighter", [2, 5]]],
+    [["scout", "enemy_fighter", [4, 3]], ["mage", [7, 2], [6, 5]], ["fighter", "strike enemy_mage", [7, 2]]],
+    [["mage", "enemy_scout", [7, 5]], ["scout", "enemy_scout", [6, 3]], ["guard", "+protect", [4, 8]]],
+    [["mage", [8, 4], [7, 7]], ["scout", "enemy_guard"], ["guard", "+walk", [7, 8]]],
+    [["mage", "+walk", [5, 6]], ["scout", "enemy_monk", [6, 1]], ["guard", "+protect", [6, 6]]],
+    [["mage", [7, 5], [8, 6]], ["guard", "enemy_monk", [5, 5]]],
+    [["mage", "+storm enemy_monk", [6, 5]], ["guard", "enemy_monk", [5, 4]]],
+    [["guard", "enemy_monk"]],
+    [["guard", "revive mage", [5, 5]]],
+    [["mage", [4, 6], [8, 6]], ["guard", "+bash enemy_guard"]],
+    [["mage", "enemy_guard", [6, 7]]],
   ] },
-  { hybrid: "sentinel", level: 40, formation: [[5, 8], [2, 8], [2, 9], [5, 9]], turns: [
-    [["scout", "hide"], ["guard", "confront"]],
-    [["mage", [4, 3], [4, 7]], ["guard", "confront"], ["fighter", "cut enemy_mage", [5, 4]]],
-    [["guard", "revive mage", [3, 7]], ["mage", "enemy_scout", [6, 8]], ["scout", "enemy_scout", [4, 9]], ["fighter", "enemy_scout", [5, 8]]],
-    [["mage", [6, 6], [4, 7]], ["guard", "enemy_fighter", [5, 7]], ["fighter", "cut enemy_monk", [6, 6]], ["scout", "enemy_monk", [7, 7]]],
-    [["scout", "enemy_monk", [8, 6]], ["fighter", "revive mage", [3, 7]], ["guard", "enemy_monk", [6, 6]], ["mage", "enemy_monk", [7, 7]]],
-    [["mage", [2, 6], [5, 6]], ["fighter", "cut enemy_guard"]],
+  { hybrid: "knight", level: 20, formation: [[5, 8], [2, 8], [2, 9], [5, 9]], seed: 22, turns: [
+    [["guard", "+protect", [4, 7]], ["scout", "+hide", [4, 6]]],
+    [["scout", "enemy_mage", [5, 2]], ["fighter", [6, 4], [5, 4]], ["guard", "+challenge", [4, 4]], ["mage", [2, 5], [4, 7]]],
+    [["guard", "enemy_fighter"], ["fighter", "strike enemy_monk", [5, 6]], ["mage", "+storm enemy_guard", [3, 8]], ["scout", "+blink 4 3 3 3", [4, 1]]],
+    [["scout", "enemy_monk", [2, 4]], ["mage", [3, 5], [2, 8]], ["fighter", "shieldbreaker enemy_guard", [3, 6]]],
+    [["fighter", "revive guard", [5, 4]], ["mage", "enemy_monk", [2, 5]]],
   ] },
-  { hybrid: "paladin", level: 10, formation: [[5, 8], [4, 8], [5, 9], [2, 9]], turns: [
-    [["scout", "hide"], ["guard", "aegis guard"]],
-    [["mage", [2, 3], [2, 7]], ["scout", "enemy_mage", [5, 4]], ["guard", "raise"]],
-    [["guard", "enemy_scout", [2, 9]], ["fighter", "cut enemy_mage", [5, 5]], ["mage", "enemy_fighter", [3, 5]], ["scout", "enemy_fighter", [3, 4]]],
-    [["fighter", "revive mage", [3, 6]], ["scout", "enemy_monk", [6, 2]], ["guard", "enemy_scout", [2, 6]], ["mage", [1, 5], [3, 3]]],
-    [["mage", "enemy_monk", [4, 5]], ["guard", "revive fighter"], ["scout", "enemy_monk", [5, 3]], ["fighter", "enemy_monk", [4, 4]]],
-    [["mage", [3, 5], [5, 5]], ["scout", "enemy_guard", [2, 5]], ["guard", "enemy_monk", [2, 4]], ["fighter", "cut enemy_guard", [4, 5]]],
+  { hybrid: "knight", level: 40, formation: [[5, 8], [2, 8], [2, 9], [5, 9]], seed: 102, turns: [
+    [["scout", "+hide", [2, 6]]],
+    [["mage", [4, 3], [5, 6]], ["fighter", "strike enemy_mage", [5, 4]], ["guard", "+challenge", [2, 5]], ["scout", "+blink 6 3 7 3", [4, 3]]],
+    [["mage", "+storm enemy_scout", [3, 5]], ["fighter", "shieldbreaker enemy_monk", [6, 2]], ["scout", "enemy_monk", [7, 1]], ["guard", "enemy_fighter"]],
+    [["scout", "enemy_monk", [9, 0]], ["guard", "revive mage"], ["fighter", "strike enemy_monk", [8, 1]]],
+    [["guard", "+challenge", [3, 7]], ["scout", "+blink 7 0 8 0", [6, 0]], ["fighter", "enemy_monk", [7, 1]]],
+    [["fighter", "strike enemy_monk", [6, 2]], ["scout", "+hide"], ["guard", "enemy_fighter"]],
+    [["scout", "+walk", [8, 5]], ["fighter", "+walk", [5, 3]]],
+    [["fighter", [2, 5], [2, 4]], ["scout", "+blink 1 5 1 6", [3, 5]]],
+    [["scout", "enemy_fighter", [4, 5]], ["fighter", [4, 3], [3, 3]]],
+    [["fighter", "revive scout", [5, 5]]],
+    [["scout", "+blink 5 4 4 4", [6, 4]], ["fighter", "shieldbreaker enemy_guard", [5, 3]]],
+    [["fighter", "strike enemy_guard", [5, 5]], ["scout", "enemy_guard", [6, 4]]],
   ] },
-  { hybrid: "runeknight", level: 10, formation: [[5, 8], [4, 8], [5, 9], [2, 9]], turns: [
-    [["scout", "hide"], ["guard", "elemental_shield guard"]],
-    [["scout", "enemy_mage", [5, 4]], ["mage", [2, 3], [2, 7]], ["guard", "raise"]],
-    [["fighter", "enemy_mage", [5, 5]], ["mage", "enemy_fighter", [4, 6]], ["guard", "enemy_scout", [3, 8]], ["scout", "enemy_fighter", [3, 4]]],
-    [["fighter", "cut enemy_scout", [2, 6]], ["guard", "revive mage", [4, 7]], ["scout", "enemy_monk", [6, 2]], ["mage", [6, 4], [3, 4]]],
-    [["guard", "enemy_monk", [4, 5]], ["mage", "enemy_guard"], ["fighter", "enemy_guard", [2, 3]], ["scout", "enemy_monk", [6, 5]]],
-    [["guard", "enemy_monk"], ["fighter", "cut enemy_monk", [5, 4]]],
+  { hybrid: "sentinel", level: 10, formation: [[7, 9], [6, 9], [6, 8], [4, 9]], seed: 22, turns: [
+    [["guard", "confront"], ["scout", "+hide", [5, 6]]],
+    [["guard", "+walk", [4, 8]], ["fighter", "+march 6 7"], ["scout", "enemy_mage", [5, 1]], ["mage", [4, 2], [4, 6]]],
+    [["fighter", "+march 5 4"], ["mage", "+storm enemy_guard", [3, 4]], ["scout", "enemy_monk"]],
+    [["fighter", "revive mage", [4, 4]], ["guard", "+walk", [4, 6]], ["scout", "enemy_scout", [4, 3]]],
+    [["scout", "enemy_monk", [4, 1]], ["fighter", "cut enemy_monk", [4, 3]], ["guard", "revive mage", [4, 4]]],
+    [["fighter", "enemy_monk", [4, 0]], ["mage", "+storm enemy_guard", [3, 3]], ["guard", "enemy_fighter", [3, 4]], ["scout", "enemy_monk", [5, 1]]],
+    [["fighter", "cut enemy_monk"], ["guard", "+walk", [2, 6]]],
+    [["guard", "enemy_fighter"], ["fighter", "+walk", [2, 2]]],
+    [["fighter", "+walk", [3, 4]]],
+    [["fighter", "cut enemy_fighter", [3, 6]]],
   ] },
-  { hybrid: "battlemage", level: 10, formation: [[5, 9], [3, 8], [2, 8], [2, 9]], turns: [
-    [],
-    [["scout", "enemy_fighter", [1, 4]], ["mage", [2, 3], [2, 6]], ["fighter", "spell enemy_fighter", [4, 6]]],
-    [["mage", "enemy_monk", [3, 4]], ["fighter", "enemy_monk", [2, 3]], ["guard", "enemy_scout", [3, 7]], ["scout", "enemy_mage", [1, 1]]],
-    [["scout", "enemy_monk", [4, 3]], ["guard", "revive mage", [3, 5]], ["fighter", "spell enemy_monk", [0, 3]]],
-    [["mage", [2, 3], [4, 5]], ["guard", "enemy_scout", [1, 4]], ["scout", "enemy_scout", [2, 5]]],
+  { hybrid: "sentinel", level: 20, formation: [[5, 8], [2, 8], [2, 9], [5, 9]], seed: 104, turns: [
+    [["guard", "confront"], ["scout", "+hide", [4, 6]], ["mage", "+walk", [5, 6]], ["fighter", "+walk", [5, 4]]],
+    [["mage", [3, 1], [3, 5]], ["fighter", "+spin 4 0", [5, 1]], ["guard", "+walk", [2, 5]], ["scout", "+blink 1 2 2 2", [3, 2]]],
+    [["mage", "+storm enemy_scout", [5, 4]], ["fighter", "cut enemy_monk", [6, 0]], ["guard", "pin enemy_scout", [3, 3]]],
+    [["mage", [2, 4], [3, 5]], ["fighter", "enemy_guard", [5, 0]], ["guard", "revive scout", [2, 1]]],
+    [["fighter", "cut enemy_guard", [2, 0]], ["guard", "enemy_guard", [1, 1]], ["mage", "+walk", [3, 2]], ["scout", "+blink 0 0 0 1", [0, 2]]],
+    [["mage", "enemy_guard", [2, 1]], ["guard", "pin enemy_guard"], ["fighter", "enemy_guard"], ["scout", "enemy_monk"]],
+    [["scout", "enemy_monk"], ["mage", "+walk", [0, 2]]],
+    [["scout", "enemy_monk"], ["guard", "enemy_monk", [1, 0]], ["mage", "enemy_monk", [1, 1]]],
+    [["guard", "pin enemy_monk", [0, 0]]],
   ] },
-  { hybrid: "trickster", level: 10, formation: [[5, 8], [4, 8], [5, 9], [2, 9]], turns: [
-    [["scout", "hide"], ["guard", "fortify"]],
-    [["mage", [2, 3], [2, 7]], ["guard", "raise"], ["scout", "ice enemy_mage", [5, 4]]],
-    [["fighter", "cut enemy_fighter", [4, 5]], ["scout", "enemy_fighter"], ["mage", "enemy_fighter", [2, 4]], ["guard", "enemy_scout", [2, 7]]],
-    [["guard", "revive mage", [2, 5]], ["fighter", "enemy_scout", [3, 3]], ["mage", "enemy_scout", [4, 5]], ["scout", "ice enemy_monk", [7, 3]]],
-    [["mage", [6, 4], [4, 6]], ["guard", "fortify"], ["fighter", "cut enemy_guard", [6, 4]], ["scout", "enemy_guard", [7, 5]]],
-    [["scout", "ice enemy_monk", [8, 3]], ["fighter", "enemy_monk", [8, 5]]],
-    [["mage", "enemy_monk", [4, 5]], ["fighter", "enemy_monk", [6, 4]]],
+  { hybrid: "sentinel", level: 40, formation: [[5, 8], [2, 8], [2, 9], [5, 9]], seed: 22, turns: [
+    [["guard", "confront"], ["scout", "+hide", [4, 6]]],
+    [["scout", "+blink 5 3 5 2", [5, 4]], ["guard", "+walk", [3, 7]], ["fighter", "+spin 4 3", [4, 5]], ["mage", [3, 4], [5, 6]]],
+    [["mage", "+storm enemy_monk", [2, 6]], ["scout", "enemy_scout", [3, 1]], ["guard", "pin enemy_monk", [6, 7]]],
+    [["guard", "+bash enemy_monk", [7, 6]], ["mage", [2, 5], [0, 6]], ["scout", "enemy_fighter", [3, 4]]],
+    [["guard", "enemy_monk", [6, 5]], ["mage", "+walk", [1, 6]], ["scout", "enemy_monk", [5, 6]]],
+    [["scout", "+blink 8 6 9 6", [8, 7]], ["mage", [7, 6], [4, 6]]],
   ] },
-  { hybrid: "sage", level: 10, formation: [[7, 9], [3, 9], [3, 8], [4, 9]], turns: [
-    [],
-    [["guard", "fortify"], ["mage", "dispel enemy_scout", [4, 7]], ["scout", "enemy_scout", [4, 4]]],
-    [["mage", [4, 2], [4, 6]], ["fighter", "cut enemy_scout", [5, 8]], ["scout", "enemy_mage", [4, 2]], ["guard", "enemy_scout", [3, 8]]],
-    [["scout", "enemy_mage", [5, 4]], ["guard", "revive mage", [4, 7]], ["fighter", "enemy_scout", [7, 8]], ["mage", "enemy_fighter", [6, 5]]],
-    [["fighter", "cut enemy_fighter", [5, 6]], ["mage", [7, 2], [7, 5]]],
-    [["fighter", "revive scout", [5, 3]], ["guard", "fortify"], ["scout", "enemy_guard", [7, 3]], ["mage", "enemy_guard"]],
-    [["mage", "enemy_monk", [7, 6]], ["scout", "enemy_monk", [5, 5]], ["guard", "enemy_monk", [6, 6]], ["fighter", "cut enemy_monk", [7, 5]]],
-    [["mage", [6, 4], [7, 3]], ["scout", "enemy_monk", [6, 4]]],
+  { hybrid: "paladin", level: 10, formation: [[5, 8], [4, 8], [5, 9], [2, 9]], seed: 106, turns: [
+    [["guard", "aegis guard"], ["scout", "+hide", [3, 6]]],
+    [["mage", "+storm enemy_fighter", [2, 7]], ["scout", "enemy_mage", [4, 3]]],
+    [["guard", "enemy_mage", [4, 6]], ["mage", [5, 4], [4, 7]], ["fighter", "cut enemy_monk", [5, 6]]],
+    [["mage", "enemy_scout", [6, 7]], ["fighter", "revive scout", [4, 4]], ["guard", "enemy_fighter", [3, 8]]],
+    [["mage", "+storm enemy_fighter", [4, 6]], ["scout", "enemy_monk", [2, 3]], ["fighter", "cut enemy_monk", [4, 3]], ["guard", "+walk", [3, 7]]],
+    [["guard", "+walk", [3, 4]], ["mage", [1, 3], [2, 6]], ["fighter", "+walk", [2, 4]]],
+    [["guard", "revive fighter", [2, 5]], ["mage", "enemy_monk", [1, 5]]],
   ] },
-  { hybrid: "summoner", level: 10, formation: [[7, 9], [3, 9], [3, 8], [4, 9]], turns: [
-    [["mage", "summon 4 8"], ["fire", "wait"]],
-    [["guard", "fortify"], ["mage", [5, 3], [4, 6]], ["fire", "wait"], ["scout", "hide"]],
-    [["guard", "enemy_scout", [4, 8]], ["scout", "enemy_mage", [3, 4]], ["fighter", "cut enemy_scout", [5, 7]], ["mage", "enemy_scout", [2, 7]]],
-    [["fighter", "revive mage", [2, 8]], ["scout", "enemy_fighter", [2, 5]], ["mage", [3, 6], [3, 9]], ["guard", "enemy_fighter", [2, 7]]],
-    [["fighter", "cut enemy_fighter"], ["mage", "enemy_guard", [2, 9]], ["guard", "enemy_guard", [3, 9]], ["scout", "enemy_monk", [2, 3]]],
-    [["scout", "enemy_monk", [1, 5]], ["mage", "enemy_guard", [4, 8]], ["guard", "enemy_guard", [4, 7]], ["fighter", "enemy_guard", [3, 6]]],
-    [["fighter", "cut enemy_monk", [1, 8]], ["mage", [2, 7]], ["scout", "enemy_monk", [2, 9]]],
+  { hybrid: "runeknight", level: 10, formation: [[5, 8], [4, 8], [5, 9], [2, 9]], seed: 22, turns: [
+    [["guard", "elemental_shield guard"], ["scout", "+hide", [3, 6]]],
+    [["guard", "+walk", [5, 6]], ["mage", "+storm enemy_fighter", [2, 7]], ["scout", "enemy_mage", [5, 3]]],
+    [["guard", "enemy_scout", [5, 5]], ["fighter", "cut enemy_monk", [7, 6]], ["mage", [3, 3], [1, 5]]],
+    [["fighter", "revive scout", [6, 3]], ["guard", "+bash enemy_guard", [3, 5]], ["mage", "enemy_guard", [2, 7]]],
+    [["guard", "enemy_fighter", [1, 6]], ["mage", [1, 8], [2, 9]], ["scout", "+hide", [6, 7]], ["fighter", "+walk", [8, 4]]],
+    [["mage", "+walk", [3, 7]], ["fighter", "cut enemy_monk", [7, 5]], ["scout", "enemy_monk", [8, 6]], ["guard", "+walk", [4, 6]]],
+    [["scout", "enemy_monk", [9, 5]], ["mage", [8, 6], [5, 6]], ["guard", "revive fighter", [7, 6]]],
+    [["fighter", "cut enemy_monk", [8, 6]]],
   ] },
-  { hybrid: "summoner", level: 10, formation: [[7, 9], [3, 9], [3, 8], [4, 9]], turns: [
-    [["mage", "summon ice 4 8"], ["ice", "wait"], ["scout", "hide"]],
-    [["mage", [5, 4], [4, 7]], ["ice", "spike 4 5", [4, 6]], ["guard", "fortify"]],
-    [["scout", "enemy_mage", [3, 5]], ["fighter", "cut enemy_scout", [6, 6]], ["mage", "enemy_scout", [6, 7]]],
-    [["scout", "enemy_fighter", [4, 7]], ["guard", "enemy_fighter", [5, 8]], ["fighter", "enemy_guard", [7, 4]], ["mage", "enemy_guard", [6, 6]]],
-    [["fighter", "revive mage", [7, 6]], ["mage", [6, 4], [6, 7]], ["guard", "revive scout", [3, 7]], ["scout", "enemy_monk", [4, 5]]],
-    [["mage", "enemy_monk", [4, 8]], ["scout", "enemy_monk", [4, 7]], ["fighter", "cut enemy_monk", [5, 6]]],
+  { hybrid: "battlemage", level: 10, formation: [[5, 9], [3, 8], [2, 8], [2, 9]], seed: 22, turns: [
+    [["fighter", "+walk", [5, 5]], ["guard", "+protect", [2, 7]], ["mage", "+walk", [2, 6]], ["scout", "hide"]],
+    [["guard", "+walk", [2, 4]], ["fighter", "spell enemy_mage", [3, 3]], ["mage", [3, 0], [2, 3]]],
+    [["mage", "+storm enemy_guard", [0, 2]], ["guard", "enemy_scout", [2, 3]], ["scout", "enemy_scout", [3, 4]]],
+    [["mage", [4, 1], [2, 2]], ["guard", "revive fighter", [3, 1]], ["scout", "enemy_fighter", [3, 0]]],
+    [["guard", "+bash enemy_guard", [4, 3]], ["mage", "enemy_monk", [5, 2]], ["fighter", [4, 1], [3, 1]], ["scout", "enemy_monk", [5, 1]]],
+    [["mage", [4, 0], [6, 2]], ["scout", "enemy_monk", [2, 0]], ["fighter", "enemy_monk"], ["guard", "enemy_monk", [4, 0]]],
   ] },
-  { hybrid: "knight", level: 20, formation: [[4, 8], [5, 9], [6, 8], [5, 8]], turns: [
-    [["mage", [5, 1], [5, 5]], ["guard", "fortify"], ["scout", "hide"]],
-    [["mage", "enemy_mage", [6, 4]], ["scout", "enemy_scout", [5, 5]], ["fighter", "shieldbreaker enemy_scout", [4, 4]], ["guard", "raise"]],
-    [["mage", [5, 3]], ["fighter", "enemy_fighter"], ["scout", "enemy_fighter", [4, 2]]],
-    [["scout", "enemy_monk", [6, 2]], ["guard", "enemy_guard", [5, 6]], ["mage", "enemy_guard", [7, 5]]],
-    [["guard", "revive fighter", [4, 5]], ["fighter", "revive mage", [7, 4]], ["scout", "enemy_monk", [6, 4]], ["mage", "enemy_guard", [7, 6]]],
-    [["guard", "enemy_guard", [6, 5]], ["mage", [8, 5], [5, 6]], ["scout", "enemy_monk", [9, 4]], ["fighter", "shieldbreaker enemy_monk", [8, 5]]],
+  { hybrid: "trickster", level: 10, formation: [[5, 8], [4, 8], [5, 9], [2, 9]], seed: 113, turns: [
+    [["guard", "+protect", [4, 7]], ["scout", "+hide", [4, 6]], ["mage", "+walk", [2, 6]]],
+    [["mage", [5, 3], [5, 6]], ["guard", "+walk", [4, 4]], ["scout", "ice enemy_mage", [5, 3]]],
+    [["scout", "enemy_fighter", [6, 1]], ["mage", "+storm enemy_guard", [3, 5]], ["guard", "enemy_scout", [5, 3]]],
+    [["mage", [6, 1], [6, 5]], ["guard", "+bash enemy_fighter", [4, 1]], ["fighter", "cut enemy_scout", [3, 7]]],
+    [["fighter", "revive mage", [6, 6]], ["guard", "revive scout", [6, 2]]],
+    [["scout", "enemy_scout", [5, 3]], ["guard", "enemy_scout"], ["mage", [7, 3], [6, 4]], ["fighter", "cut enemy_guard", [7, 3]]],
+    [["guard", "enemy_monk", [5, 1]], ["fighter", "enemy_monk", [5, 3]], ["mage", "enemy_monk", [6, 1]]],
+    [["fighter", "cut enemy_monk", [7, 2]], ["mage", "enemy_monk", [8, 2]], ["guard", "enemy_monk", [7, 0]]],
+    [["fighter", "enemy_monk", [8, 0]], ["guard", "+bash enemy_monk", [7, 1]]],
   ] },
-  { hybrid: "sentinel", level: 20, formation: [[5, 8], [2, 8], [2, 9], [5, 9]], turns: [
-    [["scout", "hide"], ["guard", "confront"]],
-    [["mage", [4, 3], [4, 7]], ["guard", "confront"], ["fighter", "cut enemy_mage", [5, 4]]],
-    [["guard", "revive mage", [3, 7]], ["mage", "enemy_scout", [5, 8]], ["scout", "enemy_scout", [4, 9]], ["fighter", "enemy_scout", [4, 7]]],
-    [["guard", "pin enemy_guard", [4, 5]], ["scout", "enemy_monk", [7, 7]], ["fighter", "cut enemy_monk", [6, 8]], ["mage", [5, 6], [4, 9]]],
-    [["fighter", "revive mage", [4, 8]], ["mage", "enemy_guard", [5, 7]], ["guard", "enemy_monk", [6, 6]], ["scout", "enemy_fighter", [6, 9]]],
-    [["guard", "enemy_monk", [6, 8]], ["fighter", "cut enemy_monk"], ["mage", "enemy_monk", [4, 7]], ["scout", "enemy_monk", [5, 7]]],
+  { hybrid: "sage", level: 10, formation: [[7, 9], [3, 9], [3, 8], [4, 9]], seed: 104, turns: [
+    [["guard", "+protect", [4, 7]], ["scout", "+hide", [4, 6]], ["mage", "+walk", [3, 7]]],
+    [["mage", "dispel enemy_scout", [2, 6]], ["guard", "+walk", [5, 6]], ["scout", "enemy_mage", [5, 2]]],
+    [["mage", [4, 1], [4, 5]], ["guard", "+protect", [3, 5]]],
+    [["mage", "enemy_monk"], ["guard", "enemy_monk"]],
+    [["mage", [5, 3], [5, 6]], ["guard", "+protect", [5, 5]]],
+    [["mage", "enemy_fighter", [4, 6]], ["guard", "enemy_fighter"]],
+    [["guard", "revive mage", [3, 6]], ["fighter", "cut enemy_scout", [6, 6]]],
+    [["mage", [2, 5], [4, 7]], ["fighter", "revive guard", [3, 7]]],
+    [["mage", "enemy_monk", [2, 8]], ["fighter", "cut enemy_monk", [1, 7]], ["guard", "enemy_monk", [3, 7]]],
+    [["fighter", "enemy_scout", [2, 6]], ["mage", [4, 4], [4, 7]]],
+    [["fighter", "cut enemy_guard", [4, 5]]],
+    [["fighter", "enemy_guard", [6, 6]]],
+    [["fighter", "cut enemy_monk", [4, 6]]],
+    [["fighter", "enemy_monk", [4, 8]]],
+  ] },
+  { hybrid: "summoner", level: 10, formation: [[7, 9], [3, 9], [3, 8], [4, 9]], seed: 22, turns: [
+    [["guard", "+protect", [4, 7]], ["scout", "+hide", [2, 6]], ["mage", "summon 4 5", [4, 6]], ["fire", "+walk", [4, 4]]],
+    [["mage", [4, 1], [5, 4]], ["fire", "enemy_mage", [5, 3]]],
+    [["fighter", "cut enemy_monk", [7, 5]], ["guard", "revive mage", [5, 5]], ["scout", "enemy_fighter", [3, 4]]],
+    [["fighter", "enemy_mage", [5, 3]], ["scout", "enemy_fighter", [4, 1]], ["guard", "enemy_scout", [3, 4]]],
+    [["fighter", "revive scout", [4, 2]], ["guard", "enemy_monk", [5, 3]]],
+    [["guard", "enemy_scout", [4, 4]], ["scout", "enemy_scout", [5, 5]], ["fighter", "enemy_scout", [6, 4]]],
+    [["guard", "enemy_monk", [5, 3]], ["fighter", "cut enemy_monk", [7, 3]], ["scout", "enemy_monk", [6, 2]]],
+    [["scout", "enemy_monk"], ["guard", "enemy_monk"], ["fighter", "enemy_monk"]],
+    [["scout", "enemy_guard", [5, 0]], ["fighter", "+walk", [5, 2]], ["guard", "+protect", [5, 1]]],
+    [["fighter", "+walk", [3, 1]], ["guard", "+walk", [2, 1]], ["scout", "enemy_guard", [2, 0]]],
+    [["fighter", "cut enemy_guard", [1, 2]], ["guard", "enemy_guard"]],
+    [["guard", "enemy_guard", [0, 0]]],
+    [["guard", "enemy_guard", [1, 1]]],
+    [["guard", "enemy_guard", [0, 0]]],
+    [["guard", "enemy_guard"]],
+    [["guard", "+bash enemy_guard", [1, 1]]],
+  ] },
+  { hybrid: "summoner", level: 10, formation: [[7, 9], [3, 9], [3, 8], [4, 9]], seed: 22, turns: [
+    [["scout", "+hide", [2, 6]]],
+    [["mage", "summon ice 4 5", [4, 6]], ["ice", "spike 4 4"], ["guard", "+protect", [4, 7]], ["scout", "enemy_mage", [5, 4]]],
+    [["mage", [5, 2], [6, 5]], ["ice", "enemy_monk", [6, 4]], ["fighter", "+walk", [7, 5]], ["scout", "enemy_monk"]],
+    [["mage", "enemy_fighter"], ["ice", "enemy_fighter"], ["scout", "enemy_fighter", [5, 6]], ["guard", "+protect", [5, 7]], ["fighter", "cut enemy_scout", [7, 3]]],
+    [["mage", [7, 1], [8, 4]], ["fighter", "enemy_monk", [6, 0]], ["scout", "+hide"]],
+    [["scout", "enemy_scout", [5, 1]], ["guard", "+protect", [7, 7]], ["fighter", "cut enemy_scout"]],
+    [["guard", "revive mage", [8, 5]], ["scout", "enemy_monk", [4, 1]]],
+    [["mage", [5, 0], [7, 2]], ["scout", "enemy_monk"], ["guard", "enemy_guard", [7, 6]]],
+    [["mage", "+walk", [6, 4]], ["guard", "+bash enemy_guard", [8, 6]], ["scout", "+hide"]],
+    [["mage", [9, 7], [7, 6]], ["scout", "+walk", [6, 4]], ["guard", "enemy_guard", [9, 6]]],
+    [["mage", "enemy_guard", [8, 7]], ["scout", "+hide", [7, 8]], ["guard", "+protect", [7, 7]]],
+    [["mage", [9, 8], [8, 9]], ["scout", "enemy_guard", [9, 6]]],
+  ] },
+  { hybrid: "knight", level: 20, formation: [[4, 8], [5, 9], [6, 8], [5, 8]], seed: 22, turns: [
+    [["scout", "+hide", [3, 6]]],
+    [["mage", [4, 2], [5, 5]], ["fighter", [2, 5], [3, 5]], ["guard", "+protect", [5, 6]], ["scout", "enemy_mage", [5, 3]]],
+    [["guard", "revive mage"], ["fighter", "shieldbreaker enemy_scout", [6, 6]], ["scout", "enemy_scout", [6, 4]]],
+    [["fighter", "strike enemy_monk", [4, 7]], ["scout", "+blink 4 2 4 1", [3, 2]], ["guard", "+challenge", [4, 4]]],
+    [["scout", "enemy_fighter", [5, 3]], ["guard", "+bash enemy_monk"], ["fighter", [6, 4], [6, 5]]],
+    [["fighter", [6, 3], [7, 3]], ["scout", "enemy_monk", [7, 4]], ["guard", "enemy_monk", [6, 5]]],
+    [["fighter", "shieldbreaker enemy_monk", [5, 4]], ["guard", "+challenge", [5, 3]], ["scout", "+blink 6 4 7 4", [7, 5]]],
+    [["guard", "enemy_monk", [6, 2]], ["fighter", "strike enemy_guard", [5, 3]], ["scout", "enemy_guard", [4, 4]]],
+  ] },
+  { hybrid: "sentinel", level: 20, formation: [[5, 8], [2, 8], [2, 9], [5, 9]], seed: 104, turns: [
+    [["guard", "confront"], ["scout", "+hide", [4, 6]], ["mage", "+walk", [5, 6]], ["fighter", "+walk", [5, 4]]],
+    [["mage", [3, 1], [3, 5]], ["fighter", "+spin 4 0", [5, 1]], ["guard", "+walk", [2, 5]], ["scout", "+blink 1 2 2 2", [3, 2]]],
+    [["mage", "+storm enemy_scout", [5, 4]], ["fighter", "cut enemy_monk", [6, 0]], ["guard", "pin enemy_scout", [3, 3]]],
+    [["mage", [2, 4], [3, 5]], ["fighter", "enemy_guard", [5, 0]], ["guard", "revive scout", [2, 1]]],
+    [["fighter", "cut enemy_guard", [2, 0]], ["guard", "enemy_guard", [1, 1]], ["mage", "+walk", [3, 2]], ["scout", "+blink 0 0 0 1", [0, 2]]],
+    [["mage", "enemy_guard", [2, 1]], ["guard", "pin enemy_guard"], ["fighter", "enemy_guard"], ["scout", "enemy_monk"]],
+    [["scout", "enemy_monk"], ["mage", "+walk", [0, 2]]],
+    [["scout", "enemy_monk"], ["guard", "enemy_monk", [1, 0]], ["mage", "enemy_monk", [1, 1]]],
+    [["guard", "pin enemy_monk", [0, 0]]],
   ] },
 ];
 
@@ -283,7 +395,8 @@ function act(state: BattleState, [id, target, move]: Action) {
     state = moved;
   }
   let next: BattleState;
-  if (typeof target !== "string") {
+  if (typeof target === "string" && target.startsWith("+")) next = extraPlay(state, id, target);
+  else if (typeof target !== "string") {
     next = castArea(state, id, id === "fighter" ? "sweep" : "flame_cross", { column: target[0], row: target[1] });
   } else if (target.startsWith("judgment_strike ") || target.startsWith("mend ")) {
     const [skill, victim] = target.split(" ");
@@ -367,11 +480,11 @@ function act(state: BattleState, [id, target, move]: Action) {
 
 const promoted = ["unit_fighter", "unit_monk", "unit_guard", "unit_scout", "unit_class_mage"];
 
-test.each(routes)("winning route %# at $level $hybrid (Monk instead of Mage: $monk) $enemies", ({ level, formation, turns, monk, enemies, hybrid }) => {
+test.each(routes)("winning route %# at $level $hybrid (Monk instead of Mage: $monk) $enemies", ({ seed, level, formation, turns, monk, enemies, hybrid }) => {
   const team = monk ? [...party.slice(0, 3), "unit_monk"] : party;
   const enemy = enemyFor(base, level);
   if (enemies) enemy.chosen = enemies;
-  // Keep the original plays, issuing both salts to the unit(s) that revive.
+  // Keep the original item allocations for each lineup.
   const carriers = monk && level === 10 ? ["unit_monk", "unit_monk"]
     : (monk && level === 30) || level === 1 ? ["unit_guard", "unit_guard"]
     : !monk && level === 40 ? ["unit_guard", "unit_scout"] : ["unit_fighter", "unit_guard"];
@@ -402,7 +515,7 @@ test.each(routes)("winning route %# at $level $hybrid (Monk instead of Mage: $mo
       placing = formationTap(formationTap(placing, unit), { column, row });
     }
   });
-  let state = startBattle(initial, placing)!;
+  let state = startBattle({ ...initial, enemySeed: seed }, placing)!;
   expect(state).toMatchObject({ phase: "ally", rules: { second_hit: true, defeat_rule: "downed" } });
   for (const [i, actions] of turns.entries()) {
     if (i) state = nextTurn(state);
@@ -413,25 +526,30 @@ test.each(routes)("winning route %# at $level $hybrid (Monk instead of Mage: $mo
   if (level === 1) expect(state.units.flatMap(u => u.slots ?? []).filter(Boolean)).toEqual([]);
 });
 
-const paladins: { origin: string; formation: Square[]; turns: Action[][] }[] = [
-  { origin: "unit_guard", formation: [[5, 8], [2, 8], [2, 9], [5, 9]], turns: [
-    [["scout", "hide"], ["guard", "aegis guard"]],
-    [["mage", [4, 3], [4, 7]], ["guard", "raise"], ["fighter", "cut enemy_mage", [5, 4]]],
-    [["guard", "salts + devotion", [3, 7]], ["mage", "enemy_scout", [5, 8]], ["fighter", "enemy_scout", [4, 7]], ["scout", "enemy_scout", [4, 9]]],
-    [["mage", [5, 6], [6, 9]], ["guard", "judgment_strike enemy_guard", [3, 6]], ["fighter", "cut enemy_fighter", [5, 8]]],
-    [["fighter", "revive mage", [5, 9]], ["mage", "enemy_monk"], ["scout", "enemy_monk", [6, 7]], ["guard", "aegis guard"]],
-    [["mage", [4, 8], [7, 7]], ["fighter", "cut enemy_monk"], ["scout", "enemy_monk", [3, 9]]],
+const paladins: { seed: number; origin: string; formation: Square[]; turns: Action[][] }[] = [
+  { origin: "unit_guard", formation: [[5, 8], [2, 8], [2, 9], [5, 9]], seed: 102, turns: [
+    [["guard", "aegis guard"], ["scout", "+hide", [4, 6]]],
+    [["fighter", "+spin 4 3", [5, 4]], ["mage", [5, 4], [5, 8]], ["scout", "+blink 2 3 1 3", [2, 4]]],
+    [["mage", "+walk", [5, 5]], ["guard", "+walk", [2, 7]], ["fighter", "enemy_scout", [2, 4]]],
+    [["mage", [1, 5], [3, 5]], ["fighter", "enemy_fighter"], ["guard", "enemy_guard", [1, 6]]],
+    [["mage", "+storm enemy_guard", [3, 4]], ["guard", "+bash enemy_guard", [1, 4]]],
+    [["fighter", "cut enemy_monk", [1, 2]], ["guard", "judgment_strike enemy_guard", [0, 2]], ["mage", [1, 3], [4, 2]]],
+    [["mage", "enemy_monk", [3, 3]], ["guard", "+walk", [2, 3]]],
+    [["mage", [4, 2], [5, 4]], ["guard", "enemy_monk", [2, 2]]],
+    [["mage", "+walk", [3, 5]], ["guard", "enemy_monk", [3, 1]]],
+    [["guard", "enemy_monk", [4, 0]], ["mage", [2, 0], [2, 4]]],
   ] },
-  { origin: "unit_acolyte", formation: [[4, 8], [4, 9], [5, 8], [6, 8]], turns: [
-    [["scout", "hide"], ["mage", [5, 1], [5, 5]]],
-    [["fighter", "cut enemy_scout", [4, 4]], ["mage", "enemy_mage", [6, 4]], ["unit_acolyte", "mend mage", [6, 5]], ["scout", "enemy_scout", [5, 5]]],
-    [["fighter", "enemy_scout"], ["scout", "enemy_fighter", [4, 2]], ["mage", [3, 3], [4, 5]], ["unit_acolyte", "judgment_strike enemy_fighter", [6, 3]]],
-    [["mage", "enemy_guard", [2, 6]], ["scout", "revive fighter", [4, 5]], ["unit_acolyte", "enemy_guard", [3, 3]], ["fighter", "cut enemy_guard", [3, 4]]],
-    [["scout", "enemy_monk", [1, 4]], ["mage", [2, 5], [1, 8]], ["unit_acolyte", "mend fighter"], ["fighter", "enemy_monk"]],
-    [["scout", "enemy_monk"]],
+  { origin: "unit_acolyte", formation: [[4, 8], [4, 9], [5, 8], [6, 8]], seed: 102, turns: [
+    [["unit_acolyte", "+aegis"], ["fighter", "+walk", [3, 5]], ["mage", [5, 1], [5, 5]], ["scout", "+hide"]],
+    [["unit_acolyte", "mend mage", [5, 6]], ["mage", "+storm enemy_monk", [7, 4]], ["scout", "+walk", [4, 4]], ["fighter", "+spin 3 0", [3, 1]]],
+    [["unit_acolyte", "judgment_strike enemy_monk", [6, 4]], ["scout", "+blink 6 0 7 0", [4, 0]], ["mage", [9, 1], [6, 2]]],
+    [["unit_acolyte", "enemy_monk", [7, 4]], ["mage", "enemy_monk", [7, 1]], ["scout", "revive fighter", [3, 1]]],
+    [["unit_acolyte", "enemy_monk", [7, 2]], ["mage", [2, 2], [5, 2]], ["fighter", "+spin 8 0", [7, 0]], ["scout", "enemy_monk", [7, 1]]],
+    [["unit_acolyte", "enemy_guard", [6, 2]], ["fighter", "cut enemy_guard", [5, 0]], ["mage", "enemy_guard", [6, 0]], ["scout", "+blink 4 2 3 2", [5, 2]]],
+    [["unit_acolyte", "enemy_fighter", [4, 1]]],
   ] },
 ];
-test.each(paladins)("level 20 Judgment Strike victory with $origin", ({origin,formation,turns}) => {
+test.each(paladins)("level 20 Judgment Strike victory with $origin", ({ seed, origin,formation,turns}) => {
   const team = ["unit_fighter",origin,"unit_scout","unit_class_mage"];
   const initial = fieldLineup(base,4,team,20,{[origin]:["defense","resistance"]},
     [team[0],origin+":paladin",team[2],team[3]],{},enemyFor(base,20));
@@ -440,7 +558,7 @@ test.each(paladins)("level 20 Judgment Strike victory with $origin", ({origin,fo
     const unit = placing.board.units[i];
     if (unit.column !== column || unit.row !== row) placing = formationTap(formationTap(placing,unit),{column,row});
   });
-  let state = startBattle(initial,placing)!;
+  let state = startBattle({ ...initial, enemySeed: seed }, placing)!;
   for (const [i,actions] of turns.entries()) {
     if (i) state = nextTurn(state);
     for (const action of actions) state = act(state, action);
@@ -453,24 +571,24 @@ test.each(paladins)("level 20 Judgment Strike victory with $origin", ({origin,fo
   expect(state).toMatchObject({outcome:"victory",turn:turns.length});
 });
 
-test.each([[1,5],[5,5],[10,4],[20,4],[30,4],[40,4]])("idle loss at level %i", (level, turn) => {
-  let state = fieldLineup(base, 4, party, level, {}, promoted, {}, enemyFor(base, level));
+test.each([[1,6],[5,5],[10,4],[20,4],[30,5],[40,5]])("idle loss at level %i", (level, turn) => {
+  let state = fieldLineup({ ...base, enemySeed: 22 }, 4, party, level, {}, promoted, {}, enemyFor(base, level));
   for (let i = 0; i < 20 && !state.outcome; i++) state = nextTurn(state);
   expect(state).toMatchObject({ outcome: "defeat", turn });
   const hashes: Record<number, string> = {
-    1: "d4b8f7814cc4bc19a34e4d324894e75cf3738fc16d78045c64ab6bcdb4c16b3b",
-    5: "977b3058b5a631a3abc0d771ff205f7da56a5547aa7efefe90655b31fdc5d29a",
-    10: "3976f617e68b774187807af155cf007ddbb513cc7af462fa794f3663f75e82b0",
-    20: "d84c3982e67a70776df28b55e8bf8b3b236e2ccf6d6a691374a99de061e03bd1",
-    30: "236a6d08c45a7d08bd4339d2e470cb14e280146df8bd7053d1956ab84eb0d261",
-    40: "38632ecef8d592c97122fdc5626d9cd8858eef3e0aa1ba28adfdcd3463483d81",
+    1: "6392079bb41e0bb3d841d882856ca4e744c98c4a21b65507aeebcf05e327fa85",
+    5: "6f204058fdd1af7cc0edc503e0b4f2b9619582d28f661aa75b506621b5d4bd10",
+    10: "a9da02cbf3484dd6ba8172f7226af2d9e27d5952924e2aefcf367e9e0945fa37",
+    20: "d1213a28dc15bdbca4f8db6dc00e517235fbaace9427e227180111fb81997a29",
+    30: "fb8ce6c978822630ff26c5304742f35b396d510d6cf08bee087d3d28e62c9cd3",
+    40: "f16af473ac21e6c620399ef7d29d0649dc9e03ce2206f5ba492b11f0a2d92cc4",
   };
   expect(createHash("sha256").update(JSON.stringify(state.log)).digest("hex")).toBe(hashes[level]);
 });
 
-test.each(routes.filter(r => r.enemies))("idle against $enemies", ({ enemies, idle }) => {
+test.each(routes.filter(r => r.enemies))("priority idle against $enemies", ({ enemies, idle }) => {
   const enemy = { ...enemyFor(base, 10), chosen: enemies! };
-  let state = fieldLineup(base, 4, party, 10, {}, promoted, {}, enemy);
+  let state = fieldLineup({ ...base, rules: { ...base.rules, enemy_ai: "priority" } }, 4, party, 10, {}, promoted, {}, enemy);
   for (let i = 0; i < 30 && !state.outcome; i++) state = nextTurn(state);
   expect(state).toMatchObject({ outcome: "defeat", turn: idle });
 });

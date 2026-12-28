@@ -1,3 +1,4 @@
+import { extraPlay } from "./routeActions";
 import { expect, test } from "vitest";
 import { endPhase, selectUnit, waitUnit, type BattleState } from "../src/engine/core/battleState";
 import { previewArea } from "../src/engine/core/area";
@@ -13,36 +14,41 @@ import { get, at } from "./lightningSetup";
 type Square = [number, number];
 type Play = [string, string | Square | ["whirlwind", number, number] |
   ["blink_strike", number, number, number, number] | ["bull_rush", number, number, string], Square?];
-type Route = { skill: string; formation: Square[]; turns: Play[][] };
+type Route = { seed: number; skill: string; formation: Square[]; turns: Play[][] };
 
 const routes: Route[] = [
-  { skill: "whirlwind", formation: [[4, 8], [5, 8], [7, 9], [4, 9]], turns: [
+  { skill: "whirlwind", formation: [[4, 8], [5, 8], [7, 9], [4, 9]], seed: 22, turns: [
     [],
-    [["fighter", ["whirlwind", 4, 3], [4, 4]], ["mage", [5, 4], [4, 7]]],
-    [["scout", "enemy_monk", [8, 5]], ["mage", "enemy_monk", [7, 7]]],
-    [["mage", [6, 6], [7, 9]], ["guard", "enemy_monk", [6, 6]], ["scout", "enemy_monk", [5, 7]]],
-    [["scout", "enemy_monk", [5, 9]], ["guard", "enemy_scout", [7, 7]]],
-    [["scout", "enemy_scout", [8, 8]], ["guard", "revive mage", [8, 9]], ["mage", [6, 6]]],
-    [["scout", "enemy_fighter", [7, 6]], ["guard", "enemy_fighter", [8, 7]], ["mage", "enemy_guard"]],
-    [["mage", [6, 9], [9, 8]]],
+    [["mage", [4, 2], [4, 6]], ["fighter", ["whirlwind", 5, 3], [4, 4]], ["guard", "+protect", [4, 7]], ["scout", "+blink 6 3 6 4", [6, 5]]],
+    [["mage", "+storm enemy_guard"], ["guard", "+challenge", [4, 4]], ["scout", "enemy_scout", [5, 5]]],
+    [["guard", "enemy_guard", [6, 3]], ["mage", [6, 6], [4, 7]], ["scout", "enemy_fighter", [6, 6]]],
+    [["guard", "+protect", [6, 5]], ["scout", "enemy_monk", [4, 5]], ["mage", "enemy_monk", [6, 6]]],
+    [["scout", "+blink 6 7 6 8", [7, 7]], ["guard", "revive mage", [5, 6]]],
+    [["mage", [7, 6], [5, 4]], ["scout", "enemy_monk", [6, 6]]],
   ] },
-  { skill: "blink_strike", formation: [[2, 8], [5, 9], [6, 8], [7, 8]], turns: [
-    [],
-    [["mage", [6, 3], [6, 6]], ["scout", ["blink_strike", 5, 3, 5, 2], [5, 4]]],
-    [["guard", "enemy_monk", [5, 6]], ["mage", "enemy_scout", [6, 7]], ["scout", "enemy_fighter", [6, 3]]],
-    [["fighter", "revive mage", [5, 7]], ["guard", "enemy_monk", [5, 3]], ["mage", [6, 5], [4, 6]], ["scout", "enemy_fighter", [6, 5]]],
-    [["fighter", "cut enemy_scout", [3, 7]], ["guard", "revive mage", [5, 6]], ["mage", "enemy_scout", [4, 7]], ["scout", "enemy_monk", [3, 4]]],
-    [["guard", "enemy_monk", [6, 6]], ["scout", "enemy_monk", [6, 4]], ["mage", [5, 5], [6, 7]], ["fighter", "enemy_guard", [4, 7]]],
-    [["fighter", "cut enemy_guard", [5, 8]], ["guard", "enemy_guard", [4, 7]]],
+  { skill: "blink_strike", formation: [[2, 8], [5, 9], [6, 8], [7, 8]], seed: 22, turns: [
+    [["mage", "+walk", [7, 5]], ["guard", "+protect", [5, 8]], ["fighter", "+walk", [2, 5]], ["scout", "+hide", [6, 3]]],
+    [["mage", "+storm enemy_mage", [7, 2]], ["fighter", "+spin 5 2", [4, 3]], ["scout", ["blink_strike", 5, 1, 5, 0], [6, 1]], ["guard", "+challenge", [4, 6]]],
+    [["guard", "enemy_fighter", [4, 3]], ["mage", [5, 2], [6, 3]], ["scout", "enemy_guard", [5, 4]]],
+    [["guard", "revive fighter", [5, 1]], ["scout", "enemy_monk", [2, 3]], ["mage", "enemy_monk", [4, 4]]],
+    [["guard", "+challenge", [4, 3]], ["scout", "enemy_monk", [2, 6]], ["fighter", "revive mage", [3, 4]]],
+    [["scout", "enemy_monk", [4, 6]], ["guard", "enemy_monk", [5, 5]], ["mage", "+walk", [2, 5]], ["fighter", "+spin 3 4", [5, 4]]],
+    [["guard", "+protect", [4, 4]], ["fighter", "+walk", [3, 7]], ["scout", "enemy_scout", [3, 9]]],
+    [["fighter", "+walk", [4, 9]], ["guard", "+walk", [7, 4]]],
+    [["fighter", "+spin 6 5", [4, 5]]],
   ] },
-  { skill: "bull_rush", formation: [[2, 9], [7, 9], [2, 8], [4, 8]], turns: [
-    [["mage", [2, 1], [2, 5]], ["unit_monk", "wait", [4, 5]]],
-    [["unit_monk", "slam enemy_fighter", [3, 4]], ["mage", "enemy_scout", [4, 6]]],
-    [["mage", [3, 2], [5, 4]], ["unit_monk", ["bull_rush", 3, 2, "right"]]],
-    [["unit_monk", "enemy_monk", [4, 4]], ["scout", "enemy_guard", [5, 6]]],
-    [["scout", "revive mage", [6, 4]], ["mage", [5, 5], [8, 4]]],
-    [["mage", "enemy_mage", [8, 2]], ["scout", "enemy_monk"]],
-    [["mage", [7, 3], [9, 4]], ["scout", "enemy_monk", [6, 2]]],
+  { skill: "bull_rush", formation: [[2, 9], [7, 9], [2, 8], [4, 8]], seed: 115, turns: [
+    [["scout", "+hide", [5, 6]], ["mage", [2, 1], [2, 5]]],
+    [["mage", "+storm enemy_mage", [4, 5]], ["fighter", "+spin 2 3", [2, 5]], ["unit_monk", "+walk", [3, 6]], ["scout", "+blink 4 1 4 0", [5, 1]]],
+    [["unit_monk", ["bull_rush", 3, 3, "left"]], ["scout", "revive mage", [4, 4]], ["fighter", "enemy_fighter", [2, 4]]],
+    [["unit_monk", "slam enemy_monk"], ["mage", [2, 3]], ["scout", "enemy_monk", [3, 2]]],
+    [["unit_monk", "enemy_scout"], ["scout", "+blink 3 3 3 2", [2, 3]]],
+    [["unit_monk", "enemy_scout", [2, 3]], ["scout", "enemy_scout", [1, 4]]],
+    [["unit_monk", "+recover"], ["scout", "enemy_scout", [2, 7]]],
+    [["unit_monk", "enemy_guard", [1, 2]], ["scout", "+blink 1 3 0 3", [1, 4]]],
+    [["unit_monk", "+recover"], ["scout", "enemy_scout", [1, 4]]],
+    [["unit_monk", "enemy_guard", [0, 3]], ["scout", "enemy_guard", [0, 5]]],
+    [["unit_monk", "slam enemy_guard"]],
   ] },
 ];
 
@@ -53,6 +59,7 @@ function act(s: BattleState, [id, action, move]: Play) {
     state = moveUnit(state, ...move);
     expect(get(state, id)).toMatchObject(at(...move));
   }
+  if (typeof action === "string" && action.startsWith("+")) return extraPlay(state, id, action);
   if (typeof action === "string") {
     const [verb, target] = action.split(" ");
     if (verb === "wait") return waitUnit(state);
@@ -80,7 +87,7 @@ function act(s: BattleState, [id, action, move]: Play) {
   return result;
 }
 
-test.each(routes)("level 20 $skill victory against the default five", ({ skill, formation, turns }) => {
+test.each(routes)("level 20 $skill victory against the default five", ({ seed, skill, formation, turns }) => {
   const base = prepareBattle("the-proving-ground")!.initialState!;
   const party = defaultTicks(base).map(id => skill === "bull_rush" && id === "unit_guard" ? "unit_monk" : id);
   const initial = fieldLineup(base, 4, party, 20, {}, party,
@@ -90,7 +97,7 @@ test.each(routes)("level 20 $skill victory against the default five", ({ skill, 
     const unit = placing.board.units[i];
     if (unit.column !== column || unit.row !== row) placing = formationTap(formationTap(placing, unit), {column, row});
   });
-  let state = startBattle(initial, placing)!;
+  let state = startBattle({ ...initial, enemySeed: seed }, placing)!;
   for (const [i, actions] of turns.entries()) {
     if (i) state = endPhase(state);
     if (state.phase === "enemy") {

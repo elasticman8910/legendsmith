@@ -10,7 +10,7 @@ import { attackTargets, distance } from "./combat";
 import { canUndoMove, onBoard, isInBattle, waitUnitById } from "./battleState";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
 import { pathTargets } from "./spellstrike";
-import { heldByOpponent, reachableTiles, shortestRoute, stepAccess } from "./reachability";
+import { heldByOpponent, reachableTiles, routeMap, movementOptions, shortestRoute, stepAccess } from "./reachability";
 import { hasWaitChoice, undoShield } from "./shield";
 import { faceToward, facingAfterMove, type Facing } from "./facing";
 
@@ -34,6 +34,19 @@ export function moveUnitById(state: BattleState, unitId: string, { column, row }
   if (route.length < 2) return state;
   const facing = facingAfterMove(unit, end, state.units) ?? faceToward(route.at(-2)!, end);
   return applyMove(state, unit, route, facing);
+}
+
+// The scored chooser asks for every endpoint. Reuse both shortest-path searches.
+export function* possibleMoves(state: BattleState, unit: BattleUnit) {
+  const stops = movementOptions(state, unit.id);
+  if (!stops.length) return;
+  const routes = [routeMap(state, unit, false), routeMap(state, unit, true)];
+  for (const end of stops) {
+    const vertical = Math.abs(end.row - unit.row) >= Math.abs(end.column - unit.column);
+    const path = routes[Number(vertical)](end);
+    const facing = facingAfterMove(unit, end, state.units) ?? faceToward(path.at(-2)!, end);
+    yield applyMove(state, unit, path, facing);
+  }
 }
 
 function applyMove(state: BattleState, unit: BattleUnit, route: Tile[], facing: Facing) {

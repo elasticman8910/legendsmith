@@ -177,6 +177,16 @@ At Start battle the browser stores `lineup` (chosen roster IDs), `level`, `focus
 
 `focus` maps each party roster ID, including unchosen units, to a list of one or two distinct stats. Missing or invalid choices restore only that unit’s default. Older entries keep their valid lineup and level and start with the roster defaults. Story saves and battle files are unchanged.
 
+### Enemy choice rule
+
+The battle index accepts an optional `enemy_ai` of `priority` or `scored`. Without the field the existing priority chooser applies, including the specific enemy preferences described below. The Proving Ground uses index entry version 1.2 and opts into `scored`. Version 1.1 entries and the older battles remain readable.
+
+Scored boards carry a numeric `enemySeed` and `enemyDraws` cursor. Preserve both when serializing a battle. Only a decision with more than one option in the top band advances the cursor. A fresh start from Prepare supplies a new unsigned 32-bit seed. Retry retains the seed and starts the cursor at zero. The lineup preference stores neither.
+
+Scored battles also save `formedUp` and `quietPhases`, initially false and zero. During a phase, `enemyCouldAdvance` records whether anyone had a closer destination and `enemyPhaseStart` indexes the first log entry of the phase. These fields let a restored battle finish the phase exactly once.
+
+The scoring registry `data/enemy_ai.json` version 1.1 includes engagement multipliers for zero, one and two or more quiet phases alongside the HP, protection, cost, exposure, countdown, status, setup, position and selection weights. Setup entries use skill IDs and the status rates use battle-unit fields. See [enemy decisions and weights](ENEMY_AI.md).
+
 ### Enemy lineup in The Proving Ground
 
 The optional `enemy` preference contains `chosen` (one to five distinct party roster IDs), `focus` (per roster ID, including unchosen units) and `weapons` (per eligible roster ID). Missing or invalid selection restores the battle file’s five enemies and their defaults. Ignore stale promotions. Recompute them from the shared level and each enemy’s own shown stats. Discard weapon choices that no longer qualify. The two sides have independent preferences.

@@ -1,3 +1,4 @@
+import { priorityAction } from "./priorityAction";
 import { expect, test, vi } from "vitest";
 import { castArea } from "../src/engine/core/area";
 import { endPhase, type BattleState } from "../src/engine/core/battleState";
@@ -69,12 +70,12 @@ test.each([1,2,3])("enemy obeys %i stacks, including when already adjacent", sta
 
 test("enemy attacks the empty mark only if it cannot damage a real unit", () => {
   const s = position(2);
-  const next = nextEnemyAction(s);
+  const next = priorityAction(s);
   expect(unit(next,foe)).toMatchObject({ ...at(1), hasAttacked:true });
   expect(unit(next,"scout").illusion).toBeUndefined();
   expect(unit(next,"scout").hp).toBe(unit(s,"scout").hp);
   unit(s,"scout").column = 3;
-  const attack = nextEnemyAction(s);
+  const attack = priorityAction(s);
   expect(unit(attack,"scout").hp).toBeLessThan(unit(s,"scout").hp);
   expect(unit(attack,"scout").illusion).toEqual(at(2));
 });
