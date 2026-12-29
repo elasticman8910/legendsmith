@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { revealBattle, revealPractice } from "../app/battle/reveal";
+import { revealBattle } from "../app/battle/reveal";
 import { formationTap, openFormation, retryBattle, startBattle, type Formation } from "../src/engine/core/formation";
 import type { BattleState } from "../src/engine/core/battleState";
 import type { ScreenBattle } from "./screenBattle";
@@ -60,8 +60,7 @@ export default function FormationScreen(props: Props) {
     try {
       let initial = initialState;
       if (props.ambushId) {
-        const revealed = storyHref ? await revealBattle(props.ambushId)
-          : await revealPractice(props.ambushId, props.size, initialState.fixedLevel);
+        const revealed = await revealBattle(props.ambushId, props.size, initialState.fixedLevel);
         const enemies = revealed.units.filter(u => u.faction === "enemy");
         initial = { ...initialState, ...revealed, units: [...initialState.units, ...enemies] };
       }

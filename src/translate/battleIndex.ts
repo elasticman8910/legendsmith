@@ -72,7 +72,7 @@ export function loadBattle(id: string, mode?: "standalone" | "story") {
   if (result.ok && (result.config.schema_version === "1.4") !== (level !== undefined)) {
     throw Error("A 1.4 battle needs a matching scaled index entry.");
   }
-  return { level, party: battle.party, bag: "bag" in battle ? battle.bag : undefined,
+  return { retired: entry.retired, level, party: battle.party, bag: "bag" in battle ? battle.bag : undefined,
     stash: "stash" in battle ? battle.stash : undefined, title: battle.title, second_hit: battle.second_hit,
     enemy_ai: battle.enemy_ai,
     defeat_rule: battle.defeat_rule, result };
