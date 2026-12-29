@@ -78,7 +78,7 @@ Consumed by the Battle Engine.
   types. New types = schema version bump.
 - **objectives** — each objective requires `type` and only the fields listed below.
   Any matching objective on a list is sufficient. Defeat takes priority over victory.
-  - `defeat_target` requires `target_id`. The named unit must be defeated or have fled.
+  - `defeat_target` requires `target_id`. The named unit must be downed, defeated or have fled.
   - `unit_dies` requires `target_id`. The named unit must die. In Fainted, defeat counts as death for this goal.
   - `defeat_all` takes no additional fields. In `win`, every enemy must be defeated
     or have fled. In `lose`, the same applies to every ally.
@@ -93,6 +93,26 @@ Version 1.1 still loads without `deployment`. In 1.2 the entire object is option
 The default zone spans columns 2–7 and rows 8–9. With more than 12 allies it widens to columns 0–9 on those rows. Keep ordinary ally placement whenever it fits. Otherwise centre each row from the bottom of the rectangle in config order, rounding left. A custom zone never widens automatically.
 
 Start requires exactly one distinct zone tile per ally. Only allied coordinates change. Enemy positions, turn-one resources, the empty log and the summary contract are unchanged. Formation spends no turns. The player sees enemies before starting unless `ambush` is true.
+
+### Fixed class battles in version 1.3
+
+Use `"schema_version": "1.3"` in both the battle file and its index entry. The index fixes the party's `level` (integer 1–40) and requires `party`, a nonempty `stash`, `item_slots` of 2, `enemy_ai` of `scored`, `second_hit` true and `defeat_rule` of `downed`. This version uses the existing deployment and objective rules. An empty loss list still ends in defeat when the whole party is out. Story preparation returns one message and no state for a fixed battle.
+
+Every slot requires a unique `id`, a `roster_ref` from the class roster in `data/test_party.json` and a `faction`. Ally slots supply the initial party selection. Each enemy also requires its own integer `level` from 1 to 40. Enemies may repeat a roster reference. Build each by ID with its own training, equipment and combat state. Number duplicate display names in file order.
+
+| Optional enemy field | Meaning |
+| --- | --- |
+| `name` | Display name in place of the trained class name |
+| `promotion` | Saved promotion key, such as `unit_fighter:knight`. Pure paths accept the bare roster ID or an explicit key such as `unit_monk:juggernaut`. When omitted, take the pure path from level 10. |
+| `weapon` | Weapon ID available on that path |
+| `steps` | Stat choices keyed by `"13"` and `"22"`, using the same defaults as Prepare |
+| `beast` | Beastmaster companion ID |
+
+The promotion determines focus. Validate level, eligibility, equipment, steps and beast against the lineup rules. Reject `disposition`, `behavior`, `stat_mods` and unknown fields. Versions 1.1 and 1.2 retain their original unit formats.
+
+### Retired battles
+
+An index entry with `"retired": true` has no picker link or generated page. Its standalone address shows “Battle not found”. Keep the file and its index entry available to `loadBattle` for rules tests and existing story references. Remove retired files when the last old battle has been converted.
 
 ### Facing and routes
 
@@ -128,7 +148,7 @@ The engine itself must **never** receive an unvalidated config.
 ### Actions and defeat rules
 
 The battle index can set `defeat_rule` on the
-battle's rules object. The Rearguard and The Proving Ground use `downed`. The Proving Ground starts with two Smelling Salts. Each revives an adjacent ally at half its effective maximum HP. Recovery, Stealth and raised shields end on falling and stay cleared after revival. Omission selects `fainted`.
+battle's rules object. The Rearguard, The Proving Ground and Slay the Brute use `downed`. The Proving Ground starts with two Smelling Salts. Each revives an adjacent ally at half its effective maximum HP. Recovery, Stealth and raised shields end on falling and stay cleared after revival. Omission selects `fainted`.
 
 | Rule | At zero HP | When `unit_dies` fires |
 |---|---|---|
@@ -169,11 +189,11 @@ from a down and show the count retained on revival.
 
 ### Standalone lineup
 
-A standalone entry in `data/battles/index.json` may include `"party": { "max": 4 }`. Its only field is an integer from 1 to 12. This enables Prepare with one to `max` picks from `data/test_party.json` (1.0), whose `units` array lists twelve distinct, known roster IDs in order. The Proving Ground is the only entry with this option. Story lineups are independent.
+A standalone entry in `data/battles/index.json` may include `"party": { "max": 4 }`. Its only field is an integer from 1 to 12. This enables Prepare with one to `max` picks from `data/test_party.json` (1.0), whose `units` array lists twelve distinct, known roster IDs in order. The Proving Ground and Slay the Brute both use this option. Story lineups are independent.
 
-The battle file supplies both default lineups. A standalone battle with a party uses one level for both sides, chosen from 1, 5, 10, 20, 30 and 40. Place the selection in party order, compute opening Speed from the effective stats and keep the objectives, bag, deployment and rules. A retry keeps the lineup, level and focus choices.
+The battle file supplies both default lineups. The Proving Ground uses one level for both sides, chosen from 1, 5, 10, 20, 30 and 40. Place the selection in party order, compute opening Speed from the effective stats and keep the objectives, bag, deployment and rules. A retry keeps the lineup, level and focus choices.
 
-At Start battle the browser stores `lineup` (chosen roster IDs), `level`, `focus`, `promotions`, `weapons` and `enemy` under `legendsmith:lineup:<battle-id>`. Read this preference only in the browser. Validate each field independently. Invalid picks restore the default allies. A missing level or a value outside the six choices restores level 1. Older arrays of roster IDs still load at level 1.
+In The Proving Ground, at Start battle the browser stores `lineup` (chosen roster IDs), `level`, `focus`, `promotions`, `weapons` and `enemy` under `legendsmith:lineup:<battle-id>`. Read this preference only in the browser. Validate each field independently. Invalid picks restore the default allies. A missing level or a value outside the six choices restores level 1. Older arrays of roster IDs still load at level 1.
 
 `focus` maps each party roster ID, including unchosen units, to a list of one or two distinct stats. Missing or invalid choices restore only that unit’s default. Older entries keep their valid lineup and level and start with the roster defaults. Story saves and battle files are unchanged.
 
@@ -299,7 +319,7 @@ restores spent items. A move that leaves a usable item keeps the action availabl
 
 ### Carried items
 
-The index remains an array. Existing unversioned entries keep the bag format. The Proving Ground uses entry version `"schema_version": "1.1"` with a required party, `"item_slots": 2` and a nonempty `stash` of unique registered stacks using the bag count limits. A stash and a bag are mutually exclusive.
+The index remains an array. Existing unversioned entries keep the bag format. The Proving Ground uses entry version `"schema_version": "1.2"` with a required party, `"item_slots": 2` and a nonempty `stash` of unique registered stacks using the bag count limits. A stash and a bag are mutually exclusive.
 
 Each ally has a pair of `slots` containing item IDs or null. Enemies have none. On use clear only the first matching slot. Each retry uses the original selection. The summary totals the carried items used and left, excluding unassigned supplies.
 
@@ -369,11 +389,11 @@ automatically expands what the story layer can request.
 
 Count each roster name separately on each side in battle config order. Only duplicates on that side get numbers starting at 1. When a base name occurs on both sides, prefix the enemy’s display name with “Enemy ” before any numbering. Keep those names throughout the battle, including the log and summary. Unit IDs stay unchanged.
 
-The default lineup in The Proving Ground has Scout and Enemy Scout, with no numbers. In a standalone battle with a `party` entry, prefix every enemy even if its class is absent from the lineup. The Monk is always Enemy Monk. Bandit Ambush still has Bandit 1 and Bandit 2. The six classes use two-letter board labels with a lower-case suffix for variants, followed by any number, as specified in `docs/ui/BATTLE_SCREEN.md`.
+The default lineup in The Proving Ground has Scout and Enemy Scout, with no numbers. In The Proving Ground, prefix every enemy even if its class is absent from the lineup. The Monk is always Enemy Monk. Bandit Ambush still has Bandit 1 and Bandit 2. The six classes use two-letter board labels with a lower-case suffix for variants, followed by any number, as specified in `docs/ui/BATTLE_SCREEN.md`.
 
 ### Stats and damage
 
-Every battle unit carries a runtime `level`, a whole number from 1 to 40. Reject any other level. All story battles and standalone battles without a party use level 1. The setup config, roster files and summary require no level field.
+Every battle unit carries a runtime `level`, a whole number from 1 to 40. Reject any other level. All story battles and standalone battles without a party use level 1. Only version 1.3 requires levels in battle setup. Roster files and summaries still omit them.
 
 Roster 1.15 allows an optional `focus` list of one or two distinct stats drawn from `hp`, `attack`, `magic`, `defense`, `resistance` and `speed`. The twelve Proving Ground units have defaults. Each side can override them independently on Prepare. Apply the chosen focus for all levels.
 

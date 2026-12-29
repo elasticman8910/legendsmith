@@ -20,7 +20,7 @@ test.each([
   ["bandit-ambush", 6.50, 4.00],
   ["hold-the-pass", 5.33, 4.67],
   ["protect-the-villager", 4.00, 3.50],
-  ["slay-the-brute", 6.67, 3.50],
+  ["slay-the-brute", 11.75, 10.20],
   ["the-rearguard", 5.33, 4.33],
   ["the-burning-ford", 5.25, 4.33],
   ["the-ember-circle", 5.25, 4.40],

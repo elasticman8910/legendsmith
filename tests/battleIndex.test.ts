@@ -1,11 +1,12 @@
+import { prepareBattle } from "../src/translate/prepareBattle";
+import { resolveBattle } from "../src/engine/core/resolution";
 import { readdirSync } from "node:fs";
 import { expect, test } from "vitest";
 import { battleIndexSchema, loadBattle, loadBattleIndex } from "../src/translate/battleIndex";
 import { loadRegistries } from "../src/translate/registries";
-import { createBattleState, endPhase, selectUnit } from "../src/engine/core/battleState";
+import { createBattleState, endPhase } from "../src/engine/core/battleState";
 import { GRID, placeUnits } from "../src/engine/core/placeUnits";
 import { nextEnemyAction } from "../src/engine/core/enemy";
-import { attackUnit } from "../src/engine/core/combat";
 
 const index = loadBattleIndex();
 
@@ -71,13 +72,13 @@ test("Hold the Pass ends in defeat without player actions", () => {
   expect(idlePass().outcome).toBe("defeat");
 });
 
-test.each(["grunt_1", "grunt_2", "grunt_3"])("Slay the Brute lets %s flee below half HP", id => {
-  const state = setup("slay-the-brute");
-  const grunt = state.units.find(unit => unit.id === id)!;
-  const hero = state.units.find(unit => unit.id === "hero")!;
-  Object.assign(hero, { column: grunt.column, row: grunt.row + 1 });
-  grunt.hp = grunt.maxHp / 2;
-  const result = attackUnit(selectUnit(state, hero.id), id);
+test.each(["bandit_1", "bandit_2", "bandit_3", "bandit_4"])("Slay the Brute lets %s flee below a quarter HP", id => {
+  const state = prepareBattle("slay-the-brute")!.initialState!;
+  const bandit = state.units.find(unit => unit.id === id)!;
+  bandit.hp = bandit.maxHp / 4;
+  expect(resolveBattle(state).log).toEqual([]);
+  bandit.hp--;
+  const result = resolveBattle(state);
   expect(result.log.at(-1)).toMatchObject({ type: "fled", unitId: id });
   expect(result.units.find(unit => unit.id === id)).toMatchObject({ fled: true, defeated: false });
 });

@@ -64,10 +64,11 @@ test("the index accepts only a whole max from 1 through 12", () => {
   }
 });
 
-test("only standalone Proving Ground opens Prepare and the default four recreate the starting state", async () => {
+test("visible party battles open Prepare and the default four recreate the starting state", async () => {
   for (const entry of loadBattleIndex()) {
     const page = await BattlePage({ params: Promise.resolve({ id: entry.id }) });
-    expect(page.type).toBe(entry.id === id ? StandalonePrepare : FormationScreen);
+    if (entry.retired) expect(renderToStaticMarkup(page)).toContain("Battle not found");
+    else expect(page.type).toBe(entry.party ? StandalonePrepare : FormationScreen);
   }
   expect(prepareBattle(id, "story")?.party).toBeUndefined();
   expect(battle.party).toEqual({ max: 4 });

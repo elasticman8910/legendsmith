@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Icon } from "../../components/BattleIcon";
-import { loadBattleIndex } from "../../src/translate/battleIndex";
+import { playableBattles } from "../../src/translate/battleIndex";
 
 export default function BattlePicker() {
   return (
@@ -10,7 +10,7 @@ export default function BattlePicker() {
         <h1>Battles</h1>
       </header>
       <nav aria-label="Choose a battle">
-        {loadBattleIndex().map(battle => (
+        {playableBattles().map(battle => (
           <Link className="panel" key={battle.id} href={`/battle/${battle.id}`}>
             <strong>{battle.title}</strong>
             <span>{battle.description}</span>

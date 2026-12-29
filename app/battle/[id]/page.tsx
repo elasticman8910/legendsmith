@@ -2,16 +2,16 @@ import Link from "next/link";
 import StandalonePrepare from "../../../components/StandalonePrepare";
 import FormationScreen from "../../../components/FormationScreen";
 import { screenBattle } from "../../../components/screenBattle";
-import { loadBattleIndex } from "../../../src/translate/battleIndex";
+import { playableBattles } from "../../../src/translate/battleIndex";
 import { prepareBattle } from "../../../src/translate/prepareBattle";
 
 export function generateStaticParams() {
-  return loadBattleIndex().map(({ id }) => ({ id }));
+  return playableBattles().map(({ id }) => ({ id }));
 }
 
 export default async function BattlePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const battle = prepareBattle(id);
+  const battle = playableBattles().some(entry => entry.id === id) && prepareBattle(id);
   if (!battle) {
     return (
       <main className="picker">

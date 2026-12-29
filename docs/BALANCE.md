@@ -484,7 +484,13 @@ Not yet built: levels, XP, training points and growth, promotion classes, Backst
 
 Related files: `docs/ui/reference/battle-classes-mockup.html` and `docs/ui/reference/battle-facing-mockup.html` (both approved).
 
-The eight older battles still run on the old stat lines and are untouched. They are to be rebuilt in one go once the new numbers have been played.
+Seven battles retain their original stat lines. The Rearguard, The Burning Ford and The Night Riders have retired from the Battles list.
+
+### Slay the Brute
+
+Bring up to four level 10 units. The default party is Fighter, Guard, Scout and Mage. The stash matches The Proving Ground with two Smelling Salts and four Healing Tonics. The Brute is a level 13 Juggernaut with its first stat step. Two Bandit Slayers, a Bandit Archmage and a Bandit Priest are level 10. Each bandit flees below 25% HP. The Brute stays and downing him wins immediately. Losing requires the whole party to fall.
+
+An idle default party takes its first damage on turn 2 and loses on turn 4 at seeds 1, 2, 3 and 22. At seed 6 the default four on pure paths win on turn 8 after two bandits flee.
 
 ## Decisions made while building (19 to 20 December)
 

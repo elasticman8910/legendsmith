@@ -1,6 +1,6 @@
 # Prepare and unit sheet
 
-Use tabs A and B of `reference/party-progression-mockup.html`. The lettered tabs are only for the preview. Only standalone battles with a party offer a level setting.
+Use tabs A and B of `reference/party-progression-mockup.html`. The lettered tabs are only for the preview. Only The Proving Ground offers a level setting.
 
 ## Story battles
 
@@ -14,6 +14,16 @@ Begin battle opens Prepare inside the story visit. The header shows the battle t
 ## Standalone battles
 
 Only entries with `party` open Prepare. The rest open formation directly. In The Proving Ground, Battles returns to the list. Show the battle title, Prepare, the usual goals and the remaining stash.
+
+### Fixed battles
+
+At level 10 or higher, a new lineup starts every unit, including reserves, on its pure class. Saved choices take precedence, including promotions the player removed.
+
+Slay the Brute shows Level 10 as plain text below the goals. Each enemy row shows its badge, name and individual level. Tap the row for a read-only sheet with stats, weapon and skills. Prepare returns to the list. The level picker, Change enemy, Shuffle and Default five are absent.
+
+Change party opens the usual party picker with focus, promotion, weapon, tree, beast and item slots. Start battle saves those choices under the battle's own lineup key. The battle file always supplies the enemy lineup and the index fixes the party level, even when an older save contains different choices. Formation, opening Speed, Try again and the summary work as in The Proving Ground.
+
+### The Proving Ground
 
 Under the goals in The battle, show “Level” and six buttons in one row, 1, 5, 10, 20, 30 and 40. Use the gold selected style on exactly one choice, initially 1. Each button is at least 44px wide and tall, including at 320px. The chosen level applies to both sides.
 

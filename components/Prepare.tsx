@@ -1,6 +1,6 @@
 "use client";
 
-import { EnemySkillCaption } from "./UnitDetails";
+import { UnitDetails, EnemySkillCaption } from "./UnitDetails";
 import { BeastChoice, type BeastEditor } from "./BeastChoice";
 import { ClassTree, type TreeEditor } from "./ClassTree";
 import { earned } from "../src/translate/classTree";
@@ -13,7 +13,7 @@ import { FocusPicker, growthLabel, statNames, type FocusEditor } from "./FocusPi
 import { equippedMove } from "../src/translate/weapons";
 import { skillDescription } from "../src/engine/core/area";
 import { PromotionPanel, WeaponPanel, type PromotionChoice } from "./PromotionPanel";
-import { loadout, promotionWeapon, promotionFor, selectedPromotion } from "../src/translate/promotions";
+import { loadout, promotionWeapon, promotionFor, promotionsFor, selectedPromotion } from "../src/translate/promotions";
 import { LabPanels, type EnemyControls } from "./LabPanels";
 import { levelChoices } from "../src/translate/standaloneParty";
 import type { BattleInstruction, SavedStory, Story } from "../src/story/schema";
@@ -131,6 +131,18 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
   const [picker, setPicker] = useState<"ally" | "enemy" | null>(null);
   const [sheet, setSheet] = useState<Row | null>(null);
   const state = screen.initialState!;
+  const [inspected, inspect] = useState<BattleUnit | null>(null);
+  if (inspected) {
+    const promotion = promotionsFor(inspected.rosterRef).find(p => p.letters === inspected.promotedLetters);
+    return <main className="prepare">
+      <header>
+        <button onClick={() => inspect(null)}><Icon name="back" />Prepare</button>
+        <h1>Enemy</h1>
+        <div className="turn">{promotion?.name ?? classes.get(inspected.rosterRef)?.name}</div>
+      </header>
+      <section className="unit-info"><UnitDetails unit={inspected} state={state} inspecting /></section>
+    </main>;
+  }
   const enemy = picker === "enemy" ? levelChoice?.enemy : undefined;
   const side = enemy ?? levelChoice;
   if (enemy) {
@@ -221,14 +233,16 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
         <span>Lose: {(screen.goalText?.lose ?? goals(state, "lose")) || "all allies are out"}</span>
       </div>
       {!levelChoice && <p>{screen.ambushId ? "You cannot see the enemy." : "Facing: " + facing(state)}</p>}
-      {levelChoice && <div className="level-choice" role="group" aria-label="Level">
+      {state.fixedLevel ? <h2>Level {state.fixedLevel}</h2> : levelChoice && <div className="level-choice" role="group" aria-label="Level">
         <h2>Level</h2>
         {levelChoices.map(n => <button key={n} aria-pressed={n === levelChoice.level}
           onClick={() => levelChoice.setLevel(n)}>{n}</button>)}
       </div>}
     </section>
     {levelChoice ? <LabPanels chosen={chosen} max={max} promotions={levelChoice.promotions}
-      enemy={levelChoice.enemy} open={open} /> : list}
+      enemy={levelChoice.enemy} open={open}
+      fixed={state.fixedLevel ? state.units.filter(u => u.faction === "enemy") : undefined}
+      inspect={u => { inspect(u); window.scrollTo(0, 0); }} /> : list}
     {levelChoice?.supplies ? <Stash left={levelChoice.supplies.left} /> : <section>
       <h2>Party bag</h2>
       <div className="supplies"><Icon name="items" />{bag.map(i => itemsById.get(i.id)!.name + " x" + i.count).join(", ") || "Empty"}</div>
