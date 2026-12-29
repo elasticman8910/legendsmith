@@ -229,10 +229,10 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
 
   return (
     <main className="battle" onClickCapture={event => {
-      if ((event.target as Element).closest(".direction-pad")) return;
+      if ((event.target as Element).closest(".direction-pad, .board-controls")) return;
       if ((event.target as Element).closest("button")) playback?.skip();
     }} onClick={event => {
-      if ((event.target as Element).closest(".direction-pad")) return;
+      if ((event.target as Element).closest(".direction-pad, .board-controls")) return;
       if ((event.target as Element).closest("button")) previousTap.current = null;
       if (!aiming && !sheet && !(event.target as Element).closest(".grid, button")) setFocus(null);
     }}>

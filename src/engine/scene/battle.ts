@@ -1,3 +1,4 @@
+import { subjects, type BoardCamera } from "./camera";
 import { dropSquares } from "../core/riding";
 import { drawLeash } from "./creatureArt";
 import { summonOptions } from "../core/summon";
@@ -74,7 +75,18 @@ function shot(ctx: Context, from: Tile, to: Tile, color: string, dashed = false)
 }
 
 class BattleScene extends Phaser.Scene {
-  diamond?: Diamond;
+  controller?: BoardCamera;
+  cursor?: Tile;
+  private route: Tile[] | null = null;
+  get diamond(): Diamond | undefined { return this.controller?.view; }
+
+  refreshView(cursor = this.cursor) {
+    if (cursor && (cursor.row !== this.cursor?.row || cursor.column !== this.cursor?.column)) {
+      this.controller?.follow([cursor]);
+    }
+    this.cursor = cursor;
+    this.renderBoard();
+  }
   private overlay?: Phaser.GameObjects.Container;
   private board?: Phaser.Textures.CanvasTexture;
   private notches?: Phaser.GameObjects.Graphics;
@@ -99,11 +111,13 @@ class BattleScene extends Phaser.Scene {
   }
 
   update(time: number) {
+    const moving = this.controller?.tick();
     if (this.motion?.playing) {
       this.motion.view.tick(time);
       this.renderBoard();
       return;
     }
+    if (moving) this.renderBoard();
     if (!this.pulse || !this.state?.selectedUnitId) return;
     this.pulse.setAlpha(!this.motion?.scale ? 1 : .84 + .16 * Math.sin(time / 250));
   }
@@ -111,6 +125,14 @@ class BattleScene extends Phaser.Scene {
   syncState(state: BattleState | null, focus: UnitFocus, route: Tile[] | null = null, danger = this.danger, dragged: Tile[] | null = null) {
     if (this.board && state) {
       const scale = motionScale(this.mode, this.reducedMotion.matches);
+      if (this.controller) {
+        this.controller.scale = scale;
+        if (this.state) {
+          const targets = subjects(this.state, state, focus?.id !== this.focus?.id ? focus?.id : null);
+          if (focus?.kind === "area" && focus.centre && focus !== this.focus) targets.push(focus.centre);
+          this.controller.follow(targets);
+        }
+      }
       if (!this.motion) {
         this.motion = new MotionBoard(this, state, scale, () => this.renderBoard());
         this.ready?.(this.motion);
@@ -123,10 +145,11 @@ class BattleScene extends Phaser.Scene {
     this.danger = danger;
     this.state = state;
     this.focus = focus;
-    this.renderBoard(route);
+    this.route = route;
+    this.renderBoard();
   }
 
-  private renderBoard(route: Tile[] | null = null) {
+  private renderBoard(route = this.route) {
     if (!this.board || !this.pulse || !this.notches || !this.motion) return;
     const matrix = this.diamond && ground(this.diamond);
     this.overlay?.setPosition(matrix?.e ?? 0, matrix?.f ?? 0).setScale(1, matrix ? .5 : 1);
@@ -148,6 +171,14 @@ class BattleScene extends Phaser.Scene {
     grass(ctx);
     if (!state) return;
 
+    if (this.cursor && this.diamond) {
+      const { x,y } = squareToScreen(this.cursor);
+      this.pulse.lineStyle(9, 0xffffff);
+      for (const i of [1, -1]) for (const j of [1, -1]) {
+        const a = x + (i === 1 ? 6 : 114), b = y + (j === 1 ? 6 : 114);
+        this.pulse.beginPath().moveTo(a + i*34, b).lineTo(a,b).lineTo(a,b + j*34).strokePath();
+      }
+    }
     const selected = state.units.find(unit => unit.id === state.selectedUnitId);
     const skill = focus?.kind === "skill" || focus?.kind === "item";
     const spell = focus?.kind === "area" && selected?.skills.find(s => s.id === focus.actionId);

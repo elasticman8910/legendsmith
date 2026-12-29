@@ -103,3 +103,26 @@ export function upright(ctx: CanvasRenderingContext2D, tile: Tile, view: Diamond
 export function diamondOf(scene: object) {
   return (scene as { diamond?: Diamond }).diamond;
 }
+
+export const centre = { x: width / 2, y: height / 2 };
+
+export function wholeWidth(frameHeight: number) {
+  return .98 * Math.min(width / GRID.columns, 2 * frameHeight / GRID.rows);
+}
+
+// Keep the viewport centre on the board, even at a corner at maximum zoom.
+export function limitSlide(view: Diamond): Point {
+  const here = unproject(centre, view);
+  const point = project({
+    column: Math.max(-.5, Math.min(GRID.columns - .5, here.column)),
+    row: Math.max(-.5, Math.min(GRID.rows - .5, here.row)),
+  }, view);
+  return { x: view.pan.x + centre.x - point.x, y: view.pan.y + centre.y - point.y };
+}
+
+export function pin(view: Diamond, tile: Tile, to: Point) {
+  const from = project(tile, view);
+  view.pan.x += to.x - from.x;
+  view.pan.y += to.y - from.y;
+  view.pan = limitSlide(view);
+}

@@ -1,0 +1,21 @@
+.grid-frame:has(.board-controls) .grid { touch-action: none; user-select: none; }
+.board-controls {
+  position: absolute;
+  inset: auto 5px 5px auto;
+  display: flex;
+  gap: 5px;
+}
+.board-controls button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #191d2af7;
+  box-shadow: 0 2px 6px #0006;
+  color: #fff;
+  padding: 10px;
+  touch-action: manipulation;
+}
+.board-controls svg { display: block; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.board-controls button:last-child { color: var(--gold-hi); }
+.board-controls button:active { background: var(--panel-hi); border-color: var(--gold); }
