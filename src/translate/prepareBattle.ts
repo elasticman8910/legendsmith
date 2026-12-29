@@ -16,8 +16,8 @@ export function prepareBattle(id: string, mode?: "standalone" | "story", size?: 
     return { title, initialState: null, messages: [`${title} is not ready for stories yet.`] };
   }
 
-  if (result.config.schema_version === "1.4" && battle.party && battle.level && battle.stash && battle.defeat_rule !== "death") {
-    const scaled: ScaledBattle = { config: result.config, stash: mode === "story" ? lineup?.stash ?? [] : battle.stash, defeat_rule: battle.defeat_rule ?? "fainted" };
+  if (result.config.schema_version === "1.4" && battle.party && battle.level && battle.stash) {
+    const scaled: ScaledBattle = { config: result.config, stash: mode === "story" ? lineup?.stash ?? [] : battle.stash };
     const party = { max: size ?? battle.party.max };
     const base = scaledBattle(scaled, level ?? battle.level, party.max);
     const initialState = base && lineup ? fieldMembers(base, lineup) : base;
@@ -29,7 +29,7 @@ export function prepareBattle(id: string, mode?: "standalone" | "story", size?: 
     return { title, initialState: null, messages: [placement.error, ...result.warnings] };
   }
   const initialState = createBattleState(result.config, placement.positions, loadRegistries().roster, {
-    enemy_ai: battle.enemy_ai, defeat_rule: battle.defeat_rule, second_hit: mode !== "story" && battle.second_hit,
+    enemy_ai: battle.enemy_ai, defeat_rule: battle.defeat_rule ?? "downed", second_hit: mode !== "story" && battle.second_hit,
   }, battle.bag);
   const messages = result.warnings.length
     ? [`Battle config OK: ${initialState.units.length} units`, ...result.warnings] : [];

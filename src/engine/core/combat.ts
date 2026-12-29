@@ -143,12 +143,22 @@ export function attackUnitById(state: BattleState, attackerId: string, aimedId: 
   return spendAction(next, attackerId, preview.hit);
 }
 
+// Keep the counted log shape stable for existing replays.
+export function fallEvent(before: BattleUnit, after: BattleUnit) {
+  if (after.downed && after.downCount === undefined) return { downed: true as const };
+  return before.downCount !== after.downCount ? { downCount: after.downCount } : {};
+}
+
 export function damagedUnit(state: BattleState, hit: BattleUnit, hp: number): BattleUnit {
   if (!hp) hit = onFoot(normalForm(hit));
-  const fall = !hit.creature && hp === 0 && state.rules.defeat_rule === "downed";
+  const rule = state.rules.defeat_rule;
+  const fall = !hit.creature && hp === 0 && (rule === "downed" || rule === "easy");
+  if (fall && rule === "easy" && hit.faction === "ally") {
+    return { ...hit, hp, fallTurn: state.turn, downCount: undefined, downed: true, defeated: false };
+  }
   const downCount = fall ? hit.downCount! - 1 : hit.downCount;
   const downed = fall && downCount! > 0;
-  return { ...hit, hp, downCount, downed, defeated: hp === 0 && !downed };
+  return { ...hit, hp, downCount, downed, ...(downed && { fallTurn: state.turn }), defeated: hp === 0 && !downed };
 }
 
 // Consume only a shield that answered this impact. Resolve retaliation before checking goals.
@@ -267,15 +277,14 @@ function applyHit(state: BattleState, attackerId: string, aimedId: string,
   if (push && !push.blocked) {
     updated = pushedUnit(state, updated, push.tile);
   }
-  const { defeated, downCount } = updated;
-  const fall = downCount !== hit.downCount;
+  const { defeated } = updated;
   const event: AttackEvent = {
     type: "attack", turn: state.turn, attackerId, targetId: hit.id,
     ...(aimedId === hit.id ? {} : { aimedId }),
     ...(skill && { skill: skill.name }),
     ...(skill?.push && { pushed: !!push && !push.blocked }),
     ...(preview.secondDamage && { secondDamage: preview.secondDamage }),
-    ...(fall && { downCount }),
+    ...fallEvent(hit, updated),
     ...extras(preview), damage, targetHpAfter, defeated,
   };
   const units = state.units.map(unit => unit.id !== hit.id ? unit : updated);

@@ -6,26 +6,21 @@ import { isInBattle, type BattleState, type BattleUnit } from "../engine/core/ba
 import { loadRegistries } from "./registries";
 
 const { vocab } = loadRegistries();
-const fate = z.enum(["alive", "alive_critical", "dead", "fled", "captured"]);
 const keyEvent = z.strictObject({
   tag: z.enum(vocab.event_tags),
   unit_id: z.string().min(1),
   detail: z.string().min(1),
 });
 
-const shared = {
+export const battleSummarySchema = z.strictObject({
+  schema_version: z.literal("1.3"),
   outcome: z.enum(["victory", "defeat"]),
   turns: z.int().positive(),
   key_events: z.array(keyEvent).max(6),
-};
-export const battleSummarySchema = z.discriminatedUnion("schema_version", [
-  z.strictObject({ ...shared, schema_version: z.literal("1.0"), unit_fates: z.record(z.string().min(1), fate) }),
-  z.strictObject({ ...shared, schema_version: z.literal("1.1"),
-    unit_fates: z.record(z.string().min(1), z.enum(["standing", "saved", "dead", "fled"])) }),
-  z.strictObject({ ...shared, schema_version: z.literal("1.2"),
-    items_used: bagSchema, items_left: bagSchema,
-    unit_fates: z.record(z.string().min(1), z.union([fate, z.enum(["standing", "saved"])])) }),
-]).refine(summary => summary.key_events.every(event =>
+  unit_fates: z.record(z.string().min(1), z.enum(["standing", "down", "dead", "fled"])),
+  items_used: bagSchema,
+  items_left: bagSchema,
+}).refine(summary => summary.key_events.every(event =>
   Object.hasOwn(summary.unit_fates, event.unit_id)
 ), "Each event must refer to a unit with a fate");
 
@@ -38,12 +33,11 @@ type Candidate = {
   event: z.infer<typeof keyEvent>;
 };
 
-function unitFate(unit: BattleUnit, legacy: boolean) {
-  if (unit.saved) return "saved";
+function unitFate(unit: BattleUnit) {
+  if (unit.saved || unit.downed) return "down";
   if (unit.defeated) return "dead";
   if (unit.fled) return "fled";
-  if (!legacy) return "standing";
-  return unit.hp <= unit.maxHp / 4 ? "alive_critical" : "alive";
+  return "standing";
 }
 
 function percentage(hp: number, unit: BattleUnit) {
@@ -57,7 +51,7 @@ function failedObjective(state: BattleState) {
     if (objective.type === "unit_dies" && state.rules.defeat_rule !== "fainted" &&
         state.keyDeathId !== objective.target_id) continue;
     const unit = state.units.find(unit => unit.id === objective.target_id);
-    if (unit && (unit.defeated || (objective.type === "defeat_target" && unit.fled))) {
+    if (unit && (unit.defeated || (objective.type === "defeat_target" && !isInBattle(unit)))) {
       return unit;
     }
   }
@@ -78,6 +72,7 @@ function keyEvents(state: BattleState) {
       downCount: hit.defeated ? undefined : hit.downCount,
     }));
   });
+  const falls = new Map<string, Candidate>();
   eventsForSummary.forEach((entry, index) => {
     if (entry.type === "outcome") return;
     const { turn } = entry;
@@ -91,7 +86,7 @@ function keyEvents(state: BattleState) {
     if (entry.type === "died") {
       const unit = units.get(entry.unitId)!;
       if (unit.companion) return;
-      if (state.rules.defeat_rule === "downed") {
+      if (state.rules.defeat_rule === "downed" || state.rules.defeat_rule === "easy") {
         const detail = `died on turn ${turn}`;
         candidates.push(unit === failed
           ? { priority: 0, turn, index, event: { tag: "objective_failed", unit_id: unit.id, detail: `${unit.name} ${detail}` } }
@@ -99,9 +94,16 @@ function keyEvents(state: BattleState) {
       }
       return;
     }
-    if (entry.type !== "attack" || entry.downCount !== undefined) return;
+    if (entry.type !== "attack") return;
     const unit = units.get(entry.targetId)!;
     if (unit.creature || unit.companion) return;
+    if (entry.downed || entry.downCount !== undefined) {
+      if (unit.faction === "ally" && unitFate(unit) === "down") {
+        const detail = `went down to ${objectName(units.get(entry.attackerId)!.name)} on turn ${turn}`;
+        falls.set(unit.id, { priority: 1, turn, index, event: { tag: "unit_downed", unit_id: unit.id, detail } });
+      }
+      return;
+    }
     if (entry.defeated) {
       const attacker = units.get(entry.attackerId)!;
       const cause = `by ${objectName(attacker.name)} on turn ${turn}`;
@@ -125,6 +127,17 @@ function keyEvents(state: BattleState) {
     }
   });
 
+  for (const unit of units.values()) {
+    if (unit.creature || unit.companion || unit.faction !== "ally" || unitFate(unit) !== "down") continue;
+    // Indirect HP costs and bleeding can also put a unit down without an attack.
+    const fall = falls.get(unit.id);
+    const turn = unit.fallTurn ?? fall?.turn ?? state.turn;
+    const detail = fall?.turn === turn ? fall.event.detail : `went down on turn ${turn}`;
+    candidates.push({ priority: unit === failed ? 0 : 1, index: fall?.index ?? state.log.length, turn,
+      event: unit === failed
+        ? { tag: "objective_failed", unit_id: unit.id, detail: unit.name + " " + detail }
+        : { tag: "unit_downed", unit_id: unit.id, detail } });
+  }
   for (const [id, { hp, turn, index }] of lowest) {
     const detail = `survived at ${percentage(hp, units.get(id)!)}% HP, turn ${turn}`;
     candidates.push({ priority: 2, turn, index, event: { tag: "near_death", unit_id: id, detail } });
@@ -149,7 +162,6 @@ export function summarizeBattle(state: BattleState): SummaryResult {
     participants.every(unit => Object.hasOwn(summary.unit_fates, unit.id)),
     "Every battle unit must have a fate",
   );
-  const legacy = state.rules.defeat_rule === "fainted";
   const used: Bag = [];
   for (const event of state.log) {
     if (event.type !== "item") continue;
@@ -158,15 +170,12 @@ export function summarizeBattle(state: BattleState): SummaryResult {
     else used.push({ id: event.itemId, count: 1 });
   }
   const left = state.stash ? counts(state.units.flatMap(u => u.slots ?? [])) : state.bag;
-  const inventory = left.length || used.length
-    ? { schema_version: "1.2", items_used: used, items_left: left }
-    : { schema_version: legacy ? "1.0" : "1.1" };
   const result = schema.safeParse({
-    ...inventory,
+    schema_version: "1.3", items_used: used, items_left: left,
     outcome: state.outcome,
     turns: state.turn,
     key_events: keyEvents(state),
-    unit_fates: Object.fromEntries(participants.map(unit => [unit.id, unitFate(unit, legacy)])),
+    unit_fates: Object.fromEntries(participants.map(unit => [unit.id, unitFate(unit)])),
   });
   if (!result.success) return { ok: false, error: result.error.message };
   return { ok: true, summary: result.data };

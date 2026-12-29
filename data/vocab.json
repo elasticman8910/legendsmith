@@ -9,7 +9,7 @@
   "environment_tags": ["narrow", "high_fall_risk", "low_visibility"],
   "expressions": ["neutral", "happy", "sad", "angry", "afraid", "surprised"],
   "event_tags": [
-    "critical_hit", "near_death", "fled", "unit_killed",
+    "critical_hit", "near_death", "fled", "unit_killed", "unit_downed",
     "environment_kill", "objective_failed", "clutch_save", "flawless"
   ]
 }
