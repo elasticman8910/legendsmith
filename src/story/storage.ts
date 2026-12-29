@@ -220,3 +220,19 @@ export function removePlaytestBattle() {
     // Keep restart and clear available when storage is blocked.
   }
 }
+
+export function readView() {
+  try {
+    return localStorage.getItem("legendsmith:view") === "diamonds" ? "diamonds" : "top";
+  } catch {
+    return "top";
+  }
+}
+
+export function saveView(view: ReturnType<typeof readView>) {
+  try {
+    localStorage.setItem("legendsmith:view", view);
+  } catch {
+    // A blocked preference store doesn't prevent switching mid-battle.
+  }
+}

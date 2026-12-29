@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { ActionSheet, SkillPanel, DispelPanel, DownPanel, GameOver, keyDeath } from "./BattleSkills";
 import { BattleActions, remainingActions } from "./BattleActions";
 import { previewDispel, previewItem, previewSkill } from "../src/engine/core/skills";
-import { BattleMenu, useBattleSettings } from "./BattleBack";
+import { BattleMenu, useBoardView, useBattleSettings } from "./BattleBack";
 import { Cursor, DirectionPad, useCursor } from "./DirectionPad";
 import { Badge, Icon } from "./BattleIcon";
 import { goals } from "./battleGoals";
@@ -54,6 +54,8 @@ type Props = {
 
 export default function BattlePlay({ title, initialState, messages, storyHref, resultActions, retry }: Props) {
   const settings = useBattleSettings();
+  const view = useBoardView();
+  const [turn, setTurn] = useState(0);
   const previousTap = useRef<TargetTap | null>(null);
   const beforeApproach = useRef<BattleState | null>(null);
   const [state, setState] = useState(initialState);
@@ -228,7 +230,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   }
 
   return (
-    <main className="battle" onClickCapture={event => {
+    <main className={view.diamonds ? "battle diamonds" : "battle"} onClickCapture={event => {
       if ((event.target as Element).closest(".direction-pad, .board-controls")) return;
       if ((event.target as Element).closest("button")) playback?.skip();
     }} onClick={event => {
@@ -237,7 +239,10 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
       if (!aiming && !sheet && !(event.target as Element).closest(".grid, button")) setFocus(null);
     }}>
       <header>
-        <BattleMenu settings={settings} storyHref={storyHref} outcome={state?.outcome} pause={setPaused} />
+        <BattleMenu view={{ ...view, choose(next) {
+          if ((next === "diamonds") !== view.diamonds) setTurn(0);
+          view.choose(next);
+        } }} settings={settings} storyHref={storyHref} outcome={state?.outcome} pause={setPaused} />
         <h1>{title}</h1>
         {state && <ReachButton {...settings.reach} />}
         {state && (
@@ -250,10 +255,11 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
       </header>
       <div className="battle-stage">
         <div className="grid-frame">
-          <BattleGrid reach={showReach(settings.reach.enabled, state, aiming && !direction)} state={state} focus={focus} ready={ready}
+          <BattleGrid diamonds={view.diamonds} cursor={cursor} onTurn={delta => setTurn(t => t + delta)}
+            reach={showReach(settings.reach.enabled, state, aiming && !direction)} state={state} focus={focus} ready={ready}
             motion={settings.motion} skipPress={skipPress} onTile={onTile}
             onDrag={warning || paused || finished || aiming || sheet || focus?.kind === "wait" ? undefined : onDrag} />
-          {cursor && <Cursor tile={cursor} />}
+          {cursor && !view.diamonds && <Cursor tile={cursor} />}
           {gameOver && <GameOver unit={dead} storyHref={storyHref} retry={retry} />}
           {finished && (
             <section className="turn-prompt" aria-label="End of turn">
@@ -269,7 +275,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
             </section>
           )}
         </div>
-        {cursor && <DirectionPad cursor={cursor} point={point} paused={paused}
+        {cursor && <DirectionPad turn={turn} diamonds={view.diamonds} cursor={cursor} point={point} paused={paused}
           select={time => {
             if (!skipPress(cursor, time)) onTile(cursor.column, cursor.row, time);
           }} />}

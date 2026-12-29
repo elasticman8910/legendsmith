@@ -19,3 +19,96 @@
 .board-controls svg { display: block; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .board-controls button:last-child { color: var(--gold-hi); }
 .board-controls button:active { background: var(--panel-hi); border-color: var(--gold); }
+
+/* Keep Motion first in the keyboard loop. */
+.display-options { display: flex; flex-direction: column; }
+.view-choice { order: -1; }
+.view-choice button { min-width: 81px; }
+.battle.diamonds {
+  --board: min(100vw - 16px, 100svh - 250px, 480px);
+  --frame: var(--board);
+  height: 100dvh;
+  padding-bottom: 4px;
+  overflow: hidden;
+}
+.diamonds header { flex: none; }
+.diamonds .battle-stage { flex: none; grid-template-columns: minmax(0, 1fr); }
+.diamonds .grid-frame {
+  width: var(--board);
+  height: var(--frame);
+  border-radius: 5px;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px #0c0d12, 0 0 0 3px var(--gold-lo), 0 10px 26px #0009;
+}
+.diamonds .grid { top: 50%; transform: translateY(-50%); box-shadow: none; }
+.diamonds > .turn-panel,
+.diamonds .battle-stage > .turn-panel {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+.diamonds .battle-stage > .turn-panel {
+  max-height: calc(100svh - var(--frame) - 124px);
+  grid-auto-rows: max-content;
+}
+.diamonds.formation .battle-stage > .turn-panel { max-height: calc(100svh - var(--frame) - 76px); }
+.diamonds .battle-stage .turn-panel > :is(.unit-info, .attack-preview) {
+  max-height: calc(100svh - var(--frame) - 180px);
+  overflow: auto;
+  align-items: safe center;
+}
+.diamonds .unit-info { min-height: 60px; }
+.diamonds .unit-info > * { min-width: 0; }
+.diamonds:has(.direction-pad) { --frame: calc(var(--board) * .76); }
+.diamonds .direction-pad {
+  position: absolute;
+  top: calc(var(--frame) + 16px);
+  left: 0;
+  width: 128px;
+  height: 128px;
+}
+.diamonds .direction-pad button {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  transform: rotate(45deg);
+}
+.diamonds .direction-pad button:nth-child(1) { left: 9px; top: 9px; }
+.diamonds .direction-pad button:nth-child(2) { right: 9px; top: 9px; }
+.diamonds .direction-pad button:nth-child(3) { left: 9px; bottom: 9px; }
+.diamonds .direction-pad button:nth-child(4) { right: 9px; bottom: 9px; }
+.diamonds .direction-pad button:last-child {
+  left: 42px;
+  top: 42px;
+  border-color: var(--gold);
+  color: var(--gold-hi);
+  font-size: 12px;
+}
+.diamonds .direction-pad span { display: block; transform: rotate(-45deg); }
+.diamonds .direction-pad + .turn-panel > :first-child {
+  margin-left: 135px;
+  min-height: 130px;
+  overflow-wrap: anywhere;
+}
+.diamonds .direction-pad + .turn-panel .unit-heading { white-space: normal; flex-wrap: wrap; }
+.diamonds .direction-pad + .turn-panel .unit-info:has(.unit-details) { padding-inline: 6px; }
+.diamonds .direction-pad + .turn-panel .unit-info:has(.unit-details) > :first-child { display: none; }
+.diamonds .battle-stage .turn-panel > .unit-info:has(.unit-details) {
+  max-height: calc(100svh - var(--frame) - 164px);
+}
+.diamonds .battle-stage > .turn-panel:has(.unit-details) { max-height: calc(100svh - var(--frame) - 108px); }
+.diamonds .direction-pad + .turn-panel > .unit-info { align-self: center; }
+@media (max-height: 620px) {
+  .diamonds > .turn-panel .event {
+    margin: 0;
+    padding: 4px 7px;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  .diamonds > .turn-panel .event h3 { display: inline; margin-right: 6px; letter-spacing: .05em; }
+  .diamonds > .turn-panel .event .mini { display: none; }
+}
