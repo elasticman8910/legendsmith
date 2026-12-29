@@ -35,9 +35,9 @@ const entry = z.union([
     tuned: z.strictObject({ min: partySize, max: partySize }).refine(range => range.min <= range.max),
     enemy_ai: z.literal("scored"),
     second_hit: z.literal(true),
-    defeat_rule: z.enum(["downed", "fainted"]),
   }),
-]);
+]).refine(entry => entry.retired || entry.defeat_rule === undefined,
+  "Only retired battles may set defeat_rule.");
 
 export const battleIndexSchema = z.array(entry).min(1)
   .refine(entries => new Set(entries.map(item => item.id)).size === entries.length,

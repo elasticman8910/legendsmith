@@ -9,6 +9,7 @@ export function goals(state: BattleState, side: "win" | "lose", hideEnemies = fa
     }
     const target = state.units.find(unit => unit.id === goal.target_id)!;
     const name = hideEnemies && target.faction === "enemy" ? "the leader" : label(target.name);
+    if (side === "lose" && goal.type === "defeat_target" && target.guest) return `the ${name} goes down`;
     if (name === "You") {
       if (goal.type === "unit_dies") return state.rules.defeat_rule === "fainted" ? "you are defeated" : "you die";
       return side === "win" ? "defeat you" : "you are defeated or flee";

@@ -1,11 +1,10 @@
 import type { BattleSummary } from "../translate/battleSummary";
 import type { BattleInstruction, SavedStory, Story } from "./schema";
-import { defaultLineup, survivors, unitId } from "./party";
-import { continueStory, pendingBattle } from "./reader";
+import { defaultLineup, unitId } from "./party";
+import { casualties, continueStory, pendingBattle } from "./reader";
 
 type Outcome = BattleSummary["outcome"];
 type Field = {
-  rules: { defeat_rule: "fainted" | "downed" | "death" };
   units: readonly { id: string; name: string; faction: string }[];
 };
 
@@ -26,25 +25,26 @@ export function skipLineup(story: Story, save: SavedStory, battle: BattleInstruc
   });
 }
 
-export function canSkip(save: SavedStory, battle: BattleInstruction, fallen: string[]) {
-  return !save.party.length || survivors(save.party, battle, fallen).some(m => m.protagonist);
+export function canSkip(save: SavedStory, outcome: Outcome, dead: string[]) {
+  if (save.mode === "easy") return !dead.length;
+  return outcome === "victory" && !save.party.some(m => m.protagonist && dead.includes(m.character));
 }
 
 export function skipBattle(story: Story, save: SavedStory, outcome: Outcome, turns: number,
-  fallen: string[], now: string) {
+  down: string[], now: string, dead: string[] = []) {
   const battle = pendingBattle(story, save);
-  if (!battle || !canSkip(save, battle, fallen)) return save;
+  if (!battle || !canSkip(save, outcome, dead)) return save;
   const fighters = skipLineup(story, save, battle);
   const unit_fates = Object.fromEntries(fighters.map(({ id, character }) =>
-    [id, fallen.includes(character) ? "dead" : "standing"] as const));
+    [id, dead.includes(character) ? "dead" : down.includes(character) ? "down" : "standing"] as const));
   return continueStory(story, save, { outcome, turns: limitTurns(turns), unit_fates }, now);
 }
 
-export function skippedResult(save: SavedStory, battle: BattleInstruction, title: string, field: Field) {
-  const { scene_id, outcome, turns, lineup, fallen } = save.battles.at(-1)!;
+export function skippedResult(save: SavedStory, battle: BattleInstruction, title: string) {
+  const { scene_id, outcome, turns, lineup, down, dead } = save.battles.at(-1)!;
   return {
-    skipped: true, scene: scene_id, battle: battle.battle, title, defeat_rule: field.rules.defeat_rule,
-    outcome, turns, lineup: lineup.length ? lineup : Object.values(battle.cast ?? {}), fallen,
+    skipped: true, scene: scene_id, battle: battle.battle, title, mode: save.mode,
+    outcome, turns, lineup: lineup.length ? lineup : Object.values(battle.cast ?? {}), down, dead,
   };
 }
 
@@ -52,10 +52,7 @@ export function battleResult(save: SavedStory, battle: BattleInstruction, title:
   chosen: string[] | null, summary: BattleSummary) {
   const { outcome, turns, unit_fates } = summary;
   const lineup = chosen ?? Object.values(battle.cast ?? {});
-  // Fallen characters follow saved party order even when required members fought first.
-  const fallen = chosen
-    ? save.party.filter(m => chosen.includes(m.character) && unit_fates[unitId(m)] === "dead").map(m => m.character)
-    : Object.entries(battle.cast ?? {}).filter(([id]) => unit_fates[id] === "dead").map(([, c]) => c);
+  const { down, dead } = casualties(save, battle, lineup, unit_fates);
   const visible = new Map(field.units.map(unit => [unit.id, unit]));
   const units = Object.entries(unit_fates).map(([id, fate]) => {
     const unit = visible.get(id);
@@ -66,10 +63,10 @@ export function battleResult(save: SavedStory, battle: BattleInstruction, title:
     return unit ? { tag, unit_id, name: unit.name, detail } : { tag, unit_id, detail };
   });
   return {
-    scene: save.scene_id, battle: battle.battle, title, defeat_rule: field.rules.defeat_rule,
-    outcome, turns, lineup, fallen, units, key_events,
-    items_used: summary.schema_version === "1.2" ? summary.items_used : [],
-    items_left: summary.schema_version === "1.2" ? summary.items_left : [],
+    scene: save.scene_id, battle: battle.battle, title, mode: save.mode,
+    outcome, turns, lineup, down, dead, units, key_events,
+    items_used: summary.items_used,
+    items_left: summary.items_left,
   };
 }
 

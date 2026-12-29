@@ -87,7 +87,7 @@ test("battle exits include conditional branches once and prepare a playable scre
   const after = continueStory(checked, save, { outcome: "victory", turns: 3, unit_fates: { char_mira: "dead" } }, now);
   expect(JSON.parse(turnText(checked, after, ["lost", "safe"]).split("\n").slice(1).join("\n")).arrived_by)
     .toEqual({ type: "battle", scene: "shore", battle: "hold-the-pass", outcome: "victory",
-      turns: 3, fallen: ["char_mira"], lineup: ["char_player", "char_mira"] });
+      turns: 3, down: [], dead: ["char_mira"], lineup: ["char_player", "char_mira"] });
 });
 
 test("the check explains bad lines and battle ids and enforces the byte limit", async () => {
@@ -128,7 +128,7 @@ test("choice turns include only locked writing, with the exact envelope", () => 
     { chapter: 2, title: "Draft", text: "Hide", finished: false, locked: false },
   ] };
   expect(turnText(story, save, openEnds)).toBe("LEGENDSMITH TURN v1\n" + JSON.stringify({
-    waiting_for: "tower", arrived_by: { type: "choice", scene: "boat", choice_id: "row", text: "Row to the tower." },
+    mode: "standard", waiting_for: "tower", arrived_by: { type: "choice", scene: "boat", choice_id: "row", text: "Row to the tower." },
     chapter: "Chapter 1",
     party: [{ character: "char_player", name: "You", unit: "unit_hero_swordsman", protagonist: true }],
     bag: [], pins: [], player_notes: [{ chapter: 1, title: "Mine", text: "Ring again" }],

@@ -112,7 +112,7 @@ test("survival wins only at the end of enemy turn 3 and preserves its number", (
   expect(result.log.at(-1)).toEqual({ type: "outcome", outcome: "victory", turn: 3 });
   expect(endPhase(result)).toBe(result);
   expect(summarizeBattle(result)).toMatchObject({
-    ok: true, summary: { turns: 3, schema_version: "1.0", outcome: "victory" },
+    ok: true, summary: { turns: 3, schema_version: "1.3", outcome: "victory" },
   });
   expect(endPhase({ ...state, turn: 4 })).toMatchObject({ turn: 4, outcome: "victory" });
 });

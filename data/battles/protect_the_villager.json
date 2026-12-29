@@ -20,6 +20,6 @@
     {"id": "bandit_archer", "roster_ref": "unit_scout", "faction": "enemy", "name": "Bandit Archer", "level_offset": -1, "joins_at": 5, "promotion": "unit_scout:ranger", "weapon": "bow"},
     {"id": "bandit_shieldman", "roster_ref": "unit_guard", "faction": "enemy", "name": "Bandit Shieldman", "level_offset": -1, "joins_at": 6}
   ],
-  "objectives": {"win": [{"type": "defeat_all"}], "lose": [{"type": "unit_dies", "target_id": "villager"}]},
+  "objectives": {"win": [{"type": "defeat_all"}], "lose": [{"type": "defeat_target", "target_id": "villager"}]},
   "exit_triggers": []
 }

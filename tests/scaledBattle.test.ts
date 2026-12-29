@@ -43,7 +43,7 @@ for (const [id, level, joins, offsets] of battles) {
       expect(s.exit_triggers.every(t => enemies.some(u => u.id === t.target_id))).toBe(true);
       const actual = startBattle(s,openFormation(s,battle.deployment),battle.deployment)!;
       expect(actual.units.length).toBe(s.units.length);
-      expect(actual.rules).toMatchObject({ enemy_ai:"scored", second_hit:true, defeat_rule:level === 5 ? "fainted" : "downed" });
+      expect(actual.rules).toMatchObject({ enemy_ai:"scored", second_hit:true, defeat_rule:"downed" });
     }
   });
 }

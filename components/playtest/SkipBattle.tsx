@@ -19,9 +19,12 @@ function SkipSheet({ close }: { close: () => void }) {
   const { story, progress, battle, update } = useStory();
   const instruction = pendingBattle(story, progress)!;
   const [won, setWon] = useState(true);
-  const [fallen, setFallen] = useState<string[]>([]);
+  const [fates, setFates] = useState<Record<string, string>>({});
+  const standard = progress.mode !== "easy";
+  const down = Object.keys(fates).filter(id => fates[id] === "Down");
+  const dead = Object.keys(fates).filter(id => fates[id] === "Died");
   const [turns, setTurns] = useState(5);
-  const allowed = canSkip(progress, instruction, fallen);
+  const allowed = canSkip(progress, won ? "victory" : "defeat", dead);
 
   useEffect(() => {
     dialog.current?.showModal();
@@ -29,9 +32,9 @@ function SkipSheet({ close }: { close: () => void }) {
 
   function proceed() {
     if (!allowed || !battle?.initialState) return;
-    const next = skipBattle(story, progress, won ? "victory" : "defeat", turns, fallen, new Date().toISOString());
+    const next = skipBattle(story, progress, won ? "victory" : "defeat", turns, down, new Date().toISOString(), dead);
     if (next.battles.length === progress.battles.length) return;
-    writePlaytestBattle(next, skippedResult(next, instruction, battle.title, battle.initialState));
+    writePlaytestBattle(next, skippedResult(next, instruction, battle.title));
     close();
     update(next);
   }
@@ -42,18 +45,21 @@ function SkipSheet({ close }: { close: () => void }) {
       <strong>Outcome</strong>
       <div className="test-row">
         <button className="test-control" aria-pressed={won} onClick={() => setWon(true)}>Won</button>
-        <button className="test-control" aria-pressed={!won} onClick={() => setWon(false)}>Lost</button>
+        <button className="test-control" disabled={standard} aria-pressed={!won} onClick={() => setWon(false)}>Lost</button>
       </div>
-      <strong>Who fell</strong>
+      {standard && <small>A loss in Standard is game over.</small>}
+      <strong>At the end of the fight</strong>
       <div className="skip-members">
-        {skipLineup(story, progress, instruction).map(({ character, name }) => (
-          <label className="test-control" key={character}>
-            <input type="checkbox" checked={fallen.includes(character)}
-              onChange={e => setFallen(e.target.checked ? [...fallen, character] : fallen.filter(id => id !== character))} />
-            {name}
-          </label>
+        {skipLineup(story, progress, instruction).map(({ id, character, name }) => (
+          <div className="skip-member" key={character} role="group" aria-label={name}>
+            <span>{name}</span>
+            {["Standing", "Down", "Died"].map(fate => fate === "Died" && (!standard || id === "hero") ? null :
+              <button key={fate} className="test-control" aria-pressed={(fates[character] ?? "Standing") === fate}
+                onClick={() => setFates({ ...fates, [character]: fate })}>{fate}</button>)}
+          </div>
         ))}
       </div>
+      <small>“Died” only in Standard, and never for you.</small>
       <div className="skip-turns">
         <strong>Turns</strong>
         <button className="test-control" aria-label="Fewer turns" disabled={turns === 1}
@@ -62,7 +68,6 @@ function SkipSheet({ close }: { close: () => void }) {
         <button className="test-control" aria-label="More turns" disabled={turns === 99}
           onClick={() => setTurns(limitTurns(turns + 1))}>+</button>
       </div>
-      {!allowed && <div role="alert">The protagonist cannot die in this battle.</div>}
       <div className="test-row">
         <button className="test-control" onClick={close}>Cancel</button>
         <button className="test-control" disabled={!allowed} onClick={proceed}>Continue story</button>

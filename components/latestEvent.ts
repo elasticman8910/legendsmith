@@ -59,6 +59,11 @@ function eventText(state: Pick<BattleState, "log"> & { units: { id: string; name
     const hits = entry.type === "attack" ? [entry] : entry.hits;
     const who = name(entry.type === "attack" ? entry.attackerId : entry.casterId);
     if (entry.type === "attack" && entry.skill === "Judgment Strike") return judgmentText(entry);
+    const down = hits.filter(h => h.downed).map(h => name(h.targetId));
+    if (down.length) {
+      const action = entry.skill ? who + " used " + entry.skill : who + (entry.type === "attack" && entry.secondDamage ? " hit twice" : " hit");
+      return action + " · " + down.join(", ") + (down.length > 1 || down[0] === "You" ? " go down" : " goes down");
+    }
     const held = hits.filter(h => h.holdFast).map(h => name(h.targetId));
     if (hits.some(h => h.burnHeld)) held.push(who);
     if (held.length) {

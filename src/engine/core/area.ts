@@ -21,7 +21,7 @@ import { isInBattle, type BattleState, type BattleUnit, type CastEvent, type Til
 import { pathPlan, ray, type PathPlan } from "./spellstrike";
 import { splitHits } from "./lifelink";
 import { extras, hitResult, type Impact } from "./impact";
-import { damagedUnit, struckUnit, afterImpacts, distance, spendAction } from "./combat";
+import { fallEvent, damagedUnit, struckUnit, afterImpacts, distance, spendAction } from "./combat";
 import { GRID } from "./placeUnits";
 
 export type Area = NonNullable<Skill["area"]>;
@@ -205,7 +205,7 @@ export function resolveArea(state: BattleState, user: BattleUnit, skill: Skill, 
       const next = affectedUnit(state, impact, casterId);
       updates.set(hit.id, next);
       return { ...extras(impact), targetId: hit.id, damage, targetHpAfter, defeated: next.defeated,
-        ...(hit.downCount !== next.downCount && { downCount: next.downCount }) };
+        ...fallEvent(hit, next) };
     }),
   };
   if (skill.effect.type === "prayer" || skill.effect.type === "challenge") {
@@ -265,7 +265,7 @@ function charge(state: BattleState, user: BattleUnit, plan: PathPlan, updates: M
   updates.set(target.id, next);
   event.hits.push({ ...extras(sword), sword: true, targetId: target.id, damage: sword.damage,
     targetHpAfter: next.hp, defeated: next.defeated,
-    ...(target.downCount !== next.downCount && { downCount: next.downCount }) });
+    ...fallEvent(target, next) });
   if (sword.shared) fire.shared = { ...sword.shared, damage: fire.shared?.damage ?? 0, second: sword.shared.damage };
   if (sword.sharedBack) fire.sharedBack = sword.sharedBack;
   // A shield left up after the Fire can answer the sword from its landing square.

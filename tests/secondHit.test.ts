@@ -132,7 +132,7 @@ test("a fall on hit one stops the attack, a fall on hit two gives one summary ki
   const second = attackUnit(s, target.id);
   expect(second.log[0]).toMatchObject({ damage: 10, secondDamage: 5, defeated: true, targetHpAfter: 0 });
   const result = summarizeBattle(second);
-  expect(result).toMatchObject({ ok: true, summary: { schema_version: "1.0", outcome: "victory" } });
+  expect(result).toMatchObject({ ok: true, summary: { schema_version: "1.3", outcome: "victory" } });
   if (result.ok) expect(result.summary.key_events.map(e => e.tag)).toEqual(["unit_killed"]);
 });
 

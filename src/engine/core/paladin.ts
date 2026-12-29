@@ -48,7 +48,7 @@ export function devotion(state: BattleState, user: BattleUnit): BattleState {
     const ally = state.units.find(u => onBoard(u) && u.faction === user.faction && distance(tile, u) === 0);
     if (!ally) continue;
     if (ally.downed) {
-      if (!fallen || ally.downCount! < fallen.downCount!) fallen = ally;
+      if (!fallen || (ally.downCount ?? Infinity) < (fallen.downCount ?? Infinity)) fallen = ally;
     } else if (ally.hp < ally.maxHp) {
       const diff = patient ? ally.hp * patient.maxHp - patient.hp * ally.maxHp : 0;
       if (!patient || diff < 0 || (!diff && ally.hp < patient.hp)) patient = ally;
@@ -85,7 +85,7 @@ export function resolveVigils(state: BattleState): BattleState {
     if (!ally.downed) continue; // Another vigil already revived this ally.
     const hp = restored(ally, devotionPercent(paladin)!);
     const units = state.units.map(u => u === ally
-      ? { ...revive(u,hp), downCount: Math.min(3, u.downCount! + 1) }
+      ? { ...revive(u,hp), downCount: u.downCount === undefined ? undefined : Math.min(3, u.downCount + 1) }
       : u.id === paladin.id ? credit(u, hp) : u);
     state = { ...state, units, log: [...state.log, {
       type: "revive", skill: devotionSkill(paladin)!.name, turn: state.turn, unitId: paladin.id, targetId: ally.id, hpAfter: hp,

@@ -216,7 +216,7 @@ function SkillDetails({ state, user, actionId, item, preview }: SkillPanelProps)
   const after = result.units.find(unit => unit.id === hit.id)!;
   let consequence = "";
   if (after.fled) consequence = " · flees";
-  if (after.downed) consequence = ` · down count ${after.downCount}`;
+  if (after.downed) consequence = after.downCount === undefined ? " · goes down" : ` · down count ${after.downCount}`;
   if (after.defeated) consequence = state.rules.defeat_rule === "fainted" ? " · defeated" : " · dead";
   if (after.defeated && hit.downCount === 1) consequence = " · dies immediately";
   if ("silence" in skill && skill.silence && !("warded" in preview && preview.warded) && !("blockedStatus" in preview && preview.blockedStatus === "Silence")) {
@@ -250,7 +250,7 @@ function SkillDetails({ state, user, actionId, item, preview }: SkillPanelProps)
       {"guard" in skill && skill.guard && <div>Shield raised toward the target</div>}
       {result.outcome ? <div>{result.outcome === "victory" ? "Victory" : "Defeat"}</div> :
         <>
-          {skill.effect.type === "revive" && <div>Keeps down count {hit.downCount} of 3. Can act this turn.</div>}
+          {skill.effect.type === "revive" && <div>{hit.downCount !== undefined && `Keeps down count ${hit.downCount} of 3. `}Can act this turn.</div>}
           {"cooldown" in skill ? <div>{!skill.reckless && cooldownText(skill.cooldown)}</div>
             : user.slots ? <div>Used up after this</div> : <div>{result.bag.find(i => i.id === actionId)?.count ?? 0} left after use.</div>}
         </>}
@@ -259,16 +259,16 @@ function SkillDetails({ state, user, actionId, item, preview }: SkillPanelProps)
 }
 
 export function DownPanel({ unit, state }: { unit: BattleUnit; state: BattleState }) {
-  const count = unit.downCount!;
+  const count = unit.downCount;
   const phasePassed = unit.faction === state.firstMover && state.phase !== state.firstMover;
-  const deadline = state.turn + count - 1 + Number(phasePassed);
+  const deadline = state.turn + (count ?? 0) - 1 + Number(phasePassed);
   return (
     <div className="attack-preview fallen" aria-live="polite">
-      <strong>{label(unit.name)} · Down · {count} {count === 1 ? "turn" : "turns"} left</strong>
+      <strong>{label(unit.name)} · Down{count !== undefined && ` · ${count} ${count === 1 ? "turn" : "turns"} left`}</strong>
       {state.units.some(u => u.vigil === unit.id) && <div className="magic-note">Vigil · revives next turn</div>}
       <div>Facing {unit.facing}</div>
       <CarriedItems unit={unit} />
-      {unit.faction === "ally"
+      {count === undefined ? "Can be revived" : unit.faction === "ally"
         ? `Dies when your turn ${deadline} ends unless revived or you win first.`
         : `Dies when the enemy's turn ${deadline} ends.`}
     </div>
@@ -280,12 +280,12 @@ export function keyDeath(state: BattleState) {
 }
 
 export function GameOver({ unit, storyHref, retry }: {
-  unit: BattleUnit; storyHref?: string; retry: () => void;
+  unit?: BattleUnit; storyHref?: string; retry: () => void;
 }) {
   return <section className="game-over">
     <div className="panel">
       <h2>Game over</h2>
-      <p>{deathText(label(unit.name), !!storyHref)}</p>
+      <p>{unit ? deathText(label(unit.name), !!storyHref) : "The fight is lost."}</p>
       <div className="actions">
         <button className="primary" onClick={retry}>Try again</button>
         <Link href={storyHref ?? "/battle"} replace={!!storyHref}>{storyHref ? "Back to before the battle" : "Battles"}</Link>

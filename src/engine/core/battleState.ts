@@ -100,6 +100,7 @@ export type BattleUnit = {
   // An entry blocks this phase. Its value counts additional unavailable own turns.
   cooldowns: Record<string, number>;
   downed: boolean;
+  fallTurn?: number;
   downCount?: number;
   saved: boolean;
   hp: number;
@@ -115,6 +116,7 @@ export type BattleUnit = {
 };
 
 export type ImpactExtras = {
+  downed?: true;
   focus?: string;
   bleedHits?: number;
   strikes?: number[];
@@ -210,7 +212,7 @@ type BattleEvent =
 export type BattleRules = {
   readonly enemy_ai?: "priority" | "scored";
   readonly second_hit: boolean;
-  readonly defeat_rule: "fainted" | "downed" | "death";
+  readonly defeat_rule: "easy" | "fainted" | "downed" | "death";
   readonly unit_commitment: boolean;
   readonly line_of_sight: boolean;
   readonly friendly_fire: boolean;
@@ -412,7 +414,7 @@ export function endPhase(state: BattleState): BattleState {
     state = state.phase === "enemy" ? finishEngagement(state) : { ...state, enemyPhaseStart: state.log.length };
   }
   state = endStatuses(state);
-  if (state.rules.defeat_rule === "downed") {
+  if (state.rules.defeat_rule === "downed" || state.rules.defeat_rule === "easy") {
     state = checkVigils(tickDowned(state));
     if (state.outcome) return state;
   }

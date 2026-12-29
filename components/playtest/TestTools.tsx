@@ -99,11 +99,19 @@ export default function TestTools({ state, update }: { state: State; update: (st
     return true;
   }
 
+  async function changeMode(mode: "standard" | "easy") {
+    if (!checked) return;
+    const now = new Date().toISOString();
+    const next = saved ? { ...saved, mode, updated_at: now } : startStory(checked.story, now, mode);
+    await saveStory(next);
+    setSaved(next);
+  }
+
   async function jump() {
     const id = scene.current?.value;
     if (!checked || !id) return;
     if (!confirm(`Jump to ${id}? This replaces your current place and notes. Copy your save first if you want it back.`)) return;
-    const save = jumpToScene(checked.story, id, new Date().toISOString());
+    const save = jumpToScene(checked.story, id, new Date().toISOString(), saved?.mode);
     if (!save) setNotice({ kind: "error", text: `No playable route reaches ${id}.` });
     else if (await replaceSave(save)) setNotice({ kind: "jump", text: `Jumped to ${id}.` });
     else setNotice({ kind: "error", text: "Cannot save your place in this browser." });
@@ -117,7 +125,7 @@ export default function TestTools({ state, update }: { state: State; update: (st
 
   async function restart() {
     if (!checked || !confirm("Start over and erase your saved progress and all your notes?")) return;
-    if (!await replaceSave(startStory(checked.story, new Date().toISOString()))) {
+    if (!await replaceSave(startStory(checked.story, new Date().toISOString(), saved?.mode))) {
       setErrors(["Cannot save your place in this browser."]);
       return;
     }
@@ -169,6 +177,17 @@ export default function TestTools({ state, update }: { state: State; update: (st
           <button className="primary" disabled={!checked || busy}
             onClick={() => router.push("/story/playtest")}>Play from where I was</button>
         </div>
+        <section className="test-panel">
+          <h2>Mode</h2>
+          <div className="test-row">
+            {(["easy", "standard"] as const).map(mode => (
+              <button key={mode} className="test-control" disabled={!checked || busy}
+                aria-pressed={mode === (saved?.mode === "easy" ? "easy" : "standard")}
+                onClick={() => changeMode(mode)}>{mode === "easy" ? "Easy" : "Standard"}</button>
+            ))}
+          </div>
+          <p>Real players cannot change the mode mid-story. This switch is for testing only and takes effect at the next fight.</p>
+        </section>
         <section className="test-panel">
           <h2><label htmlFor="jump-scene">Jump to a scene</label></h2>
           <select className="test-control" id="jump-scene" ref={scene} disabled={!checked || busy}>

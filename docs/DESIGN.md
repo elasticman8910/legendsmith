@@ -18,13 +18,13 @@ The storyteller never decides who wins a fight. The battle engine never writes s
 ## Story layer
 In progress (Phase 4). A story is a set of scenes. Each scene has a place and a list of lines, and ends in choices, a jump to another scene, or an ending. Every spoken line records its speaker and an expression from a fixed list, so that pictures can be added later without changing the story. The first stories are written by hand; the AI storyteller will later write scenes in the same shape. The storyteller runs only before and after battles, and all AI calls go through server routes, never from the browser. Progress is saved as one document per story through a single saving module, which starts in the browser and will move to a database with email sign-in.
 
-The handwritten story stays on Fainted. Story battles record who fell and how many turns they took. A story can branch on who fell.
+The player chooses Easy or Standard once before beginning a story. Standard is selected initially. Earlier saves resume in Easy. Each battle records the turns and separates allies still down from those who died. A story can branch on either result.
 
 ### Party and Prepare
 
 A story starts with an ordered party of up to twelve characters. Recruit and leave instructions run once on scene entry. The protagonist cannot leave. Before a story battle, choose a lineup on Prepare and set each member’s training, class, equipment and items. The story chooses the size limit and can override the battle level. The protagonist and any required members still present must come. Guests join outside the limit. The lineup and guests determine placement and the team’s average Speed.
 
-An ambush hides the enemies and opening order through Prepare and formation. Trying again keeps the lineup. Returning to Battle ahead allows another choice. Continue story records the participants and removes permanent deaths. Fainted and saved members stay in the party. Standalone battles open directly in formation unless their index entry offers a party.
+An ambush hides the enemies and opening order through Prepare and formation. Trying again keeps the lineup. Returning to Battle ahead allows another choice. Continue story records the participants and removes permanent deaths. Members still down at the end stay in the party. Standalone battles open directly in formation unless their index entry offers a party.
 
 ## Battle engine
 Built and playable. All rules are pure code in src/engine/core/.
@@ -57,7 +57,7 @@ Guard and HP Guard can end their turn with Raise Shield. Pick a facing to halve 
 
 Allies can use one skill in place of an attack. The original allies have Field Dressing to revive an adjacent ally at 25% of maximum HP. There is no separate limit on revives. A revived ally keeps its down count and cooldowns and gets a fresh move and action in the current phase. The Knight has Shield Bash, the Archer has Aimed Shot and the Hero has Second Wind. A skill’s cooldown counts how many of the user’s own turns it is unavailable after the turn of use. A skill used on turn one with cooldown zero is ready next turn. With cooldown one it is ready on turn three, and with cooldown two on turn four.
 
-The protagonist falling in Fainted only loses the battle if a lose goal applies or the party has nobody left. A Fainted loss follows the usual story branch. In Downed or Death, a key character dying under a `unit_dies` lose goal means game over. Try again restarts the fight. Back to before the battle returns to Battle ahead without recording an outcome. Standalone battles offer Battles instead.
+In Easy the whole party recovers even after defeat. Try again, continue on the defeat branch or go back before the battle. In Standard a fielded protagonist dying ends the fight. Any loss with the protagonist fielded gives Game over. Retry or go back with no result recorded. Practice has no game over.
 
 ### Area skills
 
@@ -73,7 +73,7 @@ The Rearguard starts with two Healing Draughts and one Smelling Salts. The Pass 
 Rules that can differ from game to game live in one rules object, separate from the battle config. Defaults:
 
 - second_hit defaults to off. Scaled encounters and The Proving Ground enable it. The six new classes and the second hit apply only where this rule is on.
-- defeat_rule defaults to Fainted, where defeated units leave immediately. Death kills immediately. In Downed each unit starts with a count of three for the whole battle. It spends one immediately on falling and one whenever its own side finishes a phase with it still down. At zero it dies immediately. The count never refills during a battle. Downed units count for defeat goals immediately, but only death triggers a death goal. If nobody stands on a side, all its downed units die. Victory saves allies still down.
+- At zero HP, units go down on their tile and can be revived. Standard units and enemies in both modes start with three counts. Spend one immediately on falling and one at the end of each own phase still down. At zero the unit dies. Ordinary revivals do not refill the count. Easy allies, including guests and party beasts, have no count and never die. They stay down until revived or the fight ends. Down counts for defeat goals immediately. Only death triggers a death goal. Protect the Villager is lost when the Villager goes down.
 - action_order: "free". Each unit may move once and attack, use a skill or use an item once per turn, in either order. The other value, "move_then_attack", ends the unit's turn when it spends its action.
 - line_of_sight: on. A ranged attack hits the first visible unit standing in the straight line between attacker and target. Melee attacks are never blocked.
 - friendly_fire: on. A unit may aim at its own side, and a blocked shot can hit its own side. When off, own-side units cannot be aimed at and shots that would hit them are not offered.
@@ -85,11 +85,11 @@ Players will be able to change these settings later. New rules that could differ
 
 Bandit Ambush, Hold the Pass, Protect the Villager, The Ember Circle and Slay the Brute use a selected party size and level. The size sets both a party limit and the enemy reinforcements. Taking fewer members leaves those enemies in place. Each enemy trains for its path, levels with the party plus a fixed offset and promotes when eligible. The Villager joins under player control outside the limit. If every party member falls, a surviving guest cannot save the battle.
 
-Practice uses scored enemies and Speed second hits. No Hero loss rule applies. Stories use these same scaled battles. A permanent protagonist death ends the story under Downed or Death.
+Practice uses scored enemies and Speed second hits. No Hero loss rule applies. Stories use these same scaled battles.
 
 ### The Proving Ground
 
-This standalone battle opens Prepare. Both sides use Downed. The party starts with two Smelling Salts. Revival leaves Recovery, Stealth and raised shields cleared. Choose one to four of twelve units, with no required members. Fighter, Guard, Scout and Mage are selected by default. Acolyte, Monk and one variant of each of the six classes are also available. Choose one level for both sides on Prepare from 1, 5, 10, 20, 30 and 40. The browser remembers the lineup, level and the focus of each of the twelve units when the battle starts, separately from story progress. Trying again keeps those choices. Formation uses the average of the displayed Speed values.
+This standalone battle opens Prepare. Choose Easy or Standard on Prepare. The party starts with two Smelling Salts and four Healing Tonics. Revival leaves Recovery, Stealth and raised shields cleared. Choose one to four of twelve units, with no required members. Fighter, Guard, Scout and Mage are selected by default. Acolyte, Monk and one variant of each of the six classes are also available. Choose one level for both sides on Prepare from 1, 5, 10, 20, 30 and 40. The browser remembers the lineup, mode, level and the focus of each of the twelve units when the battle starts, separately from story progress. Trying again keeps those choices. Formation uses the average of the displayed Speed values.
 
 Levels are whole numbers from 1 to 40. A class and its variant start with identical stats at level 1. Every later level adds a share of each stat’s original value. Unfocused stats gain 4/60 (6.7%), a single focus gains 6/60 (10%), and a pair of focused stats each gain 5/60 (8.3%). This applies to HP, Attack, Magic, Defense, Resistance and Speed. Keep the accumulated sixtieths for each stat.
 

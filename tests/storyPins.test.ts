@@ -73,10 +73,10 @@ test("version 1.3 permits a pin on the first narration but 1.2 does not", () => 
 });
 
 test("a 1.2 save keeps its notes and gains empty pin lists", async () => {
-  const { pins, attempted_pins, bag, party, setups, ...old } = start;
+  const { pins, attempted_pins, bag, party, setups, mode, ...old } = start;
   old.notes = old.notes.slice(1);
   vi.stubGlobal("local" + "Storage", { getItem: () => JSON.stringify({ ...old, schema_version: "1.2" }) });
-  expect(await loadStory(story)).toEqual({ ...old, party, setups: [], bag: [], pins: [], attempted_pins: [] });
+  expect(await loadStory(story)).toEqual({ ...old, mode: "easy", party, setups: [], bag: [], pins: [], attempted_pins: [] });
 });
 
 test.each([{ text: "Edited" }, { line_index: 0 }, { chapter: "Different" }, { speaker: null }, { scene_id: "gone" }])(

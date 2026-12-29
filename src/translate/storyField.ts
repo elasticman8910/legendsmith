@@ -1,3 +1,4 @@
+import { applyMode, type Mode } from "./mode";
 import { z } from "zod";
 import { createUnits, openingSide, statsAtLevel, type BattleState } from "../engine/core/battleState";
 import { GRID, placeUnits } from "../engine/core/placeUnits";
@@ -19,7 +20,7 @@ export const setupSchema = z.strictObject({
 });
 export type Setup = z.infer<typeof setupSchema>;
 export type FieldMember = { id: string; unit: string; setup?: Setup; weapon?: string };
-export type FieldParty = { members: FieldMember[]; guests: string[]; stash: Bag };
+export type FieldParty = { mode?: Mode; members: FieldMember[]; guests: string[]; stash: Bag };
 
 const { roster } = loadRegistries();
 export const classes = new Map(roster.units.map(u => [u.id, u]));
@@ -69,7 +70,7 @@ export function handOut(stash: Bag, members: Pick<FieldMember, "id" | "setup">[]
 
 // The server supplies a scaled base. In a hidden formation this same operation
 // runs against the redacted base, without loading a battle file in the browser.
-export function fieldMembers(base: BattleState, { members, guests, stash }: FieldParty): BattleState {
+export function fieldMembers(base: BattleState, { members, guests, stash, mode }: FieldParty): BattleState {
   const level = base.fixedLevel!;
   const choices = members.map(m => memberChoices(m, level));
   const slots = handOut(stash, members);
@@ -88,16 +89,16 @@ export function fieldMembers(base: BattleState, { members, guests, stash }: Fiel
   team.push(...enemies);
   const firstMover = enemies.length ? openingSide(team) : "ally";
   const lose = base.objectives.lose.filter(g => !("target_id" in g) || g.target_id !== "hero");
-  if (base.rules.defeat_rule !== "fainted" && members.some(m => m.id === "hero")) {
+  if (mode !== "easy" && members.some(m => m.id === "hero")) {
     lose.push({ type: "unit_dies", target_id: "hero" });
   }
   const state: BattleState = { ...base, units: team, stash, bag: [], firstMover, phase: firstMover, objectives: { ...base.objectives, lose } };
-  return placeBeasts(state) ?? state;
+  return applyMode(placeBeasts(state) ?? state, mode);
 }
 
 // A story with no named party fields the battle's default slots.
-export function defaultStoryParty(base: BattleState, stash: Bag) {
+export function defaultStoryParty(base: BattleState, stash: Bag, mode?: Mode) {
   const allies = base.units.filter(u => u.faction === "ally" && !u.companion);
   const members = allies.filter(u => !u.guest).map(u => ({ id: u.id, unit: u.rosterRef }));
-  return fieldMembers(base, { members, guests: allies.filter(u => u.guest).map(u => u.id), stash });
+  return fieldMembers(base, { mode, members, guests: allies.filter(u => u.guest).map(u => u.id), stash });
 }

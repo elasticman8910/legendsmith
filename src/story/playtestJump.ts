@@ -14,18 +14,21 @@ function* arrivals(story: Story, entry: SavedStory, now: string) {
   } else if (next.type === "choices") {
     for (const choice of visibleChoices(story, save)) yield choose(story, save, choice.id, now);
   } else {
-    const falls = [[], ...skipLineup(story, save, next).map(member => [member.character])];
+    const members = skipLineup(story, save, next);
     for (const outcome of ["victory", "defeat"] as const) {
-      for (const fallen of falls) {
-        const after = skipBattle(story, save, outcome, 5, fallen, now);
-        if (after !== save) yield after;
+      if (outcome === "defeat" && save.mode !== "easy") break;
+      yield skipBattle(story, save, outcome, 5, [], now);
+      for (const m of members) yield skipBattle(story, save, outcome, 5, [m.character], now);
+      if (save.mode === "easy") continue;
+      for (const m of members) {
+        if (m.id !== "hero") yield skipBattle(story, save, outcome, 5, [], now, [m.character]);
       }
     }
   }
 }
 
-export function jumpToScene(story: Story, target: string, now: string): SavedStory | null {
-  const start = startStory(story, now);
+export function jumpToScene(story: Story, target: string, now: string, mode?: SavedStory["mode"]): SavedStory | null {
+  const start = startStory(story, now, mode);
   if (start.scene_id === target) return fitsStory(story, start) ? start : null;
   const seen = new Set([start.scene_id]);
   const queue = [start];

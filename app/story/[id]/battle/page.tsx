@@ -31,7 +31,7 @@ export default function StoryBattle() {
     return <Prepare story={story} save={progress} screen={battle} battle={instruction} start={(ids, setups) => setSelection({ ids, setups })} />;
   }
   const base = battle.initialState!;
-  const initial = lineup ? fieldParty(story, instruction, base, progress.party, lineup, selection!.setups, progress.bag) : defaultStoryParty(base, progress.bag);
+  const initial = lineup ? fieldParty(story, instruction, base, progress.party, lineup, selection!.setups, progress.bag, progress.mode) : defaultStoryParty(base, progress.bag, progress.mode);
   const result = (summary: BattleSummary) =>
     battleResult(progress, instruction, battle.title, initial, lineup, summary);
 
@@ -55,6 +55,8 @@ export default function StoryBattle() {
           <button className={summary.outcome === "victory" ? "primary" : ""} onClick={() => proceed(summary)}>
             Continue story
           </button>
+          {summary.outcome === "defeat" && progress.mode === "easy" &&
+            <button onClick={() => { setStarted(false); router.replace(reader); }}>Back to before the battle</button>}
           {TEST_TOOLS && <div className="battle-copy">
             <Copy label="Copy battle result" text={battleText(result(summary))} />
             <span className="test-tag">TEST</span>

@@ -1,7 +1,7 @@
 import type { Skill } from "../../translate/skillRegistry";
 import type { BattleState, BattleUnit, CastEvent, Tile } from "./battleState";
 import { revealHidden } from "./beasts";
-import { afterImpacts, dealDamage, pushPlan, pushedUnit, spendAction, struckUnit } from "./combat";
+import { fallEvent, afterImpacts, dealDamage, pushPlan, pushedUnit, spendAction, struckUnit } from "./combat";
 import { conduct } from "./elements";
 import { faceToward, rearTiles } from "./facing";
 import { breakIllusions, chillOnEntry, iceOnRoute, moveLeft } from "./ice";
@@ -127,7 +127,7 @@ export function previewRush(state: BattleState, user: BattleUnit, skill: Skill, 
     hits: hits.map(h => {
       const next = current.units.find(u => u.id === h.hit.id)!;
       return { ...extras(h), targetId: h.hit.id, damage: h.damage, targetHpAfter: h.targetHpAfter,
-        defeated: next.defeated, ...(h.hit.downCount !== next.downCount && { downCount: next.downCount }) };
+        defeated: next.defeated, ...fallEvent(h.hit, next) };
     }),
   };
   const units = current.units.map(u => u.id === user.id ? runner : u);

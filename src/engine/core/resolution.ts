@@ -14,7 +14,7 @@ function settleDowned(state: BattleState, tick: boolean, outcome?: Outcome): Bat
   const standing = new Set(state.units.filter(u => !u.creature && !u.companion && isInBattle(u)).map(unit => unit.faction));
   const log = [...state.log];
   const units = state.units.map(unit => {
-    if (!unit.downed) return unit;
+    if (!unit.downed || (state.rules.defeat_rule === "easy" && unit.faction === "ally")) return unit;
     const downCount = tick && unit.faction === state.phase ? unit.downCount! - 1 : unit.downCount!;
     if (!outcome && downCount > 0 && standing.has(unit.faction)) return { ...unit, downCount };
     if (outcome === "victory" && unit.faction === "ally") {

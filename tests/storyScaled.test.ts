@@ -94,7 +94,7 @@ test("two Fighters carry independent class choices and slots and keep their stor
   expect(s.units[0]).toMatchObject({ id: "hero", promotedLetters: "RA", weapon: {id: "bow"}, slots: ["bandage", null] });
   expect(s.units[1]).toMatchObject({ id: "bo", promotedLetters: "SL", weapon: {id: "axe"}, slots: [null, "healing_draught"] });
   const result = summarizeBattle({...s, outcome: "victory"});
-  expect(result.ok && result.summary.unit_fates).toMatchObject({hero: "alive", bo: "alive"});
+  expect(result.ok && result.summary.unit_fates).toMatchObject({hero: "standing", bo: "standing"});
   const companions = fight("hold-the-pass", ["wolf", "bear"].map((beast, i) => ({
     id: i ? "bo": "hero", unit: "unit_scout", setup: { promotion: "unit_scout:beastmaster", beast },
   }))).units.filter(u => u.companion);
@@ -120,9 +120,9 @@ test("a setup is deferred intact, null is a choice and a bow Scout defaults to R
   expect(setupSchema.safeParse({extra: true}).success).toBe(false);
 });
 
-test("fainting is survivable, a party wipe or hero death ends the battle", () => {
+test("being down is survivable, a party wipe or hero death ends the battle", () => {
   const s = fight();
-  s.units[0].defeated = true;
+  s.units[0].downed = true;
   expect(resolveBattle(s).outcome).toBeNull();
   s.units[1].defeated = true;
   expect(resolveBattle(s).outcome).toBe("defeat");
@@ -150,8 +150,8 @@ test("a 1.6 save migrates and character setups survive leaving but not death or 
   const draft = source(next);
   const story = storySchema.parse({...draft, scenes: [draft.scenes[0], {...draft.scenes[1], remember: [{type: "leave", character: "bo"}]}]});
   const card = advance(story, startStory(story, now), now);
-  const {setups, ...old} = card;
-  expect(checkStorySave(story, {...old, schema_version: "1.6"})).toEqual(card);
+  const {setups, mode, ...old} = card;
+  expect(checkStorySave(story, {...old, schema_version: "1.6"})).toEqual({...card, mode: "easy"});
   const row = {character: "bo", setup: {weapon: "daggers"}, loadouts: [{name: "Reserve", setup: {weapon: "bow"}}]};
   const save = {...card, setups: [row], bag: stash};
   expect(checkStorySave(story, save)).toEqual(save);

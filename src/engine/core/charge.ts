@@ -1,6 +1,6 @@
 import type { Skill } from "../../translate/skillRegistry";
 import type { BattleState, BattleUnit, CastEvent, Tile } from "./battleState";
-import { afterImpacts, pushedUnit, pushPlan, spendAction, struckUnit } from "./combat";
+import { fallEvent, afterImpacts, pushedUnit, pushPlan, spendAction, struckUnit } from "./combat";
 import { conduct } from "./elements";
 import { faceToward } from "./facing";
 import { breakIllusions, iceOnRoute, moveLeft } from "./ice";
@@ -88,7 +88,7 @@ export function previewCharge(state: BattleState, user: BattleUnit, skill: Skill
       if (hit === target && push && !push.blocked) next = pushedUnit(state, next, push.tile);
       updates.set(hit.id, next);
       return { ...extras(impact), targetId: hit.id, damage, targetHpAfter, defeated: next.defeated,
-        ...(hit.downCount !== next.downCount && { downCount: next.downCount }) };
+        ...fallEvent(hit, next) };
     }),
   };
   // Move the horse before resolving damage back, even if the rider falls at the stop.

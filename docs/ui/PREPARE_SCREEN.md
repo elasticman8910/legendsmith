@@ -1,6 +1,6 @@
 # Prepare and unit sheet
 
-Use tabs A and B of `reference/party-progression-mockup.html`. The lettered tabs are only for the preview. Practice can offer size and level controls. Stories set both.
+Use tabs A and B of `reference/party-progression-mockup.html`. The lettered tabs are only for the preview. Practice can offer size and level controls. Stories set both. In every practice battle, including The Proving Ground, follow Level with a Mode row. Easy and Standard use the same selected style and minimum tap target as Level. Default to Standard, including for older lineups. Remember the choice with the lineup at Start battle. Story Prepare uses the saved mode without a switch.
 
 ## Story battles
 
@@ -27,7 +27,7 @@ Change party opens the usual picker for focus, promotion, weapon, tree, beast an
 
 Under the goals in The battle, show “Level” and six buttons in one row, 1, 5, 10, 20, 30 and 40. Use the gold selected style on exactly one choice, initially 1. Each button is at least 44px wide and tall, including at 320px. The chosen level applies to both sides.
 
-Follow `reference/enemy-lineup-mockup.html`, tabs A–C. Under Level, show Your party and Enemy with chosen counts, limits, badges and current names. Enemy chips are red. Keep Stash and To formation below them.
+Follow `reference/enemy-lineup-mockup.html`, tabs A–C. Under Mode, show Your party and Enemy with chosen counts, limits, badges and current names. Enemy chips are red. Keep Stash and To formation below them.
 
 **Change party** opens the party list. Show all twelve members in file order. Each row has the bold roster name and “Move N · Range N”. Show “N chosen · up to 4”. No member is required. Disable the last remaining tick and disable unticked boxes at four. The first visit selects Fighter, Guard, Scout and Mage. The unit sheet shows “Level N” beside the roster name and stats for that level, including for unticked members.
 

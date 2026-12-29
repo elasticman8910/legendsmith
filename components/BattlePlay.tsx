@@ -108,7 +108,10 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   const previewAction = focus?.kind === "item" ? previewItem : previewSkill;
   const actionPreview = state && actionId && focused ? previewAction(state, actionId, focused.id) : null;
   const result = state?.outcome ? summarizeBattle(state) : null;
-  const dead = state && keyDeath(state);
+  const dead = state ? keyDeath(state) : undefined;
+  const gameOver = !!storyHref && state?.outcome === "defeat" && state.rules.defeat_rule === "downed"
+    && state.units.some(u => u.id === "hero" && u.faction === "ally");
+  const easyLoss = storyHref && state?.outcome === "defeat" && state.rules.defeat_rule === "easy";
   const options = state && selected ? attackOptions(state, selected.id) : [];
   const canAttack = !!options.length || !!(state && selected && rubbleTargets(state, selected).length);
   const rune = focus?.kind === "shield" ? focus.rune : undefined;
@@ -251,7 +254,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
             motion={settings.motion} skipPress={skipPress} onTile={onTile}
             onDrag={warning || paused || finished || aiming || sheet || focus?.kind === "wait" ? undefined : onDrag} />
           {cursor && <Cursor tile={cursor} />}
-          {dead && <GameOver unit={dead} storyHref={storyHref} retry={retry} />}
+          {gameOver && <GameOver unit={dead} storyHref={storyHref} retry={retry} />}
           {finished && (
             <section className="turn-prompt" aria-label="End of turn">
               <h2 aria-live="polite"><Icon name="crest" />All units have acted</h2>
@@ -272,7 +275,14 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
           }} />}
         {state && (
           <section className="turn-panel">
-            {state.outcome ? (
+            {easyLoss && result?.ok && resultActions ? (
+              <section className="panel story-loss" aria-live="polite">
+                <strong>Defeat</strong>
+                <h2>The line broke</h2>
+                <ul><li>Turns: {state.turn}</li><li>Everyone recovers after the fight</li></ul>
+                <div className="actions">{resultActions(result.summary, retry)}</div>
+              </section>
+            ) : state.outcome ? (
               <h2 aria-live="polite">
                 {state.outcome === "victory" ? "Victory" : "Defeat"}
               </h2>
@@ -307,7 +317,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                 ) : shown?.downed && !aiming ? (
                   <DownPanel unit={shown} state={state} />
                 ) : preview && selected && focused ? (
-                  <AttackPanel rule={state.rules.defeat_rule} selected={selected} focused={focused} preview={preview} downed={state.rules.defeat_rule === "downed"} />
+                  <AttackPanel rule={state.rules.defeat_rule} selected={selected} focused={focused} preview={preview} downed={state.rules.defeat_rule === "downed" || state.rules.defeat_rule === "easy"} />
                 ) : (
                   <div className="unit-info" aria-live="polite">
                     {aiming ? (
@@ -369,7 +379,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
               <div><Icon name="loss" />Lose: {goals(state, "lose") || "all allies are out"}</div>
             </section>
           )}
-          {result && !dead && (
+          {result && !gameOver && !easyLoss && (
             <div className="actions">
               {resultActions ? result.ok && resultActions(result.summary, retry) : (
                 <button onClick={retry}>

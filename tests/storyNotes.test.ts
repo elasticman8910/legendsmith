@@ -7,7 +7,7 @@ import { loadStory, saveStory } from "../src/story/storage";
 
 const story = stories[0];
 const now = "2026-12-15T12:00:00.000Z";
-const initial = startStory(story, now);
+const initial = startStory(story, now, "easy");
 const road = { ...initial, line_index: 8 };
 const hold = choose(story, road, "hold", now);
 const battle = { ...hold, line_index: 6 };
@@ -25,7 +25,7 @@ test("starting notes, ordered updates, and the chapter so far", () => {
   expect(note(hold, player)?.text).toBe("Leader of the three. Chose to hold the pass.");
   expect(note(hold, "bell")).toMatchObject({ kind: "thread", status: "open" });
   expect(hold.recaps).toEqual([{ chapter: 1, title: "The Northern Road", locked: false, finished: false,
-    text: "You chose to hold the northern pass against six raiders." }]);
+    text: "You chose to hold the northern pass against the raiders." }]);
   expect(note(continueStory(story, battle, { outcome: "victory", turns: 8, unit_fates: {} }, now), "bell")).toMatchObject({ status: "done" });
 });
 
@@ -130,7 +130,7 @@ test("player changes are immutable, deletion persists until starting over", () =
   const deleted = deleteNote(edited, player);
   expect(note(choose(story, deleted, "hold", now), player)).toBeUndefined();
   expect(road).toEqual(before);
-  expect(startStory(story, now)).toEqual(initial);
+  expect(startStory(story, now, "easy")).toEqual(initial);
 });
 
 test("invalid references, kinds, duplicates and overlong values are rejected", () => {

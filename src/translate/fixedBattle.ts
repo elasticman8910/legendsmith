@@ -70,10 +70,9 @@ export const fixedUnit = z.discriminatedUnion("faction", [
 export type ScaledBattle = {
   config: Extract<BattleConfig, { schema_version: "1.4" }>;
   stash: Bag;
-  defeat_rule: "downed" | "fainted";
 };
 
-export function scaledBattle({ config, stash, defeat_rule }: ScaledBattle, level: number, size: number) {
+export function scaledBattle({ config, stash }: ScaledBattle, level: number, size: number) {
   battleLevel.parse(level);
   partySize.parse(size);
   let slots = 0;
@@ -90,7 +89,7 @@ export function scaledBattle({ config, stash, defeat_rule }: ScaledBattle, level
   const placement = placeUnits(active, GRID.columns, GRID.rows);
   if (!placement.ok) throw Error(placement.error);
   const state = createBattleState(active, placement.positions, roster, {
-    enemy_ai: "scored", second_hit: true, defeat_rule,
+    enemy_ai: "scored", second_hit: true, defeat_rule: "downed",
   }, [], level);
   const team = equipItems(state.units, stash).flatMap((unit, i) => {
     const slot = units[i];

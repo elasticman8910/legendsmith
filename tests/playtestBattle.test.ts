@@ -22,7 +22,6 @@ const downedId = "the-ember-circle";
 pendingBattle(downed, save)!.battle = downedId;
 const lineup = ["char_player", "char_aldric", "char_mira", "char_tobin"];
 const field = {
-  rules: { defeat_rule: "fainted" as const },
   units: [
     { id: "hero", name: "You", faction: "ally" },
     { id: "char_aldric", name: "Ser Aldric", faction: "ally" },
@@ -30,8 +29,8 @@ const field = {
   ],
 };
 const summary: BattleSummary = {
-  schema_version: "1.0", outcome: "victory", turns: 7,
-  unit_fates: { hero: "alive", char_aldric: "dead", grunt_1: "dead" },
+  schema_version: "1.3", items_used: [], items_left: [], outcome: "victory", turns: 7,
+  unit_fates: { hero: "standing", char_aldric: "dead", grunt_1: "dead" },
   key_events: [
     { tag: "unit_killed", unit_id: "grunt_1", detail: "defeated on turn 2" },
     { tag: "unit_killed", unit_id: "char_aldric", detail: "defeated on turn 4" },
@@ -45,7 +44,7 @@ afterEach(() => {
 
 test("skip uses the default lineup, keeps supplies and runs victory scene entry", () => {
   const next = skipBattle(story, save, "victory", 5, [], now);
-  expect(next.battles).toEqual([{ scene_id: "hold", outcome: "victory", turns: 5, fallen: [], lineup }]);
+  expect(next.battles).toEqual([{ scene_id: "hold", outcome: "victory", turns: 5, down: [], dead: [], lineup }]);
   expect(next.bag).toEqual(save.bag);
   expect(next.scene_id).toBe("hold_victory");
   expect(next.remembered).toContain(next.scene_id);
@@ -55,25 +54,25 @@ test("skip uses the default lineup, keeps supplies and runs victory scene entry"
 });
 
 test("Downed removes the fallen knight, records his history and branches", () => {
-  const next = skipBattle(downed, save, "victory", 5, ["char_aldric"], now);
-  expect(next.scene_id).toBe("hold_victory_aldric");
+  const next = skipBattle(downed, save, "victory", 5, [], now, ["char_aldric"]);
+  expect(next.scene_id).toBe("hold_victory_aldric_dead");
   expect(next.party.map(m => m.character)).not.toContain("char_aldric");
   const note = next.notes.find(n => n.id === "char_aldric");
   const title = battles.find(entry => entry.id === downedId)!.title;
   expect(note?.kind === "person" && note.history).toContainEqual({
-    chapter: 1, text: `Was struck down in the battle at ${title}.`,
+    chapter: 1, text: `Died in the battle at ${title}.`,
   });
   expect(fitsStory(downed, next)).toBe(true);
 });
 
 test("loss, turn bounds and the protagonist follow the battle rule", () => {
   const fallen = ["char_player"];
-  expect(canSkip(save, pendingBattle(downed, save)!, fallen)).toBe(false);
+  expect(canSkip(save, "victory", fallen)).toBe(false);
   expect(skipBattle(downed, save, "defeat", 2, fallen, now)).toBe(save);
-  expect(canSkip(save, battle, fallen)).toBe(true);
-  const next = skipBattle(story, save, "defeat", 101, fallen, now);
+  expect(canSkip({ ...save, mode: "easy" }, "defeat", [])).toBe(true);
+  const next = skipBattle(story, { ...save, mode: "easy" }, "defeat", 101, fallen, now);
   expect(next.scene_id).toBe("hold_defeat");
-  expect(next.battles[0]).toMatchObject({ fallen, turns: 99 });
+  expect(next.battles[0]).toMatchObject({ down: fallen, dead: [], turns: 99 });
   expect(next.party).toEqual(save.party);
   expect([0, 1, 5, 99, 100].map(limitTurns)).toEqual([1, 1, 5, 99, 99]);
 });
@@ -87,8 +86,8 @@ test("legacy cast maps unit ids to story characters", () => {
   expect(skipLineup(older, fixed, cast)).toEqual([{ id: "knight", character: "char_aldric", name: "Ser Aldric" }]);
   const next = skipBattle(older, fixed, "victory", 4, ["char_aldric"], now);
   expect(next.scene_id).toBe("hold_victory_aldric");
-  expect(skippedResult(next, cast, "Hold the Pass", field)).toMatchObject({
-    lineup: ["char_aldric"], fallen: ["char_aldric"], skipped: true,
+  expect(skippedResult(next, cast, "Hold the Pass")).toMatchObject({
+    lineup: ["char_aldric"], down: ["char_aldric"], dead: [], skipped: true,
   });
 });
 
@@ -96,10 +95,10 @@ test("battle text uses field names, summary order and the same fallen as continu
   const result = battleResult(save, battle, "Hold the Pass", field, lineup, summary);
   const after = continueStory(story, save, summary, now, lineup);
   expect(battleText(result)).toBe("LEGENDSMITH BATTLE v1\n" + JSON.stringify({
-    scene: "hold", battle: "hold-the-pass", title: "Hold the Pass", defeat_rule: "fainted",
-    outcome: "victory", turns: 7, lineup, fallen: after.battles[0].fallen,
+    scene: "hold", battle: "hold-the-pass", title: "Hold the Pass", mode: "standard",
+    outcome: "victory", turns: 7, lineup, down: [], dead: after.battles[0].dead,
     units: [
-      { id: "hero", name: "You", side: "ally", fate: "alive" },
+      { id: "hero", name: "You", side: "ally", fate: "standing" },
       { id: "char_aldric", name: "Ser Aldric", side: "ally", fate: "dead" },
       { id: "grunt_1", name: "Bandit 1", side: "enemy", fate: "dead" },
     ],
@@ -132,7 +131,7 @@ function memory() {
 test.each([true, false])("only matching battle results enter a turn, skipped %s", skipped => {
   memory();
   const next = skipped ? skipBattle(story, save, "victory", 5, [], now) : continueStory(story, save, summary, now);
-  const result = skipped ? skippedResult(next, battle, "Hold the Pass", field)
+  const result = skipped ? skippedResult(next, battle, "Hold the Pass")
     : battleResult(save, battle, "Hold the Pass", field, lineup, summary);
   function arrival() {
     const text = turnText(story, next, [next.scene_id]);

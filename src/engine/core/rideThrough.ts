@@ -1,6 +1,6 @@
 import type { Skill } from "../../translate/skillRegistry";
 import type { BattleState, BattleUnit, CastEvent, Tile } from "./battleState";
-import { afterImpacts, spendAction, struckUnit } from "./combat";
+import { fallEvent, afterImpacts, spendAction, struckUnit } from "./combat";
 import { faceToward } from "./facing";
 import { breakIllusions, chillOnEntry, moveLeft } from "./ice";
 import { distance, extras, hitResult, type Impact } from "./impact";
@@ -88,7 +88,7 @@ export function previewRideThrough(state: BattleState, user: BattleUnit, skill: 
     hits: hits.map(hit => {
       const next = current.units.find(u => u.id === hit.hit.id)!;
       return { ...extras(hit), targetId: next.id, damage: hit.damage, targetHpAfter: hit.targetHpAfter,
-        defeated: next.defeated, ...(hit.hit.downCount !== next.downCount && { downCount: next.downCount }) };
+        defeated: next.defeated, ...fallEvent(hit.hit, next) };
     }),
   };
   const units = current.units.map(u => {

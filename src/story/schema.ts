@@ -22,8 +22,9 @@ const line = z.union([
 const choice = z.strictObject({ id: text, text, goto: text });
 const route = z.union([
   text,
-  z.array(z.strictObject({ if_fallen: text.optional(), goto: text })).min(1)
-    .refine(entries => entries.every((entry, i) => !!entry.if_fallen === (i < entries.length - 1)),
+  z.array(z.strictObject({ if_fallen: text.optional(), if_down: text.optional(), if_dead: text.optional(), goto: text })).min(1)
+    .refine(entries => entries.every((entry, i) =>
+      [entry.if_fallen, entry.if_down, entry.if_dead].filter(Boolean).length === (i < entries.length - 1 ? 1 : 0)),
       "Only the last battle exit must be unconditional."),
 ]);
 const battleInstruction = z.strictObject({
@@ -57,7 +58,7 @@ const scene = z.strictObject({
 });
 
 export const storySchema = z.strictObject({
-  schema_version: z.enum(["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7"]),
+  schema_version: z.enum(["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8"]),
   party: partySchema.optional(),
   bag: bagSchema.optional(),
   notes: z.array(noteInput).optional(),
@@ -68,7 +69,8 @@ export const storySchema = z.strictObject({
   function report(message: string) {
     ctx.addIssue({ code: "custom", message });
   }
-  const scaled = story.schema_version === "1.7";
+  const split = story.schema_version === "1.8";
+  const scaled = story.schema_version === "1.7" || split;
   const modern = story.schema_version === "1.6" || scaled;
   if (!scaled && (story.party?.some(m => m.weapon) || story.scenes.some(s =>
     (s.next.type === "battle" && s.next.level !== undefined) || s.remember?.some(e => "weapon" in e)))) {
@@ -88,7 +90,7 @@ export const storySchema = z.strictObject({
   const exits = new Map<string, string[]>();
   for (const { id, lines, next } of story.scenes) {
     for (const { speaker, pin } of lines) {
-      if (pin && !["1.3", "1.4", "1.5", "1.6", "1.7"].includes(story.schema_version)) report("Pinned lines require story version 1.3.");
+      if (pin && !["1.3", "1.4", "1.5", "1.6", "1.7", "1.8"].includes(story.schema_version)) report("Pinned lines require story version 1.3.");
       if (speaker && !speakers.has(speaker)) report(`Unknown speaker ${speaker} in ${id}.`);
     }
     const targets: string[] = [];
@@ -110,7 +112,7 @@ export const storySchema = z.strictObject({
       } else if (next.lineup || next.required || next.guests) report("Lineups require version 1.6.");
       const cast = Object.entries(next.cast ?? {});
       if (cast.length && !next.chapter) report("A battle cast requires a chapter.");
-      if (!["1.4", "1.5", "1.6", "1.7"].includes(story.schema_version) && (next.cast || next.chapter ||
+      if (!["1.4", "1.5", "1.6", "1.7", "1.8"].includes(story.schema_version) && (next.cast || next.chapter ||
           Array.isArray(next.victory) || Array.isArray(next.defeat))) report("Battle casts and branches require 1.4.");
       for (const [unit, character] of cast) {
         if (!legacyCast.has(unit)) report(`Cast unit ${unit} must be an ally in ${next.battle}.`);
@@ -119,8 +121,12 @@ export const storySchema = z.strictObject({
       for (const exit of [next.victory, next.defeat]) {
         if (typeof exit === "string") targets.push(exit);
         else for (const entry of exit) {
-          if (entry.if_fallen && !(modern ? speakers.has(entry.if_fallen) : cast.some(([, c]) => c === entry.if_fallen))) {
-            report(`Unknown battle character ${entry.if_fallen} in ${id}.`);
+          if (split ? entry.if_fallen : entry.if_down || entry.if_dead) {
+            report(`Use ${split ? "if_down or if_dead" : "if_fallen"} in ${id}.`);
+          }
+          const who = entry.if_fallen ?? entry.if_down ?? entry.if_dead;
+          if (who && !(modern ? speakers.has(who) : cast.some(([, c]) => c === who))) {
+            report(`Unknown battle character ${who} in ${id}.`);
           }
           targets.push(entry.goto);
         }
