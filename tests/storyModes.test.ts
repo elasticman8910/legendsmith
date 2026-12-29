@@ -60,17 +60,6 @@ test("version-specific exits require exactly one condition before the fallback",
   expect(storySchema.safeParse({ ...story, mode:"easy" }).success).toBe(false);
 });
 
-test("1.7 keeps a pinned line and a previous ending when the player also fell", () => {
-  const { mode, ...old } = continueStory(story, card, {outcome:"victory", turns:8, unit_fates:{char_mira:"down"}}, now);
-  const pins = [{ scene_id:"road", line_index:4, chapter:story.scenes[0].chapter,
-    speaker:"char_mira", text:"Six of them. Two carry bows." }];
-  const saved = checkStorySave(story, { ...old, schema_version:"1.7", pins,
-    battles:[{scene_id:"hold",outcome:"victory",turns:8,lineup,fallen:["char_player","char_mira"]}] })!;
-  expect(saved).toMatchObject({mode:"easy", scene_id:"hold_victory_mira", pins:[{text:story.scenes[0].lines[4].text}]});
-  expect(saved.battles[0]).toMatchObject({down:["char_player","char_mira"],dead:[]});
-  expect(checkStorySave(story,saved)).toEqual(saved);
-});
-
 test.each(["slay-the-brute","the-rearguard","the-burning-ford","the-ember-circle","the-night-riders","the-proving-ground"])(
   "Easy migration retains a death from %s", id => {
     const draft = structuredClone(story);

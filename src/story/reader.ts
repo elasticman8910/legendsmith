@@ -214,11 +214,6 @@ export function replayParty(story: Story, save: SavedStory, legacy = false) {
       party = survivors(party, record.dead);
       records.push({ ...record, lineup });
       id = destination(next[record.outcome], record);
-      // Before 1.8 a fallen player never took precedence over the original three endings.
-      if (story.id === "the-pass-at-dusk" && id === "hold_victory_player" && save.mode === "easy") {
-        const previous = destination(next[record.outcome], { ...record, down: record.down.filter(c => c !== "char_player") });
-        if (save.scene_id === previous) id = previous;
-      }
     } else {
       const record = save.choices[choices++];
       if (record?.scene_id !== id) return null;
