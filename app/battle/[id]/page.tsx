@@ -11,7 +11,7 @@ export function generateStaticParams() {
 
 export default async function BattlePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const battle = playableBattles().some(entry => entry.id === id) && prepareBattle(id);
+  const battle = playableBattles().some(entry => entry.id === id) && prepareBattle(id, "standalone");
   if (!battle) {
     return (
       <main className="picker">

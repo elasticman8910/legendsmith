@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import skirmish from "../data/battles/test_skirmish.json";
+import skirmish from "../data/battles/test_skirmish_legacy.json";
 import { createBattleState, selectUnit, type BattleUnit } from "../src/engine/core/battleState";
 import { attackDestination, inspectionArea } from "../src/engine/core/boardReach";
 import { previewAttack } from "../src/engine/core/combat";

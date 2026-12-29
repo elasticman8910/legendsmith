@@ -44,6 +44,22 @@ export function defaultTicks(state: BattleState) {
   return state.units.filter(u => !u.companion && !u.guest && u.faction === "ally").map(u => u.rosterRef);
 }
 
+export const sizeChoices = [3, 4, 5, 6];
+
+const practiceSave = z.object({
+  enemy: z.object({ size: z.int().min(1).max(8) }),
+  level: z.int().refine(n => levelChoices.includes(n)),
+  lineup: selection,
+}).passthrough();
+
+export function practicePreferences(state: BattleState, max: number, value: unknown) {
+  const saved = practiceSave.safeParse(value).data;
+  if (!saved || saved.lineup.length > saved.enemy.size) {
+    return { size: max, chosen: defaultTicks(state), level: state.fixedLevel!, saved: null };
+  }
+  return { size: saved.enemy.size, chosen: saved.lineup, level: saved.level, saved };
+}
+
 export function preferencesFor(state: BattleState, max: number, saved: unknown) {
   // Older entries were just an array of roster IDs.
   const entry = preference.safeParse(saved);
@@ -90,9 +106,10 @@ export function enemyTraining(level: number, chosen: string[], saved?: unknown) 
     steps: savedSteps(saved, promotions), beasts: beastsFor(saved, promotions) };
 }
 
-export type EnemyLineup = ReturnType<typeof enemyTraining> & { chosen: string[] };
+export type EnemyLineup = ChosenEnemies | { size: number };
+export type ChosenEnemies = ReturnType<typeof enemyTraining> & { chosen: string[] };
 
-export function enemyFor(state: BattleState, level: number, saved?: unknown): EnemyLineup {
+export function enemyFor(state: BattleState, level: number, saved?: unknown): ChosenEnemies {
   const data = savedEnemy.safeParse(saved).data?.enemy;
   const chosen = data ? candidates.filter(id => data.chosen.includes(id))
     : state.units.filter(u => !u.companion && u.faction === "enemy").map(u => u.rosterRef);
@@ -115,7 +132,7 @@ export function trainUnit(unit: BattleUnit, level: number, partyFocus: PartyFocu
 
 export function fieldLineup(state: BattleState, max: number, chosen: string[], level = 1,
   partyFocus: PartyFocus = {}, promotions: string[] = [], weapons: WeaponChoices = {},
-  enemy?: EnemyLineup, slots?: Loadout, steps?: PartySteps, beasts: BeastChoices = {}): BattleState {
+  enemy?: ChosenEnemies, slots?: Loadout, steps?: PartySteps, beasts: BeastChoices = {}): BattleState {
   const ids = lineupFor(state, max, chosen);
   const fixed = state.fixedLevel;
   if (fixed) level = fixed;

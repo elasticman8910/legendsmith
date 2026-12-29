@@ -94,21 +94,26 @@ The default zone spans columns 2–7 and rows 8–9. With more than 12 allies it
 
 Start requires exactly one distinct zone tile per ally. Only allied coordinates change. Enemy positions, turn-one resources, the empty log and the summary contract are unchanged. Formation spends no turns. The player sees enemies before starting unless `ambush` is true.
 
-### Fixed class battles in version 1.3
+### Scaled practice battles in version 1.4
 
-Use `"schema_version": "1.3"` in both the battle file and its index entry. The index fixes the party's `level` (integer 1–40) and requires `party`, a nonempty `stash`, `item_slots` of 2, `enemy_ai` of `scored`, `second_hit` true and `defeat_rule` of `downed`. This version uses the existing deployment and objective rules. An empty loss list still ends in defeat when the whole party is out. Story preparation returns one message and no state for a fixed battle.
+Version 1.4 replaces 1.3. Set `schema_version` to `"1.4"` in the battle and its index entry. The index requires a default `level` (1–40), default `party.max` (1–8), `tuned` with inclusive `min` and `max` (1–8, in order), a nonempty `stash`, `item_slots: 2`, `enemy_ai: "scored"`, `second_hit: true` and a `defeat_rule` of `fainted` or `downed`. Tuning records the balanced sizes. The builder accepts every size from 1 through 8.
 
-Every slot requires a unique `id`, a `roster_ref` from the class roster in `data/test_party.json` and a `faction`. Ally slots supply the initial party selection. Each enemy also requires its own integer `level` from 1 to 40. Enemies may repeat a roster reference. Build each by ID with its own training, equipment and combat state. Number duplicate display names in file order.
+Each unit has a unique `id`, a `roster_ref` and a `faction`. Ordinary ally slots and enemies use class IDs from `data/test_party.json`. Ally slots give the initial picks in file order. Take the first N for size N. An ally with `guest: true` uses a known roster entry, joins at battle level and takes no selection or item slot. Guests are controllable. A standing guest cannot prevent defeat when all party members are out.
 
-| Optional enemy field | Meaning |
+| Enemy field | Rule |
 | --- | --- |
-| `name` | Display name in place of the trained class name |
-| `promotion` | Saved promotion key, such as `unit_fighter:knight`. Pure paths accept the bare roster ID or an explicit key such as `unit_monk:juggernaut`. When omitted, take the pure path from level 10. |
-| `weapon` | Weapon ID available on that path |
-| `steps` | Stat choices keyed by `"13"` and `"22"`, using the same defaults as Prepare |
-| `beast` | Beastmaster companion ID |
+| `name` | Required display name. Number duplicates in file order after filtering. |
+| `joins_at` | Integer 1–8, default 1. Include this enemy when selected size reaches the threshold. |
+| `level_offset` | Signed integer, default 0. Add to the party level and clamp to 1–40. |
+| `promotion` | Optional saved promotion key such as `unit_scout:ranger`. Omit for the pure path. Pure paths also accept the roster ID or an explicit key such as `unit_monk:juggernaut`. |
+| `weapon` | Optional. The starting and promoted classes must both allow it. |
+| `steps`, `beast` | Optional choices for stat steps 13 and 22 and the Beastmaster companion. Use Prepare's validation and defaults. |
 
-The promotion determines focus. Validate level, eligibility, equipment, steps and beast against the lineup rules. Reject `disposition`, `behavior`, `stat_mods` and unknown fields. Versions 1.1 and 1.2 retain their original unit formats.
+The shared `scaledBattle` function filters slots before placement. It builds each enemy separately by ID, even when roster references repeat. The path trains one or two stats from the start. Apply the class, gear and earned steps only once the unit qualifies. Reject invalid gear with the unit ID. Unknown fields, `disposition`, `behavior` and `stat_mods` are invalid. At least one enemy must join at size 1. Validate references against the whole file, require every enemy win target at size 1 and drop conditions and exit triggers for omitted enemies. Bringing fewer picks never changes the enemy lineup.
+
+Practice saves keep the selected level and `enemy: { size: N }` alongside the usual party preferences. The enemy list itself comes from the file. Saves without valid settings use the index defaults. For an ambush, send only the allied setup and readable goals through Prepare and formation. Start battle sends the indexed ID, size and level to the server, which checks all three and returns the matching enemies, objectives and exits.
+
+**Temporary story bridge.** For the four story encounters, `story_file` names the untouched `_legacy.json` file and optional `story_bag` carries the original bag. The original defeat rule is shared. Practice explicitly requests standalone mode. Story mode and unqualified legacy calls use the old encounter, including priority choices and single hits. Remove this bridge in `battleIndex.ts` when stories migrate. Slay the Brute still refuses story mode.
 
 ### Retired battles
 
@@ -148,7 +153,7 @@ The engine itself must **never** receive an unvalidated config.
 ### Actions and defeat rules
 
 The battle index can set `defeat_rule` on the
-battle's rules object. The Rearguard, The Proving Ground and Slay the Brute use `downed`. The Proving Ground starts with two Smelling Salts. Each revives an adjacent ally at half its effective maximum HP. Recovery, Stealth and raised shields end on falling and stay cleared after revival. Omission selects `fainted`.
+battle's rules object. The Rearguard, The Proving Ground, The Ember Circle and Slay the Brute use `downed`. The Proving Ground starts with two Smelling Salts. Each revives an adjacent ally at half its effective maximum HP. Recovery, Stealth and raised shields end on falling and stay cleared after revival. Omission selects `fainted`.
 
 | Rule | At zero HP | When `unit_dies` fires |
 |---|---|---|
@@ -189,7 +194,7 @@ from a down and show the count retained on revival.
 
 ### Standalone lineup
 
-A standalone entry in `data/battles/index.json` may include `"party": { "max": 4 }`. Its only field is an integer from 1 to 12. This enables Prepare with one to `max` picks from `data/test_party.json` (1.0), whose `units` array lists twelve distinct, known roster IDs in order. The Proving Ground and Slay the Brute both use this option. Story lineups are independent.
+A standalone entry in `data/battles/index.json` may include `"party": { "max": 4 }`. Its only field is an integer from 1 to 12 in earlier formats and 1 to 8 in version 1.4. This enables Prepare with one to `max` picks from `data/test_party.json` (1.0), whose `units` array lists twelve distinct, known roster IDs in order. The Proving Ground and all scaled practices use this option. Story lineups are independent.
 
 The battle file supplies both default lineups. The Proving Ground uses one level for both sides, chosen from 1, 5, 10, 20, 30 and 40. Place the selection in party order, compute opening Speed from the effective stats and keep the objectives, bag, deployment and rules. A retry keeps the lineup, level and focus choices.
 
@@ -296,7 +301,7 @@ Weapon and equipment entries have optional signed integer `move` (default zero).
 
 Skill `requires` and `cannot_use_with` are optional nonempty arrays of distinct registered weapon or equipment IDs. One match satisfies `requires`. Any exclusion wins. An older `weapon` field means a single required weapon and cannot accompany `requires`. A skill with neither restriction is usable with any gear. Sweep and Guarded Strike require sword, Sunder axe, Backstab daggers, and Shield Bash, Raise Shield and Hold the Line shield. List unmet requirements only if some weapon in the current class can satisfy them.
 
-Each lineup stores `weapons` by roster ID on both sides, including before promotion. Fighter and Scout starters and variants can select a bow. Keep a compatible weapon on class changes except when taking Slayer, which always starts with an axe. Missing or invalid saved choices use the current default. Explicit invalid weapons in fixed battle files fail validation.
+Each lineup stores `weapons` by roster ID on both sides, including before promotion. Fighter and Scout starters and variants can select a bow. Keep a compatible weapon on class changes except when taking Slayer, which always starts with an axe. Missing or invalid saved choices use the current default. Explicit invalid weapons in scaled battle files fail validation.
 
 For example, store `unit_fighter:battlemage` in `promotions` and `"unit_fighter":"staff"` in `weapons`. Both origins can equip sword or staff. A weapon supplies ordinary attack type, contact, range and pattern. Sword uses Attack against Defense and staff uses Magic against Resistance. Keep the roster attack type for units without equipment. A Fighter-born Battlemage needs the sword for Sweep. A Mage-born Battlemage can use Flame Cross with either weapon.
 
@@ -389,11 +394,11 @@ automatically expands what the story layer can request.
 
 Count each roster name separately on each side in battle config order. Only duplicates on that side get numbers starting at 1. When a base name occurs on both sides, prefix the enemy’s display name with “Enemy ” before any numbering. Keep those names throughout the battle, including the log and summary. Unit IDs stay unchanged.
 
-The default lineup in The Proving Ground has Scout and Enemy Scout, with no numbers. In The Proving Ground, prefix every enemy even if its class is absent from the lineup. The Monk is always Enemy Monk. Bandit Ambush still has Bandit 1 and Bandit 2. The six classes use two-letter board labels with a lower-case suffix for variants, followed by any number, as specified in `docs/ui/BATTLE_SCREEN.md`.
+The default lineup in The Proving Ground has Scout and Enemy Scout, with no numbers. In The Proving Ground, prefix every enemy even if its class is absent from the lineup. The Monk is always Enemy Monk. The legacy Bandit Ambush still has Bandit 1 and Bandit 2. Scaled battles use the names in the file. The six classes use two-letter board labels with a lower-case suffix for variants, followed by any number, as specified in `docs/ui/BATTLE_SCREEN.md`.
 
 ### Stats and damage
 
-Every battle unit carries a runtime `level`, a whole number from 1 to 40. Reject any other level. All story battles and standalone battles without a party use level 1. Only version 1.3 requires levels in battle setup. Roster files and summaries still omit them.
+Every battle unit carries a runtime `level`, a whole number from 1 to 40. Reject any other level. All story battles and standalone battles without a party use level 1. Version 1.4 supplies a default party level and enemy offsets. Roster files and summaries still omit them.
 
 Roster 1.15 allows an optional `focus` list of one or two distinct stats drawn from `hp`, `attack`, `magic`, `defense`, `resistance` and `speed`. The twelve Proving Ground units have defaults. Each side can override them independently on Prepare. Apply the chosen focus for all levels.
 

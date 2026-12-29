@@ -79,10 +79,10 @@ test.each(["unit_scout", "unit_scout_attack", "unit_fighter", "unit_fighter_spee
 });
 
 test("a fixed slot can give a bow to either starter but never an Assassin", () => {
-  const slot = { id:"archer", faction:"enemy", level:1, roster_ref:"unit_scout", weapon:"bow" };
+  const slot = { id:"archer", name:"Archer", faction:"enemy", roster_ref:"unit_scout", weapon:"bow", promotion:"unit_scout:ranger" };
   expect(fixedUnit.safeParse(slot).success).toBe(true);
-  expect(fixedUnit.safeParse({ ...slot, roster_ref:"unit_fighter" }).success).toBe(true);
-  expect(fixedUnit.safeParse({ ...slot, level:10 }).error?.message).toContain("cannot equip bow");
+  expect(fixedUnit.safeParse({ ...slot, roster_ref:"unit_fighter", promotion:"unit_fighter:ranger" }).success).toBe(true);
+  expect(fixedUnit.safeParse({ ...slot, promotion:undefined }).error?.message).toContain("cannot equip bow");
 });
 
 test("both starting enemies shoot at range in a seeded replay", () => {
