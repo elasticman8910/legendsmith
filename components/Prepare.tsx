@@ -1,5 +1,6 @@
 "use client";
 
+import { EnemySkillCaption } from "./UnitDetails";
 import { BeastChoice, type BeastEditor } from "./BeastChoice";
 import { ClassTree, type TreeEditor } from "./ClassTree";
 import { earned } from "../src/translate/classTree";
@@ -74,13 +75,14 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
       </section>
       : <FocusPicker {...editor} preset={role.focus} />)}
     {choice && level && <PromotionPanel id={member.unit} stats={grown} level={level} choice={choice} />}
-    {promoted && level && <ClassTree rule={promoted} weapon={weapon} level={level} base={role.stats} editor={tree} />}
+    {promoted && level && <ClassTree enemy={choice?.enemy} rule={promoted} weapon={weapon} level={level} base={role.stats} editor={tree} />}
     {base && weapon && <WeaponPanel weapon={weapon} equipment={equipment} options={[...base, ...(promoted?.weapons ?? [])]}
       hybrid={promoted?.hybrid} equip={choice.equip} />}
     {beast && promoted?.hybrid === "beastmaster" && <BeastChoice level={level!} editor={beast} />}
     {supplies && <ItemSlots supplies={supplies} id={member.id} />}
     <section>
       <h2>Skills</h2>
+      {choice?.enemy && <EnemySkillCaption />}
       {skills.map(id => {
         const skill = masteredSkill(skillsById.get(id)!, gains.skills.some(s => s.effect.type === "rune_mastery"));
         if (skill.end_turn && role.skills.includes(id)) return null;

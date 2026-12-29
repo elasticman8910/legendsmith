@@ -4,12 +4,14 @@ import { grantId, treeSteps, type Grant, type PartySteps } from "../src/translat
 import type { promotionFor } from "../src/translate/promotions";
 import type { BattleUnit } from "../src/engine/core/battleState";
 import { skillsById } from "../src/translate/skillRegistry";
+import { EnemySkillCaption } from "./UnitDetails";
 import { statNames } from "./FocusPicker";
 import "./tree.css";
 
 export type TreeEditor = { steps: PartySteps; change: (next: PartySteps) => void };
 
-export function ClassTree({ rule, level, base, editor, weapon }: {
+export function ClassTree({ rule, level, base, editor, weapon, enemy }: {
+  enemy?: boolean;
   weapon?: BattleUnit["weapon"];
   rule: NonNullable<ReturnType<typeof promotionFor>>; level: number;
   base: BattleUnit["stats"]; editor?: TreeEditor;
@@ -23,6 +25,7 @@ export function ClassTree({ rule, level, base, editor, weapon }: {
   }
   return <section className="class-tree">
     <h2>Tree <small>{rule.name}</small></h2>
+    {enemy && level >= 16 && <EnemySkillCaption />}
     <div><b>10 · Reached</b><span>{rule.skills.map(s => s.name).join(", ")}</span></div>
     {treeSteps(rule, level, picks).map(({ key, reached, grants, selected }) => {
       const skill = selected && "skill" in selected && skillsById.get(selected.skill);

@@ -14,7 +14,7 @@ These trials use the battle engine's own movement, targeting, combat and turn co
 
 ### Skipping empty casts
 
-Before scoring, discard a skill that damages or heals nobody, changes no effect and creates or removes no rubble or illusion. Check a countdown using its projected landing on the current board. Turning, starting a cooldown or letting a stance expire does not justify a cast.
+Before scoring, discard a skill that would have no useful effect. Damage, healing and status changes count. Creating an ice illusion or adding rubble also counts. Removing an illusion or breaking one or more rubble stacks counts only if the other side made the object. A Sage will skip a Flame Cross that would only erase a teammate’s illusion. Ordinary attacks can still break blocking rubble regardless of ownership. Check a countdown using its projected landing on the current board. Turning, starting a cooldown or letting a stance expire does not justify a cast.
 
 A movement skill can still be worth using on an empty line. Compare the distance from the final square to the nearest visible player unit with the best distance from any ordinary move, including staying put. Keep the plan only if it gets strictly closer. This check happens before the random draw, so a tie with waiting cannot spend an empty skill. Waiting itself always remains available.
 
