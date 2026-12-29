@@ -4,6 +4,9 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { pendingBattle, startStory } from "../src/story/reader";
 import type { SavedStory, Story } from "../src/story/schema";
 import { loadStory, saveStory } from "../src/story/storage";
+import StoryStart from "./StoryStart";
+import { goals } from "./battleGoals";
+import { applyMode } from "../src/translate/mode";
 import type { ScreenBattle } from "./screenBattle";
 
 type Session = {
@@ -31,11 +34,16 @@ export function StorySession({ story, battles, children }: {
   children: React.ReactNode;
 }) {
   const [progress, setProgress] = useState<SavedStory | null>(null);
+  const [choosing, setChoosing] = useState(false);
   const [started, setStarted] = useState(false);
   useEffect(() => {
     let active = true;
     loadStory(story).then(saved => {
       if (!active) return;
+      if (story.id !== "playtest" && (!saved || new URLSearchParams(location.search).has("begin"))) {
+        setChoosing(true);
+        return;
+      }
       const initial = saved ?? startStory(story, new Date().toISOString());
       setProgress(initial);
       if (!saved) void saveStory(initial);
@@ -44,13 +52,30 @@ export function StorySession({ story, battles, children }: {
   }, [story]);
 
   function update(next: SavedStory) {
+    if (progress?.finished && !next.finished) {
+      if (story.id !== "playtest") return setChoosing(true);
+      next = { ...next, mode: progress.mode };
+    }
     setProgress(next);
     void saveStory(next);
   }
 
+  if (choosing) return <StoryStart title={story.title} begin={mode => {
+    const fresh = startStory(story, new Date().toISOString(), mode);
+    void saveStory(fresh);
+    setProgress(fresh);
+    setChoosing(false);
+    window.history.replaceState(null, "", "/story/" + story.id);
+  }} />;
   if (!progress) return <main className="reader" aria-busy="true" />;
   const pending = pendingBattle(story, progress);
-  const battle = pending ? battles.find(item => item.id === progress.scene_id) : undefined;
+  let battle = pending ? battles.find(item => item.id === progress.scene_id) : undefined;
+  if (battle?.initialState && progress.mode === "easy") {
+    const initialState = applyMode(battle.initialState, "easy");
+    const { objectives } = initialState;
+    initialState.objectives = { ...objectives, lose: objectives.lose.filter(g => g.type !== "unit_dies" || g.target_id !== "hero") };
+    battle = { ...battle, initialState, goalText: battle.goalText && { ...battle.goalText, lose: goals(initialState, "lose") } };
+  }
   return (
     <Context.Provider value={{ story, progress, update, battle, started, setStarted }}>
       {children}

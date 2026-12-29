@@ -1,7 +1,7 @@
 import { readPlaytestBattle } from "./storage";
 import { TEST_TOOLS } from "./testTools";
 import { z } from "zod";
-import { currentScene, enterStoryScene, fitsStory, startStory } from "./reader";
+import { destination, currentScene, enterStoryScene, fitsStory, startStory } from "./reader";
 import type { SavedStory, Story } from "./schema";
 
 const rows = z.array(z.looseObject({ id: z.string().trim().min(1) }));
@@ -96,7 +96,7 @@ export function resumePaste(story: Story, previousEnds: string[], openEnds: stri
     && story.scenes.some(scene => scene.id === save.scene_id);
   const next = filled ? enterStoryScene(story, { ...save, line_index: 0, updated_at: now }) : save;
   const pastEnd = openEnds.includes(next.scene_id) && (next.finished || next.line_index !== 0);
-  if (pastEnd || !fitsStory(story, next)) return { save: startStory(story, now), restarted: true };
+  if (pastEnd || !fitsStory(story, next)) return { save: startStory(story, now, save.mode), restarted: true };
   return { save: next, restarted: false };
 }
 
@@ -137,15 +137,13 @@ function arrival(story: Story, save: SavedStory) {
   const record = save.battles.at(-1);
   const fight = story.scenes.find(scene => scene.id === record?.scene_id)?.next;
   if (record && fight?.type === "battle") {
-    const { outcome, turns, fallen, lineup } = record;
-    const route = fight[outcome];
-    const target = typeof route === "string" ? route :
-      route.find(entry => !entry.if_fallen || fallen.includes(entry.if_fallen))?.goto;
+    const { outcome, turns, down, dead, lineup } = record;
+    const target = destination(fight[outcome], record);
     if (target === save.scene_id) {
       const remembered = TEST_TOOLS ? readPlaytestBattle() : null;
       const result = remembered?.story_id === save.story_id && remembered.count === save.battles.length
         ? remembered.result : undefined;
-      return { type: "battle", scene: record.scene_id, battle: fight.battle, outcome, turns, fallen, lineup, result };
+      return { type: "battle", scene: record.scene_id, battle: fight.battle, outcome, turns, down, dead, lineup, result };
     }
   }
   const pick = save.choices.at(-1);
@@ -169,6 +167,7 @@ export function turnText(story: Story, save: SavedStory, openEnds: string[]) {
     if (next.type === "choices") for (const choice of next.choices) labels.set(choice.id, choice.text);
   }
   const turn = {
+    mode: save.mode,
     waiting_for: save.scene_id,
     arrived_by: arrival(story, save),
     chapter: currentScene(story, save).chapter,

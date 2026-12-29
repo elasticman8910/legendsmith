@@ -101,7 +101,7 @@ export default function AreaPanel({ skill, preview, chooseSide }: {
     <div>{hits.map(({ hit, friendly, damage, immune, unshieldedDamage }) => {
       const after = result.units.find(u => u.id === hit.id)!;
       let effect = "";
-      if (after.downed || after.saved) effect = " · down";
+      if (after.downed || after.saved) effect = after.downCount === undefined ? " · goes down" : " · down";
       if (after.defeated) effect = result.rules.defeat_rule === "fainted" ? " · defeated" : " · dead";
       if (after.fled) effect = " · fled";
       return <span key={hit.id} className={friendly ? "own-hit" : ""}>

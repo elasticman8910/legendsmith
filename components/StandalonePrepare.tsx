@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { applyMode } from "../src/translate/mode";
 import { assign, remaining, slotsFor } from "../src/engine/core/carriedItems";
 import { classes } from "../src/story/lineupBattle";
 import { loadStandaloneLineup, saveStandaloneLineup } from "../src/story/storage";
@@ -29,6 +30,7 @@ export default function StandalonePrepare({ id, screen, max: defaultSize }: Prop
   const [chosen, setChosen] = useState(() => defaultTicks(initial));
   const stash = initial.stash;
   const [slots, setSlots] = useState(() => slotsFor(stash ?? [], chosen));
+  const [mode, setMode] = useState<"easy" | "standard">("standard");
   const [level, setLevel] = useState(initial.fixedLevel ?? 1);
   // Train reserves too, so swapping a unit in never needs to reapply a removed promotion.
   const [defaults] = useState(() => initial.fixedLevel && initial.fixedLevel >= 10
@@ -50,6 +52,7 @@ export default function StandalonePrepare({ id, screen, max: defaultSize }: Prop
 
   useEffect(() => {
     const raw = loadStandaloneLineup(id);
+    setMode(raw && typeof raw === "object" && "mode" in raw && raw.mode === "easy" ? "easy" : "standard");
     const practice = initial.fixedLevel ? practicePreferences(initial, defaultSize, raw) : null;
     const stored = practice ? practice.saved : raw;
     if (practice && !stored) return;
@@ -69,11 +72,11 @@ export default function StandalonePrepare({ id, screen, max: defaultSize }: Prop
   if (forming) {
     const selection = initial.fixedLevel ? undefined : enemy;
     const lineup = fieldLineup(current, max, chosen, level, focus, promotions, weapons, selection, slots, steps, beasts);
-    return <FormationScreen {...screen} initialState={lineup} size={max}
-      onStart={() => saveStandaloneLineup(id, chosen, level, focus, promotions, weapons, selection ?? { size: max }, stash && slots, steps, beasts)} />;
+    return <FormationScreen {...screen} initialState={lineup && applyMode(lineup, mode)} size={max}
+      onStart={() => saveStandaloneLineup(id, chosen, level, focus, promotions, weapons, selection ?? { size: max }, stash && slots, steps, beasts, mode)} />;
   }
   return <PrepareView screen={{ ...screen, initialState: current }} guests={current.units.filter(u => u.guest).map(u => u.id)} rows={rows} bag={initial.bag} chosen={chosen} max={max}
-    levelChoice={{
+    levelChoice={{ mode, setMode,
       setSize: screen.scaled ? size => {
         setMax(size);
         if (chosen.length <= size) return;

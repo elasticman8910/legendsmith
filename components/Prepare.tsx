@@ -111,6 +111,7 @@ export default function Prepare({ story, save, screen, battle, start }: Props) {
 type ViewProps = {
   supplies?: Supplies;
   levelChoice?: {
+    mode?: "easy" | "standard"; setMode?: (mode: "easy" | "standard") => void;
     beast?: (id: string) => BeastEditor; enemy: EnemyControls; supplies?: Supplies; tree?: TreeEditor;
     weapons?: Record<string,string>; chooseWeapon?: (id: string, weapon: string) => void;
     promotions: string[]; togglePromotion: (id: string, key?: string) => void;
@@ -240,6 +241,11 @@ export function PrepareView({ screen, storyHref, rows, supplies, guests, chosen,
         <h2>Level</h2>
         {levelChoices.map(n => <button key={n} aria-pressed={n === levelChoice.level}
           onClick={() => levelChoice.setLevel(n)}>{n}</button>)}
+      </div>}
+      {levelChoice?.mode && <div className="level-choice mode-choice" role="group" aria-label="Mode">
+        <h2>Mode</h2>
+        {(["easy", "standard"] as const).map(mode => <button key={mode} aria-pressed={levelChoice.mode === mode}
+          onClick={() => levelChoice.setMode?.(mode)}>{mode === "easy" ? "Easy" : "Standard"}</button>)}
       </div>}
     </section>
     {levelChoice ? <LabPanels chosen={chosen} max={max} promotions={levelChoice.promotions}

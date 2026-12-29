@@ -35,15 +35,15 @@ export default function BattleSummary({ state, result }: { state: BattleState; r
         {state.units.filter(unit => !unit.creature && !unit.companion).map(unit => (
           <div key={unit.id}>
             <dt>{unit.name}</dt>
-            <dd>{summary.unit_fates[unit.id].replaceAll("_", " ")}</dd>
+            <dd>{summary.unit_fates[unit.id][0].toUpperCase() + summary.unit_fates[unit.id].slice(1)}</dd>
           </div>
         ))}
       </dl>
-      {summary.schema_version === "1.2" && <>
+      <>
         <h4>{state.stash ? "Items" : "Party bag"}</h4>
         <div>Used: {contents(summary.items_used)}</div>
         <div>Left: {contents(summary.items_left)}</div>
-      </>}
+      </>
       <details>
         <summary>Show raw summary</summary>
         <pre>{JSON.stringify(summary, null, 2)}</pre>

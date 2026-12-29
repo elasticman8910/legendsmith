@@ -6,7 +6,7 @@ import { ShieldNote } from "./Shield";
 import { chillNames } from "../src/engine/core/ice";
 import { Badge } from "./BattleIcon";
 
-const defeatWord = { downed: "Downed", fainted: "Fainted", death: "Defeated" };
+const defeatWord = { easy: "goes down", downed: "Downed", fainted: "Fainted", death: "Defeated" };
 export type DefeatRule = BattleRules["defeat_rule"];
 
 type Hit = ImpactExtras & { steady?: number; pierced?: number; edge?: number; swordEdge?: number; retaliate?: number; hit: BattleUnit; damage: number; secondDamage?: number; unshieldedDamage?: number; targetHpAfter: number };

@@ -142,6 +142,7 @@ export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, ins
     ctx.globalAlpha = .6;
     tokenBody(ctx, unit, false, inspected);
     ctx.restore();
+    if (unit.downCount === undefined) return;
     for (let i = 0; i < 3; i++) {
       ctx.fillStyle = "#07080b";
       ctx.fillRect(9 + i * 35, 97, 33, 20);

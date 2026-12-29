@@ -5,8 +5,7 @@ import { TEST_TOOLS } from "../src/story/testTools";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Story, SavedStory } from "../src/story/schema";
-import { loadStory, clearStory, saveStory } from "../src/story/storage";
-import { startStory } from "../src/story/reader";
+import { loadStory } from "../src/story/storage";
 
 function StoryCard({ story }: { story: Story }) {
   const router = useRouter();
@@ -19,15 +18,13 @@ function StoryCard({ story }: { story: Story }) {
     return () => { active = false; };
   }, [story]);
 
-  async function open(restart: boolean) {
-    if (restart) await clearStory(story.id);
-    if (restart || save?.finished) await saveStory(startStory(story, new Date().toISOString()));
-    router.push(`/story/${story.id}`);
+  function open(restart: boolean) {
+    router.push(`/story/${story.id}` + (restart || save?.finished ? "?begin" : ""));
   }
 
   return (
     <article className="story-card panel">
-      <h2>{story.title}</h2>
+      <h2>{story.title} {save && <span className="mode-tag">{save.mode === "easy" ? "Easy" : "Standard"}</span>}</h2>
       <p>{story.description}</p>
       {confirming ? (
         <>
@@ -40,7 +37,7 @@ function StoryCard({ story }: { story: Story }) {
       ) : (
         <div className="actions">
           <button className="primary" disabled={save === undefined} onClick={() => open(false)}>
-            {save && !save.finished ? "Continue" : "Start"}
+            {save && !save.finished ? "Continue" : save ? "Start again" : "Start"}
           </button>
           {save && <button onClick={() => setConfirming(true)}>Start over</button>}
         </div>
