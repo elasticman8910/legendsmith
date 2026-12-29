@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import battles from "../data/battles/index.json";
 import { stories } from "../src/story/catalog";
 import { choose, continueStory, fitsStory, pendingBattle, startStory } from "../src/story/reader";
 import { loadMessage, turnText } from "../src/story/playtest";
@@ -16,7 +17,8 @@ const hold = choose(story, { ...startStory(story, now), line_index: 8 }, "hold",
 const save = { ...hold, line_index: 6 };
 const battle = pendingBattle(story, save)!;
 const downed = structuredClone(story);
-pendingBattle(downed, save)!.battle = "the-rearguard";
+const downedId = "the-ember-circle";
+pendingBattle(downed, save)!.battle = downedId;
 const lineup = ["char_player", "char_aldric", "char_mira", "char_tobin"];
 const field = {
   rules: { defeat_rule: "fainted" as const },
@@ -56,8 +58,9 @@ test("Downed removes the fallen knight, records his history and branches", () =>
   expect(next.scene_id).toBe("hold_victory_aldric");
   expect(next.party.map(m => m.character)).not.toContain("char_aldric");
   const note = next.notes.find(n => n.id === "char_aldric");
+  const title = battles.find(entry => entry.id === downedId)!.title;
   expect(note?.kind === "person" && note.history).toContainEqual({
-    chapter: 1, text: "Was struck down in the battle at The Rearguard.",
+    chapter: 1, text: `Was struck down in the battle at ${title}.`,
   });
   expect(fitsStory(downed, next)).toBe(true);
 });

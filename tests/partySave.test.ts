@@ -62,9 +62,9 @@ test("old saves apply departures even when the original scene is behind them", a
 });
 
 test("only Continue removes permanent deaths, and the same loss replays on migration", async () => {
-  const draft = structuredClone(story);
-  Object.assign(draft.scenes[1].next, { battle: "the-night-riders" });
-  const source = storySchema.parse(draft);
+  const source = storySchema.parse(story);
+  // Validate the original encounter first so only the Downed rule changes for replay.
+  Object.assign(source.scenes[1].next, { battle: "the-ember-circle" });
   storage(card);
   const result = continueStory(source, card, { ...victory, unit_fates: { ...victory.unit_fates, char_aldric: "saved" } }, now, original);
   expect((await loadStory(source))?.party).toEqual(card.party);

@@ -71,9 +71,10 @@ test("open ends stay on the first line of the placeholder", () => {
 test("a Downed battle cannot reach a branch that requires losing the protagonist", () => {
   const input = structuredClone(raw);
   const fight = input.scenes[2].next;
-  fight.battle = "the-rearguard";
   fight.victory!.unshift({ if_fallen: "char_player", goto: "impossible" });
   const source = storySchema.parse(withOpenEnds(input).story);
+  // Keep encounter validation independent of the Downed battle's setup.
+  Object.assign(source.scenes[2].next, { battle: "the-ember-circle" });
   const before = structuredClone(source);
   expect(jumpToScene(source, "impossible", now)).toBeNull();
   expect(jumpToScene(source, "missing", now)).toBeNull();

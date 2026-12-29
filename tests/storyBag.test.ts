@@ -70,7 +70,8 @@ test.each(["victory", "defeat"] as const)("only Continue commits the bag after %
 });
 
 test("an empty story bag replaces any standalone stock, even after the last use", () => {
-  const standalone = prepareBattle("the-rearguard")!.initialState!;
+  const standalone = prepareBattle("hold-the-pass")!.initialState!;
+  standalone.bag = [{ id: "bandage", count: 1 }];
   expect(startStoryFight(standalone, { ...hold, bag: [] }).bag).toEqual([]);
   expect(continueStory(story, hold, { outcome: "victory", turns: 8, unit_fates: {}, items_left: [] }, now).bag).toEqual([]);
 });
