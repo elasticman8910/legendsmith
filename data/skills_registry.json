@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.40",
+  "schema_version": "1.41",
   "skills": [
     {
       "id": "whirlwind", "name": "Whirlwind", "range": 2, "cooldown": 2, "contact": "melee",
@@ -129,7 +129,7 @@
     {
       "id": "rend", "name": "Rend", "range": 0,
       "description": "attacks leave Bleed, up to 3 stacks",
-      "effect": {"type": "open_wound"}
+      "effect": {"type": "rend"}
     },
     {
       "id": "pounce", "name": "Pounce", "range": 2, "cooldown": 1, "contact": "melee",
@@ -165,9 +165,8 @@
       "id": "charge", "name": "Charge", "range": 2, "cooldown": 1, "contact": "melee",
       "description": "Charge in a line · +50% on the first enemy and the unit behind it",
       "area": {
-        "shape": "charge", "bonus": 0.5, "side_fraction": 0.5,
-        "sword": "Charge in a line · +50% and push back 1",
-        "daggers": "Charge in a line · +50% · daggers at enemies beside your path"
+        "shape": "charge", "bonus": 0.5,
+        "sword": "Charge in a line · +50% and push back 1"
       },
       "effect": {"type": "damage", "bonus": 0},
       "presentation": {"pose": "strike", "effects": [{"type": "burst", "color": "steel"}, {"type": "shake", "style": "light"}]}
@@ -176,30 +175,29 @@
       "id": "charged_shot", "name": "Charged Shot", "range": 5, "cooldown": 1, "channel": {"opponent_turns": true},
       "description": "Charge, then shoot the first unit in the line · +25% · range 5",
       "contact": "ranged", "effect": {"type": "damage", "bonus": 0},
-      "area": {"shape": "charged", "forms": {
-        "bow": {"range": 5, "multiplier": 1.25},
-        "sword": {"range": 2, "multiplier": 1.5, "description": "Charge, then strike 2 squares in a line or 1 diagonal · +50% · step back 1"},
-        "daggers": {"range": 1, "multiplier": 1, "description": "Charge, then strike an adjacent unit twice · twice more with a Speed lead"}
-      }},
+      "requires": ["bow"], "area": {"shape": "charged", "multiplier": 1.25},
       "presentation": {
         "pose": "cast", "effects": [{"type": "pulse", "color": "steel", "on": "user"}],
         "release": [{"type": "burst", "color": "steel"}]
       }
     },
     {
-      "id": "open_wound", "name": "Open Wound", "range": 0,
-      "description": "Its attacks leave Bleed, up to 3 stacks.",
-      "effect": {"type": "open_wound"}
+      "id": "steady_aim", "name": "Steady Aim", "range": 0,
+      "description": "Attack without moving for +25% damage · up to +75% on consecutive turns",
+      "effect": {"type": "steady_aim", "bonus": 0.25, "cap": 0.75}
+    },
+    {
+      "id": "piercing_shot", "name": "Piercing Shot", "range": 4, "cooldown": 2,
+      "description": "Each hit cuts Defense by 25% before damage · up to 50% until your next turn",
+      "contact": "ranged", "requires": ["bow"], "ordinary_hit": true, "pierce": {"cut": 0.25, "cap": 0.5},
+      "effect": {"type": "damage", "bonus": 0},
+      "presentation": {"pose": "strike", "effects": [{"type": "burst", "color": "steel"}]}
     },
     {
       "id": "volley", "name": "Volley", "range": 4, "cooldown": 2,
-      "description": "Arrows on 5 squares in a cross · 75% · range 4",
-      "contact": "ranged", "effect": {"type": "damage", "bonus": 0},
-      "area": {"shape": "volley", "forms": {
-        "bow": {"range": 4, "multiplier": 0.75},
-        "sword": {"range": 1, "multiplier": 0.75, "description": "Hit the three squares across your front for 75% · Bleed"},
-        "daggers": {"range": 1, "multiplier": 0.25, "description": "Throw 3 daggers across your front · 25% each · Bleed · spares go to the healthiest enemy"}
-      }},
+      "description": "Arrows on 5 squares in a cross · 50% · range 4",
+      "requires": ["bow"], "contact": "ranged", "effect": {"type": "damage", "bonus": 0},
+      "area": {"shape": "volley", "multiplier": 0.5},
       "presentation": {"pose": "strike", "effects": [{"type": "burst", "color": "steel"}]}
     },
     {

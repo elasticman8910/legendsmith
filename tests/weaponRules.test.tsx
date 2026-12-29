@@ -66,7 +66,7 @@ test("old weapon keys, alternatives, exclusions and strict gear validation", () 
   for (const bad of [{requires:[]}, {requires:["staff","staff"]}, {cannot_use_with:["unknown"]}]) {
     expect(parse(bad).success).toBe(false);
   }
-  expect(weaponsSchema.safeParse({ ...weaponRegistry, weapons: [{...staff,move_penalty:-1}] }).success).toBe(false);
+  expect(weaponsSchema.safeParse({ ...weaponRegistry, weapons: [{...staff,move:-1.5}] }).success).toBe(false);
   expect(equippedMove(4,staff,["shield"])).toBe(2);
   expect(skillsById.get("ice_illusion")?.infusion).toEqual({element:"ice",percent:50});
   expect(skillsById.get("elemental_shield")?.requires).toEqual(["shield"]);
@@ -76,7 +76,7 @@ test("old weapon keys, alternatives, exclusions and strict gear validation", () 
 test.each([1,10])("every starter keeps its old Move with default equipment at level %i", level => {
   const { roster } = loadRegistries();
   for (const entry of roster.units) {
-    const original = entry.weapons?.includes("staff") || entry.equipment ? 3 : entry.stats.move;
+    const original = entry.weapons?.includes("staff") || entry.equipment ? 3 : entry.weapons?.includes("daggers") ? 5 : entry.stats.move;
     expect(statsAtLevel(entry, level).stats.move, entry.id).toBe(original);
   }
   expect(roster.units.filter(r => r.equipment).map(r => r.id)).toEqual(["unit_guard","unit_guard_hp"]);
@@ -108,7 +108,7 @@ function hybrid(id: string, promotion: string, weapon: string) {
 
 test.each([
   ["unit_fighter","battlemage","staff",3], ["unit_class_mage","battlemage","sword",4],
-  ["unit_scout","trickster","staff",4], ["unit_class_mage","trickster","daggers",4],
+  ["unit_scout","trickster","staff",3], ["unit_class_mage","trickster","daggers",5],
 ] as const)("%s with %s and %s has Move %i before chill", (id, promotion, weapon, move) => {
   const state = hybrid(id,promotion,weapon);
   const user = state.units.find(u => u.rosterRef === id && u.faction === "ally")!;
@@ -175,9 +175,9 @@ test.each([false,true])("Scout can hide, pass through and strike with staff, ice
   expect(unit(s,"scout").column).toBe(6);
   if (iced) {
     s = useSkill(s,"ice_illusion","scout");
-    expect(moveLeft(unit(s,"scout"))).toBe(2);
-    expect(reachableTiles(s,"scout")).toContainEqual(tile(8,5));
-    expect(reachableTiles(s,"scout")).not.toContainEqual(tile(9,5));
+    expect(moveLeft(unit(s,"scout"))).toBe(1);
+    expect(reachableTiles(s,"scout")).toContainEqual(tile(7,5));
+    expect(reachableTiles(s,"scout")).not.toContainEqual(tile(8,5));
   }
   const hit = previewAttack(s,"scout","enemy_fighter")!;
   expect(hit).toMatchObject({ damage:27,secondDamage:18 });

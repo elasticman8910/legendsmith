@@ -1,6 +1,6 @@
 import type { Skill } from "../../translate/skillRegistry";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
-import { inflictBleed } from "./bleed";
+import { inflictBleed, rends } from "./bleed";
 import { dealDamage, distance, hitResult } from "./combat";
 import { iceOnRoute } from "./ice";
 import { neighbors, stepAccess } from "./reachability";
@@ -28,7 +28,7 @@ export function previewPounce(state: BattleState, user: BattleUnit, skill: Skill
   // The leap spends the action only. Keep any earlier walk spent, but never undo the jump.
   const landed = { ...user, ...leap.stop, ...iceOnRoute(state, user, [user, leap.stop]), movedFrom: null };
   const hit = hitResult(landed, target, false, target, skill.area.bonus);
-  if (hit.damage && user.skills.some(s => s.effect.type === "open_wound")) inflictBleed(hit, 1);
+  if (hit.damage && rends(user)) inflictBleed(hit, 1);
   const moved = { ...state, units: state.units.map(u => u === user ? landed : u) };
   const result = dealDamage(moved, user.id, target.id, hit, skill);
   return { user, skill, leap, hits: [hit], friendly: false, result };

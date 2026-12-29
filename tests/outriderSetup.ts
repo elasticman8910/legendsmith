@@ -5,7 +5,7 @@ import { at, get } from "./lightningSetup";
 
 export const base = prepareBattle("the-proving-ground")!.initialState!;
 
-export function riding(weapon = "daggers", id = "scout", both = false, level = 20) {
+export function riding(weapon = "sword", id = "scout", both = false, level = 20) {
   const ref = "unit_" + id;
   const s = fieldLineup(base, 4, defaultTicks(base), level, {
     unit_guard: ["defense", "speed"], unit_scout: ["speed", "defense"],

@@ -28,12 +28,12 @@ function setup(kind: BeastKind = "wolf", ref = "unit_scout", level = 20) {
   return { s, owner, pet, foe: get(s,"enemy_fighter"), mage: get(s,"mage") };
 }
 
-test.each(["unit_scout","unit_monk"])("%s qualifies at both thresholds, keeps its weapon and Move", ref => {
+test.each(["unit_scout","unit_monk"])("%s qualifies at both thresholds, keeps its weapon and gains class Move", ref => {
   const {owner} = setup("wolf",ref,10);
   const rule = selectedPromotion(ref,[ref+":beastmaster"])!;
   expect(owner.promotedLetters).toBe("BS");
   const scout = ref === "unit_scout";
-  expect([owner.weapon?.id,owner.stats.move,owner.skills[0].id]).toEqual(scout ? ["daggers",5,"stealth"] : ["fists",3,"recovery"]);
+  expect([owner.weapon?.id,owner.stats.move,owner.skills[0].id]).toEqual(scout ? ["daggers",5,"stealth"] : ["fists",4,"recovery"]);
   const stats = { ...owner.stats, hp: scout ? 88 : 155, speed: scout ? 16 : 11 };
   expect(qualifies(rule.needs,10,stats)).toBe(true);
   expect(qualifies(rule.needs,9,stats)).toBe(false);

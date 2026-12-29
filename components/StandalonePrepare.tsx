@@ -8,7 +8,7 @@ import {
   enemyFor, enemyLimit, enemyTraining, focusForParty, candidates, defaultTicks, fieldLineup, preferencesFor, togglePick,
 } from "../src/translate/standaloneParty";
 import { beastsFor } from "../src/translate/beastChoice";
-import { changePromotion, eligiblePromotions, savedSteps, weaponsFor, type WeaponChoices } from "../src/translate/promotions";
+import { changedWeapons, changePromotion, eligiblePromotions, savedSteps, weaponsFor, type WeaponChoices } from "../src/translate/promotions";
 import { shuffleEnemy } from "./LabPanels";
 import FormationScreen from "./FormationScreen";
 import { PrepareView } from "./Prepare";
@@ -36,7 +36,7 @@ export default function StandalonePrepare({ id, screen, max }: Props) {
   const [weapons, setWeapons] = useState<WeaponChoices>(defaults?.weapons ?? {});
   const [beasts, setBeasts] = useState(() => beastsFor(null, []));
   const [steps, setSteps] = useState(() => savedSteps(null, []));
-  function changePromotions(next: string[], saved: unknown = { weapons, steps, beasts }) {
+  function changePromotions(next: string[], saved: unknown = { weapons: changedWeapons(promotions, next, weapons), steps, beasts }) {
     setBeasts(beastsFor(saved, next));
     setSteps(savedSteps(saved, next));
     setPromotions(next);
@@ -83,8 +83,7 @@ export default function StandalonePrepare({ id, screen, max }: Props) {
           setEnemy({ ...enemy, beasts: { ...enemy.beasts, [id]: kind } }) }),
         togglePromotion(id, key) {
           const promotions = changePromotion(enemy.promotions, id, key);
-          const weapons = { ...enemy.weapons };
-          delete weapons[id];
+          const weapons = changedWeapons(enemy.promotions, promotions, enemy.weapons);
           setEnemy({ ...enemy, ...enemyTraining(level, enemy.chosen, { ...enemy, promotions, weapons }) });
         },
       },
@@ -96,7 +95,8 @@ export default function StandalonePrepare({ id, screen, max }: Props) {
       },
       setLevel(value) {
         changePromotions(eligiblePromotions({ promotions }, value, focus, initial));
-        setEnemy(enemyFor(initial, value, { enemy }));
+        const next = enemyFor(initial, value, { enemy });
+        setEnemy({ ...next, weapons: changedWeapons(enemy.promotions, next.promotions, enemy.weapons) });
         setLevel(value);
       },
       chooseFocus(unit, stats) {

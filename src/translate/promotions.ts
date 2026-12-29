@@ -10,11 +10,11 @@ import { equippedSkills, masteredSkill, skillsById } from "./skillRegistry";
 const units = new Map(loadRegistries().roster.units.map(u => [u.id, u]));
 const rosterId = z.string().refine(id => units.has(id), "Unknown promotion class");
 export const promotionSchema = z.strictObject({
-  schema_version: z.literal("1.15"),
+  schema_version: z.literal("1.16"),
   trees: z.record(z.string(), treeSchema),
   promotions: z.array(z.strictObject({
     hybrid: z.string().regex(/^[a-z_]+$/).optional(),
-    weapons: weaponList.optional(),
+    move: z.int().positive().optional(), weapons: weaponList.optional(),
     equipment: equipmentList.optional(),
     mount: z.literal("horse").optional(), shield_with: weaponList.optional(),
     base: rosterId, variant: rosterId, name: z.string().min(1), letters: z.string().regex(/^[A-Z]{2}$/),
@@ -30,7 +30,7 @@ export const promotionSchema = z.strictObject({
       promotionKey(id, row.hybrid)))).size === rows.length * 2, "Duplicate promotion choice"),
 }).refine(({ promotions, trees }) => promotions.every(p => {
   if (p.shield_with) {
-    const choices = [...(units.get(p.base)?.weapons ?? []), ...(p.weapons ?? [])];
+    const choices = p.weapons ?? [];
     if (!p.mount || !p.shield_with.every(id => choices.includes(id))) return false;
   }
   const tree = trees[p.letters];
@@ -105,11 +105,26 @@ export function loadout(base: string[] | undefined, rule?: ReturnType<typeof pro
   return promotionGear(base, rule?.equipment);
 }
 
-export function promotionWeapon(base: string[], rule?: ReturnType<typeof promotionFor>, choice?: string) {
-  // Hybrids learn an alternative, while the pure Slayer equips the first new weapon.
-  const fallback = rule?.hybrid ? base[0] : undefined;
-  const valid = choice && (base.includes(choice) || rule?.weapons?.includes(choice));
-  return equipped(base, rule?.weapons, valid ? choice : fallback);
+type Promotion = ReturnType<typeof promotionFor>;
+
+export function classWeapons(id: string, rule?: Promotion) {
+  const starting = units.get(id)!.weapons!;
+  // A promotion without its own list keeps just the original weapon.
+  return rule ? rule.weapons ?? [starting[0]] : starting;
+}
+
+export function classMove(id: string, rule?: Promotion) {
+  return rule ? rule.move ?? 4 : units.get(id)!.stats.move;
+}
+
+export function promotionWeapon(id: string, rule?: Promotion, choice?: string) {
+  return equipped(classWeapons(id, rule), choice);
+}
+
+export function switchWeapon(id: string, current: Promotion, next: Promotion, choice?: string) {
+  const held = promotionWeapon(id, current, choice);
+  const newSlayer = next?.letters === "SL" && current?.key !== next.key;
+  return promotionWeapon(id, next, newSlayer ? undefined : held.id);
 }
 
 export function savedSteps(saved: unknown, promoted: string[]) {
@@ -133,18 +148,17 @@ export function promoteUnit(unit: BattleUnit, chosen: string[], choices: WeaponC
   const rule = selectedPromotion(unit.rosterRef, chosen);
   if (!rule || !unit.level || !qualifies(rule.needs, unit.level, unit.stats) || unit.promotedLetters) return unit;
   const entry = units.get(unit.rosterRef)!;
-  const base = entry.weapons;
-  const weapon = base && promotionWeapon(base, rule, choices[unit.rosterRef]);
+  const weapon = promotionWeapon(entry.id, rule, choices[unit.rosterRef]);
   const gains = earned(rule, unit.level, steps?.[rule.key]);
   const equipment = loadout(entry.equipment, rule, weapon?.id);
   const mastered = gains.skills.some(s => s.effect.type === "rune_mastery");
-  const { stats, exactSpeed } = statsAtLevel({ ...entry, equipment }, unit.level, unit.statMods, focus, weapon, gains.stats, rule.needs.stats.map(n => n.stat));
+  const { stats, exactSpeed } = statsAtLevel({ ...entry, stats: { ...entry.stats, move: classMove(entry.id, rule) }, equipment }, unit.level, unit.statMods, focus, weapon, gains.stats, rule.needs.stats.map(n => n.stat));
   const learned = [...unit.skills, ...(unit.unavailableSkills ?? []), ...rule.skills, ...gains.skills];
   const blessing = gains.skills.find(s => s.effect.type === "blessing")?.effect;
   const { skills, unavailableSkills } = equippedSkills(learned.map(s =>
     blessing?.type === "blessing" && s.effect.type === "heal" && "scale" in s.effect
       ? { ...s, range: blessing.reach, description: s.description.replace("an adjacent ally", "an ally within " + blessing.reach + " squares") }
-      : masteredSkill(s, mastered)), weapon, equipment);
+      : masteredSkill(s, mastered)), weapon, equipment, classWeapons(entry.id, rule));
   return {
     ...unit,
     stats: { ...stats, range: weapon?.range ?? stats.range }, hp: stats.hp, maxHp: stats.hp, exactSpeed,
@@ -167,13 +181,23 @@ const storedWeapons = z.object({ weapons: z.record(z.string(), z.unknown()) });
 export function weaponsFor(saved: unknown, promoted: string[]): WeaponChoices {
   const choices = storedWeapons.safeParse(saved).data?.weapons;
   const result: WeaponChoices = {};
-  for (const key of promoted) {
-    const id = key.split(":")[0];
-    const rule = selectedPromotion(id, [key]);
-    const base = units.get(id)?.weapons;
-    if (!rule?.weapons || !base) continue;
+  for (const { id, weapons } of units.values()) {
+    if (!weapons) continue;
+    const rule = selectedPromotion(id, promoted);
     const choice = choices?.[id];
-    result[id] = promotionWeapon(base, rule, typeof choice === "string" ? choice : undefined).id;
+    if (rule?.weapons || (typeof choice === "string" && classWeapons(id, rule).includes(choice))) {
+      result[id] = promotionWeapon(id, rule, typeof choice === "string" ? choice : undefined).id;
+    }
+  }
+  return result;
+}
+
+export function changedWeapons(previous: string[], next: string[], choices: WeaponChoices) {
+  const result = { ...choices };
+  for (const key of [...previous, ...next]) {
+    const id = key.split(":")[0];
+    const from = selectedPromotion(id, previous), to = selectedPromotion(id, next);
+    if (from?.key !== to?.key) result[id] = switchWeapon(id, from, to, choices[id]).id;
   }
   return result;
 }

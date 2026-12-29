@@ -92,7 +92,7 @@ test("enemy promotion shows training requirements and class controls with weapon
       choice={{ active, enemy: true, weapon: "lance" }} />);
     expect(html).not.toMatch(/Change focus|Undo/);
     expect(html).toContain(active ? "Promote to Knight" : "needs 35");
-    expect(html).toContain(active ? weaponsById.get("lance")!.note : "Axe (Sunder) or Lance");
+    expect(html).toContain(active ? weaponsById.get("lance")!.note : "Axe (Sunder) or Sword or Lance");
   }
 });
 

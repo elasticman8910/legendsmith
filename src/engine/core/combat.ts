@@ -1,7 +1,7 @@
 import { challengedBy } from "./circleEffects";
 import { hasHide, revealHidden } from "./beasts";
 import { afterAction, onFoot } from "./riding";
-import { healHp, inflictBleed } from "./bleed";
+import { healHp, inflictBleed, rends } from "./bleed";
 import { splitHits, settleLinks } from "./lifelink";
 import { strikeCost } from "./hybridStrikes";
 import { blockedShot, rubbleAt, damageRubble } from "./rubble";
@@ -101,7 +101,7 @@ export function previewAttack(state: BattleState, attackerId: string, aimedId: s
         (source, target) => hitResult(source, target, state.rules.second_hit))
     : [hitResult(attackSource(state, attacker), option.hit, state.rules.second_hit, option.aimed)];
   splitHits(state, attacker, hits);
-  if (attacker.skills.some(s => s.effect.type === "open_wound")) {
+  if (rends(attacker)) {
     for (const hit of hits) if (hit.damage) inflictBleed(hit, hit.secondDamage ? 2 : 1);
   }
   conduct(state, hits, attacker, (attacker.creature ?? attacker.form)?.element === "lightning" || attacker.imbue === "lightning");
@@ -260,6 +260,7 @@ function applyHit(state: BattleState, attackerId: string, aimedId: string,
   let updated = struckUnit(state, preview, attackerId);
   if (skill?.break_guard) updated = withoutGuard(updated);
   if (!preview.warded && skill?.pin && targetHpAfter && !blocksStatus(hit, "pinned")) updated.pinned = true;
+  if (preview.pierced) updated.pierced = { cut: preview.pierced, until: state.phase };
   if (!preview.warded && skill?.sunder) updated.sunderedUntil = state.phase;
   const push = skill?.push && targetHpAfter > 0
     ? pushPlan(state, state.units.find(u => u.id === attackerId)!, hit) : null;
@@ -299,8 +300,10 @@ export function spendAction(state: BattleState, attackerId: string, aim: Tile, a
   const finished = !keepsWait && (frozenSpin || !!guard || attacker.hasMoved || state.rules.action_order === "move_then_attack");
   const cooldowns = action && "cooldown" in action && action.cooldown !== undefined
     ? { ...attacker.cooldowns, [action.id]: action.cooldown } : attacker.cooldowns;
+  const fired = (!action || action.effect.type === "damage") && isInBattle(attacker) &&
+    attacker.skills.some(s => s.effect.type === "steady_aim");
   const units = state.units.map(unit => unit === attacker
-    ? { ...afterAction(unit, action), ...primeEdge(unit, action), facing: faceToward(unit, aim, unit.facing), cooldowns, hasAttacked: true, hasActed: finished, movedFrom: null,
+    ? { ...afterAction(unit, action), ...(fired && { fired: true }), ...primeEdge(unit, action), facing: faceToward(unit, aim, unit.facing), cooldowns, hasAttacked: true, hasActed: finished, movedFrom: null,
       ...(guard && isInBattle(attacker) && { shield: { strike: true as const, fraction: guard, priorFacing: unit.facing } }),
       ...(action && "judgment" in action && action.judgment && { judgment: 0 }),
       ...(unit.recovery && { recovery: undefined }),

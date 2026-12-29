@@ -12,7 +12,6 @@ export function movesCaster(skill: Skill, user: BattleUnit) {
   const area = skill.area;
   if (!area) return false;
   if (area.shape === "path") return user.weapon?.id === area.charge_weapon;
-  if (area.shape === "charged") return user.weapon?.id === "sword";
   return ["whirlwind", "blink", "rush", "pounce", "charge", "ride_through"].includes(area.shape);
 }
 

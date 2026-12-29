@@ -1,3 +1,4 @@
+import { steadyAim } from "./aim";
 import { hasHide, tamerBonus } from "./beasts";
 import { bloodrage, wardStatuses } from "./hybridStrikes";
 import { blocksStatus } from "./statusEffects";
@@ -42,7 +43,8 @@ type DamageEffect = Extract<Skill["effect"], { type: "damage" }>;
 // Battle modifiers are already included in the displayed Defense.
 export function effectiveDefense(unit: BattleUnit) {
   const defense = unit.stats.defense + (unit.rune === "fire" ? fireDefense(unit) : 0) + Math.max(unit.fortifyBonus ?? 0, unit.aegis ?? 0);
-  return unit.sunderedUntil ? Math.round(defense / 2) : defense;
+  const cut = Math.max(unit.sunderedUntil ? 0.5 : 0, unit.pierced?.cut ?? 0);
+  return Math.round(defense * (1 - cut));
 }
 
 export function effectiveResistance(unit: BattleUnit) {
@@ -99,6 +101,8 @@ function applyShield(target: BattleUnit, base: number, fraction: number) {
 export type Impact = ImpactExtras & {
   hit: BattleUnit; damage: number; targetHpAfter: number; defeats: boolean; friendly: boolean;
   prevented?: Prevention[];
+  steady?: number;
+  pierced?: number;
   retaliate?: number;
   edge?: number;
   swordEdge?: number;
@@ -188,20 +192,21 @@ export function secondHitStrength(speed: number, targetSpeed: number) {
   return Math.min(1, Math.max(0, (speed - targetSpeed) / targetSpeed));
 }
 
-export function hitResult(attacker: BattleUnit, target: BattleUnit, secondHit = false, aim: Tile = target, strikeBonus = 0) {
-  return withPrevention(attacker, target, (source, hit) => ordinary(source, hit, secondHit, aim, strikeBonus));
+export function hitResult(attacker: BattleUnit, target: BattleUnit, secondHit = false, aim: Tile = target, strikeBonus = 0, pierce?: Skill["pierce"]) {
+  return withPrevention(attacker, target, (source, hit) => ordinary(source, hit, secondHit, aim, strikeBonus, pierce));
 }
 
-function ordinary(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, aim: Tile, strikeBonus: number): Impact {
+function ordinary(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, aim: Tile, strikeBonus: number, pierce?: Skill["pierce"]): Impact {
   const element = (attacker.creature ?? attacker.form)?.element ?? (attacker.attackType === "magic" ? attacker.imbue : undefined) ??
     (attacker.iced && attacker.attackType === "magic" ? "ice" : undefined);
   if (immune(target, element)) return { ...immuneHit(attacker, target), ...(attacker.imbue && { imbue: attacker.imbue, imbuedStaff: true as const }) };
   const fraction = attacker.attackType === "magic" ? 1 : shieldFraction(attacker, target, aim);
   const edge = attacker.edge?.weapon;
   const mountedBonus = target.mounted && attacker.weapon?.pattern === "line" ? 0.5 : 0;
-  const bonus = mountedBonus + strikeBonus + tamerBonus(attacker, target) + bloodrage(attacker) / 100 + (edge ?? 0) + rearBonus(attacker, target, aim) + retaliate(attacker, target) +
+  const steady = steadyAim(attacker);
+  const bonus = (steady ?? 0) + mountedBonus + strikeBonus + tamerBonus(attacker, target) + bloodrage(attacker) / 100 + (edge ?? 0) + rearBonus(attacker, target, aim) + retaliate(attacker, target) +
     (attacker.stealth && !attacker.stealth.hidden ? attacker.stealth.bonus : 0);
-  const result = reactions(strikes(attacker, target, secondHit, fraction, bonus, element), element ?? attacker.imbue, attacker.imbue === "lightning");
+  const result = reactions(strikes(attacker, target, secondHit, fraction, bonus, element, pierce), element ?? attacker.imbue, attacker.imbue === "lightning");
   const icedStaff = attacker.iced && attacker.attackType === "magic";
   if (icedStaff || (attacker.imbue === "ice" && !result.immuneBonus)) {
     const secondIce = attacker.attackType === "magic" ? result.secondDamage : result.secondAddedDamage;
@@ -209,15 +214,16 @@ function ordinary(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, 
     else if (canChill(target)) result.chillHits = secondIce ? 2 : 1;
   }
   wardStatuses(result, true);
+  if (steady !== undefined) result.steady = steady;
   if (edge) result.edge = edge;
   if (fraction === 1) return result;
-  const normal = strikes(attacker, target, secondHit, 1, bonus, element);
+  const normal = strikes(attacker, target, secondHit, 1, bonus, element, pierce);
   return { ...result, unshieldedDamage: normal.damage + (normal.secondDamage ?? 0) + (normal.addedDamage ?? 0) + (normal.secondAddedDamage ?? 0)
     + (normal.iceDamage ?? 0) + (normal.secondIceDamage ?? 0) };
 }
 
 function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, fraction: number,
-  bonus: number, element?: Skill["element"]): Impact {
+  bonus: number, element?: Skill["element"], pierce?: Skill["pierce"]): Impact {
   const magic = attacker.attackType === "magic";
   const imbue = attacker.imbue;
   const fireBonus = imbue === "fire" ? 0.5 : 0;
@@ -227,10 +233,20 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
       ? Math.round(base * (1 + boost + fireBonus + melt))
       : Math.round(Math.round(base * (1 + melt)) * (1 + boost)), fraction);
   };
-  const raw = damageBeforeChannel(attacker, target, magic
+  // Keep the actual target for ward consumption, protection and event identity.
+  function defenseAt(hit: number): BattleUnit {
+    if (!pierce || (hit === 1 && target.ward)) return target;
+    const stacks = hit - Number(!!target.ward);
+    const cut = Math.min(pierce.cap, (target.pierced?.cut ?? 0) + stacks * pierce.cut);
+    return { ...target, pierced: { cut, until: attacker.faction === "ally" ? "ally" : "enemy" } };
+  }
+  const opening = defenseAt(1);
+  const raw = damageBeforeChannel(attacker, opening, magic
     ? { type: "damage", magic: true, power: 0 } : { type: "damage", bonus: 0 });
   const first = firstHit(attacker, target, strike(raw, element === "fire" ? (target.chill ?? 0) / 2 : 0),
     magic, element);
+  if (pierce && target.ward) first.warded = true;
+  if (opening !== target) first.pierced = opening.pierced!.cut;
   if (imbue) {
     first.imbue = imbue;
     if (magic) first.imbuedStaff = true;
@@ -260,10 +276,12 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
   if (!secondHit || (first.defeats && !linkedSurvival)) return first;
 
   const strength = secondHitStrength(attacker.exactSpeed, target.exactSpeed);
+  const follow = defenseAt(2);
   const difference = magic ? attacker.stats.magic - effectiveResistance(target)
-    : attacker.stats.attack - effectiveDefense(target);
+    : attacker.stats.attack - effectiveDefense(follow);
   const base = Math.round(strength * difference);
   if (base <= 0) return first;
+  if (follow !== target) first.pierced = follow.pierced!.cut;
   const stillHalved = first.halved && !first.answered;
   const followUp = strike(base, 0, first.targetHpAfter);
   const stalwart = target.skills.some(s => s.effect.type === "stalwart");

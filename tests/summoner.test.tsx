@@ -51,7 +51,7 @@ test.each([
   const s = setup(id);
   const user = get(s, s.selectedUnitId!);
   const before = fieldLineup(base, 4, [id], 10, { [id]: focus }).units[0];
-  expect(user).toMatchObject({ promotedLetters: "SU", stats: before.stats, weapon: before.weapon });
+  expect(user).toMatchObject({ promotedLetters: "SU", stats: { ...before.stats, move: starter === "recovery" ? 4 : 3 }, weapon: before.weapon });
   expect(user.skills.map(s => s.id)).toEqual([starter, "summon"]);
   expect(s.units.filter(u => u.faction === "enemy").some(u => u.skills.includes(skill))).toBe(false);
 });

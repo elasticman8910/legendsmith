@@ -1,7 +1,8 @@
 import { beastsFor, withBeasts } from "./beastChoice";
 import { placeBeasts, type BeastChoices } from "../engine/core/beasts";
 import type { PartySteps } from "./classTree";
-import { promoteUnit, promotionFor, qualifies, savedSteps, selectedPromotion, weaponsFor, type WeaponChoices } from "./promotions";
+import { equippedSkills } from "./skillRegistry";
+import { promoteUnit, promotionWeapon, promotionFor, qualifies, savedSteps, selectedPromotion, weaponsFor, type WeaponChoices } from "./promotions";
 import { equipItems, type Loadout } from "../engine/core/carriedItems";
 import { z } from "zod";
 import data from "../../data/test_party.json";
@@ -101,11 +102,14 @@ export function enemyFor(state: BattleState, level: number, saved?: unknown): En
 export function trainUnit(unit: BattleUnit, level: number, partyFocus: PartyFocus,
   promotions: string[], weapons: WeaponChoices, steps?: PartySteps) {
   const focus = partyFocus[unit.rosterRef];
-  if (unit.level === level && !focus && !promotions.length) return unit;
+  if (unit.level === level && !focus && !promotions.length && !weapons[unit.rosterRef]) return unit;
   const base = roster.units.find(entry => entry.id === unit.rosterRef)!;
-  const { stats, exactSpeed } = statsAtLevel(base, level, unit.statMods, focus);
-  if (unit.weapon) stats.range = unit.weapon.range;
-  const ready = { ...unit, level, stats, exactSpeed, hp: stats.hp, maxHp: stats.hp };
+  const weapon = promotionWeapon(base.id, undefined, weapons[base.id]);
+  const { stats, exactSpeed } = statsAtLevel(base, level, unit.statMods, focus, weapon);
+  stats.range = weapon.range;
+  const learned = equippedSkills([...unit.skills, ...(unit.unavailableSkills ?? [])], weapon, unit.equipment);
+  const ready = { ...unit, level, stats, weapon, attackType: weapon.attack_type, exactSpeed,
+    hp: stats.hp, maxHp: stats.hp, skills: learned.skills, unavailableSkills: learned.unavailableSkills };
   return promoteUnit(ready, promotions, weapons, focus, steps);
 }
 

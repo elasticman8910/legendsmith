@@ -21,7 +21,7 @@ test.each([
   [fighter, "templar", "sword", 4, "sweep", "smite", 33, 11],
   ["unit_acolyte", "templar", "staff", 3, "mend", "smite", 16, 28],
   [fighter, "berserker", "sword", 4, "sweep", "reckless_strike", 33, 105],
-  ["unit_monk", "berserker", "fists", 3, "recovery", "reckless_strike", 155, 28],
+  ["unit_monk", "berserker", "fists", 4, "recovery", "reckless_strike", 155, 28],
 ] as const)("%s to %s, both thresholds, weapons, inherited skills and saved choice", (id, hybrid, weapon, move, inherited, signature, a, b) => {
   const choice = id + ":" + hybrid;
   const rule = selectedPromotion(id, [choice])!;
@@ -36,7 +36,7 @@ test.each([
     expect(qualifies(needs, 10, { ...user.stats, [n.stat]: n.value - 1 })).toBe(false);
   }
   const other = weapon === "sword" ? "staff" : "sword";
-  expect(rule.weapons).toEqual(hybrid === "templar" ? [other] : undefined);
+  expect(rule.weapons).toEqual(hybrid === "templar" ? [weapon, other] : undefined);
   const weapons = rule.weapons ? { [id]: other } : {};
   let raw = "";
   vi.stubGlobal("local" + "Storage", { setItem: (_: string, v: string) => raw = v, getItem: () => raw });

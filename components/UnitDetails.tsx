@@ -6,6 +6,7 @@ import { shieldNames, shieldRules, runeEffect } from "./runeText";
 import { devotionPercent, judgmentCap } from "../src/engine/core/paladin";
 import { elementNames, creatures, ownerOf } from "../src/engine/core/creatures";
 import { frozenSpin, moveLeft } from "../src/engine/core/ice";
+import { steadyAim } from "../src/engine/core/aim";
 import { itemsById } from "../src/translate/itemRegistry";
 import type { BattleState, BattleUnit } from "../src/engine/core/battleState";
 import { label, objectName } from "../src/translate/battleWords";
@@ -67,7 +68,8 @@ export function UnitDetails({ unit, inspecting, phase, actions, state, ride }: P
       {unit.bleed && <div className="own-hit">Bleed ×{unit.bleed} · loses {unit.bleed * 5}% of max HP each turn · any heal stops it</div>}
       {unit.companion && !unit.companion.mountOnly && <div>{unit.skills.map(s => s.name).join(" · ")}</div>}
       {unit.borrowed?.skills.map(s => <div key={s.id} className={unit.skills.some(k => k.id === s.id) ? "" : "lost-kit"}>
-        {s.name} · from {unit.borrowed!.name}{!unit.skills.some(k => k.id === s.id) && " · " + unit.borrowed!.name + " is down"}
+        {s.name} · from {unit.borrowed!.name}
+        {s.effect.type === "rend" && unit.weapon?.id === "bow" && " · Bow attacks do not cause Bleed"}{!unit.skills.some(k => k.id === s.id) && " · " + unit.borrowed!.name + " is down"}
       </div>)}
       {hasHide(unit) && <div>Hide · ready</div>}
       {unit.ward && <div className="magic-note">Ward · ready</div>}
@@ -96,6 +98,8 @@ export function UnitDetails({ unit, inspecting, phase, actions, state, ride }: P
       {unit.fortifyBonus && <div>Fortify · +{unit.fortifyBonus} Defense</div>}
       {unit.hexedUntil && <div>Hexed · Resistance halved</div>}
       {unit.challenged && <div>Challenged · Can attack only {state?.units.find(u => u.id === unit.challenged)?.name ?? "Guardian"}</div>}
+      {steadyAim(unit) !== undefined && <div>Steady Aim +{steadyAim(unit)! * 100}%</div>}
+      {unit.pierced && <div>Pierced {unit.pierced.cut * 100}%</div>}
       {unit.sunderedUntil && <div>Sundered · Defense halved</div>}
       {unit.confronting && <div>Confronting · Enemies stop beside this unit</div>}
       {unit.shield && <div>{unit.shield.holding ? "Holding the line" : "Shield raised"}: halves physical attacks from its front</div>}

@@ -11,6 +11,10 @@ export function healHp(unit: BattleUnit, hp: number): BattleUnit {
   return next;
 }
 
+export function rends(unit: BattleUnit) {
+  return unit.weapon?.id !== "bow" && unit.skills.some(s => s.effect.type === "rend");
+}
+
 export function inflictBleed(hit: Impact, count: number) {
   if (hit.hit.ward) {
     hit.warded = true;

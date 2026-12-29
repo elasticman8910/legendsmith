@@ -4,9 +4,7 @@ import { placeBeasts } from "../engine/core/beasts";
 import { withBeasts } from "./beastChoice";
 import { candidates, enemyTraining, trainUnit } from "./standaloneParty";
 import { promotionFor, promotionWeapon, selectedPromotion } from "./promotions";
-import { loadRegistries } from "./registries";
 
-const roster = loadRegistries().roster;
 const identity = {
   id: z.string().regex(/\S/, "Expected a nonblank unit ID"),
   roster_ref: z.string().refine(id => candidates.includes(id), "Expected a class unit from the party roster"),
@@ -48,8 +46,7 @@ export const fixedUnit = z.discriminatedUnion("faction", [
   } else if (u.promotion !== undefined && !setup.promotions.includes(setup.key)) {
     issue("promotion", `Level ${u.level} does not qualify for ${u.promotion}`);
   }
-  const base = roster.units.find(entry => entry.id === id)!;
-  if (u.weapon !== undefined && promotionWeapon(base.weapons!, rule, u.weapon).id !== u.weapon) {
+  if (u.weapon !== undefined && promotionWeapon(id, rule, u.weapon).id !== u.weapon) {
     issue("weapon", `${id} cannot equip ${u.weapon} on this path`);
   }
   if (u.beast !== undefined && setup.beasts[id] !== u.beast) issue("beast", "Invalid beast for this promotion");

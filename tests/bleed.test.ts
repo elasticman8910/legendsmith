@@ -8,6 +8,8 @@ import { startStatuses } from "../src/engine/core/status";
 import { previewArea } from "../src/engine/core/area";
 import { releasePreview } from "../src/engine/core/channel";
 import { at, get, skill } from "./lightningSetup";
+import { fieldLineup } from "../src/translate/standaloneParty";
+import { base } from "./outriderSetup";
 import { ranger } from "./rangerSetup";
 
 test.each([1, 2, 3])("%i stacks round up separately, persist and count for Condemn", bleed => {
@@ -35,23 +37,40 @@ test("lethal Bleed can use Hold Fast once and down a Sentinel", () => {
   expect(get(startStatuses(first), user.id)).toMatchObject({ downed: true, hp: 0 });
 });
 
+function wolf(weapon = "daggers") {
+  const s = fieldLineup(base, 4, ["unit_scout"], 20, { unit_scout:["speed","hp"] },
+    ["unit_scout:beastmaster"], { unit_scout:weapon });
+  s.phase = "ally";
+  s.selectedUnitId = "scout";
+  const user = Object.assign(get(s, "scout"), at(4), { exactSpeed:20 });
+  const foe = Object.assign(get(s, "enemy_fighter"), at(5), { hp:300, maxHp:300, exactSpeed:10 });
+  return { s, user, foe, other:get(s, "enemy_guard") };
+}
+
+test.each(["daggers", "bow"])("a Wolf owner using %s applies Rend according to the equipped weapon", weapon => {
+  const { s, user, foe } = wolf(weapon);
+  expect(user.skills.some(k => k.id === "rend")).toBe(true);
+  const hit = get(attackUnit(s, foe.id), foe.id);
+  expect(hit.hp).toBeLessThan(foe.hp);
+  expect(hit.bleed).toBe(weapon === "bow" ? undefined : 2);
+});
+
 test("ward stops one application, runes do not and stacks cap at three", () => {
-  const { s, user, foe, volley } = ranger("daggers");
+  const { s, user, foe } = wolf();
   for (const rune of ["fire", "ice", "lightning"] as const) {
     foe.rune = rune;
     expect(get(attackUnit(s, foe.id), foe.id).bleed).toBe(2);
   }
   foe.ward = true;
   expect(get(attackUnit(s, foe.id), foe.id)).toMatchObject({ ward: false, bleed: 1 });
-  expect(get(volley().result, foe.id).bleed).toBe(2);
   foe.ward = false;
   foe.bleed = 2;
   expect(previewAttack(s, user.id, foe.id)?.bleedHits).toBe(1);
-  expect(get(volley().result, foe.id).bleed).toBe(3);
+  expect(get(attackUnit(s, foe.id), foe.id).bleed).toBe(3);
 });
 
 test("a creature takes Bleed and its own turn-start HP loss", () => {
-  const { s, foe, other } = ranger();
+  const { s, foe, other } = wolf();
   foe.creature = { ownerId: other.id, element: "ice", leash: 3 };
   const after = attackUnit(s, foe.id);
   expect(get(after, foe.id).bleed).toBe(2);

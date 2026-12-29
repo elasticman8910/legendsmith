@@ -1,14 +1,14 @@
 {
-  "schema_version": "1.15",
+  "schema_version": "1.16",
   "promotions": [
     {
       "base": "unit_fighter", "variant": "unit_fighter_speed",
-      "name": "Slayer", "letters": "SL", "weapons": ["axe", "lance"], "skills": ["sunder"],
+      "name": "Slayer", "letters": "SL", "weapons": ["axe", "sword", "lance"], "skills": ["sunder"],
       "needs": {"level": 10, "stats": [{"stat": "attack", "value": 35}]}
     },
     {
       "base": "unit_monk", "variant": "unit_monk_defense",
-      "name": "Juggernaut", "letters": "JU", "skills": ["body_slam"],
+      "name": "Juggernaut", "letters": "JU", "move": 3, "skills": ["body_slam"],
       "needs": {"level": 10, "stats": [{"stat": "hp", "value": 165}]}
     },
     {
@@ -63,34 +63,33 @@
     },
     {
       "base": "unit_class_mage", "variant": "unit_mage_speed", "hybrid": "runeknight",
-      "weapons": ["sword"], "equipment": ["shield"],
-      "name": "Runeknight", "letters": "RK", "skills": ["elemental_shield"],
+      "equipment": ["shield"],
+      "name": "Runeknight", "letters": "RK", "weapons": ["staff", "sword"], "skills": ["elemental_shield"],
       "needs": {"level": 10, "stats": [{"stat": "magic", "value": 33}, {"stat": "defense", "value": 11}]}
     },
     {
       "base": "unit_guard", "variant": "unit_guard_hp", "hybrid": "runeknight",
-      "weapons": ["staff"],
-      "name": "Runeknight", "letters": "RK", "skills": ["elemental_shield"],
+      "name": "Runeknight", "letters": "RK", "weapons": ["sword", "staff"], "skills": ["elemental_shield"],
       "needs": {"level": 10, "stats": [{"stat": "defense", "value": 16}, {"stat": "magic", "value": 28}]}
     },
     {
       "base": "unit_fighter", "variant": "unit_fighter_speed", "hybrid": "battlemage",
-      "name": "Battlemage", "letters": "BM", "weapons": ["staff"], "skills": ["spellstrike"],
+      "name": "Battlemage", "letters": "BM", "weapons": ["sword", "staff"], "skills": ["spellstrike"],
       "needs": {"level": 10, "stats": [{"stat": "attack", "value": 33}, {"stat": "magic", "value": 28}]}
     },
     {
       "base": "unit_class_mage", "variant": "unit_mage_speed", "hybrid": "battlemage",
-      "name": "Battlemage", "letters": "BM", "weapons": ["sword"], "skills": ["spellstrike"],
+      "name": "Battlemage", "letters": "BM", "weapons": ["staff", "sword"], "skills": ["spellstrike"],
       "needs": {"level": 10, "stats": [{"stat": "magic", "value": 33}, {"stat": "attack", "value": 28}]}
     },
     {
       "base": "unit_scout", "variant": "unit_scout_attack", "hybrid": "trickster",
-      "name": "Trickster", "letters": "TR", "weapons": ["staff"], "skills": ["ice_illusion"],
+      "name": "Trickster", "letters": "TR", "weapons": ["daggers", "staff"], "skills": ["ice_illusion"],
       "needs": {"level": 10, "stats": [{"stat": "speed", "value": 16}, {"stat": "magic", "value": 28}]}
     },
     {
       "base": "unit_class_mage", "variant": "unit_mage_speed", "hybrid": "trickster",
-      "name": "Trickster", "letters": "TR", "weapons": ["daggers"], "skills": ["ice_illusion"],
+      "name": "Trickster", "letters": "TR", "weapons": ["staff", "daggers"], "skills": ["ice_illusion"],
       "needs": {"level": 10, "stats": [{"stat": "magic", "value": 33}, {"stat": "speed", "value": 11}]}
     },
     {
@@ -115,12 +114,12 @@
     },
     {
       "base": "unit_fighter", "variant": "unit_fighter_speed", "hybrid": "templar",
-      "name": "Templar", "letters": "TE", "weapons": ["staff"], "skills": ["smite"],
+      "name": "Templar", "letters": "TE", "weapons": ["sword", "staff"], "skills": ["smite"],
       "needs": {"level": 10, "stats": [{"stat": "attack", "value": 33}, {"stat": "resistance", "value": 11}]}
     },
     {
       "base": "unit_acolyte", "variant": "unit_acolyte_magic", "hybrid": "templar",
-      "name": "Templar", "letters": "TE", "weapons": ["sword"], "skills": ["smite"],
+      "name": "Templar", "letters": "TE", "weapons": ["staff", "sword"], "skills": ["smite"],
       "needs": {"level": 10, "stats": [{"stat": "resistance", "value": 16}, {"stat": "attack", "value": 28}]}
     },
     {
@@ -145,12 +144,12 @@
     },
     {
       "base": "unit_scout", "variant": "unit_scout_attack", "hybrid": "chronomancer",
-      "name": "Chronomancer", "letters": "CH", "weapons": ["staff"], "skills": ["haste"],
+      "name": "Chronomancer", "letters": "CH", "move": 5, "weapons": ["staff"], "skills": ["haste"],
       "needs": {"level": 10, "stats": [{"stat": "speed", "value": 16}, {"stat": "resistance", "value": 11}]}
     },
     {
       "base": "unit_acolyte", "variant": "unit_acolyte_magic", "hybrid": "chronomancer",
-      "name": "Chronomancer", "letters": "CH", "weapons": ["daggers"], "skills": ["haste"],
+      "name": "Chronomancer", "letters": "CH", "move": 5, "weapons": ["staff"], "skills": ["haste"],
       "needs": {"level": 10, "stats": [{"stat": "resistance", "value": 16}, {"stat": "speed", "value": 11}]}
     },
     {
@@ -165,19 +164,19 @@
     },
     {
       "base": "unit_scout", "variant": "unit_scout_attack", "hybrid": "outrider",
-      "name": "Outrider", "letters": "OR", "weapons": ["sword", "lance"], "skills": ["charge"],
+      "name": "Outrider", "letters": "OR", "move": 5, "weapons": ["sword", "lance"], "skills": ["charge"],
       "mount": "horse", "shield_with": ["sword", "lance"],
       "needs": {"level": 10, "stats": [{"stat": "speed", "value": 16}, {"stat": "defense", "value": 11}]}
     },
     {
       "base": "unit_guard", "variant": "unit_guard_hp", "hybrid": "outrider",
-      "name": "Outrider", "letters": "OR", "weapons": ["daggers", "lance"], "skills": ["charge"],
+      "name": "Outrider", "letters": "OR", "move": 5, "weapons": ["sword", "lance"], "skills": ["charge"],
       "mount": "horse", "shield_with": ["sword", "lance"],
       "needs": {"level": 10, "stats": [{"stat": "defense", "value": 16}, {"stat": "speed", "value": 11}]}
     },
     {
       "hybrid": "beastmaster", "base": "unit_scout", "variant": "unit_scout_attack",
-      "name": "Beastmaster", "letters": "BS", "skills": ["companion"],
+      "name": "Beastmaster", "letters": "BS", "weapons": ["daggers", "bow"], "skills": ["companion"],
       "needs": {"level": 10, "stats": [{"stat": "speed", "value": 16}, {"stat": "hp", "value": 88}]}
     },
     {
@@ -189,7 +188,7 @@
   "trees": {
     "BS": {"13": {"choose": [{"stat": "speed"}, {"stat": "hp"}]}, "16": {"skill": "tamer"}, "19": {"skill": "lifeshare"}, "22": {"choose": [{"stat": "speed"}, {"stat": "hp"}]}},
     "OR": {"13": {"choose": [{"stat": "speed"}, {"stat": "defense"}]}, "16": {"skill": "horsemanship"}, "19": {"skill": "ride_through"}, "22": {"choose": [{"stat": "speed"}, {"stat": "defense"}]}},
-    "RA": {"13": {"choose": [{"stat": "attack"}, {"stat": "speed"}]}, "16": {"skill": "open_wound"}, "19": {"skill": "volley"}, "22": {"choose": [{"stat": "attack"}, {"stat": "speed"}]}},
+    "RA": {"13": {"choose": [{"stat": "attack"}, {"stat": "speed"}]}, "16": {"skill": "steady_aim"}, "19": {"skill": "piercing_shot"}, "22": {"choose": [{"stat": "attack"}, {"stat": "speed"}]}},
     "SL": {"13": {"stat": "attack"}, "16": {"skill": "executioner"}, "19": {"skill": "whirlwind"}, "22": {"stat": "attack"}},
     "JU": {"13": {"stat": "hp"}, "16": {"skill": "composure"}, "19": {"skill": "bull_rush"}, "22": {"stat": "hp"}},
     "AS": {"13": {"stat": "speed"}, "16": {"skill": "vanish"}, "19": {"skill": "blink_strike"}, "22": {"stat": "speed"}},

@@ -16,16 +16,19 @@ type Square = [number, number];
 type Play = [id: string, action: string | Square, move?: Square];
 type Route = { seed: number; chain?: boolean; hybrid: "battlemage" | "summoner"; formation: Square[]; turns: Play[][] };
 const routes: Route[] = [
-  { hybrid: "battlemage", formation: [[7, 8], [2, 8], [3, 9], [4, 8]], seed: 105, turns: [
-    [["mage", [4, 3], [3, 6]], ["scout", "+hide", [4, 6]], ["fighter", "+spin 5 4", [6, 5]], ["guard", "+protect", [4, 8]]],
-    [["mage", "lightning_bolt 3 4", [3, 5]], ["scout", "icing enemy_monk", [4, 3]], ["guard", "+challenge", [4, 6]]],
-    [["guard", "revive fighter", [4, 4]], ["scout", "enemy_monk"], ["mage", [2, 3], [0, 5]]],
-    [["mage", "+attack enemy_fighter 0 2"], ["scout", "+hide", [6, 1]], ["fighter", "+spin 1 6", [3, 6]], ["guard", "enemy_monk"]],
-    [["mage", [0, 7], [0, 5]], ["scout", "enemy_monk", [6, 5]], ["guard", "+challenge", [3, 4]]],
-    [["mage", "enemy_monk", [2, 6]], ["scout", "enemy_monk", [5, 5]], ["guard", "enemy_guard", [3, 2]]],
-    [["mage", [4, 1], [4, 5]], ["scout", "enemy_guard", [5, 3]], ["guard", "enemy_scout", [4, 1]]],
-    [["guard", "+challenge", [4, 3]]],
-    [["mage", [1, 2], [2, 4]]],
+  { hybrid: "battlemage", formation: [[4, 8], [5, 9], [5, 8], [4, 9]], seed: 105, turns: [
+    [["mage", [5, 3], [5, 7]], ["guard", "+protect", [4, 7]], ["scout", "+hide", [6, 6]], ["fighter", "+spin 5 3", [4, 4]]],
+    [["mage", "lightning_bolt 6 4", [6, 5]], ["scout", "icing enemy_monk", [6, 4]], ["guard", "+challenge", [4, 5]], ["fighter", "cut enemy_fighter"]],
+    [["mage", [6, 4], [9, 5]], ["scout", "enemy_guard"], ["guard", "+protect"], ["fighter", "enemy_guard"]],
+    [["fighter", "+spin 7 3", [7, 4]], ["scout", "icing enemy_monk"], ["guard", "enemy_monk", [5, 3]]],
+    [["guard", "revive scout", [5, 4]], ["fighter", "revive mage", [9, 4]]],
+    [["scout", "icing enemy_fighter"], ["guard", "+challenge", [7, 5]]],
+    [["scout", "enemy_fighter", [7, 3]], ["guard", "+protect", [7, 2]]],
+    [["guard", "enemy_scout"], ["scout", "icing enemy_scout"]],
+    [["scout", "+hide", [9, 2]], ["guard", "+challenge", [9, 1]]],
+    [["scout", "icing enemy_scout", [8, 1]], ["guard", "enemy_scout"]],
+    [["guard", "+protect"], ["scout", "+hide", [7, 1]]],
+    [["scout", "icing enemy_scout"]],
   ] },
   { hybrid: "summoner", formation: [[4, 8], [4, 9], [5, 8], [6, 8]], seed: 22, turns: [
     [["scout", "+hide", [5, 4]], ["guard", "+protect", [4, 6]], ["mage", "summon lightning 6 4", [6, 5]], ["lightning", "arc 5 2", [5, 3]]],

@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { previewAttack, attackUnit, strikeIllusion } from "../src/engine/core/combat";
-import { advanceChannels, channelMarks, finishUnitTurn } from "../src/engine/core/channel";
+import { advanceChannels, finishUnitTurn } from "../src/engine/core/channel";
 import { silence } from "../src/engine/core/status";
 import { previewRubble } from "../src/engine/core/rubbleAttack";
 import { equippedSkills } from "../src/translate/skillRegistry";
@@ -14,8 +14,8 @@ import { prepareBattle } from "../src/translate/prepareBattle";
 const base = prepareBattle("the-proving-ground")!.initialState!;
 
 test.each([
-  ["unit_fighter", "ranger", "sword", 4, "sweep", "charged_shot", 33, 11],
-  ["unit_scout", "ranger", "daggers", 5, "stealth", "charged_shot", 16, 28],
+  ["unit_fighter", "ranger", "bow", 3, "volley", "charged_shot", 33, 11],
+  ["unit_scout", "ranger", "bow", 3, "stealth", "charged_shot", 16, 28],
 ] as const)("%s to %s, both thresholds, weapons, inherited skills and saved choice", (id, hybrid, weapon, move, inherited, signature, a, b) => {
   const choice = id + ":" + hybrid;
   const rule = selectedPromotion(id, [choice])!;
@@ -43,8 +43,7 @@ test.each([
     const again = fieldLineup(base, 4, [id], 20, pair, picked, equipped).units[0];
     expect(again.stats.move).toBe(move);
     expect(again.weapon?.id).toBe("bow");
-    expect(again.skills.map(s => s.id)).toEqual([...(weapon === "daggers" ? ["stealth"] : []),
-      "charged_shot", "open_wound", "volley"]);
+    expect(again.skills.map(s => s.id)).toEqual([inherited, "charged_shot", "steady_aim", "piercing_shot"]);
   } finally { vi.unstubAllGlobals(); }
 });
 
@@ -55,7 +54,7 @@ test("bow reach, equipment and line of sight", () => {
   const aim = () => previewAttack(s, user.id, foe.id);
   for (let i = 1; i <= 4; i++) {
     foe.column = 4 + i;
-    expect(aim()).toMatchObject({ damage: 36, secondDamage: 36 });
+    expect(aim()).toMatchObject({ damage: 45, secondDamage: 45 });
   }
   foe.column = 9;
   expect(aim()).toBeNull();
@@ -71,16 +70,8 @@ test("bow reach, equipment and line of sight", () => {
   expect(aim()?.hit.id).toBe(ally.id);
 });
 
-test.each(["sword", "daggers", "bow"] as const)("%s Open Wound applies once per damaging blow", weapon => {
-  for (const level of [10, 20]) for (const speed of [10, 20]) {
-    const { s, user, foe } = ranger(weapon, level);
-    Object.assign(user, { exactSpeed: speed });
-    expect(get(attackUnit(s, foe.id), foe.id).bleed).toBe(level === 10 ? undefined : speed / 10);
-  }
-});
-
-test.each(["sword", "daggers", "bow"] as const)("%s uses the countdown, interruption and physical shield rules", weapon => {
-  const { s, user, foe, cast, land } = ranger(weapon);
+test("bow uses the countdown, interruption and physical shield rules", () => {
+  const { s, user, foe, cast, land } = ranger();
   foe.elementalShield = "ice";
   for (const [speed, count] of [[10, 4], [15, 3], [20, 2]]) {
     Object.assign(user, { exactSpeed: speed });
@@ -105,7 +96,7 @@ test("bow follows a unit or fixes a square, intercepts allies and loses distant 
   foe.column = 8;
   const fixed = cast(at(8)).result;
   const lock = cast(at(8), foe.id).result;
-  expect(land(lock).hits[0].strikes).toEqual([45, 45]);
+  expect(land(lock).hits[0].strikes).toEqual([54, 54]);
   get(fixed, foe.id).row = 4;
   expect(land(fixed).hits).toHaveLength(0);
   expect(land(lock).event.centre).toEqual(at(8, 4));
@@ -117,127 +108,58 @@ test("bow follows a unit or fixes a square, intercepts allies and loses distant 
   expect(get(lock, user.id).cooldowns.charged_shot).toBe(1);
 });
 
-test.each(["bow", "sword"] as const)("%s charge stops on the first rock and breaks only one stack", weapon => {
-  const { s, user, foe, cast, land } = ranger(weapon);
+test("bow charge stops on the first rock and breaks only one stack", () => {
+  const { s, user, foe, cast, land } = ranger();
   foe.column = 6;
   s.rubble = [{ ...at(5), stacks: 3, ownerId: user.id }];
-  const shot = land(cast(at(weapon === "bow" ? 6 : 5)).result);
+  const shot = land(cast(at(6)).result);
   expect(shot.hits).toHaveLength(0);
   expect(shot.result.rubble![0].stacks).toBe(2);
 });
 
-test.each([[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]])("sword direction %i,%i travels with caster", (dx, dy) => {
-  const { user, foe, cast, land } = ranger("sword");
-  Object.assign(foe, at(9, 0));
-  const start = cast(at(4 + dx, 5 + dy)).result;
-  get(start, user.id).row = 4;
-  const shot = land(start);
-  expect(shot.hits).toHaveLength(0);
-  expect(shot.event.tiles).toEqual([at(4 + dx, 4 + dy), ...(dx && dy ? [] : [at(4 + 2*dx, 4 + 2*dy)])]);
-  expect(channelMarks(start)[0].tiles).toEqual(shot.event.tiles);
-  expect(get(shot.result, user.id)).toMatchObject(at(4 - dx, 4 - dy));
-});
-
-test("sword charge judges Speed separately and steps back unless blocked", () => {
-  const { s, user, ally, other, cast, land } = ranger("sword");
-  Object.assign(ally, at(6), { exactSpeed: 20 });
-  const shot = () => land(cast().result);
-  expect(shot().hits.map(h => h.strikes)).toEqual([[54,54],[54]]);
-  expect(get(shot().result, user.id).column).toBe(3);
-  const stays = () => expect(get(shot().result, user.id).column).toBe(user.column);
-  s.rubble = [{ ...at(3), stacks: 1, ownerId: user.id }];
-  stays();
-  s.rubble = [];
-  Object.assign(other, at(3));
-  stays();
-  Object.assign(other, at(3, 4), { confronting: true });
-  stays();
-  user.column = 0;
-  expect(get(land(cast(at(1)).result).result, user.id).column).toBe(0);
-});
-
-test("daggers require the locked unit back beside the Ranger at release", () => {
-  const { user, foe, cast, land } = ranger("daggers");
-  Object.assign(user, { exactSpeed: 10 });
-  expect(cast().hits[0].strikes).toEqual([36,36]);
-  Object.assign(user, { exactSpeed: 15 });
-  const pending = cast().result;
-  get(pending, foe.id).column++;
-  expect(land(pending)).toBeNull();
-  Object.assign(get(pending, foe.id), at(4, 6));
-  expect(land(pending).hits[0].strikes).toEqual([36,36,18,18]);
-});
-
-test.each(["bow","sword"] as const)("Volley with %s ignores intervening units and hits allies and rubble", weapon => {
-  const { s, user, foe, ally, volley } = ranger(weapon);
-  const x = weapon === "bow" ? 8 : 5;
+test("Volley with bow ignores intervening units and hits allies and rubble", () => {
+  const { s, user, foe, ally, volley } = ranger("fighter", 10);
+  const x = 8;
   foe.column = x;
   Object.assign(ally, at(x, 4));
   s.rubble = [{ ...at(x,6), stacks: 2, ownerId: user.id }];
   const v = volley(at(x));
   expect(v.friendly).toBe(true);
-  expect("event" in v && v.event.tiles).toHaveLength(weapon === "bow" ? 5 : 3);
-  expect(v.hits.map(h => h.damage)).toEqual([27,27]);
-  expect(get(v.result, ally.id).bleed).toBe(weapon === "bow" ? undefined : 1);
+  expect("event" in v && v.event.tiles).toHaveLength(5);
+  expect(v.hits.map(h => h.damage)).toEqual([18,18]);
+  expect(get(v.result, ally.id).bleed).toBeUndefined();
   expect(v.result.rubble![0].stacks).toBe(1);
   expect(get(v.result, user.id).cooldowns.volley).toBe(2);
 });
 
-test("dagger distribution prefers enemy, HP, centre then left, and needs a standing unit", () => {
-  const { foe, ally, other, volley } = ranger("daggers");
-  const count = () => Object.fromEntries(volley().hits.map(h => [h.hit.id, h.strikes]));
-  expect(count()[foe.id]).toEqual([9,9,9]);
-  expect(volley().hits[0].bleedHits).toBe(3);
-  Object.assign(other, at(5,4));
-  expect(count()[foe.id]).toEqual([9,9]);
-  foe.hp--;
-  expect(count()[other.id]).toEqual([9,9]);
-  foe.hp++;
-  foe.row = 6;
-  expect(count()[other.id]).toEqual([9,9]);
-  Object.assign(ally, at(5));
-  expect(Object.values(count())).toEqual([[9],[9],[9]]);
-  foe.column = 8;
-  other.hp--;
-  expect(count()[other.id]).toEqual([9,9]);
-  other.column = 8;
-  expect(count()[ally.id]).toEqual([9,9,9]);
-  ally.column = 8;
-  expect(volley()).toBeNull();
-});
-
-test.each(["sword", "daggers", "bow"] as const)("%s is vulnerable while charging and rechecks disabilities at release", weapon => {
-  const { s, user, foe, cast, land } = ranger(weapon);
-  const start = cast(at(5), weapon === "bow" ? foe.id : undefined).result;
+test("bow is vulnerable while charging and rechecks disabilities at release", () => {
+  const { s, user, foe, cast, land } = ranger();
+  const start = cast(at(5), foe.id).result;
   const charging = get(start, user.id);
   const hit = (state: typeof s) => previewAttack({ ...state, phase: "enemy" }, foe.id, user.id)!.damage;
   expect(hit(start)).toBe(Math.ceil(hit(s) * 1.5));
   charging.blinded = true;
   charging.dazzled = 1;
-  expect(!!land(start)).toBe(weapon === "sword");
-  if (weapon === "bow") {
-    const ground = cast(at(6)).result;
-    get(ground, user.id).dazzled = 1;
-    expect(land(ground)).toBeNull();
-    user.blinded = true;
-    user.dazzled = 1;
-    expect(cast(at(5))).toBeTruthy();
-    expect(cast(at(5), foe.id)).toBeNull();
-  }
+  expect(land(start)).toBeNull();
+  const ground = cast(at(6)).result;
+  get(ground, user.id).dazzled = 1;
+  expect(land(ground)).toBeNull();
+  user.blinded = true;
+  user.dazzled = 1;
+  expect(cast(at(5))).toBeTruthy();
+  expect(cast(at(5), foe.id)).toBeNull();
 });
 
-test("at the deadline Dazzled shortens a sword line, and prevents a far bow shot before expiring", () => {
-  for (const weapon of ["bow", "sword"] as const) {
-    const { user, foe, other, cast } = ranger(weapon);
-    other.column = 6;
-    other.row = 5;
-    const start = cast(at(weapon === "bow" ? 6 : 5)).result;
-    get(start, user.id).dazzled = 1;
-    const end = finishUnitTurn({ ...start, turn: start.turn + 1 }, user.id);
-    expect(get(end, user.id).dazzled).toBeUndefined();
-    expect(get(end, other.id).hp).toBe(other.hp);
-    expect(get(end, foe.id).hp < foe.hp).toBe(weapon === "sword");
-  }
+test("at the deadline Dazzled prevents a far bow shot before expiring", () => {
+  const { user, foe, other, cast } = ranger();
+  other.column = 6;
+  other.row = 5;
+  const start = cast(at(6)).result;
+  get(start, user.id).dazzled = 1;
+  const end = finishUnitTurn({ ...start, turn: start.turn + 1 }, user.id);
+  expect(get(end, user.id).dazzled).toBeUndefined();
+  expect(get(end, other.id).hp).toBe(other.hp);
+  expect(get(end, foe.id).hp).toBe(foe.hp);
 });
 
 test("the Ranger's release square determines the shield answer", () => {
@@ -249,22 +171,7 @@ test("the Ranger's release square determines the shield answer", () => {
       get(shot, user.id).column = near ? 4 : 2;
       const hit = land(shot).hits[0];
       expect(hit.answered).toBe(shield === "ice" || near === (shield === "fire") ? shield : undefined);
-      expect(hit.strikes).toEqual([45,45]);
+      expect(hit.strikes).toEqual([54,54]);
     }
   }
-});
-
-test("each dagger resolves Hold Fast and Lifelink separately", () => {
-  const { other, foe, volley } = ranger("daggers");
-  foe.hp = 8;
-  foe.skills.push(skill("hold_fast"));
-  const saved = volley().hits[0];
-  expect(saved.strikes).toEqual([9,9]);
-  expect(saved.holdFast).toBe(true);
-  expect(saved.defeats).toBe(true);
-  foe.hp = 16;
-  foe.lifelink = other.id;
-  const shared = volley();
-  expect(shared.hits[0].strikes).toEqual([5,5,5]);
-  expect(get(shared.result, other.id).hp).toBe(other.hp - 12);
 });

@@ -10,6 +10,7 @@ export const statusEffects = [
   { field: "dazzled", disable: "neither", disposition: "harmful", name: "Dazzled" },
   { field: "blinded", disable: "action", disposition: "harmful", name: "Blinded" },
   { field: "silencePhases", disable: "action", disposition: "harmful", name: "Silence" },
+  { field: "pierced", disable: "neither", disposition: "harmful", name: (u: BattleUnit) => "Pierced " + u.pierced!.cut * 100 + "%" },
   { field: "sunderedUntil", disable: "neither", disposition: "harmful", name: "Sunder" },
   { field: "challenged", disable: "neither", disposition: "harmful", name: "Challenged" },
   { field: "hexedUntil", disable: "neither", disposition: "harmful", name: "Hexed" },
