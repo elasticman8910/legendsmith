@@ -42,7 +42,7 @@ export type BattleUnit = {
   creature?: import("./creatures").Bond;
   form?: import("./creatures").CreatureForm;
   readonly exactSpeed: number;
-  readonly statMods?: BattleConfig["units"][number]["stat_mods"];
+  readonly statMods?: Partial<BattleUnit["stats"]>;
   stats: Roster["units"][number]["stats"];
   weapon?: Weapon;
   equipment?: string[];
@@ -213,6 +213,7 @@ export type BattleRules = {
 };
 
 export type BattleState = {
+  fixedLevel?: number;
   enemySeed?: number;
   enemyDraws?: number;
   formedUp?: boolean;
@@ -272,7 +273,7 @@ export function createUnits(config: Pick<BattleConfig, "units">, positions: Posi
   const entries = new Map(roster.units.map(unit => [unit.id, unit]));
   const counts = new Map<string, number>();
   for (const unit of config.units) {
-    const { name } = entries.get(unit.roster_ref)!;
+    const name = ("name" in unit && unit.name) || entries.get(unit.roster_ref)!.name;
     const key = `${unit.faction}:${name}`;
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
@@ -280,13 +281,15 @@ export function createUnits(config: Pick<BattleConfig, "units">, positions: Posi
   const seen = new Map<string, number>();
   return config.units.map(unit => {
     const entry = entries.get(unit.roster_ref)!;
-    const { name, role, skills, attack_type } = entry;
+    const { role, skills, attack_type } = entry;
+    const name = ("name" in unit && unit.name) || entry.name;
+    const mods = "stat_mods" in unit ? unit.stat_mods : undefined;
     const key = `${unit.faction}:${name}`;
     const number = (seen.get(key) ?? 0) + 1;
     seen.set(key, number);
     const prefix = unit.faction === "enemy" && counts.has(`ally:${name}`) ? "Enemy " : "";
     const suffix = counts.get(key)! > 1 ? ` ${number}` : "";
-    const { stats, exactSpeed } = statsAtLevel(entry, level, unit.stat_mods);
+    const { stats, exactSpeed } = statsAtLevel(entry, level, mods);
     const weapon = entry.weapons && equipped(entry.weapons);
     if (weapon) stats.range = weapon.range;
     const learned = skills.map(id => structuredClone(skillsById.get(id)!));
@@ -298,10 +301,10 @@ export function createUnits(config: Pick<BattleConfig, "units">, positions: Posi
       role,
       rosterRef: unit.roster_ref,
       level, exactSpeed,
-      statMods: unit.stat_mods,
+      statMods: mods,
       name: prefix + name + suffix,
       faction: unit.faction,
-      behavior: unit.behavior,
+      behavior: "behavior" in unit ? unit.behavior : undefined,
       ...positions[unit.id],
       stats,
       ...equippedSkills(learned, weapon, entry.equipment),

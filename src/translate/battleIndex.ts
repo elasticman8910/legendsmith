@@ -10,6 +10,7 @@ const base = z.strictObject({
   id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   file: z.string().regex(/^[a-z0-9_]+\.json$/).refine(file => file !== "index.json"),
   title: line,
+  retired: z.literal(true).optional(),
   description: line,
   party: z.strictObject({ max: z.int().min(1).max(12) }).optional(),
   enemy_ai: z.enum(["priority", "scored"]).optional(),
@@ -17,13 +18,21 @@ const base = z.strictObject({
   defeat_rule: z.enum(["fainted", "downed", "death"]).optional(),
 });
 
+const supplied = base.extend({
+  item_slots: z.literal(2),
+  stash: bagSchema.refine(items => items.length > 0),
+  party: base.shape.party.unwrap(),
+});
+
 const entry = z.union([
   base.extend({ bag: bagSchema.optional() }),
-  base.extend({
-    schema_version: z.enum(["1.1", "1.2"]),
-    item_slots: z.literal(2),
-    stash: bagSchema.refine(items => items.length > 0),
-    party: base.shape.party.unwrap(),
+  supplied.extend({ schema_version: z.enum(["1.1", "1.2"]) }),
+  supplied.extend({
+    schema_version: z.literal("1.3"),
+    level: z.int().min(1).max(40),
+    enemy_ai: z.literal("scored"),
+    second_hit: z.literal(true),
+    defeat_rule: z.literal("downed"),
   }),
 ]);
 
@@ -37,6 +46,10 @@ export function loadBattleIndex() {
   return battleIndexSchema.parse(index);
 }
 
+export function playableBattles() {
+  return loadBattleIndex().filter(battle => !battle.retired);
+}
+
 export function loadBattle(id: string) {
   const battle = loadBattleIndex().find(item => item.id === id);
   if (!battle) return null;
@@ -44,8 +57,13 @@ export function loadBattle(id: string) {
   // Only filenames from the validated index can reach the filesystem.
   const path = join(process.cwd(), "data", "battles", battle.file);
   const input: unknown = JSON.parse(readFileSync(path, "utf8"));
-  return { party: battle.party, bag: "bag" in battle ? battle.bag : undefined,
+  const result = validateBattleConfig(input);
+  const level = "level" in battle ? battle.level : undefined;
+  if (result.ok && (result.config.schema_version === "1.3") !== (level !== undefined)) {
+    throw Error("A 1.3 battle needs a matching fixed-level index entry.");
+  }
+  return { level, party: battle.party, bag: "bag" in battle ? battle.bag : undefined,
     stash: "stash" in battle ? battle.stash : undefined, title: battle.title, second_hit: battle.second_hit,
     enemy_ai: battle.enemy_ai,
-    defeat_rule: battle.defeat_rule, result: validateBattleConfig(input) };
+    defeat_rule: battle.defeat_rule, result };
 }

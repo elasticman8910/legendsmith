@@ -95,34 +95,52 @@ exports[`idle slay-the-brute 1`] = `
 {
   "ok": true,
   "summary": {
+    "items_left": [
+      {
+        "count": 2,
+        "id": "smelling_salts",
+      },
+      {
+        "count": 4,
+        "id": "healing_tonic",
+      },
+    ],
+    "items_used": [],
     "key_events": [
       {
-        "detail": "Hero was defeated by Bandit 3 on turn 8",
-        "tag": "objective_failed",
-        "unit_id": "hero",
+        "detail": "died on turn 4",
+        "tag": "unit_killed",
+        "unit_id": "fighter",
       },
       {
-        "detail": "defeated by Bandit 1 on turn 5",
+        "detail": "died on turn 4",
         "tag": "unit_killed",
-        "unit_id": "archer_1",
+        "unit_id": "guard",
       },
       {
-        "detail": "defeated by Bandit 2 on turn 5",
+        "detail": "died on turn 4",
         "tag": "unit_killed",
-        "unit_id": "archer_2",
+        "unit_id": "scout",
+      },
+      {
+        "detail": "died on turn 4",
+        "tag": "unit_killed",
+        "unit_id": "mage",
       },
     ],
     "outcome": "defeat",
-    "schema_version": "1.0",
-    "turns": 8,
+    "schema_version": "1.2",
+    "turns": 4,
     "unit_fates": {
-      "archer_1": "dead",
-      "archer_2": "dead",
-      "brute": "alive",
-      "grunt_1": "alive",
-      "grunt_2": "alive",
-      "grunt_3": "alive",
-      "hero": "dead",
+      "bandit_1": "standing",
+      "bandit_2": "standing",
+      "bandit_3": "standing",
+      "bandit_4": "standing",
+      "brute": "standing",
+      "fighter": "dead",
+      "guard": "dead",
+      "mage": "dead",
+      "scout": "dead",
     },
   },
 }

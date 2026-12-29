@@ -27,7 +27,7 @@ export default function StandalonePrepare({ id, screen, max }: Props) {
   const [chosen, setChosen] = useState(() => defaultTicks(initial));
   const stash = initial.stash;
   const [slots, setSlots] = useState(() => slotsFor(stash ?? [], chosen));
-  const [level, setLevel] = useState(1);
+  const [level, setLevel] = useState(initial.fixedLevel ?? 1);
   const [focus, setFocus] = useState(() => focusForParty());
   const [promotions, setPromotions] = useState<string[]>([]);
   const [weapons, setWeapons] = useState<WeaponChoices>({});
@@ -54,9 +54,10 @@ export default function StandalonePrepare({ id, screen, max }: Props) {
   }, [id, initial, max]);
 
   if (forming) {
-    const withLineup = (state: typeof initial) => fieldLineup(state, max, chosen, level, focus, promotions, weapons, enemy, slots, steps, beasts);
+    const selection = initial.fixedLevel ? undefined : enemy;
+    const withLineup = (state: typeof initial) => fieldLineup(state, max, chosen, level, focus, promotions, weapons, selection, slots, steps, beasts);
     return <FormationScreen {...screen} initialState={withLineup(initial)} afterReveal={withLineup}
-      onStart={() => saveStandaloneLineup(id, chosen, level, focus, promotions, weapons, enemy, stash && slots, steps, beasts)} />;
+      onStart={() => saveStandaloneLineup(id, chosen, level, focus, promotions, weapons, selection, stash && slots, steps, beasts)} />;
   }
   return <PrepareView screen={screen} rows={rows} bag={initial.bag} chosen={chosen} max={max}
     levelChoice={{

@@ -1,3 +1,4 @@
+import { fixedUnit } from "./fixedBattle";
 import { GRID, placeUnits } from "../engine/core/placeUnits";
 import { z } from "zod";
 import { loadRegistries, statsSchema } from "./registries";
@@ -53,7 +54,7 @@ const deployment = z.strictObject({
   ambush: z.boolean().optional(),
 }).refine(d => !!d.columns === !!d.rows, "Supply both columns and rows for the deployment zone");
 
-const battleConfigSchema = z.strictObject({
+const legacy = z.strictObject({
   schema_version: z.enum(["1.1", "1.2"]),
   deployment: deployment.optional(),
   narrative_context: z.string(),
@@ -68,7 +69,12 @@ const battleConfigSchema = z.strictObject({
     lose: z.array(loseObjective),
   }),
   exit_triggers: z.array(trigger).default([]),
-}).superRefine((config, ctx) => {
+});
+
+const battleConfigSchema = z.discriminatedUnion("schema_version", [
+  legacy,
+  legacy.extend({ schema_version: z.literal("1.3"), units: z.array(fixedUnit) }),
+]).superRefine((config, ctx) => {
   for (const faction of ["ally", "enemy"]) {
     if (!config.units.some(unit => unit.faction === faction)) {
       ctx.addIssue({ code: "custom", message: `At least one ${faction} unit is required.` });

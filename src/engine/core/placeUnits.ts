@@ -5,7 +5,7 @@ export const GRID = { columns: 10, rows: 10 } as const;
 export type Positions = Record<string, { column: number; row: number }>;
 type Placement = { ok: true; positions: Positions } | { ok: false; error: string };
 
-export function placeUnits(config: Pick<BattleConfig, "units">, columns: number, rows: number): Placement {
+export function placeUnits(config: { units: BattleConfig["units"][number][] }, columns: number, rows: number): Placement {
   const allies = config.units.filter(unit => unit.faction === "ally");
   const enemies = config.units.filter(unit => unit.faction === "enemy");
 
@@ -17,7 +17,7 @@ export function placeUnits(config: Pick<BattleConfig, "units">, columns: number,
 
   // Unit IDs can be any string, including built-in object property names.
   const positions: Positions = Object.create(null);
-  function fillRows(units: BattleConfig["units"], firstRow: number, direction: number) {
+  function fillRows(units: BattleConfig["units"][number][], firstRow: number, direction: number) {
     for (let start = 0; start < units.length; start += columns) {
       const group = units.slice(start, start + columns);
       const left = Math.floor((columns - group.length) / 2);

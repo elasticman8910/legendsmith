@@ -1,24 +1,27 @@
 {
-  "schema_version": "1.2",
-  "narrative_context": "The Hero leads two archers against a towering brute and his frightened bandits.",
+  "schema_version": "1.3",
+  "narrative_context": "A towering brute and his bandits block the road.",
   "environment": { "tags": [] },
   "mechanics": [],
   "units": [
-    {"id": "hero", "roster_ref": "unit_hero_swordsman", "faction": "ally", "disposition": "calm"},
-    {"id": "archer_1", "roster_ref": "unit_militia_archer", "faction": "ally", "disposition": "calm"},
-    {"id": "archer_2", "roster_ref": "unit_militia_archer", "faction": "ally", "disposition": "calm"},
-    {"id": "brute", "roster_ref": "unit_brute", "faction": "enemy", "disposition": "enraged", "behavior": "hold_ground", "stat_mods": {"hp": 1.5, "attack": 1.2}},
-    {"id": "grunt_1", "roster_ref": "unit_bandit_grunt", "faction": "enemy", "disposition": "cowardly", "stat_mods": {"attack": 1.4}},
-    {"id": "grunt_2", "roster_ref": "unit_bandit_grunt", "faction": "enemy", "disposition": "cowardly", "stat_mods": {"attack": 1.4}},
-    {"id": "grunt_3", "roster_ref": "unit_bandit_grunt", "faction": "enemy", "disposition": "cowardly", "stat_mods": {"attack": 1.4}}
+    {"id": "fighter", "roster_ref": "unit_fighter", "faction": "ally"},
+    {"id": "guard", "roster_ref": "unit_guard", "faction": "ally"},
+    {"id": "scout", "roster_ref": "unit_scout", "faction": "ally"},
+    {"id": "mage", "roster_ref": "unit_class_mage", "faction": "ally"},
+    {"id": "brute", "roster_ref": "unit_monk", "faction": "enemy", "level": 13, "promotion": "unit_monk:juggernaut", "name": "The Brute"},
+    {"id": "bandit_1", "roster_ref": "unit_fighter", "faction": "enemy", "level": 10, "name": "Bandit Slayer"},
+    {"id": "bandit_2", "roster_ref": "unit_fighter", "faction": "enemy", "level": 10, "name": "Bandit Slayer"},
+    {"id": "bandit_3", "roster_ref": "unit_class_mage", "faction": "enemy", "level": 10, "name": "Bandit Archmage"},
+    {"id": "bandit_4", "roster_ref": "unit_acolyte", "faction": "enemy", "level": 10, "name": "Bandit Priest"}
   ],
   "objectives": {
     "win": [{"type": "defeat_target", "target_id": "brute"}],
-    "lose": [{"type": "unit_dies", "target_id": "hero"}]
+    "lose": []
   },
   "exit_triggers": [
-    {"condition": "hp_below_pct", "target_id": "grunt_1", "threshold": 0.5, "action": "flee_battle"},
-    {"condition": "hp_below_pct", "target_id": "grunt_2", "threshold": 0.5, "action": "flee_battle"},
-    {"condition": "hp_below_pct", "target_id": "grunt_3", "threshold": 0.5, "action": "flee_battle"}
+    {"condition": "hp_below_pct", "target_id": "bandit_1", "threshold": 0.25, "action": "flee_battle"},
+    {"condition": "hp_below_pct", "target_id": "bandit_2", "threshold": 0.25, "action": "flee_battle"},
+    {"condition": "hp_below_pct", "target_id": "bandit_3", "threshold": 0.25, "action": "flee_battle"},
+    {"condition": "hp_below_pct", "target_id": "bandit_4", "threshold": 0.25, "action": "flee_battle"}
   ]
 }

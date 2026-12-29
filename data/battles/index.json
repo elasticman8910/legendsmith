@@ -21,10 +21,19 @@
     "id": "slay-the-brute",
     "file": "slay_the_brute.json",
     "title": "Slay the Brute",
-    "description": "Defeat the Brute before the Hero falls."
+    "description": "Bring down the Brute. His bandits run when they are badly hurt.",
+    "schema_version": "1.3",
+    "level": 10,
+    "party": { "max": 4 },
+    "defeat_rule": "downed",
+    "enemy_ai": "scored",
+    "item_slots": 2,
+    "stash": [{ "id": "smelling_salts", "count": 2 }, { "id": "healing_tonic", "count": 4 }],
+    "second_hit": true
   },
   {
     "id": "the-rearguard",
+    "retired": true,
     "file": "the_rearguard.json",
     "title": "The Rearguard",
     "description": "Defeat all six raiders and keep the Hero alive. Revive downed allies before time runs out.",
@@ -33,6 +42,7 @@
   },
   {
     "id": "the-burning-ford",
+    "retired": true,
     "file": "the_burning_ford.json",
     "title": "The Burning Ford",
     "description": "Spread out, defeat the raiders and keep the Hero alive.",
@@ -49,6 +59,7 @@
   },
   {
     "id": "the-night-riders",
+    "retired": true,
     "file": "the_night_riders.json",
     "title": "The Night Riders",
     "description": "Protect the Archer, defeat the riders and keep the Hero alive.",

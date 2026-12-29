@@ -1,5 +1,11 @@
 .prepare { gap: 8px; padding-bottom: 10px; }
 .prepare > :is(section, .actions) { width: min(100%, 480px); text-align: left; }
+.prepare .unit-info { align-items: flex-start; }
+.prepare .unit-heading { display: block; white-space: normal; }
+.prepare .unit-details { font-size: 14px; line-height: 1.4; }
+.prepare .enemy-skills { max-height: none; }
+.prepare .enemy-skills > div { margin-top: 8px; }
+.prepare .goal-tags + h2 { margin: 8px 0 0; }
 .prepare header h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .prepare header button, .party-row button {
   border: 0; background: none; color: inherit; padding: 0; cursor: pointer;

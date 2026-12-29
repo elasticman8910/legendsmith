@@ -5,7 +5,7 @@ import { promoteUnit, promotionFor, qualifies, savedSteps, selectedPromotion, we
 import { equipItems, type Loadout } from "../engine/core/carriedItems";
 import { z } from "zod";
 import data from "../../data/test_party.json";
-import { createUnits, openingSide, statsAtLevel, type BattleState } from "../engine/core/battleState";
+import { createUnits, openingSide, statsAtLevel, type BattleUnit, type BattleState } from "../engine/core/battleState";
 import type { PartyFocus } from "../engine/core/focus";
 import { GRID, placeUnits } from "../engine/core/placeUnits";
 import { focusSchema, loadRegistries } from "./registries";
@@ -50,7 +50,7 @@ export function preferencesFor(state: BattleState, max: number, saved: unknown) 
   const result = selection.safeParse(lineup);
   const chosen = result.success && result.data.length <= max
     ? candidates.filter(id => result.data.includes(id)) : defaultTicks(state);
-  return { chosen, level };
+  return { chosen, level: state.fixedLevel ?? level };
 }
 
 export function lineupFor(state: BattleState, max: number, saved: unknown) {
@@ -98,12 +98,25 @@ export function enemyFor(state: BattleState, level: number, saved?: unknown): En
   return { chosen, ...enemyTraining(level, chosen, data) };
 }
 
+export function trainUnit(unit: BattleUnit, level: number, partyFocus: PartyFocus,
+  promotions: string[], weapons: WeaponChoices, steps?: PartySteps) {
+  const focus = partyFocus[unit.rosterRef];
+  if (unit.level === level && !focus && !promotions.length) return unit;
+  const base = roster.units.find(entry => entry.id === unit.rosterRef)!;
+  const { stats, exactSpeed } = statsAtLevel(base, level, unit.statMods, focus);
+  if (unit.weapon) stats.range = unit.weapon.range;
+  const ready = { ...unit, level, stats, exactSpeed, hp: stats.hp, maxHp: stats.hp };
+  return promoteUnit(ready, promotions, weapons, focus, steps);
+}
+
 export function fieldLineup(state: BattleState, max: number, chosen: string[], level = 1,
   partyFocus: PartyFocus = {}, promotions: string[] = [], weapons: WeaponChoices = {},
   enemy?: EnemyLineup, slots?: Loadout, steps?: PartySteps, beasts: BeastChoices = {}): BattleState {
   const ids = lineupFor(state, max, chosen);
+  const fixed = state.fixedLevel;
+  if (fixed) level = fixed;
   const originals = new Map(state.units.filter(u => !u.companion && u.faction === "ally").map(u => [u.rosterRef, u]));
-  const enemies = new Map(state.units.filter(u => u.faction === "enemy").map(u => [u.rosterRef, u]));
+  const enemies = new Map(state.units.filter(u => !fixed && u.faction === "enemy").map(u => [u.rosterRef, u]));
   const allies = ids.map(id => ({
     id: originals.get(id)?.id ?? id, roster_ref: id, faction: "ally", disposition: "calm",
   }));
@@ -122,17 +135,12 @@ export function fieldLineup(state: BattleState, max: number, chosen: string[], l
     return original ? { ...original, ...placement.positions[unit.id], name: unit.name } : unit;
   });
   const rivals = enemy ?? enemyTraining(level, [...enemies.keys()]);
-  const units = placed.map(unit => {
-    const focus = unit.faction === "ally" ? partyFocus[unit.rosterRef] : rivals.focus[unit.rosterRef];
-    if (unit.level === level && !focus) return unit;
-    const base = roster.units.find(entry => entry.id === unit.rosterRef)!;
-    const { stats, exactSpeed } = statsAtLevel(base, level, unit.statMods, focus);
-    if (unit.weapon) stats.range = unit.weapon.range;
-    const ready = { ...unit, level, stats, exactSpeed, hp: stats.hp, maxHp: stats.hp };
-    return unit.faction === "ally" ? promoteUnit(ready, promotions, weapons, focus, steps)
-      : promoteUnit(ready, rivals.promotions, rivals.weapons, focus, rivals.steps);
-  });
-  const firstMover = opponents.length ? openingSide(units) : "ally";
+  const units = placed.map(unit => unit.faction === "ally"
+    ? trainUnit(unit, level, partyFocus, promotions, weapons, steps)
+    : trainUnit(unit, level, rivals.focus, rivals.promotions, rivals.weapons, rivals.steps));
   const team = withBeasts(state.stash ? equipItems(units, state.stash, slots) : units, beasts, rivals.beasts);
+  // Fixed opponents already carry their individual levels, equipment and companions.
+  if (fixed) team.push(...state.units.filter(u => u.faction === "enemy"));
+  const firstMover = opponents.length || fixed ? openingSide(team) : "ally";
   return placeBeasts({ ...state, units: team, firstMover, phase: firstMover })!;
 }

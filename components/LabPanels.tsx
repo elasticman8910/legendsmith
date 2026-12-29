@@ -1,3 +1,4 @@
+import type { BattleUnit } from "../src/engine/core/battleState";
 import type { BeastEditor } from "./BeastChoice";
 import type { TreeEditor } from "./ClassTree";
 import { selectedPromotion } from "../src/translate/promotions";
@@ -22,7 +23,8 @@ export function shuffleEnemy(enemy: EnemyLineup, random: () => number, level: nu
 
 type Side = { chosen: string[]; promotions: string[]; max: number };
 
-export function LabPanels({ enemy, open, ...party }: Side & {
+export function LabPanels({ enemy, open, fixed, inspect, ...party }: Side & {
+  fixed?: BattleUnit[]; inspect?: (unit: BattleUnit) => void;
   enemy: EnemyControls; open: (side: "ally" | "enemy") => void;
 }) {
   function panel(side: Side, faction: "ally" | "enemy") {
@@ -44,5 +46,13 @@ export function LabPanels({ enemy, open, ...party }: Side & {
       </div>
     </section>;
   }
-  return <>{panel(party, "ally")}{panel(enemy, "enemy")}</>;
+  return <>{panel(party, "ally")}{fixed ? <section className="enemy-picker">
+    <h2>Enemy</h2>
+    {fixed.map(unit => <div key={unit.id} className="party-row">
+      <button onClick={() => inspect?.(unit)}>
+        <Badge unit={unit} />
+        <span className="member-name"><b>{unit.name}</b><small>Level {unit.level}</small></span>
+      </button>
+    </div>)}
+  </section> : panel(enemy, "enemy")}</>;
 }
