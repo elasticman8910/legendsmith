@@ -55,6 +55,14 @@
       "stats": {"hp": 36, "attack": 7, "defense": 6, "move": 3, "range": 1, "magic": 0, "resistance": 2, "speed": 3}
     },
     {
+      "id": "unit_guest_villager",
+      "name": "Villager",
+      "skills": ["field_dressing"],
+      "role": "melee",
+      "attack_type": "physical",
+      "stats": {"hp": 45, "attack": 10, "defense": 5, "move": 3, "range": 1, "magic": 10, "resistance": 5, "speed": 5}
+    },
+    {
       "id": "unit_villager",
       "name": "Villager",
       "skills": ["field_dressing"],

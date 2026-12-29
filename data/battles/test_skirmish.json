@@ -1,21 +1,27 @@
 {
-  "schema_version": "1.2",
-  "deployment": { "ambush": true },
-  "narrative_context": "The hero and an archer confront a bandit leader and two guards in a narrow pass.",
-  "environment": { "tags": ["narrow"] },
+  "schema_version": "1.4",
+  "deployment": {"ambush": true},
+  "narrative_context": "Defeat the Bandit Leader before the ambush overwhelms you.",
+  "environment": {"tags": ["narrow"]},
   "mechanics": [],
   "units": [
-    { "id": "hero", "roster_ref": "unit_hero_swordsman", "faction": "ally", "disposition": "calm" },
-    { "id": "archer", "roster_ref": "unit_militia_archer", "faction": "ally", "disposition": "calm" },
-    { "id": "grunt_1", "roster_ref": "unit_bandit_grunt", "faction": "enemy", "disposition": "enraged" },
-    { "id": "grunt_2", "roster_ref": "unit_bandit_grunt", "faction": "enemy", "disposition": "enraged" },
-    { "id": "bandit_leader", "roster_ref": "unit_bandit_leader", "faction": "enemy", "disposition": "cowardly" }
+    {"id": "fighter", "roster_ref": "unit_fighter", "faction": "ally"},
+    {"id": "guard", "roster_ref": "unit_guard", "faction": "ally"},
+    {"id": "scout", "roster_ref": "unit_scout", "faction": "ally"},
+    {"id": "mage", "roster_ref": "unit_class_mage", "faction": "ally"},
+    {"id": "acolyte", "roster_ref": "unit_acolyte", "faction": "ally"},
+    {"id": "monk", "roster_ref": "unit_monk", "faction": "ally"},
+    {"id": "unit_scout_attack", "roster_ref": "unit_scout_attack", "faction": "ally"},
+    {"id": "unit_mage_speed", "roster_ref": "unit_mage_speed", "faction": "ally"},
+    {"id": "bandit_leader", "roster_ref": "unit_fighter", "faction": "enemy", "name": "Bandit Leader", "level_offset": 2, "joins_at": 1},
+    {"id": "bandit_cutthroat_1", "roster_ref": "unit_scout", "faction": "enemy", "name": "Bandit Cutthroat", "level_offset": 0, "joins_at": 1},
+    {"id": "bandit_shieldman", "roster_ref": "unit_guard", "faction": "enemy", "name": "Bandit Shieldman", "level_offset": 1, "joins_at": 2},
+    {"id": "bandit_cutthroat_2", "roster_ref": "unit_scout", "faction": "enemy", "name": "Bandit Cutthroat", "level_offset": 1, "joins_at": 4},
+    {"id": "bandit_raider", "roster_ref": "unit_fighter", "faction": "enemy", "name": "Bandit Raider", "level_offset": 0, "joins_at": 5},
+    {"id": "bandit_archer", "roster_ref": "unit_scout", "faction": "enemy", "name": "Bandit Archer", "level_offset": 0, "joins_at": 6, "promotion": "unit_scout:ranger", "weapon": "bow"}
   ],
-  "objectives": {
-    "win": [{ "type": "defeat_target", "target_id": "bandit_leader" }],
-    "lose": [{ "type": "unit_dies", "target_id": "hero" }]
-  },
+  "objectives": {"win": [{"type": "defeat_target", "target_id": "bandit_leader"}], "lose": []},
   "exit_triggers": [
-    { "condition": "hp_below_pct", "target_id": "bandit_leader", "threshold": 0.2, "action": "flee_battle" }
+    {"condition": "hp_below_pct", "target_id": "bandit_leader", "threshold": 0.2, "action": "flee_battle"}
   ]
 }
