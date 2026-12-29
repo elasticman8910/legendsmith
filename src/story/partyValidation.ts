@@ -15,8 +15,8 @@ type Report = (message: string) => void;
 export function validateEncounter(next: Battle, config: BattleConfig, characters: Set<string>, report: Report) {
   const guests = next.guests ?? [];
   for (const id of guests) {
-    if (id === "hero" || !config.units.some(u => u.id === id && u.faction === "ally")) {
-      report(`Guest ${id} must be a battle ally other than hero.`);
+    if (id === "hero" || !config.units.some(u => u.id === id && "guest" in u && u.guest)) {
+      report(`Guest ${id} must be marked as a guest in the battle.`);
     }
   }
   for (const id of next.required ?? []) {
@@ -25,7 +25,7 @@ export function validateEncounter(next: Battle, config: BattleConfig, characters
   for (const goal of [...config.objectives.win, ...config.objectives.lose]) {
     if (!("target_id" in goal)) continue;
     const id = goal.target_id;
-    if (id !== "hero" && !guests.includes(id) && config.units.some(u => u.id === id && u.faction === "ally")) {
+    if (id !== "hero" && !guests.includes(id) && config.units.some(u => u.id === id && "guest" in u && u.guest)) {
       report(`Battle goal names ally ${id}. Only hero or a guest may be named.`);
     }
   }
@@ -36,7 +36,7 @@ export function validateEncounter(next: Battle, config: BattleConfig, characters
 // Follow each distinct party and set of once-only changes through forks and loops.
 export function validateParties(story: Source, characters: Set<string>, exits: Map<string, string[]>,
   encounters: Map<string, BattleConfig>, report: Report) {
-  if (!story.party) return report("A 1.6 story requires a party.");
+  if (!story.party) return report("This story requires a party.");
   for (const m of story.party) if (!characters.has(m.character)) report(`Unknown party character ${m.character}.`);
   const scenes = new Map(story.scenes.map(s => [s.id, s]));
   const queue = [{ id: story.start, party: story.party, applied: new Set<string>() }];
@@ -62,7 +62,7 @@ export function validateParties(story: Source, characters: Set<string>, exits: M
       if (party.filter(m => mandatory(m, next)).length > (next.lineup?.max ?? 4)) {
         return report(`Required lineup exceeds maximum in ${id}.`);
       }
-      const occupied = encounters.get(id)?.units.filter(u => u.faction === "enemy" || next.guests?.includes(u.id));
+      const occupied = encounters.get(id)?.units.filter(u => u.faction === "enemy" || ("guest" in u && u.guest));
       for (const m of party) {
         if ((!m.protagonist && m.character === "hero") || occupied?.some(u => u.id === unitId(m))) {
           return report(`Party unit id collision in ${id}.`);

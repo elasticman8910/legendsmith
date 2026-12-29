@@ -1,6 +1,5 @@
 import { changeParty, defaultLineup, mandatory, survivors, unitId, validLineup } from "./party";
 import { enterScene, startingMemory, writeRecap } from "./notes";
-import type { BattleState } from "../engine/core/battleState";
 import type { BattleSummary } from "../translate/battleSummary";
 import battles from "../../data/battles/index.json";
 import type { BattleInstruction, SavedStory, Story, StoryLine } from "./schema";
@@ -13,7 +12,7 @@ export function enterStoryScene(story: Story, save: SavedStory) {
 
 export function startStory(story: Story, now: string): SavedStory {
   return enterStoryScene(story, {
-    ...startingMemory(story), schema_version: "1.6", party: story.party ?? [], bag: story.bag ?? [],
+    ...startingMemory(story), schema_version: "1.7", setups: [], party: story.party ?? [], bag: story.bag ?? [],
     pins: [], attempted_pins: [], battles: [], story_id: story.id, scene_id: story.start,
     line_index: 0, choices: [], finished: false, updated_at: now,
   });
@@ -92,18 +91,13 @@ export function pendingBattle(story: Story, save: SavedStory) {
   return next.type === "battle" && save.line_index === lines.length && !save.finished ? next : null;
 }
 
-// A retry or return to the card always starts from the unspent saved bag.
-export function startStoryFight(initial: BattleState, save: SavedStory): BattleState {
-  return { ...initial, bag: save.bag };
-}
-
 function destination(route: BattleInstruction["victory"], fallen: string[]) {
   if (typeof route === "string") return route;
   return route.find(entry => !entry.if_fallen || fallen.includes(entry.if_fallen))!.goto;
 }
 
 export function continueStory(
-  story: Story, save: SavedStory, summary: Pick<BattleSummary, "outcome" | "turns" | "unit_fates"> & { items_left?: SavedStory["bag"] }, now: string,
+  story: Story, save: SavedStory, summary: Pick<BattleSummary, "outcome" | "turns" | "unit_fates"> & { items_used?: SavedStory["bag"]; items_left?: SavedStory["bag"] }, now: string,
   chosen?: string[],
 ): SavedStory {
   const battle = pendingBattle(story, save);
@@ -123,14 +117,21 @@ export function continueStory(
     const line = { chapter, text: `Was struck down in the battle at ${title}.` };
     return { ...note, history: [line, ...note.history] };
   });
+  const bag = save.bag.map(stack => {
+    const spent = summary.items_used?.find(item => item.id === stack.id)?.count ?? 0;
+    return { ...stack, count: Math.max(0, stack.count - spent) };
+  }).filter(stack => stack.count > 0);
+  const removed = save.party.filter(m => !party.includes(m)).map(m => m.character);
+  const setups = save.setups.filter(row => !removed.includes(row.character));
   return enterStoryScene(story, {
-    ...save, party, notes, bag: summary.items_left ?? save.bag, scene_id: destination(battle[outcome], fallen), line_index: 0, updated_at: now,
+    ...save, party, notes, bag, setups, scene_id: destination(battle[outcome], fallen), line_index: 0, updated_at: now,
     battles: [...save.battles, { scene_id: save.scene_id, outcome, turns, fallen, lineup }],
   });
 }
 
 // The scene determines which history to consume. Only jumps can loop without consuming a record.
 export function fitsStory(story: Story, save: SavedStory) {
+  if (save.setups.some(row => !story.characters.some(c => c.id === row.character))) return false;
   if (save.story_id !== story.id || !pinsFit(story, save)) return false;
   if (save.remembered.some(id => !story.scenes.some(s => s.id === id))) return false;
   for (const note of save.notes) {
@@ -146,7 +147,7 @@ export function fitsStory(story: Story, save: SavedStory) {
   }
   if (route.party.length !== save.party.length || route.party.some((m, i) => {
     const saved = save.party[i];
-    return saved.character !== m.character || saved.unit !== m.unit || saved.protagonist !== m.protagonist;
+    return saved.character !== m.character || saved.unit !== m.unit || saved.weapon !== m.weapon || saved.protagonist !== m.protagonist;
   })) return false;
   const { lines, next } = currentScene(story, save);
   if (save.line_index < lines.length) return !save.finished;

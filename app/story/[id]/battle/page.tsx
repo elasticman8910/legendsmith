@@ -1,9 +1,11 @@
+import { defaultStoryParty } from "../../../../src/translate/storyField";
 "use client";
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import FormationScreen from "../../../../components/FormationScreen";
 import { useStory } from "../../../../components/StorySession";
+import type { SavedStory } from "../../../../src/story/schema";
 import type { BattleSummary } from "../../../../src/translate/battleSummary";
 import Copy from "../../../../components/playtest/Copy";
 import { battleResult, battleText } from "../../../../src/story/playtestBattle";
@@ -11,11 +13,12 @@ import { writePlaytestBattle } from "../../../../src/story/storage";
 import { TEST_TOOLS } from "../../../../src/story/testTools";
 import Prepare from "../../../../components/Prepare";
 import { fieldParty } from "../../../../src/story/lineupBattle";
-import { continueStory, pendingBattle, startStoryFight } from "../../../../src/story/reader";
+import { continueStory, pendingBattle } from "../../../../src/story/reader";
 
 export default function StoryBattle() {
   const { story, progress, update, battle, started, setStarted } = useStory();
-  const [lineup, setLineup] = useState<string[] | null>(null);
+  const [selection, setSelection] = useState<{ ids:string[]; setups:SavedStory["setups"] } | null>(null);
+  const lineup = selection?.ids ?? null;
   const router = useRouter();
   const reader = `/story/${story.id}`;
   useEffect(() => {
@@ -25,10 +28,10 @@ export default function StoryBattle() {
   if (!battle || !started) return null;
   const instruction = pendingBattle(story, progress)!;
   if (story.party && !lineup) {
-    return <Prepare story={story} save={progress} screen={battle} battle={instruction} start={setLineup} />;
+    return <Prepare story={story} save={progress} screen={battle} battle={instruction} start={(ids, setups) => setSelection({ ids, setups })} />;
   }
   const base = battle.initialState!;
-  const initial = lineup ? fieldParty(story, instruction, base, progress.party, lineup) : base;
+  const initial = lineup ? fieldParty(story, instruction, base, progress.party, lineup, selection!.setups, progress.bag) : defaultStoryParty(base, progress.bag);
   const result = (summary: BattleSummary) =>
     battleResult(progress, instruction, battle.title, initial, lineup, summary);
 
@@ -42,7 +45,9 @@ export default function StoryBattle() {
 
   return (
     <FormationScreen {...battle}
-      initialState={startStoryFight(initial, progress)}
+      initialState={initial}
+      size={instruction.lineup?.max ?? 4}
+      onStart={() => { if (selection) update({ ...progress, setups: selection.setups }); }}
       storyHref={reader}
       resultActions={(summary, restart) => (
         <>

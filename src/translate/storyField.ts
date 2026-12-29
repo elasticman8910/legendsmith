@@ -22,6 +22,7 @@ export type FieldMember = { id: string; unit: string; setup?: Setup; weapon?: st
 export type FieldParty = { members: FieldMember[]; guests: string[]; stash: Bag };
 
 const { roster } = loadRegistries();
+export const classes = new Map(roster.units.map(u => [u.id, u]));
 const starters = ["unit_fighter", "unit_guard", "unit_scout", "unit_class_mage", "unit_acolyte", "unit_monk"];
 const legacy = new Map([
   ["unit_hero_swordsman", { ref: "unit_fighter", weapon: "sword" }],
@@ -91,4 +92,11 @@ export function fieldMembers(base: BattleState, { members, guests, stash }: Fiel
   }
   const state: BattleState = { ...base, units:team, stash, bag:[], firstMover, phase:firstMover, objectives:{ ...base.objectives, lose } };
   return placeBeasts(state) ?? state;
+}
+
+// A story with no named party fields the battle's default slots.
+export function defaultStoryParty(base: BattleState, stash: Bag) {
+  const allies = base.units.filter(u => u.faction === "ally" && !u.companion);
+  const members = allies.filter(u => !u.guest).map(u => ({ id:u.id, unit:u.rosterRef }));
+  return fieldMembers(base, { members, guests:allies.filter(u => u.guest).map(u => u.id), stash });
 }

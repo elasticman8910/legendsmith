@@ -26,11 +26,14 @@ export function checkStorySave(story: Story, value: unknown): SavedStory | null 
     const result = saveSchema.safeParse(value);
     if (!result.success) return null;
     const data = result.data;
-    if (data.schema_version === "1.6") return fitsStory(story, data) ? data : null;
+    if (data.schema_version === "1.7" || data.schema_version === "1.6") {
+      const save: SavedStory = data.schema_version === "1.7" ? data : { ...data, schema_version:"1.7", setups:[] };
+      return fitsStory(story, save) ? save : null;
+    }
     const records = data.schema_version === "1.0" ? [] : data.battles;
     const save: SavedStory = {
       ...startingMemory(story), pins: [], attempted_pins: [], bag: [], ...data,
-      schema_version: "1.6", party: [],
+      schema_version: "1.7", setups: [], party: [],
       battles: records.map(record => ({ turns: null, fallen: [], ...record, lineup: [] })),
     };
     const route = replayParty(story, save, true);
