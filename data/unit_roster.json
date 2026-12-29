@@ -99,7 +99,7 @@
     },
     {
       "id": "unit_fighter", "weapons": ["sword", "bow"], "name": "Fighter", "role": "melee",
-      "attack_type": "physical", "skills": ["sweep"],
+      "attack_type": "physical", "skills": ["sweep", "volley"],
       "focus": ["attack"],
       "stats": {"hp": 60, "attack": 19, "defense": 6, "move": 4, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
     },
@@ -135,7 +135,7 @@
     },
     {
       "id": "unit_fighter_speed", "weapons": ["sword", "bow"], "name": "Speed Fighter", "role": "melee",
-      "attack_type": "physical", "skills": ["sweep"],
+      "attack_type": "physical", "skills": ["sweep", "volley"],
       "focus": ["speed"],
       "stats": {"hp": 60, "attack": 19, "defense": 6, "move": 4, "range": 1, "magic": 16, "resistance": 6, "speed": 6}
     },

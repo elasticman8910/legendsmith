@@ -188,7 +188,7 @@
   "trees": {
     "BS": {"13": {"choose": [{"stat": "speed"}, {"stat": "hp"}]}, "16": {"skill": "tamer"}, "19": {"skill": "lifeshare"}, "22": {"choose": [{"stat": "speed"}, {"stat": "hp"}]}},
     "OR": {"13": {"choose": [{"stat": "speed"}, {"stat": "defense"}]}, "16": {"skill": "horsemanship"}, "19": {"skill": "ride_through"}, "22": {"choose": [{"stat": "speed"}, {"stat": "defense"}]}},
-    "RA": {"13": {"choose": [{"stat": "attack"}, {"stat": "speed"}]}, "16": {"skill": "open_wound"}, "19": {"skill": "volley"}, "22": {"choose": [{"stat": "attack"}, {"stat": "speed"}]}},
+    "RA": {"13": {"choose": [{"stat": "attack"}, {"stat": "speed"}]}, "16": {"skill": "steady_aim"}, "19": {"skill": "piercing_shot"}, "22": {"choose": [{"stat": "attack"}, {"stat": "speed"}]}},
     "SL": {"13": {"stat": "attack"}, "16": {"skill": "executioner"}, "19": {"skill": "whirlwind"}, "22": {"stat": "attack"}},
     "JU": {"13": {"stat": "hp"}, "16": {"skill": "composure"}, "19": {"skill": "bull_rush"}, "22": {"stat": "hp"}},
     "AS": {"13": {"stat": "speed"}, "16": {"skill": "vanish"}, "19": {"skill": "blink_strike"}, "22": {"stat": "speed"}},

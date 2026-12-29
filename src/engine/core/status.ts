@@ -1,3 +1,4 @@
+import { finishAim } from "./aim";
 import { clearChallenges } from "./circleEffects";
 import { syncBeasts, revealHidden, type Reveal } from "./beasts";
 import { syncHorses } from "./riding";
@@ -80,6 +81,8 @@ export function clearOnFall(state: BattleState) {
       ? { ...u, pinned: undefined, marks: undefined, edge: undefined, recklessAgain: undefined } : u) };
     if (unit.judgment || unit.vigil) state = { ...state, units: state.units.map(u => u.id === unit.id
       ? { ...u, judgment: 0, vigil: undefined } : u) };
+    if (unit.aimBonus || unit.fired || unit.waitingForShot) state = { ...state, units: state.units.map(u => u.id === unit.id
+      ? { ...u, aimBonus: undefined, fired: undefined, waitingForShot: undefined } : u) };
     if (unit.channel) state = endChannel(state, unit.id, "caster_down");
     if (unit.silencePhases) state = clearSilence(state, unit.id);
   }
@@ -113,11 +116,13 @@ export function startStatuses(state: BattleState): BattleState {
       unit = { ...unit, challenged: undefined };
     }
     if (unit.hexedUntil === state.phase) unit = { ...unit, hexedUntil: undefined };
+    if (unit.pierced?.until === state.phase) unit = { ...unit, pierced: undefined };
     if (unit.sunderedUntil === state.phase) unit = { ...unit, sunderedUntil: undefined };
     if (unit.faction !== state.phase) return unit;
     if (unit.illusion || unit.iced || unit.iceMove !== undefined || unit.walked || unit.beforeIceMove) {
       unit = { ...clearIce(unit), chill: unit.chill };
     }
+    if (unit.channel?.aimBonus !== undefined) unit = { ...unit, waitingForShot: true };
     unit = endHaste(unit);
     if (unit.lifelink) unit = { ...unit, lifelink: undefined };
     // Read Resistance before expiring the previous phase's protection.
@@ -169,6 +174,7 @@ export function endStatuses(state: BattleState): BattleState {
     if (unit.faction !== state.phase) return unit;
     if (unit.companion?.mountOnly || unit.companion?.coveredBy) unit = { ...unit, chill: undefined, pinned: undefined, blinded: undefined,
       dazzled: unit.dazzled === 2 ? 1 : undefined };
+    if (isInBattle(unit)) unit = finishAim(unit);
     if (unit.quickening) unit = { ...unit, quickening: undefined };
     return unit.stealth && !unit.stealth.hidden ? { ...unit, stealth: undefined } : unit;
   });

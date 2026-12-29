@@ -167,7 +167,7 @@ export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, ins
   if (unit.sanctuary || unit.fortifyBonus || unit.aegis || unit.elementalShield || unit.imbue) {
     protectionMarks(ctx, unit);
   }
-  if (unit.sunderedUntil) {
+  if (unit.sunderedUntil || unit.pierced) {
     ctx.save();
     // Leave the upper left check visible when the unit also has a stance.
     const checked = finished && (unit.recovery || unit.stealth?.bonus || unit.confronting || unit.shield);

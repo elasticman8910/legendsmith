@@ -9,7 +9,7 @@ import { Badge } from "./BattleIcon";
 const defeatWord = { downed: "Downed", fainted: "Fainted", death: "Defeated" };
 export type DefeatRule = BattleRules["defeat_rule"];
 
-type Hit = ImpactExtras & { edge?: number; swordEdge?: number; retaliate?: number; hit: BattleUnit; damage: number; secondDamage?: number; unshieldedDamage?: number; targetHpAfter: number };
+type Hit = ImpactExtras & { steady?: number; pierced?: number; edge?: number; swordEdge?: number; retaliate?: number; hit: BattleUnit; damage: number; secondDamage?: number; unshieldedDamage?: number; targetHpAfter: number };
 
 export function HitRow({ preview, rule, own, path }: { preview: Hit; rule: DefeatRule; own?: boolean; path?: boolean }) {
   const { hit, targetHpAfter: hp, damage, secondDamage } = preview;
@@ -39,6 +39,8 @@ export function HitRow({ preview, rule, own, path }: { preview: Hit; rule: Defea
       {preview.prayer && !own && <div>{hit.faction === "enemy" ? "Enemy · " : ""}Heals +{gain}</div>}
       {preview.cleansed && <div className="gain">Cleansed</div>}
       {!!preview.cleared?.length && <div>{preview.cleansed || gain > 0 ? "Clears: " : "Removes: "}{preview.cleared.join(", ")}</div>}
+      {preview.steady !== undefined && <div>Steady Aim +{preview.steady * 100}%</div>}
+      {preview.pierced && <div>Pierced {preview.pierced * 100}%</div>}
       {preview.edge && <div className="magic-note">{path && "Fire · "}Arcane Edge +{preview.edge * 100}%</div>}
       {preview.swordEdge && <div className="magic-note">Sword · Arcane Edge +{preview.swordEdge * 100}%</div>}
       {preview.retaliate && <div className="magic-note">Retaliate +{preview.retaliate * 100}%</div>}

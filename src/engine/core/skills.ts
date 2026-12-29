@@ -150,8 +150,7 @@ export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) 
     areaCentres(user, skill, state).length ? "Ready" : "No target in range";
   if (skill.area?.shape === "charge") return chargeDirections(state, user, skill).length ? "Ready" : "No target in range";
   if (skill.area?.shape === "ride_through") return rideStops(state, user, skill).length ? "Ready" : "No target in range";
-  if (skill.area?.shape === "charged" && user.weapon?.id === "daggers" && user.blinded) return "Blinded";
-  if ((wallStrike(skill.area, user.weapon) || (skill.area && "forms" in skill.area)) && !areaCentres(user, skill, state).length) return "No target in range";
+  if ((wallStrike(skill.area, user.weapon) || skill.area?.shape === "charged") && !areaCentres(user, skill, state).length) return "No target in range";
   if (skill.area?.shape === "path" && !pathTargets(state, user, skill).length) return "No target in range";
   if (skill.area || rubbleTargets(state, user, skill).length || skillOptions(state, user.id, skill.id).length) return "Ready";
   if (skill.effect.type === "heal" && !("scale" in skill.effect) && isInBattle(user) && user.hp === user.maxHp) {
@@ -208,7 +207,8 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
   }
   if (effect.type === "damage") {
     const source = skill.judgment ? { ...user, stats: { ...user.stats, magic: user.judgment ?? 0 } } : user;
-    const impact = skill.dive || skill.ordinary_hit ? hitResult(user, hit) : skillImpact(source, hit, effect, aimed, skill.contact, skill.element, skill.break_guard, 0, strikeBonus(skill, hit));
+    const impact = skill.pierce ? hitResult(user, hit, state.rules.second_hit, aimed, 0, skill.pierce)
+      : skill.dive || skill.ordinary_hit ? hitResult(user, hit) : skillImpact(source, hit, effect, aimed, skill.contact, skill.element, skill.break_guard, 0, strikeBonus(skill, hit));
     if (skill.pin && blocksStatus(hit, "pinned")) impact.blockedStatus = "Pinned";
     if (skill.silence && blocksStatus(hit, "silencePhases")) impact.blockedStatus = "Silence";
     // Include resolution so a last defender dying or a target fleeing is visible before Confirm.

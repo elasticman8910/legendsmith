@@ -238,8 +238,9 @@ function SkillDetails({ state, user, actionId, item, preview }: SkillPanelProps)
       <div className="stats">{label(hit.name)} {hit.hp} to {targetHpAfter} HP. {cooldownText(skill.cooldown)}</div>
     </div>;
   }
+  const total = damage + ("secondDamage" in preview ? preview.secondDamage ?? 0 : 0);
   const effect = damage
-    ? `${damage} damage · ${targetHpAfter} HP${consequence}`
+    ? `${total} damage · ${targetHpAfter} HP${consequence}`
     : `${recovery(label(hit.name), skill.effect.type === "revive")} with ${targetHpAfter}/${hit.maxHp} HP.`;
   return (
     <div>

@@ -14,7 +14,7 @@ import { clearOnFall } from "./status";
 
 export function chargeDescription(skill: Skill, weapon?: string, onFoot = false) {
   const area = skill.area;
-  const description = area?.shape === "charge" && (weapon === "sword" || weapon === "daggers")
+  const description = area?.shape === "charge" && weapon === "sword"
     ? area[weapon] : skill.description;
   return description + (onFoot ? " · 2 squares on foot" : "");
 }
@@ -45,13 +45,6 @@ export function chargePlan(state: BattleState, user: BattleUnit, skill: Skill, a
         const second = state.units.find(u => isInBattle(u) && !distance(u, behind));
         if (second) targets.push(second);
       }
-      if (user.weapon?.id === "daggers") {
-        for (const p of route) {
-          for (const u of state.units) {
-            if (u.faction !== user.faction && isInBattle(u) && distance(p, u) === 1 && !targets.includes(u)) targets.push(u);
-          }
-        }
-      }
       return { route, stop, targets, target: unit };
     }
     const chilled = iceOnRoute(state, user, route).chill;
@@ -71,11 +64,8 @@ export function chargeImpact(state: BattleState, user: BattleUnit, skill: Skill,
   if (!plan || area?.shape !== "charge") return null;
   const { route, stop, targets, target } = plan;
   const moved = { ...user, ...stop, ...iceOnRoute(state, user, route), facing: faceToward(stop, target), hasMoved: true };
-  const hits = orderedImpacts(moved, targets, (source, victim) => {
-    const thrown = victim !== target && user.weapon?.id === "daggers";
-    const from = thrown ? route.find(p => distance(p, victim) === 1)! : stop;
-    return hitResult({ ...source, ...from }, victim, false, victim, thrown ? area.side_fraction - 1 : area.bonus);
-  });
+  const hits = orderedImpacts(moved, targets, (source, victim) =>
+    hitResult(source, victim, false, victim, area.bonus));
   splitHits(state, moved, hits);
   conduct(state, hits, moved, false);
   const push = user.weapon?.id === "sword" && !hits[0].defeats ? pushPlan(state, moved, target) : null;

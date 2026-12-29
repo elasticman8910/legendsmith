@@ -63,6 +63,10 @@ export type BattleUnit = {
   promotedLetters?: string;
   challenged?: string;
   hexedUntil?: BattleState["phase"];
+  aimBonus?: number;
+  fired?: boolean;
+  waitingForShot?: boolean;
+  pierced?: { cut: number; until: BattleState["phase"] };
   sunderedUntil?: BattleState["phase"];
   silencePhases?: number;
   damagedSinceStart?: true;

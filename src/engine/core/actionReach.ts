@@ -23,7 +23,7 @@ export function castingMoves(state: BattleState, id: string, item = false): Cast
   if (user.recklessAgain && !skill?.reckless) return [];
   if (!item && (!skill || skill.effect.type === "summon" || skill.effect.type === "dispel" ||
     skill.summoner_cost || skill.area?.shape === "whirlwind" || skill.area?.shape === "blink" ||
-    skill.area?.shape === "rush" || skill.area?.shape === "charge" || skill.area?.shape === "pounce" || skill.area?.shape === "ride_through" || (skill.area && "forms" in skill.area && user.weapon?.id !== "bow") || skill.area?.shape === "smite" || skill.area?.shape === "line" || skill.area?.shape === "front" || skill.area?.shape === "path" ||
+    skill.area?.shape === "rush" || skill.area?.shape === "charge" || skill.area?.shape === "pounce" || skill.area?.shape === "ride_through" || skill.area?.shape === "smite" || skill.area?.shape === "line" || skill.area?.shape === "front" || skill.area?.shape === "path" ||
     !skill.range || user.silencePhases || Object.hasOwn(user.cooldowns, id))) return [];
 
   const { id: userId, weapon } = user;

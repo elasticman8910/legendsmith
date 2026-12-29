@@ -56,8 +56,7 @@ function PromotionRow({ promotion, level, stats, choice, ready, sole }: {
   return <article>
       <b>{name}</b>
       {skills.map(skill => <p key={skill.id}>Gains <b>{skill.name}</b>{ready && " · " +
-        (skill.area?.shape === "charge" ? skill.area["sword"]
-          : skill.area && "forms" in skill.area ? skill.description
+        (skill.area?.shape === "charge" ? next.id === "sword" ? skill.area.sword : skill.description
           : skill.area?.shape === "smite" && next.id === "staff"
           ? skill.area.staff_description : skill.description)}</p>)}
       {(ready || choice.enemy) && equipment && <p>Can carry {equipment.join(" or ")}.</p>}
