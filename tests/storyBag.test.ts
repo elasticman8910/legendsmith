@@ -2,9 +2,10 @@ import { afterEach, expect, test, vi } from "vitest";
 import { stories } from "../src/story/catalog";
 import { storySchema, saveSchema } from "../src/story/schema";
 import { enterScene } from "../src/story/notes";
-import { startStory, choose, continueStory, startStoryFight } from "../src/story/reader";
+import { startStory, choose, continueStory, pendingBattle } from "../src/story/reader";
 import { saveStory, loadStory } from "../src/story/storage";
-import { prepareBattle } from "../src/translate/prepareBattle";
+import { prepareStoryScreen } from "../src/story/storyBattle";
+import { fieldParty } from "../src/story/lineupBattle";
 import { summarizeBattle } from "../src/translate/battleSummary";
 import { selectUnit } from "../src/engine/core/battleState";
 import { useItem } from "../src/engine/core/skills";
@@ -52,28 +53,33 @@ test.each([{ id: "missing", count: 1 }, { id: "bandage", count: 0 }])("invalid g
 
 test.each(["victory", "defeat"] as const)("only Continue commits the bag after %s", async outcome => {
   storage(hold);
-  const initial = prepareBattle("hold-the-pass")!.initialState!;
-  initial.units[0].hp = 10;
-  const fight = startStoryFight(initial, hold);
+  const battle = pendingBattle(story,hold)!;
+  const initial = prepareStoryScreen(story,battle).initialState!;
+  const fight = fieldParty(story,battle,initial,hold.party,hold.party.map(m => m.character),[],hold.bag);
+  fight.units[0].hp = 10;
+  fight.phase = "ally";
   const spent = useItem(selectUnit(fight, "hero"), "bandage", "hero");
-  expect(spent.bag[0].count).toBe(1);
-  expect(fight.bag).toEqual(stock);
+  expect(spent.units[0].slots![0]).toBeNull();
+  expect(fight.units[0].slots![0]).toBe("bandage");
   expect(initial.bag).toEqual([]);
   const reloaded = await loadStory(story);
-  expect(startStoryFight(initial, reloaded!).bag).toEqual(stock);
+  expect(reloaded!.bag).toEqual(stock);
   const result = summarizeBattle({ ...spent, outcome });
   if (!result.ok) throw new Error(result.error);
   const save = continueStory(story, hold, result.summary, now);
   await saveStory(save);
-  expect((await loadStory(story))?.bag).toEqual(spent.bag);
+  expect((await loadStory(story))?.bag).toEqual([{id:"bandage", count:1},stock[1]]);
   expect(startStory(story, now).bag).toEqual(stock);
 });
 
 test("an empty story bag replaces any standalone stock, even after the last use", () => {
-  const standalone = prepareBattle("hold-the-pass")!.initialState!;
-  standalone.bag = [{ id: "bandage", count: 1 }];
-  expect(startStoryFight(standalone, { ...hold, bag: [] }).bag).toEqual([]);
-  expect(continueStory(story, hold, { outcome: "victory", turns: 8, unit_fates: {}, items_left: [] }, now).bag).toEqual([]);
+  const battle = pendingBattle(story,hold)!;
+  const base = prepareStoryScreen(story,battle).initialState!;
+  const empty = fieldParty(story,battle,base,hold.party,hold.party.map(m => m.character),[],[]);
+  expect(empty.stash).toEqual([]);
+  expect(empty.units[0].slots).toEqual([null,null]);
+  expect(continueStory(story, hold, { outcome: "victory", turns: 8, unit_fates: {}, items_left: [] }, now).bag).toEqual(stock);
+  expect(continueStory(story, hold, { outcome:"victory", turns:8, unit_fates:{}, items_used:stock }, now).bag).toEqual([]);
 });
 
 test("1.4 stories and saves start empty and preserve prior turns and falls", async () => {
@@ -88,7 +94,7 @@ test("1.4 stories and saves start empty and preserve prior turns and falls", asy
   expect(startStory(parsed, now).bag).toEqual([]);
   expect(storySchema.safeParse({ ...story, schema_version: "1.4" }).success).toBe(false);
   const saved = continueStory(story, hold, { outcome: "victory", turns: 8, unit_fates: { char_mira: "dead" } }, now, party!.map(m => m.character));
-  const { bag: oldBag, party: oldParty, battles, ...previous } = saved;
+  const { bag: oldBag, party: oldParty, battles, setups, ...previous } = saved;
   const { lineup, ...record } = battles[0];
   storage({ ...previous, battles: [record], schema_version: "1.4" });
   expect(await loadStory(story)).toEqual({ ...saved, bag: [] });

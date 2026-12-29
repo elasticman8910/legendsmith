@@ -39,9 +39,9 @@ test.each(["the-rearguard", "the-burning-ford", "the-night-riders"])("%s stays l
   }
 });
 
-test("the fixed battle has a complete index entry and cannot start in a story", () => {
+test("the fixed battle has a complete index entry and can start in a story", () => {
   expect(prepareBattle(id, "story")).toMatchObject({
-    initialState: null, messages: ["Slay the Brute is not ready for stories yet."],
+    initialState: { fixedLevel:10, stash:[] }, messages: [],
   });
   const entry = loadBattleIndex().find(e => e.id === id)!;
   for (const key of ["level", "tuned", "party", "stash", "item_slots", "enemy_ai", "second_hit", "defeat_rule"]) {

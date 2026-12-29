@@ -62,7 +62,10 @@ export default function FormationScreen(props: Props) {
       if (props.ambushId) {
         const revealed = await revealBattle(props.ambushId, props.size, initialState.fixedLevel);
         const enemies = revealed.units.filter(u => u.faction === "enemy");
-        initial = { ...initialState, ...revealed, units: [...initialState.units, ...enemies] };
+        // Redaction removed the file goals. Fielding may have added a story death goal since then.
+        const goals = revealed.objectives;
+        const objectives = { ...goals, lose: [...goals.lose, ...initialState.objectives.lose] };
+        initial = { ...initialState, ...revealed, objectives, units: [...initialState.units, ...enemies] };
       }
       if (initial.rules.enemy_ai === "scored") {
         const enemySeed = seed ?? crypto.getRandomValues(new Uint32Array(1))[0];

@@ -14,7 +14,7 @@ import { moveUnit, moveUnitById, undoMove } from "../src/engine/core/movement";
 import { drawAreaAim } from "../src/engine/scene/areaArt";
 import { squareToScreen } from "../src/engine/scene/projection";
 import { showHolds } from "../src/engine/scene/tileArt";
-import { prepareBattle } from "../src/translate/prepareBattle";
+import { prepareBattle } from "./fixtures/legacy";
 import { defaultTicks, fieldLineup } from "../src/translate/standaloneParty";
 
 const base = prepareBattle("the-proving-ground")!.initialState!;

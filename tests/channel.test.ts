@@ -6,7 +6,7 @@ import { previewArea } from "../src/engine/core/area";
 import { previewSkill, useSkill, useItem, skillStatus } from "../src/engine/core/skills";
 import { silence } from "../src/engine/core/status";
 import { undoMove, moveUnit } from "../src/engine/core/movement";
-import { prepareBattle } from "../src/translate/prepareBattle";
+import { prepareBattle } from "./fixtures/legacy";
 import { skillsSchema, skillsById } from "../src/translate/skillRegistry";
 import { actionTap } from "../components/actionTap";
 import { latestEvent } from "../components/latestEvent";

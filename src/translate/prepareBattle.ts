@@ -7,7 +7,7 @@ import { loadBattle } from "./battleIndex";
 import { loadRegistries } from "./registries";
 
 export function prepareBattle(id: string, mode?: "standalone" | "story", size?: number, level?: number, lineup?: FieldParty) {
-  const battle = loadBattle(id, "standalone");
+  const battle = loadBattle(id);
   if (!battle) return null;
   const { title, result } = battle;
   if (!result.ok) return { title, initialState: null, messages: result.errors };

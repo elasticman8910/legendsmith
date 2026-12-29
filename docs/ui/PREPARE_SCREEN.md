@@ -1,14 +1,14 @@
 # Prepare and unit sheet
 
-Use tabs A and B of `reference/party-progression-mockup.html`. The lettered tabs are only for the preview. Only The Proving Ground offers a level setting.
+Use tabs A and B of `reference/party-progression-mockup.html`. The lettered tabs are only for the preview. Practice can offer size and level controls. Stories set both.
 
 ## Story battles
 
 Begin battle opens Prepare inside the story visit. The header shows the battle title and “Prepare”. Story goes straight back to Battle ahead.
 
-- **The battle** shows Win and Lose tags followed by “Facing” with counts grouped by enemy class in first appearance order. In an ambush replace the list with “You cannot see the enemy.” Send no enemy roster, coordinates or trigger IDs to the screen. A public goal may name an enemy.
-- **Who comes** shows the chosen count and maximum. Each party row has an ally badge, name, class and a separate tick box. The protagonist “always comes”. Other required characters “must come”. Lock those ticks and disable unselected boxes at the limit. Show guests below as “Joining you” without boxes. Guests do not count toward the limit.
-- **Party bag** lists the saved supplies and counts in one read-only line, or “Empty”.
+- **The battle** shows Level as plain text, Win and Lose and “Facing” with display names grouped in file order, for example “Bandit Raider x2”. For an ambush show “You cannot see the enemy.” Withhold enemy details, opening order and trigger IDs until Start battle.
+- **Who comes** shows the chosen count and maximum. Each party row has an ally badge, story name, class, Move, Range and a separate tick box. Tap the row for the practice sheet with the story name and class, stats, focus, promotion, tree, weapon, beast, two item slots and skills. Each character keeps independent choices. The protagonist “always comes”. Other required characters “must come”. Lock those ticks and disable unselected boxes at the limit. Show guests below as “Joining you” without boxes. Guests do not count toward the limit.
+- **Stash** shows the saved stock and how many are left to hand out. Use the automatic practice distribution first. On later visits restore chosen members’ slots in lineup order while stock lasts. Leave unavailable slots empty. Unticking returns supplies. Start battle saves setups. Only Continue story spends items.
 - **To formation** is the only gold action. It opens the existing placement screen with the chosen members and guests. Trying again keeps that lineup. To choose again, return to Battle ahead and press Begin battle.
 
 ## Standalone battles

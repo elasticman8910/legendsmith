@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import skirmish from "../data/battles/test_skirmish_legacy.json";
+import { skirmish } from "./fixtures/legacy";
 import {
   allAlliesFinished, finishBattle, waitUnitById,
   type BattleRules, type BattleState, createBattleState, deselect, endPhase, selectUnit, waitUnit,

@@ -1,6 +1,6 @@
-import { defaultStoryParty } from "../../../../src/translate/storyField";
 "use client";
 
+import { defaultStoryParty } from "../../../../src/translate/storyField";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import FormationScreen from "../../../../components/FormationScreen";

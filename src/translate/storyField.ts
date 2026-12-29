@@ -40,29 +40,30 @@ export function canStartWith(unit: string, weapon: string) {
 export function memberChoices(member: FieldMember, level: number) {
   const origin = legacy.get(member.unit);
   const ref = origin?.ref ?? member.unit;
-  const entry = roster.units.find(u => u.id === ref)!;
+  const entry = classes.get(ref)!;
   const setup = setupSchema.safeParse(member.setup).data ?? {};
   const paths = promotionsFor(ref);
   const saved = paths.find(p => p.key === setup.promotion);
-  const starting = promotionWeapon(ref, undefined, member.weapon ?? origin?.weapon);
+  const given = member.weapon ?? origin?.weapon;
+  const starting = promotionWeapon(ref, undefined, given);
   const held = setup.weapon && canStartWith(ref, setup.weapon) ? setup.weapon : starting.id;
-  const fallback = paths.find(p => !p.hybrid && classWeapons(ref,p).includes(held))
-    ?? paths.find(p => classWeapons(ref,p).includes(held));
+  const fallback = paths.find(p => !p.hybrid && classWeapons(ref, p).includes(held))
+    ?? paths.find(p => classWeapons(ref, p).includes(held));
   const path = setup.promotion === null ? undefined : saved ?? fallback;
   const focus = setup.focus ?? path?.needs.stats.map(n => n.stat) ?? entry.focus!;
-  const promotion = path && qualifies(path.needs, level, statsAtLevel(entry,level,undefined,focus).stats)
+  const promotion = path && qualifies(path.needs, level, statsAtLevel(entry, level, undefined, focus).stats)
     ? path : undefined;
-  const weapon = [setup.weapon, starting.id].find(w => w && classWeapons(ref,promotion).includes(w))
-    ?? promotionWeapon(ref,promotion).id;
+  const weapon = [setup.weapon, given].find(w => w && classWeapons(ref, promotion).includes(w))
+    ?? promotionWeapon(ref, promotion).id;
   const promotions = promotion ? [promotion.key] : [];
   const steps = savedSteps({ steps: promotion && { [promotion.key]: setup.steps } }, promotions);
   const beasts = beastsFor({ beasts: { [ref]: setup.beast } }, promotions);
   return { ref, focus, promotion, promotions, weapon, steps, beasts };
 }
 
-export function handOut(stash: Bag, members: FieldMember[]) {
+export function handOut(stash: Bag, members: Pick<FieldMember, "id" | "setup">[]) {
   const ids = members.map(m => m.id);
-  const slots = Object.fromEntries(members.filter(m => m.setup?.items).map(m => [m.id, m.setup!.items]));
+  const slots = Object.fromEntries(members.filter(m => m.setup?.items).map(m => [m.id, m.setup?.items]));
   return slotsFor(stash, ids, Object.keys(slots).length ? { slots } : undefined);
 }
 
@@ -72,15 +73,15 @@ export function fieldMembers(base: BattleState, { members, guests, stash }: Fiel
   const level = base.fixedLevel!;
   const choices = members.map(m => memberChoices(m, level));
   const slots = handOut(stash, members);
-  const recruits = members.map((m,i) => ({ id:m.id, roster_ref:choices[i].ref, faction:"ally" as const }));
+  const recruits = members.map((m, i) => ({ id: m.id, roster_ref: choices[i].ref, faction: "ally" as const }));
   const joining = base.units.filter(u => u.guest && guests.includes(u.id));
-  const units = [...recruits, ...joining.map(g => ({ id:g.id, roster_ref:g.rosterRef, faction:"ally" as const }))];
+  const units = [...recruits, ...joining.map(g => ({ id: g.id, roster_ref: g.rosterRef, faction: "ally" as const }))];
   const placement = placeUnits({ units }, GRID.columns, GRID.rows);
   if (!placement.ok) throw Error(placement.error);
-  const team = createUnits({ units: recruits }, placement.positions, roster).flatMap((unit,i) => {
+  const team = createUnits({ units: recruits }, placement.positions, roster).flatMap((unit, i) => {
     const { ref, focus, promotions, weapon, steps, beasts } = choices[i];
-    const trained = trainUnit(unit, level, { [ref]:focus }, promotions, { [ref]:weapon }, steps);
-    return withBeasts([{ ...trained, slots:slots[unit.id] }], beasts);
+    const trained = trainUnit(unit, level, { [ref]: focus }, promotions, { [ref]: weapon }, steps);
+    return withBeasts([{ ...trained, slots: slots[unit.id] }], beasts);
   });
   team.push(...joining.map(g => ({ ...g, ...placement.positions[g.id] })));
   const enemies = base.units.filter(u => u.faction === "enemy");
@@ -88,15 +89,15 @@ export function fieldMembers(base: BattleState, { members, guests, stash }: Fiel
   const firstMover = enemies.length ? openingSide(team) : "ally";
   const lose = base.objectives.lose.filter(g => !("target_id" in g) || g.target_id !== "hero");
   if (base.rules.defeat_rule !== "fainted" && members.some(m => m.id === "hero")) {
-    lose.push({ type:"unit_dies", target_id:"hero" });
+    lose.push({ type: "unit_dies", target_id: "hero" });
   }
-  const state: BattleState = { ...base, units:team, stash, bag:[], firstMover, phase:firstMover, objectives:{ ...base.objectives, lose } };
+  const state: BattleState = { ...base, units: team, stash, bag: [], firstMover, phase: firstMover, objectives: { ...base.objectives, lose } };
   return placeBeasts(state) ?? state;
 }
 
 // A story with no named party fields the battle's default slots.
 export function defaultStoryParty(base: BattleState, stash: Bag) {
   const allies = base.units.filter(u => u.faction === "ally" && !u.companion);
-  const members = allies.filter(u => !u.guest).map(u => ({ id:u.id, unit:u.rosterRef }));
-  return fieldMembers(base, { members, guests:allies.filter(u => u.guest).map(u => u.id), stash });
+  const members = allies.filter(u => !u.guest).map(u => ({ id: u.id, unit: u.rosterRef }));
+  return fieldMembers(base, { members, guests: allies.filter(u => u.guest).map(u => u.id), stash });
 }

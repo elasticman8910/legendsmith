@@ -43,7 +43,7 @@ test("the whole roster keeps its level 1 stats and never gains Move or Range", (
       expect(units.every(u => u.level === 1)).toBe(true);
       continue;
     }
-    const { result } = loadBattle(entry.id, "standalone")!;
+    const { result } = loadBattle(entry.id)!;
     if (!result.ok || result.config.schema_version !== "1.4") throw Error("Invalid fixed battle");
     const enemies = result.config.units.filter(u => u.faction === "enemy");
     for (const unit of units) {

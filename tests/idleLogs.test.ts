@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { expect, test } from "vitest";
-import { prepareBattle } from "../src/translate/prepareBattle";
+import { prepareBattle } from "./fixtures/legacy";
 import { endPhase } from "../src/engine/core/battleState";
 import { openFormation, startBattle } from "../src/engine/core/formation";
 import { nextEnemyAction } from "../src/engine/core/enemy";

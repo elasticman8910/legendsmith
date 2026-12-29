@@ -9,13 +9,13 @@ export function memberName(story: Story, m: Member) {
 }
 
 export function fieldMember(m: Member, setups: SavedStory["setups"] = []): FieldMember {
-  return { id: unitId(m), unit: m.unit, weapon:m.weapon, setup:setups.find(s => s.character === m.character)?.setup };
+  return { id: unitId(m), unit: m.unit, weapon: m.weapon, setup: setups.find(s => s.character === m.character)?.setup };
 }
 
 export function nameAllies(state: BattleState, story: Story, party: Party) {
-  return { ...state, units:state.units.map(u => {
+  return { ...state, units: state.units.map(u => {
     const member = party.find(m => unitId(m) === u.id);
-    return member && u.faction === "ally" ? { ...u, name:memberName(story,member) } : u;
+    return member && u.faction === "ally" ? { ...u, name: memberName(story, member) } : u;
   }) };
 }
 
@@ -23,7 +23,7 @@ export function fieldParty(story: Story, battle: BattleInstruction, base: Battle
   setups: SavedStory["setups"] = [], stash: SavedStory["bag"] = []) {
   if (!validLineup(party, battle, ids)) throw Error("Invalid lineup.");
   const members = ids.map(id => fieldMember(party.find(m => m.character === id)!, setups));
-  return nameAllies(fieldMembers(base, { members, guests:battle.guests ?? [], stash }), story, party);
+  return nameAllies(fieldMembers(base, { members, guests: battle.guests ?? [], stash }), story, party);
 }
 
 export function facing(state: BattleState) {

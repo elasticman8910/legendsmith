@@ -72,7 +72,7 @@ test("the row belongs to the interceptor", () => {
 test.each([
   ["guard_bash", false, 60, 55, "−5"],
   ["mend", false, 58, 60, "+2"],
-  ["healing_draught", true, 20, 30, "+10"],
+  ["healing_draught", true, 20, 32, "+12"],
   ["smelling_salts", true, 0, 30, "+30"],
 ] as const)("%s shows the resolved change in the single hit row", (actionId, item, hp, after, amount) => {
   const s = setup("guard");

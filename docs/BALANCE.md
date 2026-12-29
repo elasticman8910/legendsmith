@@ -499,7 +499,7 @@ The first three use Fainted and four Healing Tonics. Their recorded wins equip t
 
 The controllable Villager starts with 45 HP, Attack and Magic 10, Defense, Resistance and Speed 5, Move 3, physical range 1 and Field Dressing. Ordinary growth applies without focus. Guests do not count toward the party limit or prevent a party wipe.
 
-Four story encounters keep their old stat lines and items for now. The Rearguard, The Burning Ford and The Night Riders remain retired.
+Story encounters share the scaled enemy tables. The lineup limit sets enemy count and an optional story level overrides the default. Guests occupy no party slot. Story supplies come entirely from the save. Bandage, Healing Draught and Healing Tonic restore 15%, 20% and 30% of max HP respectively, rounded half up and capped at full health. The Rearguard, The Burning Ford and The Night Riders remain retired.
 
 ## Decisions made while building (19 to 20 December)
 

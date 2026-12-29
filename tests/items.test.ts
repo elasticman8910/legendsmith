@@ -51,7 +51,7 @@ test("shared heals cap at maximum, spend only on use and disappear at zero", () 
   expect(first.units[0]).toMatchObject({ hp: 30, cooldowns: {}, hasAttacked: true });
   expect(first.bag[0].count).toBe(1);
   const second = useItem(selectUnit(waitUnit(first), "archer"), potion, "knight");
-  expect(second.units[1].hp).toBe(22);
+  expect(second.units[1].hp).toBe(19);
   expect(second.bag).toEqual([{ id: salts, count: 1 }]);
   const next = endPhase(endPhase(second));
   expect(itemOptions(next, "hero", potion)).toEqual([]);
@@ -128,11 +128,11 @@ test("item events address You as user, recipient and self", () => {
   s.units[0].hp = s.units[1].hp = 5;
   s.bag.push({ id: "bandage", count: 1 });
   const self = useItem(s, "bandage", "hero");
-  expect(self.units[0].hp).toBe(9);
-  expect(latestEvent(self)).toBe("You use Bandage on yourself · 9 HP");
-  expect(latestEvent(useItem(s, potion, "knight"))).toBe("You use Healing Draught on Mira · 15 HP");
+  expect(self.units[0].hp).toBe(10);
+  expect(latestEvent(self)).toBe("You use Bandage on yourself · 10 HP");
+  expect(latestEvent(useItem(s, potion, "knight"))).toBe("You use Healing Draught on Mira · 12 HP");
   const mira = selectUnit(deselect(s), "knight");
-  expect(latestEvent(useItem(mira, "bandage", "hero"))).toBe("Mira uses Bandage on you · 9 HP");
+  expect(latestEvent(useItem(mira, "bandage", "hero"))).toBe("Mira uses Bandage on you · 10 HP");
 });
 
 test("even spending supplies without fighting loses The Rearguard", () => {

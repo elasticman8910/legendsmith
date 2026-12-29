@@ -6,7 +6,7 @@ import { endPhase, selectUnit, type BattleState } from "../src/engine/core/battl
 import { beginChannel } from "../src/engine/core/channel";
 import { moveUnit } from "../src/engine/core/movement";
 import { previewSkill, skillStatus, useSkill } from "../src/engine/core/skills";
-import { prepareBattle } from "../src/translate/prepareBattle";
+import { prepareBattle } from "./fixtures/legacy";
 import { skillsSchema } from "../src/translate/skillRegistry";
 
 function setup() {

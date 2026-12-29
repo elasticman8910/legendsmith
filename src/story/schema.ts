@@ -94,7 +94,7 @@ export const storySchema = z.strictObject({
     const targets: string[] = [];
     if (next.type === "battle") {
       if (story.schema_version === "1.0") report("Battle scenes require story version 1.1.");
-      const source = loadBattle(next.battle, "standalone");
+      const source = loadBattle(next.battle);
       const result = source?.result;
       if (!result?.ok) report(`Unknown battle ${next.battle} in ${id}.`);
       if (scaled && (source?.retired || (result?.ok && result.config.schema_version !== "1.4"))) {

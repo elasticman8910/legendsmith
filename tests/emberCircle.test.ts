@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { prepareBattle } from "../src/translate/prepareBattle";
+import { prepareBattle } from "./fixtures/legacy";
 import { endPhase, selectUnit, waitUnit, type BattleState } from "../src/engine/core/battleState";
 import { nextEnemyAction } from "../src/engine/core/enemy";
 import { castArea } from "../src/engine/core/area";

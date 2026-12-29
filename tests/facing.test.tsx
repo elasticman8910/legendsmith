@@ -11,7 +11,7 @@ import { dragMove, extendRoute, moveUnit, moveUnitById, undoMove } from "../src/
 import { shortestRoute } from "../src/engine/core/reachability";
 import { useItem, useSkill } from "../src/engine/core/skills";
 import { silence } from "../src/engine/core/status";
-import { prepareBattle } from "../src/translate/prepareBattle";
+import { prepareBattle } from "./fixtures/legacy";
 
 const tile = (column: number, row: number) => ({ column, row });
 const setup = (id = "the-proving-ground") => prepareBattle(id)!.initialState!;
@@ -165,7 +165,7 @@ test("self, support, revival and silence leave the recipient facing the same way
   expect(unit(self,"hero")).toMatchObject({ facing: "left", hp: 20 });
   const healed = useItem(s,"healing_draught","knight");
   expect(unit(healed,"hero").facing).toBe("right");
-  expect(unit(healed,"knight")).toMatchObject({ facing: "down", hp: 22 });
+  expect(unit(healed,"knight")).toMatchObject({ facing: "down", hp: 19 });
   Object.assign(unit(s,"knight"), { hp: 0, downed: true });
   const revived = useSkill(s,"field_dressing","knight");
   expect(unit(revived,"hero").facing).toBe("right");

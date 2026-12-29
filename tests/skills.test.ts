@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { prepareBattle } from "../src/translate/prepareBattle";
+import { prepareBattle } from "./fixtures/legacy";
 import { loadRegistries, rosterSchema } from "../src/translate/registries";
 import { skillsSchema } from "../src/translate/skillRegistry";
 import {

@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { ChannelInfo } from "../components/ChannelPanels";
 import { Instructions } from "../components/FormationScreen";
 import { DownPanel } from "../components/BattleSkills";
-import { prepareBattle } from "../src/translate/prepareBattle";
+import { prepareBattle } from "./fixtures/legacy";
 import { beginChannel, channelMarks } from "../src/engine/core/channel";
 import { endPhase, openingSide, selectUnit, type BattleState } from "../src/engine/core/battleState";
 import { openFormation, retryBattle, startBattle } from "../src/engine/core/formation";

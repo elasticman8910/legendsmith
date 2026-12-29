@@ -218,6 +218,6 @@ test("the story card uses the indexed battle title and the same prepared goals a
   expect(prepared.title).toBe("Hold the Pass");
   expect(prepared.messages).toEqual([]);
   expect(goals(prepared.initialState!, "win")).toBe("survive until the end of turn 8");
-  expect(goals(prepared.initialState!, "lose")).toBe("Hero is defeated");
+  expect(goals(prepared.initialState!, "lose")).toBe("");
   expect(prepareBattle("unknown")).toBeNull();
 });

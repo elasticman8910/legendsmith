@@ -8,7 +8,7 @@ export function prepareStoryBattle(story: Story, instruction: BattleInstruction,
   const party = story.party;
   // Recruits and departures are only known in the live save. The card needs the hero alone.
   const members = party && (card ? party.filter(m => m.protagonist)
-    : defaultLineup(party,instruction).map(id => party.find(m => m.character === id)!));
+    : defaultLineup(party, instruction).map(id => party.find(m => m.character === id)!));
   const lineup = members && {
     members: members.map(m => fieldMember(m)), stash: story.bag ?? [], guests: instruction.guests ?? [],
   };
