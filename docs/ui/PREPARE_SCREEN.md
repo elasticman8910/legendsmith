@@ -17,6 +17,8 @@ Only entries with `party` open Prepare. The rest open formation directly. In The
 
 ### Fixed battles
 
+At level 10 or higher, a new lineup starts every unit, including reserves, on its pure class. Saved choices take precedence, including promotions the player removed.
+
 Slay the Brute shows Level 10 as plain text below the goals. Each enemy row shows its badge, name and individual level. Tap the row for a read-only sheet with stats, weapon and skills. Prepare returns to the list. The level picker, Change enemy, Shuffle and Default five are absent.
 
 Change party opens the usual party picker with focus, promotion, weapon, tree, beast and item slots. Start battle saves those choices under the battle's own lineup key. The battle file always supplies the enemy lineup and the index fixes the party level, even when an older save contains different choices. Formation, opening Speed, Try again and the summary work as in The Proving Ground.

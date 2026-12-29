@@ -28,9 +28,12 @@ export default function StandalonePrepare({ id, screen, max }: Props) {
   const stash = initial.stash;
   const [slots, setSlots] = useState(() => slotsFor(stash ?? [], chosen));
   const [level, setLevel] = useState(initial.fixedLevel ?? 1);
-  const [focus, setFocus] = useState(() => focusForParty());
-  const [promotions, setPromotions] = useState<string[]>([]);
-  const [weapons, setWeapons] = useState<WeaponChoices>({});
+  // Train reserves too, so swapping a unit in never needs to reapply a removed promotion.
+  const [defaults] = useState(() => initial.fixedLevel && initial.fixedLevel >= 10
+    ? enemyTraining(initial.fixedLevel, candidates) : undefined);
+  const [focus, setFocus] = useState(() => defaults?.focus ?? focusForParty());
+  const [promotions, setPromotions] = useState<string[]>(defaults?.promotions ?? []);
+  const [weapons, setWeapons] = useState<WeaponChoices>(defaults?.weapons ?? {});
   const [beasts, setBeasts] = useState(() => beastsFor(null, []));
   const [steps, setSteps] = useState(() => savedSteps(null, []));
   function changePromotions(next: string[], saved: unknown = { weapons, steps, beasts }) {
@@ -43,6 +46,7 @@ export default function StandalonePrepare({ id, screen, max }: Props) {
 
   useEffect(() => {
     const stored = loadStandaloneLineup(id);
+    if (defaults && stored === null) return;
     const saved = preferencesFor(initial, max, stored);
     const savedFocus = focusForParty(stored);
     setEnemy(enemyFor(initial, saved.level, stored));
@@ -51,7 +55,7 @@ export default function StandalonePrepare({ id, screen, max }: Props) {
     setChosen(saved.chosen);
     setSlots(slotsFor(initial.stash ?? [], saved.chosen, stored));
     setLevel(saved.level);
-  }, [id, initial, max]);
+  }, [id, initial, max, defaults]);
 
   if (forming) {
     const selection = initial.fixedLevel ? undefined : enemy;

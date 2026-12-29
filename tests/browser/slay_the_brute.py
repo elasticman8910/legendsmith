@@ -1,5 +1,6 @@
 """Run against npm start, or set BATTLE_URL to the local test server."""
 import os
+import re
 from shutil import which
 
 from playwright.sync_api import expect, sync_playwright
@@ -8,6 +9,12 @@ from playwright.sync_api import expect, sync_playwright
 def check(page):
     def tap(label):
         page.get_by_role("button", name=label, exact=True).tap()
+
+    def party(*names):
+        chips = page.locator(".lineup-chips > .ally")
+        expect(chips).to_have_count(len(names))
+        for i, name in enumerate(names):
+            expect(chips.nth(i)).to_have_text(re.compile(re.escape(name) + r"$"))
 
     def layout(view):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), view
@@ -24,6 +31,7 @@ def check(page):
     for name in ("Change enemy", "Default five", "Shuffle"):
         expect(page.get_by_role("button", name=name)).to_have_count(0)
     expect(page.locator(".enemy-picker .party-row")).to_have_count(5)
+    party("Slayer", "Guardian", "Assassin", "Archmage")
     layout("prepare")
     page.locator(".member-name b").get_by_text("The Brute", exact=True).tap()
     expect(page.locator(".unit-details")).to_contain_text("Lv 13")
@@ -32,6 +40,12 @@ def check(page):
     expect(page.get_by_role("button")).to_have_count(1)
     layout("enemy")
     tap("Prepare")
+    tap("Change party")
+    page.get_by_role("button", name=re.compile("^Slayer")).tap()
+    tap("Undo")
+    tap("Prepare")
+    tap("Done")
+    party("Fighter", "Guardian", "Assassin", "Archmage")
     tap("To formation")
     page.locator("canvas").wait_for()
     tap("Start battle")
@@ -43,6 +57,21 @@ def check(page):
       return lineup.level === 10 && lineup.lineup.length === 4 && !lineup.enemy
           && !localStorage.getItem("legendsmith:lineup:the-proving-ground");
     }""")
+    page.reload()
+    party("Fighter", "Guardian", "Assassin", "Archmage")
+    layout("saved")
+    tap("Change party")
+    page.get_by_role("checkbox", name="Guardian", exact=True).tap()
+    page.get_by_role("checkbox", name="Juggernaut", exact=True).tap()
+    tap("Done")
+    party("Fighter", "Assassin", "Archmage", "Juggernaut")
+    layout("reserve")
+
+    page.goto(base + "/battle/the-proving-ground")
+    tap("10")
+    expect(page.get_by_role("button", name="10", exact=True)).to_have_attribute("aria-pressed", "true")
+    party("Fighter", "Guard", "Scout", "Mage")
+    layout("proving-ground")
     for battle in ("the-rearguard", "the-burning-ford", "the-night-riders"):
         page.goto(base + "/battle/" + battle)
         expect(page.get_by_role("heading", name="Battle not found")).to_be_visible()

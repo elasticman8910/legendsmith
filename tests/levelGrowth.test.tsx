@@ -7,7 +7,7 @@ import { createUnits, statsAtLevel } from "../src/engine/core/battleState";
 import { hitResult } from "../src/engine/core/combat";
 import { openFormation, retryBattle, startBattle } from "../src/engine/core/formation";
 import { loadStandaloneLineup, saveStandaloneLineup } from "../src/story/storage";
-import { loadBattleIndex } from "../src/translate/battleIndex";
+import { loadBattle, loadBattleIndex } from "../src/translate/battleIndex";
 import { prepareBattle } from "../src/translate/prepareBattle";
 import { loadRegistries } from "../src/translate/registries";
 import { defaultTicks, fieldLineup, preferencesFor } from "../src/translate/standaloneParty";
@@ -38,7 +38,19 @@ test("the whole roster keeps its level 1 stats and never gains Move or Range", (
     expect(stats).toEqual(baseStats);
   }
   for (const entry of loadBattleIndex()) {
-    expect(prepareBattle(entry.id)!.initialState!.units.every(u => u.level === 1)).toBe(true);
+    const { units } = prepareBattle(entry.id)!.initialState!;
+    if (!("level" in entry)) {
+      expect(units.every(u => u.level === 1)).toBe(true);
+      continue;
+    }
+    const { result } = loadBattle(entry.id)!;
+    if (!result.ok || result.config.schema_version !== "1.3") throw Error("Invalid fixed battle");
+    const enemies = result.config.units.filter(u => u.faction === "enemy");
+    for (const unit of units) {
+      const owner = unit.companion?.ownerId ?? unit.id;
+      const level = unit.faction === "ally" ? entry.level : enemies.find(u => u.id === owner)!.level;
+      expect(unit.level).toBe(level);
+    }
   }
 });
 
