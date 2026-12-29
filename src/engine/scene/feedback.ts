@@ -1,5 +1,5 @@
 import type Phaser from "phaser";
-import { anchor, height, squareToScreen } from "./projection";
+import { diamondOf, project, anchor, height, squareToScreen } from "./projection";
 import { GRID } from "../core/placeUnits";
 import { attackSource, rearBonus, hitResult, pushPlan, skillImpact } from "../core/combat";
 import { onBoard, type BattleState, type BattleUnit } from "../core/battleState";
@@ -153,7 +153,7 @@ export function positionFeedback(state: BattleState, pops: Pop[]) {
 
 export function showFeedback(scene: Phaser.Scene, state: BattleState, pops: Pop[], reduced: boolean, scale = 1, index?: number) {
   const texts: Phaser.GameObjects.Text[] = [];
-  for (const { x, y, rise, amount, delay } of positionFeedback(state, pops).filter((_, i) => index === undefined || index === i)) {
+  for (const { x, y, rise, amount, delay, unit } of positionFeedback(state, pops).filter((_, i) => index === undefined || index === i)) {
     const display = () => {
       const heal = amount > 0;
       const text = scene.add.text(x, y, (heal ? "+" : "−") + Math.abs(amount), {
@@ -163,6 +163,19 @@ export function showFeedback(scene: Phaser.Scene, state: BattleState, pops: Pop[
       }).setOrigin(.5);
       texts.push(text);
       if (text.width > 114) text.displayWidth = 114;
+      if (diamondOf(scene)) {
+        const position = () => {
+          const view = diamondOf(scene);
+          if (!view) return;
+          const head = project(unit, view);
+          const size = view.span / 190;
+          text.setScale(size).setPosition(head.x, Math.max(35 * size,
+            head.y - view.span * .72 - size * (rise * (1 - text.alpha) + (delay ? 58 : 0))));
+        };
+        position();
+        scene.events.on("postupdate", position);
+        text.once("destroy", () => scene.events.off("postupdate", position));
+      }
       if (reduced) scene.time.delayedCall(1000, () => text.destroy());
       else scene.tweens.add({ targets: text, y: text.y - rise, alpha: 0, duration: 950 * scale,
         onComplete: () => text.destroy() });

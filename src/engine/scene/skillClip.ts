@@ -132,7 +132,7 @@ export async function playClip(view: Required<UnitView>, clip: Clip, before: Bat
           impact();
           break;
         case "arc":
-          await kit.arc(tiles, effect.color, impact);
+          await kit.arc(tiles, effect.color, impact, user.id);
           break;
         case "pulse":
           if (effect.on === "group") {

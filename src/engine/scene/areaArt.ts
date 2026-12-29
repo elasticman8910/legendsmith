@@ -1,3 +1,4 @@
+import { annotation } from "./diamondArt";
 import { blinkPlan, previewRush } from "../core/pureStrikes";
 import { leaps } from "../core/pounce";
 import { rideImpact } from "../core/rideThrough";
@@ -56,12 +57,12 @@ export function drawAreaTargets(ctx: Context, pulse: Phaser.GameObjects.Graphics
   const outline = (tile: Tile, color: string, back = false) => atTile(ctx, tile, () => {
     ctx.strokeStyle = color; ctx.lineWidth = 9;
     ctx.strokeRect(6, 6, 108, 108);
-    if (back) {
+    if (back) annotation(ctx, tile, () => {
       ctx.fillStyle = color;
       ctx.textAlign = "center";
       ctx.font = "bold 68px sans-serif";
       ctx.fillText("B", 60, 84);
-    }
+    });
   });
   if (skill.area?.shape === "blink") {
     const plan = blinkPlan(state, user, skill, aim.centre, aim.landing);
@@ -114,7 +115,7 @@ export function drawAreaTargets(ctx: Context, pulse: Phaser.GameObjects.Graphics
       const hit = hits.find(h => here(h.hit));
       const text = !hit ? "Rubble" : hit.immune ? "Immune" : hit.earthDamage === undefined
         ? "−" + hit.damage : (hit.damage-hit.earthDamage) + "+" + hit.earthDamage;
-      atTile(ctx, tile, () => {
+      atTile(ctx, tile, () => annotation(ctx, tile, () => {
         const y = hit ? 77 : 42;
         ctx.fillStyle = "#251d17";
         ctx.fillRect(3,y,114,39);
@@ -122,7 +123,7 @@ export function drawAreaTargets(ctx: Context, pulse: Phaser.GameObjects.Graphics
         ctx.textAlign = "center";
         ctx.font = "bold 35px sans-serif";
         ctx.fillText(text,60,y+31,108);
-      });
+      }));
     }
     return;
   }
