@@ -457,6 +457,9 @@ body:has(.battle-menu[open]) { overflow: hidden; }
 .menu-switch[aria-checked=true]::after { left: 28px; background: var(--gold); }
 .battle-menu .actions { margin-top: 12px; gap: 8px; }
 .battle-menu .actions :is(a,button) { flex: 1; position: static; font-size: 15px; }
+.battle-menu .fight-actions { display: grid; grid-template-columns: 1fr 1fr; }
+.battle-menu .fight-actions .primary { grid-column: 1 / -1; }
+.battle-menu .actions a { flex-direction: row; gap: 6px; }
 .battle-menu button:enabled { cursor: pointer; }
 .direction-pad { display: grid; grid-template-columns: repeat(4, 1fr) 1.5fr; gap: 6px; }
 .direction-pad button {

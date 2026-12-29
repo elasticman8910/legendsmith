@@ -7,7 +7,8 @@ import { formationTap, openFormation, retryBattle, startBattle, type Formation }
 import type { BattleState } from "../src/engine/core/battleState";
 import type { ScreenBattle } from "./screenBattle";
 import BattlePlay from "./BattlePlay";
-import BattleBack, { useBoardView } from "./BattleBack";
+import { Cursor, DirectionPad, useCursor } from "./DirectionPad";
+import { BattleMenu, useBattleSettings, useBoardView } from "./BattleBack";
 import { Icon } from "./BattleIcon";
 import { goals } from "./battleGoals";
 import { UnitDetails } from "./UnitDetails";
@@ -37,8 +38,7 @@ export function Instructions({ formation }: { formation: Formation }) {
 }
 
 export default function FormationScreen(props: Props) {
-  const { diamonds } = useBoardView();
-  const { title, initialState, deployment, storyHref } = props;
+  const { initialState, deployment } = props;
   const [formation, setFormation] = useState(() => initialState && openFormation(initialState, deployment));
   const [playing, setPlaying] = useState<BattleState | null>(null);
   const [seed, setSeed] = useState<number>();
@@ -88,28 +88,51 @@ export default function FormationScreen(props: Props) {
   if (!formation || !initialState) {
     return <BattlePlay key={attempt} {...props} initialState={playing} retry={retry} />;
   }
+  return <Placement {...props} formation={formation} setFormation={setFormation}
+    pending={pending} start={start} error={error} reset={() => {
+      setError("");
+      setFormation(openFormation(initialState, deployment));
+    }} />;
+}
+
+function Placement({ title, storyHref, goalText, formation, setFormation, pending, start, reset, error }:
+  Pick<Props, "title" | "storyHref" | "goalText"> & {
+    formation: Formation;
+    setFormation: (next: Formation) => void;
+    pending: boolean;
+    start: () => void;
+    reset: () => void;
+    error: string;
+  }) {
   const { board, inspected, zone } = formation;
-  const text = props.goalText ?? { win: goals(board, "win"), lose: goals(board, "lose") };
-  return <main className={diamonds ? "battle formation diamonds" : "battle formation"}>
+  const view = useBoardView();
+  const settings = useBattleSettings();
+  const [paused, pause] = useState(false);
+  const { cursor, point } = useCursor(board, settings.pad.enabled);
+  function place(column: number, row: number) {
+    if (pending || paused) return;
+    if (cursor) point({ column, row });
+    setFormation(formationTap(formation, { column, row }));
+  }
+  const text = goalText ?? { win: goals(board, "win"), lose: goals(board, "lose") };
+  return <main className={view.diamonds ? "battle formation diamonds" : "battle formation"}>
     <header>
-      <BattleBack storyHref={storyHref} />
+      <BattleMenu placement storyHref={storyHref} view={view} settings={settings} pause={pause} />
       <h1>{title}</h1>
       <div className="turn">Place your units</div>
     </header>
     <div className="battle-stage">
       <div className="grid-frame">
-        <BattleGrid diamonds={diamonds} state={board} focus={{ kind: "formation", id: inspected, zone }}
-          onTile={(column, row) => {
-            if (!pending) setFormation(formationTap(formation, { column, row }));
-          }} />
+        <BattleGrid diamonds={view.diamonds} cursor={cursor} onTurn={view.rotate} motion={settings.motion}
+          state={board} focus={{ kind: "formation", id: inspected, zone }} onTile={place} />
+        {cursor && !view.diamonds && <Cursor tile={cursor} />}
       </div>
+      {cursor && <DirectionPad turn={view.turn} diamonds={view.diamonds} cursor={cursor}
+        point={point} paused={paused} select={() => place(cursor.column, cursor.row)} />}
       <section className="turn-panel">
         <div className="unit-info" aria-live="polite"><Instructions formation={formation} /></div>
         <div className="actions">
-          <button disabled={pending} onClick={() => {
-            setError("");
-            setFormation(openFormation(initialState, deployment));
-          }}><Icon name="restart" />Reset</button>
+          <button disabled={pending} onClick={reset}><Icon name="restart" />Reset</button>
           <button disabled={pending} className="primary" onClick={start}><Icon name="flag" />Start battle</button>
         </div>
         <section className="panel goals" aria-label="Goals">
