@@ -1,74 +1,105 @@
 import { z } from "zod";
-import { openingSide, type BattleState } from "../engine/core/battleState";
+import { createBattleState, openingSide } from "../engine/core/battleState";
+import { GRID, placeUnits } from "../engine/core/placeUnits";
 import { placeBeasts } from "../engine/core/beasts";
+import { equipItems } from "../engine/core/carriedItems";
 import { withBeasts } from "./beastChoice";
 import { candidates, enemyTraining, trainUnit } from "./standaloneParty";
-import { promotionFor, promotionWeapon, selectedPromotion } from "./promotions";
+import { classWeapons, promotionFor, selectedPromotion } from "./promotions";
+import { loadRegistries } from "./registries";
+import type { BattleConfig } from "./battleConfig";
+import type { Bag } from "./itemRegistry";
 
-const identity = {
-  id: z.string().regex(/\S/, "Expected a nonblank unit ID"),
-  roster_ref: z.string().refine(id => candidates.includes(id), "Expected a class unit from the party roster"),
-};
-const level = z.int().min(1).max(40);
+const { roster } = loadRegistries();
+const id = z.string().regex(/\S/, "Expected a nonblank unit ID");
+const classRef = z.string().refine(ref => candidates.includes(ref), "Expected a class unit from the party roster");
+export const partySize = z.int().min(1).max(8);
+export const battleLevel = z.int().min(1).max(40);
 const opponent = z.strictObject({
-  ...identity, faction: z.literal("enemy"), level,
+  id, roster_ref: classRef, faction: z.literal("enemy"),
+  level_offset: z.int().default(0), joins_at: partySize.default(1),
   promotion: z.string().optional(), weapon: z.string().optional(), beast: z.string().optional(),
   steps: z.strictObject({ "13": z.string().optional(), "22": z.string().optional() }).optional(),
-  name: z.string().trim().min(1).optional(),
+  name: z.string().trim().min(1),
 });
 type Opponent = z.infer<typeof opponent>;
 
-// A fixed slot gets its own set of lineup preferences, even if another slot
-// trains the same starting class. Pure paths also accept their explicit name.
-function training(u: Opponent) {
-  const id = u.roster_ref;
-  const pure = promotionFor(id)!;
-  const key = u.promotion === id + ":" + promotionFor(pure.base)!.name.toLowerCase()
-    ? id : u.promotion ?? id;
-  const setup = enemyTraining(u.level, [id], {
-    promotions: [key], weapons: { [id]: u.weapon }, steps: { [key]: u.steps }, beasts: { [id]: u.beast },
+function path(u: Opponent) {
+  const ref = u.roster_ref;
+  const pure = promotionFor(ref)!;
+  return u.promotion === ref + ":" + promotionFor(pure.base)!.name.toLowerCase()
+    ? ref : u.promotion ?? ref;
+}
+
+function training(u: Opponent, level: number) {
+  const ref = u.roster_ref, key = path(u);
+  const setup = enemyTraining(level, [ref], {
+    promotions: [key], weapons: { [ref]: u.weapon }, steps: { [key]: u.steps }, beasts: { [ref]: u.beast },
   });
-  return { ...setup, key };
+  // A path determines training even before the unit qualifies for promotion.
+  setup.focus[ref] = selectedPromotion(ref, [key])!.needs.stats.map(n => n.stat);
+  return setup;
 }
 
 export const fixedUnit = z.discriminatedUnion("faction", [
-  z.strictObject({ ...identity, faction: z.literal("ally") }), opponent,
+  z.strictObject({ id, faction: z.literal("ally"), guest: z.literal(true).optional(),
+    roster_ref: z.string().refine(ref => roster.units.some(unit => unit.id === ref), "Unknown guest") }),
+  opponent,
 ]).superRefine((u, ctx) => {
-  if (u.faction === "ally" || !candidates.includes(u.roster_ref) || !level.safeParse(u.level).success) return;
+  if (u.faction === "ally") {
+    if (!u.guest && !candidates.includes(u.roster_ref)) issue("roster_ref", "Expected a class unit");
+    return;
+  }
+  if (!candidates.includes(u.roster_ref)) return;
   function issue(field: string, message: string) {
-    ctx.addIssue({ code: "custom", path: [field], message });
+    ctx.addIssue({ code: "custom", path: [field], message: u.id + ": " + message });
   }
-  const id = u.roster_ref;
-  const setup = training(u);
-  const rule = selectedPromotion(id, setup.promotions);
-  if (u.promotion !== undefined && !selectedPromotion(id, [setup.key])) {
-    issue("promotion", `Unknown promotion for ${id}: ${u.promotion}`);
-  } else if (u.promotion !== undefined && !setup.promotions.includes(setup.key)) {
-    issue("promotion", `Level ${u.level} does not qualify for ${u.promotion}`);
+  const ref = u.roster_ref, key = path(u);
+  const rule = selectedPromotion(ref, [key]);
+  if (!rule) return issue("promotion", `Unknown promotion for ${ref}: ${key}`);
+  if (u.weapon !== undefined && (!classWeapons(ref).includes(u.weapon) || !classWeapons(ref, rule).includes(u.weapon))) {
+    issue("weapon", `${ref} cannot equip ${u.weapon} both before and after promotion to ${rule.name}`);
   }
-  if (u.weapon !== undefined && promotionWeapon(id, rule, u.weapon).id !== u.weapon) {
-    issue("weapon", `${id} cannot equip ${u.weapon} on this path`);
-  }
-  if (u.beast !== undefined && setup.beasts[id] !== u.beast) issue("beast", "Invalid beast for this promotion");
-  for (const key of ["13", "22"] as const) {
-    if (u.steps?.[key] !== setup.steps[setup.key]?.[key]) issue("steps", `Invalid choice at level ${key}`);
+  const setup = training(u, 40);
+  if (u.beast !== undefined && setup.beasts[ref] !== u.beast) issue("beast", "Invalid beast for this promotion");
+  for (const step of ["13", "22"] as const) {
+    if (u.steps?.[step] !== setup.steps[key]?.[step]) issue("steps", `Invalid choice at level ${step}`);
   }
 });
 
-export function fixedBattle(state: BattleState, slots: z.infer<typeof fixedUnit>[], level: number) {
-  const byId = new Map(slots.filter(slot => slot.faction === "enemy")
-    .map(slot => [slot.id, { slot, setup: training(slot) }]));
-  const units = state.units.map(unit => {
-    const enemy = byId.get(unit.id);
-    if (!enemy) return trainUnit(unit, level, {}, [], {});
-    const { slot, setup } = enemy;
-    const trained = trainUnit(unit, slot.level, setup.focus, setup.promotions, setup.weapons, setup.steps);
-    return slot.name ? { ...trained, name: unit.name } : trained;
+export type ScaledBattle = {
+  config: Extract<BattleConfig, { schema_version: "1.4" }>;
+  stash: Bag;
+  defeat_rule: "downed" | "fainted";
+};
+
+export function scaledBattle({ config, stash, defeat_rule }: ScaledBattle, level: number, size: number) {
+  battleLevel.parse(level);
+  partySize.parse(size);
+  let slots = 0;
+  const units = config.units.filter(u => {
+    if (u.faction === "enemy") return u.joins_at <= size;
+    if (u.guest) return true;
+    slots++;
+    return slots <= size;
   });
-  const firstMover = openingSide(units);
-  const team = units.flatMap(unit => {
-    const enemy = byId.get(unit.id);
-    return enemy ? withBeasts([unit], {}, enemy.setup.beasts) : [unit];
+  const ids = new Set(units.map(u => u.id));
+  const present = (row: { type: string } | { target_id: string }) => !("target_id" in row) || ids.has(row.target_id);
+  const objectives = { win: config.objectives.win.filter(present), lose: config.objectives.lose.filter(present) };
+  const active = { ...config, units, objectives, exit_triggers: config.exit_triggers.filter(present) };
+  const placement = placeUnits(active, GRID.columns, GRID.rows);
+  if (!placement.ok) throw Error(placement.error);
+  const state = createBattleState(active, placement.positions, roster, {
+    enemy_ai: "scored", second_hit: true, defeat_rule,
+  }, [], level);
+  const team = equipItems(state.units, stash).flatMap((unit, i) => {
+    const slot = units[i];
+    if (slot.faction === "ally") return [unit];
+    const rank = Math.min(40, Math.max(1, level + slot.level_offset));
+    const setup = training(slot, rank);
+    const trained = trainUnit(unit, rank, setup.focus, setup.promotions, setup.weapons, setup.steps);
+    return withBeasts([{ ...trained, name: unit.name }], {}, setup.beasts);
   });
-  return placeBeasts({ ...state, fixedLevel: level, units: team, firstMover, phase: firstMover });
+  const firstMover = openingSide(team);
+  return placeBeasts({ ...state, stash, fixedLevel: level, units: team, firstMover, phase: firstMover });
 }

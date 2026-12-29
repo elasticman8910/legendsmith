@@ -25,6 +25,7 @@ export type BattleUnit = {
   readonly attackType: "physical" | "magic";
   readonly role: string;
   readonly rosterRef: string;
+  readonly guest?: true;
   name: string;
   faction: string;
   behavior?: string;
@@ -304,6 +305,7 @@ export function createUnits(config: Pick<BattleConfig, "units">, positions: Posi
       attackType: weapon?.attack_type ?? attack_type ?? "physical",
       role,
       rosterRef: unit.roster_ref,
+      ...("guest" in unit && unit.guest && { guest: true as const }),
       level, exactSpeed,
       statMods: mods,
       name: prefix + name + suffix,
@@ -335,8 +337,9 @@ export function createBattleState(
   roster: Roster,
   rules: Partial<BattleRules> = {},
   bag: Bag = [],
+  level = 1,
 ): BattleState {
-  const units = faceOpponents(createUnits(config, positions, roster));
+  const units = faceOpponents(createUnits(config, positions, roster, level));
   const firstMover = openingSide(units);
   return {
     ...(rules.enemy_ai === "scored" && { enemySeed: 1, enemyDraws: 0, formedUp: false, quietPhases: 0 }),

@@ -73,11 +73,28 @@ const legacy = z.strictObject({
 
 const battleConfigSchema = z.discriminatedUnion("schema_version", [
   legacy,
-  legacy.extend({ schema_version: z.literal("1.3"), units: z.array(fixedUnit) }),
+  legacy.extend({ schema_version: z.literal("1.4"), units: z.array(fixedUnit) }),
 ]).superRefine((config, ctx) => {
   for (const faction of ["ally", "enemy"]) {
     if (!config.units.some(unit => unit.faction === faction)) {
       ctx.addIssue({ code: "custom", message: `At least one ${faction} unit is required.` });
+    }
+  }
+
+  if (config.schema_version === "1.4") {
+    const party = config.units.filter(u => u.faction === "ally" && !u.guest);
+    if (!party.length || new Set(party.map(u => u.roster_ref)).size !== party.length) {
+      ctx.addIssue({ code: "custom", message: "Expected distinct party slots and at least one non-guest ally." });
+    }
+    if (!config.units.some(u => u.faction === "enemy" && u.joins_at === 1)) {
+      ctx.addIssue({ code: "custom", message: "At least one enemy must join at size 1." });
+    }
+    for (const goal of config.objectives.win) {
+      if (!("target_id" in goal)) continue;
+      const target = config.units.find(u => u.id === goal.target_id);
+      if (target?.faction === "enemy" && target.joins_at !== 1) {
+        ctx.addIssue({ code: "custom", message: `Win target ${target.id} must have joins_at 1.` });
+      }
     }
   }
 

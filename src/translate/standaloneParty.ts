@@ -41,7 +41,7 @@ const preference = z.object({
 });
 
 export function defaultTicks(state: BattleState) {
-  return state.units.filter(u => !u.companion && u.faction === "ally").map(u => u.rosterRef);
+  return state.units.filter(u => !u.companion && !u.guest && u.faction === "ally").map(u => u.rosterRef);
 }
 
 export function preferencesFor(state: BattleState, max: number, saved: unknown) {
@@ -50,7 +50,7 @@ export function preferencesFor(state: BattleState, max: number, saved: unknown) 
   const { lineup, level } = entry.success ? entry.data : { lineup: saved, level: 1 };
   const result = selection.safeParse(lineup);
   const chosen = result.success && result.data.length <= max
-    ? candidates.filter(id => result.data.includes(id)) : defaultTicks(state);
+    ? state.fixedLevel ? result.data : candidates.filter(id => result.data.includes(id)) : defaultTicks(state);
   return { chosen, level: state.fixedLevel ?? level };
 }
 
@@ -119,7 +119,7 @@ export function fieldLineup(state: BattleState, max: number, chosen: string[], l
   const ids = lineupFor(state, max, chosen);
   const fixed = state.fixedLevel;
   if (fixed) level = fixed;
-  const originals = new Map(state.units.filter(u => !u.companion && u.faction === "ally").map(u => [u.rosterRef, u]));
+  const originals = new Map(state.units.filter(u => !u.companion && !u.guest && u.faction === "ally").map(u => [u.rosterRef, u]));
   const enemies = new Map(state.units.filter(u => !fixed && u.faction === "enemy").map(u => [u.rosterRef, u]));
   const allies = ids.map(id => ({
     id: originals.get(id)?.id ?? id, roster_ref: id, faction: "ally", disposition: "calm",
@@ -127,10 +127,14 @@ export function fieldLineup(state: BattleState, max: number, chosen: string[], l
   const opponents = enemies.size ? (enemy?.chosen ?? [...enemies.keys()]).map(id => ({
     id: enemies.get(id)?.id ?? "enemy_" + id, roster_ref: id, faction: "enemy", disposition: "calm",
   })) : [];
+  const guests = state.units.filter(u => u.guest);
+  for (const guest of guests) allies.push({ id: guest.id, roster_ref: guest.rosterRef, faction: "ally", disposition: "calm" });
   const config = { units: [...allies, ...opponents] };
   const placement = placeUnits(config, GRID.columns, GRID.rows);
   if (!placement.ok) throw Error(placement.error);
   const placed = createUnits(config, placement.positions, roster).map(unit => {
+    const guest = guests.find(u => u.id === unit.id);
+    if (guest) return { ...guest, ...placement.positions[unit.id] };
     const original = (unit.faction === "ally" ? originals : enemies).get(unit.rosterRef);
     if (unit.faction === "enemy") {
       const name = original?.name ?? "Enemy " + unit.name.replace(/^Enemy /, "");
@@ -139,7 +143,7 @@ export function fieldLineup(state: BattleState, max: number, chosen: string[], l
     return original ? { ...original, ...placement.positions[unit.id], name: unit.name } : unit;
   });
   const rivals = enemy ?? enemyTraining(level, [...enemies.keys()]);
-  const units = placed.map(unit => unit.faction === "ally"
+  const units = placed.map(unit => unit.guest ? unit : unit.faction === "ally"
     ? trainUnit(unit, level, partyFocus, promotions, weapons, steps)
     : trainUnit(unit, level, rivals.focus, rivals.promotions, rivals.weapons, rivals.steps));
   const team = withBeasts(state.stash ? equipItems(units, state.stash, slots) : units, beasts, rivals.beasts);

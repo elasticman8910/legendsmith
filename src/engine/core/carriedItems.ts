@@ -65,7 +65,7 @@ export function slotsFor(stash: Bag, chosen: string[], saved?: unknown): Loadout
 }
 
 export function equipItems(units: BattleUnit[], stash: Bag, slots?: Loadout) {
-  const ids = units.filter(u => u.faction === "ally").map(u => u.rosterRef);
+  const ids = units.filter(u => u.faction === "ally" && !u.guest).map(u => u.rosterRef);
   const loadout = slotsFor(stash, ids, { slots });
-  return units.map(u => u.faction === "ally" ? { ...u, slots: loadout[u.rosterRef] } : u);
+  return units.map(u => u.faction === "ally" && !u.guest ? { ...u, slots: loadout[u.rosterRef] } : u);
 }
