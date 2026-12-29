@@ -491,11 +491,11 @@ All five start at size 4 and are tuned for sizes 3–6. At size 4 the initial pa
 | --- | ---: | --- | --- | --- |
 | Bandit Ambush | 5 | 2, 3, 3, 4, 5, 6, 6, 6 | Defeat the hidden leader (+2), who flees below 20% HP | Seed 1, turn 3 |
 | Hold the Pass | 5 | 2, 3, 4, 5, 6, 7, 8, 8 | Survive 8 turns | Seed 10, turn 8 |
-| Protect the Villager | 5 | 2, 2, 3, 4, 5, 6, 6, 6 | Defeat all and keep the guest standing | Seed 7, turn 7 |
+| Protect the Villager | 5 | 2, 2, 3, 4, 5, 6, 6, 6 | Defeat all and keep the guest standing | Seed 7, turn 8 |
 | The Ember Circle | 10 | 2, 3, 4, 5, 6, 7, 7, 7 | Defeat all, including the Sorcerer (+1) | Seed 2, turn 12 |
 | Slay the Brute | 10 | 2, 2, 4, 5, 6, 7, 7, 7 | Defeat the Brute (+3) | Seed 6, turn 8 |
 
-The first three use Fainted and four Healing Tonics. Their recorded wins equip the Fighter and Scout with bows. The other two use Downed, two Smelling Salts and four Healing Tonics and the recorded parties start on pure paths. At default settings the Brute is a level 13 Juggernaut alongside two level 10 Raiders, a Hexer and a Healer. Every bandit flees below 25% HP. The Brute stays. Downing him wins at once.
+Standard is the default. Both modes give enemies three counts. Easy gives allies unlimited time to revive. Standard spends a count on falling and at each own phase end while down. The Villager must remain standing in both. All practice fights start with two Smelling Salts and four Healing Tonics. The first three recorded wins equip the Fighter and Scout with bows. The other two start on pure paths. At default settings the Brute is a level 13 Juggernaut alongside two level 10 Raiders, a Hexer and a Healer. Every bandit flees below 25% HP. The Brute stays. Downing him wins at once.
 
 The controllable Villager starts with 45 HP, Attack and Magic 10, Defense, Resistance and Speed 5, Move 3, physical range 1 and Field Dressing. Ordinary growth applies without focus. Guests do not count toward the party limit or prevent a party wipe.
 

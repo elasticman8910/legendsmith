@@ -1,6 +1,6 @@
 # Story files and saved stories
 
-New stories and saves use `schema_version` "1.7". Readers also accept versions "1.0" through "1.6". Unknown fields are rejected.
+New stories and saves use `schema_version` "1.8". Readers also accept versions "1.0" through "1.7". A story file never selects a mode. Unknown fields are rejected.
 
 ## Story file
 
@@ -13,7 +13,7 @@ Each entry in `data/stories/index.json` gives the story's `id`, JSON `file` name
 - When the type is `goto`, `scene` names the destination. All destinations must exist. When the type is `end`, `ending` supplies the last message. At least one scene must end the story.
 - Version 1.1 adds a fourth instruction, `battle`. Its `battle` field must match an id in `data/battles/index.json`. Both `victory` and `defeat` must name scenes in this story. Both destinations count when checking reachability. The battle supplies its own title and objectives.
 
-### Party and battle instructions in version 1.7
+### Party and battle instructions in version 1.8
 
 Use an active version 1.4 battle. A battle instruction may supply an integer `level` from 1 to 40. Omit it to use the battle default. The enemy lineup scales with `lineup.max`, even if the player brings fewer members. The practice tuning range imposes no restriction.
 
@@ -36,9 +36,9 @@ Optional `guests` names distinct allies marked `guest: true` in the file. Includ
 
 #### Compatibility with older stories
 
-Versions 1.4 and 1.5 can supply a `cast` instead. It maps old ally IDs to existing character IDs. The fixed references are hero → `unit_hero_swordsman` (sword Fighter), knight → `unit_knight` (Guard), archer → `unit_militia_archer` (bow Scout) and mage → `unit_mage` (Mage). A nonempty cast requires a positive integer `chapter` for history. A cast with a hero becomes an ordered party using these references. The hero is the protagonist and all cast members are required. Older files without a party or hero cast field the default party from the battle. The handwritten story uses Fainted.
+Versions 1.4 and 1.5 can supply a `cast` instead. It maps old ally IDs to existing character IDs. The fixed references are hero → `unit_hero_swordsman` (sword Fighter), knight → `unit_knight` (Guard), archer → `unit_militia_archer` (bow Scout) and mage → `unit_mage` (Mage). A nonempty cast requires a positive integer `chapter` for history. A cast with a hero becomes an ordered party using these references. The hero is the protagonist and all cast members are required. Older files without a party or hero cast field the default party from the battle.
 
-Each outcome accepts a scene ID or an ordered list. Each conditional entry names a story character in `if_fallen` and a scene in `goto`. End with exactly one unconditional `goto`. Use the first matching entry, including when several characters fell. All destinations must exist and count toward reachability.
+Each outcome accepts a scene ID or an ordered list. In 1.8 each conditional entry names a character (including the player) in exactly one of `if_down` (alive and down at the end) or `if_dead` (died in this fight) and a scene in `goto`. Earlier versions with branches use only `if_fallen`, which matches either fate. Reject conditions from the wrong version. End with exactly one unconditional `goto`. Use the first matching entry, including when several characters fell. All destinations must exist and count toward reachability.
 
 The hold scene in The Pass at Dusk uses this instruction.
 
@@ -47,8 +47,12 @@ The hold scene in The Pass at Dusk uses this instruction.
   "type": "battle", "battle": "hold-the-pass", "chapter": 1,
   "lineup": { "max": 4 }, "required": ["char_aldric", "char_mira"],
   "victory": [
-    { "if_fallen": "char_aldric", "goto": "hold_victory_aldric" },
-    { "if_fallen": "char_mira", "goto": "hold_victory_mira" },
+    { "if_dead": "char_aldric", "goto": "hold_victory_aldric_dead" },
+    { "if_dead": "char_mira", "goto": "hold_victory_mira_dead" },
+    { "if_dead": "char_tobin", "goto": "hold_victory_tobin_dead" },
+    { "if_down": "char_player", "goto": "hold_victory_player" },
+    { "if_down": "char_aldric", "goto": "hold_victory_aldric" },
+    { "if_down": "char_mira", "goto": "hold_victory_mira" },
     { "goto": "hold_victory" }
   ],
   "defeat": "hold_defeat"
@@ -126,7 +130,9 @@ the story’s starting supplies. Editable item notes are independent of bag cont
 
 Version 1.7 adds `setups`. Older saves receive an empty list. Each entry has a unique story `character`, a `setup` checked by the battle schema and `loadouts` (named setups, initially empty). No party or supply check applies on load. Start battle writes the choices. Returning to a lower level leaves higher-level choices intact. Permanent deaths remove entries and departures keep them. Start over and Jump clear the list.
 
-The save stores the current `party` in the same shape and order as the story file. Each battle record also stores `lineup`, the ordered character IDs who fought, excluding guests. The selection is local to the visit until Continue story. A summary fate of `dead` records a fall. In Fainted the character remains available. Under Downed or Death, remove a permanently dead member. A saved downed ally stays. A permanent protagonist death cannot be continued.
+The save stores the current `party` in the same shape and order as the story file. Each battle record also stores `lineup`, the ordered character IDs who fought, excluding guests. The selection is local to the visit until Continue story.
+
+Version 1.8 adds `mode`. New games write `easy` or `standard`. The reserved value `hardcore` follows Standard. Migrate every earlier save to Easy. Old `fallen` lists become `dead` for slay-the-brute, the-rearguard, the-burning-ford, the-ember-circle, the-night-riders and the-proving-ground. For every other battle they become `down`. This list is fixed independently of the current index. Easy saves can therefore contain earlier deaths. The Pass at Dusk keeps the original ending for a migrated player fall and updates pinned copies of revised lines.
 
 To read older saves, start from the file’s party. Follow recorded choices, jumps and battle exits through the current scene, applying each scene’s party changes once. Infer historical lineups from starting members, required members and recorded falls, leaving out newly added optional recruits. Remove permanent deaths as their records are replayed. Add missing recruit notes without overwriting edits or restoring deleted notes. Do not replay gifts or history. Validate a current save against this same route, including party order, roster IDs, protagonist, required members and recorded falls. Only older stories without a party may retain an empty party.
 
@@ -134,9 +140,9 @@ One document per story keeps the `story_id`, current `scene_id` and zero-based `
 
 Versions 1.1 and later require an ordered `battles` list. Each entry records the scene that started the battle and an `outcome` of `victory` or `defeat`. Continue story appends the result and opens line zero of the corresponding scene. Trying again leaves the list unchanged. Only the card position persists during play. Reloading discards the fight.
 
-Version 1.4 records positive integer `turns` and a unique list of `fallen` character IDs with each result. For example, `{"scene_id":"hold","outcome":"victory","turns":8,"fallen":["char_mira"]}` leads to `hold_victory_mira`. Only cast allies with the summary fate `dead` count as fallen under Fainted. Replay uses the same ordered exits. Reject records containing characters outside that scene's cast or leading to a different saved position.
+Each battle record has positive integer `turns` and two disjoint lists of unique character IDs, `down` and `dead`, from the final fates of members who fought. A down member stays. A dead member and their setup leave in any mode. The first matching branch determines the destination during play and replay. A Standard defeat with a fielded protagonist records nothing.
 
-Continue story writes “Was struck down in the battle at <battle title>.” once per fallen character to each linked person history, even when locked. Skip deleted notes. Replay never writes history. Leaving, retrying and going back before the battle record nothing. Older records migrate with `fallen: []` and `turns: null` because their duration is unknown.
+Continue story writes “Was struck down in the battle at <battle title>.” for down and “Died in the battle at <battle title>.” for dead, once per linked person even when locked. Skip deleted notes. Replay never writes history. Leaving, retrying and returning before battle record nothing. Records before 1.4 have empty lists and `turns: null`.
 
 Version 1.2 adds four arrays to the 1.1 example below.
 
@@ -147,7 +153,7 @@ Version 1.2 adds four arrays to the 1.1 example below.
 
 Story entries start unlocked. New player notes and edits to notes or recaps lock them unless explicitly unlocked. Locked content is protected. A “so far” update leaves a locked recap unchanged. An ending marks an unfinished recap as finished and supplies its title. It preserves locked text and the lock, or replaces unlocked text with the ending recap. Later story writes leave finished recaps untouched. The editor derives attribution from the lock and unsaved changes without storing a separate author field. History additions are independent of the person lock. Starting over resets all four arrays to their initial values.
 
-The reader gives a 1.0 save an empty battle list. Versions 1.0 and 1.1 receive starting notes and empty history, recap and tracking lists without replaying earlier updates. The next write uses 1.7 through `src/story/storage.ts` alone. Starting at the first scene, it follows jumps and consumes the next choice or battle record according to the scene type. All records must match the route and lead to the saved position. Saves pointing to removed scenes start fresh.
+The reader gives a 1.0 save an empty battle list. Versions 1.0 and 1.1 receive starting notes and empty history, recap and tracking lists without replaying earlier updates. The next write uses 1.8 through `src/story/storage.ts` alone. Starting at the first scene, it follows jumps and consumes the next choice or battle record according to the scene type. All records must match the route and lead to the saved position. Saves pointing to removed scenes start fresh.
 
 ```json
 {
@@ -183,17 +189,17 @@ Only the browser keeps the source. Temporary scenes never enter it.
 
 Wait at line zero. When a paste fills the current end, run ordinary scene entry once,
 including remember instructions and automatic pins, before checking save compatibility.
-Restart an incompatible save. Keep other progress unchanged.
+Restart an incompatible save in the same mode. A fresh playtest defaults to Standard. Jump and Start over retain the selected mode. Keep other progress unchanged.
 
 Copy my turn writes `LEGENDSMITH TURN v1`, a newline and two-space JSON. Include
-`waiting_for`, `arrived_by`, `chapter`, the ordered `party` with names and protagonist
+`mode`, `waiting_for`, `arrived_by` (battle arrivals include `down` and `dead`), `chapter`, the ordered `party` with names and protagonist
 flags, `bag`, newest-first `pins`, `player_notes` (locked notes followed by locked recaps)
 and `open_ends`. Prefer the last battle when its first matching outcome exit leads here,
 then the last choice when its destination matches, otherwise report a jump.
 
 With TEST_TOOLS on, Copy battle result writes `LEGENDSMITH BATTLE v1`, a newline
-and two-space JSON. The object contains `scene`, `battle`, `title`, `defeat_rule`,
-`outcome`, `turns`, `lineup` (character ids, excluding guests), `fallen`, `units`,
+and two-space JSON. The object contains `scene`, `battle`, `title`, `mode`,
+`outcome`, `turns`, `lineup` (character ids, excluding guests), `down`, `dead`, `units`,
 `key_events`, `items_used` and `items_left`. Missing item lists become empty arrays.
 Each summary unit contributes its id and fate. Include its display name and side
 when visible in the fielded state. Keep event order, tag, unit_id and detail,
@@ -203,15 +209,15 @@ in this export and their events have no name.
 Continue story in any story writes one separate browser entry at
 `legendsmith:playtest:battle` with `story_id`, the resulting battle record `count`
 and `result`. A real result uses the object above. A skip stores `skipped: true`
-and only the fields from scene through fallen. Skips use the ordinary continuation
-with the default lineup, standing or dead fates and no inventory update.
+and only the fields from scene through dead. Skips use the ordinary continuation
+with the default lineup, standing, down or dead fates and no inventory update.
 For a battle arrival, include `arrived_by.result` in the turn only when both story
-id and count match. Neither the save nor the battle summary gains fields.
+id and count match. Ignore old results without the new fields.
 
 Jump to a scene starts fresh and searches breadth-first, keeping the first arrival
 at each scene. Read lines and follow jumps and choices in their usual order. At a
 battle try a five-turn win with nobody fallen, then a win with each default fighter
-fallen individually. Repeat for a loss. Ignore refused skips. Use the first route
+down individually. In Standard try each companion dead individually. Only Easy repeats the search for a loss. Ignore refused skips. Use the first route
 to the target only if its save passes `fitsStory`. This includes all normal scene
 entry effects and leaves the reader at line zero, even at an open end.
 

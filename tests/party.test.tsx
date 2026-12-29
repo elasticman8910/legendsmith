@@ -86,7 +86,9 @@ test("legacy 1.5 cast becomes a party in cast order with all members required", 
     delete s.party;
     s.scenes[1].remember = s.scenes[1].remember!.filter(e => e.type !== "recruit");
     const { required, lineup, ...rest } = battle;
-    s.scenes[1].next = { ...rest, cast: { hero: "char_player", knight: "char_aldric", archer: "char_mira" } };
+    s.scenes = s.scenes.filter(s => !s.id.endsWith("_dead") && s.id !== "hold_victory_player");
+    s.scenes[1].next = { ...rest, victory: [{ if_fallen: "char_aldric", goto: "hold_victory_aldric" },
+      { if_fallen: "char_mira", goto: "hold_victory_mira" }, { goto: "hold_victory" }], cast: { hero: "char_player", knight: "char_aldric", archer: "char_mira" } };
   });
   expect(legacy.party).toEqual(story.party);
   expect(legacy.scenes[1].next).toMatchObject({ required: original });
@@ -156,16 +158,24 @@ for (const lineup of [original, all]) {
       endings.add(choose(story, { ...startStory(story, now), line_index: 8 }, id, now).scene_id);
     }
     for (const target of ["none", "char_aldric", "char_mira", "hero"]) {
-      const result = continueStory(story, card, { outcome: target === "hero" ? "defeat" : "victory",
-        turns: 8, unit_fates: { [target]: "dead" } }, now, lineup);
+      const result = continueStory(story, { ...card, mode: "easy" }, { outcome: target === "hero" ? "defeat" : "victory",
+        turns: 8, unit_fates: { [target]: "down" } }, now, lineup);
       expect(result.party).toEqual(card.party);
       expect(result.battles[0].lineup).toEqual(lineup);
-      expect(result.battles[0].fallen).toEqual(target === "none" ? [] : [target === "hero" ? "char_player" : target]);
+      expect(result.battles[0].down).toEqual(target === "none" ? [] : [target === "hero" ? "char_player" : target]);
       expect(fitsStory(story, result)).toBe(true);
       const end = advance(story, { ...result, line_index: story.scenes.find(s => s.id === result.scene_id)!.lines.length - 1 }, now);
       expect(end.finished).toBe(true);
       endings.add(end.scene_id);
     }
-    expect(endings).toEqual(new Set(story.scenes.filter(s => s.next.type === "end").map(s => s.id)));
+    for (const target of ["hero", ...lineup.slice(1)]) {
+      const result = continueStory(story, card, { outcome: "victory", turns: 8,
+        unit_fates: { [target]: target === "hero" ? "down" : "dead" } }, now, lineup);
+      expect(fitsStory(story, result)).toBe(true);
+      endings.add(result.scene_id);
+    }
+    const expected = new Set(story.scenes.filter(s => s.next.type === "end").map(s => s.id));
+    if (!lineup.includes("char_tobin")) expected.delete("hold_victory_tobin_dead");
+    expect(endings).toEqual(expected);
   });
 }

@@ -47,6 +47,10 @@ def check(page):
         raise AssertionError("Waiting should lose this encounter")
 
     page.goto(BASE + "/story/the-pass-at-dusk")
+    expect(page.get_by_role("radio").last).to_be_checked()
+    capture("start")
+    page.get_by_text("Easy", exact=True).tap()
+    tap("Begin the story")
     for _ in range(8):
         page.locator("button.dialogue").tap()
     tap("Hold the pass.")
@@ -93,6 +97,16 @@ def check(page):
     expect(page.locator("button.dialogue")).to_be_visible()
     assert saved()["bag"] == before["bag"] and len(saved()["battles"]) == 1
     capture("continued")
+    previous = saved()
+    assert previous["mode"] == "easy" and previous["scene_id"] == "hold_defeat"
+    page.get_by_role("link", name="Stories").tap()
+    capture("list")
+    tap("Start over")
+    tap("Start over")
+    expect(button("Begin the story")).to_be_visible()
+    page.get_by_role("link", name="Stories").tap()
+    expect(button("Continue")).to_be_visible()
+    assert saved() == previous
 
     for battle in ["bandit-ambush", "protect-the-villager"]:
         page.goto(BASE + "/story/playtest/tools")
@@ -123,6 +137,7 @@ def check(page):
         capture(battle + "-turn")
 
     page.goto(BASE + "/battle/hold-the-pass")
+    expect(button("Standard")).to_have_attribute("aria-pressed", "true")
     expect(page.get_by_role("group", name="Party size")).to_be_visible()
     start()
     capture("practice")

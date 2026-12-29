@@ -18,12 +18,13 @@ on all playtest pages and makes the check return 404.
    errors and “Copy errors for the storyteller” below. Copy errors as plain text.
 4. “Play from where I was” is the one gold action. Disable it without a valid story.
    Opening any playtest page without a usable story shows these tools and the reason.
-5. “Jump to a scene” lists each scene id followed by the chapter, in story order.
+5. Mode follows Play. Select Easy or Standard for the next fight. A new playtest defaults to Standard. Jump, Start over and pasting keep the chosen mode. Load save restores the saved mode, including Easy for versions through 1.7. Regular stories never show this switch.
+6. “Jump to a scene” lists each scene id followed by the chapter, in story order.
    Mark unfinished destinations “(open end)”. Disable the list and Jump until a story
    passes the check.
-6. “Save as text” offers Copy save and Load save. Disable Copy save without a save
+7. “Save as text” offers Copy save and Load save. Disable Copy save without a save
    and Load save without a checked story.
-7. Under “Playtest story”, Copy whole story copies the raw source. Start over asks
+8. Under “Playtest story”, Copy whole story copies the raw source. Start over asks
    “Start over and erase your saved progress and all your notes?” and keeps the story.
    Clear all asks “Remove the playtest story and its save?” and removes both.
 
@@ -64,17 +65,18 @@ unchanged. Use the same dashed teal controls and TEST tags as the reader.
 
 - Below Begin battle, Skip battle opens a bottom sheet with a dashed teal top edge.
   Tag the button and the “Skip this battle” heading. Outcome starts on Won, with
-  Lost beside it. Who fell lists the default lineup by story name, including You,
-  or the cast for an older story. Start with every box clear. Turns starts at 5.
-  Minus and plus stop at 1 and 99.
-- Only Who fell can scroll. Four rows fit at 320 × 568. Cancel closes without saving.
-  Disable Continue story and show “The protagonist cannot die in this battle.”
-  if the chosen falls would remove the protagonist. Otherwise Continue story uses
-  the usual battle exits, history and party changes and keeps the bag.
+  Lost beside it. Disable Lost in Standard and show “A loss in Standard is game over.”
+  Under “At the end of the fight” list the default lineup, or legacy cast, by story name.
+  Begin each row on Standing. Offer Down for everyone and Died only for Standard companions.
+  Turns starts at 5 and ranges from 1 to 99.
+- Only the member list scrolls. Four rows fit at 320 × 568. Cancel closes without saving.
+  Continue story uses ordinary exits, history and party changes and keeps the bag.
+- Copy my turn includes the mode. Battle arrivals and copied results distinguish down and dead.
+  Jump tries everyone standing, each fighter down, then each eligible death in Standard.
+  Only Easy also tries a loss.
 - Beside the real result actions, show Copy battle result with a TEST tag.
   Copying leaves the result on screen and records nothing. Use the same Copied
-  message and manual fallback as Copy my turn. A key character’s death under
-  Downed or Death can cause game over. There are no result buttons there, so
+  message and manual fallback as Copy my turn. A Standard loss with the hero fielded gives Game over. There are no result buttons there, so
   Copy battle result is unavailable.
 - Start over and Clear all in Test tools forget the last result only when it
   belongs to the playtest story.

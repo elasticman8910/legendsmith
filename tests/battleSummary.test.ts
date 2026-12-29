@@ -58,12 +58,12 @@ test("the skirmish ends with the Leader fleeing at 4 of 28 HP", () => {
     if (turn < 7) state = enemyPhase(state);
   }
   expect(checked(state)).toEqual({
-    schema_version: "1.0", outcome: "victory", turns: 7,
+    schema_version: "1.3", items_used: [], items_left: [], outcome: "victory", turns: 7,
     key_events: [
       { tag: "near_death", unit_id: "archer", detail: "survived at 10% HP, turn 6" },
       { tag: "fled", unit_id: "bandit_leader", detail: "escaped at 14% HP" },
     ],
-    unit_fates: { hero: "alive", archer: "alive_critical", grunt_1: "alive", grunt_2: "alive", bandit_leader: "fled" },
+    unit_fates: { hero: "standing", archer: "standing", grunt_1: "standing", grunt_2: "standing", bandit_leader: "fled" },
   });
 });
 
@@ -94,8 +94,8 @@ test("the critical boundary is inclusive and the lowest surviving HP sets the de
   state.units.find(unit => unit.id === "hero")!.hp = 8;
   state.log = [hit("archer", 5, 2), hit("hero", 8, 2)];
   const summary = checked(state);
-  expect(summary.unit_fates.archer).toBe("alive_critical");
-  expect(summary.unit_fates.hero).toBe("alive");
+  expect(summary.unit_fates.archer).toBe("standing");
+  expect(summary.unit_fates.hero).toBe("standing");
   expect(summary.key_events).toEqual([{ tag: "near_death", unit_id: "archer", detail: "survived at 25% HP, turn 2" }]);
   state.units.find(unit => unit.id === "archer")!.hp = 2;
   state.log.push(hit("archer", 2, 6));

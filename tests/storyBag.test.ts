@@ -12,9 +12,9 @@ import { useItem } from "../src/engine/core/skills";
 
 const story = stories[0];
 const now = "2026-12-16T21:00:00.000Z";
-const start = startStory(story, now);
+const start = startStory(story, now, "easy");
 const hold = { ...choose(story, { ...start, line_index: 8 }, "hold", now), line_index: 6 };
-const stock = [{ id: "bandage", count: 2 }, { id: "healing_draught", count: 1 }];
+const stock = [{ id: "bandage", count: 2 }, { id: "healing_draught", count: 1 }, { id: "smelling_salts", count: 1 }];
 function storage(initial?: unknown) {
   let raw = JSON.stringify(initial);
   vi.stubGlobal("local" + "Storage", {
@@ -35,7 +35,7 @@ test("starting bag and give entries merge once in order across reloads and re-en
   const saved = startStory(parsed, now);
   expect(start.bag).toEqual(stock);
   expect(saved.bag).toEqual([{ id: "bandage", count: 5 }, { id: "healing_draught", count: 99 },
-    { id: "smelling_salts", count: 1 }]);
+    { id: "smelling_salts", count: 2 }]);
   expect(parsed.bag).toEqual(stock);
   storage();
   await saveStory(saved);
@@ -68,7 +68,7 @@ test.each(["victory", "defeat"] as const)("only Continue commits the bag after %
   if (!result.ok) throw new Error(result.error);
   const save = continueStory(story, hold, result.summary, now);
   await saveStory(save);
-  expect((await loadStory(story))?.bag).toEqual([{id:"bandage", count:1},stock[1]]);
+  expect((await loadStory(story))?.bag).toEqual([{id:"bandage", count:1},stock[1],stock[2]]);
   expect(startStory(story, now).bag).toEqual(stock);
 });
 
@@ -89,13 +89,16 @@ test("1.4 stories and saves start empty and preserve prior turns and falls", asy
   if (next.type !== "battle") throw Error("Expected battle");
   delete next.required;
   delete next.lineup;
+  legacy.scenes = legacy.scenes.filter(s => !s.id.endsWith("_dead") && s.id !== "hold_victory_player");
+  next.victory = [{ if_fallen: "char_aldric", goto: "hold_victory_aldric" },
+    { if_fallen: "char_mira", goto: "hold_victory_mira" }, { goto: "hold_victory" }];
   next.cast = { hero: "char_player", knight: "char_aldric", archer: "char_mira" };
   const parsed = storySchema.parse({ ...legacy, schema_version: "1.4" });
   expect(startStory(parsed, now).bag).toEqual([]);
   expect(storySchema.safeParse({ ...story, schema_version: "1.4" }).success).toBe(false);
-  const saved = continueStory(story, hold, { outcome: "victory", turns: 8, unit_fates: { char_mira: "dead" } }, now, party!.map(m => m.character));
-  const { bag: oldBag, party: oldParty, battles, setups, ...previous } = saved;
-  const { lineup, ...record } = battles[0];
-  storage({ ...previous, battles: [record], schema_version: "1.4" });
+  const saved = continueStory(story, hold, { outcome: "victory", turns: 8, unit_fates: { char_mira: "down" } }, now, party!.map(m => m.character));
+  const { bag: oldBag, party: oldParty, battles, setups, mode, ...previous } = saved;
+  const { lineup, down, dead, ...record } = battles[0];
+  storage({ ...previous, battles: [{ ...record, fallen: down }], schema_version: "1.4" });
   expect(await loadStory(story)).toEqual({ ...saved, bag: [] });
 });

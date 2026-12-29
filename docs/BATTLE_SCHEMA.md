@@ -96,7 +96,7 @@ Start requires exactly one distinct zone tile per ally. Only allied coordinates 
 
 ### Scaled practice battles in version 1.4
 
-Version 1.4 replaces 1.3. Set `schema_version` to `"1.4"` in the battle and its index entry. The index requires a default `level` (1–40), default `party.max` (1–8), `tuned` with inclusive `min` and `max` (1–8, in order), a nonempty `stash`, `item_slots: 2`, `enemy_ai: "scored"`, `second_hit: true` and a `defeat_rule` of `fainted` or `downed`. Tuning records the balanced sizes. The builder accepts every size from 1 through 8.
+Version 1.4 replaces 1.3. Set `schema_version` to `"1.4"` in the battle and its index entry. The index requires a default `level` (1–40), default `party.max` (1–8), `tuned` with inclusive `min` and `max` (1–8, in order), a nonempty `stash`, `item_slots: 2`, `enemy_ai: "scored"`, `second_hit: true`. Playable entries omit `defeat_rule`. Tuning records the balanced sizes. The builder accepts every size from 1 through 8.
 
 Each unit has a unique `id`, a `roster_ref` and a `faction`. Ordinary ally slots and enemies use class IDs from `data/test_party.json`. Ally slots give the initial picks in file order. Take the first N for size N. An ally with `guest: true` uses a known roster entry, joins at battle level and takes no selection or item slot. Guests are controllable. A standing guest cannot prevent defeat when all party members are out.
 
@@ -117,7 +117,7 @@ Practice saves keep the selected level and `enemy: { size: N }` alongside the us
 
 Story mode accepts every non-retired 1.4 battle, including Slay the Brute. It shares practice scaling, formation, scored enemies and Speed hits. The story supplies the maximum lineup size, an optional level override, ordered members, guests and its saved stash. The maximum sets enemy numbers even on the Battle ahead card, which fields only the protagonist from a named party. The same server reveal checks battle ID, size and level in both modes.
 
-Each member carries a field ID, roster reference, optional starting weapon and optional setup. The battle side resolves training and gear for each member separately and keys item slots and companions by field ID. The protagonist uses `hero`, other members use character IDs, and guests keep their file IDs. These IDs carry through to `unit_fates`. A party wipe loses even with a guest standing. The protagonist can faint without ending the fight. In Downed and Death a `unit_dies` goal makes permanent protagonist death a loss.
+Each member carries a field ID, roster reference, optional starting weapon and optional setup. The battle side resolves training and gear for each member separately and keys item slots and companions by field ID. The protagonist uses `hero`, other members use character IDs, and guests keep their file IDs. These IDs carry through to `unit_fates`. A party wipe loses even with a guest standing. A down protagonist can be revived. In Standard a `unit_dies` goal makes permanent protagonist death a loss.
 
 The strict setup accepts optional `promotion` (key or explicit null), `weapon`, `beast`, `focus` (one or two stats), `steps` (13 and 22) and `items` (two item IDs or nulls). Use a saved weapon if legal, then the starting weapon, then the class default. With no chosen promotion, prefer the pure path if it accepts that weapon, otherwise the first compatible path. Train for that path unless focus is set. Ignore choices unavailable in this fight without discarding them.
 
@@ -158,27 +158,28 @@ The engine itself must **never** receive an unvalidated config.
 
 ### Actions and defeat rules
 
-The battle index can set `defeat_rule` on the
-battle's rules object. The Rearguard, The Proving Ground, The Ember Circle and Slay the Brute use `downed`. The Proving Ground starts with two Smelling Salts. Each revives an adjacent ally at half its effective maximum HP. Recovery, Stealth and raised shields end on falling and stay cleared after revival. Omission selects `fainted`.
+Only retired index entries may declare `defeat_rule`. Legacy `fainted` and `death` rules remain for fixtures. Practice stores the chosen mode with the lineup at Start battle. Missing modes default to Standard. Stories take their mode from the browser save. The browser applies it after fielding members, guests and beasts. Only a Standard story with a fielded hero adds a hero death goal. Hidden formations keep that goal across reveal and retry without sending the enemy roster early.
+
+All practice stashes contain two Smelling Salts and four Healing Tonics. Smelling Salts revive an adjacent ally at half its effective maximum HP. Recovery, Stealth and raised shields stay cleared after revival.
 
 | Rule | At zero HP | When `unit_dies` fires |
 |---|---|---|
+| `easy` | Allies go down on their tile indefinitely. Enemies follow the counted rule. | Only on death |
 | `fainted` | Remove the defeated unit immediately, as in the original battles. | On defeat |
 | `downed` | Spend one down count immediately. At zero the unit dies outright. Otherwise it goes down on its tile. | On death |
 | `death` | The unit dies and leaves immediately. | On death |
 
-Every unit starts a battle with a down count of three. In Downed, each fall
+Standard uses `downed`. Counted units begin with three. For these units, each fall
 and each phase end spent down on the unit's own side costs one. The count
-never recovers during a battle. A downed unit counts as defeated for `defeat_target` and `defeat_all`. It
+only increases through a successful vigil. A downed unit counts as defeated for `defeat_target` and `defeat_all`. It
 cannot act, receive attacks or healing, or intercept a shot. Either side can
 pass through its tile, but nobody can stop there. Enemies ignore downed units.
 
 After damage, resolve exits for standing units. If either side has nobody
-standing, all its downed units die immediately. Check losses before wins.
-At ally phase end only downed allies lose a count. At enemy phase end only
+standing, its down units with counts die immediately. Check losses before wins.
+At ally phase end only counted down allies lose a count. At enemy phase end only
 downed enemies lose a count. Remove units whose count reaches zero and resolve goals before
-awarding a survival victory. Victory saves allies still down. Other downed
-units left at battle end die. A death during this cleanup cannot cause a
+awarding a survival victory. Victory saves allies still down. Other counted down units left at battle end die. Easy allies, guests and their beasts have no count and remain alive on either result. Creature disappearance is unchanged. A death during this cleanup cannot cause a
 different goal to fire.
 
 Each unit has one move and one action per turn. An attack, skill or item spends the
@@ -343,7 +344,9 @@ Consumed by the Story Layer.
 
 ```json
 {
-  "schema_version": "1.0",
+  "schema_version": "1.3",
+  "items_used": [],
+  "items_left": [],
   "outcome": "victory",
   "turns": 12,
   "key_events": [
@@ -354,27 +357,16 @@ Consumed by the Story Layer.
   "unit_fates": {
     "orc_captain": "fled",
     "orc_traitor": "dead",
-    "hero": "alive_critical"
+    "hero": "standing"
   }
 }
 ```
 
 ### Field rules
 
-- **Bag results** use version 1.2 whenever the battle began with supplies.
-  `items_used` gives total counts in order of first use. `items_left` gives the
-  remaining stacks in bag order. Both are required, even when empty. For example,
-  after one Bandage from a bag of two, both arrays are `[{"id":"bandage","count":1}]`.
-  Unit fates still follow the defeat rule. Battles starting empty retain the
-  original versions below.
-- **key_events** — max 6 entries, ordered by drama, not chronology. Event tags
-  are a closed vocabulary: `critical_hit`, `near_death`, `fled`, `unit_killed`,
-  `environment_kill`, `objective_failed`, `clutch_save`, `flawless`.
-- **unit_fates** includes every unit. Fainted retains version 1.0 and the
-  existing `alive`, `alive_critical`, `dead`, `fled` and `captured` vocabulary.
-  Downed and Death use version 1.1. A survivor is `standing`, a downed ally
-  rescued by victory is `saved`, and a death is `dead`. An exit trigger still
-  gives `fled`. A temporary down creates no kill event.
+- All battles emit version 1.3. Include both item arrays even when empty. List used counts by first use and remaining stacks in bag order.
+- Rank up to six `key_events` by drama, then earliest turn and log order. Each ally still down contributes a `unit_downed` candidate ranked with an ally death, for example “went down to Bandit Raider on turn 4”. Use the last fall. For an objective lost when the Villager goes down, use `objective_failed` instead. The closed tag list lives in data/vocab.json.
+- `unit_fates` gives every participant’s final state. Use `standing` for a survivor on their feet, including after revival, `down` for a living unit still down on either outcome, `dead` for a death and `fled` for an exit. Creatures and companions stay outside this list.
 - No raw telemetry, coordinates, damage numbers, or turn-by-turn logs ever
   reach the story layer.
 
@@ -420,7 +412,7 @@ A physical skill uses `max(1, Attack + bonus)`. It uses Defense as D. A magical 
 
 ### Second hit
 
-The battle index accepts an optional boolean `second_hit`, default false. Version 1.4 and The Proving Ground enable it. The Proving Ground defaults to Fighter, Guard, Scout and Mage against the same four and a Monk. It uses Downed, `defeat_all` to win and no named lose objective. The new Mage is `unit_class_mage`. The original `unit_mage` is unchanged. Mage (`unit_class_mage`), Speed Mage, Acolyte and Magic Acolyte make ordinary magic staff attacks at range 2. Flame Cross keeps range 4 and Mend keeps range 1.
+The battle index accepts an optional boolean `second_hit`, default false. Version 1.4 and The Proving Ground enable it. The Proving Ground defaults to Fighter, Guard, Scout and Mage against the same four and a Monk. It defaults to Standard, with `defeat_all` to win and no named lose objective. The new Mage is `unit_class_mage`. The original `unit_mage` is unchanged. Mage (`unit_class_mage`), Speed Mage, Acolyte and Magic Acolyte make ordinary magic staff attacks at range 2. Flame Cross keeps range 4 and Mend keeps range 1.
 
 An ordinary physical or magic attack can hit twice, at any legal distance. Skills and items always resolve without a second hit. Use the actual hit unit after interception. If it survives the first hit, clamp `attacker.exactSpeed / target.exactSpeed - 1` to 0–1. Both speeds come from focus growth before rounding. Multiply that strength by `Attack - Defense` for physical attacks or `Magic - Resistance` for magic attacks. Round to the nearest integer, halves up. There is no floor on this second amount. Skip it if the result is nonpositive. Apply channeling vulnerability to each hit separately after rounding. Raise Shield does not reduce either magic hit.
 
@@ -510,7 +502,7 @@ Both new active skills use one action, target one adjacent enemy, have melee con
 
 **Devotion, level 16.** On every turn completion including automatic Wait, a stance and End turn, check the standing Paladin’s four orthogonal neighbours. Silence has no effect. Heal the standing wounded ally with the lowest current-to-maximum HP ratio, including creatures. Break ties by lower current HP. Separately keep vigil over the downed ally with the lowest down count. Resolve remaining ties up, down, left, right. Both amounts are the target’s maximum HP times personal Resistance times 0.5%, rounded half up, at least 1 and capped at maximum HP. The local `devotion` event identifies the source, any healed target and actual HP gained, and any vigil target. Undoing a Wait restores the units and log together.
 
-The down count ticks normally. Cancel a vigil on separation, the Paladin falling, death or another revival. At the next own phase start, revive a still-adjacent, still-downed target under normal revival rules, restore one down count up to 3 and record a revival. Multiple vigils can revive a given unit only once.
+The down count ticks normally. Cancel a vigil on separation, the Paladin falling, death or another revival. At the next own phase start, revive a still-adjacent, still-downed target under normal revival rules, restore one down count up to 3 only for a counted target and record a revival. Multiple vigils can revive a given unit only once.
 
 **Judgment Strike, level 19.** The `judgment` flag requires a positive store. Use its full value as the attacking stat for one non-elemental magic hit with the usual quarter minimum, effective Resistance and Hold Fast. Sword reaches 1 with melee contact and staff reaches 2 with ranged contact. Physical shields and Defense bonuses do not reduce the damage. Elemental shields treat both as magic from the striking square. Spend the action and empty the store. Cooldown 1, no second hit or Undo.
 

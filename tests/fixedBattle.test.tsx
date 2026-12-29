@@ -44,9 +44,10 @@ test("the fixed battle has a complete index entry and can start in a story", () 
     initialState: { fixedLevel:10, stash:[] }, messages: [],
   });
   const entry = loadBattleIndex().find(e => e.id === id)!;
-  for (const key of ["level", "tuned", "party", "stash", "item_slots", "enemy_ai", "second_hit", "defeat_rule"]) {
+  for (const key of ["level", "tuned", "party", "stash", "item_slots", "enemy_ai", "second_hit"]) {
     expect(battleIndexSchema.safeParse([{ ...entry, [key]: undefined }]).success).toBe(false);
   }
+  expect(battleIndexSchema.safeParse([{ ...entry, defeat_rule: "downed" }]).success).toBe(false);
   expect(validateBattleConfig(input)).toMatchObject({ ok: true, config: input });
 });
 
@@ -91,7 +92,7 @@ test("each fixed slot can choose its own class, weapon, stat steps and beast", (
   const parsed = validateBattleConfig({ ...input, units });
   if (!parsed.ok || parsed.config.schema_version !== "1.4") throw Error("Invalid fixed battle");
   const { config } = parsed;
-  const team = scaledBattle({ config, stash: prepare().stash!, defeat_rule: "downed" }, 10, 4)!.units;
+  const team = scaledBattle({ config, stash: prepare().stash! }, 10, 4)!.units;
   const key = "unit_fighter:ranger";
   const ranger = fieldLineup(prepareBattle("the-proving-ground")!.initialState!, 4, ["unit_fighter"], 30,
     { unit_fighter: ["attack", "speed"] }, [key], { unit_fighter: "bow" }, undefined, undefined,

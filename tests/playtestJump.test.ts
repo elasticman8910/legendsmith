@@ -36,7 +36,7 @@ const story = storySchema.parse(withOpenEnds({
 }).story);
 
 function jump(id: string, source = story) {
-  const save = jumpToScene(source, id, now)!;
+  const save = jumpToScene(source, id, now, id === "retreat" ? "easy" : "standard")!;
   expect(save).toMatchObject({ scene_id: id, line_index: 0, finished: false });
   expect(fitsStory(source, save)).toBe(true);
   return save;
@@ -57,10 +57,10 @@ test("choices, recruit, gift and automatic pin run once on the way to the battle
 
 test("battle exits use the first matching five-turn result", () => {
   expect(jump("rescue").battles).toEqual([{
-    scene_id: "ford", outcome: "victory", turns: 5, fallen: ["char_mira"], lineup: ["char_player", "char_mira"],
+    scene_id: "ford", outcome: "victory", turns: 5, dead: [], down: ["char_mira"], lineup: ["char_player", "char_mira"],
   }]);
-  expect(jump("safe").battles).toMatchObject([{ outcome: "victory", fallen: [] }]);
-  expect(jump("retreat").battles).toMatchObject([{ outcome: "defeat", turns: 5, fallen: [] }]);
+  expect(jump("safe").battles).toMatchObject([{ outcome: "victory", dead: [], down: [] }]);
+  expect(jump("retreat").battles).toMatchObject([{ outcome: "defeat", turns: 5, dead: [], down: [] }]);
 });
 
 test("open ends stay on the first line of the placeholder", () => {
@@ -71,7 +71,9 @@ test("open ends stay on the first line of the placeholder", () => {
 test("a Downed battle cannot reach a branch that requires losing the protagonist", () => {
   const input = structuredClone(raw);
   const fight = input.scenes[2].next;
-  fight.victory!.unshift({ if_fallen: "char_player", goto: "impossible" });
+  input.schema_version = "1.8";
+  Object.assign(fight, { victory: [{ if_dead: "char_player", goto: "impossible" },
+    { if_dead: "char_mira", goto: "rescue" }, { goto: "safe" }] });
   const source = storySchema.parse(withOpenEnds(input).story);
   // Keep encounter validation independent of the Downed battle's setup.
   Object.assign(source.scenes[2].next, { battle: "the-ember-circle" });
@@ -115,7 +117,7 @@ test("the shared check and browser loader return the same saves and rejections",
     choices: [], finished: false, updated_at: now,
   };
   for (const [value, expected] of [
-    [current, current], [old, startStory(story, now)],
+    [current, current], [old, startStory(story, now, "easy")],
     [{ ...current, story_id: "other" }, null], [{ ...current, party: story.party }, null],
   ] as const) {
     vi.stubGlobal("local" + "Storage", { getItem: () => JSON.stringify(value) });

@@ -2,6 +2,10 @@
 
 The approved look is docs/ui/reference/story-screen-mockup.html, chosen by the Director on 2026-12-15. It uses the same colors, fonts, panels and buttons as the battle screen. Where this document and the mockup disagree, this document wins.
 
+## Before you begin
+
+Show an Easy or Standard tag beside a saved story title. Continue opens the saved line. Start, Start again, confirmed Start over and a direct visit without a save show “Before you begin”. Show Stories, the story title, “When a unit goes down” and the two radio cards. Select Standard initially. Show “You choose once. This cannot be changed during the story.” Only the gold “Begin the story” button replaces progress. Returning to Stories leaves the previous save intact. Playtest skips this screen.
+
 ## Order of the screen, top to bottom
 1. Header: "Stories" back link on the left, story title centered, chapter line under it and Notes on the right.
 2. Scene panel: the place line in gold capitals, then the earlier lines of the current scene, newest at the bottom. When they do not fit, the oldest fade out at the top.
@@ -27,9 +31,9 @@ The mockup shows how paid tiers will change this screen later. Only tier 1 is bu
 The layout must not change between tiers: pictures fill reserved space.
 
 ## Returning from a battle
-Begin battle opens the battle within the story. During a fight, Menu → Leave battle asks inside the paused sheet "Leave battle? Your progress in this fight will be lost and you will return to the story." Pause play during the prompt. The gold Stay button resumes play. The plain Leave action discards the fight and returns to Battle ahead. After a result, Menu → Leave battle returns directly to the card. A reload still returns to the card. After victory the summary offers a gold "Continue story" button. After defeat it offers a gold "Try again" button and a plain "Continue story" button. Only Continue story records the result. It saves the outcome, turns and fallen cast members, adds a history line to each fallen character’s existing person note, and opens the first matching scene for that outcome. A locked note still receives history. Deleted notes stay deleted.
+Begin battle opens the battle within the story. During a fight, Menu → Leave battle asks inside the paused sheet "Leave battle? Your progress in this fight will be lost and you will return to the story." Pause play during the prompt. The gold Stay button resumes play. The plain Leave action discards the fight and returns to Battle ahead. After a result, Menu → Leave battle returns directly to the card. A reload still returns to the card. After victory the summary offers a gold "Continue story" button. After an Easy defeat show “The line broke”, turns, “Everyone recovers after the fight”, gold Try again, Continue story and Back to before the battle. In Standard a loss with the protagonist fielded shows Game over with only Try again and Back to before the battle. Only Continue story records the result. It saves the outcome, turns, down and dead members, adds a history line to each fallen character’s existing person note, and opens the first matching scene for that outcome. A locked note still receives history. Deleted notes stay deleted.
 
-Battle ahead and the fight use story character names for cast allies. The player appears as “You”, with wording such as “Lose: you are defeated” and “You use Second Wind on yourself”. Keep long names on one line with an ellipsis. Preserve the grid and action row at both phone sizes. Standalone fights use roster names.
+Battle ahead and the fight use story character names for cast allies. The player appears as “You”, with wording such as “Lose: you die or all party members are out” and “You use Second Wind on yourself”. Keep long names on one line with an ellipsis. Preserve the grid and action row at both phone sizes. Standalone fights use roster names.
 
 ## Writing your own action
 Built for the playtest story only while TEST_TOOLS is on. A storyteller in chat
