@@ -344,11 +344,10 @@ Choose another ally for Lifelink, Haste or Time Slip. Confirm with the usual sec
 
 ## Ranger
 
-- The bow reaches one to four squares. Check the HP row for the actual unit in the line. Open Wound adds a Bleed preview for damaging ordinary hits from level 16.
-- Select Charged Shot. With a bow, aim within five squares. On an occupied square choose between following the unit and keeping the square. The highlighted path ends at the first body or blocking rubble. With a sword choose a neighbouring direction, diagonals included. With daggers choose an adjacent unit. The preview lists the hits that would land now.
-- The counter on the Ranger and the marked lock or direction update during the countdown. The sword line moves with the Ranger. After release the Ranger steps back if the square is free and unheld. A lost lock still costs the cooldown.
-- Dazzled limits aim to adjacent squares and shortens the sword line to one square. Blinded rules out unit locks. Square and directional aim remain available. At release, Ice Shield answers all three physical forms, Flame Shield answers nearby hits and Lightning Shield answers distant ones.
-- Volley highlights a cross with the bow or three front squares with blades. Check ally warnings, repeated dagger hits and Bleed gains in the hit list before confirming.
+- A bow targets one unit at range 1–4. A Fighter’s Volley hits the cross at 50% with friendly fire. Stealth works with bows. A Beastmaster with a bow cannot inflict Bleed through Rend.
+- Charged Shot locks a unit or square within five. Check the path to the first unit, the countdown and lock marker. A lost shot still spends its cooldown. Dazzled restricts aim to adjacent squares and Blinded prevents unit locks.
+- The Ranger’s sheet and previews show Steady Aim. Standing and attacking builds +25%, +50%, then +75%. Moving breaks the chain. Charging locks the bonus, and waiting for release holds the chain.
+- Piercing Shot shows damage after each cut, including the Speed follow-up. Inspect the target for Pierced 25% or 50%. It shares the Defense reduction mark with Sunder.
 - A numbered red drop shows Bleed. Tap the unit for the total percentage of max HP lost each turn. Healing or a harmful-effect cleanse removes the drop. Latest reports the start-of-turn loss and any Hold Fast save.
 
 ## Riding, Charge and Ride Through
@@ -357,7 +356,7 @@ A small amber horseshoe at the lower right marks a mounted rider. Select the Out
 
 - **Dismount** is available before acting. Before moving, tap it to get off in place. After moving, tap it and choose a gold square along the route. Only legal drop-off squares light up. Cancel keeps the horse with the rider.
 - **Mount** appears for a rider on foot sharing a standing allied horse’s square. Tap the horse’s square to move there, then Mount. From level 16, Horsemanship makes this free. The sheet reads “Mounted · +1 Move · free to mount” or “On foot · free to mount”. The movement overlay shows what remains, including the mounted bonus.
-- **Skills → Charge** marks valid directions. Tap the adjacent marker or the first enemy in that direction. The amber line shows the ride, gold shows the stop, and teal shows a successful sword push. The card reports a blocked push. Hit rows include thrown daggers or the second lance target, with a warning for an ally. Confirm or repeat the target gesture to commit. Charge spends movement and the action together.
+- **Skills → Charge** marks valid directions. Tap the adjacent marker or the first enemy in that direction. The amber line shows the ride, gold shows the stop, and teal shows a successful sword push. The card reports a blocked push. Hit rows include the second lance target, with a warning for an ally. Confirm or repeat the target gesture to commit. Charge spends movement and the action together.
 - **Skills → Ride Through** at level 19 highlights free stopping squares beyond enemies in straight lines. On foot the description adds “2 squares on foot”. Tap a stop to see the amber path, gold stop and one damage row for each enemy crossed. If a shield answer would down the rider, gold marks the fall square and later enemies drop out of the preview. Confirm or repeat the target gesture to spend both movement and action. There is no Undo.
 
 ## Beastmaster

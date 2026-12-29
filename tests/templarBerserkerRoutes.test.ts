@@ -51,14 +51,13 @@ const routes: Route[] = [
     [["mage", "+attack enemy_monk 5 9"], ["scout", "enemy_guard"], ["guard", "enemy_guard"]],
   ] },
   { origin: "unit_monk", hybrid: "berserker", formation: [[4, 8], [4, 9], [5, 8], [6, 8]], seed: 22, turns: [
-    [["scout", "+hide", [4, 4]]],
-    [["mage", [4, 3], [5, 6]], ["fighter", "+spin 6 4", [5, 5]], ["scout", "+blink 4 2 5 2", [3, 1]], ["unit_monk", "+walk", [6, 5]]],
-    [["mage", "+attack enemy_fighter 5 9"], ["fighter", "cut enemy_scout", [6, 7]], ["scout", "enemy_fighter", [4, 5]], ["unit_monk", "bloodthirst enemy_monk"]],
-    [["mage", "+storm enemy_guard", [5, 7]], ["fighter", "revive unit_monk", [6, 4]], ["scout", "enemy_monk", [5, 1]]],
-    [["fighter", "+spin 6 8", [7, 7]], ["scout", "+blink 6 7 6 6", [5, 6]], ["unit_monk", "+recover"]],
-    [["mage", [5, 2], [5, 6]], ["fighter", "+walk", [5, 5]], ["unit_monk", "+walk", [5, 3]]],
-    [["fighter", "cut enemy_monk", [6, 2]], ["unit_monk", "bloodthirst enemy_monk", [4, 2]]],
-    [["mage", [5, 3], [4, 5]], ["fighter", "+spin 5 1", [6, 1]], ["unit_monk", "reckless_strike enemy_monk"]],
+    [["scout", "+hide", [3, 5]]],
+    [["mage", [5, 2], [5, 6]], ["fighter", "+spin 5 3", [5, 5]], ["scout", "+blink 2 4 2 3", [2, 5]], ["unit_monk", "+walk", [6, 4]]],
+    [["mage", "+attack enemy_fighter 5 9"], ["scout", "enemy_fighter", [5, 5]], ["unit_monk", "bloodthirst enemy_monk", [7, 3]]],
+    [["unit_monk", "enemy_monk", [6, 2]], ["scout", "revive fighter", [5, 2]], ["mage", [4, 3], [4, 7]]],
+    [["unit_monk", "enemy_monk", [8, 3]], ["scout", "+blink 8 2 9 2", [8, 1]], ["mage", "+storm enemy_guard", [3, 5]]],
+    [["unit_monk", "bloodthirst enemy_monk", [9, 1]], ["scout", "enemy_monk", [8, 0]], ["mage", "+attack enemy_guard 3 8"]],
+    [["scout", "enemy_monk"]],
   ] },
 ];
 

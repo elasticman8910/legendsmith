@@ -215,9 +215,9 @@ Place enemies in test party order with the ordinary centred placement. Retain th
 
 ### Promotions in The Proving Ground
 
-`data/promotions.json` version 1.15 lists the choices for each starting class. Each entry names `base` and `variant` roster IDs, a promoted `name`, two uppercase `letters`, a nonempty list of distinct registry IDs in `skills` and optional `weapons`. A roster ID can appear once per promotion. The pure entry omits `hybrid`. Hybrid entries identify the choice with `hybrid` (for example `knight`).
+`data/promotions.json` version 1.16 lists the choices for each starting class. Each entry names `base` and `variant` roster IDs, a promoted `name`, two uppercase `letters`, a nonempty list of distinct registry IDs in `skills` and optional `weapons`. A roster ID can appear once per promotion. The pure entry omits `hybrid`. Hybrid entries identify the choice with `hybrid` (for example `knight`).
 
-`needs` contains a minimum `level` and a `stats` array of distinct growing stats, each with a `stat` and minimum `value`. A pure promotion checks one stat and a hybrid checks two. All thresholds must pass after focus growth, rounding and modifiers. Keep the roster ID, variant prefix and suffix, starting weapon, skills and stats. Append grants in order, then filter skills by equipped weapon.
+`needs` contains a minimum `level` and a `stats` array of distinct growing stats, each with a `stat` and minimum `value`. A pure promotion checks one stat and a hybrid checks two. All thresholds must pass after focus growth, rounding and modifiers. Keep the roster ID, variant prefix and suffix, skills and growing stats. Append grants in order, then filter skills by equipped weapon.
 
 | Class | Promotion | Needs | Skill |
 |---|---|---|---|
@@ -243,16 +243,16 @@ Place enemies in test party order with the ordinary centred placement. Retain th
 | Acolyte | Sage (SG) | Level 10, Resistance 16, Magic 28 | Dispel |
 | Mage | Summoner (SU) | Level 10, Magic 33, HP 88 | Summon |
 | Monk | Summoner (SU) | Level 10, HP 155, Magic 28 | Summon |
-| Fighter | Ranger (RA) | Level 10, Attack 33, Speed 11 | Charged Shot and bow access |
-| Scout | Beastmaster (BS) | Level 10, Speed 16, HP 88 | Companion, daggers and Stealth |
+| Fighter | Ranger (RA) | Level 10, Attack 33, Speed 11 | Charged Shot with bow only |
+| Scout | Beastmaster (BS) | Level 10, Speed 16, HP 88 | Companion, Stealth, daggers or bow |
 | Monk | Beastmaster (BS) | Level 10, HP 155, Speed 11 | Companion, fists and Recovery |
-| Scout | Outrider (OR) | Level 10, Speed 16, Defense 11 | Charge, horse, sword and lance options |
-| Guard | Outrider (OR) | Level 10, Defense 16, Speed 11 | Charge, horse, daggers and lance options |
-| Scout | Ranger (RA) | Level 10, Speed 16, Attack 28 | Charged Shot and bow access |
+| Scout | Outrider (OR) | Level 10, Speed 16, Defense 11 | Charge, horse, sword or lance with shield |
+| Guard | Outrider (OR) | Level 10, Defense 16, Speed 11 | Charge, horse, sword or lance with shield |
+| Scout | Ranger (RA) | Level 10, Speed 16, Attack 28 | Charged Shot with bow only |
 | Acolyte | Warden (WA) | Level 10, Resistance 16, HP 88 | Lifelink |
 | Monk | Warden (WA) | Level 10, HP 155, Resistance 11 | Lifelink |
-| Scout | Chronomancer (CH) | Level 10, Speed 16, Resistance 11 | Haste and staff access |
-| Acolyte | Chronomancer (CH) | Level 10, Resistance 16, Speed 11 | Haste and dagger access |
+| Scout | Chronomancer (CH) | Level 10, Speed 16, Resistance 11 | Haste, staff only |
+| Acolyte | Chronomancer (CH) | Level 10, Resistance 16, Speed 11 | Haste, staff only |
 | Fighter | Templar (TE) | Level 10, Attack 33, Resistance 11 | Smite and staff access |
 | Acolyte | Templar (TE) | Level 10, Resistance 16, Attack 28 | Smite and sword access |
 | Fighter | Berserker (BE) | Level 10, Attack 33, HP 105 | Reckless Strike |
@@ -290,13 +290,13 @@ The optional lineup field `steps` maps promotion keys to independent choices by 
 
 ### Weapons in The Proving Ground
 
-`data/weapons.json` version 1.4 contains a nonempty `weapons` array. Each entry has a unique `id`, a display `name`, nonempty `note` for Prepare, `attack_type` of `physical` or `magic`, `contact` of `melee` or `ranged`, positive integer `range` and `pattern` of `single` or `line`. Reject unknown fields. Optional roster and promotion `weapons` arrays contain distinct registered IDs. The first roster weapon is the default. A pure promotion defaults to the first additional weapon if present. A hybrid defaults to its starting weapon. Units in older battles have no loadout and keep their existing Move, skills and reach.
+`data/weapons.json` version 1.5 contains a nonempty `weapons` array. Each entry has a unique `id`, a display `name`, nonempty `note` for Prepare, `attack_type` of `physical` or `magic`, `contact` of `melee` or `ranged`, positive integer `range` and `pattern` of `single` or `line`. Reject unknown fields. Optional roster and promotion `weapons` arrays contain distinct registered IDs. The current class list is complete. The first weapon is its default. Without a promotion list use only the roster’s first weapon. Older units without a loadout keep their existing Move, skills and reach.
 
-The same file registers `equipment` with distinct IDs and names. Both weapons and equipment accept a nonnegative integer `move_penalty` (default 0). Subtract the equipped weapon’s penalty and each equipment penalty from roster `stats.move` before battle modifiers, with a minimum of 1. Staff and shield each cost 1. Mage-born Runeknights gain a shield on promotion. Only the two Guard starters have `"equipment":["shield"]`, retained on promotion. Base Move is 4 for Fighter, Guard, Mage and Acolyte, 5 for Scout and 3 for Monk. Store final Move on the battle unit for movement, Reach, chill and Ice Illusion.
+Weapon and equipment entries have optional signed integer `move` (default zero). Add these modifiers to roster `stats.move` before promotion or promotion `move` (default 4) once promoted. Minimum equipped Move is 1. Daggers give +1, bow, staff and shield each give −1. Monk and Juggernaut start at 3, Chronomancer and Outrider at 5, all others at 4. Apply riding before chill.
 
-Skill `requires` and `cannot_use_with` are optional nonempty arrays of distinct registered weapon or equipment IDs. One match satisfies `requires`. Any exclusion wins. An older `weapon` field means a single required weapon and cannot accompany `requires`. A skill with neither restriction is usable with any gear. Sweep and Guarded Strike require sword, Sunder axe, Backstab daggers, and Shield Bash, Raise Shield and Hold the Line shield. Keep learned but unavailable skills for display only.
+Skill `requires` and `cannot_use_with` are optional nonempty arrays of distinct registered weapon or equipment IDs. One match satisfies `requires`. Any exclusion wins. An older `weapon` field means a single required weapon and cannot accompany `requires`. A skill with neither restriction is usable with any gear. Sweep and Guarded Strike require sword, Sunder axe, Backstab daggers, and Shield Bash, Raise Shield and Hold the Line shield. List unmet requirements only if some weapon in the current class can satisfy them.
 
-Fighters and Guards use swords, Scouts daggers, Monks fists and both caster classes staves. This includes variants. A Slayer may keep the sword (Sweep), take the default axe (Sunder) or use a lance (neither). Enemy Slayers default to axes and can use the same choices. The lineup preference includes a `weapons` map from player roster ID to weapon ID. Ignore invalid choices, use defaults for missing entries and discard a choice when the promotion is lost. Equipment is fixed at battle start.
+Each lineup stores `weapons` by roster ID on both sides, including before promotion. Fighter and Scout starters and variants can select a bow. Keep a compatible weapon on class changes except when taking Slayer, which always starts with an axe. Missing or invalid saved choices use the current default. Explicit invalid weapons in fixed battle files fail validation.
 
 For example, store `unit_fighter:battlemage` in `promotions` and `"unit_fighter":"staff"` in `weapons`. Both origins can equip sword or staff. A weapon supplies ordinary attack type, contact, range and pattern. Sword uses Attack against Defense and staff uses Magic against Resistance. Keep the roster attack type for units without equipment. A Fighter-born Battlemage needs the sword for Sweep. A Mage-born Battlemage can use Flame Cross with either weapon.
 
@@ -378,7 +378,7 @@ or they will drift apart.
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` (1.15) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.2) — unique id, name, single-line description, range and a heal, revive or dispel effect. No current item dispels directly. All four items have range one. Healing Tonic uses `{"type":"heal","fraction":0.3}`. A heal fraction must be positive and at most one. Multiply by target maximum HP, round halves up and cap at full HP. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.40) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon and creature spells omit cooldown. Optional `element` accepts `"fire"`, `"ice"`, `"lightning"` or `"earth"`. Flame Cross, both Firestorms, Flare, Detonate, Cleansing Fire and Spellstrike deal Fire. Ice Spike and Frost Shards deal Ice. Ice Illusion grants the ice attack for the equipped weapon.
+- `data/skills_registry.json` (1.41) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon and creature spells omit cooldown. Optional `element` accepts `"fire"`, `"ice"`, `"lightning"` or `"earth"`. Flame Cross, both Firestorms, Flare, Detonate, Cleansing Fire and Spellstrike deal Fire. Ice Spike and Frost Shards deal Ice. Ice Illusion grants the ice attack for the equipped weapon.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -529,7 +529,7 @@ The optional promotion field `mount` accepts `"horse"`. The optional `shield_wit
 
 On deployment, `canRide` grants riding access and `mounted` applies the Move and dagger reach adjustments. Each horse has its own battle ID, level and roster stats. Its `companion` record holds `kind`, the permanent `ownerId` and an optional `coveredBy` rider ID. A horse supplied by an Outrider has `companion.mountOnly: true`, no kit or turn and lowest enemy priority. A Beastmaster's horse uses ordinary beast targeting and groups by owner ID. Changing the rider only changes `coveredBy`. Covered horses cannot act or be targeted on the board. Shared squares follow the rider during mounted movement, placement and Undo. A mounted unit records its actual `rideRoute` from the origin onward. Mounting deducts `mountedSpent` steps from the new Move budget. Both movement fields reset with the next phase for that side.
 
-Skill shape `charge` records the positive strike `bonus`, the thrown dagger `side_fraction` and the sword and dagger descriptions. The main description covers the lance. Range is the on-foot limit. The preview and resolution use the same route, stop, hit list and push result. The battle log uses the existing `cast` event with the departure square as origin and the primary target as centre. Companions are excluded from party fates and key events.
+Skill shape `charge` records the positive strike `bonus` and the sword description. The main description covers the lance. Range is the on-foot limit. The preview and resolution use the same route, stop, hit list and push result. The battle log uses the existing `cast` event with the departure square as origin and the primary target as centre. Companions are excluded from party fates and key events.
 
 The shared `OR` tree grants the range-zero passive `horsemanship` at 16 and `ride_through` at 19. With the passive, Mount keeps the action state and folds the last route’s length in steps into `mountedSpent`. Repeated mounting cannot restore steps.
 
@@ -537,11 +537,11 @@ The `ride_through` area requires an instant melee damage effect with `fraction` 
 
 ### Ranger
 
-- `bow` uses the existing single-target weapon schema, physical damage, ranged contact and range 4. Ranger promotions add it to the origin’s list. The stored roster key and weapon selection follow the other hybrids.
-- `RA` offers Attack or Speed at 13 and 22, `open_wound` at 16 and `volley` at 19. The passive adds one Bleed per damaging ordinary hit.
-- `charged_shot` and `volley` use physical damage and area shapes `charged` and `volley`. Each shape requires `forms` with `bow`, `sword` and `daggers`. Each defines range and damage multiplier. The base description covers the bow and the blades supply their own descriptions.
-- Only the charged shape uses the unit countdown. A sword stores a signed column and row offset in the channel. Daggers require a unit lock. The bow supports a unit or ground lock. Resolve from the current position. A successful sword step back records the destination in `landing`.
-- Ranger skill impacts keep individual amounts in `strikes`, their total in `damage` and any new stacks in `bleedHits`. A unit’s optional `bleed` is a harmful, non-disabling count from 1 to 3 without a timer. Phase-start `bleed` events record the unit, HP lost and whether Hold Fast triggered.
+- The physical `bow` targets one square at range 1–4. Only Ranger and Scout-born Beastmaster can equip it after promotion.
+- Fighters learn `volley` at level 1. The immediate cross has multiplier 0.5. Ranger grants `charged_shot` at 10, with a unit or square lock, multiplier 1.25 and a Speed follow-up. Both shapes require bows.
+- At 16, `steady_aim` records `bonus` and `cap`. The unit stores `aimBonus`, `fired` and `waitingForShot` for chain progress. A charged shot snapshots `aimBonus` in the channel.
+- At 19, `piercing_shot` uses ordinary hits with `pierce.cut` 0.25 and `pierce.cap` 0.5. Harmful `pierced` stores the cumulative cut and the caster side in `until`. It expires alongside Sunder and counts as one harmful effect. Use the higher cut after Defense bonuses.
+- Bleed remains a harmful count from 1 to 3 without a timer. Rend applies to Wolf attacks and to owners with daggers or fists. Phase-start events record HP lost and any Hold Fast save.
 
 ### Warden and Chronomancer
 
@@ -712,7 +712,7 @@ A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a
 
 ### Skill presentation
 
-The 1.40 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
+The 1.41 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
 
 For an example, add this object to the registry’s `skills` array to define a single-target magic skill using the existing damage and targeting rules. Give its id to a unit in the roster to make it available. The scene finds the skill by the event name among that unit’s skills, so give it a distinct name within the unit’s list.
 

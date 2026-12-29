@@ -32,11 +32,11 @@ test("Charge uses the remaining route budget and only reaches two on foot", () =
   const { state, foe } = riding("sword", "guard");
   Object.assign(foe, at(9));
   expect(charge(state)?.ride.stop).toEqual(at(8));
-  const partial = moveUnit(state, 5, 4);
-  Object.assign(get(partial, foe.id), at(9,4));
-  expect(charge(partial, at(6,4))).toBeNull();
-  Object.assign(get(partial, foe.id), at(8,4));
-  expect(charge(partial, at(6,4))?.ride.stop).toEqual(at(7,4));
+  const partial = moveUnit(state, 5, 3);
+  Object.assign(get(partial, foe.id), at(9,3));
+  expect(charge(partial, at(6,3))).toBeNull();
+  Object.assign(get(partial, foe.id), at(8,3));
+  expect(charge(partial, at(6,3))?.ride.stop).toEqual(at(7,3));
   const foot = dismount(state);
   expect(charge(foot)).toBeNull();
   Object.assign(get(foot, foe.id), at(6));
@@ -80,21 +80,6 @@ test.each([false,true])("Sword pushes unless blocked (%s)", blocked => {
   const p = charge(state)!;
   expect(p.ride.push?.blocked).toBe(blocked);
   expect(get(p.result,foe.id).column).toBe(blocked ? 5 : 6);
-});
-
-test.each([0,1,2])("Daggers thrown at %i side enemies from start through stop, sparing allies", n => {
-  const { state, foe, user } = riding();
-  Object.assign(foe, at(7));
-  Object.assign(get(state,"mage"),at(5,6));
-  if (n) Object.assign(get(state,"enemy_guard"),at(4,4));
-  if (n===2) Object.assign(get(state,"enemy_mage"),at(6,6));
-  const p = charge(state)!;
-  expect(p.hits).toHaveLength(n+1);
-  expect(p.friendly).toBe(false);
-  for (const h of p.hits.slice(1)) {
-    expect(h.damage).toBe(Math.round(hitResult(user,h.hit).damage / 2));
-    expect(h.secondDamage).toBeUndefined();
-  }
 });
 
 test.each(["fire","ice","lightning"] as const)("Physical charge at the stop against %s", shield => {

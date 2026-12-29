@@ -6,11 +6,10 @@ import type { BattleState } from "../src/engine/core/battleState";
 import { at, get } from "./lightningSetup";
 
 const base = prepareBattle("the-proving-ground")!.initialState!;
-export function ranger(weapon: "bow" | "sword" | "daggers" = "bow", level = 20) {
-  const id = weapon === "sword" ? "fighter" : "scout";
+export function ranger(id: "fighter" | "scout" = "scout", level = 20) {
   const ref = "unit_" + id;
   const s = structuredClone(fieldLineup(base, 4, defaultTicks(base), level,
-    { [ref]: ["attack", "speed"] }, [ref + ":ranger"], { [ref]: weapon }));
+    { [ref]: ["attack", "speed"] }, [ref + ":ranger"], { [ref]: "bow" }));
   s.phase = "ally";
   s.selectedUnitId = id;
   s.units.forEach((u, i) => {

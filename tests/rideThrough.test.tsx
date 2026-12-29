@@ -18,7 +18,7 @@ function preview(state: BattleState, stop: Tile) {
 }
 
 test.each([15,16,18,19])("Outrider steps at level %i", level => {
-  const { state, user, foe } = riding("daggers", "scout", false, level);
+  const { state, user, foe } = riding("sword", "scout", false, level);
   const up = mount(dismount(state));
   const rider = get(up, user.id);
   expect(rider.mounted).toBe(true);
@@ -30,7 +30,7 @@ test.each([15,16,18,19])("Outrider steps at level %i", level => {
 });
 
 test("Borrow a horse for free, keep the spent steps and Charge", () => {
-  const { state, horse } = riding("daggers","scout",true);
+  const { state, horse } = riding("sword","scout",true);
   const foot = dismount(state);
   Object.assign(get(foot,"guard"), at(2));
   const ready = dismount(syncHorses({ ...moveUnit(foot,4,4), selectedUnitId:"guard" }));
@@ -38,9 +38,9 @@ test("Borrow a horse for free, keep the spent steps and Charge", () => {
   const up = mount(arrived);
   expect(get(up,horse.id).companion?.coveredBy).toBe("guard");
   expect(get(up,"guard").hasAttacked).toBe(false);
-  expect(moveLeft(get(up,"guard"))).toBe(2);
+  expect(moveLeft(get(up,"guard"))).toBe(3);
   const again = mount(dismount(up));
-  expect(moveLeft(get(again,"guard"))).toBe(2);
+  expect(moveLeft(get(again,"guard"))).toBe(3);
   expect(previewArea(again,"guard","charge",at(5))?.hits).toHaveLength(1);
 });
 
@@ -66,7 +66,7 @@ test.each([[1,0],[-1,0],[0,1],[0,-1]])("Ride Through in direction %i,%i", (dx,dy
   expect(undoableUnit(p.result)).toBeNull();
 });
 
-test.each(["sword","daggers","lance"])("%s hits each enemy once in order and spares allies and bystanders", weapon => {
+test.each(["sword","lance"])("%s hits each enemy once in order and spares allies and bystanders", weapon => {
   const {state,user,foe} = riding(weapon);
   Object.assign(user, { exactSpeed: 100 });
   const ally = get(state,"mage");
@@ -87,11 +87,11 @@ test.each(["sword","daggers","lance"])("%s hits each enemy once in order and spa
 
 test("Remaining mounted Move, foot limit and chill determine which free stops are offered", () => {
   const {state,user} = riding("sword","guard");
-  expect(preview(state,at(8))).toBeTruthy();
-  expect(preview(state,at(9))).toBeNull();
+  expect(preview(state,at(9))).toBeTruthy();
+  expect(preview(state,at(10))).toBeNull();
   const back = moveUnit(state,3,5);
-  expect(preview(back,at(6))).toBeTruthy();
-  expect(preview(back,at(7))).toBeNull();
+  expect(preview(back,at(7))).toBeTruthy();
+  expect(preview(back,at(8))).toBeNull();
   const foot = dismount(state);
   expect(preview(foot,at(6))).toBeTruthy();
   expect(preview(foot,at(7))).toBeNull();
@@ -127,12 +127,12 @@ test("May stop on the first held square but cannot continue past either stance",
   expect(preview(state,at(7))).toBeNull();
 });
 
-test("Entering an enemy illusion reduces the budget from six to three", () => {
+test("Entering an enemy illusion reduces the budget from five to two", () => {
   const {state,foe} = riding();
   foe.illusion = at(6);
-  const p = preview(state,at(7))!;
+  const p = preview(state,at(6))!;
   expect(get(p.result,foe.id).illusion).toEqual(at(6));
-  expect(preview(state,at(8))).toBeNull();
+  expect(preview(state,at(7))).toBeNull();
 });
 
 test("The stopping square is a ground aim, but Dazzled cannot reach past a unit", () => {

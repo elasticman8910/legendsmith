@@ -51,15 +51,15 @@ Defense does nothing against magic and Resistance does nothing against physical.
 
 ## The six starter classes
 
-Each is the shared body with 3 class points in its main stat. **One starting weapon per class.**
+Each is the shared body with 3 class points in its main stat.
 
 | Starter | Main stat at level 1 | With matching training | HP | Starting Move after equipment | Weapon |
 |---|---|---|---|---|---|
-| Fighter | 19 Attack | 22 | 60 | 4 | Sword |
+| Fighter | 19 Attack | 22 | 60 | 4 or 3 | Sword or Bow |
 | Mage | 19 Magic | 22 | 50 | 3 | Staff (basic attack 2) |
 | Guard | 9 Defense | 12 | 60 | 3 | Sword |
 | Acolyte | 9 Resistance | 12 | 50 | 3 | Staff |
-| Scout | 9 Speed | 12 | 50 | 5 | Daggers |
+| Scout | 9 Speed | 12 | 50 | 5 or 3 | Daggers or Bow |
 | Monk | 90 HP | 120 | 90 | 3 | Fists |
 
 - Names: Acolyte and Monk are agreed. Fighter, Guard and Scout are placeholders.
@@ -152,7 +152,7 @@ Some classes get an extra button beside Wait. These are not abilities and have n
 - **Berserker.** Bloodrage at 16 and Bloodthirst at 19.
 - **Warden.** Wellspring at 16 and Sacrifice at 19.
 - **Chronomancer.** Quickening at 16 and Time Slip at 19.
-- **Ranger.** Open Wound at 16 and Volley at 19.
+- **Ranger.** Steady Aim at 16 and Piercing Shot at 19.
 - Level 25 stays locked.
 - **Hybrids cross over.** A pair of stats gives the same promoted class whichever starter the unit began as (15 possible pairs). A unit keeps the skills from its starter tree and gains the promoted class's tree. Hybrids are balanced classes with modest abilities.
 - The Director wants to design all of the promoted classes.
@@ -211,12 +211,12 @@ Rejected along the way: a push on the axe (it moved to Shield Bash), and two ear
 | Resistance + HP | Warden | **Lifelink** shares damage with one ally. | Level 10. Acolyte needs Resistance 16 and HP 88. Monk needs HP 155 and Resistance 11. |
 | Speed + HP | Beastmaster | **Companion** brings a Wolf, Bear, Hawk or rideable Horse that shares its skills. | Level 10. Scout needs Speed 16 and HP 88. Monk needs HP 155 and Speed 11. |
 | Speed + Defense | Outrider | **Charge** depends on the equipped set. | Level 10. Scout needs Speed 16 and Defense 11. Guard needs Defense 16 and Speed 11. |
-| Attack + Speed | Ranger | **Charged Shot** follows the equipped weapon. | Level 10. Fighter needs Attack 33 and Speed 11. Scout needs Speed 16 and Attack 28. |
+| Attack + Speed | Ranger | **Charged Shot** requires a bow. | Level 10. Fighter needs Attack 33 and Speed 11. Scout needs Speed 16 and Attack 28. |
 | Speed + Resistance | Chronomancer | **Haste** grants a quarter of the caster’s Speed. | Level 10. Scout needs Speed 16 and Resistance 11. Acolyte needs Resistance 16 and Speed 11. |
 | Attack + HP | Berserker | **Reckless Strike** spends HP for extra damage and a possible second action. | Level 10. Fighter needs Attack 33 and HP 105. Monk needs HP 155 and Attack 28. |
 | Magic + HP | Summoner | **Summon** spends half maximum HP to bind a Fire, Ice, Lightning or Earth creature. | Level 10. Mage needs Magic 33 and HP 88. Monk needs HP 155 and Magic 28. |
 
-Variants follow the same requirements. The two-stat focus for a pair meets both thresholds at level 10. Promotion itself keeps base stats, weapon and starting skills. Reached stat steps apply separately. A Fighter keeps Sweep, a Monk keeps Recovery, an Acolyte keeps Mend, a Mage keeps Flame Cross and only a Guard keeps Shield Bash and the Raise Shield choice. Expiring a shield or Confront never skips Recovery or a Stealth reveal.
+Variants follow the same requirements. The two-stat focus for a pair meets both thresholds at level 10. Promotion itself keeps growth and starting skills but sets the weapon list and base Move. Reached stat steps apply separately. A Fighter learns Sweep and Volley, a Monk keeps Recovery, an Acolyte keeps Mend, a Mage keeps Flame Cross and only a Guard keeps Shield Bash and the Raise Shield choice. Expiring a shield or Confront never skips Recovery or a Stealth reveal.
 
 Aegis and Elemental Shield use the action with cooldown 1. A Guard starter may still finish with Raise Shield.
 
@@ -224,7 +224,7 @@ Aegis and Elemental Shield use the action with cooldown 1. A Guard starter may s
 
 ### Beastmaster
 
-A Scout keeps daggers and Stealth. A Monk keeps fists and Recovery. Both choose Speed or HP separately at levels 13 and 22. The Horse starts under its rider. Other beasts start beside their owner. Each can move and act once in their shared turn. The pair contributes just the owner's Speed for initiative and one turn for countdowns. There is no leash or HP cost.
+A Scout chooses daggers or bow and keeps Stealth. A Monk keeps fists and Recovery. Both choose Speed or HP separately at levels 13 and 22. The Horse starts under its rider. Other beasts start beside their owner. Each can move and act once in their shared turn. The pair contributes just the owner's Speed for initiative and one turn for countdowns. There is no leash or HP cost.
 
 | Beast | HP | Attack | Defense | Magic | Resistance | Speed | Move | Range |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -237,7 +237,7 @@ These are level-1 stats. Each growing stat gains 1/15 of its starting value per 
 
 A standing fighting beast shares both skills with its owner. Each keeps separate cooldowns and guard state. A fall suspends the owner's borrowed skills until revival.
 
-- **Wolf.** Rend adds one Bleed stack per damaging ordinary hit, up to three. Pounce spends the action to jump over an adjacent unit or rubble to a free square in a straight line. Ignore held squares. Strike one adjacent enemy from the landing square for +25% with Rend, once. Cooldown 1. A normal move remains available if unused.
+- **Wolf.** Rend adds one Bleed stack per damaging ordinary hit, up to three. The Wolf always applies Rend. Its owner needs daggers or fists for Bleed. Pounce spends the action to jump over an adjacent unit or rubble to a free square in a straight line. Ignore held squares. Strike one adjacent enemy from the landing square for +25% once. Cooldown 1. A normal move remains available if unused.
 - **Bear.** Thick Hide halves the first damaging hit of an attack or skill each round, rounding halves up. It refreshes at the start of the holder's side's turn. Bleed and HP costs leave it intact. Maul uses Pin's 75% strike, movement restriction through the target's next turn, counters and cooldown 2.
 - **Hawk.** Only the Hawk flies. Units, rubble, held squares and illusions do not interrupt flight. It needs a free landing square and still obeys movement statuses. Keen Eyes ends enemy Stealth within three squares of either holder during movement, on hiding and at either phase start. Dive deals one ordinary physical hit within three squares over obstacles, using the holder's stats. It spends the action and leaves movement available. Cooldown 1.
 - **Horse.** Start mounted. Fleet gives the Horse Move 6 and adds 1 Move to the Beastmaster on foot before chill. The mounted bonus replaces Fleet while riding. Kick delivers one ordinary physical hit to an adjacent enemy and applies the Shield Bash push, including throwing a rider off on a successful push. It spends the action, keeps a rider mounted and has cooldown 1 for each holder independently.
@@ -250,7 +250,7 @@ At level 19 **Lifeshare** spends 20% of the owner's maximum HP rounded up. The o
 
 ### Outrider
 
-The Outrider starts mounted. Both origins can take daggers, a sword and shield, or a lance and shield. The shield costs 1 Move. Scout retains Stealth. Only Guard has Shield Bash and Raise Shield, which require a shield. Speed and Defense use the usual hybrid choices at 13 and 22.
+The Outrider starts mounted. Both origins start with a sword and shield and can switch to a lance and shield. Move is 4 on foot and 5 mounted. Scout retains Stealth. Only Guard has Shield Bash and Raise Shield, which require a shield. Speed and Defense use the usual hybrid choices at 13 and 22.
 
 **Horse.** All horses grow from the same level-1 Horse row above, including their own Speed for second hits. Ownership fixes the horse's role even when someone else mounts it. An Outrider's horse uses Speed only to defend against second hits. It has no turn, attack, skills or inventory. It contributes nothing to party limits, opening order, countdowns, outcomes or defeat costs. A free horse blocks enemy movement and lets allies pass. Both sides can hit it, and it can receive healing and statuses. Enemies attack an Outrider's horse only when no other player unit is in reach. A downed horse can be revived. Its death leaves its owner on foot for the rest of battle.
 
@@ -264,9 +264,8 @@ Before acting, dismount for free in place or leave the horse on a free square of
 
 - A lance strikes the next unit immediately behind for the same multiplier, even an ally.
 - A sword pushes the surviving target one square by Shield Bash rules.
-- Daggers also hit each other enemy orthogonally beside the route once at half strength, including beside the starting and stopping squares.
 
-Blinded allows directional Charge. Dazzled shortens the line to one square. Each hit is physical. Ice Shield answers each physical hit on its bearer, Flame Shield answers nearby hits and Lightning Shield answers distant hits. Judge the main strike and lance follow-through from the stop, and each thrown dagger from the adjacent route square.
+Blinded allows directional Charge. Dazzled shortens the line to one square. Each hit is physical. Ice Shield answers each physical hit on its bearer, Flame Shield answers nearby hits and Lightning Shield answers distant hits. Judge the main strike and lance follow-through from the stop.
 
 **Ride Through** at level 19 spends the action and remaining move, with cooldown 2 and no Undo. Pick a free square in a straight line beyond at least one standing enemy. Stay within remaining Move and, on foot, within 2 squares. Allies can be crossed safely. Downed units and rubble block the path. A held square can be the stop, but the rider cannot pass it. Enemy illusions apply chill along the route and can shorten it.
 
@@ -274,19 +273,17 @@ Each enemy crossed takes one physical hit at 75%, in travel order, with no Speed
 
 ### Ranger
 
-The Fighter keeps its sword and Sweep. The Scout keeps daggers and Stealth. Either can choose a bow in Prepare. The bow makes a physical ranged attack on one unit at distance 1–4, at full power even adjacent. Normal sight, rubble, Speed follow-ups and Stealth apply. There is no Move or HP cost.
+Both origins use only the bow, with Move 3. A Fighter keeps Volley and a Scout keeps Stealth. Volley is available to bow Fighters from level 1. It hits the five-square cross within range 4 at 50%, including allies, once each. It chips rubble and has cooldown 2.
 
-**Charged Shot** uses the same countdown, vulnerability, interruption and release deadline as the Archmage’s Firestorm. Cooldown 1 starts on cast and stays spent on a miss. Recheck the Ranger’s position and aim on release. All three forms are physical and never apply Bleed.
+**Charged Shot** locks a unit or square within five. At release the first standing unit on the path takes +25%, including a Speed follow-up if earned. Rubble stops the arrow and loses a stack. A lock beyond five is lost. The countdown, vulnerability, Silence interruption and cooldown 1 still apply.
 
-| Weapon | Charged Shot | Volley at level 19 |
-| --- | --- | --- |
-| Bow | Lock a square or follow a unit within 5. Lose the shot beyond 5. The first standing body along the sight path takes +25%, including a Speed follow-up. Blocking rubble takes one hit. | Pick a centre within 4. Each standing unit in the five-square cross takes 75% once, with no Bleed. The arrows pass over obstacles. |
-| Sword | Fix one of eight directions. Hit two squares straight or one diagonal at +50%, checking Speed per target. Stop at rubble and remove a stack. Step back one even on a miss unless outside the board, occupied, held or blocked by rubble. | Hit each unit across the three front squares once for 75% and one Bleed stack. |
-| Daggers | Lock an adjacent unit. If still adjacent at release, strike twice and repeat the Speed follow-up twice when earned. | Throw three daggers at standing units across the front. Each hit deals 25% and adds one Bleed. At least one target is required. |
+**Steady Aim** at 16 adds 25%, then 50%, then 75% to every hit of ordinary attacks, Volley, Charged Shot and Piercing Shot on consecutive stationary attack turns. Add other bonuses, including Stealth. Moving before the attack gives zero that turn. Moving even after attacking or skipping the attack restarts at 25% next turn. Pushes do not count. Undo restores aim and falling clears it. A charge scores the cast turn and locks its bonus. Waiting for release without moving holds the chain.
 
-Volley is immediate, costs the action and has cooldown 2. Physical areas chip rubble. Each occupied dagger target gets one hit before spares go to the enemy with most current HP, falling back to allies. Prefer centre then the Ranger’s left on ties. Allies can be hit by all three weapons.
+**Piercing Shot** at 19 has range 4 and cooldown 2. Before each ordinary hit, including a Speed follow-up, cut Defense by 25% of its full value, up to 50%. Apply bonuses first, then the larger of Sunder and Pierced. The quarter minimum remains. A ward can block a cut. This cleansable harmful effect benefits allies until the Ranger’s next side turn.
 
-**Open Wound** at 16 gives one Bleed stack per damaging ordinary hit. Bleed persists up to three stacks. At phase start, before regeneration, lose 5% of max HP rounded up separately per stack. Hold Fast can save the unit from this loss. Hit reactions, mitigation and Lifelink do not apply. Any restored HP, revival or harmful-effect cleanse clears all stacks. Spell Ward blocks one application, runes allow it and Condemn counts each stack.
+The sword and dagger forms of Charged Shot and Volley, Open Wound and thrown-dagger Charge were built through main commit `57cea64` and set aside for a later Assassin branch.
+
+**Bleed** persists up to three stacks. At phase start, before regeneration, lose 5% of max HP rounded up separately per stack. Hold Fast can save the unit from this loss. Hit reactions, mitigation and Lifelink do not apply. Any restored HP, revival or harmful-effect cleanse clears all stacks. Spell Ward blocks one application, runes allow it and Condemn counts each stack.
 
 ### Warden
 
@@ -297,6 +294,8 @@ Volley is immediate, costs the action and has cooldown 2. Physical areas chip ru
 **Sacrifice** at 19 spends 20% of maximum HP rounded up, leaving at least one HP. Each standing ally one square up, down, left or right heals that much up to full. The Warden and those allies lose all harmful effects. It works even when the Warden is alone. Cooldown 2.
 
 ### Chronomancer
+
+Both origins carry a staff and have Move 4.
 
 **Haste** gives another standing ally within two squares a quarter of the caster’s current exact Speed until the Chronomancer’s next turn. Only the largest bonus applies. Use it for both sides of a second-hit comparison and when starting countdowns. Dispel can remove it. Cooldown 1.
 
@@ -314,7 +313,7 @@ At 19, Condemn uses the equipped weapon’s damage type and range. Each harmful 
 
 ### Berserker
 
-A Fighter keeps sword and Sweep with Move 4. A Monk keeps fists and Recovery with Move 3. At 10, Reckless Strike hits one adjacent enemy once at +50% damage and costs 25% of max HP rounded up. The strike lands even if the cost downs its user. Payment bypasses damage reactions. Downing an enemy while surviving restores full Move and permits just one more Reckless Strike at 50% max HP rounded up, or Wait. No third strike and no cooldown.
+A Fighter keeps sword and Sweep with Move 4. A Monk keeps fists and Recovery with Move 4. At 10, Reckless Strike hits one adjacent enemy once at +50% damage and costs 25% of max HP rounded up. The strike lands even if the cost downs its user. Payment bypasses damage reactions. Downing an enemy while surviving restores full Move and permits just one more Reckless Strike at 50% max HP rounded up, or Wait. No third strike and no cooldown.
 
 At 16, Bloodrage adds one point of damage percentage per whole percent of max HP missing, capped at +50%. Check HP before each strike’s payment. The increase adds to other bonuses, so a half-health Reckless Strike deals double damage. It also applies to ordinary hits, Sweep and Bloodthirst.
 
@@ -392,11 +391,11 @@ Stacks cap at three. They clear on falling or completing the unit's turn. Skippe
 
 ## Weapons
 
-In The Proving Ground, Fighters and Guards carry swords, Scouts daggers, Monks fists, and Mages and Acolytes staves. Variants follow their class. Staves target one unit at range 2. Swords, axes, daggers and fists target one at range 1. Choose one weapon before battle and keep it for the fight.
+Fighters choose sword or bow and Scouts choose daggers or bow from level 1, including variants. Stealth works with a bow. Only Rangers and Scout-born Beastmasters have bows after promotion. Bows reach one target at distance 1–4. Staff reach is two. Swords, axes, daggers on foot and fists reach one.
 
-Base Move is 4 for Fighter, Guard, Mage and Acolyte, 5 for Scout and 3 for Monk. Each staff and each shield subtracts 1. Every Guard starter carries a shield throughout promotion. A Mage gains one on becoming a Runeknight. Apply chill and remaining movement after equipment. A staff gives a Scout Trickster Move 4 and a Fighter Battlemage Move 3. Switching away from a staff gives a Mage-born Trickster or Battlemage Move 4.
+Monk and Juggernaut have base Move 3. Outrider and Chronomancer have 5. All other classes have 4. Daggers add 1. Bow, staff and shield each subtract 1. Apply the mount bonus before chill and movement stops. Both Tricksters move 5 with daggers and 3 with staff. Fist hybrids move 4.
 
-Sweep and Guarded Strike need a sword, Sunder an axe and Backstab daggers. Shield Bash, Raise Shield, Hold the Line and Elemental Shield need a shield. All other skills work regardless of gear. With a staff, Flame Cross reaches range 4. Without one, aim at an adjacent orthogonal square. Hit the centre and the squares beyond and beside it, excluding the caster. Friendly fire and ranged spell protection still apply.
+Sweep and Guarded Strike need a sword, Sunder an axe and Backstab daggers. Shield Bash, Raise Shield, Hold the Line and Elemental Shield need a shield. Volley, Charged Shot and Piercing Shot require a bow. With a staff, Flame Cross reaches range 4. Without one, aim at an adjacent orthogonal square. Hit the centre and the squares beyond and beside it, excluding the caster. Friendly fire and ranged spell protection still apply.
 
 A Battlemage starts with the weapon of its original class and can choose a sword or staff on Prepare. Only a Fighter starter knows Sweep and it needs a sword. Only a Mage starter knows Flame Cross and either weapon allows it. The weapon sets the ordinary attack type and reach.
 
@@ -406,10 +405,10 @@ A Slayer starts with an axe for Sunder and may choose a sword for Sweep or a lan
 
 ## Weapons and accessories
 
-- **A unit never forgets a weapon it could use.** Skills and weapons are gained at promotion, never lost.
+- **The current class determines weapons and base Move.** Keep a compatible weapon on class change. If it no longer fits, equip the new default. A new Slayer always starts with the axe.
 - Equipment is restricted by class.
 - **Slingshot:** an accessory a Scout can equip, which grants the slingshot ability. Range 3, half the damage of a normal attack (worked out after armor), no second hit.
-- **No bows on a Speed-line class with HP in it.** The HP and Speed hybrid is a melee shape.
+- **Bows on the Speed and HP path.** Beastmaster is the one exception, by the Director’s decision. Only the Scout origin can equip one.
 - Range is worth one free volley, paid for in HP. Mage and Acolyte have 50 HP.
 - A melee unit reaches an archer that shot from range 4 in 3 steps. With equal Move the exchange is even. An archer with 1 more Move than its chaser gets about two shots per hit taken.
 - **Standoffs** are solved through class abilities, not battle rules: the Monk's Recovery, the Guard's Raise Shield, and the Scout's Stealth.

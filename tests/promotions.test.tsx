@@ -96,7 +96,7 @@ test("the sheet shows current needs, Undo and the new skill only for a promoted 
   }
   expect(sheet(false, 5)).not.toContain("Promote to Slayer");
   expect(sheet(false, 10)).toContain("Attack 36");
-  expect(sheet(false, 10)).not.toContain("disabled");
+  expect(sheet(false, 10)).toMatch(/<button(?![^>]*disabled)[^>]*>Promote to Slayer<\/button>/);
   expect(sheet(true, 10)).toContain("Promoted from Fighter");
   expect(sheet(true, 10)).toContain("Undo");
   expect(sheet(true, 10)).toContain('Sunder<i class="promotion-tag">New');
@@ -201,4 +201,15 @@ test("enemy Slayer checks follow-up movement and Juggernaut compares current HP 
   expect(enemyStrike("enemy_fighter",96,true)).toBeUndefined();
   expect(enemyStrike("enemy_monk",171,true)).toBe("Body Slam");
   expect(enemyStrike("enemy_monk",130,true)).toBeUndefined();
+});
+
+test.each([false, true])("only promotions that lose the equipped bow warn about switching (enemy %s)", enemy => {
+  const id = "unit_scout";
+  const sheet = renderToStaticMarkup(<UnitSheet member={{ name: "Scout", unit: id, id, detail: "" }}
+    level={10} choice={{ active: false, enemy, weapon: "bow", toggle: vi.fn() }} back={vi.fn()} />);
+  const rows = sheet.split("<article>").map(row => row.split("</article>")[0]);
+  expect(rows.find(row => row.startsWith("<b>Assassin</b>"))).toContain("Switches from bow to daggers");
+  const ranger = rows.find(row => row.startsWith("<b>Ranger</b>"));
+  expect(ranger).toBeDefined();
+  expect(ranger).not.toContain("Switches from");
 });

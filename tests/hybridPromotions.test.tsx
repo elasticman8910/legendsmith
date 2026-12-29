@@ -42,7 +42,7 @@ for (const [id, variant, hybrid, first, second, weapon, skills] of cases) {
     expect(eligiblePromotions({ promotions }, 10, focus, base)).toEqual(promotions);
     const before = fieldLineup(base, 4, party, 10, focus);
     const after = fieldLineup(base, 4, party, 10, focus, promotions);
-    expect(after.units.map(u => u.stats)).toEqual(before.units.map(u => u.stats));
+    expect(after.units.map(u => u.stats)).toEqual(before.units.map(u => weapon === "fists" && u.faction === "ally" ? { ...u.stats, move: 4 } : u.stats));
     for (const member of after.units.slice(0,2)) {
       expect(member.weapon?.id).toBe(weapon);
       expect(member.skills.map(s => s.id)).toEqual(skills);

@@ -91,6 +91,8 @@ On Prepare, tap a member’s name to choose one or two stats. Recalculate all le
 
 Round once to the nearest integer, halves up, before applying battle modifiers. Move and Range do not grow. Everyone starts at full HP. Story battles and standalone battles without a party remain at level 1.
 
+The current class sets base Move and available weapons. Skills carry over, with impossible gear requirements hidden. Fighters and Scouts can choose bows from level 1. After promotion only Rangers and Scout-born Beastmasters can use them. Fighters learn Volley, while Rangers build stationary damage with Steady Aim and lower Defense for allies with Piercing Shot.
+
 The enemy always brings a Fighter, Guard, Scout, Mage and Monk. Every enemy in a standalone battle with a selectable party carries the Enemy prefix regardless of the lineup. Defeat all opponents to win. Losing everyone is the only loss condition. The new Mage uses `unit_class_mage` so the existing Mage keeps its stats and skills.
 
 Acolyte and Magic Acolyte can cast Mend on another adjacent, injured, standing ally. It restores the caster’s Magic in HP up to the target’s maximum. Among enemies, only a promoted Priest can choose Mend.

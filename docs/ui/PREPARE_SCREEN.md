@@ -75,9 +75,9 @@ For pure promotions on both sides, show **Executioner** and **Whirlwind** on Sla
 
 ## Weapon
 
-A Warden (WA) chooses Resistance or HP at 13 and 22. An Acolyte keeps Staff and Mend. A Monk keeps Fists and Recovery. Both show Move 3. The tree lists Lifelink, Wellspring at 16 and Sacrifice at 19.
+A Warden (WA) chooses Resistance or HP at 13 and 22. An Acolyte keeps Staff and Mend. A Monk keeps Fists and Recovery. Show Move 3 with staff and 4 with fists. The tree lists Lifelink, Wellspring at 16 and Sacrifice at 19.
 
-A Chronomancer (CH) chooses Speed or Resistance at those steps. A Scout starts on Daggers and keeps Stealth. An Acolyte starts on Staff and keeps Mend. Offer both weapons before battle and save the choice. A Scout moves 5 with Daggers or 4 with Staff. An Acolyte moves 4 or 3 respectively. Show Haste, Quickening at 16 and Time Slip at 19.
+A Chronomancer (CH) chooses Speed or Resistance at those steps. Both origins use Staff with Move 4. Keep Stealth from Scout or Mend from Acolyte. Show Haste, Quickening at 16 and Time Slip at 19.
 
 A Fighter or Acolyte with Attack and Resistance can qualify for Templar (TE). Start on the original weapon, with Sword (Move 4) and Staff (Move 3) available. Switching updates the Smite description, Move and Range. A Fighter’s Sweep requires Sword. An Acolyte keeps Mend. Show Spell Ward at 16 and Condemn at 19.
 
@@ -93,7 +93,7 @@ For Summoner (SU), choose level 10 and focus on Magic and HP. Mage needs Magic 3
 
 For Sage (SG), select level 10 and focus on Magic and Resistance. Mage needs Magic 33 and Resistance 11. Acolyte needs Resistance 16 and Magic 28. Variants use the same needs. Tap Promote to Sage. Show Staff as plain text, keep Flame Cross or Mend from the starting class and mark Dispel as new. Show Purify at 16 and Cleansing Fire at 19 in the Tree. Select level 20 or higher to see both descriptions. The existing promotion, Undo, eligibility and lineup storage rules apply.
 
-In The Proving Ground, show Weapon after Focus and Promotion and before Skills. Fixed equipment is plain text. Append “Move −1” to the staff note and list “Shield · Move −1” for Guard starters and Mage-born Runeknights. Show final Move on the sheet and in the party list. Keep learned skills in grey with their reason when the loadout prevents their use. Build the Slayer promotion text from its weapon list and granted skills. After promotion show Sword, Axe and Lance in one row of buttons at least 44px tall. Highlight the equipped weapon. Show the chosen weapon’s registry note below. Refresh Move, Range and Skills immediately, including the party row on return.
+Show Weapon before Skills. The current class controls its list and base Move. Show Daggers · Move +1 and Move −1 for Bow, Staff and Shield. Fixed gear uses plain text. On party and enemy sheets, a promotion previews any forced switch by naming both weapons. Keep compatible choices except on taking Slayer, which selects Axe. List skills needing another available weapon in grey with the reason. Hide skills the class cannot equip for. Save both sides’ weapons even before promotion. Invalid or missing saved weapons fall back to the class default.
 
 New Slayers start with Axe. Save the choice per roster ID with the lineup at Start battle. Undo or losing eligibility clears the choice and restores Sword.
 
@@ -111,23 +111,18 @@ Under Weapon on an ally sheet, show two 44px or taller buttons with names or Emp
 
 In The Proving Ground, focus a Fighter or Scout on Attack and Speed at level 10. Ranger (RA) needs Attack 33 and Speed 11 from Fighter, or Speed 16 and Attack 28 from Scout. Variants qualify on the same terms.
 
-The Weapon row starts on Sword for Fighter and Daggers for Scout. Both offer Bow, one target within four squares. Move stays 4 or 5 respectively. Sweep needs the sword. Stealth works with either Scout weapon. Save the weapon with the lineup.
+Fighter and Scout can select Bow from level 1. Their defaults are Sword and Daggers. Bow gives Move 3, Range 4 and enables Volley for Fighter. Ranger always uses Bow. Keep Volley from Fighter or Stealth from Scout.
 
-The Tree shows Charged Shot on promotion, independent Attack or Speed choices at 13 and 22, Open Wound at 16 and Volley at 19. The skill descriptions follow the selected weapon.
+Show Charged Shot at 10, Attack or Speed at 13 and 22, Steady Aim at 16 and Piercing Shot at 19.
 
 ## Outrider
 
-In The Proving Ground, focus Scout or Guard on Speed and Defense. The level 10 thresholds are Speed 16 and Defense 11 for Scout, Defense 16 and Speed 11 for Guard. Variants use the same rules. Outrider (OR) keeps its starting weapon selected. The three choices are Daggers, Sword + shield and Lance + shield. Changing sets updates the saved weapon choice, equipment, skill availability and mounted stats together.
-
-| Starting class | Daggers | Sword + shield | Lance + shield |
-| --- | --- | --- | --- |
-| Scout | Move 6, Range 2 | Move 5, Range 1 | Move 5, Range 2 |
-| Guard | Move 5, Range 2 | Move 4, Range 1 | Move 4, Range 2 |
+In The Proving Ground, focus Scout or Guard on Speed and Defense. The level 10 thresholds are Speed 16 and Defense 11 for Scout, Defense 16 and Speed 11 for Guard. Variants use the same rules. Outrider (OR) starts on Sword and can choose Lance. Both sets include a shield, with Move 5 mounted and 4 on foot. Range is 1 with Sword and 2 with Lance.
 
 The Tree shows Charge, separate Speed or Defense choices at 13 and 22, Horsemanship at 16 and Ride Through at 19. Both origins gain the same steps with every weapon set. The horse shares the rider’s formation square. It takes no party slot, item allocation or separate placement.
 
 ## Beastmaster
 
-In The Proving Ground, choose Speed and HP for a Scout or Monk and promote to Beastmaster at level 10 once both requirements are met. The Tree shows Companion at 10, separate Speed or HP choices at 13 and 22, Tamer at 16 and Lifeshare at 19.
+In The Proving Ground, choose Speed and HP for a Scout or Monk and promote to Beastmaster at level 10 once both requirements are met. The Tree shows Companion at 10, separate Speed or HP choices at 13 and 22, Tamer at 16 and Lifeshare at 19. Scout-born Beastmasters choose Daggers or Bow. Monk-born Beastmasters keep Fists. Show the equipped weapon’s note.
 
 The Beast panel follows Weapon. Tap Wolf, Bear, Hawk or Horse to highlight that choice. Wolf is the default. Starting battle saves each owner's choice with the lineup. Each card shows the beast's own stats at the chosen level, passive and ability. The Horse card reads “Can be ridden · +1 Move mounted” and lists Fleet and Kick. Its base Move 5 becomes 6 with Fleet. The Beastmaster starts mounted. Other beasts start on a free adjacent square. None takes a formation slot.

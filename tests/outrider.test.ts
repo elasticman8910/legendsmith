@@ -18,8 +18,8 @@ import { raiseShield } from "../src/engine/core/shield";
 import { nextEnemyAction } from "../src/engine/core/enemy";
 
 test.each([
-  ["unit_scout", 16, 11, "daggers", 5],
-  ["unit_guard", 16, 11, "sword", 4],
+  ["unit_scout", 16, 11, "sword", 5],
+  ["unit_guard", 16, 11, "sword", 5],
 ] as const)("%s promotion, sets, horse, thresholds and saved choice", (ref, a, b, start, baseMove) => {
   const key = ref + ":outrider";
   const rule = selectedPromotion(ref,[key])!;
@@ -29,21 +29,20 @@ test.each([
   expect(rider).toMatchObject({ name:"Outrider", promotedLetters:"OR", weapon:{ id:start }, mounted:true });
   expect(qualifies(rule.needs,9,rider.stats)).toBe(false);
   for (const n of rule.needs.stats) expect(qualifies(rule.needs,10,{...rider.stats,[n.stat]:n.value-1})).toBe(false);
-  expect([start,...rule.weapons!].sort()).toEqual(["daggers","lance","sword"]);
-  for (const weapon of ["daggers","lance","sword"]) {
+  expect(rule.weapons).toEqual(["sword","lance"]);
+  for (const weapon of ["lance","sword"]) {
     const s = fieldLineup(base,4,[ref],20,focus,[key],{ [ref]:weapon });
     const u = s.units[0], horse = s.units.at(-1)!;
     expect(openFormation(s).board.units.filter(u => u.faction==="ally")).toHaveLength(1);
-    const blades = weapon==="daggers";
-    expect(u.equipment).toEqual(blades ? [] : ["shield"]);
-    expect(u.skills.map(sk=>sk.id)).toEqual([...(ref==="unit_scout" ? ["stealth"] : blades ? [] : ["guard_bash","raise_shield"]), "charge", "horsemanship", "ride_through"]);
-    expect(moveLeft(u)).toBe(baseMove+Number(blades));
+    expect(u.equipment).toEqual(["shield"]);
+    expect(u.skills.map(sk=>sk.id)).toEqual([...(ref==="unit_scout" ? ["stealth"] : ["guard_bash","raise_shield"]), "charge", "horsemanship", "ride_through"]);
+    expect(moveLeft(u)).toBe(baseMove);
     expect(horse).toMatchObject({ hp:68, maxHp:68, level:20,
       stats:{ attack:32, defense:14, resistance:14, speed:18, range:1, move:5 }, skills:[] });
     expect(onBoard(horse)).toBe(false);
     const foot = dismount({ ...s, phase:"ally", selectedUnitId:u.id }).units[0];
     expect(moveLeft(foot)).toBe(moveLeft(u)-1);
-    if (blades) expect([u.stats.range, foot.stats.range]).toEqual([2,1]);
+    expect([u.stats.range, foot.stats.range]).toEqual(weapon === "lance" ? [2,2] : [1,1]);
   }
   let raw = "";
   vi.stubGlobal("local" + "Storage", { setItem: (_: string, v: string) => raw = v, getItem: () => raw });
@@ -59,7 +58,7 @@ test.each([
 test("Chill halves mounted Move, Frostbound, Frozen and Pin prevent movement", () => {
   const { state, user } = riding();
   user.chill = 1;
-  expect(moveLeft(user)).toBe(3);
+  expect(moveLeft(user)).toBe(2);
   for (const chill of [2,3]) {
     user.chill = chill;
     expect(reachableTiles(state,user.id)).toEqual([]);
@@ -75,9 +74,9 @@ test("Dismount uses only free route squares within walking distance, leaves acti
   const moved = moveUnit(state,0,5);
   expect(get(moved,horse.id)).toMatchObject(at(0));
   expect(get(undoMove(moved),horse.id)).toMatchObject(at(4));
-  expect(dropSquares(moved,get(moved,user.id))).toEqual([at(3),at(1),at(0)]);
-  for (const t of [at(4),at(2),at(1,6),undefined]) expect(dismount(moved,t)).toBe(moved);
-  for (const t of [at(3),at(1),at(0)]) {
+  expect(dropSquares(moved,get(moved,user.id))).toEqual([at(4),at(3),at(1),at(0)]);
+  for (const t of [at(2),at(1,6),undefined]) expect(dismount(moved,t)).toBe(moved);
+  for (const t of [at(4),at(3),at(1),at(0)]) {
     const foot = dismount(moved,t);
     expect(get(foot,horse.id)).toMatchObject(t);
     expect(onBoard(get(foot,horse.id))).toBe(t.column!==0);
@@ -86,19 +85,19 @@ test("Dismount uses only free route squares within walking distance, leaves acti
 });
 
 test("Dismount on the spot, ride another ally's horse and use the remaining mounted Move", () => {
-  const { state, horse } = riding("daggers","scout",true,15);
+  const { state, horse } = riding("sword","scout",true,15);
   const foot = dismount(state);
   expect(onBoard(get(foot,horse.id))).toBe(false);
-  expect(moveLeft(get(foot,"scout"))).toBe(5);
+  expect(moveLeft(get(foot,"scout"))).toBe(4);
   Object.assign(get(foot,"guard"), at(2));
   const ready = dismount(syncHorses({ ...moveUnit(foot,4,4), selectedUnitId:"guard" }));
   const arrived = moveUnit(ready,4,5);
   expect(canMount(arrived,get(arrived,"guard"))).toBe(true);
   const up = mount(arrived);
   expect(get(up,"guard")).toMatchObject({ mounted:true, hasAttacked:true, hasMoved:false });
-  expect(moveLeft(get(up,"guard"))).toBe(2);
-  expect(get(moveUnit(up,4,7),horse.id)).toMatchObject(at(4,7));
-  expect(moveUnit(up,4,8)).toBe(up);
+  expect(moveLeft(get(up,"guard"))).toBe(3);
+  expect(get(moveUnit(up,4,8),horse.id)).toMatchObject(at(4,8));
+  expect(moveUnit(up,4,9)).toBe(up);
 });
 
 test("Stealth and a stance dismount in place, horse sheltered until the first step", () => {
@@ -194,7 +193,7 @@ test("Downed rider protects its horse until removed", () => {
 });
 
 test.each([false,true])("Enemy chooses the horse only when it cannot attack the rider (near %s)", near => {
-  const { state, horse } = riding("daggers", "scout", false, 10);
+  const { state, horse } = riding("sword", "scout", false, 10);
   const s = moveUnit(dismount(state),4,4);
   Object.assign(get(s,"scout"),near ? at(5,4) : at(0,0));
   get(s,horse.id).hp = 1;

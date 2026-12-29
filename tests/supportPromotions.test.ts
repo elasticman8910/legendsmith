@@ -8,9 +8,9 @@ const base = prepareBattle("the-proving-ground")!.initialState!;
 
 test.each([
   ["unit_acolyte", "warden", "staff", 3, "mend", "lifelink", 16, 88],
-  ["unit_monk", "warden", "fists", 3, "recovery", "lifelink", 155, 11],
-  ["unit_scout", "chronomancer", "daggers", 5, "stealth", "haste", 16, 11],
-  ["unit_acolyte", "chronomancer", "staff", 3, "mend", "haste", 16, 11],
+  ["unit_monk", "warden", "fists", 4, "recovery", "lifelink", 155, 11],
+  ["unit_scout", "chronomancer", "staff", 4, "stealth", "haste", 16, 11],
+  ["unit_acolyte", "chronomancer", "staff", 4, "mend", "haste", 16, 11],
 ] as const)("%s to %s, both thresholds, weapons, inherited skills and saved choice", (id, hybrid, weapon, move, inherited, signature, a, b) => {
   const choice = id + ":" + hybrid;
   const rule = selectedPromotion(id, [choice])!;
@@ -24,9 +24,8 @@ test.each([
   for (const n of needs.stats) {
     expect(qualifies(needs, 10, { ...user.stats, [n.stat]: n.value - 1 })).toBe(false);
   }
-  const other = weapon === "daggers" ? "staff" : "daggers";
-  expect(rule.weapons).toEqual(hybrid === "chronomancer" ? [other] : undefined);
-  const weapons = rule.weapons ? { [id]: other } : {};
+  expect(rule.weapons).toEqual(hybrid === "chronomancer" ? [weapon] : undefined);
+  const weapons = rule.weapons ? { [id]: weapon } : {};
   let raw = "";
   vi.stubGlobal("local" + "Storage", { setItem: (_: string, v: string) => raw = v, getItem: () => raw });
   try {
@@ -37,7 +36,7 @@ test.each([
     const equipped = weaponsFor(saved, picked);
     expect(equipped).toEqual(weapons);
     const again = fieldLineup(base, 4, [id], 20, pair, picked, equipped).units[0];
-    expect(again.stats.move).toBe(weapons[id] ? 4 : move);
+    expect(again.stats.move).toBe(move);
     expect(again.skills.map(s => s.id)).toEqual(expect.arrayContaining(hybrid === "chronomancer"
       ? ["quickening", "time_slip"] : ["wellspring", "sacrifice"]));
   } finally { vi.unstubAllGlobals(); }
