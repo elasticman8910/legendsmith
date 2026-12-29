@@ -112,3 +112,7 @@
   .diamonds > .turn-panel .event h3 { display: inline; margin-right: 6px; letter-spacing: .05em; }
   .diamonds > .turn-panel .event .mini { display: none; }
 }
+
+/* Keep result actions above the independently scrolling history. */
+.diamonds:has(.story-loss) { --frame: min(var(--board), 100svh - 350px); }
+.diamonds .battle-stage > .battle-result { max-height: none; overflow: visible; }

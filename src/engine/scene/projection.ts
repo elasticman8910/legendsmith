@@ -110,6 +110,15 @@ export function wholeWidth(frameHeight: number) {
   return .98 * Math.min(width / GRID.columns, 2 * frameHeight / GRID.rows);
 }
 
+// Keep the original centre when possible. Otherwise lift the bottom tip
+// above the controls, shrinking only if the remaining height requires it.
+export function wholePlacement(frameHeight: number, cssWidth: number) {
+  const clearance = (5 + 44 + 9) * width / cssWidth; // inset, button, gap with 1px for rounding
+  const span = wholeWidth(frameHeight - clearance);
+  const spare = frameHeight - span * GRID.rows / 2;
+  return { span, pan: { x: 0, y: Math.min(0, spare / 2 - clearance) } };
+}
+
 // Keep the viewport centre on the board, even at a corner at maximum zoom.
 export function limitSlide(view: Diamond): Point {
   const here = unproject(centre, view);

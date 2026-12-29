@@ -59,7 +59,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   const previousTap = useRef<TargetTap | null>(null);
   const beforeApproach = useRef<BattleState | null>(null);
   const [state, setState] = useState(initialState);
-  const { cursor, point } = useCursor(state, settings.pad.enabled);
+  const { cursor, point } = useCursor(state, settings.pad.enabled && !(view.diamonds && state?.outcome));
   const [paused, setPaused] = useState(false);
   const [playback, ready] = useState<PlaybackControl | null>(null);
   useEnemyTurn(state, paused, setState, playback);
@@ -114,6 +114,15 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   const gameOver = !!storyHref && state?.outcome === "defeat" && state.rules.defeat_rule === "downed"
     && state.units.some(u => u.id === "hero" && u.faction === "ally");
   const easyLoss = storyHref && state?.outcome === "defeat" && state.rules.defeat_rule === "easy";
+  const resultButtons = result && !gameOver && !easyLoss && (
+    <div className="actions">
+      {resultActions ? result.ok && resultActions(result.summary, retry) : (
+        <button onClick={retry}>
+          <Icon name="restart" />{state?.outcome === "defeat" ? "Try again" : "Restart battle"}
+        </button>
+      )}
+    </div>
+  );
   const options = state && selected ? attackOptions(state, selected.id) : [];
   const canAttack = !!options.length || !!(state && selected && rubbleTargets(state, selected).length);
   const rune = focus?.kind === "shield" ? focus.rune : undefined;
@@ -280,7 +289,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
             if (!skipPress(cursor, time)) onTile(cursor.column, cursor.row, time);
           }} />}
         {state && (
-          <section className="turn-panel">
+          <section className={view.diamonds && result ? "turn-panel battle-result" : "turn-panel"}>
             {easyLoss && result?.ok && resultActions ? (
               <section className="panel story-loss" aria-live="polite">
                 <strong>Defeat</strong>
@@ -360,6 +369,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                 {mark && !aiming && shown && <ChannelInfo mark={mark} state={state} />}
               </>
             )}
+            {view.diamonds && resultButtons}
           </section>
         )}
         {focus?.kind === "wait" && selected && state && (
@@ -385,15 +395,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
               <div><Icon name="loss" />Lose: {goals(state, "lose") || "all allies are out"}</div>
             </section>
           )}
-          {result && !gameOver && !easyLoss && (
-            <div className="actions">
-              {resultActions ? result.ok && resultActions(result.summary, retry) : (
-                <button onClick={retry}>
-                  <Icon name="restart" />{state.outcome === "defeat" ? "Try again" : "Restart battle"}
-                </button>
-              )}
-            </div>
-          )}
+          {!view.diamonds && resultButtons}
           {result && <BattleSummary state={state} result={result} />}
         </section>
       )}

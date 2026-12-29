@@ -1,12 +1,13 @@
 """Playwright touch checks against a local production build."""
 import os
+import re
 from shutil import which
 from playwright.sync_api import expect, sync_playwright
 
 BASE = os.getenv("BATTLE_URL", "http://localhost:3000")
 
 
-def check(page):
+def check(page, case="controls"):
     width = page.viewport_size["width"]
     page.set_default_timeout(12000)
     expect.set_options(timeout=12000)
@@ -45,6 +46,103 @@ def check(page):
                 tap(choice)
         tap("Resume")
 
+    # A Whole square spans 9.8% of the board. Probe ground positions
+    # independently of the renderer so hit-testing regressions are visible.
+    def point(col, row, turns=0):
+        box = page.locator("canvas").bounding_box()
+        for _ in range(turns % 4):
+            col, row = 9-row, col
+        mid_y = min(box["y"] + box["height"]/2,
+                    button("Turn left").bounding_box()["y"] - 9 - .245*box["width"])
+        return (box["x"] + box["width"] * (.5 + .049*(col-row)),
+                mid_y + box["height"] * .0245*(col+row-9))
+
+    def square(*args):
+        page.touchscreen.tap(*point(*args))
+        page.wait_for_timeout(180)
+
+    if case != "controls":
+        # Fix the formation seed. Play to defeat, then win by keeping the
+        # Scout out of reach until the end of Hold the Pass.
+        page.add_init_script("""const draw = crypto.getRandomValues.bind(crypto);
+            crypto.getRandomValues = a => a instanceof Uint32Array && a.length === 1 ? a.fill(10) : draw(a);""")
+        if case == "practice":
+            page.goto(BASE + "/battle/hold-the-pass")
+            tap("Easy")
+        else:
+            page.goto(BASE + "/story/the-pass-at-dusk")
+            page.get_by_text(case, exact=True).tap()
+            tap("Begin the story")
+            for _ in range(8):
+                page.locator("button.dialogue").tap()
+            tap("Hold the pass.")
+            for _ in range(6):
+                page.locator("button.dialogue").tap()
+            tap("Begin battle")
+            if case == "Easy":
+                page.locator(".party-row").nth(2).locator("button").first.tap()
+                tap("Daggers")
+                tap("Prepare")
+        start()
+        menu("Diamonds", "Off", "pad")
+
+        def play(win):
+            turn = page.locator(".turn")
+            for n in range(1, 10):
+                expect(turn).to_contain_text(re.compile(f"Turn {n} - Ally phase|Battle over"))
+                if "Battle over" in turn.inner_text():
+                    return
+                if win and n <= 3:
+                    route = [(5,9), (9,9), (9,4), (9,0)]
+                    square(*route[n-1])
+                    square(*route[n])
+                    tap("Wait")
+                if win and n == 7:
+                    square(9,0)
+                    tap("Skills")
+                    page.get_by_text("Stealth", exact=True).tap()
+                    tap("Confirm")
+                    tap("Wait")
+                prompt = page.locator(".turn-prompt .primary")
+                if prompt.is_visible():
+                    prompt.tap()
+                else:
+                    tap("End turn")
+            raise AssertionError("Hold the Pass should be over")
+
+        def result(name, *labels):
+            controls = page.locator(".battle-result .actions, .game-over .actions").locator("button,a")
+            for label in labels:
+                expect(controls.filter(has_text=label)).to_be_visible()
+            capture(name)
+            for control in controls.all():
+                assert control.evaluate("""el => {
+                    const r = el.getBoundingClientRect();
+                    return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth &&
+                        el.contains(document.elementFromPoint(r.x + r.width/2, r.y + r.height/2));
+                }"""), control.inner_text()
+
+        play(False)
+        back = "Back to before the battle"
+        if case == "Standard":
+            result("standard-loss", "Try again", back)
+            return
+        if case == "Easy":
+            result("easy-loss", "Try again", "Continue story", back)
+        else:
+            result("practice-loss", "Try again")
+        tap("Try again")
+        tap("Start battle")
+        expect(page.locator("strong.ally")).to_be_visible()
+        menu("pad")
+        tap("Whole board")
+        play(True)
+        if case == "Easy":
+            result("story-win", "Continue story")
+        else:
+            result("practice-win", "Restart battle")
+        return
+
     page.goto(BASE + "/battle/hold-the-pass")
     start()
     menu("Diamonds", "Fast")
@@ -58,19 +156,6 @@ def check(page):
     expect(button("Whole board")).to_be_visible()
     tap("Whole board")
     capture("formation")
-
-    # A Whole square spans 9.8% of the board. Probe ground positions
-    # independently of the renderer so hit-testing regressions are visible.
-    def point(col, row, turns=0):
-        box = page.locator("canvas").bounding_box()
-        for _ in range(turns % 4):
-            col, row = 9-row, col
-        return (box["x"] + box["width"] * (.5 + .049*(col-row)),
-                box["y"] + box["height"] * (.5 + .0245*(col+row-9)))
-
-    def square(*args):
-        page.touchscreen.tap(*point(*args))
-        page.wait_for_timeout(180)
 
     square(3, 9)
     expect(page.locator(".unit-info")).to_contain_text("Fighter")
@@ -161,6 +246,25 @@ def check(page):
     expect(page.locator("strong.enemy")).to_be_visible()
     expect(page.locator("strong.ally")).to_be_visible()
     capture("after-enemy")
+    menu("Off")
+    tap("Whole board")
+    for pad in [False, True]:
+        if pad:
+            menu("pad")
+            capture("whole-pad")
+        for turn in range(4):
+            corners = [(0,0), (9,0), (9,9), (0,9)]
+            tip = max(point(c,r,turn)[1] for c,r in corners) + .0245*page.locator("canvas").bounding_box()["width"]
+            assert tip <= button("Turn left").bounding_box()["y"] - 8
+            for c,r in corners:
+                square(c,r,turn)
+                if pad:
+                    expect(button("Select")).to_have_attribute("aria-description", f"Column {c+1}, row {r+1}")
+            tap("Turn right")
+    gesture([[point(4,4)], [point(6,5)], [point(8,6)]])
+    square(4,4)
+    expect(button("Select")).to_have_attribute("aria-description", "Column 5, row 5")
+    menu("pad")
     menu("Top view")
     page.goto(BASE + "/battle/the-proving-ground")
     start()
@@ -180,12 +284,13 @@ if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=which("chromium"))
         for w, h in [(320, 568), (390, 844)]:
-            phone = browser.new_page(viewport={"width": w, "height": h}, is_mobile=True, has_touch=True)
-            try:
-                check(phone)
-            except Exception:
-                print(phone.locator("body").inner_text()[:800])
-                phone.screenshot(path="/tmp/failed.png")
-                raise
-            phone.close()
+            for case in ["Easy", "Standard", "practice", "controls"]:
+                phone = browser.new_page(viewport={"width": w, "height": h}, is_mobile=True, has_touch=True)
+                try:
+                    check(phone, case)
+                except Exception:
+                    print(phone.locator("body").inner_text()[:800])
+                    phone.screenshot(path="/tmp/failed.png")
+                    raise
+                phone.close()
         browser.close()

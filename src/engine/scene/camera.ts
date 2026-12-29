@@ -1,6 +1,6 @@
 import { onBoard, type BattleState, type Tile } from "../core/battleState";
 import {
-  centre, closeWidth, height, pin, project, unproject, wholeWidth, width,
+  centre, closeWidth, height, pin, project, unproject, wholePlacement, width,
   type Diamond, type Point,
 } from "./projection";
 
@@ -9,6 +9,7 @@ type Animation = { start: number; duration: number; draw: (t: number) => void };
 export class BoardCamera {
   readonly view: Diamond = { span: closeWidth, turn: 0, pan: { x: 0, y: 0 } };
   private frameHeight = height;
+  private stop = wholePlacement(height, width);
   private buttons = 200;
   private animation?: Animation;
   private holding = false;
@@ -25,18 +26,19 @@ export class BoardCamera {
     }
   }
 
-  get whole() { return this.view.span <= wholeWidth(this.frameHeight) + .01; }
+  get whole() { return this.view.span <= this.stop.span + .01; }
 
   resize(ratio: number, cssWidth: number) {
     const fit = this.whole;
     this.frameHeight = height * ratio;
+    this.stop = wholePlacement(this.frameHeight, cssWidth);
     this.buttons = 51 * width / cssWidth;
     if (fit || this.whole) this.fit();
   }
 
   private fit() {
-    this.view.span = wholeWidth(this.frameHeight);
-    this.view.pan = { x: 0, y: 0 };
+    this.view.span = this.stop.span;
+    this.view.pan = { ...this.stop.pan };
   }
 
   toggle() {
@@ -79,7 +81,7 @@ export class BoardCamera {
       Math.abs(anchor.y - centre.y) < this.frameHeight / 2;
     this.animate(t => {
       this.view.turn = start + delta * t;
-      pin(this.view, keepFocus ? focus : tile, keepFocus ? anchor : centre);
+      if (!this.whole) pin(this.view, keepFocus ? focus : tile, keepFocus ? anchor : centre);
     });
   }
 
@@ -93,10 +95,11 @@ export class BoardCamera {
   }
 
   slide(from: Point, to: Point, zoom = 1) {
+    if (this.whole && zoom <= 1) return;
     this.finish();
     const tile = unproject(from, this.view);
     this.view.span = Math.min(2 * closeWidth, this.view.span * zoom);
-    if (this.whole && zoom < 1) this.fit();
+    if (this.whole) this.fit();
     else pin(this.view, tile, to);
   }
 

@@ -97,3 +97,42 @@ test("view preference defaults to top and survives storage failures", () => {
   saveView("diamonds");
   expect(readView()).toBe("top");
 });
+
+test.each([304, 374])("Whole clears the camera controls after turns and resizes at %i CSS pixels", cssWidth => {
+  const camera = new BoardCamera(prepareBattle("hold-the-pass")!.initialState!);
+  camera.scale = 0;
+  camera.toggle();
+  for (const ratio of [1, .76, .6, 1]) {
+    camera.resize(ratio, cssWidth);
+    const top = (1 - ratio) * 600;
+    const bottom = 1200 - top - 57 * 1200 / cssWidth;
+    for (let turn = 0; turn < 4; turn++) {
+      expect(camera.whole).toBe(true);
+      for (const column of [-.5, 9.5]) for (const row of [-.5, 9.5]) {
+        const { x, y } = project({ column, row }, camera.view);
+        expect(x).toBeGreaterThanOrEqual(0);
+        expect(x).toBeLessThanOrEqual(1200);
+        expect(y).toBeGreaterThanOrEqual(top);
+        expect(y).toBeLessThanOrEqual(bottom);
+      }
+      camera.rotate(1);
+    }
+  }
+});
+
+test("Whole ignores slides, allows a pinch and restores the same placement after zooming out", () => {
+  const camera = new BoardCamera(prepareBattle("hold-the-pass")!.initialState!);
+  camera.resize(.76, 304);
+  camera.toggle();
+  const whole = structuredClone(camera.view);
+  const end = { x: 700, y: 650 };
+  camera.slide(centre, end);
+  expect(camera.view).toEqual(whole);
+  camera.slide(centre, centre, 1.4);
+  expect(camera.whole).toBe(false);
+  const before = { ...camera.view.pan };
+  camera.slide(centre, end);
+  expect(camera.view.pan).not.toEqual(before);
+  camera.slide(end, centre, .5);
+  expect(camera.view).toEqual(whole);
+});
