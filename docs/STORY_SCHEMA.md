@@ -1,6 +1,6 @@
 # Story files and saved stories
 
-New stories and saves use `schema_version` "1.6". Readers also accept versions "1.0" through "1.5". Unknown fields are rejected.
+New stories and saves use `schema_version` "1.7". Readers also accept versions "1.0" through "1.6". Unknown fields are rejected.
 
 ## Story file
 
@@ -13,7 +13,11 @@ Each entry in `data/stories/index.json` gives the story's `id`, JSON `file` name
 - When the type is `goto`, `scene` names the destination. All destinations must exist. When the type is `end`, `ending` supplies the last message. At least one scene must end the story.
 - Version 1.1 adds a fourth instruction, `battle`. Its `battle` field must match an id in `data/battles/index.json`. Both `victory` and `defeat` must name scenes in this story. Both destinations count when checking reachability. The battle supplies its own title and objectives.
 
-### Party and battle instructions in version 1.6
+### Party and battle instructions in version 1.7
+
+Use an active version 1.4 battle. A battle instruction may supply an integer `level` from 1 to 40. Omit it to use the battle default. The enemy lineup scales with `lineup.max`, even if the player brings fewer members. The practice tuning range imposes no restriction.
+
+A party member or recruit may supply a starting `weapon` accepted by the battle side. Both new fields require 1.7. Use `unit_fighter`, `unit_guard`, `unit_scout`, `unit_class_mage`, `unit_acolyte` or `unit_monk`, or one of the four legacy references below.
 
 The ordered `party` contains 1–12 members with unique character IDs. Each member names an existing character and roster unit. Exactly one has `protagonist: true`.
 
@@ -28,11 +32,11 @@ Scene `remember` lists may include `{"type":"recruit","character":"char_tobin","
 
 Each battle uses a positive `chapter` for history. Optional `lineup.max` is an integer from 1 to 8, default 4. Start with the protagonist, then the present members of `required`, then other members in party order up to the limit. Only optional members can be unticked. An absent required character is ignored. The protagonist fights as `hero` with the name You. Other members use their character IDs and story names.
 
-Optional `guests` names distinct battle allies other than `hero`. They keep their battle names and stats and join outside the limit. Ignore other sample allies. Ally goals may name only `hero` and guests. The deployment zone must hold the maximum lineup plus guests. Unit IDs cannot collide. Compute the opening side with the chosen allies and guests.
+Optional `guests` names distinct allies marked `guest: true` in the file. Include any guest named in a loss condition. They keep their battle names and stats and join outside the limit. Ignore other sample allies. Ally goals may name only `hero` and guests. The deployment zone must hold the maximum lineup plus guests. No party field ID can match any enemy or guest ID. Compute the opening side with the chosen allies and guests.
 
 #### Compatibility with older stories
 
-Versions 1.4 and 1.5 can supply a `cast` instead. It maps ally unit IDs in the indexed battle to existing character IDs. A nonempty cast requires a positive integer `chapter` for history. A cast with a hero becomes an ordered party using the battle roster references. The hero is the protagonist and all cast members are required. Older files without a party or hero cast retain fixed battles. The handwritten story uses Fainted.
+Versions 1.4 and 1.5 can supply a `cast` instead. It maps old ally IDs to existing character IDs. The fixed references are hero → `unit_hero_swordsman` (sword Fighter), knight → `unit_knight` (Guard), archer → `unit_militia_archer` (bow Scout) and mage → `unit_mage` (Mage). A nonempty cast requires a positive integer `chapter` for history. A cast with a hero becomes an ordered party using these references. The hero is the protagonist and all cast members are required. Older files without a party or hero cast field the default party from the battle. The handwritten story uses Fainted.
 
 Each outcome accepts a scene ID or an ordered list. Each conditional entry names a story character in `if_fallen` and a scene in `goto`. End with exactly one unconditional `goto`. Use the first matching entry, including when several characters fell. All destinations must exist and count toward reachability.
 
@@ -115,14 +119,14 @@ A scene can include `{"type":"give","id":"bandage","count":2}` in `remember`.
 Apply it once on first entry in list order. Increment an existing stack or append
 a new one. Counts must be integers from 1 to 99 and gifts fill a stack up to 99.
 
-Each battle attempt starts with the saved bag. Continue story commits the summary’s
-`items_left` before applying the next scene’s gifts. Leaving, retrying, reloading
-and returning to Battle ahead leave the saved bag untouched. Start over restores
+Each battle attempt starts with the saved bag. Only Continue story subtracts `items_used` before the next scene’s gifts. Drop depleted stacks and ignore `items_left`. Without `items_used` the bag stays unchanged. Leaving, retrying, reloading, skipping and returning to Battle ahead leave the saved bag untouched. Start over restores
 the story’s starting supplies. Editable item notes are independent of bag contents.
 
 ## Saved story
 
-Version 1.6 stores the current `party` in the same shape and order as the story file. Each battle record also stores `lineup`, the ordered character IDs who fought, excluding guests. The selection is local to the visit until Continue story. A summary fate of `dead` records a fall. In Fainted the character remains available. Under Downed or Death, remove a permanently dead member. A saved downed ally stays. A permanent protagonist death cannot be continued.
+Version 1.7 adds `setups`. Older saves receive an empty list. Each entry has a unique story `character`, a `setup` checked by the battle schema and `loadouts` (named setups, initially empty). No party or supply check applies on load. Start battle writes the choices. Returning to a lower level leaves higher-level choices intact. Permanent deaths remove entries and departures keep them. Start over and Jump clear the list.
+
+The save stores the current `party` in the same shape and order as the story file. Each battle record also stores `lineup`, the ordered character IDs who fought, excluding guests. The selection is local to the visit until Continue story. A summary fate of `dead` records a fall. In Fainted the character remains available. Under Downed or Death, remove a permanently dead member. A saved downed ally stays. A permanent protagonist death cannot be continued.
 
 To read older saves, start from the file’s party. Follow recorded choices, jumps and battle exits through the current scene, applying each scene’s party changes once. Infer historical lineups from starting members, required members and recorded falls, leaving out newly added optional recruits. Remove permanent deaths as their records are replayed. Add missing recruit notes without overwriting edits or restoring deleted notes. Do not replay gifts or history. Validate a current save against this same route, including party order, roster IDs, protagonist, required members and recorded falls. Only older stories without a party may retain an empty party.
 
@@ -143,7 +147,7 @@ Version 1.2 adds four arrays to the 1.1 example below.
 
 Story entries start unlocked. New player notes and edits to notes or recaps lock them unless explicitly unlocked. Locked content is protected. A “so far” update leaves a locked recap unchanged. An ending marks an unfinished recap as finished and supplies its title. It preserves locked text and the lock, or replaces unlocked text with the ending recap. Later story writes leave finished recaps untouched. The editor derives attribution from the lock and unsaved changes without storing a separate author field. History additions are independent of the person lock. Starting over resets all four arrays to their initial values.
 
-The reader gives a 1.0 save an empty battle list. Versions 1.0 and 1.1 receive starting notes and empty history, recap and tracking lists without replaying earlier updates. The next write uses 1.6 through `src/story/storage.ts` alone. Starting at the first scene, it follows jumps and consumes the next choice or battle record according to the scene type. All records must match the route and lead to the saved position. Saves pointing to removed scenes start fresh.
+The reader gives a 1.0 save an empty battle list. Versions 1.0 and 1.1 receive starting notes and empty history, recap and tracking lists without replaying earlier updates. The next write uses 1.7 through `src/story/storage.ts` alone. Starting at the first scene, it follows jumps and consumes the next choice or battle record according to the scene type. All records must match the route and lead to the saved position. Saves pointing to removed scenes start fresh.
 
 ```json
 {

@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { goals } from "../components/battleGoals";
 import { latestEvent } from "../components/latestEvent";
-import { prepareBattle } from "../src/translate/prepareBattle";
+import { prepareBattle } from "./fixtures/legacy";
 import { summarizeBattle } from "../src/translate/battleSummary";
 import { attackText, deathText, label, lethalText, recovery, skillsTitle, skillText, wasDefeated } from "../src/translate/battleWords";
 

@@ -8,7 +8,7 @@ import { useSkill } from "../src/engine/core/skills";
 import { battleIndexSchema, loadBattleIndex } from "../src/translate/battleIndex";
 import { summarizeBattle } from "../src/translate/battleSummary";
 import { attackDamageText, attackText } from "../src/translate/battleWords";
-import { prepareBattle } from "../src/translate/prepareBattle";
+import { prepareBattle } from "./fixtures/legacy";
 import { loadRegistries, rosterSchema } from "../src/translate/registries";
 
 const setup = () => prepareBattle("the-proving-ground")!.initialState!;
@@ -48,7 +48,8 @@ test("the roster and index validate attack types and the optional battle rule", 
   expect(roster.units.find(u => u.id === "unit_acolyte")).toMatchObject({
     attack_type: "magic", focus: ["resistance"], stats: { resistance: 9 }, skills: ["mend"],
   });
-  expect(prepareBattle("the-proving-ground", "story")!.initialState!.rules.second_hit).toBe(false);
+  expect(prepareBattle("the-proving-ground", "story")!.initialState).toBeNull();
+  expect(prepareBattle("hold-the-pass", "story")!.initialState!.rules.second_hit).toBe(true);
   const index = loadBattleIndex();
   expect(battleIndexSchema.safeParse([{ ...index[0], second_hit: 1 }]).success).toBe(false);
   for (const entry of index) {

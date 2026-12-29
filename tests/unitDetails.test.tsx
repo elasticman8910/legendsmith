@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { UnitDetails } from "../components/UnitDetails";
-import { prepareBattle } from "../src/translate/prepareBattle";
+import { prepareBattle } from "./fixtures/legacy";
 
 const unit = (id: string) => prepareBattle("the-ember-circle")!.initialState!.units.find(u => u.id === id)!;
 

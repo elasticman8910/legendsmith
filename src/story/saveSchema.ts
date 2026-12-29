@@ -1,3 +1,4 @@
+import { setupSchema } from "../translate/storyField";
 import { ids, partySchema } from "./party";
 import { bagSchema } from "../translate/itemRegistry";
 import { z } from "zod";
@@ -21,17 +22,25 @@ const result = battleRecord.extend({
 }).refine(record => record.turns !== null || !record.fallen.length);
 const castSave = pinnedSave.extend({ schema_version: z.literal("1.4"), battles: z.array(result) });
 const bagSave = castSave.extend({ schema_version: z.literal("1.5"), bag: bagSchema });
-const currentSave = bagSave.extend({
+const partySave = bagSave.extend({
   schema_version: z.literal("1.6"),
   // Only a legacy story without a cast may replay with an empty party.
   party: z.union([partySchema, z.tuple([])]),
   battles: z.array(result.safeExtend({ lineup: ids.max(8) })),
 });
 
+const currentSave = partySave.extend({
+  schema_version: z.literal("1.7"),
+  setups: z.array(z.strictObject({
+    character: text, setup: setupSchema,
+    loadouts: z.array(z.strictObject({ name: text, setup: setupSchema })),
+  })).refine(rows => new Set(rows.map(row => row.character)).size === rows.length, "Duplicate character setup."),
+});
+
 export const saveSchema = z.discriminatedUnion("schema_version", [
   z.strictObject({ ...progress, schema_version: z.literal("1.0") }),
   z.strictObject({ ...progress, schema_version: z.literal("1.1"), battles: z.array(battleRecord) }),
-  previousSave, pinnedSave, castSave, bagSave, currentSave,
+  previousSave, pinnedSave, castSave, bagSave, partySave, currentSave,
 ]);
 
 export type SavedStory = z.infer<typeof currentSave>;

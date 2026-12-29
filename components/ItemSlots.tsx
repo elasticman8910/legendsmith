@@ -14,6 +14,7 @@ const name = (id: string | null) => id ? itemsById.get(id)!.name : "Empty";
 export function Stash({ left }: { left: Stock }) {
   return <section>
     <h2>Stash</h2>
+    {!left.length && <p>Empty</p>}
     {left.map(stack => <p key={stack.id}>{name(stack.id)} {stack.count} of {stack.total} left</p>)}
   </section>;
 }

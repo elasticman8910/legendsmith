@@ -113,11 +113,17 @@ The shared `scaledBattle` function filters slots before placement. It builds eac
 
 Practice saves keep the selected level and `enemy: { size: N }` alongside the usual party preferences. The enemy list itself comes from the file. Saves without valid settings use the index defaults. For an ambush, send only the allied setup and readable goals through Prepare and formation. Start battle sends the indexed ID, size and level to the server, which checks all three and returns the matching enemies, objectives and exits.
 
-**Temporary story bridge.** For the four story encounters, `story_file` names the untouched `_legacy.json` file and optional `story_bag` carries the original bag. The original defeat rule is shared. Practice explicitly requests standalone mode. Story mode and unqualified legacy calls use the old encounter, including priority choices and single hits. Remove this bridge in `battleIndex.ts` when stories migrate. Slay the Brute still refuses story mode.
+### Story encounters
+
+Story mode accepts every non-retired 1.4 battle, including Slay the Brute. It shares practice scaling, formation, scored enemies and Speed hits. The story supplies the maximum lineup size, an optional level override, ordered members, guests and its saved stash. The maximum sets enemy numbers even on the Battle ahead card, which fields only the protagonist from a named party. The same server reveal checks battle ID, size and level in both modes.
+
+Each member carries a field ID, roster reference, optional starting weapon and optional setup. The battle side resolves training and gear for each member separately and keys item slots and companions by field ID. The protagonist uses `hero`, other members use character IDs, and guests keep their file IDs. These IDs carry through to `unit_fates`. A party wipe loses even with a guest standing. The protagonist can faint without ending the fight. In Downed and Death a `unit_dies` goal makes permanent protagonist death a loss.
+
+The strict setup accepts optional `promotion` (key or explicit null), `weapon`, `beast`, `focus` (one or two stats), `steps` (13 and 22) and `items` (two item IDs or nulls). Use a saved weapon if legal, then the starting weapon, then the class default. With no chosen promotion, prefer the pure path if it accepts that weapon, otherwise the first compatible path. Train for that path unless focus is set. Ignore choices unavailable in this fight without discarding them.
 
 ### Retired battles
 
-An index entry with `"retired": true` has no picker link or generated page. Its standalone address shows “Battle not found”. Keep the file and its index entry available to `loadBattle` for rules tests and existing story references. Remove retired files when the last old battle has been converted.
+An index entry with `"retired": true` has no picker link or generated page. Its standalone address shows “Battle not found”. Keep the file and its index entry available to `loadBattle` for rules tests. Story mode refuses retired entries. The four former story encounters live only in test fixtures.
 
 ### Facing and routes
 
@@ -314,7 +320,7 @@ For a thrust approach maximize the number of opponents hit among lines that spar
 A standalone entry in `data/battles/index.json` may include a `bag` such as
 `[{"id":"healing_draught","count":2},{"id":"smelling_salts","count":1}]`
 for The Rearguard. Each registered item appears once with an integer count
-from 1 to 99. Omission means empty. A story supplies its own bag instead.
+from 1 to 99. Omission means empty. A scaled story encounter uses only its saved stash and two slots per member, even when the stash is empty.
 The bag is separate from deployment.
 
 In shared-bag battles all allies draw from the same bag. Enemies have no access. Each item uses
@@ -382,7 +388,7 @@ or they will drift apart.
 
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
 - `data/unit_roster.json` (1.15) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
-- `data/items_registry.json` (1.2) — unique id, name, single-line description, range and a heal, revive or dispel effect. No current item dispels directly. All four items have range one. Healing Tonic uses `{"type":"heal","fraction":0.3}`. A heal fraction must be positive and at most one. Multiply by target maximum HP, round halves up and cap at full HP. Bandage restores 4 HP, Healing Draught restores 10 HP and Smelling Salts revives at 50% HP.
+- `data/items_registry.json` (1.2) — unique id, name, single-line description, range and a heal, revive or dispel effect. No current item dispels directly. All four items have range one. Healing Tonic uses `{"type":"heal","fraction":0.3}`. A heal fraction must be positive and at most one. Multiply by target maximum HP, round halves up and cap at full HP. Bandage restores 15% of max HP, Healing Draught restores 20% and Smelling Salts revives at 50% HP.
 - `data/skills_registry.json` (1.41) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon and creature spells omit cooldown. Optional `element` accepts `"fire"`, `"ice"`, `"lightning"` or `"earth"`. Flame Cross, both Firestorms, Flare, Detonate, Cleansing Fire and Spellstrike deal Fire. Ice Spike and Frost Shards deal Ice. Ice Illusion grants the ice attack for the equipped weapon.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
@@ -398,7 +404,7 @@ The default lineup in The Proving Ground has Scout and Enemy Scout, with no numb
 
 ### Stats and damage
 
-Every battle unit carries a runtime `level`, a whole number from 1 to 40. Reject any other level. All story battles and standalone battles without a party use level 1. Version 1.4 supplies a default party level and enemy offsets. Roster files and summaries still omit them.
+Every battle unit carries a runtime `level`, a whole number from 1 to 40. Reject any other level. Standalone battles without a party use level 1. Stories can override the indexed level. Version 1.4 supplies a default party level and enemy offsets. Roster files and summaries still omit them.
 
 Roster 1.15 allows an optional `focus` list of one or two distinct stats drawn from `hp`, `attack`, `magic`, `defense`, `resistance` and `speed`. The twelve Proving Ground units have defaults. Each side can override them independently on Prepare. Apply the chosen focus for all levels.
 
@@ -414,7 +420,7 @@ A physical skill uses `max(1, Attack + bonus)`. It uses Defense as D. A magical 
 
 ### Second hit
 
-The battle index accepts an optional boolean `second_hit`, default false. It is always off in story battles. The six new classes and the second hit apply only in battles with this rule on. The Proving Ground is the only such entry. It defaults to Fighter, Guard, Scout and Mage against the same four and a Monk. It uses Downed, `defeat_all` to win and no named lose objective. The new Mage is `unit_class_mage`. The original `unit_mage` is unchanged. Mage (`unit_class_mage`), Speed Mage, Acolyte and Magic Acolyte make ordinary magic staff attacks at range 2. Flame Cross keeps range 4 and Mend keeps range 1.
+The battle index accepts an optional boolean `second_hit`, default false. Version 1.4 and The Proving Ground enable it. The Proving Ground defaults to Fighter, Guard, Scout and Mage against the same four and a Monk. It uses Downed, `defeat_all` to win and no named lose objective. The new Mage is `unit_class_mage`. The original `unit_mage` is unchanged. Mage (`unit_class_mage`), Speed Mage, Acolyte and Magic Acolyte make ordinary magic staff attacks at range 2. Flame Cross keeps range 4 and Mend keeps range 1.
 
 An ordinary physical or magic attack can hit twice, at any legal distance. Skills and items always resolve without a second hit. Use the actual hit unit after interception. If it survives the first hit, clamp `attacker.exactSpeed / target.exactSpeed - 1` to 0–1. Both speeds come from focus growth before rounding. Multiply that strength by `Attack - Defense` for physical attacks or `Magic - Resistance` for magic attacks. Round to the nearest integer, halves up. There is no floor on this second amount. Skip it if the result is nonpositive. Apply channeling vulnerability to each hit separately after rounding. Raise Shield does not reduce either magic hit.
 

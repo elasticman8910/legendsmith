@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { AreaHits } from "../components/AreaHits";
 import { castArea, previewArea } from "../src/engine/core/area";
 import { selectUnit, type BattleState } from "../src/engine/core/battleState";
-import { prepareBattle } from "../src/translate/prepareBattle";
+import { prepareBattle } from "./fixtures/legacy";
 
 const unit = (s: BattleState, id: string) => s.units.find(u => u.id === id)!;
 const centre = { column: 4, row: 3 };

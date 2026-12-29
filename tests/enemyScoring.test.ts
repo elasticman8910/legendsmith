@@ -2,7 +2,7 @@ import { openFormation, retryBattle, startBattle } from "../src/engine/core/form
 import { releasePreview } from "../src/engine/core/channel";
 import { reachableTiles } from "../src/engine/core/movement";
 import { expect, test } from "vitest";
-import { prepareBattle } from "../src/translate/prepareBattle";
+import { prepareBattle } from "./fixtures/legacy";
 import { defaultTicks, enemyFor, fieldLineup } from "../src/translate/standaloneParty";
 import { skillsById } from "../src/translate/skillRegistry";
 import { type BattleUnit, type BattleState } from "../src/engine/core/battleState";

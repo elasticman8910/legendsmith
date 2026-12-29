@@ -22,7 +22,7 @@ The handwritten story stays on Fainted. Story battles record who fell and how ma
 
 ### Party and Prepare
 
-A story starts with an ordered party of up to twelve characters. Recruit and leave instructions run once on scene entry. The protagonist cannot leave. Before a story battle, choose a lineup on Prepare and inspect each member’s stats and skills. The protagonist and any required members still present must come. Guests join outside the limit. The lineup and guests determine placement and the team’s average Speed.
+A story starts with an ordered party of up to twelve characters. Recruit and leave instructions run once on scene entry. The protagonist cannot leave. Before a story battle, choose a lineup on Prepare and set each member’s training, class, equipment and items. The story chooses the size limit and can override the battle level. The protagonist and any required members still present must come. Guests join outside the limit. The lineup and guests determine placement and the team’s average Speed.
 
 An ambush hides the enemies and opening order through Prepare and formation. Trying again keeps the lineup. Returning to Battle ahead allows another choice. Continue story records the participants and removes permanent deaths. Fainted and saved members stay in the party. Standalone battles open directly in formation unless their index entry offers a party.
 
@@ -57,7 +57,7 @@ Guard and HP Guard can end their turn with Raise Shield. Pick a facing to halve 
 
 Allies can use one skill in place of an attack. The original allies have Field Dressing to revive an adjacent ally at 25% of maximum HP. There is no separate limit on revives. A revived ally keeps its down count and cooldowns and gets a fresh move and action in the current phase. The Knight has Shield Bash, the Archer has Aimed Shot and the Hero has Second Wind. A skill’s cooldown counts how many of the user’s own turns it is unavailable after the turn of use. A skill used on turn one with cooldown zero is ready next turn. With cooldown one it is ready on turn three, and with cooldown two on turn four.
 
-The protagonist falling in Fainted only loses the battle if a lose goal applies or the side has nobody left. A Fainted loss follows the usual story branch. In Downed or Death, a key character dying under a `unit_dies` lose goal means game over. Try again restarts the fight. Back to before the battle returns to Battle ahead without recording an outcome. Standalone battles offer Battles instead.
+The protagonist falling in Fainted only loses the battle if a lose goal applies or the party has nobody left. A Fainted loss follows the usual story branch. In Downed or Death, a key character dying under a `unit_dies` lose goal means game over. Try again restarts the fight. Back to before the battle returns to Battle ahead without recording an outcome. Standalone battles offer Battles instead.
 
 ### Area skills
 
@@ -65,14 +65,14 @@ Both ally Mages and the Bandit Mage can cast Flame Cross on any tile within four
 
 ### Items and the party bag
 
-All allies share one bag. Using an item spends the action in place of a skill or attack and consumes one copy without a cooldown. At range one, Bandage restores 4 HP and Healing Draught restores 10 HP, including on the user. Smelling Salts revives an adjacent ally at half health with the same down count and a fresh move and action. Enemies cannot use items.
+A story party hands out its saved stash in two slots per member. Older standalone battles may use a shared bag. Using an item spends the action in place of a skill or attack and consumes one copy without a cooldown. At range one, Bandage restores 15% of max HP, Healing Draught restores 20% and Healing Tonic restores 30%, including on the user. Smelling Salts revives an adjacent ally at half health with the same down count and a fresh move and action. Enemies cannot use items.
 
-The Rearguard starts with two Healing Draughts and one Smelling Salts. The Pass at Dusk starts with two Bandages and one Healing Draught. A scene can give supplies on first entry. Only Continue story commits the remaining bag. Notes shows the bag separately from editable item notes.
+The Rearguard starts with two Healing Draughts and one Smelling Salts. The Pass at Dusk starts with two Bandages and one Healing Draught. A scene can give supplies on first entry. Only Continue story subtracts consumed items from the stash. Notes shows the bag separately from editable item notes.
 
 ### Rule settings
 Rules that can differ from game to game live in one rules object, separate from the battle config. Defaults:
 
-- second_hit defaults to off and stays off in story battles. The six new classes and the second hit apply only where this rule is on.
+- second_hit defaults to off. Scaled encounters and The Proving Ground enable it. The six new classes and the second hit apply only where this rule is on.
 - defeat_rule defaults to Fainted, where defeated units leave immediately. Death kills immediately. In Downed each unit starts with a count of three for the whole battle. It spends one immediately on falling and one whenever its own side finishes a phase with it still down. At zero it dies immediately. The count never refills during a battle. Downed units count for defeat goals immediately, but only death triggers a death goal. If nobody stands on a side, all its downed units die. Victory saves allies still down.
 - action_order: "free". Each unit may move once and attack, use a skill or use an item once per turn, in either order. The other value, "move_then_attack", ends the unit's turn when it spends its action.
 - line_of_sight: on. A ranged attack hits the first visible unit standing in the straight line between attacker and target. Melee attacks are never blocked.
@@ -85,7 +85,7 @@ Players will be able to change these settings later. New rules that could differ
 
 Bandit Ambush, Hold the Pass, Protect the Villager, The Ember Circle and Slay the Brute use a selected party size and level. The size sets both a party limit and the enemy reinforcements. Taking fewer members leaves those enemies in place. Each enemy trains for its path, levels with the party plus a fixed offset and promotes when eligible. The Villager joins under player control outside the limit. If every party member falls, a surviving guest cannot save the battle.
 
-Practice uses scored enemies and Speed second hits. No Hero loss rule applies. For now, story play uses the four original encounters unchanged.
+Practice uses scored enemies and Speed second hits. No Hero loss rule applies. Stories use these same scaled battles. A permanent protagonist death ends the story under Downed or Death.
 
 ### The Proving Ground
 

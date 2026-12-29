@@ -1,30 +1,22 @@
 import { screenBattle } from "../../components/screenBattle";
 import { defaultLineup } from "./party";
-import { fieldParty } from "./lineupBattle";
+import { fieldMember, nameAllies } from "./lineupBattle";
 import { prepareBattle } from "../translate/prepareBattle";
 import type { BattleInstruction, Story } from "./schema";
 
-export function prepareStoryBattle(story: Story, instruction: BattleInstruction) {
-  const battle = prepareBattle(instruction.battle, "story");
-  if (!battle?.initialState) throw new Error(`Cannot prepare battle ${instruction.battle}`);
-  if (story.party) {
-    const ids = defaultLineup(story.party, instruction);
-    return { ...battle, initialState: fieldParty(story, instruction, battle.initialState, story.party, ids) };
-  }
-  const names = new Map(story.characters.map(c => [c.id, c.id === "char_player" ? "You" : c.name]));
-  const units = battle.initialState.units.map(unit => {
-    const character = instruction.cast?.[unit.id];
-    return character ? { ...unit, name: names.get(character)! } : unit;
-  });
-  return { ...battle, initialState: { ...battle.initialState, units } };
+export function prepareStoryBattle(story: Story, instruction: BattleInstruction, card = false) {
+  const party = story.party;
+  // Recruits and departures are only known in the live save. The card needs the hero alone.
+  const members = party && (card ? party.filter(m => m.protagonist)
+    : defaultLineup(party, instruction).map(id => party.find(m => m.character === id)!));
+  const lineup = members && {
+    members: members.map(m => fieldMember(m)), stash: story.bag ?? [], guests: instruction.guests ?? [],
+  };
+  const battle = prepareBattle(instruction.battle, "story", instruction.lineup?.max ?? 4, instruction.level, lineup);
+  if (!battle?.initialState) throw new Error(battle?.messages[0] ?? "Cannot prepare battle " + instruction.battle);
+  return { ...battle, initialState: nameAllies(battle.initialState, story, party ?? []) };
 }
 
-// Keep displayable goal text, but defer hidden enemy IDs until Start battle.
 export function prepareStoryScreen(story: Story, next: BattleInstruction) {
-  // Only the protagonist and guests can appear in ally goals. Other members
-  // may have joined or left by this scene, so defer their placement to Prepare.
-  const template = story.party ? { ...next, required: [], lineup: { max: 1 } } : next;
-  const screen = screenBattle(next.battle, prepareStoryBattle(story, template));
-  if (!screen.deployment?.ambush || !screen.initialState) return screen;
-  return { ...screen, initialState: { ...screen.initialState, objectives: { win: [], lose: [] }, exit_triggers: [] } };
+  return screenBattle(next.battle, prepareStoryBattle(story, next, true));
 }

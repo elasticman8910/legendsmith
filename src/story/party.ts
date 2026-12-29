@@ -1,12 +1,13 @@
 import { z } from "zod";
-import roster from "../../data/unit_roster.json";
+import { storyUnit, canStartWith } from "../translate/storyField";
 import battles from "../../data/battles/index.json";
 import type { Remember } from "./noteSchema";
 import type { BattleInstruction } from "./schema";
 
 const id = z.string().trim().min(1);
-export const rosterId = id.refine(value => roster.units.some(u => u.id === value), "Unknown party unit.");
-const member = z.strictObject({ character: id, unit: rosterId, protagonist: z.literal(true).optional() });
+export const rosterId = storyUnit;
+export const member = z.strictObject({ character: id, unit: rosterId, weapon: id.optional(), protagonist: z.literal(true).optional() })
+  .refine(m => !m.weapon || canStartWith(m.unit, m.weapon), "This unit cannot start with that weapon.");
 export const partySchema = z.array(member).min(1).max(12)
   .refine(list => list.filter(m => m.protagonist).length === 1, "The party needs exactly one protagonist.")
   .refine(list => new Set(list.map(m => m.character)).size === list.length, "Duplicate party member.");
@@ -18,10 +19,10 @@ export function unitId(m: Member) {
   return m.protagonist ? "hero" : m.character;
 }
 
-export function changeParty(party: Party, entries: Remember[]) {
+export function changeParty(party: Party, entries: (Remember & { weapon?: string })[]) {
   for (const entry of entries) {
     if (entry.type === "leave") party = party.filter(m => m.character !== entry.character);
-    if (entry.type === "recruit") party = [...party, { character: entry.character, unit: entry.unit }];
+    if (entry.type === "recruit") party = [...party, { character: entry.character, unit: entry.unit, ...(entry.weapon && { weapon:entry.weapon }) }];
   }
   return party;
 }

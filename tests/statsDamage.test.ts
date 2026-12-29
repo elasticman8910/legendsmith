@@ -1,12 +1,12 @@
 import { expect, test } from "vitest";
-import ambush from "../data/battles/test_skirmish_legacy.json";
+import { skirmish as ambush } from "./fixtures/legacy";
 import { createBattleState, endPhase, selectUnit, type BattleState } from "../src/engine/core/battleState";
 import { beginChannel } from "../src/engine/core/channel";
 import { hitResult, previewAttack, skillImpact } from "../src/engine/core/combat";
 import { castArea, previewArea } from "../src/engine/core/area";
 import { nextEnemyAction } from "../src/engine/core/enemy";
 import { GRID, placeUnits } from "../src/engine/core/placeUnits";
-import { prepareBattle } from "../src/translate/prepareBattle";
+import { prepareBattle } from "./fixtures/legacy";
 import { validateBattleConfig } from "../src/translate/battleConfig";
 import { loadRegistries, statsSchema } from "../src/translate/registries";
 import { skillsById, skillsSchema } from "../src/translate/skillRegistry";

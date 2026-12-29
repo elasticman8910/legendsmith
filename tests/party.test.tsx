@@ -127,12 +127,12 @@ test("formation uses the chosen team's speed and returning or retrying spends no
   const before = structuredClone(card);
   const custom = { ...battle, required: [] };
   const base = prepareStoryScreen(story, custom).initialState!;
-  expect(facing(base)).toBe("Bandit x4, Bandit Archer x2");
+  expect(facing(base)).toBe("Bandit Raider x2, Bandit Cutthroat x1, Bandit Shieldman x1, Bandit Archer x1");
   const slow = fieldParty(story, custom, base, card.party, ["char_player", "char_aldric"]);
   expect(slow.firstMover).toBe("enemy");
-  const fast = fieldParty(story, custom, base, card.party, all);
+  const fast = fieldParty(story, custom, base, card.party, ["char_player", "char_mira"]);
   expect(fast.firstMover).toBe("ally");
-  expect(fast.units[3]).toMatchObject({ id: "char_tobin", name: "Tobin", rosterRef: "unit_mage" });
+  expect(fieldParty(story, custom, base, card.party, all).units[3]).toMatchObject({ id: "char_tobin", name: "Tobin", rosterRef: "unit_class_mage" });
   const start = startBattle(slow, openFormation(slow))!;
   expect(retryBattle(start).formation?.board).toEqual(slow);
   expect(card).toEqual(before);

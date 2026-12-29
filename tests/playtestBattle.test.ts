@@ -1,3 +1,4 @@
+import { prepareBattle } from "../src/translate/prepareBattle";
 import { afterEach, expect, test, vi } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -161,7 +162,7 @@ test("disabled tools hide skipping and copying on story pages", async () => {
   vi.doMock("next/navigation", () => ({ useRouter: () => ({}) }));
   vi.doMock("../components/StorySession", () => ({ useStory: () => ({
     story: { ...story, party: undefined }, progress: save, started: true,
-    battle: { title: "Hold the Pass", initialState: field, goalText: { win: "Win", lose: "Lose" } },
+    battle: { title: "Hold the Pass", initialState: prepareBattle("hold-the-pass","story")!.initialState!, goalText: { win: "Win", lose: "Lose" } },
   }) }));
   vi.doMock("../components/FormationScreen", () => ({
     default: ({ resultActions }: { resultActions: (value: BattleSummary) => React.ReactNode }) => resultActions(summary),

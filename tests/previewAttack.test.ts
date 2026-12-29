@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import skirmish from "../data/battles/test_skirmish_legacy.json";
+import { skirmish } from "./fixtures/legacy";
 import { type BattleRules, createBattleState, selectUnit } from "../src/engine/core/battleState";
 import { attackUnit, previewAttack } from "../src/engine/core/combat";
 import { GRID, placeUnits } from "../src/engine/core/placeUnits";

@@ -1,9 +1,9 @@
 import { expect, test } from "vitest";
-import skirmish from "../data/battles/test_skirmish_legacy.json";
+import { skirmish } from "./fixtures/legacy";
 import { screenBattle } from "../components/screenBattle";
-import { revealAmbush } from "../app/battle/reveal";
+import { revealAmbush } from "./fixtures/legacy";
 import { validateBattleConfig } from "../src/translate/battleConfig";
-import { prepareBattle } from "../src/translate/prepareBattle";
+import { prepareBattle } from "./fixtures/legacy";
 import { deploymentZone, formationTap, openFormation, retryBattle, startBattle } from "../src/engine/core/formation";
 import { inspectionArea } from "../src/engine/core/boardReach";
 

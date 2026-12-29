@@ -17,10 +17,9 @@ import { classMove, classWeapons, loadout, promotionWeapon, promotionFor, promot
 import { LabPanels, type EnemyControls } from "./LabPanels";
 import { levelChoices, sizeChoices } from "../src/translate/standaloneParty";
 import type { BattleInstruction, SavedStory, Story } from "../src/story/schema";
-import { defaultLineup, mandatory, toggleMember } from "../src/story/party";
-import { classes, facing, memberName } from "../src/story/lineupBattle";
+import { useStoryParty, type StorySheet } from "./useStoryParty";
+import { classes, facing } from "../src/story/lineupBattle";
 import { classCanLearn, gearReason, masteredSkill, skillsById } from "../src/translate/skillRegistry";
-import { itemsById } from "../src/translate/itemRegistry";
 import { Badge, Icon } from "./BattleIcon";
 import { goals } from "./battleGoals";
 import type { ScreenBattle } from "./screenBattle";
@@ -28,7 +27,7 @@ import "./prepare.css";
 
 type Row = {
   id: string; name: string; unit: string; detail: string;
-  locked?: boolean; protagonist?: boolean; character?: string;
+  sheet?: StorySheet; locked?: boolean; protagonist?: boolean; character?: string;
 };
 
 export function UnitSheet({ member, supplies, level, mods, editor, choice, tree, beast, back }: {
@@ -39,7 +38,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
   const [editing, setEditing] = useState(false);
   const rule = choice && promotionFor(member.unit);
   const promoted = choice?.active ? choice.promotion ?? rule : undefined;
-  const name = (choice?.enemy ? "Enemy " : "") + (promoted?.name ?? member.name);
+  const name = member.character ? member.name : (choice?.enemy ? "Enemy " : "") + (promoted?.name ?? member.name);
   const role = classes.get(member.unit)!;
   const base = choice && role.weapons && classWeapons(member.unit, promoted);
   const weapon = base && promotionWeapon(member.unit, promoted, choice.weapon);
@@ -55,7 +54,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
       <h1 className={choice?.enemy ? "sheet-level enemy-title" : level ? "sheet-level" : undefined}>
         {name}{level && <small> Level {level}</small>}
       </h1>
-      {member.character && <div className="turn">{role.name}</div>}
+      {member.character && <div className="turn">{promoted?.name ?? role.name}</div>}
     </header>
     <section>
       <h2>Stats</h2>
@@ -99,24 +98,18 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
 
 type Props = {
   story: Story; save: SavedStory; screen: ScreenBattle; battle: BattleInstruction;
-  start: (ids: string[]) => void;
+  start: (ids: string[], setups:SavedStory["setups"]) => void;
 };
 
 export default function Prepare({ story, save, screen, battle, start }: Props) {
-  const { party, bag } = save;
-  const [chosen, setChosen] = useState(() => defaultLineup(party, battle));
-  const rows = party.map(member => {
-    const locked = mandatory(member, battle);
-    const suffix = member.protagonist ? " · always comes" : locked ? " · must come" : "";
-    return { ...member, id: member.character, name: memberName(story, member), locked,
-      detail: classes.get(member.unit)!.name + suffix };
-  });
-  return <PrepareView screen={screen} storyHref={`/story/${story.id}`} rows={rows} bag={bag}
-    guests={battle.guests} chosen={chosen} max={battle.lineup?.max ?? 4}
-    toggle={id => setChosen(toggleMember(party, battle, chosen, id))} start={() => start(chosen)} />;
+  const { chosen, rows, toggle, supplies, preferences } = useStoryParty(story,save,battle,screen.initialState!.fixedLevel!);
+  return <PrepareView screen={screen} storyHref={`/story/${story.id}`} rows={rows} bag={save.bag}
+    guests={battle.guests} chosen={chosen} max={battle.lineup?.max ?? 4} supplies={supplies}
+    toggle={toggle} start={() => start(chosen,preferences())} />;
 }
 
 type ViewProps = {
+  supplies?: Supplies;
   levelChoice?: {
     beast?: (id: string) => BeastEditor; enemy: EnemyControls; supplies?: Supplies; tree?: TreeEditor;
     weapons?: Record<string,string>; chooseWeapon?: (id: string, weapon: string) => void;
@@ -129,7 +122,7 @@ type ViewProps = {
   guests?: string[]; chosen: string[]; max: number; toggle: (id: string) => void; start: () => void;
 };
 
-export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max, toggle, start, levelChoice }: ViewProps) {
+export function PrepareView({ screen, storyHref, rows, supplies, guests, chosen, max, toggle, start, levelChoice }: ViewProps) {
   const [picker, setPicker] = useState<"ally" | "enemy" | null>(null);
   const [sheet, setSheet] = useState<Row | null>(null);
   const state = screen.initialState!;
@@ -153,6 +146,8 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
     toggle = enemy.toggle;
   }
   if (sheet) {
+    const current = rows.find(row => row.id === sheet.id);
+    if (current?.sheet) return <UnitSheet {...current.sheet} member={current} back={() => setSheet(null)} />;
     const original = enemy ? undefined : levelChoice && state.units.find(u => u.faction === "ally" && u.rosterRef === sheet.unit);
     const editor = side && side.focus[sheet.unit] ? {
       focus: side.focus[sheet.unit],
@@ -186,7 +181,7 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
         const secondary = enemy ? "Focus: " + enemy.focus[id].map(stat => statNames[stat]).join(" + ") : detail;
         return <div key={id} className={checked ? "party-row chosen" : "party-row"}>
           <button onClick={() => { setSheet(member); window.scrollTo(0, 0); }}>
-            <Badge unit={{ rosterRef: member.unit, promotedLetters: promoted?.letters, name: member.protagonist ? "You" : role.name, faction: enemy ? "enemy" : "ally" }} />
+            <Badge unit={{ rosterRef: member.unit, promotedLetters: promoted?.letters ?? member.sheet?.choice.promotion?.letters, name: member.protagonist ? "You" : role.name, faction: enemy ? "enemy" : "ally" }} />
             <span className="member-name">
               <b>{name}{!enemy && promoted && <i className="promotion-tag">Promoted</i>}</b>
               <small>{secondary}</small>
@@ -234,6 +229,7 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
         <span>Win: {screen.goalText?.win ?? goals(state, "win")}</span>
         <span>Lose: {(screen.goalText?.lose ?? goals(state, "lose")) || "all allies are out"}</span>
       </div>
+      {storyHref && <h2>Level {state.fixedLevel}</h2>}
       {!levelChoice && <p>{screen.ambushId ? "You cannot see the enemy." : "Facing: " + facing(state)}</p>}
       {levelChoice?.setSize && <div className="level-choice party-size" role="group" aria-label="Party size">
         <h2>Party size</h2>
@@ -251,10 +247,7 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
       hidden={!!screen.ambushId} guests={state.units.filter(u => u.guest)}
       fixed={state.fixedLevel ? state.units.filter(u => u.faction === "enemy") : undefined}
       inspect={u => { inspect(u); window.scrollTo(0, 0); }} /> : list}
-    {levelChoice?.supplies ? <Stash left={levelChoice.supplies.left} /> : <section>
-      <h2>Party bag</h2>
-      <div className="supplies"><Icon name="items" />{bag.map(i => itemsById.get(i.id)!.name + " x" + i.count).join(", ") || "Empty"}</div>
-    </section>}
+    <Stash left={supplies?.left ?? levelChoice?.supplies?.left ?? []} />
     <div className="actions"><button className="primary" onClick={() => { window.scrollTo(0, 0); start(); }}>
       <Icon name="flag" />To formation
     </button></div>

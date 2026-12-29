@@ -1,43 +1,36 @@
-import { createUnits, openingSide, type BattleState } from "../engine/core/battleState";
-import { GRID, placeUnits } from "../engine/core/placeUnits";
-import { loadRegistries } from "../translate/registries";
+export { classes } from "../translate/storyField";
+import type { BattleState } from "../engine/core/battleState";
+import { fieldMembers, type FieldMember } from "../translate/storyField";
 import { unitId, validLineup, type Member, type Party } from "./party";
-import type { BattleInstruction, Story } from "./schema";
-
-const { roster } = loadRegistries();
-export const classes = new Map(roster.units.map(u => [u.id, u]));
+import type { BattleInstruction, Story, SavedStory } from "./schema";
 
 export function memberName(story: Story, m: Member) {
   return m.protagonist ? "You" : story.characters.find(c => c.id === m.character)!.name;
 }
 
-// Use the same placement and unit initialization as standalone fights. Guests
-// retain their original display names and effective stats, including modifiers.
-export function fieldParty(story: Story, battle: BattleInstruction, base: BattleState, party: Party, ids: string[]): BattleState {
+export function fieldMember(m: Member, setups: SavedStory["setups"] = []): FieldMember {
+  return { id: unitId(m), unit: m.unit, weapon: m.weapon, setup: setups.find(s => s.character === m.character)?.setup };
+}
+
+export function nameAllies(state: BattleState, story: Story, party: Party) {
+  return { ...state, units: state.units.map(u => {
+    const member = party.find(m => unitId(m) === u.id);
+    return member && u.faction === "ally" ? { ...u, name: memberName(story, member) } : u;
+  }) };
+}
+
+export function fieldParty(story: Story, battle: BattleInstruction, base: BattleState, party: Party, ids: string[],
+  setups: SavedStory["setups"] = [], stash: SavedStory["bag"] = []) {
   if (!validLineup(party, battle, ids)) throw Error("Invalid lineup.");
-  const members = ids.map(id => party.find(m => m.character === id)!);
-  const guests = base.units.filter(u => u.faction === "ally" && battle.guests?.includes(u.id));
-  const enemies = base.units.filter(u => u.faction === "enemy");
-  const recruits = members.map(m => ({
-    id: unitId(m), roster_ref: m.unit, faction: "ally", disposition: "calm",
-  }));
-  const config = { units: [...recruits, ...guests.map(g => ({
-    id: g.id, roster_ref: g.rosterRef, faction: "ally", disposition: "calm",
-  }))] };
-  const placement = placeUnits(config, GRID.columns, GRID.rows);
-  if (!placement.ok) throw Error(placement.error);
-  const allies = createUnits({ units: recruits }, placement.positions, roster)
-    .map((u, i) => ({ ...u, name: memberName(story, members[i]) }));
-  const units = [...allies, ...guests.map(g => ({ ...g, ...placement.positions[g.id] })), ...enemies];
-  const firstMover = enemies.length ? openingSide(units) : "ally";
-  return { ...base, units, firstMover, phase: firstMover };
+  const members = ids.map(id => fieldMember(party.find(m => m.character === id)!, setups));
+  return nameAllies(fieldMembers(base, { members, guests: battle.guests ?? [], stash }), story, party);
 }
 
 export function facing(state: BattleState) {
   const counts = new Map<string, number>();
   for (const unit of state.units) {
-    if (unit.faction !== "enemy") continue;
-    const name = classes.get(unit.rosterRef)!.name;
+    if (unit.faction !== "enemy" || unit.companion) continue;
+    const name = unit.name.replace(/ \d+$/, "");
     counts.set(name, (counts.get(name) ?? 0) + 1);
   }
   return [...counts].map(([name, count]) => name + " x" + count).join(", ");

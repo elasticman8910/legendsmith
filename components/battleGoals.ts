@@ -16,6 +16,6 @@ export function goals(state: BattleState, side: "win" | "lose", hideEnemies = fa
     if (goal.type === "unit_dies") return state.rules.defeat_rule === "fainted" ? `${name} is defeated` : `${name} dies`;
     return side === "win" ? `defeat ${name}` : `${name} is defeated or flees`;
   });
-  if (side === "lose" && state.units.some(u => u.guest)) lines.push("all party members are out");
+  if (side === "lose" && state.units.some(u => u.guest || (state.fixedLevel && u.id === "hero"))) lines.push("all party members are out");
   return lines.join(" or ");
 }

@@ -44,11 +44,11 @@ test("cast names apply only to this story battle, including the player's name", 
   renamed.characters[0].name = "Other";
   const s = prepareStoryBattle(renamed, instruction).initialState;
   expect(s.units.slice(0, 3).map(u => u.name)).toEqual(["You", "Ser Aldric", "Mira"]);
-  expect(goals(s, "lose")).toBe("you are defeated");
+  expect(goals(s, "lose")).toBe("all party members are out");
   expect(s.rules.defeat_rule).toBe("fainted");
   const standalone = prepareBattle("hold-the-pass")!.initialState!;
-  expect(standalone.units.slice(0, 3).map(u => u.name)).toEqual(["Hero", "Knight", "Archer"]);
-  expect(goals(standalone, "lose")).toBe("Hero is defeated");
+  expect(standalone.units.slice(0, 3).map(u => u.name)).toEqual(["Fighter", "Guard", "Scout"]);
+  expect(goals(standalone, "lose")).toBe("");
 });
 
 test.each([
@@ -87,10 +87,10 @@ test("an actual idle defeat records turns and cast fates and can take a conditio
   }
   const result = summarizeBattle(s);
   if (!result.ok) throw new Error(result.error);
-  expect(result.summary.key_events[0].detail).toMatch(/^You were defeated by/);
+  expect(result.summary.key_events.find(e => e.unit_id === "hero")?.detail).toMatch(/^were defeated by/);
   const saved = continueStory(parsed, card, result.summary, now);
   expect(saved.scene_id).toBe("gate");
-  expect(saved.battles[0]).toMatchObject({ outcome: "defeat", turns: 7, fallen: ["char_player", "char_mira"] });
+  expect(saved.battles[0]).toMatchObject({ outcome: "defeat", turns: 5, fallen: ["char_player", "char_aldric", "char_mira"] });
   expect(fitsStory(parsed, saved)).toBe(true);
   expect(history(saved, "char_player")).toEqual([fall]);
 });
@@ -110,7 +110,7 @@ test("a locked person's history gets exactly one entry, and deletion is respecte
 
 test.each(["1.2", "1.3"])("legacy %s record has no falls and retains the default route", async version => {
   const base = continueStory(story, card, { ...victory, unit_fates: {} }, now);
-  const { bag, party, ...old } = base;
+  const { bag, party, setups, ...old } = base;
   const { pins, attempted_pins, ...rest } = old;
   const legacy = { ...(version === "1.2" ? rest : old), schema_version: version,
     battles: [{ scene_id: "hold", outcome: "victory" }] };

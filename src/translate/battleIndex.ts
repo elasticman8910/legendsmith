@@ -33,8 +33,6 @@ const entry = z.union([
     level: battleLevel,
     party: z.strictObject({ max: partySize }),
     tuned: z.strictObject({ min: partySize, max: partySize }).refine(range => range.min <= range.max),
-    story_file: base.shape.file.optional(),
-    story_bag: bagSchema.optional(),
     enemy_ai: z.literal("scored"),
     second_hit: z.literal(true),
     defeat_rule: z.enum(["downed", "fainted"]),
@@ -55,14 +53,9 @@ export function playableBattles() {
   return loadBattleIndex().filter(battle => !battle.retired);
 }
 
-export function loadBattle(id: string, mode?: "standalone" | "story") {
-  const entry = loadBattleIndex().find(item => item.id === id);
-  if (!entry) return null;
-  // Temporary story bridge. Story validation also calls loadBattle without a mode.
-  const battle = mode !== "standalone" && "story_file" in entry && entry.story_file
-    ? { id, title: entry.title, file: entry.story_file, defeat_rule: entry.defeat_rule,
-        party: undefined, bag: entry.story_bag, second_hit: undefined, enemy_ai: undefined }
-    : entry;
+export function loadBattle(id: string) {
+  const battle = loadBattleIndex().find(item => item.id === id);
+  if (!battle) return null;
 
   // Only filenames from the validated index can reach the filesystem.
   const path = join(process.cwd(), "data", "battles", battle.file);
@@ -72,7 +65,7 @@ export function loadBattle(id: string, mode?: "standalone" | "story") {
   if (result.ok && (result.config.schema_version === "1.4") !== (level !== undefined)) {
     throw Error("A 1.4 battle needs a matching scaled index entry.");
   }
-  return { level, party: battle.party, bag: "bag" in battle ? battle.bag : undefined,
+  return { retired: battle.retired, level, party: battle.party, bag: "bag" in battle ? battle.bag : undefined,
     stash: "stash" in battle ? battle.stash : undefined, title: battle.title, second_hit: battle.second_hit,
     enemy_ai: battle.enemy_ai,
     defeat_rule: battle.defeat_rule, result };

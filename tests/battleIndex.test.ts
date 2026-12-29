@@ -2,7 +2,8 @@ import { prepareBattle } from "../src/translate/prepareBattle";
 import { resolveBattle } from "../src/engine/core/resolution";
 import { readdirSync } from "node:fs";
 import { expect, test } from "vitest";
-import { battleIndexSchema, loadBattle, loadBattleIndex } from "../src/translate/battleIndex";
+import { battleIndexSchema, loadBattleIndex } from "../src/translate/battleIndex";
+import { loadBattle } from "./fixtures/legacy";
 import { loadRegistries } from "../src/translate/registries";
 import { createBattleState, endPhase } from "../src/engine/core/battleState";
 import { GRID, placeUnits } from "../src/engine/core/placeUnits";
@@ -24,7 +25,7 @@ function setup(id: string) {
 
 test("unique index entries cover every battle file in picker order", () => {
   const files = readdirSync("data/battles").filter(file => file !== "index.json");
-  expect(index.flatMap(entry => "story_file" in entry && entry.story_file ? [entry.file, entry.story_file] : [entry.file]).sort()).toEqual(files.sort());
+  expect(index.map(entry => entry.file).sort()).toEqual(files.sort());
   expect(new Set(index.map(entry => entry.id)).size).toBe(index.length);
   expect(index.map(entry => entry.title)).toEqual([
     "Bandit Ambush", "Hold the Pass", "Protect the Villager", "Slay the Brute", "The Rearguard", "The Burning Ford", "The Ember Circle", "The Night Riders", "The Proving Ground",

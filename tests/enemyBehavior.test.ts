@@ -1,10 +1,11 @@
 import { expect, test } from "vitest";
-import skirmish from "../data/battles/test_skirmish_legacy.json";
+import { skirmish } from "./fixtures/legacy";
 import { type BattleState, createBattleState, endPhase } from "../src/engine/core/battleState";
 import { nextEnemyAction } from "../src/engine/core/enemy";
 import { distance } from "../src/engine/core/combat";
 import { GRID, placeUnits } from "../src/engine/core/placeUnits";
-import { loadBattle, loadBattleIndex } from "../src/translate/battleIndex";
+import { loadBattleIndex } from "../src/translate/battleIndex";
+import { loadBattle } from "./fixtures/legacy";
 import { validateBattleConfig } from "../src/translate/battleConfig";
 import { loadRegistries } from "../src/translate/registries";
 
