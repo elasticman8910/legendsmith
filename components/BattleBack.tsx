@@ -2,7 +2,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { BattleState } from "../src/engine/core/battleState";
 import type { Motion } from "../src/engine/scene/playback";
-import { loadPad, readMotion, saveMotion, savePad } from "../src/story/storage";
+import { readView, saveView, loadPad, readMotion, saveMotion, savePad } from "../src/story/storage";
 import { Icon } from "./BattleIcon";
 import { useReach } from "./Reach";
 
@@ -14,6 +14,18 @@ export default function BattleBack({ storyHref }: { storyHref?: string }) {
   return <Link href={storyHref ?? "/battle"} replace={!!storyHref}>
     <Icon name="back" />{storyHref ? "Story" : "Battles"}
   </Link>;
+}
+
+export function useBoardView() {
+  const [view, set] = useState<ReturnType<typeof readView>>("top");
+  useEffect(() => set(readView()), []);
+  return {
+    diamonds: view === "diamonds",
+    choose(next: ReturnType<typeof readView>) {
+      set(next);
+      saveView(next);
+    },
+  };
 }
 
 export function useBattleSettings() {
@@ -64,13 +76,14 @@ function keepFocus(event: KeyboardEvent<HTMLDialogElement>) {
 }
 
 type MenuProps = {
+  view?: ReturnType<typeof useBoardView>;
   storyHref?: string;
   outcome?: BattleState["outcome"];
   pause: (paused: boolean) => void;
   settings: ReturnType<typeof useBattleSettings>;
 };
 
-export function BattleMenu({ storyHref, outcome, pause, settings }: MenuProps) {
+export function BattleMenu({ storyHref, outcome, pause, settings, view }: MenuProps) {
   const trigger = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const [question, ask] = useState(false);
@@ -102,6 +115,7 @@ export function BattleMenu({ storyHref, outcome, pause, settings }: MenuProps) {
             <button autoFocus className="primary" onClick={close}>Stay</button>
           </div>
         </> : <>
+          <div className="display-options">
           <div className="menu-setting">
             Motion
             <div className="motion-options" role="group" aria-label="Motion">
@@ -109,6 +123,14 @@ export function BattleMenu({ storyHref, outcome, pause, settings }: MenuProps) {
                 <button key={mode} disabled={settings.reduced} aria-pressed={settings.motion === mode}
                   onClick={() => settings.choose(mode)}>{mode[0].toUpperCase() + mode.slice(1)}</button>)}
             </div>
+          </div>
+          {view && <div className="menu-setting view-choice">
+            View
+            <div className="motion-options" role="group" aria-label="View">
+              <button aria-pressed={!view.diamonds} onClick={() => view.choose("top")}>Top view</button>
+              <button aria-pressed={view.diamonds} onClick={() => view.choose("diamonds")}>Diamonds</button>
+            </div>
+          </div>}
           </div>
           {settings.reduced && <small>Your device’s reduced motion setting controls motion.</small>}
           <Switch label="Direction pad" hint="Arrows under the board move a cursor" {...settings.pad} />

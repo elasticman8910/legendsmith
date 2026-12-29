@@ -1,3 +1,4 @@
+import { subjects, type BoardCamera } from "./camera";
 import { dropSquares } from "../core/riding";
 import { drawLeash } from "./creatureArt";
 import { summonOptions } from "../core/summon";
@@ -20,7 +21,8 @@ import { onBoard, type BattleState, type Tile } from "../core/battleState";
 import { channelMarks } from "../core/channel";
 import { hatch, clock, origin } from "./channelArt";
 import { doubleBadge, doubleTargets, markPush, rearBadge, rearTargets } from "./feedback";
-import { width, height, squareToScreen, tileCentre, tileSize } from "./projection";
+import { annotation, figures, paintBoard } from "./diamondArt";
+import { ground, type Diamond, width, height, squareToScreen, tileCentre, tileSize } from "./projection";
 import { MotionBoard } from "./motion";
 import { motionScale, type Motion } from "./playback";
 
@@ -73,6 +75,19 @@ function shot(ctx: Context, from: Tile, to: Tile, color: string, dashed = false)
 }
 
 class BattleScene extends Phaser.Scene {
+  controller?: BoardCamera;
+  cursor?: Tile;
+  private route: Tile[] | null = null;
+  get diamond(): Diamond | undefined { return this.controller?.view; }
+
+  refreshView(cursor = this.cursor) {
+    if (cursor && (cursor.row !== this.cursor?.row || cursor.column !== this.cursor?.column)) {
+      this.controller?.follow([cursor]);
+    }
+    this.cursor = cursor;
+    this.renderBoard();
+  }
+  private overlay?: Phaser.GameObjects.Container;
   private board?: Phaser.Textures.CanvasTexture;
   private notches?: Phaser.GameObjects.Graphics;
   private pulse?: Phaser.GameObjects.Graphics;
@@ -91,15 +106,18 @@ class BattleScene extends Phaser.Scene {
     this.add.image(0, 0, this.board).setOrigin(0);
     this.pulse = this.add.graphics();
     this.notches = this.add.graphics();
+    this.overlay = this.add.container(0, 0, [this.pulse, this.notches]);
     this.syncState(this.state, this.focus);
   }
 
   update(time: number) {
+    const moving = this.controller?.tick();
     if (this.motion?.playing) {
       this.motion.view.tick(time);
       this.renderBoard();
       return;
     }
+    if (moving) this.renderBoard();
     if (!this.pulse || !this.state?.selectedUnitId) return;
     this.pulse.setAlpha(!this.motion?.scale ? 1 : .84 + .16 * Math.sin(time / 250));
   }
@@ -107,6 +125,14 @@ class BattleScene extends Phaser.Scene {
   syncState(state: BattleState | null, focus: UnitFocus, route: Tile[] | null = null, danger = this.danger, dragged: Tile[] | null = null) {
     if (this.board && state) {
       const scale = motionScale(this.mode, this.reducedMotion.matches);
+      if (this.controller) {
+        this.controller.scale = scale;
+        if (this.state) {
+          const targets = subjects(this.state, state, focus?.id !== this.focus?.id ? focus?.id : null);
+          if (focus?.kind === "area" && focus.centre && focus !== this.focus) targets.push(focus.centre);
+          this.controller.follow(targets);
+        }
+      }
       if (!this.motion) {
         this.motion = new MotionBoard(this, state, scale, () => this.renderBoard());
         this.ready?.(this.motion);
@@ -119,10 +145,22 @@ class BattleScene extends Phaser.Scene {
     this.danger = danger;
     this.state = state;
     this.focus = focus;
-    this.renderBoard(route);
+    this.route = route;
+    this.renderBoard();
   }
 
-  private renderBoard(route: Tile[] | null = null) {
+  private renderBoard(route = this.route) {
+    if (!this.board || !this.pulse || !this.notches || !this.motion) return;
+    const matrix = this.diamond && ground(this.diamond);
+    this.overlay?.setPosition(matrix?.e ?? 0, matrix?.f ?? 0).setScale(1, matrix ? .5 : 1);
+    for (const graphic of [this.pulse, this.notches]) {
+      graphic.setRotation(matrix?.angle ?? 0).setScale(matrix?.scale ?? 1);
+    }
+    paintBoard(this.board.getContext(), this.diamond, () => this.drawBoard(route));
+    this.board.refresh();
+  }
+
+  private drawBoard(route: Tile[] | null) {
     if (!this.board || !this.pulse || !this.notches || !this.motion) return;
     const state = this.motion.playing ? this.motion.view.state : this.state;
     const focus = this.motion.playing ? null : this.focus;
@@ -133,6 +171,14 @@ class BattleScene extends Phaser.Scene {
     grass(ctx);
     if (!state) return;
 
+    if (this.cursor && this.diamond) {
+      const { x,y } = squareToScreen(this.cursor);
+      this.pulse.lineStyle(9, 0xffffff);
+      for (const i of [1, -1]) for (const j of [1, -1]) {
+        const a = x + (i === 1 ? 6 : 114), b = y + (j === 1 ? 6 : 114);
+        this.pulse.beginPath().moveTo(a + i*34, b).lineTo(a,b).lineTo(a,b + j*34).strokePath();
+      }
+    }
     const selected = state.units.find(unit => unit.id === state.selectedUnitId);
     const skill = focus?.kind === "skill" || focus?.kind === "item";
     const spell = focus?.kind === "area" && selected?.skills.find(s => s.id === focus.actionId);
@@ -212,7 +258,7 @@ class BattleScene extends Phaser.Scene {
       frostedFloor(ctx, owner.illusion, occupied);
       if (occupied) occupiedIce.push(owner.illusion);
     }
-    for (const rock of state.rubble ?? []) atTile(ctx, rock, () => rubbleArt(ctx, rock.stacks));
+    for (const rock of state.rubble ?? []) atTile(ctx, rock, () => rubbleArt(ctx, rock));
     if (selected && (focus?.kind === "attack" || focus?.kind === "skill")) {
       for (const rock of rubbleTargets(state, selected, action)) {
         atTile(ctx, rock, () => markTarget(ctx, false, skill));
@@ -225,15 +271,15 @@ class BattleScene extends Phaser.Scene {
         }
       }
     }
-    this.motion.view.draw(ctx, this.notches, state, inspection, forming, marks.map(m => m.centre),
-      directing ? focus.facing : undefined);
+    figures(ctx, () => this.motion!.view.draw(ctx, this.notches!, state, inspection, forming, marks.map(m => m.centre),
+      directing ? focus.facing : undefined));
     for (const square of occupiedIce) cornerSnowflake(ctx, square);
     for (const mark of marks) {
       const occupied = state.units.some(u => onBoard(u) && u.column === mark.centre.column && u.row === mark.centre.row);
-      atTile(ctx, mark.centre, () => clock(ctx, mark, occupied));
+      atTile(ctx, mark.centre, () => annotation(ctx, mark.centre, () => clock(ctx, mark, occupied)));
     }
     if (selected) {
-      const hasBadge = directing || selected.recovery || selected.stealth?.bonus;
+      const hasBadge = !this.diamond && (directing || selected.recovery || selected.stealth?.bonus);
       atTile(ctx, selected, () => {
         ctx.shadowColor = "#e6b85c";
         ctx.shadowBlur = 26;
@@ -244,18 +290,23 @@ class BattleScene extends Phaser.Scene {
       });
       const { x, y } = squareToScreen(selected);
       this.pulse.lineStyle(8, 0xf4d48d);
-      if (hasBadge) {
+      if (this.diamond) {
+        // Keep the gold rim below the standing token.
+        atTile(ctx, selected, () => {
+          ctx.lineWidth = 7;
+          ctx.strokeStyle = "#ffda79";
+          ctx.strokeRect(5, 5, 110, 110);
+        });
+      } else if (hasBadge) {
         this.pulse.beginPath().moveTo(x + 65, y + 5).lineTo(x + 5, y + 5).lineTo(x + 5, y + 115)
           .lineTo(x + 115, y + 115).lineTo(x + 115, y + 55).strokePath();
       } else this.pulse.strokeRoundedRect(x + 5, y + 5, 110, 110, 7);
       if (route && route.length > 1) {
         drawRoute(ctx, this.notches, state, selected, route);
-        this.board.refresh();
         return;
       }
       if (directing) {
         shieldArrows(ctx, selected, focus.facing);
-        this.board.refresh();
         return;
       }
       if (forming) {
@@ -263,7 +314,6 @@ class BattleScene extends Phaser.Scene {
         this.pulse.lineStyle(6, 0xffeb94).strokeCircle(
           tileCentre(selected).x, tileCentre(selected).y, 51
         );
-        this.board.refresh();
         return;
       }
       if (focus?.kind === "drop") {
@@ -277,7 +327,6 @@ class BattleScene extends Phaser.Scene {
       }
       if (spell && focus?.kind === "area") {
         drawAreaTargets(ctx, this.pulse, state, selected, spell, focus);
-        this.board.refresh();
         return;
       }
       if (focus?.kind === "skill" && action?.effect.type === "summon") {
@@ -285,7 +334,6 @@ class BattleScene extends Phaser.Scene {
         tintTiles(ctx, tiles, "rgba(255,206,118,.35)");
         for (const tile of tiles) atTile(ctx, tile, () => markTarget(ctx, true, true));
         if (focus.square) crosshair(this.pulse, focus.square);
-        this.board.refresh();
         return;
       }
       if (focus?.kind === "skill" && action?.effect.type === "dispel") {
@@ -293,7 +341,6 @@ class BattleScene extends Phaser.Scene {
           atTile(ctx, square, () => markTarget(ctx, !target || target.faction === selected.faction, true));
         }
         if (focus.square) crosshair(this.pulse, focus.square);
-        this.board.refresh();
         return;
       }
       if (!mend) for (const { target } of farther) {
@@ -331,13 +378,12 @@ class BattleScene extends Phaser.Scene {
       }
       if (!skill && focus?.kind !== "skills" && focus?.kind !== "items") {
         const hits = options.filter(o => o.aimed.faction !== selected.faction || focus?.kind === "attack");
-        for (const unit of rearTargets(selected, hits)) atTile(ctx, unit, () => rearBadge(ctx, unit));
+        for (const unit of rearTargets(selected, hits)) atTile(ctx, unit, () => annotation(ctx, unit, () => rearBadge(ctx, unit)));
         for (const unit of doubleTargets(state, selected, hits.map(o => o.hit))) {
-          atTile(ctx, unit, () => doubleBadge(ctx, unit));
+          atTile(ctx, unit, () => annotation(ctx, unit, () => doubleBadge(ctx, unit)));
         }
       }
     }
-    this.board.refresh();
   }
 }
 

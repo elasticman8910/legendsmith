@@ -1,3 +1,4 @@
+import { annotation } from "./diamondArt";
 import { frontTiles, heldTiles, faceToward, type Facing } from "../core/facing";
 import { tilesWithin } from "../core/area";
 import type Phaser from "phaser";
@@ -39,7 +40,7 @@ export function drawRoute(ctx: Context, layer: Phaser.GameObjects.Graphics, stat
       }
     });
   }
-  for (const [enemy, amount] of crossingGains(state, unit, route)) if (amount) atTile(ctx, enemy, () => {
+  for (const [enemy, amount] of crossingGains(state, unit, route)) if (amount) atTile(ctx, enemy, () => annotation(ctx, enemy, () => {
     ctx.fillStyle = "#0b3049";
     const top = enemy.row ? -14 : 0;
     ctx.fillRect(2, top, 62, 44);
@@ -47,7 +48,7 @@ export function drawRoute(ctx: Context, layer: Phaser.GameObjects.Graphics, stat
     ctx.font = "bold 46px system-ui";
     ctx.textAlign = "center";
     ctx.fillText("+" + amount, 33, top + 37, 59);
-  });
+  }));
   const facing = faceToward(route.at(-2)!, destination);
   drawNotch(layer, { facing, downed: false }, destination, false);
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { isInBattle, type BattleState, type Tile } from "../src/engine/core/battleState";
 import { GRID } from "../src/engine/core/placeUnits";
-import { squareBounds } from "../src/engine/scene/projection";
+import { boardDirection, squareBounds } from "../src/engine/scene/projection";
 
 const directions = ["Left", "Up", "Down", "Right"] as const;
 type Direction = typeof directions[number];
@@ -37,18 +37,20 @@ export function Cursor({ tile }: { tile: Tile }) {
 }
 
 type PadProps = {
+  turn?: number;
+  diamonds?: boolean;
   cursor: Tile;
   point: (tile: Tile) => void;
   select: (time: number) => void;
   paused: boolean;
 };
 
-export function DirectionPad({ cursor, point, select, paused }: PadProps) {
+export function DirectionPad({ turn = 0, diamonds, cursor, point, select, paused }: PadProps) {
   const button = useRef<HTMLButtonElement>(null);
   const pressedAt = useRef<number | null>(null);
   const timer = useRef<number | undefined>(undefined);
   // Repeat always steps from the latest square, including after a board tap.
-  const move = (direction: Direction) => point(step(cursor, direction));
+  const move = (direction: Direction) => point(step(cursor, diamonds ? boardDirection(direction, turn) : direction));
   const repeat = useRef(move);
   useEffect(() => { repeat.current = move; });
   function stop() {
@@ -116,6 +118,6 @@ export function DirectionPad({ cursor, point, select, paused }: PadProps) {
         select(event.detail && pressedAt.current !== null ? pressedAt.current : event.timeStamp);
         pressedAt.current = null;
       }}
-      aria-description={`Column ${cursor.column + 1}, row ${cursor.row + 1}`}>Select</button>
+      aria-description={`Column ${cursor.column + 1}, row ${cursor.row + 1}`}>{diamonds ? <span>Select</span> : "Select"}</button>
   </div>;
 }

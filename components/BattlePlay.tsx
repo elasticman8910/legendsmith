@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { ActionSheet, SkillPanel, DispelPanel, DownPanel, GameOver, keyDeath } from "./BattleSkills";
 import { BattleActions, remainingActions } from "./BattleActions";
 import { previewDispel, previewItem, previewSkill } from "../src/engine/core/skills";
-import { BattleMenu, useBattleSettings } from "./BattleBack";
+import { BattleMenu, useBoardView, useBattleSettings } from "./BattleBack";
 import { Cursor, DirectionPad, useCursor } from "./DirectionPad";
 import { Badge, Icon } from "./BattleIcon";
 import { goals } from "./battleGoals";
@@ -54,10 +54,12 @@ type Props = {
 
 export default function BattlePlay({ title, initialState, messages, storyHref, resultActions, retry }: Props) {
   const settings = useBattleSettings();
+  const view = useBoardView();
+  const [turn, setTurn] = useState(0);
   const previousTap = useRef<TargetTap | null>(null);
   const beforeApproach = useRef<BattleState | null>(null);
   const [state, setState] = useState(initialState);
-  const { cursor, point } = useCursor(state, settings.pad.enabled);
+  const { cursor, point } = useCursor(state, settings.pad.enabled && !(view.diamonds && state?.outcome));
   const [paused, setPaused] = useState(false);
   const [playback, ready] = useState<PlaybackControl | null>(null);
   useEnemyTurn(state, paused, setState, playback);
@@ -112,6 +114,15 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   const gameOver = !!storyHref && state?.outcome === "defeat" && state.rules.defeat_rule === "downed"
     && state.units.some(u => u.id === "hero" && u.faction === "ally");
   const easyLoss = storyHref && state?.outcome === "defeat" && state.rules.defeat_rule === "easy";
+  const resultButtons = result && !gameOver && !easyLoss && (
+    <div className="actions">
+      {resultActions ? result.ok && resultActions(result.summary, retry) : (
+        <button onClick={retry}>
+          <Icon name="restart" />{state?.outcome === "defeat" ? "Try again" : "Restart battle"}
+        </button>
+      )}
+    </div>
+  );
   const options = state && selected ? attackOptions(state, selected.id) : [];
   const canAttack = !!options.length || !!(state && selected && rubbleTargets(state, selected).length);
   const rune = focus?.kind === "shield" ? focus.rune : undefined;
@@ -228,16 +239,19 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   }
 
   return (
-    <main className="battle" onClickCapture={event => {
-      if ((event.target as Element).closest(".direction-pad")) return;
+    <main className={view.diamonds ? "battle diamonds" : "battle"} onClickCapture={event => {
+      if ((event.target as Element).closest(".direction-pad, .board-controls")) return;
       if ((event.target as Element).closest("button")) playback?.skip();
     }} onClick={event => {
-      if ((event.target as Element).closest(".direction-pad")) return;
+      if ((event.target as Element).closest(".direction-pad, .board-controls")) return;
       if ((event.target as Element).closest("button")) previousTap.current = null;
       if (!aiming && !sheet && !(event.target as Element).closest(".grid, button")) setFocus(null);
     }}>
       <header>
-        <BattleMenu settings={settings} storyHref={storyHref} outcome={state?.outcome} pause={setPaused} />
+        <BattleMenu view={{ ...view, choose(next) {
+          if ((next === "diamonds") !== view.diamonds) setTurn(0);
+          view.choose(next);
+        } }} settings={settings} storyHref={storyHref} outcome={state?.outcome} pause={setPaused} />
         <h1>{title}</h1>
         {state && <ReachButton {...settings.reach} />}
         {state && (
@@ -250,10 +264,11 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
       </header>
       <div className="battle-stage">
         <div className="grid-frame">
-          <BattleGrid reach={showReach(settings.reach.enabled, state, aiming && !direction)} state={state} focus={focus} ready={ready}
+          <BattleGrid diamonds={view.diamonds} cursor={cursor} onTurn={delta => setTurn(t => t + delta)}
+            reach={showReach(settings.reach.enabled, state, aiming && !direction)} state={state} focus={focus} ready={ready}
             motion={settings.motion} skipPress={skipPress} onTile={onTile}
             onDrag={warning || paused || finished || aiming || sheet || focus?.kind === "wait" ? undefined : onDrag} />
-          {cursor && <Cursor tile={cursor} />}
+          {cursor && !view.diamonds && <Cursor tile={cursor} />}
           {gameOver && <GameOver unit={dead} storyHref={storyHref} retry={retry} />}
           {finished && (
             <section className="turn-prompt" aria-label="End of turn">
@@ -269,12 +284,12 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
             </section>
           )}
         </div>
-        {cursor && <DirectionPad cursor={cursor} point={point} paused={paused}
+        {cursor && <DirectionPad turn={turn} diamonds={view.diamonds} cursor={cursor} point={point} paused={paused}
           select={time => {
             if (!skipPress(cursor, time)) onTile(cursor.column, cursor.row, time);
           }} />}
         {state && (
-          <section className="turn-panel">
+          <section className={view.diamonds && result ? "turn-panel battle-result" : "turn-panel"}>
             {easyLoss && result?.ok && resultActions ? (
               <section className="panel story-loss" aria-live="polite">
                 <strong>Defeat</strong>
@@ -354,6 +369,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                 {mark && !aiming && shown && <ChannelInfo mark={mark} state={state} />}
               </>
             )}
+            {view.diamonds && resultButtons}
           </section>
         )}
         {focus?.kind === "wait" && selected && state && (
@@ -379,15 +395,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
               <div><Icon name="loss" />Lose: {goals(state, "lose") || "all allies are out"}</div>
             </section>
           )}
-          {result && !gameOver && !easyLoss && (
-            <div className="actions">
-              {resultActions ? result.ok && resultActions(result.summary, retry) : (
-                <button onClick={retry}>
-                  <Icon name="restart" />{state.outcome === "defeat" ? "Try again" : "Restart battle"}
-                </button>
-              )}
-            </div>
-          )}
+          {!view.diamonds && resultButtons}
           {result && <BattleSummary state={state} result={result} />}
         </section>
       )}

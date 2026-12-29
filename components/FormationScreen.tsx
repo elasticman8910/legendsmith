@@ -7,7 +7,7 @@ import { formationTap, openFormation, retryBattle, startBattle, type Formation }
 import type { BattleState } from "../src/engine/core/battleState";
 import type { ScreenBattle } from "./screenBattle";
 import BattlePlay from "./BattlePlay";
-import BattleBack from "./BattleBack";
+import BattleBack, { useBoardView } from "./BattleBack";
 import { Icon } from "./BattleIcon";
 import { goals } from "./battleGoals";
 import { UnitDetails } from "./UnitDetails";
@@ -37,6 +37,7 @@ export function Instructions({ formation }: { formation: Formation }) {
 }
 
 export default function FormationScreen(props: Props) {
+  const { diamonds } = useBoardView();
   const { title, initialState, deployment, storyHref } = props;
   const [formation, setFormation] = useState(() => initialState && openFormation(initialState, deployment));
   const [playing, setPlaying] = useState<BattleState | null>(null);
@@ -89,7 +90,7 @@ export default function FormationScreen(props: Props) {
   }
   const { board, inspected, zone } = formation;
   const text = props.goalText ?? { win: goals(board, "win"), lose: goals(board, "lose") };
-  return <main className="battle formation">
+  return <main className={diamonds ? "battle formation diamonds" : "battle formation"}>
     <header>
       <BattleBack storyHref={storyHref} />
       <h1>{title}</h1>
@@ -97,7 +98,7 @@ export default function FormationScreen(props: Props) {
     </header>
     <div className="battle-stage">
       <div className="grid-frame">
-        <BattleGrid state={board} focus={{ kind: "formation", id: inspected, zone }}
+        <BattleGrid diamonds={diamonds} state={board} focus={{ kind: "formation", id: inspected, zone }}
           onTile={(column, row) => {
             if (!pending) setFormation(formationTap(formation, { column, row }));
           }} />

@@ -1,6 +1,7 @@
+import { groundView } from "./diamondArt";
 import type { Color } from "../../translate/presentation";
 import type { BattleUnit, Tile } from "../core/battleState";
-import { anchor, squareToScreen, tileCentre, tileSize, type Point } from "./projection";
+import { anchor, project, squareToScreen, tileCentre, tileSize, type Point } from "./projection";
 
 export const colors: Record<Color, string> = {
   fire: "#ff8936", heal: "#7df5a2", steel: "#d7ebff",
@@ -10,7 +11,7 @@ export const colors: Record<Color, string> = {
 type Context = CanvasRenderingContext2D;
 type Paint = (ctx: Context, t: number) => void;
 type Animate = (ms: number, frame: (t: number) => void) => Promise<void>;
-type Layer = { paint: Paint; t: number; under: boolean };
+type Layer = { owner?: string; paint: Paint; t: number; under: boolean };
 
 function ring(ctx: Context, centre: Point, radius: number, color: string) {
   ctx.strokeStyle = ctx.shadowColor = color;
@@ -28,9 +29,9 @@ export class EffectKit {
   constructor(private animate: Animate, private offset: (x: number, y: number) => void,
     private slide: (unit: BattleUnit, end: Tile) => Promise<void>) {}
 
-  draw(ctx: Context, under: boolean) {
+  draw(ctx: Context, under: boolean, owner?: string | null) {
     for (const layer of this.layers) {
-      if (layer.under !== under) continue;
+      if (layer.under !== under || (owner !== undefined && layer.owner !== (owner ?? undefined))) continue;
       ctx.save();
       layer.paint(ctx, layer.t);
       ctx.restore();
@@ -43,9 +44,9 @@ export class EffectKit {
     this.offset(0, 0);
   }
 
-  private async paint(ms: number, paint: Paint, under = false, middle?: () => void) {
+  private async paint(ms: number, paint: Paint, under = false, middle?: () => void, owner?: string) {
     if (this.cancelled) return;
-    const layer = { paint, t: 0, under };
+    const layer = { paint, t: 0, under, owner };
     this.layers.add(layer);
     await this.animate(ms, t => {
       if (layer.t < .5 && t >= .5) middle?.();
@@ -56,10 +57,25 @@ export class EffectKit {
 
   projectile(from: BattleUnit, target: Tile | BattleUnit, style: "arrow" | "bolt" | "orb",
     color: Color, duration = 150) {
-    const a = anchor(from, "centre");
-    const b = "id" in target ? anchor(target, "centre") : tileCentre(target);
-    const dx = b.x - a.x, dy = b.y - a.y;
+    const origin = { column: from.column, row: from.row };
+    const end = { column: target.column, row: target.row };
     return this.paint(duration, (ctx, t) => {
+      const view = groundView(ctx);
+      const a = view ? project(origin, view) : anchor(origin, "centre");
+      const b = view ? project(end, view) : "id" in target ? anchor(end, "centre") : tileCentre(end);
+      if (view) {
+        // Launch from the upright token. A ground-targeted spell descends.
+        ctx.resetTransform();
+        a.y -= view.span * .26;
+        if ("id" in target) b.y -= view.span * .26;
+        const scale = view.span / 190;
+        ctx.scale(scale, scale);
+        a.x /= scale;
+        a.y /= scale;
+        b.x /= scale;
+        b.y /= scale;
+      }
+      const dx = b.x - a.x, dy = b.y - a.y;
       ctx.shadowColor = ctx.fillStyle = ctx.strokeStyle = colors[color];
       ctx.shadowBlur = style === "arrow" ? 6 : 22;
       if (style === "orb") {
@@ -85,7 +101,7 @@ export class EffectKit {
         ctx.lineWidth = 6;
         ctx.stroke(new Path2D("M-66 0H0L-19 -12M0 0L-19 12"));
       }
-    });
+    }, false, undefined, from.id);
   }
 
   async burst(tiles: Tile[], color: Color) {
@@ -108,11 +124,11 @@ export class EffectKit {
   pulse(unit: BattleUnit, color: Color, small = false) {
     return this.paint(small ? 200 : 320, (ctx, t) => {
       ctx.globalAlpha = 1 - t * t;
-      ring(ctx, anchor(unit, "feet"), (24 + 80 * t) * (small ? .62 : 1), colors[color]);
+      ring(ctx, groundView(ctx) ? tileCentre(unit) : anchor(unit, "feet"), (24 + 80 * t) * (small ? .62 : 1), colors[color]);
     }, true);
   }
 
-  arc(tiles: Tile[], color: Color, hit: () => void) {
+  arc(tiles: Tile[], color: Color, hit: () => void, owner?: string) {
     if (!tiles.length) {
       hit();
       return Promise.resolve();
@@ -131,7 +147,7 @@ export class EffectKit {
         ctx.lineTo(a.x + dx * k + dy * bend, a.y + dy * k - dx * bend);
       }
       ctx.stroke();
-    }, false, hit);
+    }, false, hit, owner);
   }
 
   shove(unit: BattleUnit, end: Tile) {

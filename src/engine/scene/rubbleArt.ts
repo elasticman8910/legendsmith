@@ -1,3 +1,5 @@
+import { annotation } from "./diamondArt";
+import type { Tile } from "../core/battleState";
 type Context = CanvasRenderingContext2D;
 
 // A faceted boulder, shared with the smaller ochre Earth glyph.
@@ -15,8 +17,12 @@ export function boulder(ctx: Context, earth = false) {
   ctx.fill(new Path2D("M15 80L48 82L62 59L78 31L70 73L101 64L97 86L70 99L34 94Z"));
 }
 
-export function rubbleArt(ctx: Context, stacks: number) {
+export function rubbleArt(ctx: Context, rock: Tile & { stacks: number }) {
   boulder(ctx);
+  annotation(ctx, rock, () => count(ctx, rock.stacks));
+}
+
+function count(ctx: Context, stacks: number) {
   ctx.beginPath();
   ctx.arc(89, 31, 27, 0, 2 * Math.PI);
   ctx.fillStyle = "#191c29";

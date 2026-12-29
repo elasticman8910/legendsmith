@@ -15,6 +15,16 @@ Use the values in the mockup's :root block as named CSS variables: background, p
 7. Goals.
 8. Restart.
 
+## Board views
+
+The Battle menu shows View above Motion. Top view keeps the flat board and horizontal pad. Diamonds uses the same frame and controls in formation and battle. Store only the view under `legendsmith:view` (`top` by default, or `diamonds`). Each battle starts unturned at Close, centred on the party. Switching views during play leaves the battle in progress.
+
+- Without rotation, up runs to the upper right and right to the lower right. All ground marks use the same two-to-one diamonds. Tap the ground square, including when a figure overlaps it. Double taps keep their usual timing.
+- Every plate lies below every token. The gold arrow points along the facing direction. The gold selection rim and white cursor corners lie on the ground. Tokens, labels, clocks and damage numbers stay upright. Draw figures back to front by standing square, with their own attacks. Fade a covering figure to 40% over a selection, inspection or cursor. These are the current letter tokens. Sprites are outside this release.
+- Slide with one finger. Start on the selected movable unit to draw its route instead. Pinch between Whole and twice Close. At 320 pixels wide a Close square spans about 60 pixels. Whole fits all 100 squares. The gold icon switches between these stops.
+- The two curved arrows turn the view a quarter turn. All three camera buttons are 44 pixels square. Motion Off and reduced motion skip the turn animation. The camera follows selections, the cursor and actions outside the frame after fingers lift.
+- With the pad on, shorten the frame and put the diagonal arrows beside the unit panel. Up, Right, Down and Left on the keyboard follow the upper-right, lower-right, lower-left and upper-left arrows respectively, including after rotation. Select, Enter and Space act on the cursor square. Long details and the event log scroll inside their panels.
+
 ## Battle menu and direction pad
 
 Use tabs A, B and C of `docs/ui/reference/battle-menu-mockup.html`. Omit the preview strip and explanatory notes.
@@ -22,7 +32,7 @@ Use tabs A, B and C of `docs/ui/reference/battle-menu-mockup.html`. Omit the pre
 - A. Prepare and formation keep their back links. During play and after a result, the left header button shows a menu icon and Menu. Reach stays on the right.
 - B. Menu pauses play and traps focus in a modal sheet. Resume, Escape or a tap on the backdrop closes it and restores focus to Menu. Motion offers Normal, Fast and Off. A device request for reduced motion selects Off and disables the choices without overwriting the saved preference. Enemy reach and the header Reach button share one setting.
 - Leave battle returns to Battles in standalone play. In an unfinished story battle it asks for confirmation inside the sheet. Stay resumes the fight. Leave returns to Battle ahead. Once the battle has ended there is no warning. The result actions stay available as usual.
-- C. Direction pad defaults off. Store `on` or `off` under `legendsmith:pad` across battles. When on, place Left, Up, Down, Right and Select between the stationary board and the unit panel. Hide the row and cursor together when off.
+- C. Direction pad defaults off. Store `on` or `off` under `legendsmith:pad` across battles. In Top view with the pad on, place Left, Up, Down, Right and Select between the stationary board and the unit panel. Hide the row and cursor together when off.
 - Draw white corner brackets using the projected square bounds. Start on the selected unit or first unfinished standing ally. Each arrow moves one square up to the board edge. Holding repeats after 350 ms. A board tap also places the cursor there.
 - Keyboard arrows move the cursor. Enter and Space select its square, with normal keyboard activation for other focused controls. Select uses the same timing, pairing, preview and playback-skip rules as tapping the board. The pad cannot draw a dragged route.
 
