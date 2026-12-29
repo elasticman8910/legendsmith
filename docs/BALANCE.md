@@ -483,13 +483,23 @@ Not yet built: levels, XP, training points and growth, promotion classes, Backst
 
 Related files: `docs/ui/reference/battle-classes-mockup.html` and `docs/ui/reference/battle-facing-mockup.html` (both approved).
 
-Seven battles retain their original stat lines. The Rearguard, The Burning Ford and The Night Riders have retired from the Battles list.
+### Scaled practice battles
 
-### Slay the Brute
+All five start at size 4 and are tuned for sizes 3–6. At size 4 the initial party is Fighter, Guard, Scout and Mage. Further slots are Acolyte, Monk, Attack Scout and Speed Mage. Leave some party slots empty to face the same opposition with fewer units. Offset levels stop at 1 and 40. Archers use a bow and follow the Scout to Ranger path.
 
-Bring up to four level 10 units. The default party is Fighter, Guard, Scout and Mage. The stash matches The Proving Ground with two Smelling Salts and four Healing Tonics. The Brute is a level 13 Juggernaut with its first stat step. Two Bandit Slayers, a Bandit Archmage and a Bandit Priest are level 10. Each bandit flees below 25% HP. The Brute stays and downing him wins immediately. Losing requires the whole party to fall.
+| Battle | Default level | Enemies at sizes 1 through 8 | Goal | Recorded win at size 4 |
+| --- | ---: | --- | --- | --- |
+| Bandit Ambush | 5 | 2, 3, 3, 4, 5, 6, 6, 6 | Defeat the hidden leader (+2), who flees below 20% HP | Seed 1, turn 3 |
+| Hold the Pass | 5 | 2, 3, 4, 5, 6, 7, 8, 8 | Survive 8 turns | Seed 10, turn 8 |
+| Protect the Villager | 5 | 2, 2, 3, 4, 5, 6, 6, 6 | Defeat all and keep the guest standing | Seed 7, turn 7 |
+| The Ember Circle | 10 | 2, 3, 4, 5, 6, 7, 7, 7 | Defeat all, including the Sorcerer (+1) | Seed 2, turn 12 |
+| Slay the Brute | 10 | 2, 2, 4, 5, 6, 7, 7, 7 | Defeat the Brute (+3) | Seed 6, turn 8 |
 
-An idle default party takes its first damage on turn 2 and loses on turn 4 at seeds 1, 2, 3 and 22. At seed 6 the default four on pure paths win on turn 8 after two bandits flee.
+The first three use Fainted and four Healing Tonics. Their recorded wins equip the Fighter and Scout with bows. The other two use Downed, two Smelling Salts and four Healing Tonics and the recorded parties start on pure paths. At default settings the Brute is a level 13 Juggernaut alongside two level 10 Raiders, a Hexer and a Healer. Every bandit flees below 25% HP. The Brute stays. Downing him wins at once.
+
+The controllable Villager starts with 45 HP, Attack and Magic 10, Defense, Resistance and Speed 5, Move 3, physical range 1 and Field Dressing. Ordinary growth applies without focus. Guests do not count toward the party limit or prevent a party wipe.
+
+Four story encounters keep their old stat lines and items for now. The Rearguard, The Burning Ford and The Night Riders remain retired.
 
 ## Decisions made while building (19 to 20 December)
 

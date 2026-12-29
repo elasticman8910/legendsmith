@@ -70,7 +70,7 @@ function checkOutcome(state: BattleState): Outcome | null {
   }
 
   const active = state.units.filter(u => !u.creature && !u.companion && isInBattle(u));
-  if (state.objectives.lose.some(met) || !active.some(unit => unit.faction === "ally")) {
+  if (state.objectives.lose.some(met) || !active.some(unit => unit.faction === "ally" && !unit.guest)) {
     return "defeat";
   }
   if (state.objectives.win.some(met) || !active.some(unit => unit.faction === "enemy")) {

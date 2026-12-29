@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import ambush from "../data/battles/test_skirmish.json";
+import ambush from "../data/battles/test_skirmish_legacy.json";
 import { createBattleState, endPhase, selectUnit, type BattleState } from "../src/engine/core/battleState";
 import { beginChannel } from "../src/engine/core/channel";
 import { hitResult, previewAttack, skillImpact } from "../src/engine/core/combat";

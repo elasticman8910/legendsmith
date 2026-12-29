@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import skirmish from "../data/battles/test_skirmish.json";
+import skirmish from "../data/battles/test_skirmish_legacy.json";
 import { screenBattle } from "../components/screenBattle";
 import { revealAmbush } from "../app/battle/reveal";
 import { validateBattleConfig } from "../src/translate/battleConfig";

@@ -1,20 +1,25 @@
 {
-  "schema_version": "1.2",
-  "narrative_context": "The Hero and a knight defend a desperate villager from bandits and a brute.",
-  "environment": { "tags": [] },
+  "schema_version": "1.4",
+  "narrative_context": "Defeat the bandits and keep the Villager standing.",
+  "environment": {"tags": []},
   "mechanics": [],
   "units": [
-    {"id": "hero", "roster_ref": "unit_hero_swordsman", "faction": "ally", "disposition": "calm"},
-    {"id": "knight", "roster_ref": "unit_knight", "faction": "ally", "disposition": "calm"},
-    {"id": "villager", "roster_ref": "unit_villager", "faction": "ally", "disposition": "desperate"},
-    {"id": "grunt_1", "roster_ref": "unit_bandit_grunt", "faction": "enemy", "disposition": "enraged", "stat_mods": {"attack": 1.4}},
-    {"id": "grunt_2", "roster_ref": "unit_bandit_grunt", "faction": "enemy", "disposition": "enraged", "stat_mods": {"attack": 1.4}},
-    {"id": "grunt_3", "roster_ref": "unit_bandit_grunt", "faction": "enemy", "disposition": "enraged", "stat_mods": {"attack": 1.4}},
-    {"id": "brute", "roster_ref": "unit_brute", "faction": "enemy", "disposition": "enraged", "behavior": "hunt_target"}
+    {"id": "fighter", "roster_ref": "unit_fighter", "faction": "ally"},
+    {"id": "guard", "roster_ref": "unit_guard", "faction": "ally"},
+    {"id": "scout", "roster_ref": "unit_scout", "faction": "ally"},
+    {"id": "mage", "roster_ref": "unit_class_mage", "faction": "ally"},
+    {"id": "acolyte", "roster_ref": "unit_acolyte", "faction": "ally"},
+    {"id": "monk", "roster_ref": "unit_monk", "faction": "ally"},
+    {"id": "unit_scout_attack", "roster_ref": "unit_scout_attack", "faction": "ally"},
+    {"id": "unit_mage_speed", "roster_ref": "unit_mage_speed", "faction": "ally"},
+    {"id": "villager", "roster_ref": "unit_guest_villager", "faction": "ally", "guest": true},
+    {"id": "bandit_brute", "roster_ref": "unit_monk", "faction": "enemy", "name": "Bandit Brute", "level_offset": 1, "joins_at": 1},
+    {"id": "bandit_raider_1", "roster_ref": "unit_fighter", "faction": "enemy", "name": "Bandit Raider", "level_offset": -1, "joins_at": 1},
+    {"id": "bandit_cutthroat", "roster_ref": "unit_scout", "faction": "enemy", "name": "Bandit Cutthroat", "level_offset": -2, "joins_at": 3},
+    {"id": "bandit_raider_2", "roster_ref": "unit_fighter", "faction": "enemy", "name": "Bandit Raider", "level_offset": -1, "joins_at": 4},
+    {"id": "bandit_archer", "roster_ref": "unit_scout", "faction": "enemy", "name": "Bandit Archer", "level_offset": -1, "joins_at": 5, "promotion": "unit_scout:ranger", "weapon": "bow"},
+    {"id": "bandit_shieldman", "roster_ref": "unit_guard", "faction": "enemy", "name": "Bandit Shieldman", "level_offset": -1, "joins_at": 6}
   ],
-  "objectives": {
-    "win": [{"type": "defeat_all"}],
-    "lose": [{"type": "unit_dies", "target_id": "villager"}, {"type": "unit_dies", "target_id": "hero"}]
-  },
+  "objectives": {"win": [{"type": "defeat_all"}], "lose": [{"type": "unit_dies", "target_id": "villager"}]},
   "exit_triggers": []
 }

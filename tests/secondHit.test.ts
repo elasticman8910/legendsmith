@@ -52,7 +52,7 @@ test("the roster and index validate attack types and the optional battle rule", 
   const index = loadBattleIndex();
   expect(battleIndexSchema.safeParse([{ ...index[0], second_hit: 1 }]).success).toBe(false);
   for (const entry of index) {
-    const state = prepareBattle(entry.id)!.initialState!;
+    const state = prepareBattle(entry.id, "standalone")!.initialState!;
     expect(state.rules.second_hit).toBe(entry.id === "the-proving-ground" || "level" in entry);
     if (!state.rules.second_hit) expect(state.units.every(u => u.attackType === "physical")).toBe(true);
   }

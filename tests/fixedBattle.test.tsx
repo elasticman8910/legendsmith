@@ -5,13 +5,11 @@ import { generateStaticParams } from "../app/battle/[id]/page";
 import input from "../data/battles/slay_the_brute.json";
 import { battleIndexSchema, loadBattle, loadBattleIndex } from "../src/translate/battleIndex";
 import { validateBattleConfig } from "../src/translate/battleConfig";
-import { fixedBattle } from "../src/translate/fixedBattle";
-import { GRID, placeUnits } from "../src/engine/core/placeUnits";
-import { loadRegistries } from "../src/translate/registries";
+import { scaledBattle } from "../src/translate/fixedBattle";
 import { prepareBattle } from "../src/translate/prepareBattle";
 import { defaultTicks, fieldLineup, preferencesFor } from "../src/translate/standaloneParty";
 import { storySchema } from "../src/story/schema";
-import { createBattleState, endPhase, selectUnit } from "../src/engine/core/battleState";
+import { endPhase, selectUnit } from "../src/engine/core/battleState";
 import { attackTargets, attackUnit } from "../src/engine/core/combat";
 import { resolveBattle } from "../src/engine/core/resolution";
 import { nextEnemyAction } from "../src/engine/core/enemy";
@@ -46,16 +44,16 @@ test("the fixed battle has a complete index entry and cannot start in a story", 
     initialState: null, messages: ["Slay the Brute is not ready for stories yet."],
   });
   const entry = loadBattleIndex().find(e => e.id === id)!;
-  for (const key of ["level", "party", "stash", "item_slots", "enemy_ai", "second_hit", "defeat_rule"]) {
+  for (const key of ["level", "tuned", "party", "stash", "item_slots", "enemy_ai", "second_hit", "defeat_rule"]) {
     expect(battleIndexSchema.safeParse([{ ...entry, [key]: undefined }]).success).toBe(false);
   }
   expect(validateBattleConfig(input)).toMatchObject({ ok: true, config: input });
 });
 
 test.each([
-  [{ level: undefined }, "level"], [{ level: 0 }, "level"], [{ level: 41 }, "level"],
+  [{ level_offset: 0.5 }, "level_offset"], [{ joins_at: 0 }, "joins_at"], [{ joins_at: 9 }, "joins_at"],
   [{ promotion: "unit_monk:unknown" }, "promotion"], [{ promotion: "unit_fighter:ranger" }, "promotion"],
-  [{ level: 9 }, "level"], [{ weapon: "bow" }, "weapon"], [{ stat_mods: {} }, "stat_mods"],
+  [{ level: 9 }, "level"], [{ name: undefined }, "name"], [{ weapon: "bow" }, "weapon"], [{ stat_mods: {} }, "stat_mods"],
   [{ roster_ref: "unit_hero_swordsman" }, "class unit"], [{ disposition: "calm" }, "disposition"],
   [{ behavior: "rush" }, "behavior"], [{ other: true }, "other"], [{ beast: "wolf" }, "beast"],
   [{ steps: { 13: "magic" } }, "steps"],
@@ -85,18 +83,15 @@ test("enemy levels and gear mirror player training and ignore saved opponent and
 
 test("each fixed slot can choose its own class, weapon, stat steps and beast", () => {
   const units = input.units.map(u => {
-    if (u.id === "bandit_1") return { ...u, level: 30, promotion: "unit_fighter:ranger",
+    if (u.id === "bandit_1") return { ...u, level_offset: 20, promotion: "unit_fighter:ranger",
       weapon: "bow", steps: { 13: "speed", 22: "speed" } };
     if (u.id === "brute") return { ...u, promotion: "unit_monk:beastmaster", beast: "hawk" };
     return u;
   });
   const parsed = validateBattleConfig({ ...input, units });
-  if (!parsed.ok || parsed.config.schema_version !== "1.3") throw Error("Invalid fixed battle");
+  if (!parsed.ok || parsed.config.schema_version !== "1.4") throw Error("Invalid fixed battle");
   const { config } = parsed;
-  const placed = placeUnits(config, GRID.columns, GRID.rows);
-  if (!placed.ok) throw Error(placed.error);
-  const base = createBattleState(config, placed.positions, loadRegistries().roster);
-  const team = fixedBattle(base, config.units, 10)!.units;
+  const team = scaledBattle({ config, stash: prepare().stash!, defeat_rule: "downed" }, 10, 4)!.units;
   const key = "unit_fighter:ranger";
   const ranger = fieldLineup(prepareBattle("the-proving-ground")!.initialState!, 4, ["unit_fighter"], 30,
     { unit_fighter: ["attack", "speed"] }, [key], { unit_fighter: "bow" }, undefined, undefined,
@@ -113,8 +108,8 @@ test("duplicate slots have independent names, positions, cooldowns and HP", () =
   a.hp--;
   a.cooldowns.sunder = 2;
   expect(a.column).not.toBe(b.column);
-  expect(a.name).toBe("Bandit Slayer 1");
-  expect(b).toMatchObject({ name: "Bandit Slayer 2", cooldowns: {}, hp: b.maxHp });
+  expect(a.name).toBe("Bandit Raider 1");
+  expect(b).toMatchObject({ name: "Bandit Raider 2", cooldowns: {}, hp: b.maxHp });
 });
 
 test("downing the Brute wins immediately with all bandits still standing", () => {

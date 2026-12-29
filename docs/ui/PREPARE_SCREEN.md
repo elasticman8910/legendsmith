@@ -15,13 +15,13 @@ Begin battle opens Prepare inside the story visit. The header shows the battle t
 
 Only entries with `party` open Prepare. The rest open formation directly. In The Proving Ground, Battles returns to the list. Show the battle title, Prepare, the usual goals and the remaining stash.
 
-### Fixed battles
+### Scaled practice battles
 
-At level 10 or higher, a new lineup starts every unit, including reserves, on its pure class. Saved choices take precedence, including promotions the player removed.
+Below the goals show **Party size** (3, 4, 5, 6) and **Level** (1, 5, 10, 20, 30, 40). Use the Level buttons’ gold selection and 44px minimum targets. Start at the battle defaults or restore valid settings saved at Start battle. Fewer slots trim the end of the selected party. More slots leave the selection alone. A player can take fewer units without reducing the opposition.
 
-Slay the Brute shows Level 10 as plain text below the goals. Each enemy row shows its badge, name and individual level. Tap the row for a read-only sheet with stats, weapon and skills. Prepare returns to the list. The level picker, Change enemy, Shuffle and Default five are absent.
+Update the enemy list immediately after either choice. Show a badge, name and individual level for each enemy. Tap to inspect stats, gear and skills. Prepare returns to the list. Omit Change enemy, Shuffle and Default five. In an ambush show “You cannot see the enemy.” at every size and reveal the opposition only on Start battle.
 
-Change party opens the usual party picker with focus, promotion, weapon, tree, beast and item slots. Start battle saves those choices under the battle's own lineup key. The battle file always supplies the enemy lineup and the index fixes the party level, even when an older save contains different choices. Formation, opening Speed, Try again and the summary work as in The Proving Ground.
+Change party opens the usual picker for focus, promotion, weapon, tree, beast and item slots. At level 10 or higher, a fresh party starts on pure promotions, including reserves. Restore deliberate removals on reload. Show “Joining you: Villager” separately from the picked members. The player controls the guest during formation and battle. Try again keeps the same fight.
 
 ### The Proving Ground
 

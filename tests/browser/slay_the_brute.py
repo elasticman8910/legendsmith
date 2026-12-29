@@ -27,7 +27,7 @@ def check(page):
     layout("list")
     page.locator('a[href="/battle/slay-the-brute"]').tap()
     expect(page.get_by_text("Level 10", exact=True).first).to_be_visible()
-    expect(page.locator(".level-choice")).to_have_count(0)
+    expect(page.locator(".level-choice")).to_have_count(2)
     for name in ("Change enemy", "Default five", "Shuffle"):
         expect(page.get_by_role("button", name=name)).to_have_count(0)
     expect(page.locator(".enemy-picker .party-row")).to_have_count(5)
@@ -54,7 +54,7 @@ def check(page):
     layout("first-turn")
     assert page.evaluate("""() => {
       const lineup = JSON.parse(localStorage.getItem("legendsmith:lineup:slay-the-brute"));
-      return lineup.level === 10 && lineup.lineup.length === 4 && !lineup.enemy
+      return lineup.level === 10 && lineup.lineup.length === 4 && lineup.enemy.size === 4
           && !localStorage.getItem("legendsmith:lineup:the-proving-ground");
     }""")
     page.reload()

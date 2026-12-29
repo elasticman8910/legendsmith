@@ -81,6 +81,12 @@ Rules that can differ from game to game live in one rules object, separate from 
 
 Players will be able to change these settings later. New rules that could differ between games are added here, not hard-coded.
 
+### Scaled practice
+
+Bandit Ambush, Hold the Pass, Protect the Villager, The Ember Circle and Slay the Brute use a selected party size and level. The size sets both a party limit and the enemy reinforcements. Taking fewer members leaves those enemies in place. Each enemy trains for its path, levels with the party plus a fixed offset and promotes when eligible. The Villager joins under player control outside the limit. If every party member falls, a surviving guest cannot save the battle.
+
+Practice uses scored enemies and Speed second hits. No Hero loss rule applies. For now, story play uses the four original encounters unchanged.
+
 ### The Proving Ground
 
 This standalone battle opens Prepare. Both sides use Downed. The party starts with two Smelling Salts. Revival leaves Recovery, Stealth and raised shields cleared. Choose one to four of twelve units, with no required members. Fighter, Guard, Scout and Mage are selected by default. Acolyte, Monk and one variant of each of the six classes are also available. Choose one level for both sides on Prepare from 1, 5, 10, 20, 30 and 40. The browser remembers the lineup, level and the focus of each of the twelve units when the battle starts, separately from story progress. Trying again keeps those choices. Formation uses the average of the displayed Speed values.
@@ -93,7 +99,7 @@ Round once to the nearest integer, halves up, before applying battle modifiers. 
 
 The current class sets base Move and available weapons. Skills carry over, with impossible gear requirements hidden. Fighters and Scouts can choose bows from level 1. After promotion only Rangers and Scout-born Beastmasters can use them. Fighters learn Volley, while Rangers build stationary damage with Steady Aim and lower Defense for allies with Piercing Shot.
 
-The enemy always brings a Fighter, Guard, Scout, Mage and Monk. Every enemy in a standalone battle with a selectable party carries the Enemy prefix regardless of the lineup. Defeat all opponents to win. Losing everyone is the only loss condition. The new Mage uses `unit_class_mage` so the existing Mage keeps its stats and skills.
+The default five are Fighter, Guard, Scout, Mage and Monk. Every enemy in The Proving Ground carries the Enemy prefix regardless of the lineup. Defeat all opponents to win. Losing everyone is the only loss condition. The new Mage uses `unit_class_mage` so the existing Mage keeps its stats and skills.
 
 Acolyte and Magic Acolyte can cast Mend on another adjacent, injured, standing ally. It restores the caster’s Magic in HP up to the target’s maximum. Among enemies, only a promoted Priest can choose Mend.
 

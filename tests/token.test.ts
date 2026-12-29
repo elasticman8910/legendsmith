@@ -4,7 +4,7 @@ import { createBattleState } from "../src/engine/core/battleState";
 import { GRID, placeUnits } from "../src/engine/core/placeUnits";
 import { validateBattleConfig } from "../src/translate/battleConfig";
 import { loadRegistries } from "../src/translate/registries";
-import skirmish from "../data/battles/test_skirmish.json";
+import skirmish from "../data/battles/test_skirmish_legacy.json";
 
 test.each([
   ["unit_hero_swordsman", "sword"],

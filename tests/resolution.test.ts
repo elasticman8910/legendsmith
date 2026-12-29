@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import skirmish from "../data/battles/test_skirmish.json";
+import skirmish from "../data/battles/test_skirmish_legacy.json";
 import { validateBattleConfig } from "../src/translate/battleConfig";
 import { loadRegistries } from "../src/translate/registries";
 import { GRID, placeUnits } from "../src/engine/core/placeUnits";

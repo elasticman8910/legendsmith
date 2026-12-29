@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { revealBattle, revealAmbush } from "../app/battle/reveal";
+import { revealBattle, revealPractice } from "../app/battle/reveal";
 import { formationTap, openFormation, retryBattle, startBattle, type Formation } from "../src/engine/core/formation";
 import type { BattleState } from "../src/engine/core/battleState";
 import type { ScreenBattle } from "./screenBattle";
@@ -18,7 +18,7 @@ const BattleGrid = dynamic(() => import("./BattleGrid"), { ssr: false });
 type Props = ScreenBattle & {
   storyHref?: string;
   onStart?: () => void;
-  afterReveal?: (state: BattleState) => BattleState;
+  size?: number;
   resultActions?: (summary: BattleSummary, restart: () => void) => React.ReactNode;
 };
 
@@ -59,11 +59,9 @@ export default function FormationScreen(props: Props) {
     setPending(true);
     try {
       let initial = initialState;
-      if (props.ambushId && !storyHref) {
-        initial = { ...initialState, units: await revealAmbush(props.ambushId) };
-        if (props.afterReveal) initial = props.afterReveal(initial);
-      } else if (props.ambushId) {
-        const revealed = await revealBattle(props.ambushId);
+      if (props.ambushId) {
+        const revealed = storyHref ? await revealBattle(props.ambushId)
+          : await revealPractice(props.ambushId, props.size, initialState.fixedLevel);
         const enemies = revealed.units.filter(u => u.faction === "enemy");
         initial = { ...initialState, ...revealed, units: [...initialState.units, ...enemies] };
       }

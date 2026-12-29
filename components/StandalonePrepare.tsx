@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { assign, remaining, slotsFor } from "../src/engine/core/carriedItems";
 import { classes } from "../src/story/lineupBattle";
 import { loadStandaloneLineup, saveStandaloneLineup } from "../src/story/storage";
 import {
-  enemyFor, enemyLimit, enemyTraining, focusForParty, candidates, defaultTicks, fieldLineup, preferencesFor, togglePick,
+  enemyFor, enemyLimit, enemyTraining, focusForParty, candidates, defaultTicks, fieldLineup, preferencesFor, practicePreferences, togglePick,
 } from "../src/translate/standaloneParty";
+import { scaledBattle } from "../src/translate/fixedBattle";
 import { beastsFor } from "../src/translate/beastChoice";
 import { changedWeapons, changePromotion, eligiblePromotions, savedSteps, weaponsFor, type WeaponChoices } from "../src/translate/promotions";
 import { shuffleEnemy } from "./LabPanels";
@@ -21,8 +22,9 @@ const rows = candidates.map(id => {
 
 type Props = { id: string; screen: ScreenBattle; max: number };
 
-export default function StandalonePrepare({ id, screen, max }: Props) {
+export default function StandalonePrepare({ id, screen, max: defaultSize }: Props) {
   const initial = screen.initialState!;
+  const [max, setMax] = useState(defaultSize);
   const [enemy, setEnemy] = useState(() => enemyFor(initial, 1));
   const [chosen, setChosen] = useState(() => defaultTicks(initial));
   const stash = initial.stash;
@@ -42,29 +44,43 @@ export default function StandalonePrepare({ id, screen, max }: Props) {
     setPromotions(next);
     setWeapons(weaponsFor(saved, next));
   }
+  const current = useMemo(() => screen.scaled
+    ? scaledBattle(screen.scaled, level, max) : initial, [screen.scaled, level, max, initial]);
   const [forming, setForming] = useState(false);
 
   useEffect(() => {
-    const stored = loadStandaloneLineup(id);
-    if (defaults && stored === null) return;
-    const saved = preferencesFor(initial, max, stored);
+    const raw = loadStandaloneLineup(id);
+    const practice = initial.fixedLevel ? practicePreferences(initial, defaultSize, raw) : null;
+    const stored = practice ? practice.saved : raw;
+    if (practice && !stored) return;
+    const saved = practice ?? preferencesFor(initial, defaultSize, stored);
+    if (practice) setMax(practice.size);
     const savedFocus = focusForParty(stored);
     setEnemy(enemyFor(initial, saved.level, stored));
     setFocus(savedFocus);
-    changePromotions(eligiblePromotions(stored, saved.level, savedFocus, initial), stored);
+    const classes = practice && !Array.isArray(practice.saved?.promotions) ? { promotions: candidates } : stored;
+    changePromotions(eligiblePromotions(classes, saved.level, savedFocus, initial), stored);
     setChosen(saved.chosen);
     setSlots(slotsFor(initial.stash ?? [], saved.chosen, stored));
     setLevel(saved.level);
-  }, [id, initial, max, defaults]);
+  }, [id, initial, defaultSize]);
 
+  if (!current) return <main className="prepare">No free square for a beast.</main>;
   if (forming) {
     const selection = initial.fixedLevel ? undefined : enemy;
-    const withLineup = (state: typeof initial) => fieldLineup(state, max, chosen, level, focus, promotions, weapons, selection, slots, steps, beasts);
-    return <FormationScreen {...screen} initialState={withLineup(initial)} afterReveal={withLineup}
-      onStart={() => saveStandaloneLineup(id, chosen, level, focus, promotions, weapons, selection, stash && slots, steps, beasts)} />;
+    const lineup = fieldLineup(current, max, chosen, level, focus, promotions, weapons, selection, slots, steps, beasts);
+    return <FormationScreen {...screen} initialState={lineup} size={max}
+      onStart={() => saveStandaloneLineup(id, chosen, level, focus, promotions, weapons, selection ?? { size: max }, stash && slots, steps, beasts)} />;
   }
-  return <PrepareView screen={screen} rows={rows} bag={initial.bag} chosen={chosen} max={max}
+  return <PrepareView screen={{ ...screen, initialState: current }} guests={current.units.filter(u => u.guest).map(u => u.id)} rows={rows} bag={initial.bag} chosen={chosen} max={max}
     levelChoice={{
+      setSize: screen.scaled ? size => {
+        setMax(size);
+        if (chosen.length <= size) return;
+        const next = chosen.slice(0, size);
+        setChosen(next);
+        if (stash) setSlots(slotsFor(stash, next, { slots }));
+      } : undefined,
       supplies: stash && {
         slots, left: remaining(stash, slots),
         choose: (id, index, item) => setSlots(assign(stash, slots, id, index, item)),
@@ -94,7 +110,8 @@ export default function StandalonePrepare({ id, screen, max }: Props) {
         changePromotions(eligiblePromotions({ promotions: next }, level, focus, initial));
       },
       setLevel(value) {
-        changePromotions(eligiblePromotions({ promotions }, value, focus, initial));
+        const paths = screen.scaled && level < 10 && value >= 10 ? candidates : promotions;
+        changePromotions(eligiblePromotions({ promotions: paths }, value, focus, initial));
         const next = enemyFor(initial, value, { enemy });
         setEnemy({ ...next, weapons: changedWeapons(enemy.promotions, next.promotions, enemy.weapons) });
         setLevel(value);

@@ -8,11 +8,23 @@ import { goals } from "./battleGoals";
 export function screenBattle(id: string, battle: PreparedBattle) {
   const { initialState, deployment } = battle;
   if (!initialState || !deployment?.ambush) return battle;
+  const board = openFormation(initialState, deployment).board;
+  if (battle.scaled) {
+    const { config } = battle.scaled;
+    const hidden = { objectives: { win: [], lose: [] }, exit_triggers: [] };
+    return {
+      ...battle, ambushId: id,
+      goalText: { win: goals(initialState, "win", true), lose: goals(initialState, "lose", true) },
+      initialState: { ...board, ...hidden },
+      scaled: { ...battle.scaled, config: { ...config, ...hidden, narrative_context: "",
+        units: config.units.filter(u => u.faction === "ally") } },
+    };
+  }
   return {
     ...battle,
     ambushId: id,
     goalText: { win: goals(initialState, "win"), lose: goals(initialState, "lose") },
-    initialState: openFormation(initialState, deployment).board,
+    initialState: board,
   };
 }
 
@@ -22,5 +34,6 @@ export type ScreenBattle = {
   messages: string[];
   deployment?: PreparedBattle["deployment"];
   ambushId?: string;
+  scaled?: PreparedBattle["scaled"];
   goalText?: { win: string; lose: string };
 };

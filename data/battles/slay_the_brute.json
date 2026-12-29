@@ -1,27 +1,32 @@
 {
-  "schema_version": "1.3",
+  "schema_version": "1.4",
   "narrative_context": "A towering brute and his bandits block the road.",
-  "environment": { "tags": [] },
+  "environment": {"tags": []},
   "mechanics": [],
   "units": [
     {"id": "fighter", "roster_ref": "unit_fighter", "faction": "ally"},
     {"id": "guard", "roster_ref": "unit_guard", "faction": "ally"},
     {"id": "scout", "roster_ref": "unit_scout", "faction": "ally"},
     {"id": "mage", "roster_ref": "unit_class_mage", "faction": "ally"},
-    {"id": "brute", "roster_ref": "unit_monk", "faction": "enemy", "level": 13, "promotion": "unit_monk:juggernaut", "name": "The Brute"},
-    {"id": "bandit_1", "roster_ref": "unit_fighter", "faction": "enemy", "level": 10, "name": "Bandit Slayer"},
-    {"id": "bandit_2", "roster_ref": "unit_fighter", "faction": "enemy", "level": 10, "name": "Bandit Slayer"},
-    {"id": "bandit_3", "roster_ref": "unit_class_mage", "faction": "enemy", "level": 10, "name": "Bandit Archmage"},
-    {"id": "bandit_4", "roster_ref": "unit_acolyte", "faction": "enemy", "level": 10, "name": "Bandit Priest"}
+    {"id": "acolyte", "roster_ref": "unit_acolyte", "faction": "ally"},
+    {"id": "monk", "roster_ref": "unit_monk", "faction": "ally"},
+    {"id": "unit_scout_attack", "roster_ref": "unit_scout_attack", "faction": "ally"},
+    {"id": "unit_mage_speed", "roster_ref": "unit_mage_speed", "faction": "ally"},
+    {"id": "brute", "roster_ref": "unit_monk", "faction": "enemy", "name": "The Brute", "level_offset": 3, "joins_at": 1, "promotion": "unit_monk:juggernaut"},
+    {"id": "bandit_1", "roster_ref": "unit_fighter", "faction": "enemy", "name": "Bandit Raider", "level_offset": 0, "joins_at": 1},
+    {"id": "bandit_2", "roster_ref": "unit_fighter", "faction": "enemy", "name": "Bandit Raider", "level_offset": 0, "joins_at": 3},
+    {"id": "bandit_3", "roster_ref": "unit_class_mage", "faction": "enemy", "name": "Bandit Hexer", "level_offset": 0, "joins_at": 4},
+    {"id": "bandit_4", "roster_ref": "unit_acolyte", "faction": "enemy", "name": "Bandit Healer", "level_offset": 0, "joins_at": 3},
+    {"id": "bandit_5", "roster_ref": "unit_guard", "faction": "enemy", "name": "Bandit Shieldman", "level_offset": 0, "joins_at": 5},
+    {"id": "bandit_6", "roster_ref": "unit_scout", "faction": "enemy", "name": "Bandit Archer", "level_offset": 0, "joins_at": 6, "promotion": "unit_scout:ranger", "weapon": "bow"}
   ],
-  "objectives": {
-    "win": [{"type": "defeat_target", "target_id": "brute"}],
-    "lose": []
-  },
+  "objectives": {"win": [{"type": "defeat_target", "target_id": "brute"}], "lose": []},
   "exit_triggers": [
     {"condition": "hp_below_pct", "target_id": "bandit_1", "threshold": 0.25, "action": "flee_battle"},
     {"condition": "hp_below_pct", "target_id": "bandit_2", "threshold": 0.25, "action": "flee_battle"},
     {"condition": "hp_below_pct", "target_id": "bandit_3", "threshold": 0.25, "action": "flee_battle"},
-    {"condition": "hp_below_pct", "target_id": "bandit_4", "threshold": 0.25, "action": "flee_battle"}
+    {"condition": "hp_below_pct", "target_id": "bandit_4", "threshold": 0.25, "action": "flee_battle"},
+    {"condition": "hp_below_pct", "target_id": "bandit_5", "threshold": 0.25, "action": "flee_battle"},
+    {"condition": "hp_below_pct", "target_id": "bandit_6", "threshold": 0.25, "action": "flee_battle"}
   ]
 }

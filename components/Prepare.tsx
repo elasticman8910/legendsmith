@@ -15,7 +15,7 @@ import { skillDescription } from "../src/engine/core/area";
 import { PromotionPanel, WeaponPanel, type PromotionChoice } from "./PromotionPanel";
 import { classMove, classWeapons, loadout, promotionWeapon, promotionFor, promotionsFor, selectedPromotion } from "../src/translate/promotions";
 import { LabPanels, type EnemyControls } from "./LabPanels";
-import { levelChoices } from "../src/translate/standaloneParty";
+import { levelChoices, sizeChoices } from "../src/translate/standaloneParty";
 import type { BattleInstruction, SavedStory, Story } from "../src/story/schema";
 import { defaultLineup, mandatory, toggleMember } from "../src/story/party";
 import { classes, facing, memberName } from "../src/story/lineupBattle";
@@ -121,6 +121,7 @@ type ViewProps = {
     beast?: (id: string) => BeastEditor; enemy: EnemyControls; supplies?: Supplies; tree?: TreeEditor;
     weapons?: Record<string,string>; chooseWeapon?: (id: string, weapon: string) => void;
     promotions: string[]; togglePromotion: (id: string, key?: string) => void;
+    setSize?: (size: number) => void;
     level: number; setLevel: (level: number) => void;
     focus: PartyFocus; chooseFocus: (id: string, focus: Focus) => void;
   };
@@ -234,7 +235,12 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
         <span>Lose: {(screen.goalText?.lose ?? goals(state, "lose")) || "all allies are out"}</span>
       </div>
       {!levelChoice && <p>{screen.ambushId ? "You cannot see the enemy." : "Facing: " + facing(state)}</p>}
-      {state.fixedLevel ? <h2>Level {state.fixedLevel}</h2> : levelChoice && <div className="level-choice" role="group" aria-label="Level">
+      {levelChoice?.setSize && <div className="level-choice party-size" role="group" aria-label="Party size">
+        <h2>Party size</h2>
+        {sizeChoices.map(n => <button key={n} aria-pressed={n === max}
+          onClick={() => levelChoice.setSize?.(n)}>{n}</button>)}
+      </div>}
+      {levelChoice && <div className="level-choice" role="group" aria-label="Level">
         <h2>Level</h2>
         {levelChoices.map(n => <button key={n} aria-pressed={n === levelChoice.level}
           onClick={() => levelChoice.setLevel(n)}>{n}</button>)}
@@ -242,6 +248,7 @@ export function PrepareView({ screen, storyHref, rows, bag, guests, chosen, max,
     </section>
     {levelChoice ? <LabPanels chosen={chosen} max={max} promotions={levelChoice.promotions}
       enemy={levelChoice.enemy} open={open}
+      hidden={!!screen.ambushId} guests={state.units.filter(u => u.guest)}
       fixed={state.fixedLevel ? state.units.filter(u => u.faction === "enemy") : undefined}
       inspect={u => { inspect(u); window.scrollTo(0, 0); }} /> : list}
     {levelChoice?.supplies ? <Stash left={levelChoice.supplies.left} /> : <section>
