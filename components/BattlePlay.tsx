@@ -55,7 +55,6 @@ type Props = {
 export default function BattlePlay({ title, initialState, messages, storyHref, resultActions, retry }: Props) {
   const settings = useBattleSettings();
   const view = useBoardView();
-  const [turn, setTurn] = useState(0);
   const previousTap = useRef<TargetTap | null>(null);
   const beforeApproach = useRef<BattleState | null>(null);
   const [state, setState] = useState(initialState);
@@ -248,10 +247,8 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
       if (!aiming && !sheet && !(event.target as Element).closest(".grid, button")) setFocus(null);
     }}>
       <header>
-        <BattleMenu view={{ ...view, choose(next) {
-          if ((next === "diamonds") !== view.diamonds) setTurn(0);
-          view.choose(next);
-        } }} settings={settings} storyHref={storyHref} outcome={state?.outcome} pause={setPaused} />
+        <BattleMenu view={view} settings={settings} storyHref={storyHref}
+          outcome={state?.outcome} retry={retry} pause={setPaused} />
         <h1>{title}</h1>
         {state && <ReachButton {...settings.reach} />}
         {state && (
@@ -264,7 +261,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
       </header>
       <div className="battle-stage">
         <div className="grid-frame">
-          <BattleGrid diamonds={view.diamonds} cursor={cursor} onTurn={delta => setTurn(t => t + delta)}
+          <BattleGrid diamonds={view.diamonds} cursor={cursor} onTurn={view.rotate}
             reach={showReach(settings.reach.enabled, state, aiming && !direction)} state={state} focus={focus} ready={ready}
             motion={settings.motion} skipPress={skipPress} onTile={onTile}
             onDrag={warning || paused || finished || aiming || sheet || focus?.kind === "wait" ? undefined : onDrag} />
@@ -284,7 +281,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
             </section>
           )}
         </div>
-        {cursor && <DirectionPad turn={turn} diamonds={view.diamonds} cursor={cursor} point={point} paused={paused}
+        {cursor && <DirectionPad turn={view.turn} diamonds={view.diamonds} cursor={cursor} point={point} paused={paused}
           select={time => {
             if (!skipPress(cursor, time)) onTile(cursor.column, cursor.row, time);
           }} />}

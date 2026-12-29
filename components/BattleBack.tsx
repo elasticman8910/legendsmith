@@ -10,7 +10,7 @@ export function shouldConfirmLeave(storyHref: string | undefined, outcome: Battl
   return !!storyHref && outcome === null;
 }
 
-export default function BattleBack({ storyHref }: { storyHref?: string }) {
+function BattleBack({ storyHref }: { storyHref?: string }) {
   return <Link href={storyHref ?? "/battle"} replace={!!storyHref}>
     <Icon name="back" />{storyHref ? "Story" : "Battles"}
   </Link>;
@@ -18,10 +18,13 @@ export default function BattleBack({ storyHref }: { storyHref?: string }) {
 
 export function useBoardView() {
   const [view, set] = useState<ReturnType<typeof readView>>("top");
+  const [turn, setTurn] = useState(0);
   useEffect(() => set(readView()), []);
   return {
-    diamonds: view === "diamonds",
+    diamonds: view === "diamonds", turn,
+    rotate(delta: number) { setTurn(t => t + delta); },
     choose(next: ReturnType<typeof readView>) {
+      if (next !== view) setTurn(0);
       set(next);
       saveView(next);
     },
@@ -76,6 +79,8 @@ function keepFocus(event: KeyboardEvent<HTMLDialogElement>) {
 }
 
 type MenuProps = {
+  placement?: boolean;
+  retry?: () => void;
   view?: ReturnType<typeof useBoardView>;
   storyHref?: string;
   outcome?: BattleState["outcome"];
@@ -83,10 +88,11 @@ type MenuProps = {
   settings: ReturnType<typeof useBattleSettings>;
 };
 
-export function BattleMenu({ storyHref, outcome, pause, settings, view }: MenuProps) {
+export function BattleMenu({ storyHref, outcome, pause, settings, view, placement, retry }: MenuProps) {
   const trigger = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const [question, ask] = useState(false);
+  const [question, ask] = useState<"restart" | "leave" | null>(null);
+  const canRestart = !placement && outcome === null && !!retry;
   const close = () => dialog.current?.close();
 
   return <>
@@ -102,16 +108,20 @@ export function BattleMenu({ storyHref, outcome, pause, settings, view }: MenuPr
         event.stopPropagation();
         if (event.target === event.currentTarget) close();
       }} onClose={() => {
-        ask(false);
+        ask(null);
         pause(false);
         trigger.current?.focus({ preventScroll: true });
       }}>
       <section>
         <h2 id="menu-title">Battle menu</h2>
         {question ? <>
-          <p>Leave battle? Your progress in this fight will be lost and you will return to the story.</p>
+          <p>{question === "restart"
+            ? "Restart battle? Your progress in this fight will be lost."
+            : "Leave battle? Your progress in this fight will be lost and you will return to the story."}</p>
           <div className="actions">
-            <Link href={storyHref!} replace>Leave</Link>
+            {question === "restart"
+              ? <button onClick={retry}>Restart</button>
+              : <Link href={storyHref!} replace>Leave</Link>}
             <button autoFocus className="primary" onClick={close}>Stay</button>
           </div>
         </> : <>
@@ -134,11 +144,12 @@ export function BattleMenu({ storyHref, outcome, pause, settings, view }: MenuPr
           </div>
           {settings.reduced && <small>Your device’s reduced motion setting controls motion.</small>}
           <Switch label="Direction pad" hint="Arrows under the board move a cursor" {...settings.pad} />
-          <Switch label="Enemy reach" hint="Same as the Reach button" {...settings.reach} />
-          <div className="actions">
+          {!placement && <Switch label="Enemy reach" hint="Same as the Reach button" {...settings.reach} />}
+          <div className={canRestart ? "actions fight-actions" : "actions"}>
             <button className="primary" onClick={close}>Resume</button>
-            {shouldConfirmLeave(storyHref, outcome)
-              ? <button onClick={() => ask(true)}>Leave battle</button>
+            {canRestart && <button onClick={() => ask("restart")}>Restart battle</button>}
+            {placement ? <BattleBack storyHref={storyHref} /> : shouldConfirmLeave(storyHref, outcome)
+              ? <button onClick={() => ask("leave")}>Leave battle</button>
               : <Link href={storyHref ?? "/battle"} replace={!!storyHref}>Leave battle</Link>}
           </div>
         </>}
