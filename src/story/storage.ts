@@ -21,21 +21,40 @@ export async function loadStory(story: Story): Promise<SavedStory | null> {
   }
 }
 
+// These were the permanent-loss battles before modes replaced the index rules.
+const oldDeaths = new Set(["slay-the-brute", "the-rearguard", "the-burning-ford",
+  "the-ember-circle", "the-night-riders", "the-proving-ground"]);
+
 export function checkStorySave(story: Story, value: unknown): SavedStory | null {
   try {
     const result = saveSchema.safeParse(value);
     if (!result.success) return null;
     const data = result.data;
-    if (data.schema_version === "1.7" || data.schema_version === "1.6") {
-      const save: SavedStory = data.schema_version === "1.7" ? data : { ...data, schema_version:"1.7", setups:[] };
-      return fitsStory(story, save) ? save : null;
-    }
-    const records = data.schema_version === "1.0" ? [] : data.battles;
+    if (data.schema_version === "1.8") return fitsStory(story, data) ? data : null;
+    const records: (Pick<SavedStory["battles"][number], "scene_id" | "outcome"> & { turns?: number | null; lineup?: string[]; fallen?: string[] })[] = data.schema_version === "1.0" ? [] : data.battles;
     const save: SavedStory = {
-      ...startingMemory(story), pins: [], attempted_pins: [], bag: [], ...data,
-      schema_version: "1.7", setups: [], party: [],
-      battles: records.map(record => ({ turns: null, fallen: [], ...record, lineup: [] })),
+      ...startingMemory(story), pins: [], attempted_pins: [], bag: [], party: [], setups: [], ...data,
+      schema_version: "1.8", mode: "easy",
+      battles: records.map(record => {
+        const next = story.scenes.find(s => s.id === record.scene_id)?.next;
+        const permanent = next?.type === "battle" && oldDeaths.has(next.battle);
+        const fallen = record.fallen ?? [];
+        return { scene_id: record.scene_id, outcome: record.outcome,
+          turns: record.turns ?? null, lineup: record.lineup ?? [],
+          down: permanent ? [] : fallen, dead: permanent ? fallen : [] };
+      }),
     };
+    // Pins snapshot the exact words. Carry Mira's revised lines forward at the same positions.
+    if (story.id === "the-pass-at-dusk") {
+      for (const pin of save.pins) {
+        if (pin.speaker !== "char_mira") continue;
+        const old = pin.scene_id === "road" ? "Six of them. Two carry bows." :
+          ["hold_victory", "hold_victory_mira"].includes(pin.scene_id) ? "Six of them. I counted right." : null;
+        const line = story.scenes.find(s => s.id === pin.scene_id)?.lines[pin.line_index];
+        if (pin.text === old && line?.speaker === pin.speaker) pin.text = line.text;
+      }
+    }
+    if ("party" in data) return fitsStory(story, save) ? save : null;
     const route = replayParty(story, save, true);
     if (!route) return null;
     save.party = route.party;
@@ -114,9 +133,9 @@ export function loadStandaloneLineup(id: string): unknown {
 }
 
 export function saveStandaloneLineup(id: string, chosen: string[], level = 1, focus?: PartyFocus, promotions?: string[], weapons?: Record<string, string>,
-  enemy?: EnemyLineup, slots?: Loadout, steps?: PartySteps, beasts?: import("../engine/core/beasts").BeastChoices) {
+  enemy?: EnemyLineup, slots?: Loadout, steps?: PartySteps, beasts?: import("../engine/core/beasts").BeastChoices, mode: SavedStory["mode"] = "standard") {
   try {
-    localStorage.setItem(`legendsmith:lineup:${id}`, JSON.stringify({ lineup: chosen, level, focus, promotions, weapons, enemy, slots, steps, beasts }));
+    localStorage.setItem(`legendsmith:lineup:${id}`, JSON.stringify({ lineup: chosen, mode, level, focus, promotions, weapons, enemy, slots, steps, beasts }));
   } catch {
     // Storage is optional. Start the battle with the in-memory selection.
   }
@@ -178,7 +197,9 @@ const battleKey = "legendsmith:playtest:battle";
 export function readPlaytestBattle(): RememberedBattle | null {
   try {
     const raw = localStorage.getItem(battleKey);
-    return raw ? JSON.parse(raw) : null;
+    const value = raw && JSON.parse(raw);
+    const result = value?.result;
+    return result?.mode && Array.isArray(result.down) && Array.isArray(result.dead) ? value : null;
   } catch {
     return null;
   }

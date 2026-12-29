@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { storyUnit, canStartWith } from "../translate/storyField";
-import battles from "../../data/battles/index.json";
 import type { Remember } from "./noteSchema";
 import type { BattleInstruction } from "./schema";
 
@@ -27,9 +26,8 @@ export function changeParty(party: Party, entries: (Remember & { weapon?: string
   return party;
 }
 
-export function survivors(party: Party, battle: BattleInstruction, fallen: string[]) {
-  const rule = battles.find(entry => entry.id === battle.battle)?.defeat_rule ?? "fainted";
-  return rule === "fainted" ? party : party.filter(m => !fallen.includes(m.character));
+export function survivors(party: Party, dead: string[]) {
+  return party.filter(m => !dead.includes(m.character));
 }
 
 export function mandatory(member: Member, battle: Pick<BattleInstruction, "required">) {

@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.6",
-  "bag": [{ "id": "bandage", "count": 2 }, { "id": "healing_draught", "count": 1 }],
+  "schema_version": "1.8",
+  "bag": [{ "id": "bandage", "count": 2 }, { "id": "healing_draught", "count": 1 }, { "id": "smelling_salts", "count": 1 }],
   "id": "the-pass-at-dusk",
   "title": "The Pass at Dusk",
   "description": "Three travelers, one narrow road, and torches in the dark.",
@@ -23,7 +23,7 @@
     { "kind": "place", "id": "gate", "name": "The Garrison Gate", "text": "Closes at the eighth bell." },
     { "kind": "item", "id": "shield", "name": "Aldric's shield", "text": "Wide enough to block the road at its narrowest." },
     { "kind": "thread", "id": "caravan", "status": "open", "name": "The missing caravan", "text": "The last caravan never reached the gate." },
-    { "kind": "thread", "id": "raiders", "status": "open", "name": "Who sent the raiders?", "text": "Six men with torches. Two carry bows." }
+    { "kind": "thread", "id": "raiders", "status": "open", "name": "Who sent the raiders?", "text": "Men with torches, more of them than of you. At least one bow." }
   ],
   "start": "road",
   "scenes": [
@@ -36,7 +36,7 @@
         { "speaker": "char_aldric", "expression": "sad", "text": "The last caravan never reached the gate. Now we know why." },
         { "speaker": null, "text": "The road narrows between two walls of rock. Far below, torches move in the dark." },
         { "speaker": null, "text": "Mira drops flat at the lip of the ridge and counts under her breath." },
-        { "speaker": "char_mira", "expression": "afraid", "text": "Six of them. Two carry bows." },
+        { "speaker": "char_mira", "expression": "afraid", "text": "More of them than of us. I see a bow." },
         { "speaker": "char_aldric", "expression": "neutral", "text": "They mean to take the pass before the garrison wakes. If we hold until the eighth bell, the gate closes behind us.", "pin": true },
         { "speaker": null, "text": "Ser Aldric tightens the strap of his shield and says nothing more." },
         { "speaker": "char_mira", "expression": "neutral", "text": "Your call. Do we hold here, or fall back to the gate?" }
@@ -54,7 +54,7 @@
       "remember": [
         {"type": "set", "note": {"kind": "person", "id": "char_player", "name": "You", "text": "Leader of the three. Chose to hold the pass."}},
         {"type": "set", "note": {"kind": "thread", "id": "bell", "status": "open", "name": "Hold until the eighth bell", "text": "If you hold until the eighth bell, the gate closes behind you."}},
-        {"type": "so_far", "chapter": 1, "title": "The Northern Road", "text": "You chose to hold the northern pass against six raiders."},
+        {"type": "so_far", "chapter": 1, "title": "The Northern Road", "text": "You chose to hold the northern pass against the raiders."},
         {"type": "set", "note": {"kind": "person", "id": "char_tobin", "character_id": "char_tobin", "name": "Tobin", "text": "A hedge-mage met at the pass. Offered to fight."}},
         {"type": "recruit", "character": "char_tobin", "unit": "unit_mage"}
       ],
@@ -69,8 +69,12 @@
       "next": { "type": "battle", "battle": "hold-the-pass", "chapter": 1,
         "lineup": { "max": 4 }, "required": ["char_aldric", "char_mira"],
         "victory": [
-          { "if_fallen": "char_aldric", "goto": "hold_victory_aldric" },
-          { "if_fallen": "char_mira", "goto": "hold_victory_mira" },
+          { "if_dead": "char_aldric", "goto": "hold_victory_aldric_dead" },
+          { "if_dead": "char_mira", "goto": "hold_victory_mira_dead" },
+          { "if_dead": "char_tobin", "goto": "hold_victory_tobin_dead" },
+          { "if_down": "char_player", "goto": "hold_victory_player" },
+          { "if_down": "char_aldric", "goto": "hold_victory_aldric" },
+          { "if_down": "char_mira", "goto": "hold_victory_mira" },
           { "goto": "hold_victory" }
         ],
         "defeat": "hold_defeat"
@@ -83,14 +87,14 @@
       "remember": [
         {"type": "set", "note": {"kind": "thread", "id": "bell", "status": "done", "name": "Hold until the eighth bell", "text": "The gate closed behind you. The pass held."}},
         {"type": "history", "person": "char_aldric", "chapter": 1, "text": "Stopped the road with his shield at the northern pass."},
-        {"type": "history", "person": "char_mira", "chapter": 1, "text": "Held the high rocks at the northern pass. Counted six raiders."}
+        {"type": "history", "person": "char_mira", "chapter": 1, "text": "Held the high rocks at the northern pass."}
       ],
       "lines": [
         { "speaker": null, "text": "The eighth bell rolls down the mountain. Behind you, the gate grinds shut." },
         { "speaker": "char_aldric", "expression": "happy", "text": "They will not try the pass again tonight." },
-        { "speaker": "char_mira", "expression": "happy", "text": "Six of them. I counted right." }
+        { "speaker": "char_mira", "expression": "happy", "text": "Nobody had to shout. I call that a good night." }
       ],
-      "next": { "type": "end", "ending": "The pass holds.", "recap": {"chapter": 1, "title": "The Northern Road", "text": "You, Ser Aldric and Mira held the northern pass against six raiders until the eighth bell. Nobody knows who sent them."} }
+      "next": { "type": "end", "ending": "The pass holds.", "recap": {"chapter": 1, "title": "The Northern Road", "text": "You, Ser Aldric and Mira held the northern pass against the raiders until the eighth bell. Nobody knows who sent them."} }
     },
     {
       "id": "hold_victory_aldric",
@@ -98,7 +102,7 @@
       "place": "The Northern Pass - Dusk",
       "remember": [
         {"type": "set", "note": {"kind": "thread", "id": "bell", "status": "done", "name": "Hold until the eighth bell", "text": "The gate closed behind you. The pass held."}},
-        {"type": "history", "person": "char_mira", "chapter": 1, "text": "Held the high rocks at the northern pass. Counted six raiders."}
+        {"type": "history", "person": "char_mira", "chapter": 1, "text": "Held the high rocks at the northern pass."}
       ],
       "lines": [
         { "speaker": null, "text": "The eighth bell rolls down the mountain. Behind you, the gate grinds shut." },
@@ -106,7 +110,7 @@
         { "speaker": null, "text": "His shield is split to the boss. He is breathing." },
         { "speaker": "char_aldric", "expression": "neutral", "text": "The road. Did it hold?" }
       ],
-      "next": { "type": "end", "ending": "The pass holds.", "recap": {"chapter": 1, "title": "The Northern Road", "text": "You held the northern pass against six raiders until the eighth bell. Ser Aldric was struck down in the fight and lived. Nobody knows who sent them."} }
+      "next": { "type": "end", "ending": "The pass holds.", "recap": {"chapter": 1, "title": "The Northern Road", "text": "You held the northern pass against the raiders until the eighth bell. Ser Aldric was struck down in the fight and lived. Nobody knows who sent them."} }
     },
     {
       "id": "hold_victory_mira",
@@ -120,9 +124,69 @@
         { "speaker": null, "text": "The eighth bell rolls down the mountain. Behind you, the gate grinds shut." },
         { "speaker": "char_aldric", "expression": "sad", "text": "They will not try the pass again tonight. See to Mira." },
         { "speaker": null, "text": "You find her among the high rocks, pale and cursing, an arrow through her sleeve." },
-        { "speaker": "char_mira", "expression": "angry", "text": "Six of them. I counted right." }
+        { "speaker": "char_mira", "expression": "angry", "text": "I said shout if they got past you. Nobody mentioned me." }
       ],
-      "next": { "type": "end", "ending": "The pass holds.", "recap": {"chapter": 1, "title": "The Northern Road", "text": "You held the northern pass against six raiders until the eighth bell. Mira was struck down in the fight and lived. Nobody knows who sent them."} }
+      "next": { "type": "end", "ending": "The pass holds.", "recap": {"chapter": 1, "title": "The Northern Road", "text": "You held the northern pass against the raiders until the eighth bell. Mira was struck down in the fight and lived. Nobody knows who sent them."} }
+    },
+    {
+      "id": "hold_victory_player",
+      "chapter": "Chapter 1 - The Northern Road",
+      "place": "The Northern Pass - Dusk",
+      "remember": [
+        {"type": "set", "note": {"kind": "thread", "id": "bell", "status": "done", "name": "Hold until the eighth bell", "text": "The gate closed behind you. The pass held."}}
+      ],
+      "lines": [
+        {"speaker": null, "text": "The eighth bell rolls down the mountain. You hear it from the ground."},
+        {"speaker": "char_aldric", "expression": "afraid", "text": "Up. Slowly. Lean on the shield, not on your pride."},
+        {"speaker": null, "text": "Mira gets a shoulder under your arm. Behind you, the gate grinds shut."},
+        {"speaker": "char_mira", "expression": "happy", "text": "You held the narrow part. We only had to hold you."}
+      ],
+      "next": { "type": "end", "ending": "The pass holds.", "recap": {"chapter": 1, "title": "The Northern Road", "text": "You held the pass against the raiders until the eighth bell. You were struck down in the fight and carried through the gate."} }
+    },
+    {
+      "id": "hold_victory_aldric_dead",
+      "chapter": "Chapter 1 - The Northern Road",
+      "place": "The Northern Pass - Dusk",
+      "remember": [
+        {"type": "set", "note": {"kind": "thread", "id": "bell", "status": "done", "name": "Hold until the eighth bell", "text": "The gate closed behind you. The pass held."}}
+      ],
+      "lines": [
+        {"speaker": null, "text": "The eighth bell rolls down the mountain. Behind you, the gate grinds shut."},
+        {"speaker": "char_mira", "expression": "sad", "text": "Aldric. Aldric, the gate is shut. It held."},
+        {"speaker": null, "text": "He does not answer. His shield is still planted where the road is narrowest."},
+        {"speaker": "char_mira", "expression": "sad", "text": "One shield can stop a road. He said that."}
+      ],
+      "next": { "type": "end", "ending": "The pass holds.", "recap": {"chapter": 1, "title": "The Northern Road", "text": "You held the pass against the raiders until the eighth bell. Ser Aldric died holding the road."} }
+    },
+    {
+      "id": "hold_victory_mira_dead",
+      "chapter": "Chapter 1 - The Northern Road",
+      "place": "The Northern Pass - Dusk",
+      "remember": [
+        {"type": "set", "note": {"kind": "thread", "id": "bell", "status": "done", "name": "Hold until the eighth bell", "text": "The gate closed behind you. The pass held."}}
+      ],
+      "lines": [
+        {"speaker": null, "text": "The eighth bell rolls down the mountain. Behind you, the gate grinds shut."},
+        {"speaker": "char_aldric", "expression": "sad", "text": "They will not try the pass again tonight."},
+        {"speaker": null, "text": "No answer comes from the high rocks. You climb up and find her bow first."},
+        {"speaker": "char_aldric", "expression": "sad", "text": "She counted them for us. Someone will count for her."}
+      ],
+      "next": { "type": "end", "ending": "The pass holds.", "recap": {"chapter": 1, "title": "The Northern Road", "text": "You held the pass against the raiders until the eighth bell. Mira died among the high rocks."} }
+    },
+    {
+      "id": "hold_victory_tobin_dead",
+      "chapter": "Chapter 1 - The Northern Road",
+      "place": "The Northern Pass - Dusk",
+      "remember": [
+        {"type": "set", "note": {"kind": "thread", "id": "bell", "status": "done", "name": "Hold until the eighth bell", "text": "The gate closed behind you. The pass held."}}
+      ],
+      "lines": [
+        {"speaker": null, "text": "The eighth bell rolls down the mountain. Behind you, the gate grinds shut."},
+        {"speaker": "char_mira", "expression": "sad", "text": "The hedge-mage. He is not getting up."},
+        {"speaker": null, "text": "He could have stayed hidden in the rocks. He made it four instead."},
+        {"speaker": "char_aldric", "expression": "neutral", "text": "Then the garrison buries him as one of ours."}
+      ],
+      "next": { "type": "end", "ending": "The pass holds.", "recap": {"chapter": 1, "title": "The Northern Road", "text": "You held the pass against the raiders until the eighth bell. Tobin, a hedge-mage who joined you there, died in the fight."} }
     },
     {
       "id": "hold_defeat",
