@@ -44,16 +44,6 @@ export function checkStorySave(story: Story, value: unknown): SavedStory | null 
           down: permanent ? [] : fallen, dead: permanent ? fallen : [] };
       }),
     };
-    // Pins snapshot the exact words. Carry Mira's revised lines forward at the same positions.
-    if (story.id === "the-pass-at-dusk") {
-      for (const pin of save.pins) {
-        if (pin.speaker !== "char_mira") continue;
-        const old = pin.scene_id === "road" ? "Six of them. Two carry bows." :
-          ["hold_victory", "hold_victory_mira"].includes(pin.scene_id) ? "Six of them. I counted right." : null;
-        const line = story.scenes.find(s => s.id === pin.scene_id)?.lines[pin.line_index];
-        if (pin.text === old && line?.speaker === pin.speaker) pin.text = line.text;
-      }
-    }
     if ("party" in data) return fitsStory(story, save) ? save : null;
     const route = replayParty(story, save, true);
     if (!route) return null;
