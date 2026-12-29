@@ -284,7 +284,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
             {easyLoss && result?.ok && resultActions ? (
               <section className="panel story-loss" aria-live="polite">
                 <strong>Defeat</strong>
-                <h2>The line broke</h2>
+                <h2>The fight is lost</h2>
                 <ul><li>Turns: {state.turn}</li><li>Everyone recovers after the fight</li></ul>
                 <div className="actions">{resultActions(result.summary, retry)}</div>
               </section>
