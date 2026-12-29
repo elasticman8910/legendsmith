@@ -245,12 +245,18 @@ export function masteredSkill(skill: Skill, mastered: boolean) {
     ? { ...skill, description: skill.effect.mastered } : skill;
 }
 
-export function equippedSkills(learned: Skill[], weapon?: Weapon, equipment?: string[]) {
+export function classCanLearn(skill: Skill, options: string[], equipment: string[] = []) {
+  const needs = requiredGear(skill);
+  return !needs.length || needs.some(id => options.includes(id) || equipment.includes(id));
+}
+
+export function equippedSkills(learned: Skill[], weapon?: Weapon, equipment?: string[], options?: string[]) {
   // Legacy battles without loadouts keep the roster skills as written.
   if (!weapon && !equipment && !learned.some(s => s.judgment)) return { skills: learned };
   const skills: Skill[] = [];
   const unavailableSkills: Skill[] = [];
   for (const skill of learned) {
+    if (options && !classCanLearn(skill, options, equipment)) continue;
     if (gearReason(skill, weapon, equipment)) unavailableSkills.push(skill);
     else if (skill.area?.shape === "whirlwind" && (weapon?.id === "sword" || weapon?.id === "lance")) {
       const form = skill.area[weapon.id];

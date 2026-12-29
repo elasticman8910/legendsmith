@@ -1,6 +1,6 @@
 import { requiredGear } from "../src/translate/skillRegistry";
 import { equipmentById, weaponsById, type Weapon } from "../src/translate/weapons";
-import { promotionFor, promotionsFor, qualifies } from "../src/translate/promotions";
+import { promotionWeapon, switchWeapon, promotionFor, promotionsFor, qualifies } from "../src/translate/promotions";
 import { classes } from "../src/story/lineupBattle";
 import { statsAtLevel, type BattleUnit } from "../src/engine/core/battleState";
 import { statNames } from "./FocusPicker";
@@ -38,6 +38,10 @@ function PromotionRow({ promotion, level, stats, choice, ready, sole }: {
   promotion: ReturnType<typeof promotionsFor>[number]; level: number; stats: BattleUnit["stats"]; choice: PromotionChoice;
 }) {
   const { name, skills, needs } = promotion;
+  const id = promotion.key.split(":")[0];
+  const current = choice.active ? choice.promotion ?? promotionFor(id) : undefined;
+  const held = promotionWeapon(id, current, choice.weapon);
+  const next = switchWeapon(id, current, promotion, held.id);
   const equipment = promotion.weapons?.map(key => {
     const weapon = weaponsById.get(key)!;
     const grants = skills.filter(s => requiredGear(s).includes(key)).map(s => s.name);
@@ -52,11 +56,12 @@ function PromotionRow({ promotion, level, stats, choice, ready, sole }: {
   return <article>
       <b>{name}</b>
       {skills.map(skill => <p key={skill.id}>Gains <b>{skill.name}</b>{ready && " · " +
-        (skill.area?.shape === "charge" ? skill.area[promotion.base === "unit_guard" ? "sword" : "daggers"]
-          : skill.area && "forms" in skill.area ? skill.area.forms[promotion.base === "unit_fighter" ? "sword" : "daggers"].description
-          : skill.area?.shape === "smite" && promotion.weapons?.includes("sword")
+        (skill.area?.shape === "charge" ? skill.area["sword"]
+          : skill.area && "forms" in skill.area ? skill.description
+          : skill.area?.shape === "smite" && next.id === "staff"
           ? skill.area.staff_description : skill.description)}</p>)}
       {(ready || choice.enemy) && equipment && <p>Can carry {equipment.join(" or ")}.</p>}
+      {held.id !== next.id && <p>Switches from {held.name.toLowerCase()} to {next.name.toLowerCase()}</p>}
       <div className="requirements">
         {chip("Level", level, needs.level)}
         {needs.stats.map(({ stat, value }) => chip(statNames[stat], stats[stat], value))}
@@ -66,8 +71,9 @@ function PromotionRow({ promotion, level, stats, choice, ready, sole }: {
   </article>;
 }
 
-function penalty(item: { move_penalty?: number }) {
-  return item.move_penalty ? " · Move −" + item.move_penalty : "";
+function modifier(item: { move?: number }) {
+  if (!item.move) return "";
+  return " · Move " + (item.move > 0 ? "+" : "−") + Math.abs(item.move);
 }
 
 export function WeaponPanel({ weapon, equipment, options, equip, hybrid }: {
@@ -75,23 +81,22 @@ export function WeaponPanel({ weapon, equipment, options, equip, hybrid }: {
 }) {
   return <section>
     <h2>Weapon</h2>
-    {options.length === 1 ? <p>{weapon.name}{penalty(weapon)}</p> : <>
+    {options.length === 1 ? <p>{weapon.name}{modifier(weapon)}</p> : <>
       <div className="level-choice weapon-choice" style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }} role="group" aria-label="Weapon">
         {options.map(id => <button key={id} aria-pressed={weapon.id === id}
-          onClick={() => equip?.(id)}>{weaponsById.get(id)!.name}{hybrid === "outrider" && id !== "daggers" && <><br />+ shield</>}</button>)}
+          onClick={() => equip?.(id)}>{weaponsById.get(id)!.name}{hybrid === "outrider" && <><br />+ shield</>}</button>)}
       </div>
-      <p aria-live="polite">{hybrid === "outrider" ? "Mounted · Move +1" + (weapon.id === "daggers" ? " · Thrown daggers reach 2" : "")
-        : hybrid === "ranger" ? weapon.note
+      <p aria-live="polite">{hybrid === "outrider" ? "Mounted · Move +1"
         : hybrid === "trickster" ? weapon.contact === "melee"
         ? "Iced daggers add half a magic hit" : "Iced staff adds 1 Chill per hit"
         : hybrid === "runeknight" || hybrid === "templar" || hybrid === "chronomancer" ? weapon.contact === "melee"
         ? "Physical · range 1" : "Magic · range 2"
-        : hybrid ? weapon.contact === "melee"
-        ? "Spellstrike charges and strikes" : "Spellstrike casts a line of Fire" : weapon.note}{penalty(weapon)}</p>
+        : hybrid === "battlemage" ? weapon.contact === "melee"
+        ? "Spellstrike charges and strikes" : "Spellstrike casts a line of Fire" : weapon.note}{modifier(weapon)}</p>
     </>}
     {equipment?.map(id => {
       const item = equipmentById.get(id)!;
-      return <p key={id}>{item.name}{penalty(item)}</p>;
+      return <p key={id}>{item.name}{modifier(item)}</p>;
     })}
   </section>;
 }

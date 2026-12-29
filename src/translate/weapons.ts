@@ -4,11 +4,11 @@ import data from "../../data/weapons.json";
 const gear = {
   id: z.string().regex(/^[a-z][a-z_]*$/),
   name: z.string().trim().min(1),
-  move_penalty: z.int().nonnegative().optional(),
+  move: z.int().optional(),
 };
 
 export const weaponsSchema = z.strictObject({
-  schema_version: z.literal("1.4"),
+  schema_version: z.literal("1.5"),
   equipment: z.array(z.strictObject(gear)),
   weapons: z.array(z.strictObject({
     ...gear,
@@ -34,13 +34,12 @@ export const gearList = z.array(z.string().refine(id => weaponsById.has(id) || e
 export const weaponId = z.string().refine(id => weaponsById.has(id), "Unknown weapon");
 export const weaponList = z.array(weaponId).min(1).refine(distinct, "Duplicate weapon");
 
-export function equipped(base: string[], extra?: string[], chosen?: string) {
-  const valid = extra && chosen && (base.includes(chosen) || extra.includes(chosen));
-  const id = valid ? chosen : extra?.[0] ?? base[0];
+export function equipped(options: string[], chosen?: string) {
+  const id = chosen && options.includes(chosen) ? chosen : options[0];
   return weaponsById.get(id)!;
 }
 
 export function equippedMove(base: number, weapon?: Weapon, equipment: string[] = []) {
-  const penalty = equipment.reduce((sum, id) => sum + (equipmentById.get(id)?.move_penalty ?? 0), weapon?.move_penalty ?? 0);
-  return Math.max(1, base - penalty);
+  const modifier = equipment.reduce((sum, id) => sum + (equipmentById.get(id)?.move ?? 0), weapon?.move ?? 0);
+  return Math.max(1, base + modifier);
 }
