@@ -82,7 +82,7 @@ export default function StoryResults() {
     <header><h1>{heading}</h1><div className="turn">{results.title}</div></header>
     {!!rows.length && <>
     <section className="earned">
-      <strong>+{min}{min !== max && " to +" + max} XP</strong>
+      <strong>{max ? <>+{min}{min !== max && " to +" + max} XP</> : "No XP"}</strong>
       <p>{min === max ? "for everyone who fought" : "by level"}</p>
     </section>
     <section>

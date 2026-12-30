@@ -49,10 +49,10 @@ export default function Quests({ id, show }: { id: string | null; show: (query: 
     function skip(outcome: "victory" | "defeat") {
       finishQuest(q.id, ready.slice(0,size).map(m => m.character), { outcome, unit_fates: {}, items_used: [] });
     }
-    const sections = <>
+    const sections = (amount: number) => <>
       <section><h2>{q.title}</h2>{badge}<p>{q.text}</p></section>
       <section><h2>Objective</h2><p>{goal}</p>{q.guest && <p>{q.guest} must stay standing</p>}<small>Party of up to {size}</small></section>
-      <section><h2>Rewards</h2><p><strong>{xp} XP each</strong>{item && " · " + item}</p></section>
+      <section><h2>Rewards</h2><p><strong>{amount ? amount + " XP each" : "No XP"}</strong>{item && " · " + item}</p></section>
     </>;
     const tools = TEST_TOOLS && <div className="quest-actions">
       <button disabled={!ready.length} onClick={() => skip("victory")}><small>TEST</small> Skip: done</button>
@@ -66,7 +66,7 @@ export default function Quests({ id, show }: { id: string | null; show: (query: 
     </SendParty>;
     return <main className="camp notice">
       <header>{heading}</header>
-      {sections}
+      {sections(xp)}
       {!ready.length && <p>Everyone is resting.</p>}
       <div className="quest-actions">
         <button onClick={() => show(here)}>Leave it</button>

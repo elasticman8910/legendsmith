@@ -13,7 +13,7 @@ import { itemName } from "./Loadouts";
 import { campParty } from "./party";
 
 export default function Camp() {
-  const { story, progress, started, update } = useStory();
+  const { story, progress, started, update, pick } = useStory();
   const params = useSearchParams();
   const router = useRouter();
   const reader = "/story/" + story.id;
@@ -28,6 +28,7 @@ export default function Camp() {
   const quests = params.get("tab") === "quests";
   const member = rows.find(row => row.id === params.get("unit"));
   function show(query = "") {
+    if (!query.includes("quest=")) pick(undefined);
     history.replaceState(null, "", reader + "/camp" + query);
     window.scrollTo(0, 0);
   }

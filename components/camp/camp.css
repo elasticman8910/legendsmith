@@ -134,3 +134,13 @@ body:has(.rest-sheet[open]) { overflow: hidden; }
 .rest-list p + p { margin-top: 6px; }
 .rest-list h3 { margin: 0 0 5px; font-size: 15px; }
 .rest-list p + h3 { margin-top: 14px; }
+.camp .outing > div:not(.tell-choices) {
+  display: flex; align-items: center; justify-content: space-between; margin-top: 12px;
+  font-size: 14px; font-weight: 600;
+}
+.camp .outing small { margin: 0; }
+.camp .outing button { min-width: 44px; }
+.camp .difficulty-change { min-height: 46px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-hi); font-weight: 600; }
+.settings strong { color: var(--gold-hi); font-size: 14px; }
+.settings .rest-list p { display: flex; gap: 8px; font-size: 14px; color: var(--text); }
+.settings .rest-list p::before { content: "◇"; color: var(--gold); }

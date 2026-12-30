@@ -23,7 +23,7 @@ export default function StoryStart({ title, begin }: { title: string; begin: (mo
           <span><strong>{value === "easy" ? "Easy" : "Standard"}</strong>{options[value]}</span>
         </label>
       ))}
-      <p>You choose once. This cannot be changed during the story.</p>
+      <p>You can change this once during the story.</p>
     </section>
     <div className="actions"><button className="primary" onClick={() => begin(mode)}>Begin the story</button></div>
   </main>;
