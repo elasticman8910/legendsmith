@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext } from "react";
+import { useContext, useEffect, useRef } from "react";
 import { remedy, restDay, treat, type Rest } from "../../src/story/telling";
 import { memberName } from "../../src/story/lineupBattle";
 import { useStory } from "../StorySession";
@@ -40,27 +40,52 @@ export function Settings({ back }: { back: () => void }) {
   </main>;
 }
 
+export function Moon() {
+  return <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <path d="M20 16A10 10 0 0 1 8 3a10 10 0 1 0 12 13Z" />
+  </svg>;
+}
+
 export function RestSheet({ back }: { back: () => void }) {
   const { progress, story, update } = useStory();
   const pool = useContext(QuestPool);
   const expiring = progress.quests.board.filter(o => o.days === 1);
-  return <main className="camp settings">
-    <header><h1>Rest for a day?</h1><div className="turn">Day {progress.day}</div></header>
-    <section>
+  const sheet = useRef<HTMLDialogElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const confirm = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const dialog = sheet.current!;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  return <dialog ref={sheet} className="rest-sheet" aria-labelledby="rest-title"
+    onCancel={event => { event.preventDefault(); back(); }}
+    onKeyDown={event => {
+      if (event.key !== "Tab") return;
+      // Keep Tab inside the sheet even when the browser would focus its toolbar.
+      const first = list.current!;
+      const last = confirm.current!;
+      if (event.target === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    }}>
+    <h2 id="rest-title">Rest for a day?</h2>
+    <div className="rest-list" tabIndex={0} ref={list}>
       {progress.resting.map(({character,left}) => {
         const member = progress.party.find(m => m.character === character)!;
         return <p key={character}>{memberName(story, member)} will {left === 1 ? "be ready" : "need 1 more day"}</p>;
       })}
-      {!!expiring.length && <><h2 className="urgent">Gone by morning:</h2>
+      {!!expiring.length && <><h3 className="urgent">Gone by morning:</h3>
         {expiring.map(o => <p key={o.quest}>{pool.find(q => q.id === o.quest)?.title}</p>)}</>}
       {!expiring.length && !progress.resting.length && <p>Nothing here will change but the day.</p>}
-    </section>
+    </div>
     <div className="quest-actions">
-      <button onClick={back}>Stay up</button>
-      <button className="gold" onClick={() => {
+      <button autoFocus onClick={back}>Stay up</button>
+      <button className="gold" ref={confirm} onClick={() => {
         update(restDay(progress, pool, new Date().toISOString()));
         back();
-      }}>Rest</button>
+      }}><Moon />Rest</button>
     </div>
-  </main>;
+  </dialog>;
 }

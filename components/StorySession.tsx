@@ -6,7 +6,7 @@ import { pendingBattle, startStory } from "../src/story/reader";
 import type { SavedStory, Story } from "../src/story/schema";
 import { loadStory, saveStory } from "../src/story/storage";
 import { QuestPool } from "./camp/QuestPool";
-import { fillBoard, settleQuest } from "../src/story/quests";
+import { fallenMembers, fillBoard, settleQuest } from "../src/story/quests";
 import StoryStart from "./StoryStart";
 import { goals } from "./battleGoals";
 import { applyMode } from "../src/translate/mode";
@@ -108,12 +108,13 @@ export function StorySession({ story, battles, children }: {
   }
   function finish(next: SavedStory, paid: Results["paid"]) {
     const record = next.battles.at(-1);
-    if (!battle || !record || next === progress) return;
+    if (!progress || !battle || !record || next === progress) return;
     update(next);
     setStarted(false);
     const reader = "/story/" + story.id;
     if (paid.length || record.told) {
-      setResults({ title: battle.title, outcome: record.outcome, paid });
+      const fallen = record.told ? fallenMembers(story, progress, record.dead, battle.initialState?.fixedLevel ?? 1) : undefined;
+      setResults({ title: battle.title, outcome: record.outcome, paid, fallen });
       if (started || record.told) router.replace(reader + "/results");
       else router.push(reader + "/results");
     } else if (started) router.replace(reader);

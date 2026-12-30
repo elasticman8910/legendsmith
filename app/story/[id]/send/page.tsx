@@ -20,9 +20,10 @@ export default function Send() {
   }, [ready, router, story.id]);
   if (!ready) return null;
   const description = battle.description ?? index.find(b => b.id === fight.battle)?.description;
+  const objective = battle.goalText?.win ?? goals(battle.initialState!, "win");
   return <SendParty instruction={fight} title={battle.title} leaving={() => { leaving.current = true; }}>
     <section><h2>{battle.title}</h2><p>{description}</p></section>
-    <section><h2>Objective</h2><p>{battle.goalText?.win ?? goals(battle.initialState!, "win")}</p>
+    <section><h2>Objective</h2><p>{objective.charAt(0).toUpperCase() + objective.slice(1)}</p>
       {battle.ambushId && <p>You cannot see the enemy.</p>}</section>
   </SendParty>;
 }

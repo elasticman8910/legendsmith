@@ -9,7 +9,7 @@ import { defaultLineup } from "../src/story/party";
 import { skipLineup } from "../src/story/playtestBattle";
 import { jumpToScene } from "../src/story/playtestJump";
 import { turnText } from "../src/story/playtest";
-import { settleQuest } from "../src/story/quests";
+import { fallenMembers, settleQuest } from "../src/story/quests";
 import { afterBattle, available, chance, contradiction, otherFates, remedy, report, restDay, suggest,
   treat, writtenWords, type Fate } from "../src/story/telling";
 import fixture from "./fixtures/ridge.json";
@@ -99,6 +99,21 @@ test.each([
   expect(check(save)).toEqual(save);
 });
 
+test("a sent story result lists only the party members killed, as they were before departure", () => {
+  const before = structuredClone(card);
+  before.progress.find(p => p.character === scout)!.level = 20;
+  before.setups = [{ character: scout, setup: { promotion: "unit_scout:ranger", weapon: "bow" }, loadouts: [] }];
+  for (const fate of ["downed", "killed"] as const) {
+    const { save } = continueBattle(story, before, sent(before, { [scout]: fate }), now);
+    const record = save.battles.at(-1)!;
+    expect(record.told).toBe(true);
+    expect(fallenMembers(story, before, record.dead, 5)).toEqual(fate === "killed" ? [{
+      character: scout, name: "Mira", rosterRef: "unit_scout", promotedLetters: "RA", job: "Ranger", level: 20,
+    }] : []);
+    expect(save).not.toHaveProperty("fallen");
+  }
+});
+
 test("Standard sent defeat takes its exit and pays, with wounds, recovery and words in Copy my turn", () => {
   const {save,paid} = continueBattle(story,card,sent(card,{[hero]:"wounded"},false),now);
   expect(save.scene_id).toBe("hold_defeat");
@@ -134,6 +149,7 @@ test("ambush goal and other characters are available only after sending", () => 
       const next = continueBattle(ridge,save,result,now).save;
       expect(next.scene_id).toBe(fate==="downed"?"hurt":"lost");
       expect(next.party).toEqual(save.party);
+      expect(fallenMembers(ridge, save, next.battles[0].dead, 5)).toEqual([]);
       expect(next.resting).toEqual([]);
       expect(checkStorySave(ridge,next)).toEqual(next);
     }

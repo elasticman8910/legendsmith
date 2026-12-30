@@ -1,6 +1,6 @@
 "use client";
 
-import { RestLabel, RestSheet, Settings, Treatment } from "./Recovery";
+import { Moon, RestLabel, RestSheet, Settings, Treatment } from "./Recovery";
 import Quests from "./Quests";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -33,7 +33,7 @@ export default function Camp() {
   }
   const canRest = !!progress.battles.length || !!progress.resting.length;
   if (params.has("settings")) return <Settings back={() => show()} />;
-  if (params.has("rest") && canRest) return <RestSheet back={() => show()} />;
+
   if (member) return <UnitSheet member={member} {...member.sheet} backLabel="Camp" back={() => show()} />;
 
   const board = <Quests id={params.get("quest")} show={show} />;
@@ -86,10 +86,13 @@ export default function Camp() {
         {row.rest && <Treatment id={id} />}</div>;
       })}
     </section>)}
-    {!quests && !stash && canRest && <button className="day-end" onClick={() => show("?rest")}>
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-        <path d="M20 16A10 10 0 0 1 8 3a10 10 0 1 0 12 13Z" />
-      </svg>Rest for a day</button>}
+    {!quests && !stash && canRest && <>
+      <button className="day-end" aria-haspopup="dialog"
+        onClick={() => history.pushState({ restSheet: true }, "", "?rest")}>
+        <Moon />Rest for a day
+      </button>
+      {params.has("rest") && <RestSheet back={() => history.state?.restSheet ? history.back() : show()} />}
+    </>}
     <nav aria-label="Camp">
       <button aria-pressed={!stash && !quests} onClick={() => show()}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4" />

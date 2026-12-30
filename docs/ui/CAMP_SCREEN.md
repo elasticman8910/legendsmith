@@ -70,6 +70,12 @@ button with the remaining count when treatment is possible. Spend the
 weakest available healing item for Wounded or a revival item for Downed.
 
 Once the board opens or a member needs rest, show a moon and **Rest for a day**
-below the party. List who will be ready, who still needs a day and which
-notices will expire. With no such changes say “Nothing here will change but
-the day.” Stay up cancels. Rest advances recovery and the board once.
+below the party. Open **Rest for a day?** as a bottom sheet with a gold top
+edge over the dimmed Party tab. Keep focus inside. List who will be ready,
+who still needs a day and, under **Gone by morning**, which notices will
+expire. With no such changes say “Nothing here will change but the day.”
+
+Only the list scrolls. Keep **Stay up** and the gold **Rest** button with
+the same moon side by side and in view. Stay up, Escape and browser Back
+close the sheet without spending a day. Rest advances recovery and the
+board once. Reloading with the sheet open keeps it open.

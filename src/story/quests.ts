@@ -107,6 +107,18 @@ export function dusk(quests: Board, completed?: string): Board {
   return { ...quests, board };
 }
 
+// Results needs the party's names, setups and levels from before permanent losses.
+export function fallenMembers(story: Story, save: SavedStory, dead: string[], fightLevel: number) {
+  return save.party.filter(m => dead.includes(m.character)).map(member => {
+    const field = fieldMember(member, save.setups, save.progress);
+    const { ref, level, promotion } = memberChoices(field, fightLevel);
+    return {
+      character: member.character, name: memberName(story, member), level,
+      rosterRef: ref, promotedLetters: promotion?.letters, job: promotion?.name ?? classes.get(ref)!.name,
+    };
+  });
+}
+
 type Result = Pick<BattleSummary,"outcome" | "unit_fates" | "items_used"> & { telling?: Told };
 
 export function settleQuest(story: Story, save: SavedStory, pool: Notice[], id: string,
@@ -126,15 +138,7 @@ export function settleQuest(story: Story, save: SavedStory, pool: Notice[], id: 
     if (fate === "dead" && !easy && !member.protagonist) dead.push(member.character);
     else if (fate === "down" || fate === "dead") down.push(member.character);
   }
-  // The saved party loses these setups and levels before Results opens.
-  const fallen = players.filter(m => dead.includes(m.character)).map(member => {
-    const field = fieldMember(member, save.setups, save.progress);
-    const { ref, level, promotion } = memberChoices(field, offer.level);
-    return {
-      character: member.character, name: memberName(story, member), level,
-      rosterRef: ref, promotedLetters: promotion?.letters, job: promotion?.name ?? classes.get(ref)!.name,
-    };
-  });
+  const fallen = fallenMembers(story, save, dead, offer.level);
   const paid = reset ? [] : rewards(save, { level: offer.level, encounter: q }, { lineup, dead, outcome: result.outcome });
   const bag = save.bag.map(s => {
     const spent = reset || telling ? 0 : result.items_used.find(i => i.id === s.id)?.count ?? 0;

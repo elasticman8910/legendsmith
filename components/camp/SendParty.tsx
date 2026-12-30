@@ -107,7 +107,7 @@ export default function SendParty({ instruction, title, quest, children, heading
           <span>{name}{resting.some(r => r.character === id) && <small>Resting</small>}
             {required && editing && <small>Must come</small>}</span></>;
         return editing ? <button key={id} className="pick-row" role="checkbox" aria-checked={included} disabled={disabled}
-          onClick={() => select(toggleMember(allowed,instruction,chosen,id))}>{label}<b>{included && "✓"}</b></button>
+          onClick={() => select(toggleMember(allowed,instruction,chosen,id))}>{label}<b className="pick-tick" aria-hidden="true">{included && "✓"}</b></button>
           : <div key={id} className="pick-row">{label}</div>;
       })}
       {!chosen.length && <p>Everyone is resting.</p>}
