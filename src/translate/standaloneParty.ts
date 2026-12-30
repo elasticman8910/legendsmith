@@ -7,7 +7,7 @@ import { promoteUnit, promotionWeapon, promotionFor, qualifies, savedSteps, sele
 import { equipItems, type Loadout } from "../engine/core/carriedItems";
 import { z } from "zod";
 import data from "../../data/test_party.json";
-import { createUnits, openingSide, statsAtLevel, type BattleUnit, type BattleState } from "../engine/core/battleState";
+import { createUnits, openingSide, statsAtLevel, type Training, type BattleUnit, type BattleState } from "../engine/core/battleState";
 import type { PartyFocus } from "../engine/core/focus";
 import { GRID, placeUnits } from "../engine/core/placeUnits";
 import { focusSchema, loadRegistries } from "./registries";
@@ -117,7 +117,7 @@ export function enemyFor(state: BattleState, level: number, saved?: unknown): Ch
   return { chosen, ...enemyTraining(level, chosen, data) };
 }
 
-export function trainUnit(unit: BattleUnit, level: number, partyFocus: PartyFocus,
+export function trainUnit(unit: BattleUnit, level: number, partyFocus: Record<string, Training>,
   promotions: string[], weapons: WeaponChoices, steps?: PartySteps) {
   const focus = partyFocus[unit.rosterRef];
   if (unit.level === level && !focus && !promotions.length && !weapons[unit.rosterRef]) return unit;

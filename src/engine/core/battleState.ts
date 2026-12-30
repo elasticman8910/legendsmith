@@ -257,15 +257,37 @@ export function openingSide(units: BattleUnit[]) {
 
 type ClassLine = Pick<Roster["units"][number], "stats" | "focus" | "weapons" | "equipment">;
 
-export function statsAtLevel(entry: ClassLine, level: number, mods?: BattleUnit["statMods"], focus: Focus | undefined = entry.focus,
+type History = readonly { from: number; focus: Focus }[];
+export type Training = Focus | History;
+
+function isHistory(training: Training): training is History {
+  return typeof training[0] === "object";
+}
+
+function growthTotal(stat: Stat, level: number, training?: Training) {
+  if (!training || !isHistory(training)) return (level - 1) * growthStep(stat, training);
+  // Count completed steps only. Changing focus at this level earns nothing yet.
+  let total = 0;
+  for (const [index, segment] of training.entries()) {
+    if (segment.from >= level) break;
+    const end = Math.min(level, training[index + 1]?.from ?? level);
+    total += (end - segment.from) * growthStep(stat, segment.focus);
+  }
+  return total;
+}
+
+export function statsAtLevel(entry: ClassLine, level: number, mods?: BattleUnit["statMods"], focus: Training | undefined = entry.focus,
   weapon = entry.weapons && equipped(entry.weapons), steps: readonly Stat[] = [], choices: readonly Stat[] = []) {
   if (!Number.isInteger(level) || level < 1 || level > 40) {
     throw new RangeError("Level must be a whole number from 1 to 40.");
   }
-  if (focus && (!entry.focus || !validFocus(focus))) throw new RangeError("Invalid focus.");
+  if (focus) {
+    const valid = isHistory(focus) ? focus.every(s => validFocus(s.focus)) : validFocus(focus);
+    if (!entry.focus || !valid) throw new RangeError("Invalid focus.");
+  }
   const exact = { ...entry.stats, move: equippedMove(entry.stats.move, weapon, entry.equipment) };
   for (const key of growingStats) {
-    const total = (level - 1) * growthStep(key, focus);
+    const total = growthTotal(key, level, focus);
     const count = steps.filter(stat => stat === key).length;
     exact[key] = exactStat(entry.stats[key], total, stepUnits(entry.stats, key, choices) * count);
   }

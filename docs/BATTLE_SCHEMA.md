@@ -138,7 +138,46 @@ Pick the first available name from `data/unit_names.json` starting at the intege
 
 Each member carries a field ID, roster reference, optional starting weapon and optional setup. The battle side resolves training and gear for each member separately and keys item slots and companions by field ID. The protagonist uses `hero`, other members use character IDs, and guests keep their file IDs. These IDs carry through to `unit_fates`. A party wipe loses even with a guest standing. A down protagonist can be revived. In Standard a `unit_dies` goal makes permanent protagonist death a loss.
 
-The strict setup accepts optional `promotion` (key or explicit null), `weapon`, `beast`, `focus` (one or two stats), `steps` (13 and 22) and `items` (two item IDs or nulls). Use a saved weapon if legal, then the starting weapon, then the class default. With no chosen promotion, prefer the pure path if it accepts that weapon, otherwise the first compatible path. Train for that path unless focus is set. Ignore choices unavailable in this fight without discarding them.
+The strict setup accepts optional `promotion` (key or explicit null), `weapon`, `beast`, `focus` (one or two stats), `steps` (13 and 22) and `items` (two item IDs or nulls). Use a saved weapon if legal, then the starting weapon, then the class default. For a member without progress, a missing promotion uses the default path. Prefer the pure path if it accepts that weapon, otherwise the first compatible path. Train for that path unless focus is set. Ignore choices unavailable in this fight without discarding them.
+
+### Optional member progress
+
+The internal `FieldMember` input to `fieldMembers` accepts an optional `progress` object.
+This is a battle helper input only. Current callers omit it. Story files, saves,
+battle files and summaries keep their existing formats.
+
+```json
+{
+  "level": 9,
+  "growth": [
+    { "from": 1, "focus": ["attack"] },
+    { "from": 6, "focus": ["speed", "hp"] }
+  ]
+}
+```
+
+Both objects are strict. The level and every `from` are integers from 1 to 40.
+The history holds 1 to 40 segments, starts at 1, increases strictly and cannot
+extend beyond the current level. Each focus names one or two distinct growing
+stats. Keep each segment an object so a later growth mode can add an optional
+field for points assigned per level. No such field is accepted yet.
+
+A segment begins at the level where training was chosen. Its first gain is
+the step from `from` to `from + 1`. The example gives five steps under Attack
+and three under Speed and HP. Sum the original stat's whole sixtieths across
+all completed steps before applying the usual tree grants, rounding and
+modifiers. Keep exact Speed. Use `setGrowthFocus` to change the history.
+A changed focus replaces any segment at that level and drops later segments.
+Selecting the same stats in either order leaves the entire history intact.
+
+With progress, ignore `setup.focus`. Use the member's level and history to
+check the saved promotion before tree grants. Apply only a qualifying explicit
+choice. Missing, null or unavailable choices leave the starting class and its
+usual weapon fallback. Keep the setup and growth unchanged. Use the member's
+level for tree steps and companions. Without progress, use the fight level and
+the existing focus and promotion defaults. The fight's `fixedLevel` still
+controls Prepare and reveals. Guests keep the fight level and enemy levels
+retain the encounter's existing adjustments.
 
 ### Retired battles
 
