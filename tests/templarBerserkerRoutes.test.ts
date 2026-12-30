@@ -39,7 +39,8 @@ const routes: Route[] = [
     [["fighter", "revive unit_acolyte", [4, 7]], ["mage", "+storm enemy_scout", [8, 7]], ["scout", "enemy_monk", [6, 3]]],
     [["fighter", "+walk", [5, 7]], ["scout", "enemy_monk", [8, 3]], ["mage", [6, 3], [8, 5]]],
     [["mage", "+walk", [9, 3]]],
-    [["mage", [6, 3], [7, 2]]],
+    [["mage", "+cross 8 2 9 0"]],
+    [["mage", "enemy_scout"]],
   ] },
   { origin: "unit_fighter", hybrid: "berserker", formation: [[5, 8], [2, 8], [2, 9], [5, 9]], seed: 117, turns: [
     [["scout", "+hide", [4, 7]], ["guard", "+walk", [4, 8]]],
@@ -47,17 +48,17 @@ const routes: Route[] = [
     [["scout", "+hide"], ["guard", "revive fighter", [3, 6]]],
     [["mage", [3, 3], [3, 7]], ["guard", "+protect"], ["scout", "enemy_monk", [3, 2]]],
     [["scout", "+blink 2 2 2 1", [2, 3]], ["guard", "+challenge", [3, 3]], ["mage", "+storm enemy_scout", [3, 5]]],
-    [["scout", "+hide", [2, 2]], ["guard", "enemy_monk", [2, 4]], ["mage", "+cross 3 3 3 8"]],
-    [["mage", "+attack enemy_monk 5 9"], ["scout", "enemy_guard"], ["guard", "enemy_guard"]],
+    [["guard", "enemy_monk", [4, 4]], ["mage", [3, 3], [1, 5]], ["scout", "+hide", [3, 1]]],
+    [["scout", "enemy_monk", [4, 1]], ["guard", "enemy_monk", [3, 2]], ["mage", "enemy_guard", [4, 5]]],
   ] },
   { origin: "unit_monk", hybrid: "berserker", formation: [[4, 8], [4, 9], [5, 8], [6, 8]], seed: 22, turns: [
     [["scout", "+hide", [3, 5]]],
     [["mage", [5, 2], [5, 6]], ["fighter", "+spin 5 3", [5, 5]], ["scout", "+blink 2 4 2 3", [2, 5]], ["unit_monk", "+walk", [6, 4]]],
     [["mage", "+attack enemy_fighter 5 9"], ["scout", "enemy_fighter", [5, 5]], ["unit_monk", "bloodthirst enemy_monk", [7, 3]]],
     [["unit_monk", "enemy_monk", [6, 2]], ["scout", "revive fighter", [5, 2]], ["mage", [4, 3], [4, 7]]],
-    [["unit_monk", "enemy_monk", [8, 3]], ["scout", "+blink 8 2 9 2", [8, 1]], ["mage", "+storm enemy_guard", [3, 5]]],
-    [["unit_monk", "bloodthirst enemy_monk", [9, 1]], ["scout", "enemy_monk", [8, 0]], ["mage", "+attack enemy_guard 3 8"]],
-    [["scout", "enemy_monk"]],
+    [["scout", "+hide"], ["mage", "+walk", [5, 7]], ["unit_monk", "enemy_guard", [6, 1]]],
+    [["scout", "+blink 6 2 6 3"], ["mage", [5, 2], [5, 5]], ["unit_monk", "reckless_strike enemy_guard", [5, 0]], ["unit_monk", "+walk", [5, 2]]],
+    [["unit_monk", "bloodthirst enemy_monk", [4, 0]], ["scout", "enemy_monk", [6, 0]], ["mage", "enemy_monk", [5, 2]]],
   ] },
 ];
 

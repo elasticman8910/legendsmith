@@ -90,6 +90,8 @@ export type BattleUnit = {
   sanctuary?: number;
   fortifyBonus?: number;
   castFortify?: boolean;
+  // hasAttacked locks the action slot for items and support skills too.
+  stanceAfterAction?: true;
   confronting?: { priorFacing: Facing };
   edge?: { weapon?: number; spell?: number };
   marks?: string[];
@@ -432,7 +434,7 @@ export function endPhase(state: BattleState): BattleState {
       if (turns > 0) cooldowns[id] = turns - 1;
     }
     return { ...unit, ...(unit.canRide && { rideRoute: undefined, mountedSpent: undefined }), cooldowns, hasActed: !!unit.companion?.mountOnly, hasMoved: false, hasAttacked: false, movedFrom: null,
-      facingBeforeMove: undefined, priorRune: undefined };
+      facingBeforeMove: undefined, priorRune: undefined, stanceAfterAction: undefined };
   });
   return advanceChannels(startStatuses({
     ...state, beforeWaitTick: undefined,

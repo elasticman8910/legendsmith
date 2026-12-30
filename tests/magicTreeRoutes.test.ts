@@ -28,12 +28,10 @@ const routes: Route[] = [
   { origin: "unit_scout", formation: [[7, 9], [6, 9], [6, 8], [4, 9]], seed: 22, turns: [
     [["scout", "+hide", [5, 4]], ["guard", "+protect", [4, 8]]],
     [["mage", [4, 3], [4, 7]], ["guard", "+challenge", [4, 5]], ["scout", "icing enemy_mage", [5, 2]], ["fighter", "+spin 7 3", [7, 5]]],
-    [["scout", "enemy_fighter", [5, 6]], ["guard", "enemy_fighter"], ["fighter", "cut enemy_monk", [7, 3]], ["mage", "+storm enemy_scout", [7, 7]]],
-    [["fighter", "revive mage", [7, 6]], ["guard", "+protect", [6, 6]], ["scout", "enemy_fighter", [4, 9]]],
-    [["scout", "enemy_fighter", [6, 8]], ["fighter", "+spin 6 2", [6, 4]], ["mage", "+cross 7 3 6 9"], ["guard", "+challenge", [7, 4]]],
-    [["mage", "+walk", [5, 7]], ["fighter", "cut enemy_guard"], ["scout", "icing enemy_guard", [6, 4]], ["guard", "enemy_monk", [8, 3]]],
-    [["guard", "enemy_monk", [8, 2]], ["mage", [7, 3], [6, 6]], ["scout", "enemy_monk", [7, 1]]],
-    [["scout", "icing enemy_monk", [6, 0]], ["mage", "enemy_monk", [6, 3]]],
+    [["fighter", "cut enemy_monk", [6, 2]], ["mage", "+attack enemy_fighter 1 7"], ["guard", "enemy_fighter", [3, 6]], ["scout", "enemy_fighter", [4, 5]]],
+    [["mage", [5, 6], [2, 6]], ["fighter", "enemy_monk", [5, 4]], ["guard", "revive scout", [3, 5]]],
+    [["guard", "+challenge", [4, 3]], ["fighter", "cut enemy_monk", [4, 2]], ["mage", "+walk", [3, 6]], ["scout", "icing enemy_monk", [5, 1]]],
+    [["mage", [5, 4], [6, 6]], ["fighter", "+spin 6 3", [6, 1]], ["scout", "enemy_monk", [4, 2]], ["guard", "enemy_monk", [5, 1]]],
   ] },
   { origin: "unit_class_mage", formation: [[4, 8], [5, 9], [6, 8], [5, 8]], seed: 22, turns: [
     [["scout", "+hide", [5, 4]]],

@@ -16,8 +16,8 @@ export function hasWaitChoice(unit: BattleUnit) {
   return isInBattle(unit) && (canChooseRune(unit) || hasStance(unit));
 }
 
-function hasStance(unit: BattleUnit) {
-  return isInBattle(unit) && canUseAction(unit) && !unit.hasActed && (!unit.hasAttacked || !!unit.castFortify) && !unit.silencePhases && !unit.channel &&
+export function hasStance(unit: BattleUnit) {
+  return isInBattle(unit) && canUseAction(unit) && !unit.hasActed && (!unit.hasAttacked || !!unit.castFortify || !!unit.stanceAfterAction) && !unit.silencePhases && !unit.channel &&
     unit.skills.some(s => s.end_turn && !Object.hasOwn(unit.cooldowns, s.id));
 }
 
@@ -60,6 +60,9 @@ export function undoShield(unit: BattleUnit): BattleUnit {
   const stance = unit.shield ?? unit.confronting;
   if (!stance) return unit;
   const cooldowns = { ...unit.cooldowns };
-  for (const skill of unit.skills) if (skill.end_turn) delete cooldowns[skill.id];
+  const used = unit.skills.find(s => s.end_turn && (unit.confronting
+    ? s.effect.type === "confront"
+    : s.effect.type === "shield" && !!s.effect.hold === !!unit.shield?.holding));
+  if (used) delete cooldowns[used.id];
   return { ...unit, cooldowns, facing: stance.priorFacing, shield: undefined, confronting: undefined };
 }

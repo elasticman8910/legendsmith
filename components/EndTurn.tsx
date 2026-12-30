@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { isInBattle, type BattleState } from "../src/engine/core/battleState";
 import { inventory } from "../src/engine/core/carriedItems";
 import { attackOptions, canStrikeIllusion } from "../src/engine/core/combat";
+import { canUseAction } from "../src/engine/core/ice";
 import { reachableTiles } from "../src/engine/core/movement";
 import { canMount, dropSquares } from "../src/engine/core/riding";
 import { rubbleTargets } from "../src/engine/core/rubbleAttack";
@@ -18,6 +19,7 @@ export function unfinishedCount(state: BattleState) {
     const selected = { ...state, selectedUnitId: unit.id };
     return reachableTiles(selected, unit.id).length || hasWaitChoice(unit) ||
       canMount(selected, unit) || dropSquares(selected, unit).length ||
+      (unit.form && canUseAction(unit) && !unit.hasAttacked && !unit.channel && !unit.silencePhases) ||
       attackOptions(selected, unit.id).length || rubbleTargets(selected, unit).length ||
       state.units.some(u => u.illusion && canStrikeIllusion(selected, unit, u.illusion)) ||
       unit.skills.some(skill => !skill.end_turn && skillStatus(selected, unit, skill) === "Ready") ||

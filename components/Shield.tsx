@@ -3,7 +3,7 @@ import { useState } from "react";
 import { canChooseRune, type Rune } from "../src/engine/core/runes";
 import { elementNames, type Element } from "../src/engine/core/creatures";
 import { runeEffect, shieldNames, shieldRules } from "./runeText";
-import { type GuardChoice, canRaiseShield, shieldSkill } from "../src/engine/core/shield";
+import { type GuardChoice, canRaiseShield, hasStance, shieldSkill } from "../src/engine/core/shield";
 import type { Facing } from "../src/engine/core/facing";
 import { label } from "../src/translate/battleWords";
 import { Badge, Icon } from "./BattleIcon";
@@ -26,10 +26,10 @@ export function ShieldChoice({ unit, wait, aim, cancel }: {
   unit: BattleUnit; wait: (rune?: Rune) => void; aim: (hold: GuardChoice, rune?: Rune) => void; cancel: () => void;
 }) {
   const who = unit.name === "You" ? "your" : "the " + label(unit.name) + "’s";
-  const hold = shieldSkill(unit, true);
+  const hold = hasStance(unit) && shieldSkill(unit, true);
   const raise = canRaiseShield(unit);
   const [rune, setRune] = useState(canChooseRune(unit) ? unit.rune : undefined);
-  const confront = unit.skills.find(s => s.effect.type === "confront" && !Object.hasOwn(unit.cooldowns, s.id));
+  const confront = hasStance(unit) && unit.skills.find(s => s.effect.type === "confront" && !Object.hasOwn(unit.cooldowns, s.id));
   return <section className="decision shield-choice" role="dialog" aria-label="End turn choice"
     onKeyDown={e => { if (e.key === "Escape") cancel(); }}>
     <h2>End {who} turn</h2>

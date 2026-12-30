@@ -51,7 +51,7 @@ To control facing, drag from the selected ally along a legal route within Move. 
 
 Fighter and Speed Fighter can use Sweep every turn (cooldown 0). Aim one square up, down, left or right to turn and strike across the three front squares for 75% of one physical hit each. The usual area rules cover hidden units and friendly fire. Enemy Fighters compare Sweep with an ordinary attack.
 
-Guard and HP Guard can end their turn with Raise Shield. Pick a facing to halve each physical hit arriving through the three front squares, rounded halves up to at least 1 before channeling vulnerability. Shots use their last step. Magic ignores the shield. The shield blocks pushes from all directions and lasts until a fall or the next own phase. Enemy Guards that have an action left raise it toward the nearest standing opponent. Enemies weigh attacks from the tile they would use.
+Guard and HP Guard can end their turn with Raise Shield. Pick a facing to halve each physical hit arriving through the three front squares, rounded halves up to at least 1 before channeling vulnerability. Shots use their last step. Magic ignores the shield. The shield blocks pushes from all directions and lasts until a fall or the next own phase. An item or support skill leaves the same stance choices for either side. Attacking closes those choices. Enemy Guards using the priority rules face the nearest standing opponent when raising a shield. Enemies weigh attacks from the tile they would use.
 
 ### Skills and the protagonist
 

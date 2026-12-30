@@ -110,7 +110,7 @@ test("only a stationary press reports a tap, even if a drag is cancelled or back
   expect(releasePress(s,trackPress(s,origin,end),end)).toEqual(cancelled);
 });
 
-test("Wait advertises its dialog only for a Guard with an unspent action", () => {
+test("Wait advertises its dialog for a Guard before and after using an item", () => {
   const s = setup("guard");
   function hint(state: BattleState) {
     const selected = state.units.find(u => u.id === state.selectedUnitId);
@@ -127,7 +127,10 @@ test("Wait advertises its dialog only for a Guard with an unspent action", () =>
   Object.assign(unit(s,"enemy_fighter"),tile(4,3));
   s.bag = [{ id:"bandage", count:1 }];
   unit(s,"guard").hp -= 5;
-  for (const after of [attackUnit(s,"enemy_fighter"),useSkill(s,"guard_bash","enemy_fighter"),useItem(s,"bandage","guard")]) {
+  const healed = useItem(s,"bandage","guard");
+  expect(healed.selectedUnitId).toBe("guard");
+  expect(hint(healed)).toBe(true);
+  for (const after of [attackUnit(s,"enemy_fighter"),useSkill(s,"guard_bash","enemy_fighter")]) {
     expect(after.selectedUnitId).toBe("guard");
     expect(hint(after)).toBe(false);
   }
