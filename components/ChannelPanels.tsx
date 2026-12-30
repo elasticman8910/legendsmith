@@ -1,12 +1,12 @@
-import { AreaHits, BurnRow, HitList, HitRow, type DefeatRule } from "./AreaHits";
+import { areaResult, AreaHits, BurnRow, HitList, HitRow, type DefeatRule } from "./AreaHits";
 import { ShieldNote } from "./Shield";
-import { areaHits, areaTiles } from "../src/engine/core/area";
+import { previewArea, areaTiles } from "../src/engine/core/area";
 import { groupId } from "../src/engine/core/creatures";
 import { isInBattle, type BattleState, type BattleUnit } from "../src/engine/core/battleState";
 import { releasePreview, releasesOnFinish, type channelMarks } from "../src/engine/core/channel";
 import type { previewAttack } from "../src/engine/core/combat";
 import type { Skill } from "../src/translate/skillRegistry";
-import { label, objectName, attackDamageText, attackText } from "../src/translate/battleWords";
+import { flightText, label, objectName, attackDamageText, attackText } from "../src/translate/battleWords";
 import type { ActionFocus } from "./actionTap";
 
 export function TargetBox({ state, focus, skill, unit, caster, choose, cancel }: {
@@ -17,8 +17,11 @@ export function TargetBox({ state, focus, skill, unit, caster, choose, cancel }:
   const name = objectName(label(unit.name));
   function forecast(lock?: string) {
     if (!caster.skills.some(s => s.effect.type === "focus")) return null;
-    const hits = areaHits(state, caster, skill, focus.centre!, undefined, undefined, lock);
-    return <small>{hits[0]?.focus ?? "No Focus bonus"} · {hits.map(h => label(h.hit.name) + " −" + h.damage).join(", ")}</small>;
+    const cast = previewArea(state, caster.id, skill.id, focus.centre!, lock);
+    if (!cast) return null;
+    const { hits } = cast;
+    const result = areaResult(cast);
+    return <small>{hits[0]?.focus ?? "No Focus bonus"} · {hits.map(h => label(h.hit.name) + " −" + h.damage + flightText(result, h.hit.id)).join(", ")}</small>;
   }
   return <section className="decision" aria-label="Choose spell target">
     <h2>Aim {skill.name} at…</h2>
@@ -35,18 +38,18 @@ export function TargetBox({ state, focus, skill, unit, caster, choose, cancel }:
   </section>;
 }
 
-export function ApproachBox({ user, target, preview, attack, back, rule = "fainted" }: {
-  user: BattleUnit; target: BattleUnit; preview: NonNullable<ReturnType<typeof previewAttack>>;
+export function ApproachBox({ user, target, preview, result, attack, back, rule = "fainted" }: {
+  result?: BattleState; user: BattleUnit; target: BattleUnit; preview: NonNullable<ReturnType<typeof previewAttack>>;
   attack: () => void; back: () => void; rule?: DefeatRule;
 }) {
   return <section className="decision approach">
     <h2>Attack from this position?</h2>
-    {preview.hits ? <HitList hits={preview.hits} rule={rule} /> : <>
+    {preview.hits ? <HitList result={result} hits={preview.hits} rule={rule} /> : <>
       <p>{attackText(label(user.name), label(target.name), label(preview.hit.name), preview.hit !== target)}
-        : {attackDamageText(preview)}<ShieldNote amount={preview.unshieldedDamage} /></p>
+        : {attackDamageText(preview)}{flightText(result, preview.hit.id)}<ShieldNote amount={preview.unshieldedDamage} /></p>
       <HitRow preview={preview} rule={rule} />
     </>}
-    <BurnRow hits={preview.hits ?? [preview]} user={user} rule={rule} />
+    <BurnRow result={result} hits={preview.hits ?? [preview]} user={user} rule={rule} />
     <div className="actions">
       <button className={preview.hits && preview.friendly ? "caution" : "primary"} onClick={attack}>Attack</button>
       <button onClick={back}>Go back</button>

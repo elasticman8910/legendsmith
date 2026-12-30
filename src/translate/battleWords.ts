@@ -24,7 +24,21 @@ export function attackDamageText({ immune, damage, secondDamage, iceDamage, seco
 }) {
   if (immune) return "Immune";
   if (iceDamage || addedDamage) return (damage + (iceDamage ?? addedDamage ?? 0) + (secondDamage ?? 0) + (secondIceDamage ?? secondAddedDamage ?? 0)) + " damage";
-  return secondDamage ? `${damage} + ${secondDamage} damage` : `${damage} damage`;
+  return secondDamage ? doubleHit(damage, secondDamage, " damage") : `${damage} damage`;
+}
+
+function doubleHit(first: number, second: number, suffix = "") {
+  return `${first + second}${suffix} (${first} + ${second})`;
+}
+
+export function hitChange({ damage, secondDamage, strikes }: { damage: number; secondDamage?: number; strikes?: number[] }) {
+  // A split Charged Shot already stores the sum in damage.
+  if (strikes?.length === 2) return "−" + doubleHit(strikes[0], strikes[1]);
+  return "−" + (secondDamage ? doubleHit(damage, secondDamage) : damage);
+}
+
+export function flightText(result: { units: { id: string; fled: boolean }[] } | undefined, id: string) {
+  return result?.units.some(u => u.id === id && u.fled) ? ", will flee" : "";
 }
 
 export function lethalText(name: string, hit: string, downedRule: boolean, count: number) {

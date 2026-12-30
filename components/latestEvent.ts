@@ -102,7 +102,7 @@ function eventText(state: Pick<BattleState, "log"> & { units: { id: string; name
   // Keep the cast visible through the exits and deaths it resolved.
   for (let i = state.log.length - 1; i >= 0; i--) {
     const entry = state.log[i];
-    if (entry.type === "cast" && i + entry.followUps === state.log.length - 1) {
+    if (entry.type === "cast" && (entry === event || i + entry.followUps === state.log.length - 1)) {
       if (entry.released) return entry.skill + " goes off: " + (entry.hits.length ? entry.hits.length + " hit" : "Hits no one");
       if (entry.hits.some(h => h.prayer)) return name(entry.casterId) + " · Prayer healed and cleansed " + entry.hits.length + " units";
       if (entry.skill === "Challenge") return name(entry.casterId) + " used Challenge · " + entry.hits.filter(h => h.challenged).length + " challenged";
@@ -175,7 +175,29 @@ function eventText(state: Pick<BattleState, "log"> & { units: { id: string; name
   return `${subject} hit ${target} for ${event.damage} (${event.targetHpAfter} HP left)`;
 }
 
-export function latestEvent(state: Parameters<typeof eventText>[0]) {
+export function latestEvent(state: Parameters<typeof eventText>[0], start?: number) {
+  const { log } = state;
+  // Without a screen transition, read the trailing exits of the last action.
+  let from = start ?? log.length;
+  if (start === undefined) {
+    while (from && ["fled", "outcome", "died"].includes(log[from - 1].type)) from--;
+  }
+  const exits = log.slice(from).filter(e => e.type === "fled");
+  if (!exits.length) return actionMessage(state);
+
+  const names = exits.map(e => label(state.units.find(u => u.id === e.unitId)!.name));
+  const flight = names.join(" and ") + " fled the battle";
+  const end = log.indexOf(exits[0]);
+  const impact = log.slice(start ?? 0, end).findLast(e => e.turn === exits[0].turn &&
+    (e.type === "attack" || e.type === "cast" || e.type === "bleed" || e.type === "item"));
+  if (!impact) return flight;
+  // Only replay the message through the impact. Follow-ups can otherwise
+  // replace the hit with an interruption or another, unrelated effect.
+  const text = actionMessage({ ...state, log: log.slice(0, log.lastIndexOf(impact) + 1) });
+  return text ? text + ". " + flight + "." : flight;
+}
+
+function actionMessage(state: Parameters<typeof eventText>[0]) {
   const text = eventText(state);
   // A skill can append a status or a disappearance after its damage.
   const event = state.log.findLast(e => e.type !== "outcome" && e.type !== "died" && e.type !== "fled"

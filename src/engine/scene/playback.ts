@@ -28,6 +28,7 @@ export interface UnitView {
   kit?: Pick<EffectKit, "projectile" | "pulse" | "arc" | "shove" | "burst" | "shake">;
   hurt(unit: BattleUnit, hp: number): Promise<void>;
   fall(unit: BattleUnit): Promise<void>;
+  flee(unit: BattleUnit): Promise<void>;
   settle(state: BattleState): Promise<void>;
   flash(tiles: Tile[]): Promise<void>;
   numbers(pops: ReturnType<typeof feedbackSince>, index?: number): void;
@@ -129,6 +130,10 @@ export class Playback {
           if (!this.stopped && !hit.targetHpAfter) await view.fall(target);
         }));
       } else if (pops.length) view.numbers(pops);
+    }
+    if (!this.stopped) {
+      const exits = events.filter(event => event.type === "fled");
+      await Promise.all(exits.map(event => view.flee(current(event.unitId))));
     }
     if (!this.stopped) {
       this.stopped = true;

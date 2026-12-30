@@ -52,7 +52,7 @@ test("Speed Mage preview, x2, feedback, HP and Latest agree on both amounts", ()
   expect(target.stats).toMatchObject({ resistance: 10, speed: 10 });
   expect(doubleTargets(state, user, [target])).toEqual([target]);
   const preview = previewAttack(state, user.id, target.id)!;
-  expect(attackDamageText(preview)).toBe("20 + 4 damage");
+  expect(attackDamageText(preview)).toBe("24 damage (20 + 4)");
   expect(preview.targetHpAfter).toBe(72);
   const after = attackUnit(state, target.id);
   expect(after.log).toMatchObject([{ damage: 20, secondDamage: 4, targetHpAfter: 72 }]);

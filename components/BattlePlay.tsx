@@ -20,7 +20,7 @@ import { chooseRune, raiseShield } from "../src/engine/core/shield";
 import { summarizeBattle, type BattleSummary as Summary } from "../src/translate/battleSummary";
 import BattleSummary from "./BattleSummary";
 import { moveAfterAction, autoRuneChoice, allyDoubleTap, DOUBLE_TAP_MS, isDoubleTap, shieldTap } from "./gridTap";
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { attackDestination } from "../src/engine/core/boardReach";
 import { useEnemyTurn } from "./useEnemyTurn";
 import { rubbleAt } from "../src/engine/core/rubble";
@@ -61,7 +61,15 @@ export default function BattlePlay({ title, storyId, talk, description, initialS
   const view = useBoardView();
   const previousTap = useRef<TargetTap | null>(null);
   const beforeApproach = useRef<BattleState | null>(null);
-  const [state, setState] = useState(initialState);
+  const [state, updateState] = useState(initialState);
+  // An action can also release a spell or trigger a passive after the exit.
+  // Keep its log boundary through selection changes and camera updates.
+  const logged = state?.log.length ?? 0;
+  const [start, setStart] = useState(0);
+  const setState = useCallback((next: BattleState | null) => {
+    if (next && next.log.length !== logged) setStart(Math.min(logged, next.log.length));
+    updateState(next);
+  }, [logged]);
   const { cursor, point } = useCursor(state, settings.pad.enabled && !(view.diamonds && state?.outcome));
   const [menuOpen, setPaused] = useState(false);
   const [endCount, setEndCount] = useState(0);
@@ -148,8 +156,25 @@ export default function BattlePlay({ title, storyId, talk, description, initialS
   const preview = state && selected && focused && aiming && !actionId
     ? previewAttack(state, selected.id, focused.id) : null;
 
+  // Ordinary attacks only expose damage in previewAttack. Resolve once
+  // when there are exits, and commit the same result on confirmation.
+  const attackResult = state && preview && focused && state.exit_triggers.length
+    ? attackUnit(state, focused.id) : undefined;
   const finished = state?.phase === "ally" && !state.outcome && allAlliesFinished(state);
   const event = state?.log.at(state.outcome ? -2 : -1);
+  // The end-of-turn prompt otherwise covers the retreat in mid-board.
+  // Keep the regular action bar usable throughout.
+  const flight = state?.log.slice(start).find(e => e.type === "fled");
+  const [shownFlight, setShownFlight] = useState<typeof flight>();
+  useEffect(() => {
+    if (!flight || !finished || !playback) return;
+    let cancelled = false;
+    let timer: number | undefined;
+    playback.done.then(() => {
+      if (!cancelled) timer = window.setTimeout(() => setShownFlight(flight), 1000);
+    });
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [flight, finished, playback]);
   const actorId = event?.type === "cast" ? event.casterId : event?.type === "attack" ? event.attackerId
     : event?.type === "aid" || event?.type === "bleed" || event?.type === "wellspring" || event?.type === "tether" || event?.type === "chill_step" || event?.type === "devotion" || event?.type === "summon" || event?.type === "vanish" || event?.type === "dispel" || event?.type === "stealth" || event?.type === "recovery" || event?.type === "recovered"
     || event?.type === "fled" || (event?.type === "heal" && event.healed !== undefined) ? event.unitId : null;
@@ -287,7 +312,7 @@ export default function BattlePlay({ title, storyId, talk, description, initialS
             onDrag={warning || blocked || finished || aiming || sheet || focus?.kind === "wait" ? undefined : onDrag} />
           {cursor && !speech.active && !view.diamonds && <Cursor tile={cursor} />}
           {gameOver && <GameOver unit={dead} storyHref={storyHref} retry={retry} />}
-          {finished && !speech.active && (
+          {finished && !speech.active && (!flight || flight === shownFlight || !playback) && (
             <section className="turn-prompt" aria-label="End of turn">
               <h2 aria-live="polite"><Icon name="crest" />All units have acted</h2>
               <div className="actions">
@@ -331,13 +356,13 @@ export default function BattlePlay({ title, storyId, talk, description, initialS
                   <TargetBox state={state} caster={selected!} focus={focus} skill={area} unit={ask} choose={choice => updateAction(confirmAction(state, choice))}
                     cancel={() => focus.beforeMove ? updateAction(cancelAction(state, focus)) : setFocus({ ...focus, ask: undefined, centre: null })} />
                 ) : approach && selected && focused && preview ? (
-                  <ApproachBox rule={state.rules.defeat_rule} user={selected} target={focused} preview={preview}
-                    attack={() => apply(attackUnit(state, focused.id))} back={() => apply(beforeApproach.current)} />
+                  <ApproachBox result={attackResult} rule={state.rules.defeat_rule} user={selected} target={focused} preview={preview}
+                    attack={() => apply(attackResult ?? attackUnit(state, focused.id))} back={() => apply(beforeApproach.current)} />
                 ) : focus?.kind === "rubble" ? (
                   <div className="attack-preview">Rubble ×{focus.stacks} · blocks movement and straight shots · each weapon hit removes one</div>
                 ) : rock ? (
                   <div className="attack-preview">Rubble ×{rock.rock.stacks} → {rock.left || "Cleared"}
-                    {rock.hit && <HitRow preview={rock.hit} own={rock.hit.friendly} rule={state.rules.defeat_rule} />}
+                    {rock.hit && <HitRow result={rock.result} preview={rock.hit} own={rock.hit.friendly} rule={state.rules.defeat_rule} />}
                   </div>
                 ) : area ? <AreaPanel skill={area} preview={cast}
                     chooseSide={side => {
@@ -349,7 +374,7 @@ export default function BattlePlay({ title, storyId, talk, description, initialS
                 ) : shown?.downed && !aiming ? (
                   <DownPanel unit={shown} state={state} />
                 ) : preview && selected && focused ? (
-                  <AttackPanel rule={state.rules.defeat_rule} selected={selected} focused={focused} preview={preview} downed={state.rules.defeat_rule === "downed" || state.rules.defeat_rule === "easy"} />
+                  <AttackPanel result={attackResult} rule={state.rules.defeat_rule} selected={selected} focused={focused} preview={preview} downed={state.rules.defeat_rule === "downed" || state.rules.defeat_rule === "easy"} />
                 ) : (
                   <div className="unit-info" aria-live="polite">
                     {aiming ? (
@@ -369,7 +394,7 @@ export default function BattlePlay({ title, storyId, talk, description, initialS
                   <div className="actions">
                     <button className={rock?.hit?.friendly || cast?.friendly || preview?.friendly || actionPreview?.friendly ? "caution" : "primary"} disabled={!rock && !direction && !summon && !dispel && !cast && !preview && !actionPreview}
                       onClick={() => action ? updateAction(confirmAction(state, action))
-                        : apply(rock ? rock.result : direction ? raiseShield(chooseRune(state, rune), direction, state.selectedUnitId, hold) : attackUnit(state, focused!.id))}>
+                        : apply(rock ? rock.result : direction ? raiseShield(chooseRune(state, rune), direction, state.selectedUnitId, hold) : attackResult ?? attackUnit(state, focused!.id))}>
                       <Icon name="confirm" />Confirm
                     </button>
                     <button onClick={() => action ? updateAction(cancelAction(state, action)) : setFocus(null)}>
@@ -407,10 +432,11 @@ export default function BattlePlay({ title, storyId, talk, description, initialS
       {state && !speech.active && (
         <section className="turn-panel">
           {cast && !ask && <AreaHits preview={cast} />}
-          <section className="panel event" aria-label="Latest event" aria-live="polite">
-            {actor && <Badge unit={actor} />}
-            <div><h3>Latest</h3>{state === initialState && state.phase === "enemy"
-              ? "The enemy is faster and moves first." : latestEvent(state) ?? "—"}</div>
+          <section className="panel event" style={flight ? { padding: "4px 7px", fontSize: 13, lineHeight: 1.25 } : undefined}
+            aria-label="Latest event" aria-live="polite">
+            {actor && !flight && <Badge unit={actor} />}
+            <div><h3 style={flight ? { display: "inline", marginRight: 6 } : undefined}>Latest</h3>{state === initialState && state.phase === "enemy"
+              ? "The enemy is faster and moves first." : latestEvent(state, start) ?? "—"}</div>
           </section>
           {!state.outcome && (
             <section className="panel goals" aria-label="Goals">

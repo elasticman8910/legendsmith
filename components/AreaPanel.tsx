@@ -4,7 +4,8 @@ import { crossReach, type previewArea } from "../src/engine/core/area";
 import { countdownText } from "./ChannelPanels";
 import { cooldownText } from "./BattleSkills";
 import { ShieldNote } from "./Shield";
-import { channelText, castText, useText, label } from "../src/translate/battleWords";
+import { areaResult } from "./AreaHits";
+import { hitChange, flightText, channelText, castText, useText, label } from "../src/translate/battleWords";
 
 export default function AreaPanel({ skill, preview, chooseSide }: {
   chooseSide?: (side: "left" | "right") => void;
@@ -21,7 +22,7 @@ export default function AreaPanel({ skill, preview, chooseSide }: {
   if ("rush" in preview) return <div className="attack-preview area-preview">
     <b>Stop on gold · {preview.rush.pushes.some(p => p.blocked) ? "Blocked push" : "Pushes in teal"}</b>
     <div>{hits.map(h => <span key={h.hit.id} className={h.friendly ? "own-hit" : ""}>
-      {label(h.hit.name)} −{h.damage}
+      {label(h.hit.name)} {hitChange(h)}{flightText(result, h.hit.id)}
     </span>)}</div>
     {preview.friendly && <div className="own-hit">Your units will be hit</div>}
     <div className="actions">{(["left", "right"] as const).map(side =>
@@ -49,6 +50,7 @@ export default function AreaPanel({ skill, preview, chooseSide }: {
     <div>{hits.length ? hits.map(h => label(h.hit.name) + (h.warded ? " (Spell Ward)" : "")).join(", ") : "No enemies in reach"}</div>
   </div>;
   if (skill.channel) {
+    const projected = areaResult(preview);
     const pending = result.units.find(u => u.id === user.id)?.channel;
     const target = "follow" in preview && result.units.find(u => u.id === preview.follow);
     return <div className="attack-preview area-preview channel-info" aria-live="polite">
@@ -56,9 +58,9 @@ export default function AreaPanel({ skill, preview, chooseSide }: {
       {pending?.opponentTurns && <div>{countdownText(result, user, pending.remaining)}</div>}
       {hits[0]?.focus && <b>{hits[0].focus}</b>}
       {skill.effect.type === "prayer" ? <div>Follows the Priest · heals and cleanses enemies too</div> :
-      <div>In the area now: {hits.length ? hits.map(({hit, damage, friendly, immune}) =>
+      <div>In the area now: {hits.length ? hits.map(({hit, damage, secondDamage, strikes, friendly, immune}) =>
         <span key={hit.id} className={friendly && !skill.cleanse ? "own-hit" : ""}>
-          {label(hit.name)} {immune ? "Immune" : friendly && skill.cleanse ? "Cleansed" : "−" + damage}
+          {label(hit.name)} {immune ? "Immune" : friendly && skill.cleanse ? "Cleansed" : hitChange({ damage, secondDamage, strikes })}{flightText(projected, hit.id)}
         </span>
       ) : "no one"}</div>}
     </div>;
@@ -98,14 +100,13 @@ export default function AreaPanel({ skill, preview, chooseSide }: {
     {hits[0]?.focus && <b>{hits[0].focus}</b>}
     {emptyBoost}
     {facing && !hits.length && <div>Hits no one</div>}
-    <div>{hits.map(({ hit, friendly, damage, immune, unshieldedDamage }) => {
+    <div>{hits.map(({ hit, friendly, damage, secondDamage, strikes, immune, unshieldedDamage }) => {
       const after = result.units.find(u => u.id === hit.id)!;
       let effect = "";
       if (after.downed || after.saved) effect = after.downCount === undefined ? " · goes down" : " · down";
       if (after.defeated) effect = result.rules.defeat_rule === "fainted" ? " · defeated" : " · dead";
-      if (after.fled) effect = " · fled";
       return <span key={hit.id} className={friendly ? "own-hit" : ""}>
-        {label(hit.name)} {immune ? "Immune" : "−" + damage}{effect}{friendly && " (yours)"}<ShieldNote amount={unshieldedDamage} />
+        {label(hit.name)} {immune ? "Immune" : hitChange({ damage, secondDamage, strikes })}{effect}{flightText(result, hit.id)}{friendly && " (yours)"}<ShieldNote amount={unshieldedDamage} />
       </span>;
     })}</div>
     {facing && <div>{cooldownText(skill.cooldown)}</div>}

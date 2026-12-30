@@ -21,12 +21,5 @@
     {"id": "bandit_6", "roster_ref": "unit_scout", "faction": "enemy", "name": "Bandit Archer", "level_offset": 0, "joins_at": 6, "promotion": "unit_scout:ranger", "weapon": "bow"}
   ],
   "objectives": {"win": [{"type": "defeat_target", "target_id": "brute"}], "lose": []},
-  "exit_triggers": [
-    {"condition": "hp_below_pct", "target_id": "bandit_1", "threshold": 0.25, "action": "flee_battle"},
-    {"condition": "hp_below_pct", "target_id": "bandit_2", "threshold": 0.25, "action": "flee_battle"},
-    {"condition": "hp_below_pct", "target_id": "bandit_3", "threshold": 0.25, "action": "flee_battle"},
-    {"condition": "hp_below_pct", "target_id": "bandit_4", "threshold": 0.25, "action": "flee_battle"},
-    {"condition": "hp_below_pct", "target_id": "bandit_5", "threshold": 0.25, "action": "flee_battle"},
-    {"condition": "hp_below_pct", "target_id": "bandit_6", "threshold": 0.25, "action": "flee_battle"}
-  ]
+  "exit_triggers": []
 }

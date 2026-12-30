@@ -16,7 +16,7 @@ export function AidPanel({ preview }: { preview: NonNullable<ReturnType<typeof p
     {cost && <div>Costs {cost} HP · {user.hp} → {user.hp - cost}</div>}
     {restored?.map(({ unit, after, cleared }) => <div key={unit.id}>
       {unit.downed && <b>Revives</b>}
-      {unit !== user && <HitRow preview={{ hit: unit, damage: 0, targetHpAfter: after }} rule={rule} />}
+      {unit !== user && <HitRow result={preview.result} preview={{ hit: unit, damage: 0, targetHpAfter: after }} rule={rule} />}
       {!!cleared.length && <div>{unit === user ? "You · " : ""}Clears: {cleared.join(", ")}</div>}
     </div>)}
     {speed && <div>Speed {hit.stats.speed} → {speed}</div>}
@@ -25,8 +25,8 @@ export function AidPanel({ preview }: { preview: NonNullable<ReturnType<typeof p
     {release && <>
       <b>Lands now · {release.skill.name}</b>
       {release.friendly && <strong>Hits your allies</strong>}
-      <HitList hits={release.hits} rule={rule} />
-      <BurnRow hits={release.hits} user={hit} rule={rule} />
+      <HitList result={preview.result} hits={release.hits} rule={rule} />
+      <BurnRow result={preview.result} hits={release.hits} user={hit} rule={rule} />
     </>}
   </div>;
 }
