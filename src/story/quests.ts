@@ -3,7 +3,7 @@ import type { BattleSummary } from "../translate/battleSummary";
 import type { SavedStory, Story } from "./schema";
 import { memberChoices } from "../translate/storyField";
 import { classes, fieldMember, memberName } from "./lineupBattle";
-import { rewards } from "./progress";
+import { recordOptions, rewards, type BattleOptions } from "./progress";
 import { survivors, unitId } from "./party";
 import { z } from "zod";
 import { encounterSchema } from "../translate/encounter";
@@ -119,7 +119,7 @@ export function fallenMembers(story: Story, save: SavedStory, dead: string[], fi
   });
 }
 
-type Result = Pick<BattleSummary,"outcome" | "unit_fates" | "items_used"> & { telling?: Told };
+type Result = Pick<BattleSummary,"outcome" | "unit_fates" | "items_used"> & BattleOptions & { telling?: Told };
 
 export function settleQuest(story: Story, save: SavedStory, pool: Notice[], id: string,
   lineup: string[], result: Result, now: string) {
@@ -139,7 +139,8 @@ export function settleQuest(story: Story, save: SavedStory, pool: Notice[], id: 
     else if (fate === "down" || fate === "dead") down.push(member.character);
   }
   const fallen = fallenMembers(story, save, dead, offer.level);
-  const paid = reset ? [] : rewards(save, { level: offer.level, encounter: q }, { lineup, dead, outcome: result.outcome });
+  const options = recordOptions(save, result);
+  const paid = reset ? [] : rewards(save, { level: offer.level, encounter: q }, { lineup, dead, outcome: result.outcome, ...options });
   const bag = save.bag.map(s => {
     const spent = reset || telling ? 0 : result.items_used.find(i => i.id === s.id)?.count ?? 0;
     return { id: s.id, count: s.count - spent };
@@ -161,7 +162,7 @@ export function settleQuest(story: Story, save: SavedStory, pool: Notice[], id: 
   });
   const log: SavedStory["quest_log"][number] = {
     quest: id, title: q.title, day: save.day, level: offer.level, outcome: done ? "done" : "failed",
-    lineup, down, dead, ...telling, scene_id: save.scene_id, choices: save.choices.length, battles: save.battles.length,
+    lineup, down, dead, ...telling, ...options, scene_id: save.scene_id, choices: save.choices.length, battles: save.battles.length,
   };
   const next = { ...save, day: save.day + 1, updated_at: now, bag, notes, party: survivors(save.party,dead),
     setups: save.setups.filter(s => !dead.includes(s.character)),

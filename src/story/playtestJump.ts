@@ -30,8 +30,8 @@ function* arrivals(story: Story, entry: SavedStory, now: string) {
   }
 }
 
-export function jumpToScene(story: Story, target: string, now: string, mode?: SavedStory["mode"], storyMode = false): SavedStory | null {
-  const start = startStory(story, now, mode, storyMode);
+export function jumpToScene(story: Story, target: string, now: string, mode?: SavedStory["mode"], storyMode = false, changed = false): SavedStory | null {
+  const start = { ...startStory(story, now, mode, storyMode), mode_changed: changed };
   if (start.scene_id === target) return fitsStory(story, start) ? start : null;
   const seen = new Set([start.scene_id]);
   const queue = [start];
