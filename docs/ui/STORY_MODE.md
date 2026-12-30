@@ -1,7 +1,7 @@
 # Story mode
 
 At [Camp](CAMP_SCREEN.md), open Settings and turn on Story mode for the current story.
-The player may still take command. Practice has no setting.
+Confirm once. It stays on until Start over. The player may still take command. Practice has no setting.
 
 ## Choosing a party
 
@@ -18,12 +18,26 @@ Show “You cannot see the enemy.” for an ambush. Only on sending may a
 published encounter request its tied characters. Show “No word has come
 back yet.” and **Try again** if the request fails. Use a pasted story locally.
 
+## This battle
+
+Between Objective (or quest Rewards) and Party, show Story mode beside the
+heading. Keep the original level in the page header. Start Enemy levels at
+Same and XP at Normal. Give each row five (−2 through +2) or three (None,
+Normal, Double) keyboard buttons with a pressed state and 44px minimum
+height. Keep each row together at 320px. Disable levels outside 1–40.
+Show only the adjusted fight level and the chosen base victory XP per
+member, or “No XP”. Both actions use the choices. A failed request leaves
+the player here with “No word has come back yet.”
+
+Keep the selection and choices on Back from Prepare or battle. A reloaded
+story fight returns to the card. A quest keeps its orders in the address.
+
 ## The return
 
 A quest opens **They have returned**. A story battle opens **It is over**.
 Show the title and an italic line from the relevant pool in
 `data/telling.json`. Show Victory or Defeat, XP per survivor or the range,
-each injury, the unhurt group and any find. **Continue** accepts the account.
+“No XP” when none is paid, each injury, the unhurt group and any find. **Continue** accepts the account.
 
 **Change what happened** opens **What happened?**. The outcome resets only
 the other characters' suggestions. Give each party member one row of

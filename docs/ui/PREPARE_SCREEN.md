@@ -144,6 +144,9 @@ saves setups and training. Leaving a fight returns to the board without
 settling the day. A waiting story battle keeps its place.
 
 A party coming from [Story mode](STORY_MODE.md) starts with its selection.
+Keep the fight level in the heading. For shifted battles show the adjusted
+levels beside the visible enemy roles. Keep ambush enemies hidden until
+Start battle. Restart and Try again retain the shift and difficulty.
 Otherwise leave resting members out by default unless required. Mark their
 rows Resting and dim unavailable rows. No resting member may take a quest.
 Story battles always take the hero and required members. When those and the

@@ -281,7 +281,16 @@ and difficulty. See [results](ui/RESULTS_SCREEN.md) for the loss rules.
 
 ## Story mode and recovery
 
-[Story mode](ui/STORY_MODE.md) starts off per story. Sending a party uses
+[Story mode](ui/STORY_MODE.md) starts off per story. Once enabled, it
+stays on. Difficulty can change once in Camp, independently of Story mode.
+A story battle stays exactly the same when the player comes back to it.
+The only exception is an enemy level shift chosen by the player in Story mode.
+Adjust the opposing level for the suggestion too, clamped to 1–40, without
+changing the draws. XP uses the original fight level. Apply None or Double
+after the normal rounded award, including any reduction for defeat. Keep
+chapter expectations at normal rewards and original levels.
+
+Sending a party uses
 the board seed, scene ID or quest ID and day, and independent member draws.
 It plays no turns and spends no items. The chances and authored lines live
 in `data/telling.json`. Start at the difficulty's chance (Medium for an
