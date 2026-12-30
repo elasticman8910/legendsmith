@@ -1,0 +1,35 @@
+.camp { padding-bottom: calc(82px + env(safe-area-inset-bottom)); gap: 9px; }
+.camp > section {
+  width: min(100%,480px); text-align: left; background: #181b24; padding: 10px;
+  border: 1px solid var(--line); border-radius: 11px; overflow-wrap: anywhere;
+}
+.camp h2 { display: flex; align-items: center; justify-content: space-between; margin: 0; font: 600 17px var(--serif); }
+.camp small, .camp p { display: block; color: var(--muted); font: 13px/1.35 var(--sans); margin: 0; }
+.camp button { border: 0; background: none; color: inherit; font: 14px var(--sans); cursor: pointer; }
+.camp-member, .camp-stack { display: grid; align-items: center; gap: 8px; grid-template-columns: 32px minmax(0,1fr) auto; }
+.camp .camp-member { width: 100%; text-align: left; padding: 11px 0; min-height: 44px; }
+.camp .camp-member + .camp-member { border-top: 1px solid var(--line); }
+.camp-member .mini { width: 32px; height: 35px; align-self: start; font-size: 12px; }
+.camp-member > span:last-child { color: var(--muted); font-size: 20px; }
+.camp-gear { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+.camp-gear span {
+  display: flex; align-items: center; gap: 3px; background: #0f121a; padding: 5px;
+  font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px;
+}
+.camp-gear .empty { border-style: dashed; }
+.camp-stack { padding: 9px; margin-top: 7px; background: var(--panel-hi); border: 1px solid var(--line); border-radius: 8px; }
+.camp-stack svg, .camp-stack strong { color: var(--gold); width: 22px; height: 22px; justify-self: center; }
+.camp nav {
+  position: fixed; bottom: 0; display: flex; width: min(100%,480px);
+  background: #202333; padding-bottom: env(safe-area-inset-bottom);
+}
+.camp nav button {
+  flex: 1; min-height: 64px; display: grid; justify-items: center; align-content: center;
+  gap: 3px; border-top: 3px solid var(--line); color: var(--muted); font-size: 13px;
+}
+.camp nav button[aria-pressed=true] { border-color: var(--gold); color: var(--gold); }
+.camp nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+@media (max-height: 625px) {
+  .camp .camp-member { padding-block: 7px; }
+  .camp-gear span { padding-block: 3px; }
+}

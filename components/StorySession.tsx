@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { pendingBattle, startStory } from "../src/story/reader";
 import type { SavedStory, Story } from "../src/story/schema";
 import { loadStory, saveStory } from "../src/story/storage";
@@ -14,6 +15,7 @@ type Session = {
   progress: SavedStory;
   update: (next: SavedStory) => void;
   battle?: ScreenBattle;
+  campLevel: number;
   started: boolean;
   setStarted: (started: boolean) => void;
 };
@@ -33,6 +35,8 @@ export function StorySession({ story, battles, children }: {
   battles: (ScreenBattle & { id: string })[];
   children: React.ReactNode;
 }) {
+  const path = usePathname();
+  const router = useRouter();
   const [progress, setProgress] = useState<SavedStory | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [started, setStarted] = useState(false);
@@ -50,6 +54,12 @@ export function StorySession({ story, battles, children }: {
     });
     return () => { active = false; };
   }, [story]);
+
+  useEffect(() => {
+    const reader = "/story/" + story.id;
+    if (path === reader) setStarted(false);
+    if (choosing && path === reader + "/camp") router.replace(reader);
+  }, [path, story.id, choosing, router]);
 
   function update(next: SavedStory) {
     if (progress?.finished && !next.finished) {
@@ -76,8 +86,12 @@ export function StorySession({ story, battles, children }: {
     initialState.objectives = { ...objectives, lose: objectives.lose.filter(g => g.type !== "unit_dies" || g.target_id !== "hero") };
     battle = { ...battle, initialState, goalText: battle.goalText && { ...battle.goalText, lose: goals(initialState, "lose") } };
   }
+  const previous = progress.battles.at(-1)?.scene_id;
+  const campLevel = battle?.initialState?.fixedLevel
+    ?? battles.find(b => b.id === previous)?.initialState?.fixedLevel
+    ?? battles[0]?.initialState?.fixedLevel ?? 1;
   return (
-    <Context.Provider value={{ story, progress, update, battle, started, setStarted }}>
+    <Context.Provider value={{ story, progress, update, battle, campLevel, started, setStarted }}>
       {children}
     </Context.Provider>
   );
