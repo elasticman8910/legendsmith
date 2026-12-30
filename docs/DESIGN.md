@@ -250,6 +250,31 @@ Out for v1: multiplayer, AI-generated images in the base tier, AI-generated vide
 
 ### Story-written fights
 
-A 1.9 story may supply a cast and goal alongside its party instructions. The encounter builder fits that cast to the lineup maximum and compiles it to the same scaled battle configuration used by indexed fights. Personal names and face numbers are deterministic display data independent of combat randomness. Dialogue waits for action playback and pauses input before the next action. Only the finished summary feeds character fates back to the story. Story saves use version 1.9. Practice battle rules stay unchanged.
+A 1.9 story may supply a cast and goal alongside its party instructions. The encounter builder fits that cast to the lineup maximum and compiles it to the same scaled battle configuration used by indexed fights. Personal names and face numbers are deterministic display data independent of combat randomness. Dialogue waits for action playback and pauses input before the next action. Only the finished summary feeds character fates back to the story. Story saves use version 1.10. Practice battle rules stay unchanged.
 
 A story cast can mix class enemies with wild Wolves, Boars, Bears, Hawks and Spiders. Each wild beast takes a full enemy turn, counts toward the goal and uses its kind’s companion stats, passive and ability. A leader has half again as much HP. A wild beast has no bond or personal face. Its role or kind is its name. The Beastmaster may also bring a Boar or Spider and borrow its kit while it stands.
+
+## Camp days and optional quests
+
+The party starts on day 1. The first recorded story battle unlocks the
+[quest board](ui/QUESTS_SCREEN.md). The story can wait at a battle card.
+The hero may stay home on a quest, and at least one member must go. Rescue
+guests must stay standing. Encounters use the existing combat rules, including
+wild beasts. Only story fights set the starting and expected levels.
+
+Draw up to five notices, one at a time. At posting, take the lesser of the
+quest limit and party count. Average that many strongest members' levels,
+round down and check the quest's minimum. Fix the resulting size and level
+even if a smaller team goes. Draw a lifetime of three to five days.
+
+Fill missing Easy then Medium places first when possible. Exclude duplicates
+and a second Boss. Prefer at most two of a kind among eligible candidates,
+counting Great Hunts as Hunts. Draw unseen quests first, otherwise choose the
+one shown longest ago. Replacing the chapter text clears all notices before
+refilling, including at a newly supplied playtest scene.
+
+Only returning from a completed or failed quest ends a day. Take down a
+completed notice, age the others by one day, remove expired notices and
+refill. A failed quest can be attempted again while it remains posted.
+Survivors earn story battle XP for their own level against the quest's level
+and difficulty. See [results](ui/RESULTS_SCREEN.md) for the loss rules.

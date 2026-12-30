@@ -130,7 +130,7 @@ test("recruits share the incoming average, returning members catch up and chapte
 test("migration keeps old promotions and null, moves focus, and rejects malformed current rows", () => {
   const draft = structuredClone(story);
   draft.scenes[1].next = {...fight,level:10};
-  const {progress,...rest} = card;
+  const {progress, day, quests, quest_log,...rest} = card;
   const old = {...rest,schema_version:"1.8",setups:[{character:"char_mira",setup:{promotion:null,focus:["hp"]},loadouts:[]}]};
   const saved = checkStorySave(draft,old)!;
   expect(saved.progress.every(p => p.level === 10 && !p.xp)).toBe(true);
@@ -145,20 +145,20 @@ test("migration keeps old promotions and null, moves focus, and rejects malforme
   }
 });
 
-test("1.8 and 1.9 ambush history requests verification without fetching the cast", async () => {
+test("1.8, 1.9 and 1.10 ambush history requests verification without fetching the cast", async () => {
   const draft = structuredClone(ridge);
   (draft.scenes[0].next as BattleInstruction).encounter!.ambush = true;
   const safe = browserStory(draft,[]);
   const result = continueStory(draft,advance(draft,startStory(draft,now),now),{...win,unit_fates:{watch:"down"}},now);
-  const {progress,...old} = result;
+  const {progress, day, quests, quest_log,...old} = result;
   const verify = vi.fn(async () => true);
   vi.doMock("../app/battle/reveal",()=>({checkAmbushRecord:verify}));
   try {
-    for (const saved of [result,{...old,schema_version:"1.8"}]) {
+    for (const saved of [result,{...old,progress,schema_version:"1.9"},{...old,schema_version:"1.8"}]) {
       vi.stubGlobal("local"+"Storage",{ getItem:()=>JSON.stringify(saved) });
       expect((await loadStory(safe))?.scene_id).toBe("done");
     }
-    expect(verify).toHaveBeenCalledTimes(2);
+    expect(verify).toHaveBeenCalledTimes(3);
     expect(verify).toHaveBeenCalledWith("ridge","road",["watch"]);
   } finally { vi.unstubAllGlobals(); vi.doUnmock("../app/battle/reveal"); }
 });

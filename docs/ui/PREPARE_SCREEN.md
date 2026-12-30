@@ -131,3 +131,14 @@ The Tree shows Charge, separate Speed or Defense choices at 13 and 22, Horsemans
 In The Proving Ground, choose Speed and HP for a Scout or Monk and promote to Beastmaster at level 10 once both requirements are met. The Tree shows Companion at 10, separate Speed or HP choices at 13 and 22, Tamer at 16 and Lifeshare at 19. Scout-born Beastmasters choose Daggers or Bow. Monk-born Beastmasters keep Fists. Show the equipped weapon’s note.
 
 The Beast panel follows Weapon. Tap Wolf, Bear, Hawk or Horse to highlight that choice. Wolf is the default. Starting battle saves each owner's choice with the lineup. Each card shows the beast's own stats at the chosen level, passive and ability. The Horse card reads “Can be ridden · +1 Move mounted” and lists Fleet and Kick. Its base Move 5 becomes 6 with Fleet. The Beastmaster starts mounted. Other beasts start on a free adjacent square. None takes a formation slot.
+
+## Coming from a quest
+
+Use the story party, training, supplies and formation screens. Start with the
+first members in party order up to the posted size. Allow any nonempty subset
+within the limit, even without the hero. If a solo posting outlasts a recruit
+joining, choosing another member replaces the first. Keep the posted level and
+enemy count. Include “all party members are out” on the Lose line. A guest
+joins outside the limit. Back returns to the opened notice. Start battle
+saves setups and training. Leaving a fight returns to the board without
+settling the day. A waiting story battle keeps its place.

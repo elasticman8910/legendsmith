@@ -1,0 +1,40 @@
+# Quests
+
+## The board
+
+Choose Quests in Camp. Center the heading above the current day. Until the
+first story fight is recorded, show “No word has reached you yet.” Afterward
+display up to five notices, oldest first. One tap anywhere on a card opens it.
+Keep the address at `camp?tab=quests`, adding `&quest=<id>` for the open notice.
+On reload, fall back to the board if the notice is gone.
+
+Each card shows kind, difficulty, title, hook, base XP, level, any item and days
+left. Use orange for “1 day left”. Use a paw for beast Hunts and Great Hunts,
+a sword for other Hunts, a skull for Bounty, a shield for Watch, a person for
+Rescue and an eye for Ambush. Label easy green Easy and even blue Medium.
+Hard and Horde share orange. Mini-boss and Boss share red, with a dark fill
+only on Boss. Keep the words visible alongside colour and icon cues.
+
+## Reading a notice
+
+Display the kind above “Level N · N days left”, then the title, difficulty and
+full text. The objective says “Defeat every enemy”, “Bring down their leader”,
+“Bring down the beast” for a Great Hunt, or “Hold out for N turns”. Add the
+guest's name and “must stay standing” if present. Show the fixed party limit
+and the base XP each fighter can earn, followed by any item.
+
+Leave it returns to the board. Choose party opens [Prepare](PREPARE_SCREEN.md).
+The guest joins outside the limit. The hero may stay home. An unavailable
+server shows “Cannot reach that place right now.” and Try again. Reveal a
+hidden force only at Start battle. Leaving before the result costs no day.
+
+## Coming home
+
+Continue completes a quest. After a failed attempt, Try again returns to
+formation with the same party, placements and day. Return to Camp settles
+the attempt. See [Results](RESULTS_SCREEN.md) for rewards and exceptions.
+The two dashed TEST shortcuts use the same settlement with no casualties or
+supplies spent. See [Story test tools](STORY_TEST_TOOLS.md).
+
+Use targets at least 44 CSS pixels tall and type of at least 12 CSS pixels.
+Allow wrapping and vertical scrolling down to 320 × 568.
