@@ -320,3 +320,21 @@ select.test-control option { background: var(--panel); }
 .story-start p { text-align: center; color: var(--muted); font-size: 13px; }
 .story-start .actions { margin-top: auto; }
 .reader .fight { max-height: calc(100dvh - 185px); overflow-y: auto; overflow-wrap: anywhere; }
+
+.reader .story-header { padding-inline: 76px 46px; }
+.reader .story-header:has(.camp-link) { padding-right: 92px; }
+.reader .story-header :is(h1,.turn) {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-inline: 0;
+}
+.reader .story-header .notes-link { width: 46px; right: 0; padding: 0; }
+.reader .story-header .camp-link { right: 46px; }
+.reader .story-header .stories-back { min-width: 44px; }
+.reader .story-header .test-control { width: 72px; }
+.fight .actions .camp-first { flex: 1; flex-direction: column; padding: 2px; gap: 0; }
+@media (max-width: 359px) {
+  .story-header .stories-back span { display: none; }
+  .reader .story-header:has(.stories-back) { padding-left: 42px; }
+  .reader .story-header h1 { font-size: 15px; }
+}
+/* Role tags set their size inline on the battle screen. */
+.reader .fight small, .prepare:has(.party-row) small { font-size: 12px !important; }

@@ -19,6 +19,13 @@ import {
   advance, choose, currentLine, currentScene, earlierLines, ending, endingRecap, startStory, visibleChoices,
 } from "../src/story/reader";
 
+function Tent() {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"
+    stroke="currentColor" strokeWidth="2" fill="none">
+    <path d="M10 2l11 19H3L14 2M8 21l4-8 4 8" />
+  </svg>;
+}
+
 function now() {
   return new Date().toISOString();
 }
@@ -43,6 +50,7 @@ export default function StoryReader() {
   const line = waiting ? null : currentLine(story, progress);
   const choices = visibleChoices(story, progress);
   const end = waiting ? null : ending(story, progress);
+  const camp = !end && progress.party.length > 0 ? `/story/${story.id}/camp` : null;
   const recap = endingRecap(story, progress);
   const canWrite = TEST_TOOLS && story.id === "playtest" && (choices.length === 2 || choices.length === 3);
   const buttons = choices.map(choice => (
@@ -53,9 +61,10 @@ export default function StoryReader() {
 
   return (
     <main className="reader">
-      <header>
+      <header className="story-header">
         {ends ? <Link className="test-control" href="/story/playtest/tools">Test tools</Link>
-          : <Link href="/story"><Icon name="back" />Stories</Link>}
+          : <Link className="stories-back" href="/story" aria-label="Stories"><Icon name="back" /><span>Stories</span></Link>}
+        {camp && <Link className="notes-link camp-link" href={camp}><Tent />Camp</Link>}
         <Link className="notes-link" href={`/story/${story.id}/notes`}><NoteIcon name="notes" />Notes</Link>
         <h1>{story.title}</h1>
         <div className="turn">{scene.chapter}</div>
@@ -97,6 +106,7 @@ export default function StoryReader() {
               <li><Icon name="loss" />Lose: {(battle.goalText?.lose ?? goals(battle.initialState, "lose")) || "all allies are out"}</li>
             </ul>
             <div className="actions">
+              {camp && <Link className="camp-first" href={camp}><Tent />Camp first</Link>}
               <button className="primary" onClick={beginBattle}>Begin battle</button>
             </div>
             {TEST_TOOLS && <SkipBattle key={scene.id} />}
