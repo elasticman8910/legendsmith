@@ -92,10 +92,11 @@ export function withOpenEnds(raw: unknown) {
   return { story: { ...input, scenes }, openEnds };
 }
 
-export function resumePaste(story: Story, previousEnds: string[], openEnds: string[], save: SavedStory, now: string) {
+export function resumePaste(story: Story, previousEnds: string[], openEnds: string[], save: SavedStory, now: string,
+  previousChapter?: string) {
   const filled = previousEnds.includes(save.scene_id) && !openEnds.includes(save.scene_id)
     && story.scenes.some(scene => scene.id === save.scene_id);
-  const next = filled ? enterStoryScene(story, { ...save, line_index: 0, updated_at: now }) : save;
+  const next = filled ? enterStoryScene(story, { ...save, line_index: 0, updated_at: now }, previousChapter) : save;
   const pastEnd = openEnds.includes(next.scene_id) && (next.finished || next.line_index !== 0);
   if (pastEnd || !fitsStory(story, next)) return { save: startStory(story, now, save.mode), restarted: true };
   return { save: !filled && !next.battles.length ? atEntry(story, next, next) : next, restarted: false };

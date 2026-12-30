@@ -175,7 +175,7 @@ export function PrepareView({ screen, storyHref, rows, supplies, guests, chosen,
     setPicker(next);
   }
   const list = (
-    <section className={enemy ? "enemy-picker" : undefined}>
+    <section className={enemy ? "enemy-picker" : storyHref ? "story-party" : undefined}>
       <h2>{enemy ? "Who you face" : "Who comes"} <small aria-live="polite">{chosen.length} chosen · up to {max}</small></h2>
       {rows.map(member => {
         const { id, locked } = member;

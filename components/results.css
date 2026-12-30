@@ -1,4 +1,5 @@
 .results { font-size: 14px; overflow-wrap: anywhere; }
+.results button { overflow-wrap: normal; }
 .results > section { background: #181b24; }
 .results .earned { text-align: center; padding: 12px; }
 .earned strong, .earned > span { display: block; font: 600 26px var(--serif); color: var(--gold-hi); }

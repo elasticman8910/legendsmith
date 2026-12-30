@@ -37,6 +37,7 @@
 .party-row button:first-child { flex: 1; min-width: 0; gap: 9px; }
 .party-row .mini { flex-basis: 34px; height: 36px; }
 .party-row .member-name { min-width: 0; }
+.story-party .member-name { padding-block: 6px; }
 .party-row .member-name b, .sheet-skill b {
   display: block; font: 650 14px/1.15 var(--sans); color: #f6efdc; margin-bottom: 2px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;

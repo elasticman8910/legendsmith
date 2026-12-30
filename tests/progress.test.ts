@@ -6,10 +6,10 @@ import fixture from "./fixtures/ridge.json";
 import { campGroups, campParty } from "../components/camp/party";
 import { stories } from "../src/story/catalog";
 import { fieldMember, fieldParty } from "../src/story/lineupBattle";
-import { resumePaste, turnText } from "../src/story/playtest";
+import { pasteStory, resumePaste, turnText, withOpenEnds } from "../src/story/playtest";
 import { skipBattle } from "../src/story/playtestBattle";
 import { award, canPromote, expectedLevel, levelStats, startLevel, train, xpNeeded } from "../src/story/progress";
-import { advance, choose, continueBattle, continueStory, enterStoryScene, pendingBattle, startStory } from "../src/story/reader";
+import { advance, choose, continueBattle, continueStory, currentScene, enterStoryScene, pendingBattle, startStory } from "../src/story/reader";
 import { storySchema, type BattleInstruction } from "../src/story/schema";
 import { checkStorySave, loadStory } from "../src/story/storage";
 import { browserStory, prepareStoryScreen } from "../src/story/storyBattle";
@@ -198,4 +198,46 @@ test("Jump awards ordinary XP and a capped member stays at 40", () => {
   expect(checkStorySave(story, capped)).toEqual(capped);
   expect(continueStory(story, capped, win, now).progress).toEqual(capped.progress);
   expect(checkStorySave(story, { ...capped, progress: capped.progress.map(r => ({ ...r, xp:1 })) })).toBeNull();
+});
+
+const trail = { id: "trail", chapter: "Chapter 1", place: "Hill", lines: [{ speaker: null, text: "Wait." }] };
+const crossing = { ...fight, level: 12, victory: "waiting", defeat: "lost" };
+const opening = {
+  schema_version: "1.8", id: "playtest", title: "The road", description: "Keep watch.",
+  characters: story.characters, party: card.party, start: trail.id,
+};
+
+test.each([
+  ["waiting", "Chapter 2 - Next", 7, 0],
+  ["waiting", trail.chapter, 1, 80],
+  ["lost", "Chapter 2 - Next", 1, 80],
+] as const)("pasting %s in %s applies the floor only on chapter entry", (id, chapter, level, xp) => {
+  const raw = { ...opening, scenes: [{ ...trail, next: crossing }] };
+  const before = withOpenEnds(raw);
+  const previous = storySchema.parse(before.story);
+  const ready = advance(previous, startStory(previous, now), now);
+  const waiting = continueStory(previous, ready, win, now);
+  Object.assign(waiting.progress[3], { level: 1, xp: 80 });
+  expect(expectedLevel(previous, waiting)).toBe(12);
+  const pack = { scenes: [{ ...trail, id, chapter, next: { type: "end", ending: "Safe." } }] };
+  const after = withOpenEnds(pasteStory(JSON.stringify(pack), raw).story);
+  const result = resumePaste(storySchema.parse(after.story), before.openEnds, after.openEnds,
+    waiting, now, currentScene(previous, waiting).chapter);
+  expect(result.restarted).toBe(false);
+  expect(result.save.progress).toEqual([...waiting.progress.slice(0, 3), { ...waiting.progress[3], level, xp }]);
+  expect(result.save.progress.map(p => p.level)).toEqual([12, 12, 12, level]);
+});
+
+test("filling an open end before any fight sets the whole party to the new start level", () => {
+  const raw = { ...opening, scenes: [{ ...trail, next: { type: "goto", scene: "pass" } }] };
+  const before = withOpenEnds(raw);
+  const previous = storySchema.parse(before.story);
+  const waiting = advance(previous, startStory(previous, now), now);
+  expect(waiting.progress.map(p => p.level)).toEqual([1, 1, 1, 1]);
+  const pack = { scenes: [{ ...trail, id: "pass", chapter: "Chapter 2 - Next", next: crossing }] };
+  const after = withOpenEnds(pasteStory(JSON.stringify(pack), raw).story);
+  const result = resumePaste(storySchema.parse(after.story), before.openEnds, after.openEnds,
+    waiting, now, currentScene(previous, waiting).chapter);
+  expect(result.restarted).toBe(false);
+  expect(result.save.progress).toEqual(waiting.progress.map(p => ({ ...p, level: 12 })));
 });
