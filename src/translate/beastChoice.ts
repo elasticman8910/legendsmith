@@ -19,9 +19,9 @@ export function beastsFor(saved: unknown, promotions: string[]) {
 }
 
 // Wild and bonded beasts learn from the same level table.
-export function beastBuild(entry: typeof beasts[number], level: number) {
+export function beastBuild(entry: typeof beasts[number], level: number, skillLevel = level) {
   const steps = [{ level: 1, skills: [entry.passive, entry.ability] }];
-  const skills = steps.filter(step => step.level <= level).flatMap(step => step.skills.map(id => skillsById.get(id)!));
+  const skills = steps.filter(step => step.level <= skillLevel).flatMap(step => step.skills.map(id => skillsById.get(id)!));
   return { ...statsAtLevel(entry, level), level, skills, ...(entry.flies && { flies: entry.flies }) };
 }
 
@@ -31,7 +31,7 @@ export function startingStealth(skills: BattleUnit["skills"]) {
   return effect.type === "stealth" ? { stealth: { hidden: true, bonus: effect.bonus } } : {};
 }
 
-export function withBeasts(team: BattleUnit[], choices: BeastChoices, enemy: BeastChoices = {}) {
+export function withBeasts(team: BattleUnit[], choices: BeastChoices, enemy: BeastChoices = {}, skillLevel?: number) {
   const companions: BattleUnit[] = [];
   const party = team.map(owner => {
     const fights = owner.skills.some(s => s.effect.type === "companion");
@@ -40,7 +40,7 @@ export function withBeasts(team: BattleUnit[], choices: BeastChoices, enemy: Bea
     const entry = beasts.find(b => b.id === kind) ?? beasts.find(b => b.id === "wolf")!;
     const horse = entry.id === "horse";
     const level = owner.level!;
-    const build = beastBuild(entry, level);
+    const build = beastBuild(entry, level, skillLevel);
     const skills = fights ? build.skills : [];
     const stealth = startingStealth(skills);
     companions.push({

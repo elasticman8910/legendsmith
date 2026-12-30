@@ -224,6 +224,7 @@ export type BattleRules = {
 
 export type BattleState = {
   fixedLevel?: number;
+  enemyShift?: number;
   enemySeed?: number;
   enemyDraws?: number;
   formedUp?: boolean;

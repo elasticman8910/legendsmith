@@ -8,19 +8,19 @@ import { GRID, placeUnits } from "../engine/core/placeUnits";
 import { loadBattle } from "./battleIndex";
 import { loadRegistries } from "./registries";
 
-function prepareScaled(title: string, scaled: ScaledBattle, level: number, size: number, lineup?: FieldParty, warnings: string[] = []) {
-  const base = scaledBattle(scaled, level, size);
+function prepareScaled(title: string, scaled: ScaledBattle, level: number, size: number, lineup?: FieldParty, warnings: string[] = [], shift = 0) {
+  const base = scaledBattle(scaled, level, size, shift);
   const initialState = base && lineup ? fieldMembers(base, lineup) : base;
   return { title, initialState, messages: initialState ? warnings : ["No free square for a beast."],
     deployment: scaled.config.deployment, party: { max: size }, scaled };
 }
 
 export function prepareBattle(id: string | Encounter, mode?: "standalone" | "story", size?: number,
-  level?: number, lineup?: FieldParty, naming?: Naming): PreparedBattle | null {
+  level?: number, lineup?: FieldParty, naming?: Naming, shift = 0): PreparedBattle | null {
   if (typeof id !== "string") {
     if (mode !== "story" || !level) return null;
     const scaled = buildEncounter(id, level, size ?? 4, naming?.seed ?? id.title, naming?.characters);
-    return { ...prepareScaled(id.title, { ...scaled, stash: lineup?.stash ?? [] }, level, size ?? 4, lineup),
+    return { ...prepareScaled(id.title, { ...scaled, stash: lineup?.stash ?? [] }, level, size ?? 4, lineup, [], shift),
       description: id.description };
   }
   const battle = loadBattle(id);
@@ -34,7 +34,7 @@ export function prepareBattle(id: string | Encounter, mode?: "standalone" | "sto
 
   if (result.config.schema_version === "1.4" && battle.party && battle.level && battle.stash) {
     const scaled: ScaledBattle = { config: result.config, seed: id, characters: naming?.characters, stash: mode === "story" ? lineup?.stash ?? [] : battle.stash };
-    return { ...prepareScaled(title, scaled, level ?? battle.level, size ?? battle.party.max, lineup, result.warnings) };
+    return { ...prepareScaled(title, scaled, level ?? battle.level, size ?? battle.party.max, lineup, result.warnings, shift) };
   }
   const placement = placeUnits(result.config, GRID.columns, GRID.rows);
   if (!placement.ok) {
