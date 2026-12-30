@@ -56,7 +56,7 @@ test("shared heals cap at maximum, spend only on use and disappear at zero", () 
   const next = endPhase(endPhase(second));
   expect(itemOptions(next, "hero", potion)).toEqual([]);
   expect(summarizeBattle({ ...second, outcome: "victory" })).toMatchObject({ ok: true, summary: {
-    schema_version: "1.3", items_used: [{ id: potion, count: 2 }], items_left: second.bag,
+    schema_version: "1.4", items_used: [{ id: potion, count: 2 }], items_left: second.bag,
   } });
   expect(state).toEqual(before);
 });

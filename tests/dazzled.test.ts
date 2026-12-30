@@ -207,7 +207,7 @@ test("a Blinded enemy Slayer cannot strike even when beside its target", () => {
   const { s, user, foe } = setup("battlemage", 10);
   s.phase = "enemy";
   s.units = [foe, user];
-  expect(foe.name).toBe("Enemy Slayer");
+  expect(foe.name).toBe("Uldreth");
   Object.assign(foe, { dazzled: 1, blinded: true });
   expect(enemyReach(s)).toEqual([]);
   const after = nextEnemyAction(s);

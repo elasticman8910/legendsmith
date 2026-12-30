@@ -214,7 +214,7 @@ test("replay requires every battle record to match the route in order, including
 
 test("the story card uses the indexed battle title and the same prepared goals as standalone play", () => {
   const battle = pendingBattle(story, atBattle())!;
-  const prepared = prepareBattle(battle.battle)!;
+  const prepared = prepareBattle(battle.battle!)!;
   expect(prepared.title).toBe("Hold the Pass");
   expect(prepared.messages).toEqual([]);
   expect(goals(prepared.initialState!, "win")).toBe("survive until the end of turn 8");

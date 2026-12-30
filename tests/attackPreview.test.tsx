@@ -41,7 +41,7 @@ test("attack and approach show both boosted hits and the combined HP loss", () =
   const s = setup();
   unit(s, "scout").stealth = { hidden: false, bonus: .5 };
   for (const row of attackRows(s, "enemy_mage")) {
-    expect(row).toContain("Enemy Mage");
+    expect(row).toContain("Hestrin");
     expect(row).toContain("50 → 27<strong>−15 −8");
     expect(row).toContain("width:46%");
   }
@@ -64,7 +64,7 @@ test.each([["downed", "Downed"], ["fainted", "Fainted"], ["death", "Defeated"]] 
 test("the row belongs to the interceptor", () => {
   const s = setup("mage");
   for (const row of attackRows(s, "scout")) {
-    expect(row).toContain("Enemy Guard");
+    expect(row).toContain("Selith");
     expect(row).toContain("60 → 47");
   }
 });

@@ -204,3 +204,7 @@ Allowed: blood, battle wounds and death; romance between clearly adult character
 In: one story at a time, the storyteller, the grid battle engine with rule settings, the full story-battle-story loop, editable story state, a small set of mechanic modules.
 
 Out for v1: multiplayer, AI-generated images in the base tier, AI-generated video, voice, a second battle engine, a public module editor.
+
+### Story-written fights
+
+A 1.9 story may supply a cast and goal alongside its party instructions. The encounter builder fits that cast to the lineup maximum and compiles it to the same scaled battle configuration used by indexed fights. Personal names and face numbers are deterministic display data independent of combat randomness. Dialogue waits for action playback and pauses input before the next action. Only the finished summary feeds character fates back to the story. Save version 1.8 and practice battle rules stay unchanged.

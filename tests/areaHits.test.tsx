@@ -27,8 +27,8 @@ test("Sweep shows shielded damage, ordered enemy badges then amber allies, match
   expect(list).toHaveLength(3);
   expect(list[0]).toContain("60 → 56<strong>−4");
   expect(list[0]).toContain(">GU<");
-  expect(list[0]).toContain("Enemy Guard");
-  expect(list[1]).toContain("Enemy Scout");
+  expect(list[0]).toContain("Selith");
+  expect(list[1]).toContain("Rennil");
   expect(list[2]).toContain('class="own-hit">Scout (yours)');
   for (const [i, id] of ["enemy_guard", "enemy_scout", "scout"].entries()) {
     const before = unit(s, id).hp;

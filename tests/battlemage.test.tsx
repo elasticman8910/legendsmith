@@ -138,7 +138,7 @@ test.each([["unit_fighter", 18, 23], ["unit_class_mage", 23, 18]] as const)(
       hasMoved: true, cooldowns: { spellstrike: 1 } });
     expect(changes(s, after).moves).toEqual([]);
     expect(undoMove(after)).toBe(after);
-    expect(latestEvent(after)).toBe("Battlemage's Spellstrike hit Enemy Slayer for " + fire + " Fire + " + sword);
+    expect(latestEvent(after)).toBe("Battlemage's Spellstrike hit Uldreth for " + fire + " Fire + " + sword);
     const next = endPhase(endPhase(after));
     expect(skillStatus(next, get(next, user.id), spell)).toBe("Ready next turn");
     const ready = endPhase(endPhase(next));
@@ -204,7 +204,7 @@ test.each(["Hold the Line", "Confront"])("%s stops at the first empty held tile 
   expect(p.hits.map(h => h.hit.id)).toEqual(["enemy_scout"]);
   expect(get(p.result, target.id).hp).toBe(target.hp);
   expect(get(p.result, user.id)).toMatchObject({ column: 6, row: 4, hasActed: true, cooldowns: { spellstrike: 1 } });
-  expect(renderToStaticMarkup(<AreaPanel skill={spell} preview={p} />)).toContain("Stopped by Enemy Guardian");
+  expect(renderToStaticMarkup(<AreaPanel skill={spell} preview={p} />)).toContain("Stopped by Selith");
   Object.assign(get(s, "scout"), tile(6, 4));
   const through = preview(target, tile(8, 3))!;
   expect(get(through.result, user.id)).toMatchObject(tile(8, 3));

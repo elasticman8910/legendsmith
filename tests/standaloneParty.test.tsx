@@ -84,12 +84,12 @@ test("one to four picks, no required members and party order regardless of tap o
   expect(togglePick(defaults, "unit_fighter", 4)).toEqual(defaults.slice(1));
 });
 
-test("formation replaces allies, keeps enemy prefixes and opening speed, and retry keeps the lineup", () => {
+test("formation replaces allies, keeps enemy names and opening speed, and retry keeps the lineup", () => {
   const original = structuredClone(base);
   const slow = fieldLineup(base, 4, ["unit_guard_hp", "unit_monk"]);
   expect(slow.units.slice(0, 2).map(u => u.name)).toEqual(["HP Guard", "Monk"]);
   expect(slow.units.slice(2)).toEqual(base.units.slice(4).map((u, i) => ({
-    ...u, name: ["Enemy Fighter", "Enemy Guard", "Enemy Scout", "Enemy Mage", "Enemy Monk"][i],
+    ...u, name: ["Uldreth", "Selith", "Rennil", "Hestrin", "Tovran"][i],
   })));
   expect(slow).toEqual({ ...base, units: slow.units, firstMover: "enemy", phase: "enemy" });
   const started = startBattle(slow, openFormation(slow))!;

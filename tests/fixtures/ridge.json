@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.9",
+  "id": "ridge",
+  "title": "Road to the Ridge",
+  "description": "A stand on the high road.",
+  "start": "road",
+  "party": [{ "character": "traveller", "unit": "unit_guard", "protagonist": true }],
+  "characters": [
+    { "id": "traveller", "name": "You" },
+    { "id": "watch", "name": "Varkas" },
+    { "id": "guide", "name": "Hesta" }
+  ],
+  "scenes": [{
+    "id": "road", "chapter": "One", "place": "The high road",
+    "lines": [{ "speaker": null, "text": "The path narrows." }],
+    "next": {
+      "type": "battle", "chapter": 1, "level": 5, "lineup": { "max": 3 },
+      "encounter": {
+        "title": "The Grey Ridge", "description": "Hold the ridge until dusk.",
+        "goal": { "type": "survive", "turns": 2 },
+        "difficulty": "even", "ambush": false,
+        "cast": [
+          { "character": "watch", "class": "unit_guard", "role": "Bandit Captain", "leader": true },
+          { "class": "unit_fighter", "role": "Raider", "flees": true }
+        ],
+        "guests": [{ "character": "guide", "class": "unit_scout", "must_stand": true }]
+      },
+      "talk": {
+        "start": [{ "speaker": "watch", "expression": "neutral", "text": "You carried that sword all this way to lose it here." }],
+        "during": [
+          { "when": { "turn": 2 }, "lines": [{ "speaker": "guide", "expression": "afraid", "text": "Behind me. Now!" }] },
+          { "when": { "hurt": "traveller" }, "lines": [{ "speaker": "watch", "expression": "neutral", "text": "The shield is cracked!" }] },
+          { "when": { "down": "guide" }, "lines": [{ "speaker": "watch", "expression": "neutral", "text": "Your guide has fallen." }] }
+        ],
+        "win": [{ "speaker": "traveller", "expression": "neutral", "text": "We made it." }],
+        "loss": [{ "speaker": "watch", "expression": "neutral", "text": "The ridge is ours." }]
+      },
+      "victory": "done", "defeat": "done"
+    }
+  }, {
+    "id": "done", "chapter": "One", "place": "Camp",
+    "lines": [{ "speaker": null, "text": "Smoke drifts down the road." }],
+    "next": { "type": "end", "ending": "Dusk" }
+  }]
+}

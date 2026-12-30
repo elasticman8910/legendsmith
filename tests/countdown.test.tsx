@@ -167,7 +167,7 @@ test("countdown information distinguishes both sides, a short phase and the cast
   expect(info(round(start("ally", 2)))).toContain("Lands after 2 more of your units' turns, or when Archmage ends its turn.");
   expect(info(endPhase(start("enemy", 4)))).toContain("Your units have 4 turns before impact.");
   const incoming = endPhase(start("enemy", 2));
-  expect(info(incoming)).toContain("Your 2 turns will not finish it. It lands in the enemy's turn, at the latest when Enemy Archmage acts.");
+  expect(info(incoming)).toContain("Your 2 turns will not finish it. It lands in the enemy's turn, at the latest when Hestrin acts.");
   expect(info(waitUnitById(incoming, "guard"))).toContain("Your 1 turn will not finish it.");
 });
 

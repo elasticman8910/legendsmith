@@ -47,7 +47,7 @@ test("a melee strike still lands, burns once and may down both combatants", () =
   expect(get(result,rune.id).hp).toBe(rune.hp - 20);
   expect(get(result,rune.id).elementalShield).toBeUndefined();
   expect(get(result,attacker.id).hp).toBe(attacker.hp - 18);
-  expect(latestEvent(result)).toContain("Enemy Slayer");
+  expect(latestEvent(result)).toContain("Uldreth");
   expect(latestEvent(result)).toContain("18 back");
   attacker.hp = rune.hp = 1;
   const mutual = attackUnitById(s,attacker.id,rune.id);

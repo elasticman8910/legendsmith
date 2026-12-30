@@ -405,3 +405,9 @@ At level 19 choose the skill from Skills. Tap a marked square to preview, then C
 - **Whirlwind** marks legal landings including the Slayer's own square. Gold shows the spin centre. The tint follows the current weapon. When Pinned, Frostbound or Frozen only the current square is legal. A Frozen Slayer has only this skill available.
 - **Blink Strike** marks enemies in range. Tap an enemy to see the free landing squares. Gold shows the current choice, teal the alternatives and B the permitted rear square. Tap an alternative to recalculate the attack or double tap it to commit. The Assassin faces its victim.
 - **Bull Rush** marks straight aims. Choose Shove left or Shove right relative to the run, with left selected initially. The preview updates the route, the gold stop, teal displacement destinations, any blocked push and the hit list in travel order. Confirm spends movement and the action.
+
+## Story dialogue
+
+After formation and any reveal, show start lines before turn one. At a turn boundary show the new turn’s lines before input. After playback, check the first time each named unit is standing at half HP or less, or falls. Queue matching moments in file order and put outcome lines last, before the result or Game over. Ignore missing, fled, fallen and dead speakers. Restart and retry clear the seen moments.
+
+The speaker’s square lights up in either view. Keep the board visible and the Menu reachable. The text-only box uses the reader’s gold name tab, with space above for a future portrait. It is 124px tall, 98px on a 320px phone. Tap to advance or close. Skip talk dismisses the current batch. Suspend board input, action buttons and the next enemy action until it closes, including with Motion off. Unit details show a small role tag beside the personal name. Tokens keep their usual class letters.
