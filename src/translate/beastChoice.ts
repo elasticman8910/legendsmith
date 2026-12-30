@@ -18,6 +18,19 @@ export function beastsFor(saved: unknown, promotions: string[]) {
   return choices;
 }
 
+// Wild and bonded beasts learn from the same level table.
+export function beastBuild(entry: typeof beasts[number], level: number) {
+  const steps = [{ level: 1, skills: [entry.passive, entry.ability] }];
+  const skills = steps.filter(step => step.level <= level).flatMap(step => step.skills.map(id => skillsById.get(id)!));
+  return { ...statsAtLevel(entry, level), level, skills, ...(entry.flies && { flies: entry.flies }) };
+}
+
+export function startingStealth(skills: BattleUnit["skills"]) {
+  if (!skills.some(s => s.effect.type === "lurk")) return {};
+  const effect = skillsById.get("stealth")!.effect;
+  return effect.type === "stealth" ? { stealth: { hidden: true, bonus: effect.bonus } } : {};
+}
+
 export function withBeasts(team: BattleUnit[], choices: BeastChoices, enemy: BeastChoices = {}) {
   const companions: BattleUnit[] = [];
   const party = team.map(owner => {
@@ -27,14 +40,15 @@ export function withBeasts(team: BattleUnit[], choices: BeastChoices, enemy: Bea
     const entry = beasts.find(b => b.id === kind) ?? beasts.find(b => b.id === "wolf")!;
     const horse = entry.id === "horse";
     const level = owner.level!;
-    const { stats, exactSpeed } = statsAtLevel(entry, level);
-    const skills = fights ? [entry.passive, entry.ability].map(id => skillsById.get(id)!) : [];
+    const build = beastBuild(entry, level);
+    const skills = fights ? build.skills : [];
+    const stealth = startingStealth(skills);
     companions.push({
       id: owner.id + (horse ? "_horse" : "_beast"), name: entry.name,
       faction: owner.faction, role: "melee", rosterRef: entry.id,
       companion: { kind: entry.id, ownerId: owner.id, ...(!fights && { mountOnly: true }),
         ...(horse && { coveredBy: owner.id }) },
-      ...(entry.flies && { flies: entry.flies }), level, stats, exactSpeed, hp: stats.hp, maxHp: stats.hp,
+      ...build, ...stealth, hp: build.stats.hp, maxHp: build.stats.hp,
       column: owner.column, row: owner.row, facing: owner.facing, attackType: "physical", skills, cooldowns: {},
       downCount: 3, downed: false, defeated: false, fled: false, saved: false,
       hasActed: !fights, hasMoved: !fights, hasAttacked: !fights, movedFrom: null,
@@ -42,7 +56,7 @@ export function withBeasts(team: BattleUnit[], choices: BeastChoices, enemy: Bea
     const rider = horse ? riding({ ...owner, canRide: true }, true) : owner;
     if (!fights) return rider;
     const starting = owner.skills.filter(s => s.effect.type !== "companion");
-    return { ...rider, borrowed: { name: entry.name, skills }, skills: [...starting, ...skills] };
+    return { ...rider, ...stealth, borrowed: { name: entry.name, skills }, skills: [...starting, ...skills] };
   });
   return [...party, ...companions];
 }

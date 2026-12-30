@@ -139,6 +139,29 @@
       "presentation": {"pose": "strike", "effects": [{"type": "burst", "color": "steel"}]}
     },
     {
+      "id": "fury", "name": "Fury", "range": 0,
+      "description": "Deal 30% more damage at half HP or less",
+      "effect": {"type": "fury", "bonus": 0.3}
+    },
+    {
+      "id": "gore", "name": "Gore", "range": 3, "cooldown": 2, "contact": "melee",
+      "description": "Charge up to 3 squares in a line, strike once and push back 1",
+      "area": {"shape": "charge", "bonus": 0, "push": true},
+      "effect": {"type": "damage", "bonus": 0},
+      "presentation": {"pose": "strike", "effects": [{"type": "burst", "color": "steel"}, {"type": "shake", "style": "light"}]}
+    },
+    {
+      "id": "lurk", "name": "Lurk", "range": 0,
+      "description": "Start the battle in Stealth",
+      "effect": {"type": "lurk"}
+    },
+    {
+      "id": "web", "name": "Web", "range": 3, "cooldown": 2,
+      "description": "Pin an enemy within 3 squares through its next turn · no damage",
+      "effect": {"type": "web"},
+      "presentation": {"pose": "cast", "effects": [{"type": "pulse", "color": "steel", "on": "target"}]}
+    },
+    {
       "id": "thick_hide", "name": "Thick Hide", "range": 0,
       "description": "the first hit each round does half damage",
       "effect": {"type": "thick_hide"}

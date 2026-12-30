@@ -16,7 +16,7 @@ const area = z.discriminatedUnion("shape", [
   z.strictObject({ shape: z.literal("rush"), shove: z.number().positive().max(1) }),
   z.strictObject({ shape: z.literal("pounce"), bonus: z.number().positive() }),
   z.strictObject({ shape: z.literal("ride_through") }),
-  z.strictObject({ shape: z.literal("charge"), bonus: z.number().positive(), sword: label }),
+  z.strictObject({ shape: z.literal("charge"), bonus: z.number().nonnegative(), sword: label.optional(), push: z.literal(true).optional() }),
   z.strictObject({ shape: z.literal("charged"), multiplier: z.number().positive() }),
   z.strictObject({ shape: z.literal("volley"), multiplier: z.number().positive() }),
   z.strictObject({ shape: z.literal("path"), charge_weapon: weaponId }),
@@ -92,6 +92,8 @@ const skill = z.strictObject({
     z.strictObject({ type: z.literal("tamer"), bonus: z.number().positive() }),
     z.strictObject({ type: z.literal("lifeshare"), cost: z.number().positive().lt(1) }),
     z.strictObject({ type: z.literal("companion") }),
+    z.strictObject({ type: z.literal("fury"), bonus: z.number().positive() }),
+    z.strictObject({ type: z.enum(["lurk", "web"]) }),
     z.strictObject({ type: z.literal("thick_hide") }),
     z.strictObject({ type: z.literal("horsemanship") }),
     z.strictObject({ type: z.literal("rend") }),
@@ -195,8 +197,8 @@ const skill = z.strictObject({
   .refine(s => s.effect.type === "prayer" || s.effect.type === "challenge" || s.sacrifice || s.effect.type === "sacrifice" || s.effect.type === "chill" || s.area?.shape === "adjacent" || s.end_turn || s.effect.type === "ice_illusion" || s.effect.type === "elemental_shield" || isPassive(s.effect.type) || s.effect.type === "fortify" || s.effect.type === "recovery" || s.effect.type === "stealth"
     ? s.range === 0 : s.range > 0 || s.effect.type === "heal", "Invalid range for skill effect");
 
-export function isPassive(type: string): type is "focus" | "stalwart" | "blessing" | "executioner" | "vanish" | "composure" | "fleet" | "keen_eyes" | "tamer" | "companion" | "thick_hide" | "horsemanship" | "rend" | "steady_aim" | "wellspring" | "quickening" | "spell_ward" | "bloodrage" | "rune_mastery" | "purify" | "tether" | "arcane_edge" | "chill_step" | "devotion" | "backstab" | "retaliate" | "hold_fast" {
-  return type === "focus" || type === "stalwart" || type === "blessing" || type === "executioner" || type === "vanish" || type === "composure" || type === "fleet" || type === "keen_eyes" || type === "tamer" || type === "companion" || type === "thick_hide" || type === "horsemanship" || type === "rend" || type === "steady_aim" || type === "wellspring" || type === "quickening" || type === "spell_ward" || type === "bloodrage" || type === "rune_mastery" || type === "purify" || type === "tether" || type === "arcane_edge" || type === "chill_step" || type === "devotion" || type === "backstab" || type === "retaliate" || type === "hold_fast";
+export function isPassive(type: string): type is "lurk" | "fury" | "focus" | "stalwart" | "blessing" | "executioner" | "vanish" | "composure" | "fleet" | "keen_eyes" | "tamer" | "companion" | "thick_hide" | "horsemanship" | "rend" | "steady_aim" | "wellspring" | "quickening" | "spell_ward" | "bloodrage" | "rune_mastery" | "purify" | "tether" | "arcane_edge" | "chill_step" | "devotion" | "backstab" | "retaliate" | "hold_fast" {
+  return type === "lurk" || type === "fury" || type === "focus" || type === "stalwart" || type === "blessing" || type === "executioner" || type === "vanish" || type === "composure" || type === "fleet" || type === "keen_eyes" || type === "tamer" || type === "companion" || type === "thick_hide" || type === "horsemanship" || type === "rend" || type === "steady_aim" || type === "wellspring" || type === "quickening" || type === "spell_ward" || type === "bloodrage" || type === "rune_mastery" || type === "purify" || type === "tether" || type === "arcane_edge" || type === "chill_step" || type === "devotion" || type === "backstab" || type === "retaliate" || type === "hold_fast";
 }
 
 export type Skill = z.infer<typeof skill>;
