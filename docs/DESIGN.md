@@ -85,7 +85,7 @@ Guard and HP Guard can end their turn with Raise Shield. Pick a facing to halve 
 
 Allies can use one skill in place of an attack. The original allies have Field Dressing to revive an adjacent ally at 25% of maximum HP. There is no separate limit on revives. A revived ally keeps its down count and cooldowns and gets a fresh move and action in the current phase. The Knight has Shield Bash, the Archer has Aimed Shot and the Hero has Second Wind. A skill’s cooldown counts how many of the user’s own turns it is unavailable after the turn of use. A skill used on turn one with cooldown zero is ready next turn. With cooldown one it is ready on turn three, and with cooldown two on turn four.
 
-In Easy the whole party recovers even after defeat. Try again, continue on the defeat branch or go back before the battle. In Standard a fielded protagonist dying ends the fight. Any loss with the protagonist fielded gives Game over. Retry or go back with no result recorded. Practice has no game over.
+In a battle you fight yourself on Easy, the whole party recovers even after defeat. Try again, continue on the defeat branch or go back before the battle. In Standard a fielded protagonist dying ends the fight. A Standard loss while commanding the protagonist gives Game over. Try again or go back with no result recorded. Practice has no game over.
 
 ### Area skills
 
@@ -250,7 +250,7 @@ Out for v1: multiplayer, AI-generated images in the base tier, AI-generated vide
 
 ### Story-written fights
 
-A 1.9 story may supply a cast and goal alongside its party instructions. The encounter builder fits that cast to the lineup maximum and compiles it to the same scaled battle configuration used by indexed fights. Personal names and face numbers are deterministic display data independent of combat randomness. Dialogue waits for action playback and pauses input before the next action. Only the finished summary feeds character fates back to the story. Story saves use version 1.10. Practice battle rules stay unchanged.
+A 1.9 story may supply a cast and goal alongside its party instructions. The encounter builder fits that cast to the lineup maximum and compiles it to the same scaled battle configuration used by indexed fights. Personal names and face numbers are deterministic display data independent of combat randomness. Dialogue waits for action playback and pauses input before the next action. Only the finished summary feeds character fates back to the story. Story saves use version 1.11. Practice battle rules stay unchanged.
 
 A story cast can mix class enemies with wild Wolves, Boars, Bears, Hawks and Spiders. Each wild beast takes a full enemy turn, counts toward the goal and uses its kind’s companion stats, passive and ability. A leader has half again as much HP. A wild beast has no bond or personal face. Its role or kind is its name. The Beastmaster may also bring a Boar or Spider and borrow its kit while it stands.
 
@@ -273,8 +273,29 @@ counting Great Hunts as Hunts. Draw unseen quests first, otherwise choose the
 one shown longest ago. Replacing the chapter text clears all notices before
 refilling, including at a newly supplied playtest scene.
 
-Only returning from a completed or failed quest ends a day. Take down a
+Returning from a completed or failed quest or resting ends a day. Take down a
 completed notice, age the others by one day, remove expired notices and
 refill. A failed quest can be attempted again while it remains posted.
 Survivors earn story battle XP for their own level against the quest's level
 and difficulty. See [results](ui/RESULTS_SCREEN.md) for the loss rules.
+
+## Story mode and recovery
+
+[Story mode](ui/STORY_MODE.md) starts off per story. Sending a party uses
+the board seed, scene ID or quest ID and day, and independent member draws.
+It plays no turns and spends no items. The chances and authored lines live
+in `data/telling.json`. Start at the difficulty's chance (Medium for an
+indexed battle), add ten percentage points per level of the party mean
+above the fight or subtract ten per level below, then subtract ten for each
+unfilled place that could be filled. Keep the result between 20% and 98%.
+
+The player can accept or change the suggestion. Only they can choose a
+permanent death, even on Easy, and never for the hero. Surviving participants
+earn normal XP or half on defeat. Downed and Killed count for the usual
+exits. Wounded does not. Defeats stand even on Standard with the hero.
+
+Only sent outings start rests. Wounded lasts one absence, Downed two.
+Every recorded fight and settled quest counts for absent members. Attending
+preserves the remaining time and another injury keeps the longer rest.
+Leaving removes it. Switching modes leaves rests in place. A day spent
+resting advances every recovery and the board once, without XP or supplies.

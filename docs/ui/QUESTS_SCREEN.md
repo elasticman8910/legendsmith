@@ -11,7 +11,7 @@ On reload, fall back to the board if the notice is gone.
 Each card shows kind, difficulty, title, hook, base XP, level, any item and days
 left. Use orange for “1 day left”. Use a paw for beast Hunts and Great Hunts,
 a sword for other Hunts, a skull for Bounty, a shield for Watch, a person for
-Rescue and an eye for Ambush. Label easy green Easy and even blue Medium.
+Rescue and an eye for Ambush. Label easy green Easy and even light gold Medium.
 Hard and Horde share orange. Mini-boss and Boss share red, with a dark fill
 only on Boss. Keep the words visible alongside colour and icon cues.
 
@@ -38,3 +38,12 @@ supplies spent. See [Story test tools](STORY_TEST_TOOLS.md).
 
 Use targets at least 44 CSS pixels tall and type of at least 12 CSS pixels.
 Allow wrapping and vertical scrolling down to 320 × 568.
+
+## Sending a party
+
+In [Story mode](STORY_MODE.md) replace Leave it with a Quests back link.
+Show the party after Rewards, then Fight it yourself and the gold Send
+them button. The hero can stay home. Resting members cannot go, even with
+Story mode off. If nobody can go, show “Everyone is resting.” and disable
+dispatch, Prepare and test actions. A sent failure with the hero pays half
+XP even on Standard. Only a fought Standard loss with the hero is undone.

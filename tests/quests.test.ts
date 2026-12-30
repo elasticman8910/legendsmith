@@ -209,7 +209,7 @@ test("Fallen keeps the class and level from before permanent losses, even with n
 });
 
 test("migrate 1.9 deterministically, replace removed notices, preserve history without the pool", () => {
-  const {day,quests,quest_log,...old} = ready;
+  const {day,quests,quest_log,story_mode,resting,rest_days,...old} = ready;
   const before = {...old,schema_version:"1.9"};
   expect(load(before)).toEqual(ready);
   expect(load(before)).toEqual(load(before));

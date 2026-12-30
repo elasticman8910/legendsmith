@@ -57,3 +57,19 @@ Use “The stash is empty.” when needed. To change a slot, go to Party.
 
 Use at least 12px text, 16px name input and 44px controls. Allow item labels
 to wrap. Keep the tabs reachable in portrait at 320 × 568 and 390 × 844.
+
+## Settings and recovery
+
+The Party header gear opens Settings at `?settings`. Camp returns to the
+party. The [Story mode](STORY_MODE.md) switch saves immediately. Show the
+original Easy or Standard choice read-only below it.
+
+Show **Misses 1 battle** or **Misses 2 battles** beside the level and on
+the sheet, with Wounded in gold or Downed in orange. Show a single Use
+button with the remaining count when treatment is possible. Spend the
+weakest available healing item for Wounded or a revival item for Downed.
+
+Once the board opens or a member needs rest, show a moon and **Rest for a day**
+below the party. List who will be ready, who still needs a day and which
+notices will expire. With no such changes say “Nothing here will change but
+the day.” Stay up cancels. Rest advances recovery and the board once.

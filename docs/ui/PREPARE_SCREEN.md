@@ -142,3 +142,9 @@ enemy count. Include “all party members are out” on the Lose line. A guest
 joins outside the limit. Back returns to the opened notice. Start battle
 saves setups and training. Leaving a fight returns to the board without
 settling the day. A waiting story battle keeps its place.
+
+A party coming from [Story mode](STORY_MODE.md) starts with its selection.
+Otherwise leave resting members out by default unless required. Mark their
+rows Resting and dim unavailable rows. No resting member may take a quest.
+Story battles always take the hero and required members. When those and the
+ready party together cannot fill the maximum, allow resting reserves too.

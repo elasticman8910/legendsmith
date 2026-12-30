@@ -1,6 +1,6 @@
 # Story files and saved stories
 
-New stories use `schema_version` "1.9". Saves use "1.10". Readers accept stories from "1.0" through "1.9". A story file never selects a mode. Unknown fields are rejected.
+New stories use `schema_version` "1.9". Saves use "1.11". Readers accept stories from "1.0" through "1.9". A story file never selects a mode. Unknown fields are rejected.
 
 ## Story file
 
@@ -160,14 +160,27 @@ the story’s starting supplies. Editable item notes are independent of bag cont
 
 ## Saved story
 
-Save 1.10 adds three fields. Story files remain at 1.9.
+Save 1.11 adds the following to 1.10. Story files remain at 1.9.
 
-- `day` starts at 1 and equals one plus the number of settled quests.
+- `story_mode` is a per-story boolean, initially false.
+- `resting` lists distinct characters with `character`, `fate` (wounded or
+  downed) and `left` (1 or 2, only 1 for wounded). Drop rows outside the
+  party on load. Historical lineups are checked without current rests.
+- `rest_days` lists days spent resting. Together with the quest days they
+  cover each day before today exactly once.
+- Battle records and quest entries may have `told: true`. Only these may
+  have `words` (1–500 characters) and `wounded` (distinct lineup IDs
+  outside down and dead). A told battle always has null turns, including
+  when someone fell. Older saves gain empty lists and Story mode off.
+
+The board fields introduced in 1.10 remain.
+
+- `day` starts at 1 and equals one plus the number of settled quests and rest days.
 - `quests` stores a 32-bit seed, draw count `draws`, current scene chapter
   text `chapter`, ordered `board` and `seen` (quest ID to last draw number).
   Each offer holds `quest`, `level`, `size` and remaining `days`. Remove obsolete
   IDs from the board and refill when opening Camp. Keep past log entries.
-- `quest_log` records one row per day in order. Each row stores `quest`,
+- `quest_log` records one row per settled quest in order. Each row stores `quest`,
   `title`, `level`, `day`, `outcome` (done or failed), `lineup`, `down`,
   `dead`, `scene_id` and counts of `choices` and `battles`. On route replay
   consume rows after that scene's party changes at exactly those counts,
@@ -175,7 +188,7 @@ Save 1.10 adds three fields. Story files remain at 1.9.
   fought. The protagonist cannot die in the log. Remove the dead before
   checking later fights. Reject unmatched rows. The pool can change freely.
 
-Earlier saves start on day 1 with an empty log. Derive the seed from story
+Saves before 1.10 start on day 1 with an empty log. Derive the seed from story
 ID and saved timestamp. Fill the board for a party with a recorded battle.
 Start over, a fresh paste and Jump reset the day and quest history.
 Only the server reads the encounter casts in `data/quests.json`. Prepare
@@ -197,7 +210,7 @@ Migrate older saves through 1.8. Use the pending fight's level, otherwise
 the last recorded fight's level, otherwise the nearest reachable fight's
 level or 1. Start at zero XP. Move the old effective focus into the first
 segment and remove setup focus. Preserve an implicit promotion by writing
-its key. Keep explicit choices, including null. Versions 1.8, 1.9 and 1.10 check past
+its key. Keep explicit choices, including null. Versions 1.8 through 1.11 check past
 ambush opponent IDs on the server without exposing the hidden cast.
 
 Never infer a saved balance from battle records. Keep the highest published
@@ -219,7 +232,7 @@ One document per story keeps the `story_id`, current `scene_id` and zero-based `
 
 Versions 1.1 and later require an ordered `battles` list. Each entry records the scene that started the battle and an `outcome` of `victory` or `defeat`. Continue appends the result, awards XP and saves line zero of the destination before showing [results](ui/RESULTS_SCREEN.md). Trying again leaves the list unchanged. Only the card position persists during play. Reloading discards the fight.
 
-Each battle record has positive integer `turns` and two disjoint lists of unique character IDs, `down` and `dead`, from the final fates of the lineup, guests and tied opponents. Fled and absent characters appear in neither list. Only permanent losses in the party remove party members. A down member stays. A dead member and their setup leave in any mode. The first matching branch determines the destination during play and replay. A Standard defeat with a fielded protagonist records nothing.
+Fought battle records use positive integer `turns`. Told records use null. Each record has two disjoint lists of unique character IDs, `down` and `dead`, from the final fates of the lineup, guests and tied opponents. Fled and absent characters appear in neither list. Only permanent losses in the party remove party members. A down member stays. A dead member and their setup leave in any mode. The first matching branch determines the destination during play and replay. A Standard defeat with a fielded protagonist records nothing in a fought battle. A sent party records either outcome.
 
 Continue writes “Was struck down in the battle at <battle title>.” for down and “Died in the battle at <battle title>.” for dead, once per linked person even when locked. Skip deleted notes. Replay never writes history. Leaving, retrying and returning before battle record nothing. Records before 1.4 have empty lists and `turns: null`.
 
@@ -232,7 +245,7 @@ Version 1.2 adds four arrays to the 1.1 example below.
 
 Story entries start unlocked. New player notes and edits to notes or recaps lock them unless explicitly unlocked. Locked content is protected. A “so far” update leaves a locked recap unchanged. An ending marks an unfinished recap as finished and supplies its title. It preserves locked text and the lock, or replaces unlocked text with the ending recap. Later story writes leave finished recaps untouched. The editor derives attribution from the lock and unsaved changes without storing a separate author field. History additions are independent of the person lock. Starting over resets all four arrays to their initial values.
 
-The reader gives a 1.0 save an empty battle list. Versions 1.0 and 1.1 receive starting notes and empty history, recap and tracking lists without replaying earlier updates. The next write uses 1.10 through `src/story/storage.ts` alone. Starting at the first scene, it follows jumps and consumes the next choice or battle record according to the scene type. All records must match the route and lead to the saved position. Saves pointing to removed scenes start fresh.
+The reader gives a 1.0 save an empty battle list. Versions 1.0 and 1.1 receive starting notes and empty history, recap and tracking lists without replaying earlier updates. The next write uses 1.11 through `src/story/storage.ts` alone. Starting at the first scene, it follows jumps and consumes the next choice or battle record according to the scene type. All records must match the route and lead to the saved position. Saves pointing to removed scenes start fresh.
 
 ```json
 {
@@ -271,7 +284,7 @@ including remember instructions and automatic pins, before checking save compati
 Restart an incompatible save in the same mode. A fresh playtest defaults to Standard. Jump and Start over retain the selected mode. Keep other progress unchanged.
 
 Copy my turn writes `LEGENDSMITH TURN v1`, a newline and two-space JSON. Include
-`mode`, `day`, `quests` (latest five quest log entries, newest first, with title, outcome, day, down and dead), `expected_level`, `waiting_for`, `arrived_by` (battle arrivals include `down` and `dead`), `chapter`, the ordered `party` with `level`, names and protagonist
+`mode`, `story_mode`, `resting`, `days_rested` (count), `day`, `quests` (latest five quest log entries, newest first, with title, outcome, day, down and dead), `expected_level`, `waiting_for`, `arrived_by` (battle arrivals include `down` and `dead`), `chapter`, the ordered `party` with `level`, names and protagonist
 flags, `bag`, newest-first `pins`, `player_notes` (locked notes followed by locked recaps)
 and `open_ends`. Prefer the last battle when its first matching outcome exit leads here,
 then the last choice when its destination matches, otherwise report a jump.
@@ -320,3 +333,5 @@ Every `LEGENDSMITH TURN v1` includes `choices` in save order. Each entry has
 `scene`, `choice_id`, the current story's `text` and a boolean `typed` that is
 true for ids beginning with `own_`. For a typed choice arrival also include
 `typed: true` in `arrived_by`. Other arrivals keep their existing fields.
+
+Copy my turn includes `told`, `wounded` and `words` when present in a battle arrival or recent quest.
