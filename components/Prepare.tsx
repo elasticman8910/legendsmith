@@ -1,6 +1,7 @@
 "use client";
 
 import { xpNeeded } from "../src/story/progress";
+import { RestLabel } from "./camp/Recovery";
 import Loadouts from "./camp/Loadouts";
 import { UnitDetails, EnemySkillCaption } from "./UnitDetails";
 import { BeastChoice, type BeastEditor } from "./BeastChoice";
@@ -62,6 +63,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
       {member.character && <div className="turn">{promoted?.name ?? role.name}
         {backLabel === "Camp" && member.sheet && level && level < 40 && ` · ${member.sheet.xp} / ${xpNeeded(level)} XP`}</div>}
     </header>
+    {member.rest && <div className="turn"><RestLabel rest={member.rest} /></div>}
     <section>
       <h2>Stats</h2>
       <dl>{(Object.keys(stats) as (keyof typeof stats)[]).map(key => {
