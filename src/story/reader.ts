@@ -1,3 +1,4 @@
+import { available, afterBattle, type Told } from "./telling";
 import { newDay } from "./quests";
 import { atEntry, rewards } from "./progress";
 import { changeParty, defaultLineup, mandatory, survivors, unitId, validLineup } from "./party";
@@ -10,16 +11,17 @@ import { pinDisplayed, pinsFit } from "./pins";
 
 export function enterStoryScene(story: Story, save: SavedStory, previousChapter?: string) {
   const entered = enterScene(story, save);
-  const gone = save.quest_log.flatMap(q => q.dead);
+  const gone = [...save.quest_log.flatMap(q => q.dead), ...save.battles.flatMap(b => b.told ? b.dead.filter(id => b.lineup.includes(id)) : [])];
   const present = gone.length ? { ...entered, party: survivors(entered.party, gone) } : entered;
-  const next = atEntry(story, save, pinDisplayed(story, present, true), previousChapter);
+  const resting = save.resting.filter(r => present.party.some(m => m.character === r.character));
+  const next = atEntry(story, save, pinDisplayed(story, { ...present, resting }, true), previousChapter);
   const chapter = currentScene(story, next).chapter;
   return next.quests.chapter === chapter ? next : { ...next, quests: { ...next.quests, chapter, board: [] } };
 }
 
-export function startStory(story: Story, now: string, mode: SavedStory["mode"] = "standard"): SavedStory {
+export function startStory(story: Story, now: string, mode: SavedStory["mode"] = "standard", story_mode = false): SavedStory {
   return enterStoryScene(story, {
-    ...startingMemory(story), ...newDay(story.id,now), schema_version: "1.10", progress: [], mode, setups: [], party: story.party ?? [], bag: story.bag ?? [],
+    ...startingMemory(story), ...newDay(story.id,now), schema_version: "1.11", story_mode, resting: [], rest_days: [], progress: [], mode, setups: [], party: story.party ?? [], bag: story.bag ?? [],
     pins: [], attempted_pins: [], battles: [], story_id: story.id, scene_id: story.start,
     line_index: 0, choices: [], finished: false, updated_at: now,
   });
@@ -130,15 +132,15 @@ export function casualties(save: SavedStory, battle: BattleInstruction, lineup: 
 }
 
 export function continueBattle(
-  story: Story, save: SavedStory, summary: Pick<BattleSummary, "outcome" | "turns" | "unit_fates"> & { items_used?: SavedStory["bag"]; items_left?: SavedStory["bag"] }, now: string,
+  story: Story, save: SavedStory, summary: Pick<BattleSummary, "outcome" | "unit_fates"> & { turns: number | null; telling?: Told; items_used?: SavedStory["bag"]; items_left?: SavedStory["bag"] }, now: string,
   chosen?: string[],
 ) {
   const battle = pendingBattle(story, save);
   if (!battle) return { save, paid: [] };
-  const { outcome, turns, unit_fates } = summary;
-  const lineup = chosen ?? defaultLineup(save.party, battle);
-  if (story.party && !validLineup(save.party, battle, lineup)) return { save, paid: [] };
-  if (save.mode !== "easy" && outcome === "defeat" && save.party.some(m => m.protagonist && lineup.includes(m.character))) return { save, paid: [] };
+  const { outcome, turns, unit_fates, telling } = summary;
+  const lineup = chosen ?? defaultLineup(available(save.party, battle, save.resting, true), battle);
+  if (story.party && !validLineup(available(save.party, battle, save.resting), battle, lineup)) return { save, paid: [] };
+  if (!telling && save.mode !== "easy" && outcome === "defeat" && save.party.some(m => m.protagonist && lineup.includes(m.character))) return { save, paid: [] };
   const { down, dead } = casualties(save, battle, lineup, unit_fates);
   const party = survivors(save.party, dead);
   if (story.party && !party.some(m => m.protagonist)) return { save, paid: [] };
@@ -152,17 +154,18 @@ export function continueBattle(
     return { ...note, history: [line, ...note.history] };
   });
   const bag = save.bag.map(stack => {
-    const spent = summary.items_used?.find(item => item.id === stack.id)?.count ?? 0;
+    const spent = telling ? 0 : summary.items_used?.find(item => item.id === stack.id)?.count ?? 0;
     return { ...stack, count: Math.max(0, stack.count - spent) };
   }).filter(stack => stack.count > 0);
   const removed = save.party.filter(m => !party.includes(m)).map(m => m.character);
   const setups = save.setups.filter(row => !removed.includes(row.character));
-  const record = { scene_id: save.scene_id, outcome, turns, down, dead, lineup };
+  const record = { scene_id: save.scene_id, outcome, turns: telling ? null : turns, down, dead, lineup, ...telling };
   const paid = rewards(save, battle, record);
   const progress = save.progress.filter(p => !removed.includes(p.character))
     .map(row => paid.find(r => r.before === row)?.after ?? row);
   const next = enterStoryScene(story, {
-    ...save, progress, party, notes, bag, setups, scene_id: destination(battle[outcome], { down, dead }), line_index: 0, updated_at: now,
+    ...save, progress, party, notes, bag, setups, resting: afterBattle(save.resting, lineup, dead, down, telling),
+    scene_id: destination(battle[outcome], { down, dead }), line_index: 0, updated_at: now,
     battles: [...save.battles, record],
   }, currentScene(story, save).chapter);
   return { save: next, paid };
@@ -251,6 +254,10 @@ export function replayParty(story: Story, save: SavedStory, legacy = false, veri
       if (story.party && !validLineup(party, next, lineup)) return null;
       const cast = story.party ? lineup : Object.values(next.cast ?? {});
       if (fallen.some(character => !cast.includes(character) && !others(next).includes(character) && !verified?.get(id)?.includes(character))) return null;
+      if (record.told) {
+        if (party.some(m => m.protagonist && record.dead.includes(m.character))) return null;
+        lost.push(...record.dead.filter(id => lineup.includes(id)));
+      }
       party = survivors(party, record.dead);
       records.push({ ...record, lineup });
       id = destination(next[record.outcome], record);

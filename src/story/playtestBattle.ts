@@ -1,3 +1,4 @@
+import { available } from "./telling";
 import { fitCast } from "../translate/encounter";
 import type { BattleSummary } from "../translate/battleSummary";
 import type { BattleInstruction, SavedStory, Story } from "./schema";
@@ -19,7 +20,7 @@ export function skipLineup(story: Story, save: SavedStory, battle: BattleInstruc
       id, character, name: character === "char_player" ? "You" : story.characters.find(c => c.id === character)!.name,
     }));
   }
-  return defaultLineup(save.party, battle).map(character => {
+  return defaultLineup(available(save.party, battle, save.resting, true), battle).map(character => {
     const member = save.party.find(m => m.character === character)!;
     const name = member.protagonist ? "You" : story.characters.find(c => c.id === character)!.name;
     return { id: unitId(member), character, name };

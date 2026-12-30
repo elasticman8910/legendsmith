@@ -59,15 +59,40 @@ const questRecord = z.strictObject({
   lineup: ids.min(1).max(8), down: ids, dead: ids, scene_id: text,
   choices: z.int().nonnegative(), battles: positive,
 }).refine(r => [...r.down,...r.dead].every(id => r.lineup.includes(id)) && !r.dead.some(id => r.down.includes(id)));
-const currentSave = trainedSave.extend({
+const boardSave = trainedSave.extend({
   schema_version: z.literal("1.10"), day: positive, quests: boardSchema, quest_log: z.array(questRecord),
 }).refine(save => save.day === save.quest_log.length + 1 &&
   save.quest_log.every((q,i) => q.day === i + 1));
 
+const telling = {
+  told: z.literal(true).optional(), wounded: ids.optional(), words: text.max(500).optional(),
+};
+function validTelling(r: { told?: boolean; wounded?: string[]; words?: string; lineup: string[]; down: string[]; dead: string[] }) {
+  if (!r.told) return r.wounded === undefined && r.words === undefined;
+  return !r.wounded?.some(id => !r.lineup.includes(id) || r.down.includes(id) || r.dead.includes(id));
+}
+const rest = z.strictObject({
+  character: text, fate: z.enum(["wounded","downed"]), left: positive.max(2),
+}).refine(r => r.fate === "downed" || r.left === 1);
+const currentSave = trainedSave.extend({
+  schema_version: z.literal("1.11"), day: positive, quests: boardSchema,
+  story_mode: z.boolean(), resting: z.array(rest), rest_days: z.array(positive),
+  battles: z.array(battleRecord.extend({
+    turns: positive.nullable(), lineup: ids.max(8), down: ids, dead: ids, ...telling,
+  }).refine(validTelling).refine(r => !r.down.some(id => r.dead.includes(id)))
+    .refine(r => r.told ? r.turns === null : r.turns !== null || !(r.down.length || r.dead.length))),
+  quest_log: z.array(questRecord.safeExtend(telling).refine(validTelling)),
+}).refine(save => {
+  const days = [...save.rest_days, ...save.quest_log.map(q => q.day)];
+  return days.length === save.day - 1 && days.every(d => d < save.day) && new Set(days).size === days.length
+    && save.quest_log.every((q,i) => !i || q.day > save.quest_log[i-1].day)
+    && new Set(save.resting.map(r => r.character)).size === save.resting.length;
+});
+
 export const saveSchema = z.discriminatedUnion("schema_version", [
   z.strictObject({ ...progress, schema_version: z.literal("1.0") }),
   z.strictObject({ ...progress, schema_version: z.literal("1.1"), battles: z.array(battleRecord) }),
-  previousSave, pinnedSave, castSave, bagSave, partySave, setupSave, modeSave, trainedSave, currentSave,
+  previousSave, pinnedSave, castSave, bagSave, partySave, setupSave, modeSave, trainedSave, boardSave, currentSave,
 ]).refine(save => !("progress" in save) || save.party.every(m => save.progress.some(r => r.character === m.character)));
 
 export type SavedStory = z.infer<typeof currentSave>;
