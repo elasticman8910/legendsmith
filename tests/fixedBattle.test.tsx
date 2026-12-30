@@ -109,8 +109,8 @@ test("duplicate slots have independent names, positions, cooldowns and HP", () =
   a.hp--;
   a.cooldowns.sunder = 2;
   expect(a.column).not.toBe(b.column);
-  expect(a.name).toBe("Bandit Raider 1");
-  expect(b).toMatchObject({ name: "Bandit Raider 2", cooldowns: {}, hp: b.maxHp });
+  expect(a.name).toBe("Tovran");
+  expect(b).toMatchObject({ name: "Galven", cooldowns: {}, hp: b.maxHp });
 });
 
 test("downing the Brute wins immediately with all bandits still standing", () => {

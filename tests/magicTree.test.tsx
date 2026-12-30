@@ -133,7 +133,7 @@ test("Chill Step retraces through a hidden unit twice, shows both gains, and und
   expect(crossingGains(s,actor(s),loop).get(byId(s,foe))).toBe(2);
   const moved = dragMove(s,loop,loop[0]);
   expect(byId(moved,foe)).toMatchObject({chill:2,stealth:{hidden:true}});
-  expect(latestEvent(moved)).toBe("Chill Step: Enemy Slayer +2");
+  expect(latestEvent(moved)).toBe("Chill Step: Uldreth +2");
   expect(undoMove(moved)).toEqual(s);
 });
 

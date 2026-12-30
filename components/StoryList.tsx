@@ -4,17 +4,19 @@ import Link from "next/link";
 import { TEST_TOOLS } from "../src/story/testTools";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { Story, SavedStory } from "../src/story/schema";
-import { loadStory } from "../src/story/storage";
+import type { Story as FullStory } from "../src/story/schema";
+import { loadCard } from "../src/story/storage";
+
+type Story = Pick<FullStory, "id" | "title" | "description">;
 
 function StoryCard({ story }: { story: Story }) {
   const router = useRouter();
-  const [save, setSave] = useState<SavedStory | null>();
+  const [save, setSave] = useState<Awaited<ReturnType<typeof loadCard>>>();
   const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
     let active = true;
-    loadStory(story).then(value => { if (active) setSave(value); });
+    loadCard(story).then(value => { if (active) setSave(value); });
     return () => { active = false; };
   }, [story]);
 

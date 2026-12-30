@@ -14,7 +14,7 @@ import { loadRegistries, rosterSchema } from "../src/translate/registries";
 const setup = () => prepareBattle("the-proving-ground")!.initialState!;
 const unit = (s: BattleState, id: string) => s.units.find(u => u.id === id)!;
 
-test("numbering restarts for each side and party battles prefix all enemies", () => {
+test("numbering restarts for each side and party battles name individual enemies", () => {
   const factions = ["ally", "enemy", "enemy", "ally", "enemy"];
   const units = factions.map((faction, i) => ({
     id: String(i), faction, disposition: "calm", roster_ref: "unit_scout",
@@ -24,7 +24,7 @@ test("numbering restarts for each side and party battles prefix all enemies", ()
     "Scout 1", "Enemy Scout 1", "Enemy Scout 2", "Scout 2", "Enemy Scout 3",
   ]);
   expect(setup().units.map(u => u.name)).toEqual([
-    "Fighter", "Guard", "Scout", "Mage", "Enemy Fighter", "Enemy Guard", "Enemy Scout", "Enemy Mage", "Enemy Monk",
+    "Fighter", "Guard", "Scout", "Mage", "Uldreth", "Selith", "Rennil", "Hestrin", "Tovran",
   ]);
   expect(prepareBattle("bandit-ambush")!.initialState!.units.map(u => u.name)).toEqual([
     "Hero", "Archer", "Bandit 1", "Bandit 2", "Bandit Leader",
@@ -37,8 +37,8 @@ test("shared names identify the enemy in the attack preview and Latest", () => {
   Object.assign(target, { column: 5, row: 8 });
   const p = previewAttack(s, "scout", target.id)!;
   const action = attackText(unit(s, "scout").name, target.name, p.hit.name, p.hit !== target);
-  expect(`${action}: ${attackDamageText(p)}`).toBe("Scout attacks Enemy Mage: 10 + 5 damage");
-  expect(latestEvent(attackUnit(s, target.id))).toBe("Scout hits Enemy Mage twice for 10 and 5 (35 HP left)");
+  expect(`${action}: ${attackDamageText(p)}`).toBe("Scout attacks Hestrin: 10 + 5 damage");
+  expect(latestEvent(attackUnit(s, target.id))).toBe("Scout hits Hestrin twice for 10 and 5 (35 HP left)");
 });
 
 test("the roster and index validate attack types and the optional battle rule", () => {
@@ -97,7 +97,7 @@ test("a ranged double hit uses the interceptor's Speed and Defense for both hits
   expect(attackDamageText(p)).toBe("10 + 5 damage");
   const after = attackUnit(s, "enemy_scout");
   expect(after.log[0]).toMatchObject({ aimedId: "enemy_scout", targetId: "enemy_fighter", targetHpAfter: 45 });
-  expect(latestEvent(after)).toBe("Scout's shot at Enemy Scout hits Enemy Fighter twice for 10 and 5 (45 HP left)");
+  expect(latestEvent(after)).toBe("Scout's shot at Rennil hits Uldreth twice for 10 and 5 (45 HP left)");
   const off = { ...s, rules: { ...s.rules, second_hit: false } };
   expect(attackDamageText(previewAttack(off, "scout", "enemy_scout")!)).toBe("10 damage");
   expect(unit(attackUnit(off, "enemy_scout"), "enemy_fighter").hp).toBe(50);
@@ -132,7 +132,7 @@ test("a fall on hit one stops the attack, a fall on hit two gives one summary ki
   const second = attackUnit(s, target.id);
   expect(second.log[0]).toMatchObject({ damage: 10, secondDamage: 5, defeated: true, targetHpAfter: 0 });
   const result = summarizeBattle(second);
-  expect(result).toMatchObject({ ok: true, summary: { schema_version: "1.3", outcome: "victory" } });
+  expect(result).toMatchObject({ ok: true, summary: { schema_version: "1.4", outcome: "victory" } });
   if (result.ok) expect(result.summary.key_events.map(e => e.tag)).toEqual(["unit_killed"]);
 });
 
@@ -165,5 +165,5 @@ test("the enemy Scout prefers eight plus four over one hit of ten", () => {
   s.units = [slow, fast, scout];
   const after = nextEnemyAction(s);
   expect(after.log[0]).toMatchObject({ targetId: slow.id, damage: 8, secondDamage: 4 });
-  expect(latestEvent(after)).toBe("Enemy Scout hits Fighter twice for 8 and 4 (48 HP left)");
+  expect(latestEvent(after)).toBe("Rennil hits Fighter twice for 8 and 4 (48 HP left)");
 });

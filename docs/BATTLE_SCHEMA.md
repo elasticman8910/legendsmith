@@ -115,7 +115,26 @@ Practice saves keep the selected level and `enemy: { size: N }` alongside the us
 
 ### Story encounters
 
-Story mode accepts every non-retired 1.4 battle, including Slay the Brute. It shares practice scaling, formation, scored enemies and Speed hits. The story supplies the maximum lineup size, an optional level override, ordered members, guests and its saved stash. The maximum sets enemy numbers even on the Battle ahead card, which fields only the protagonist from a named party. The same server reveal checks battle ID, size and level in both modes.
+Story mode accepts every non-retired 1.4 battle, including Slay the Brute. It shares practice scaling, formation, scored enemies and Speed hits. The story supplies the maximum lineup size, an optional level override, ordered members, guests and its saved stash. The maximum sets enemy numbers even on the Battle ahead card, which fields only the protagonist from a named party. Practice ambushes check battle ID, size and level. Published story reveals take story and scene IDs, then read the fight from the server catalog. The browser never supplies a cast.
+
+### Story encounters
+
+A story 1.9 encounter compiles to the same scaled configuration. See [the story format](STORY_SCHEMA.md#encounters-and-talk) for the author fields. Use the lineup maximum N even if fewer members take part. The numbers come from `data/encounter_difficulty.json`. Clamp levels to 1–40 and cap the cast at 20.
+
+| Difficulty | Count | Level adjustment | Leader |
+| --- | --- | --- | --- |
+| easy | N | −2 | −2 |
+| even | N | 0 | 0 |
+| hard | N + 1 | −1 | −1 |
+| horde | N + 3 | −4 | −4 |
+| mini-boss | N | 0 | +2 |
+| boss | N | −1 | +4 |
+
+Trim from the end, first ordinary entries and then named characters. Always keep the leader. If there are too few entries, repeat ordinary entries in order until full. With nobody eligible to repeat, use the shorter list. Characters keep their IDs. Assign the rest `enemy_1`, `enemy_2` and so on, skipping reserved character IDs. A leader goal uses `defeat_target`, survival uses `survive_turns`, and each required standing guest supplies a loss target. Fleeing uses the usual below-25% exit.
+
+### Personal names
+
+Pick the first available name from `data/unit_names.json` starting at the integer face seed modulo the list length. Reserve story names, You and names already in use. The seed comes from battle and unit IDs for catalog enemies, or story, scene, original cast index and repeat number for encounters. Combat random draws remain independent. A catalog enemy's former label without its number becomes its display role. An unnamed encounter opponent defaults to its class label. A tied character uses the story name and only an explicitly supplied role. These labels have no effect on tactical roles.
 
 Each member carries a field ID, roster reference, optional starting weapon and optional setup. The battle side resolves training and gear for each member separately and keys item slots and companions by field ID. The protagonist uses `hero`, other members use character IDs, and guests keep their file IDs. These IDs carry through to `unit_fates`. A party wipe loses even with a guest standing. A down protagonist can be revived. In Standard a `unit_dies` goal makes permanent protagonist death a loss.
 
@@ -344,7 +363,12 @@ Consumed by the Story Layer.
 
 ```json
 {
-  "schema_version": "1.3",
+  "schema_version": "1.4",
+  "units": [
+    { "id": "orc_captain", "name": "Gethan", "role": "Captain", "class": "Guard", "faction": "enemy", "fate": "fled" },
+    { "id": "orc_traitor", "name": "Tylna", "class": "Scout", "faction": "enemy", "fate": "dead" },
+    { "id": "hero", "name": "You", "class": "Fighter", "faction": "ally", "fate": "standing" }
+  ],
   "items_used": [],
   "items_left": [],
   "outcome": "victory",
@@ -364,8 +388,8 @@ Consumed by the Story Layer.
 
 ### Field rules
 
-- All battles emit version 1.3. Include both item arrays even when empty. List used counts by first use and remaining stacks in bag order.
-- Rank up to six `key_events` by drama, then earliest turn and log order. Each ally still down contributes a `unit_downed` candidate ranked with an ally death, for example “went down to Bandit Raider on turn 4”. Use the last fall. For an objective lost when the Villager goes down, use `objective_failed` instead. The closed tag list lives in data/vocab.json.
+- All battles emit version 1.4. Readers still accept 1.3 without the roster. The new `units` array lists fielded units with ID, name, optional role, class, faction and fate, including companions. Include both item arrays even when empty. List used counts by first use and remaining stacks in bag order.
+- Rank up to six `key_events` by drama, then earliest turn and log order. Each ally still down contributes a `unit_downed` candidate ranked with an ally death, for example “went down to Gethan on turn 4”. Use the last fall. For an objective lost when the Villager goes down, use `objective_failed` instead. The closed tag list lives in data/vocab.json.
 - `unit_fates` gives every participant’s final state. Use `standing` for a survivor on their feet, including after revival, `down` for a living unit still down on either outcome, `dead` for a death and `fled` for an exit. Creatures and companions stay outside this list.
 - No raw telemetry, coordinates, damage numbers, or turn-by-turn logs ever
   reach the story layer.

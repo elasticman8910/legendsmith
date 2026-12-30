@@ -1,3 +1,4 @@
+import { face } from "./unitNames";
 import { applyMode, type Mode } from "./mode";
 import { z } from "zod";
 import { createUnits, openingSide, statsAtLevel, type BattleState } from "../engine/core/battleState";
@@ -24,14 +25,14 @@ export type FieldParty = { mode?: Mode; members: FieldMember[]; guests: string[]
 
 const { roster } = loadRegistries();
 export const classes = new Map(roster.units.map(u => [u.id, u]));
-const starters = ["unit_fighter", "unit_guard", "unit_scout", "unit_class_mage", "unit_acolyte", "unit_monk"];
+export const starters = ["unit_fighter", "unit_guard", "unit_scout", "unit_class_mage", "unit_acolyte", "unit_monk"] as const;
 const legacy = new Map([
   ["unit_hero_swordsman", { ref: "unit_fighter", weapon: "sword" }],
   ["unit_knight", { ref: "unit_guard" }],
   ["unit_mage", { ref: "unit_class_mage" }],
   ["unit_militia_archer", { ref: "unit_scout", weapon: "bow" }],
 ]);
-export const storyUnit = id.refine(unit => starters.includes(unit) || legacy.has(unit), "Unknown party unit.");
+export const storyUnit = id.refine(unit => starters.some(s => s === unit) || legacy.has(unit), "Unknown party unit.");
 
 export function canStartWith(unit: string, weapon: string) {
   return storyUnit.safeParse(unit).success && classWeapons(legacy.get(unit)?.ref ?? unit).includes(weapon);
@@ -82,7 +83,8 @@ export function fieldMembers(base: BattleState, { members, guests, stash, mode }
   const team = createUnits({ units: recruits }, placement.positions, roster).flatMap((unit, i) => {
     const { ref, focus, promotions, weapon, steps, beasts } = choices[i];
     const trained = trainUnit(unit, level, { [ref]: focus }, promotions, { [ref]: weapon }, steps);
-    return withBeasts([{ ...trained, slots: slots[unit.id] }], beasts);
+    const member = { ...trained, face: face(unit.id), slots: slots[unit.id] };
+    return withBeasts([member], beasts);
   });
   team.push(...joining.map(g => ({ ...g, ...placement.positions[g.id] })));
   const enemies = base.units.filter(u => u.faction === "enemy");

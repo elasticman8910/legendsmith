@@ -1,5 +1,8 @@
 "use client";
 
+import type { BattleTalk } from "../src/story/lineupBattle";
+import { useBattleTalk } from "./battleTalk";
+import DialogueBox from "./DialogueBox";
 import { canBoard, canMount, dismount, dropSquares, mount } from "../src/engine/core/riding";
 import dynamic from "next/dynamic";
 import { ActionSheet, SkillPanel, DispelPanel, DownPanel, GameOver, keyDeath } from "./BattleSkills";
@@ -44,7 +47,7 @@ import { previewSummon } from "../src/engine/core/summon";
 const BattleGrid = dynamic(() => import("./BattleGrid"), { ssr: false });
 
 type Props = {
-  title: string;
+  title: string; storyId?: string; talk?: BattleTalk; description?: string;
   retry: () => void;
   initialState: BattleState | null;
   messages: string[];
@@ -52,7 +55,7 @@ type Props = {
   resultActions?: (summary: Summary, restart: () => void) => React.ReactNode;
 };
 
-export default function BattlePlay({ title, initialState, messages, storyHref, resultActions, retry }: Props) {
+export default function BattlePlay({ title, storyId, talk, description, initialState, messages, storyHref, resultActions, retry }: Props) {
   const settings = useBattleSettings();
   const view = useBoardView();
   const previousTap = useRef<TargetTap | null>(null);
@@ -61,7 +64,9 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
   const { cursor, point } = useCursor(state, settings.pad.enabled && !(view.diamonds && state?.outcome));
   const [paused, setPaused] = useState(false);
   const [playback, ready] = useState<PlaybackControl | null>(null);
-  useEnemyTurn(state, paused, setState, playback);
+  const speech = useBattleTalk(state, talk, playback);
+  const blocked = paused || speech.active;
+  useEnemyTurn(state, blocked, setState, playback);
   const selected = state?.units.find(unit => unit.id === state.selectedUnitId);
 
   const [focus, setFocus] = useState<UnitFocus>(null);
@@ -108,9 +113,9 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
     ? previewRubble(state, selected, focus.square, selected.skills.find(s => s.id === actionId)) : null;
   const previewAction = focus?.kind === "item" ? previewItem : previewSkill;
   const actionPreview = state && actionId && focused ? previewAction(state, actionId, focused.id) : null;
-  const result = state?.outcome ? summarizeBattle(state) : null;
+  const result = !speech.active && state?.outcome ? summarizeBattle(state) : null;
   const dead = state ? keyDeath(state) : undefined;
-  const gameOver = !!storyHref && state?.outcome === "defeat" && state.rules.defeat_rule === "downed"
+  const gameOver = !speech.active && !!storyHref && state?.outcome === "defeat" && state.rules.defeat_rule === "downed"
     && state.units.some(u => u.id === "hero" && u.faction === "ally");
   const easyLoss = storyHref && state?.outcome === "defeat" && state.rules.defeat_rule === "easy";
   const resultButtons = result && !gameOver && !easyLoss && (
@@ -253,21 +258,25 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
         {state && <ReachButton {...settings.reach} />}
         {state && (
           <div className="turn" aria-live="polite">
-            Turn {state.turn} - {state.outcome ? "Battle over" : (
+            Turn {state.turn} - {speech.active && state.turn === 1 && !state.log.length ? "Before the battle" : state.outcome && !speech.active ? "Battle over" : (
               <strong className={state.phase}>{state.phase === "ally" ? "Ally" : "Enemy"} phase</strong>
             )}
           </div>
         )}
       </header>
       <div className="battle-stage">
-        <div className="grid-frame">
-          <BattleGrid diamonds={view.diamonds} cursor={cursor} onTurn={view.rotate}
-            reach={showReach(settings.reach.enabled, state, aiming && !direction)} state={state} focus={focus} ready={ready}
+        {speech.line && <div className={"battle-speech" + (speech.line.text.length > 90 ? " long" : "")}>
+          <button className="skip-talk" onClick={speech.skip}>Skip talk</button>
+          <DialogueBox storyId={storyId!} line={speech.line} onNext={speech.next} more />
+        </div>}
+        <div className="grid-frame" inert={speech.active}>
+          <BattleGrid diamonds={view.diamonds} cursor={speech.active ? null : cursor} onTurn={view.rotate}
+            reach={showReach(settings.reach.enabled, state, aiming && !direction)} state={state} focus={speech.line ? { kind: "speaker", id: speech.line.speaker } : focus} ready={ready}
             motion={settings.motion} skipPress={skipPress} onTile={onTile}
-            onDrag={warning || paused || finished || aiming || sheet || focus?.kind === "wait" ? undefined : onDrag} />
-          {cursor && !view.diamonds && <Cursor tile={cursor} />}
+            onDrag={warning || blocked || finished || aiming || sheet || focus?.kind === "wait" ? undefined : onDrag} />
+          {cursor && !speech.active && !view.diamonds && <Cursor tile={cursor} />}
           {gameOver && <GameOver unit={dead} storyHref={storyHref} retry={retry} />}
-          {finished && (
+          {finished && !speech.active && (
             <section className="turn-prompt" aria-label="End of turn">
               <h2 aria-live="polite"><Icon name="crest" />All units have acted</h2>
               <div className="actions">
@@ -281,12 +290,12 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
             </section>
           )}
         </div>
-        {cursor && <DirectionPad turn={view.turn} diamonds={view.diamonds} cursor={cursor} point={point} paused={paused}
+        {cursor && !speech.active && <DirectionPad turn={view.turn} diamonds={view.diamonds} cursor={cursor} point={point} paused={paused}
           select={time => {
             if (!skipPress(cursor, time)) onTile(cursor.column, cursor.row, time);
           }} />}
         {state && (
-          <section className={view.diamonds && result ? "turn-panel battle-result" : "turn-panel"}>
+          <section inert={speech.active} className={view.diamonds && result ? "turn-panel battle-result" : "turn-panel"}>
             {easyLoss && result?.ok && resultActions ? (
               <section className="panel story-loss" aria-live="polite">
                 <strong>Defeat</strong>
@@ -294,7 +303,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
                 <ul><li>Turns: {state.turn}</li><li>Everyone recovers after the fight</li></ul>
                 <div className="actions">{resultActions(result.summary, retry)}</div>
               </section>
-            ) : state.outcome ? (
+            ) : state.outcome && !speech.active ? (
               <h2 aria-live="polite">
                 {state.outcome === "victory" ? "Victory" : "Defeat"}
               </h2>
@@ -377,7 +386,7 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
           <ActionSheet apply={apply} user={selected} state={state} items={focus.kind === "items"} setFocus={setFocus} />
         )}
       </div>
-      {state && (
+      {state && !speech.active && (
         <section className="turn-panel">
           {cast && !ask && <AreaHits preview={cast} />}
           <section className="panel event" aria-label="Latest event" aria-live="polite">
@@ -393,6 +402,11 @@ export default function BattlePlay({ title, initialState, messages, storyHref, r
             </section>
           )}
           {!view.diamonds && resultButtons}
+          {result && description && <section className="panel goals">
+            <h3>{title}</h3>{description}
+            <div>Win: {goals(state, "win")}</div>
+            <div>Lose: {goals(state, "lose") || "all allies are out"}</div>
+          </section>}
           {result && <BattleSummary state={state} result={result} />}
         </section>
       )}

@@ -1,3 +1,6 @@
+import { nameUnits } from "./unitNames";
+import type { Encounter, Naming, fitCast } from "./encounter";
+import { memberChoices } from "./storyField";
 import { z } from "zod";
 import { createBattleState, openingSide } from "../engine/core/battleState";
 import { GRID, placeUnits } from "../engine/core/placeUnits";
@@ -70,9 +73,14 @@ export const fixedUnit = z.discriminatedUnion("faction", [
 export type ScaledBattle = {
   config: Extract<BattleConfig, { schema_version: "1.4" }>;
   stash: Bag;
+  seed?: string;
+  guests?: Encounter["guests"];
+  characters?: Naming["characters"];
+  cast?: (ReturnType<typeof fitCast>[number] & { id: string })[];
 };
 
-export function scaledBattle({ config, stash }: ScaledBattle, level: number, size: number) {
+export function scaledBattle(source: ScaledBattle, level: number, size: number) {
+  const { config, stash } = source;
   battleLevel.parse(level);
   partySize.parse(size);
   let slots = 0;
@@ -93,12 +101,18 @@ export function scaledBattle({ config, stash }: ScaledBattle, level: number, siz
   }, [], level);
   const team = equipItems(state.units, stash).flatMap((unit, i) => {
     const slot = units[i];
-    if (slot.faction === "ally") return [unit];
+    if (slot.faction === "ally") {
+      const guest = source.guests?.find(g => g.character === slot.id);
+      if (!guest) return [unit];
+      const m = memberChoices({ id: slot.id, unit: guest.class, weapon: guest.weapon }, level);
+      const trained = trainUnit(unit, level, { [m.ref]: m.focus }, m.promotions, { [m.ref]: m.weapon });
+      return [{ ...trained, name: source.characters?.find(c => c.id === slot.id)?.name ?? trained.name }];
+    }
     const rank = Math.min(40, Math.max(1, level + slot.level_offset));
     const setup = training(slot, rank);
     const trained = trainUnit(unit, rank, setup.focus, setup.promotions, setup.weapons, setup.steps);
     return withBeasts([{ ...trained, name: unit.name }], {}, setup.beasts);
   });
   const firstMover = openingSide(team);
-  return placeBeasts({ ...state, stash, fixedLevel: level, units: team, firstMover, phase: firstMover });
+  return placeBeasts({ ...state, stash, fixedLevel: level, units: nameUnits(team, source), firstMover, phase: firstMover });
 }

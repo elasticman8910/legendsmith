@@ -18,7 +18,8 @@ import { LabPanels, type EnemyControls } from "./LabPanels";
 import { levelChoices, sizeChoices } from "../src/translate/standaloneParty";
 import type { BattleInstruction, SavedStory, Story } from "../src/story/schema";
 import { useStoryParty, type StorySheet } from "./useStoryParty";
-import { classes, facing } from "../src/story/lineupBattle";
+import { EnemyNames } from "./RoleTag";
+import { classes, facing, guestIds } from "../src/story/lineupBattle";
 import { classCanLearn, gearReason, masteredSkill, skillsById } from "../src/translate/skillRegistry";
 import { Badge, Icon } from "./BattleIcon";
 import { goals } from "./battleGoals";
@@ -104,13 +105,14 @@ type Props = {
 export default function Prepare({ story, save, screen, battle, start }: Props) {
   const { chosen, rows, toggle, supplies, preferences } = useStoryParty(story,save,battle,screen.initialState!.fixedLevel!);
   return <PrepareView screen={screen} storyHref={`/story/${story.id}`} rows={rows} bag={save.bag}
-    guests={battle.guests} chosen={chosen} max={battle.lineup?.max ?? 4} supplies={supplies}
+    guests={guestIds(battle)} chosen={chosen} max={battle.lineup?.max ?? 4} supplies={supplies}
     toggle={toggle} start={() => start(chosen,preferences())} />;
 }
 
 type ViewProps = {
   supplies?: Supplies;
   levelChoice?: {
+    opponents?: BattleUnit[];
     mode?: "easy" | "standard"; setMode?: (mode: "easy" | "standard") => void;
     beast?: (id: string) => BeastEditor; enemy: EnemyControls; supplies?: Supplies; tree?: TreeEditor;
     weapons?: Record<string,string>; chooseWeapon?: (id: string, weapon: string) => void;
@@ -226,12 +228,14 @@ export function PrepareView({ screen, storyHref, rows, supplies, guests, chosen,
     </header>
     <section>
       <h2>The battle</h2>
+      {screen.description && <p>{screen.description}</p>}
       <div className="goal-tags">
         <span>Win: {screen.goalText?.win ?? goals(state, "win")}</span>
         <span>Lose: {(screen.goalText?.lose ?? goals(state, "lose")) || "all allies are out"}</span>
       </div>
       {storyHref && <h2>Level {state.fixedLevel}</h2>}
       {!levelChoice && <p>{screen.ambushId ? "You cannot see the enemy." : "Facing: " + facing(state)}</p>}
+      {!levelChoice && !screen.ambushId && <EnemyNames state={state} />}
       {levelChoice?.setSize && <div className="level-choice party-size" role="group" aria-label="Party size">
         <h2>Party size</h2>
         {sizeChoices.map(n => <button key={n} aria-pressed={n === max}
@@ -249,7 +253,7 @@ export function PrepareView({ screen, storyHref, rows, supplies, guests, chosen,
       </div>}
     </section>
     {levelChoice ? <LabPanels chosen={chosen} max={max} promotions={levelChoice.promotions}
-      enemy={levelChoice.enemy} open={open}
+      enemy={levelChoice.enemy} open={open} opponents={levelChoice.opponents}
       hidden={!!screen.ambushId} guests={state.units.filter(u => u.guest)}
       fixed={state.fixedLevel ? state.units.filter(u => u.faction === "enemy") : undefined}
       inspect={u => { inspect(u); window.scrollTo(0, 0); }} /> : list}

@@ -33,6 +33,7 @@ export type ActionFocus = { beforeMove?: BattleState } & (
   | { kind: "skill" | "item"; actionId: string; id: string | null; square?: Tile; element?: import("../core/creatures").Element });
 
 export type UnitFocus =
+  | { kind: "speaker"; id: string }
   | { kind: "drop"; id: null }
   | { kind: "illusion"; id: string }
   | { kind: "wait"; id: string }
@@ -157,6 +158,27 @@ class BattleScene extends Phaser.Scene {
       graphic.setRotation(matrix?.angle ?? 0).setScale(matrix?.scale ?? 1);
     }
     paintBoard(this.board.getContext(), this.diamond, () => this.drawBoard(route));
+    if (this.focus?.kind === "speaker") {
+      const unit = this.state?.units.find(u => u.id === this.focus?.id);
+      if (unit) {
+        const ctx = this.board.getContext();
+        ctx.save();
+        if (matrix) ctx.setTransform(matrix);
+        atTile(ctx, unit, () => {
+          ctx.beginPath();
+          ctx.rect(-5000, -5000, 10000, 10000);
+          ctx.rect(4, 4, 112, 112);
+          ctx.fillStyle = "#0007";
+          ctx.fill("evenodd");
+          ctx.lineWidth = 10;
+          ctx.strokeStyle = ctx.fillStyle = "#ffda79";
+          ctx.strokeRect(5, 5, 110, 110);
+          if (!matrix) ctx.fill(new Path2D(unit.row === GRID.rows - 1
+            ? "M32 -55H88L60 -12Z" : "M32 170H88L60 128Z"));
+        });
+        ctx.restore();
+      }
+    }
     this.board.refresh();
   }
 

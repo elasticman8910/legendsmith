@@ -67,12 +67,12 @@ unchanged. Use the same dashed teal controls and TEST tags as the reader.
   Tag the button and the “Skip this battle” heading. Outcome starts on Won, with
   Lost beside it. Disable Lost in Standard and show “A loss in Standard is game over.”
   Under “At the end of the fight” list the default lineup, or legacy cast, by story name.
-  Begin each row on Standing. Offer Down for everyone and Died only for Standard companions.
+  Add “Others in this fight” for guests and tied opponents. Begin each row on Standing. Offer Down for everyone, Died for Standard companions and guests, and Died for enemies in either mode. Disable Continue story for a win with a required standing guest fallen or a tied defeat target still standing. An inline ambush requires Reveal for skip before showing these rows. Skipping never plays dialogue.
   Turns starts at 5 and ranges from 1 to 99.
 - Only the member list scrolls. Four rows fit at 320 × 568. Cancel closes without saving.
   Continue story uses ordinary exits, history and party changes and keeps the bag.
 - Copy my turn includes the mode. Battle arrivals and copied results distinguish down and dead.
-  Jump tries everyone standing, each fighter down, then each eligible death in Standard.
+  Jump tries standing, down and eligible deaths for party members, guests and tied opponents. Copy battle result and the remembered result in Copy my turn include personal names, roles, classes and character IDs, plus the encounter title and difficulty. Paste checks encounters and talk along with the story and fills open exits as usual. The full pasted story stays local, including hidden cast information.
   Only Easy also tries a loss.
 - Beside the real result actions, show Copy battle result with a TEST tag.
   Copying leaves the result on screen and records nothing. Use the same Copied

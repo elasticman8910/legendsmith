@@ -1,3 +1,4 @@
+import { identity } from "../translate/unitNames";
 export { classes } from "../translate/storyField";
 import type { BattleState } from "../engine/core/battleState";
 import { fieldMembers, type FieldMember } from "../translate/storyField";
@@ -23,15 +24,53 @@ export function fieldParty(story: Story, battle: BattleInstruction, base: Battle
   setups: SavedStory["setups"] = [], stash: SavedStory["bag"] = [], mode?: SavedStory["mode"]) {
   if (!validLineup(party, battle, ids)) throw Error("Invalid lineup.");
   const members = ids.map(id => fieldMember(party.find(m => m.character === id)!, setups));
-  return nameAllies(fieldMembers(base, { mode, members, guests: battle.guests ?? [], stash }), story, party);
+  return nameAllies(fieldMembers(base, { mode, members, guests: guestIds(battle), stash }), story, party);
 }
 
 export function facing(state: BattleState) {
   const counts = new Map<string, number>();
   for (const unit of state.units) {
     if (unit.faction !== "enemy" || unit.companion) continue;
-    const name = unit.name.replace(/ \d+$/, "");
+    const name = identity(unit).displayRole ?? unit.name.replace(/ \d+$/, "");
     counts.set(name, (counts.get(name) ?? 0) + 1);
   }
   return [...counts].map(([name, count]) => name + " x" + count).join(", ");
+}
+
+export function guestIds(battle: BattleInstruction) {
+  return battle.encounter?.guests.map(g => g.character) ?? battle.guests ?? [];
+}
+
+export function resolveTalk(story: Story, fight: BattleInstruction) {
+  const talk = fight.talk;
+  if (!talk) return;
+  const hero = story.party?.find(m => m.protagonist)?.character;
+  const field = (id: string) => id === hero ? "hero" : id;
+  type Trigger = NonNullable<NonNullable<BattleInstruction["talk"]>["during"]>[number]["when"];
+  function fieldWhen(when: Trigger): Trigger {
+    return "turn" in when ? when : "down" in when ? { down: field(when.down) } : { hurt: field(when.hurt) };
+  }
+  function lines(list: NonNullable<BattleInstruction["talk"]>["start"] = []) {
+    return list.map(l => ({ ...l, speaker: field(l.speaker), speakerName:
+      l.speaker === hero ? "You" : story.characters.find(c => c.id === l.speaker)?.name ?? l.speaker[0].toUpperCase() + l.speaker.slice(1) }));
+  }
+  return {
+    start: lines(talk.start), win: lines(talk.win), loss: lines(talk.loss),
+    during: (talk.during ?? []).map(e => ({
+      when: fieldWhen(e.when),
+      lines: lines(e.lines),
+    })),
+  };
+}
+export type BattleTalk = NonNullable<ReturnType<typeof resolveTalk>>;
+
+// Restore just the current instruction for outcome processing after a reveal.
+// The story held by the reader remains safe to reuse on the next visit.
+export function revealedStory(story: Story, sceneId: string, cast?: NonNullable<BattleInstruction["encounter"]>["cast"]): Story {
+  if (!cast) return story;
+  return { ...story, scenes: story.scenes.map(scene => {
+    const next = scene.next;
+    if (scene.id !== sceneId || next.type !== "battle" || !next.encounter) return scene;
+    return { ...scene, next: { ...next, encounter: { ...next.encounter, cast } } };
+  }) };
 }

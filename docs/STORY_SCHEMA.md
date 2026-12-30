@@ -1,6 +1,6 @@
 # Story files and saved stories
 
-New stories and saves use `schema_version` "1.8". Readers also accept versions "1.0" through "1.7". A story file never selects a mode. Unknown fields are rejected.
+New stories use `schema_version` "1.9". Saves still use "1.8". Readers accept stories from "1.0" through "1.9". A story file never selects a mode. Unknown fields are rejected.
 
 ## Story file
 
@@ -13,7 +13,37 @@ Each entry in `data/stories/index.json` gives the story's `id`, JSON `file` name
 - When the type is `goto`, `scene` names the destination. All destinations must exist. When the type is `end`, `ending` supplies the last message. At least one scene must end the story.
 - Version 1.1 adds a fourth instruction, `battle`. Its `battle` field must match an id in `data/battles/index.json`. Both `victory` and `defeat` must name scenes in this story. Both destinations count when checking reachability. The battle supplies its own title and objectives.
 
-### Party and battle instructions in version 1.8
+### Encounters and talk
+
+In 1.9 a battle instruction takes exactly one of an indexed `battle` ID or an inline `encounter`. Keep chapter, lineup, required members and exits on the instruction. An encounter needs a level and keeps its guests inside the encounter. Either source can have `talk`. See [a complete playable fixture](../tests/fixtures/ridge.json).
+
+```json
+{
+  "type": "battle", "chapter": 1, "level": 5, "lineup": { "max": 3 },
+  "encounter": {
+    "title": "The Grey Ridge", "description": "Hold the ridge until dusk.",
+    "difficulty": "even", "ambush": false,
+    "goal": { "type": "survive", "turns": 2 },
+    "cast": [
+      { "character": "watch", "class": "unit_guard", "role": "Captain", "leader": true },
+      { "class": "unit_fighter", "flees": true }
+    ],
+    "guests": [{ "character": "guide", "class": "unit_scout", "must_stand": true }]
+  },
+  "talk": { "start": [{ "speaker": "watch", "expression": "neutral", "text": "Turn back." }] },
+  "victory": "home", "defeat": "road"
+}
+```
+
+Give a title of 1–40 characters, a one-line description up to 120 characters, an ambush boolean, a [difficulty](BATTLE_SCHEMA.md#story-encounters) and one goal. Choose `defeat_all`, `defeat_leader` or `survive` with 2–20 turns. Order 1–12 cast entries by importance. Each uses a starting class ID and may carry a legal promotion path and weapon, a character ID, a role of 1–24 characters and the flags `leader: true` and `flees: true`. No name field is allowed. At most one leader is allowed. A leader is required for defeat_leader, mini-boss and boss. Up to four guests each need a character and starting class and can have a weapon and `must_stand: true`.
+
+Check the party on every route into the scene. Cast and guest characters must exist, appear once and never be the protagonist, required members or possible party members. A speaker, hurt or down trigger and conditional exit must name a possible participant. Optional party members qualify. Indexed fights allow only party members and the specified guests.
+
+All talk sections are optional. Use up to six start lines, four win lines and four loss lines. Up to six during entries each have a unique `when` and 1–3 lines. A condition contains just one key, either `turn` (2 through the survival limit if any), `hurt` or `down` (character ID). Each line requires a speaker, an expression from the story vocabulary and text up to 140 characters. Narration and pins are unavailable in battle.
+
+Published story pages omit an ambush’s cast and entire talk until Start battle. Only the server looks up that scene. To check an existing save against a hidden cast, the browser submits recorded falls for a yes/no membership check. The Stories list receives just ID, title and description.
+
+### Party and indexed battle instructions
 
 Use an active version 1.4 battle. A battle instruction may supply an integer `level` from 1 to 40. Omit it to use the battle default. The enemy lineup scales with `lineup.max`, even if the player brings fewer members. The practice tuning range imposes no restriction.
 
@@ -140,7 +170,7 @@ One document per story keeps the `story_id`, current `scene_id` and zero-based `
 
 Versions 1.1 and later require an ordered `battles` list. Each entry records the scene that started the battle and an `outcome` of `victory` or `defeat`. Continue story appends the result and opens line zero of the corresponding scene. Trying again leaves the list unchanged. Only the card position persists during play. Reloading discards the fight.
 
-Each battle record has positive integer `turns` and two disjoint lists of unique character IDs, `down` and `dead`, from the final fates of members who fought. A down member stays. A dead member and their setup leave in any mode. The first matching branch determines the destination during play and replay. A Standard defeat with a fielded protagonist records nothing.
+Each battle record has positive integer `turns` and two disjoint lists of unique character IDs, `down` and `dead`, from the final fates of the lineup, guests and tied opponents. Fled and absent characters appear in neither list. Only permanent losses in the party remove party members. A down member stays. A dead member and their setup leave in any mode. The first matching branch determines the destination during play and replay. A Standard defeat with a fielded protagonist records nothing.
 
 Continue story writes “Was struck down in the battle at <battle title>.” for down and “Died in the battle at <battle title>.” for dead, once per linked person even when locked. Skip deleted notes. Replay never writes history. Leaving, retrying and returning before battle record nothing. Records before 1.4 have empty lists and `turns: null`.
 
@@ -201,10 +231,7 @@ With TEST_TOOLS on, Copy battle result writes `LEGENDSMITH BATTLE v1`, a newline
 and two-space JSON. The object contains `scene`, `battle`, `title`, `mode`,
 `outcome`, `turns`, `lineup` (character ids, excluding guests), `down`, `dead`, `units`,
 `key_events`, `items_used` and `items_left`. Missing item lists become empty arrays.
-Each summary unit contributes its id and fate. Include its display name and side
-when visible in the fielded state. Keep event order, tag, unit_id and detail,
-adding the same name when available. Hidden ambush enemies have no name or side
-in this export and their events have no name.
+A real 1.4 result carries every summary unit with ID, name, optional role, class, faction and fate. Keep event order, tag, unit_id and detail. An inline encounter supplies its title and difficulty instead of a catalog ID. Copy my turn includes the remembered result on arrival from that fight.
 
 Continue story in any story writes one separate browser entry at
 `legendsmith:playtest:battle` with `story_id`, the resulting battle record `count`

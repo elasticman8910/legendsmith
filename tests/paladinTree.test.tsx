@@ -186,7 +186,7 @@ test.each([false,true])("Judgment matches its weapon (staff %s) and spends the s
     expect(preview).not.toHaveProperty("secondDamage");
     expect(get(preview.result,pa)).toMatchObject({judgment:0,hasAttacked:true,cooldowns:{judgment_strike:1}});
     expect(undoMove(preview.result)).toBe(preview.result);
-    expect(latestEvent(preview.result)).toContain("Judgment Strike on Enemy Slayer: "+damage+" damage");
+    expect(latestEvent(preview.result)).toContain("Judgment Strike on Uldreth: "+damage+" damage");
     expect(renderToStaticMarkup(<SkillPanel state={s} user={pa} preview={preview} item={false} actionId={skill.id}/>))
       .toContain("Store "+stored);
     expect(sheet(pa)).toContain("Judgment · "+stored+" · cap 101");
@@ -283,7 +283,7 @@ test("Devotion after a moved Judgment starts the next store, and Latest reports 
   up.hp-=12;
   const next = useSkill(s,"judgment_strike",foe.id);
   expect(get(next,pa).judgment).toBe(11);
-  expect(latestEvent(next)).toContain("Judgment Strike on Enemy Slayer: 9 damage");
+  expect(latestEvent(next)).toContain("Judgment Strike on Uldreth: 9 damage");
   expect(latestEvent(next)).toContain("Devotion: Fighter +11");
 });
 

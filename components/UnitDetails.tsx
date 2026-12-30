@@ -1,3 +1,4 @@
+import { RoleTag } from "./RoleTag";
 import { skillDescription } from "../src/engine/core/area";
 import { hasHide } from "../src/engine/core/beasts";
 import { horsemanship } from "../src/engine/core/riding";
@@ -47,6 +48,7 @@ export function UnitDetails({ unit, inspecting, phase, actions, state, ride }: P
     <div className="unit-details">
       <div className={unit.companion || unit.creature || unit.form ? "unit-heading bound" : showLevel ? "unit-heading leveled" : "unit-heading"}>
         <span>{inspecting && !showLevel && !unit.companion ? "Inspecting " + objectName(name) : name}</span>
+        <RoleTag unit={unit} />
         {showLevel && ` · Lv ${unit.level}`} · HP {unit.hp}/{unit.maxHp}{owner && " · Bound to " + owner.name}
         {unit.companion && " · belongs to " + state?.units.find(u => u.id === unit.companion?.ownerId)?.name}
       </div>

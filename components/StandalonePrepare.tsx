@@ -69,14 +69,14 @@ export default function StandalonePrepare({ id, screen, max: defaultSize }: Prop
   }, [id, initial, defaultSize]);
 
   if (!current) return <main className="prepare">No free square for a beast.</main>;
+  const selection = initial.fixedLevel ? undefined : enemy;
+  const lineup = fieldLineup(current, max, chosen, level, focus, promotions, weapons, selection, slots, steps, beasts);
   if (forming) {
-    const selection = initial.fixedLevel ? undefined : enemy;
-    const lineup = fieldLineup(current, max, chosen, level, focus, promotions, weapons, selection, slots, steps, beasts);
     return <FormationScreen {...screen} initialState={lineup && applyMode(lineup, mode)} size={max}
       onStart={() => saveStandaloneLineup(id, chosen, level, focus, promotions, weapons, selection ?? { size: max }, stash && slots, steps, beasts, mode)} />;
   }
   return <PrepareView screen={{ ...screen, initialState: current }} guests={current.units.filter(u => u.guest).map(u => u.id)} rows={rows} bag={initial.bag} chosen={chosen} max={max}
-    levelChoice={{ mode, setMode,
+    levelChoice={{ mode, setMode, opponents: lineup?.units.filter(u => u.faction === "enemy" && !u.companion),
       setSize: screen.scaled ? size => {
         setMax(size);
         if (chosen.length <= size) return;

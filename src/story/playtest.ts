@@ -143,7 +143,7 @@ function arrival(story: Story, save: SavedStory) {
       const remembered = TEST_TOOLS ? readPlaytestBattle() : null;
       const result = remembered?.story_id === save.story_id && remembered.count === save.battles.length
         ? remembered.result : undefined;
-      return { type: "battle", scene: record.scene_id, battle: fight.battle, outcome, turns, down, dead, lineup, result };
+      return { type: "battle", scene: record.scene_id, battle: fight.battle, title: fight.encounter?.title, difficulty: fight.encounter?.difficulty, outcome, turns, down, dead, lineup, result };
     }
   }
   const pick = save.choices.at(-1);

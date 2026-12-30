@@ -58,7 +58,9 @@ test("the skirmish ends with the Leader fleeing at 4 of 28 HP", () => {
     if (turn < 7) state = enemyPhase(state);
   }
   expect(checked(state)).toEqual({
-    schema_version: "1.3", items_used: [], items_left: [], outcome: "victory", turns: 7,
+    units: state.units.map(u => ({ id: u.id, name: u.name, faction: u.faction, class: expect.any(String),
+      fate: u.fled ? "fled" : "standing" })),
+    schema_version: "1.4", items_used: [], items_left: [], outcome: "victory", turns: 7,
     key_events: [
       { tag: "near_death", unit_id: "archer", detail: "survived at 10% HP, turn 6" },
       { tag: "fled", unit_id: "bandit_leader", detail: "escaped at 14% HP" },

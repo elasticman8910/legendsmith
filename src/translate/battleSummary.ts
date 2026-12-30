@@ -1,3 +1,4 @@
+import { identity, unitClass } from "./unitNames";
 import { bagSchema, type Bag } from "./itemRegistry";
 import { objectName, wasDefeated } from "./battleWords";
 import { counts } from "../engine/core/carriedItems";
@@ -12,7 +13,7 @@ const keyEvent = z.strictObject({
   detail: z.string().min(1),
 });
 
-export const battleSummarySchema = z.strictObject({
+const previous = z.strictObject({
   schema_version: z.literal("1.3"),
   outcome: z.enum(["victory", "defeat"]),
   turns: z.int().positive(),
@@ -20,7 +21,16 @@ export const battleSummarySchema = z.strictObject({
   unit_fates: z.record(z.string().min(1), z.enum(["standing", "down", "dead", "fled"])),
   items_used: bagSchema,
   items_left: bagSchema,
-}).refine(summary => summary.key_events.every(event =>
+});
+const current = previous.extend({
+  schema_version: z.literal("1.4"),
+  units: z.array(z.strictObject({
+    id: z.string(), name: z.string(), role: z.string().optional(), class: z.string(),
+    faction: z.enum(["ally", "enemy"]), fate: z.enum(["standing", "down", "dead", "fled"]),
+  })),
+});
+export const battleSummarySchema = z.discriminatedUnion("schema_version", [previous, current])
+.refine(summary => summary.key_events.every(event =>
   Object.hasOwn(summary.unit_fates, event.unit_id)
 ), "Each event must refer to a unit with a fate");
 
@@ -171,7 +181,11 @@ export function summarizeBattle(state: BattleState): SummaryResult {
   }
   const left = state.stash ? counts(state.units.flatMap(u => u.slots ?? [])) : state.bag;
   const result = schema.safeParse({
-    schema_version: "1.3", items_used: used, items_left: left,
+    schema_version: "1.4",
+    units: state.units.map(u => ({
+      id: u.id, name: u.name, role: identity(u).displayRole, class: unitClass(u), faction: u.faction, fate: unitFate(u),
+    })),
+    items_used: used, items_left: left,
     outcome: state.outcome,
     turns: state.turn,
     key_events: keyEvents(state),

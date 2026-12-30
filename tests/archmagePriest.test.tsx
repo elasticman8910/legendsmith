@@ -42,7 +42,7 @@ test("both needs, variant focus, grants and letters for all four casters", () =>
   expect(s.units.slice(0,4).map(u => [u.name,classLabel(u.rosterRef,u.name,u.promotedLetters),u.skills.map(s => s.id)]))
     .toEqual([["Archmage","AR",["flame_cross",spell]],["Speed Archmage","ARs",["flame_cross",spell]],
       ["Priest","PR",["mend","sanctuary"]],["Magic Priest","PRm",["mend","sanctuary"]]]);
-  expect(unit(s,"enemy_mage").name).toBe("Enemy Archmage");
+  expect(unit(s,"enemy_mage").name).toBe("Hestrin");
 });
 
 test("touching Guardians cannot amplify Fortify and the card explains both choices", () => {

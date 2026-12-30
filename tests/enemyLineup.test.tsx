@@ -53,7 +53,7 @@ test("adding variants trains the class stat and replaces legacy enemy focus", ()
   const state = fieldLineup(base, 4, [fighter], 10, {}, [], {}, enemy);
   const [player, plain, fast] = state.units;
   expect(plain.stats).toEqual(fast.stats);
-  expect(fast).toMatchObject({ name: "Enemy Speed Slayer", id: "enemy_unit_fighter_speed", column: 5, row: 0 });
+  expect(fast).toMatchObject({ name: "Fruva", id: "enemy_unit_fighter_speed", column: 5, row: 0 });
   expect(state.firstMover).toBe("ally");
   expect(player.name).toBe("Fighter");
 });
@@ -159,7 +159,7 @@ test("a safe two-target approach outranks a safe single, and Latest reports both
   Object.assign(user, { column: 3, row: 4 });
   const result = attackUnit(s, first.id);
   const amounts = [first,second].map(u => u.hp - result.units.find(t => t.id === u.id)!.hp);
-  expect(latestEvent(result)).toBe("Slayer hit Enemy Slayer for " + amounts[0] + " and Enemy Guardian for " + amounts[1]);
+  expect(latestEvent(result)).toBe("Slayer hit Uldreth for " + amounts[0] + " and Selith for " + amounts[1]);
 });
 
 test("the enemy keeps independent hybrid equipment, tree and beast choices across saves", () => {

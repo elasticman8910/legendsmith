@@ -1,3 +1,5 @@
+import { nameUnits } from "./unitNames";
+import { buildEncounter, type Encounter, type Naming } from "./encounter";
 import { fieldMembers, type FieldParty } from "./storyField";
 import { scaledBattle, type ScaledBattle } from "./fixedBattle";
 import { equipItems } from "../engine/core/carriedItems";
@@ -6,7 +8,21 @@ import { GRID, placeUnits } from "../engine/core/placeUnits";
 import { loadBattle } from "./battleIndex";
 import { loadRegistries } from "./registries";
 
-export function prepareBattle(id: string, mode?: "standalone" | "story", size?: number, level?: number, lineup?: FieldParty) {
+function prepareScaled(title: string, scaled: ScaledBattle, level: number, size: number, lineup?: FieldParty, warnings: string[] = []) {
+  const base = scaledBattle(scaled, level, size);
+  const initialState = base && lineup ? fieldMembers(base, lineup) : base;
+  return { title, initialState, messages: initialState ? warnings : ["No free square for a beast."],
+    deployment: scaled.config.deployment, party: { max: size }, scaled };
+}
+
+export function prepareBattle(id: string | Encounter, mode?: "standalone" | "story", size?: number,
+  level?: number, lineup?: FieldParty, naming?: Naming): PreparedBattle | null {
+  if (typeof id !== "string") {
+    if (mode !== "story" || !level) return null;
+    const scaled = buildEncounter(id, level, size ?? 4, naming?.seed ?? id.title, naming?.characters);
+    return { ...prepareScaled(id.title, { ...scaled, stash: lineup?.stash ?? [] }, level, size ?? 4, lineup),
+      description: id.description };
+  }
   const battle = loadBattle(id);
   if (!battle) return null;
   const { title, result } = battle;
@@ -17,12 +33,8 @@ export function prepareBattle(id: string, mode?: "standalone" | "story", size?: 
   }
 
   if (result.config.schema_version === "1.4" && battle.party && battle.level && battle.stash) {
-    const scaled: ScaledBattle = { config: result.config, stash: mode === "story" ? lineup?.stash ?? [] : battle.stash };
-    const party = { max: size ?? battle.party.max };
-    const base = scaledBattle(scaled, level ?? battle.level, party.max);
-    const initialState = base && lineup ? fieldMembers(base, lineup) : base;
-    return { title, initialState, messages: initialState ? result.warnings : ["No free square for a beast."],
-      deployment: result.config.deployment, party, scaled };
+    const scaled: ScaledBattle = { config: result.config, seed: id, characters: naming?.characters, stash: mode === "story" ? lineup?.stash ?? [] : battle.stash };
+    return { ...prepareScaled(title, scaled, level ?? battle.level, size ?? battle.party.max, lineup, result.warnings) };
   }
   const placement = placeUnits(result.config, GRID.columns, GRID.rows);
   if (!placement.ok) {
@@ -38,11 +50,11 @@ export function prepareBattle(id: string, mode?: "standalone" | "story", size?: 
     initialState.stash = battle.stash;
     initialState.units = equipItems(initialState.units, battle.stash);
   }
-  if (party) {
-    initialState.units = initialState.units.map(unit => unit.faction === "enemy" && !unit.name.startsWith("Enemy ")
-      ? { ...unit, name: "Enemy " + unit.name } : unit);
-  }
+  initialState.units = nameUnits(initialState.units, { seed: id });
   return { title, initialState, messages, deployment: result.config.deployment, party };
 }
 
-export type PreparedBattle = NonNullable<ReturnType<typeof prepareBattle>>;
+export type PreparedBattle = {
+  title: string; description?: string; messages: string[]; initialState: ReturnType<typeof createBattleState> | null;
+  scaled?: ScaledBattle; deployment?: ScaledBattle["config"]["deployment"]; party?: { max: number };
+};

@@ -70,9 +70,9 @@ test.each([[1,0],[-1,0],[0,1],[0,-1]])("push %i,%i changes only the target's HP 
   expect(unit(result, hit.id)).toEqual({ ...hit, hp: 55, column: hit.column + dx, row: hit.row + dy });
   expect(unit(result, "guard")).toMatchObject({ hasAttacked: true, cooldowns: { guard_bash: 1 } });
   expect(s).toEqual(original);
-  expect(panel(s, bash.id, hit.id)).toContain("Guard uses Shield Bash on Enemy Fighter");
+  expect(panel(s, bash.id, hit.id)).toContain("Guard uses Shield Bash on Uldreth");
   expect(panel(s, bash.id, hit.id)).toContain("5 damage, pushed back 1 square");
-  expect(latestEvent(result)).toBe("Guard uses Shield Bash on Enemy Fighter: 5 damage, pushed back 1 square");
+  expect(latestEvent(result)).toBe("Guard uses Shield Bash on Uldreth: 5 damage, pushed back 1 square");
 });
 
 test.each(["edge", "standing", "downed"])("%s blocks the push without preventing damage", block => {
@@ -87,7 +87,7 @@ test.each(["edge", "standing", "downed"])("%s blocks the push without preventing
   const result = useSkill(s, bash.id, hit.id);
   expect(unit(result, hit.id)).toEqual({ ...hit, hp: 55 });
   expect(panel(s, bash.id, hit.id)).toContain("5 damage, cannot be pushed");
-  expect(latestEvent(result)).toBe("Guard uses Shield Bash on Enemy Fighter: 5 damage, cannot be pushed");
+  expect(latestEvent(result)).toBe("Guard uses Shield Bash on Uldreth: 5 damage, cannot be pushed");
 });
 
 test("a fall prevents displacement and a nonlethal bash resolves exits only after displacement", () => {

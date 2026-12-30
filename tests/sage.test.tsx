@@ -100,7 +100,7 @@ test.each([true,false])("removes Stealth and its attack bonus, hidden %s", hidde
   get(s,enemy).stealth = { hidden, bonus:.5 };
   expect(!!previewAttack(s,"fighter",enemy)).toBe(!hidden);
   const next = useSkill(s,"dispel",enemy);
-  expect(latestEvent(next)).toBe("Sage dispelled Stealth from Enemy Assassin");
+  expect(latestEvent(next)).toBe("Sage dispelled Stealth from Rennil");
   expect(get(next,enemy).stealth).toBeUndefined();
   const ally = selectUnit(waitUnit(next),"fighter");
   expect(get(attackUnit(ally,enemy),enemy).hp).toBeLessThan(get(s,enemy).hp);
