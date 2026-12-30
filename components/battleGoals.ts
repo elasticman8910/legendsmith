@@ -1,7 +1,7 @@
 import { label } from "../src/translate/battleWords";
 import type { BattleState } from "../src/engine/core/battleState";
 
-export function goals(state: BattleState, side: "win" | "lose", hideEnemies = false) {
+export function goals(state: BattleState, side: "win" | "lose", hideEnemies = false, quest = false) {
   const lines = state.objectives[side].map(goal => {
     if (goal.type === "survive_turns") return `survive until the end of turn ${goal.turns}`;
     if (goal.type === "defeat_all") {
@@ -17,6 +17,6 @@ export function goals(state: BattleState, side: "win" | "lose", hideEnemies = fa
     if (goal.type === "unit_dies") return state.rules.defeat_rule === "fainted" ? `${name} is defeated` : `${name} dies`;
     return side === "win" ? `defeat ${name}` : `${name} is defeated or flees`;
   });
-  if (side === "lose" && state.units.some(u => u.guest || (state.fixedLevel && u.id === "hero"))) lines.push("all party members are out");
+  if (side === "lose" && (quest || state.units.some(u => u.guest || (state.fixedLevel && u.id === "hero")))) lines.push("all party members are out");
   return lines.join(" or ");
 }

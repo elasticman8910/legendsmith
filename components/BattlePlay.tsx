@@ -53,10 +53,11 @@ type Props = {
   initialState: BattleState | null;
   messages: string[];
   storyHref?: string;
+  questReturn?: (summary: Summary) => void;
   resultActions?: (summary: Summary, restart: () => void) => React.ReactNode;
 };
 
-export default function BattlePlay({ title, storyId, talk, description, initialState, messages, storyHref, resultActions, retry }: Props) {
+export default function BattlePlay({ questReturn, title, storyId, talk, description, initialState, messages, storyHref, resultActions, retry }: Props) {
   const settings = useBattleSettings();
   const view = useBoardView();
   const previousTap = useRef<TargetTap | null>(null);
@@ -311,7 +312,7 @@ export default function BattlePlay({ title, storyId, talk, description, initialS
             motion={settings.motion} skipPress={skipPress} onTile={onTile}
             onDrag={warning || blocked || finished || aiming || sheet || focus?.kind === "wait" ? undefined : onDrag} />
           {cursor && !speech.active && !view.diamonds && <Cursor tile={cursor} />}
-          {gameOver && <GameOver unit={dead} storyHref={storyHref} retry={retry} />}
+          {gameOver && <GameOver returnToCamp={questReturn && result?.ok ? () => questReturn(result.summary) : undefined} unit={dead} storyHref={storyHref} retry={retry} />}
           {finished && !speech.active && (!flight || flight === shownFlight || !playback) && (
             <section className="turn-prompt" aria-label="End of turn">
               <h2 aria-live="polite"><Icon name="crest" />All units have acted</h2>
@@ -442,14 +443,14 @@ export default function BattlePlay({ title, storyId, talk, description, initialS
             <section className="panel goals" aria-label="Goals">
               <h3>Goals</h3>
               <div><Icon name="flag" />Win: {goals(state, "win")}</div>
-              <div><Icon name="loss" />Lose: {goals(state, "lose") || "all allies are out"}</div>
+              <div><Icon name="loss" />Lose: {goals(state, "lose", false, !!questReturn) || "all allies are out"}</div>
             </section>
           )}
           {!view.diamonds && resultButtons}
           {result && description && <section className="panel goals">
             <h3>{title}</h3>{description}
             <div>Win: {goals(state, "win")}</div>
-            <div>Lose: {goals(state, "lose") || "all allies are out"}</div>
+            <div>Lose: {goals(state, "lose", false, !!questReturn) || "all allies are out"}</div>
           </section>}
           {result && <BattleSummary state={state} result={result} />}
         </section>

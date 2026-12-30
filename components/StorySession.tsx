@@ -5,13 +5,15 @@ import { usePathname, useRouter } from "next/navigation";
 import { pendingBattle, startStory } from "../src/story/reader";
 import type { SavedStory, Story } from "../src/story/schema";
 import { loadStory, saveStory } from "../src/story/storage";
+import { QuestPool } from "./camp/QuestPool";
+import { fillBoard, settleQuest } from "../src/story/quests";
 import StoryStart from "./StoryStart";
 import { goals } from "./battleGoals";
 import { applyMode } from "../src/translate/mode";
 import type { ScreenBattle } from "./screenBattle";
 
 import type { rewards } from "../src/story/progress";
-type Results = { title: string; outcome: "victory" | "defeat"; paid: ReturnType<typeof rewards> };
+type Results = { quest?: boolean; found?: string; title: string; outcome: "victory" | "defeat"; paid: ReturnType<typeof rewards> };
 
 type Session = {
   story: Story;
@@ -19,6 +21,7 @@ type Session = {
   update: (next: SavedStory) => void;
   battle?: ScreenBattle;
   results?: Results;
+  finishQuest: (id: string, lineup: string[], result: Parameters<typeof settleQuest>[5]) => void;
   finish: (next: SavedStory, paid: Results["paid"]) => void;
   started: boolean;
   setStarted: (started: boolean) => void;
@@ -39,6 +42,7 @@ export function StorySession({ story, battles, children }: {
   battles: (ScreenBattle & { id: string })[];
   children: React.ReactNode;
 }) {
+  const pool = useContext(QuestPool);
   const path = usePathname();
   const router = useRouter();
   const [progress, setProgress] = useState<SavedStory | null>(null);
@@ -47,7 +51,7 @@ export function StorySession({ story, battles, children }: {
   const [started, setStarted] = useState(false);
   useEffect(() => {
     let active = true;
-    loadStory(story).then(saved => {
+    loadStory(story,pool).then(saved => {
       if (!active) return;
       if (story.id !== "playtest" && (!saved || new URLSearchParams(location.search).has("begin"))) {
         setChoosing(true);
@@ -58,7 +62,7 @@ export function StorySession({ story, battles, children }: {
       if (!saved) void saveStory(initial);
     });
     return () => { active = false; };
-  }, [story]);
+  }, [story,pool]);
 
   useEffect(() => {
     const reader = "/story/" + story.id;
@@ -72,6 +76,8 @@ export function StorySession({ story, battles, children }: {
       if (story.id !== "playtest") return setChoosing(true);
       next = { ...next, mode: progress.mode };
     }
+    const chapter = story.scenes.find(s => s.id === next.scene_id)?.chapter ?? "";
+    next = { ...next, quests: fillBoard(next, chapter, pool) };
     setProgress(next);
     void saveStory(next);
   }
@@ -104,8 +110,17 @@ export function StorySession({ story, battles, children }: {
       else router.push(reader + "/results");
     } else if (started) router.replace(reader);
   }
+  function finishQuest(id: string, lineup: string[], result: Parameters<typeof settleQuest>[5]) {
+    if (!progress) return;
+    const settled = settleQuest(story, progress, pool, id, lineup, result, new Date().toISOString());
+    update(settled.next);
+    const reader = "/story/" + story.id;
+    if (settled.reset) return router.replace(reader + "/camp?tab=quests");
+    setResults(settled.results);
+    router.replace(reader + "/results?quest=1");
+  }
   return (
-    <Context.Provider value={{ story, progress, update, battle, results, finish, started, setStarted }}>
+    <Context.Provider value={{ story, progress, update, battle, results, finish, finishQuest, started, setStarted }}>
       {children}
     </Context.Provider>
   );

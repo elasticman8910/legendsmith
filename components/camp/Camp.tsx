@@ -1,5 +1,6 @@
 "use client";
 
+import Quests from "./Quests";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
@@ -23,6 +24,7 @@ export default function Camp() {
 
   const { groups, rows, slots } = campParty(story, progress, undefined, update);
   const stash = params.get("tab") === "stash";
+  const quests = params.get("tab") === "quests";
   const member = rows.find(row => row.id === params.get("unit"));
   function show(query = "") {
     history.replaceState(null, "", reader + "/camp" + query);
@@ -30,13 +32,15 @@ export default function Camp() {
   }
   if (member) return <UnitSheet member={member} {...member.sheet} backLabel="Camp" back={() => show()} />;
 
+  const board = <Quests id={params.get("quest")} show={show} />;
+  if (quests && progress.quests.board.some(o => o.quest === params.get("quest"))) return board;
   return <main className="camp">
     <header>
       <Link href={reader} replace><Icon name="back" />Story</Link>
-      <h1>Camp</h1>
-      <div className="turn">{rows.length} in the party</div>
+      <h1>{quests ? "Quests" : "Camp"}</h1>
+      <div className="turn">{!quests && rows.length + " in the party · "}Day {progress.day}</div>
     </header>
-    {stash ? <>
+    {quests ? board : stash ? <>
       <section>
         <h2>Stash</h2>
         {!progress.bag.length && <p>The stash is empty.</p>}
@@ -72,12 +76,15 @@ export default function Camp() {
       })}
     </section>)}
     <nav aria-label="Camp">
-      <button aria-pressed={!stash} onClick={() => show()}>
+      <button aria-pressed={!stash && !quests} onClick={() => show()}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4" />
           <path d="M2 21v-3a7 6 0 0 1 14 0v3M16 3a4 4 0 0 1 0 8m2 2q4 1 4 6" /></svg>Party
       </button>
       <button aria-pressed={stash} onClick={() => show("?tab=stash")}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l2 14H2zM8 7V5a4 4 0 0 1 8 0v2" /></svg>Stash
+      </button>
+      <button aria-pressed={quests} onClick={() => show("?tab=quests")}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5a3 3 0 0 1 3-3h10v15M6 5v13m3 4a3 3 0 0 1-3-3v-2h13v2a3 3 0 0 1-3 3zM10 7h6m-6 5h5" /></svg>Quests
       </button>
     </nav>
   </main>;

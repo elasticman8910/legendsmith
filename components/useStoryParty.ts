@@ -65,7 +65,7 @@ export function storyRows(story: Story, save: SavedStory, level: number | undefi
     const move = equippedMove(classMove(ref, promotion), held, loadout(role.equipment, promotion, weapon)) + Number(mounted);
     const range = mounted && weapon === "daggers" ? 2 : held.range;
     const locked = !!battle && mandatory(member, battle);
-    const suffix = member.protagonist ? " · always comes" : locked ? " · must come" : "";
+    const suffix = member.protagonist && locked ? " · always comes" : locked ? " · must come" : "";
     function change(patch: Setup) {
       edit(editSetup(setups, id, patch));
     }

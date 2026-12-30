@@ -278,8 +278,8 @@ export function keyDeath(state: BattleState) {
   return state.units.find(unit => unit.id === state.keyDeathId);
 }
 
-export function GameOver({ unit, storyHref, retry }: {
-  unit?: BattleUnit; storyHref?: string; retry: () => void;
+export function GameOver({ returnToCamp, unit, storyHref, retry }: {
+  returnToCamp?: () => void; unit?: BattleUnit; storyHref?: string; retry: () => void;
 }) {
   return <section className="game-over">
     <div className="panel">
@@ -287,7 +287,7 @@ export function GameOver({ unit, storyHref, retry }: {
       <p>{unit ? deathText(label(unit.name), !!storyHref) : "The fight is lost."}</p>
       <div className="actions">
         <button className="primary" onClick={retry}>Try again</button>
-        <Link href={storyHref ?? "/battle"} replace={!!storyHref}>{storyHref ? "Back to before the battle" : "Battles"}</Link>
+        {returnToCamp ? <button onClick={returnToCamp}>Return to Camp</button> : <Link href={storyHref ?? "/battle"} replace={!!storyHref}>{storyHref ? "Back to before the battle" : "Battles"}</Link>}
       </div>
     </div>
   </section>;
