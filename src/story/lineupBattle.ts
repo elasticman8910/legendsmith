@@ -1,3 +1,4 @@
+import { identity } from "../translate/unitNames";
 export { classes } from "../translate/storyField";
 import type { BattleState } from "../engine/core/battleState";
 import { fieldMembers, type FieldMember } from "../translate/storyField";
@@ -30,7 +31,7 @@ export function facing(state: BattleState) {
   const counts = new Map<string, number>();
   for (const unit of state.units) {
     if (unit.faction !== "enemy" || unit.companion) continue;
-    const name = unit.name.replace(/ \d+$/, "");
+    const name = identity(unit).displayRole ?? unit.name.replace(/ \d+$/, "");
     counts.set(name, (counts.get(name) ?? 0) + 1);
   }
   return [...counts].map(([name, count]) => name + " x" + count).join(", ");

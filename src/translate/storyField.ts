@@ -1,3 +1,4 @@
+import { face } from "./unitNames";
 import { applyMode, type Mode } from "./mode";
 import { z } from "zod";
 import { createUnits, openingSide, statsAtLevel, type BattleState } from "../engine/core/battleState";
@@ -82,7 +83,8 @@ export function fieldMembers(base: BattleState, { members, guests, stash, mode }
   const team = createUnits({ units: recruits }, placement.positions, roster).flatMap((unit, i) => {
     const { ref, focus, promotions, weapon, steps, beasts } = choices[i];
     const trained = trainUnit(unit, level, { [ref]: focus }, promotions, { [ref]: weapon }, steps);
-    return withBeasts([{ ...trained, slots: slots[unit.id] }], beasts);
+    const member = { ...trained, face: face(unit.id), slots: slots[unit.id] };
+    return withBeasts([member], beasts);
   });
   team.push(...joining.map(g => ({ ...g, ...placement.positions[g.id] })));
   const enemies = base.units.filter(u => u.faction === "enemy");

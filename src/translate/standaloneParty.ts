@@ -1,3 +1,4 @@
+import { nameUnits, unitClass } from "./unitNames";
 import { beastsFor, withBeasts } from "./beastChoice";
 import { placeBeasts, type BeastChoices } from "../engine/core/beasts";
 import type { PartySteps } from "./classTree";
@@ -167,5 +168,5 @@ export function fieldLineup(state: BattleState, max: number, chosen: string[], l
   // Fixed opponents already carry their individual levels, equipment and companions.
   if (fixed) team.push(...state.units.filter(u => u.faction === "enemy"));
   const firstMover = opponents.length || fixed ? openingSide(team) : "ally";
-  return placeBeasts({ ...state, units: team, firstMover, phase: firstMover })!;
+  return placeBeasts({ ...state, units: fixed ? team : nameUnits(team, { seed: "the-proving-ground" }, unitClass), firstMover, phase: firstMover })!;
 }

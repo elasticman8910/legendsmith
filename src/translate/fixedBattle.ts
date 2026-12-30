@@ -1,3 +1,4 @@
+import { nameUnits } from "./unitNames";
 import type { Encounter, Naming, fitCast } from "./encounter";
 import { memberChoices } from "./storyField";
 import { z } from "zod";
@@ -113,5 +114,5 @@ export function scaledBattle(source: ScaledBattle, level: number, size: number) 
     return withBeasts([{ ...trained, name: unit.name }], {}, setup.beasts);
   });
   const firstMover = openingSide(team);
-  return placeBeasts({ ...state, stash, fixedLevel: level, units: team, firstMover, phase: firstMover });
+  return placeBeasts({ ...state, stash, fixedLevel: level, units: nameUnits(team, source), firstMover, phase: firstMover });
 }

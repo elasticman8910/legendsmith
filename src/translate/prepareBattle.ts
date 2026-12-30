@@ -1,3 +1,4 @@
+import { nameUnits } from "./unitNames";
 import { buildEncounter, type Encounter, type Naming } from "./encounter";
 import { fieldMembers, type FieldParty } from "./storyField";
 import { scaledBattle, type ScaledBattle } from "./fixedBattle";
@@ -32,7 +33,7 @@ export function prepareBattle(id: string | Encounter, mode?: "standalone" | "sto
   }
 
   if (result.config.schema_version === "1.4" && battle.party && battle.level && battle.stash) {
-    const scaled: ScaledBattle = { config: result.config, stash: mode === "story" ? lineup?.stash ?? [] : battle.stash };
+    const scaled: ScaledBattle = { config: result.config, seed: id, characters: naming?.characters, stash: mode === "story" ? lineup?.stash ?? [] : battle.stash };
     return { ...prepareScaled(title, scaled, level ?? battle.level, size ?? battle.party.max, lineup, result.warnings) };
   }
   const placement = placeUnits(result.config, GRID.columns, GRID.rows);
@@ -49,10 +50,7 @@ export function prepareBattle(id: string | Encounter, mode?: "standalone" | "sto
     initialState.stash = battle.stash;
     initialState.units = equipItems(initialState.units, battle.stash);
   }
-  if (party) {
-    initialState.units = initialState.units.map(unit => unit.faction === "enemy" && !unit.name.startsWith("Enemy ")
-      ? { ...unit, name: "Enemy " + unit.name } : unit);
-  }
+  initialState.units = nameUnits(initialState.units, { seed: id });
   return { title, initialState, messages, deployment: result.config.deployment, party };
 }
 
