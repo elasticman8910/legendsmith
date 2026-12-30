@@ -15,7 +15,8 @@ export function screenBattle(id: string, battle: PreparedBattle) {
     return {
       ...battle, ambushId: id,
       goalText: { win: goals(initialState, "win", true), lose: goals(initialState, "lose", true) },
-      initialState: { ...board, ...hidden },
+      initialState: { ...board, ...hidden, objectives: { win: [], lose: initialState.objectives.lose.filter(g =>
+        g.type === "defeat_target" && board.units.some(u => u.guest && u.id === g.target_id)) } },
       scaled: { stash: battle.scaled.stash, config: { ...config, ...hidden, narrative_context: "",
         units: config.units.filter(u => u.faction === "ally") } },
     };
@@ -30,6 +31,7 @@ export function screenBattle(id: string, battle: PreparedBattle) {
 
 export type ScreenBattle = {
   title: string;
+  description?: string;
   initialState: BattleState | null;
   messages: string[];
   deployment?: PreparedBattle["deployment"];

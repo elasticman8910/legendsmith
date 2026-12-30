@@ -1,4 +1,5 @@
 "use client";
+import type { BattleTalk } from "../src/story/lineupBattle";
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
@@ -18,6 +19,9 @@ const BattleGrid = dynamic(() => import("./BattleGrid"), { ssr: false });
 
 type Props = ScreenBattle & {
   storyHref?: string;
+  storyId?: string;
+  talk?: BattleTalk;
+  reveal?: () => ReturnType<typeof revealBattle>;
   onStart?: () => void;
   size?: number;
   resultActions?: (summary: BattleSummary, restart: () => void) => React.ReactNode;
@@ -61,12 +65,12 @@ export default function FormationScreen(props: Props) {
     try {
       let initial = initialState;
       if (props.ambushId) {
-        const revealed = await revealBattle(props.ambushId, props.size, initialState.fixedLevel);
+        const revealed = await (props.reveal?.() ?? revealBattle(props.ambushId, props.size, initialState.fixedLevel));
         const enemies = revealed.units.filter(u => u.faction === "enemy");
         // Redaction removed the file goals. Fielding may have added a story death goal since then.
         const goals = revealed.objectives;
-        const objectives = { ...goals, lose: [...goals.lose, ...initialState.objectives.lose] };
-        initial = { ...initialState, ...revealed, objectives, units: [...initialState.units, ...enemies] };
+        const objectives = { ...goals, lose: [...goals.lose, ...initialState.objectives.lose.filter(g => g.type === "unit_dies")] };
+        initial = { ...initialState, exit_triggers: revealed.exit_triggers, objectives, units: [...initialState.units, ...enemies] };
       }
       if (initial.rules.enemy_ai === "scored") {
         const enemySeed = seed ?? crypto.getRandomValues(new Uint32Array(1))[0];
@@ -95,8 +99,8 @@ export default function FormationScreen(props: Props) {
     }} />;
 }
 
-function Placement({ title, storyHref, goalText, formation, setFormation, pending, start, reset, error }:
-  Pick<Props, "title" | "storyHref" | "goalText"> & {
+function Placement({ title, description, storyHref, goalText, formation, setFormation, pending, start, reset, error }:
+  Pick<Props, "title" | "description" | "storyHref" | "goalText"> & {
     formation: Formation;
     setFormation: (next: Formation) => void;
     pending: boolean;
@@ -137,6 +141,7 @@ function Placement({ title, storyHref, goalText, formation, setFormation, pendin
         </div>
         <section className="panel goals" aria-label="Goals">
           <h3>Goals</h3>
+          {description && <div>{description}</div>}
           <div><Icon name="flag" />Win: {text.win}</div>
           <div><Icon name="loss" />Lose: {text.lose || "all allies are out"}</div>
         </section>

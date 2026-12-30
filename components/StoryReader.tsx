@@ -1,5 +1,7 @@
 "use client";
 
+import DialogueBox from "./DialogueBox";
+import { EnemyNames } from "./RoleTag";
 import { useContext } from "react";
 import { OpenEnds } from "./playtest/PlaytestSession";
 import SkipBattle from "./playtest/SkipBattle";
@@ -73,13 +75,8 @@ export default function StoryReader() {
       <section className="story-controls" aria-live="polite">
         {waiting && ends && <OpenEnd ends={ends} />}
         {line && (
-          <button className="dialogue" disabled={choices.length > 0}
-            onClick={() => update(advance(story, progress, now()))}>
-            {line.speaker
-              ? <><strong>{name(line.speaker)}</strong>{line.text}</>
-              : <em>{line.text}</em>}
-            {!choices.length && <span className="more" aria-hidden="true" />}
-          </button>
+          <DialogueBox storyId={story.id} line={{ ...line, speakerName: line.speaker ? name(line.speaker) : undefined }}
+            more={!choices.length} onNext={choices.length ? undefined : () => update(advance(story, progress, now()))} />
         )}
         {line && <LinePin />}
         {canWrite ? <OwnAction key={scene.id}>{buttons}</OwnAction> :
@@ -93,6 +90,8 @@ export default function StoryReader() {
               Battle ahead
             </div>
             <h2>{battle.title}</h2>
+            {battle.description && <div>{battle.description}</div>}
+            {battle.ambushId ? <div>You cannot see the enemy.</div> : <EnemyNames state={battle.initialState} />}
             <ul>
               <li><Icon name="flag" />Win: {battle.goalText?.win ?? goals(battle.initialState, "win")}</li>
               <li><Icon name="loss" />Lose: {(battle.goalText?.lose ?? goals(battle.initialState, "lose")) || "all allies are out"}</li>

@@ -12,12 +12,16 @@ import { battleResult, battleText } from "../../../../src/story/playtestBattle";
 import { writePlaytestBattle } from "../../../../src/story/storage";
 import { TEST_TOOLS } from "../../../../src/story/testTools";
 import Prepare from "../../../../components/Prepare";
-import { fieldParty } from "../../../../src/story/lineupBattle";
+import { revealBattle, revealStoryBattle } from "../../../battle/reveal";
+import { buildEncounter, type Encounter } from "../../../../src/translate/encounter";
+import { scaledBattle } from "../../../../src/translate/fixedBattle";
+import { resolveTalk, type BattleTalk, fieldParty, revealedStory } from "../../../../src/story/lineupBattle";
 import { continueStory, pendingBattle } from "../../../../src/story/reader";
 
 export default function StoryBattle() {
   const { story, progress, update, battle, started, setStarted } = useStory();
   const [selection, setSelection] = useState<{ ids:string[]; setups:SavedStory["setups"] } | null>(null);
+  const [revealed, setRevealed] = useState<{ talk?: BattleTalk; cast?: Encounter["cast"] }>();
   const lineup = selection?.ids ?? null;
   const router = useRouter();
   const reader = `/story/${story.id}`;
@@ -31,12 +35,32 @@ export default function StoryBattle() {
     return <Prepare story={story} save={progress} screen={battle} battle={instruction} start={(ids, setups) => setSelection({ ids, setups })} />;
   }
   const base = battle.initialState!;
+  const size = instruction.lineup?.max ?? 4;
+  async function reveal() {
+    if (story.id !== "playtest") {
+      const data = await revealStoryBattle(story.id, progress.scene_id);
+      setRevealed({ talk: data.talk, cast: data.cast });
+      return data;
+    }
+    // Pasted stories exist only in this browser. Never post a cast to a reveal endpoint.
+    setRevealed({ talk: resolveTalk(story, instruction) });
+    if (!instruction.encounter) return revealBattle(instruction.battle!, size, base.fixedLevel);
+    const level = instruction.level!;
+    const source = buildEncounter(instruction.encounter, level, size,
+      JSON.stringify([story.id, progress.scene_id]), story.characters);
+    const full = scaledBattle(source, level, size)!;
+    return { units: full.units.filter(u => u.faction === "enemy"),
+      objectives: full.objectives, exit_triggers: full.exit_triggers };
+  }
   const initial = lineup ? fieldParty(story, instruction, base, progress.party, lineup, selection!.setups, progress.bag, progress.mode) : defaultStoryParty(base, progress.bag, progress.mode);
+  // Use the revealed instruction for both the copied result and the saved fates.
+  const complete = revealedStory(story, progress.scene_id, revealed?.cast);
+  const played = pendingBattle(complete, progress)!;
   const result = (summary: BattleSummary) =>
-    battleResult(progress, instruction, battle.title, initial, lineup, summary);
+    battleResult(progress, played, battle.title, initial, lineup, summary);
 
   function proceed(summary: BattleSummary) {
-    const next = continueStory(story, progress, summary, new Date().toISOString(), lineup ?? undefined);
+    const next = continueStory(complete, progress, summary, new Date().toISOString(), lineup ?? undefined);
     if (TEST_TOOLS && next.battles.length > progress.battles.length) writePlaytestBattle(next, result(summary));
     update(next);
     setStarted(false);
@@ -46,7 +70,8 @@ export default function StoryBattle() {
   return (
     <FormationScreen {...battle}
       initialState={initial}
-      size={instruction.lineup?.max ?? 4}
+      size={size} reveal={reveal} storyId={story.id}
+      talk={battle.ambushId ? revealed?.talk : resolveTalk(story, instruction)}
       onStart={() => { if (selection) update({ ...progress, setups: selection.setups }); }}
       storyHref={reader}
       resultActions={(summary, restart) => (

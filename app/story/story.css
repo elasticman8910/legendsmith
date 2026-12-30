@@ -44,7 +44,7 @@
 }
 .history > div { flex: none; }
 .history p { margin: 9px 0 0; }
-.history strong, .dialogue strong {
+.history strong {
   max-width: calc(100% - 70px);
   overflow: hidden;
   white-space: nowrap;
@@ -57,46 +57,9 @@
   font-weight: 700;
 }
 .history em { font: italic 15px/1.45 var(--serif); }
-.dialogue em { font-family: var(--serif); }
+
 
 .story-controls { width: min(100%, 480px); display: grid; gap: 10px; margin-top: 6px; }
-.dialogue {
-  position: relative;
-  display: block;
-  min-height: 124px;
-  padding: 20px 16px;
-  border: 1px solid var(--gold-lo);
-  border-radius: 9px;
-  background: linear-gradient(#242a39, #1c202b);
-  color: var(--text);
-  -webkit-text-fill-color: currentColor;
-  opacity: 1;
-  font: 16px/1.45 var(--sans);
-  text-align: left;
-}
-.dialogue:enabled { cursor: pointer; }
-.dialogue strong {
-  position: absolute;
-  top: -13px;
-  left: 12px;
-  padding: 4px 12px;
-  border-radius: 6px;
-  color: var(--ink);
-  background: linear-gradient(var(--gold-hi),var(--gold));
-  font: 700 13px/1.25 var(--serif);
-}
-.more {
-  position: absolute;
-  right: 13px;
-  bottom: 10px;
-  border: 6px solid transparent;
-  border-bottom: none;
-  border-top: 7px solid var(--gold);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .more { animation: advance-hint 1s ease-in-out infinite alternate; }
-  @keyframes advance-hint { to { transform: translateY(3px); } }
-}
 .reader .choices { flex-direction: column; }
 .reader .choices button {
   font-weight: 600;
@@ -113,7 +76,7 @@
 @media (max-height: 620px) {
   .reader .scene { padding: 10px; }
   .reader .turn { margin-top: 7px; }
-  .dialogue { min-height: 98px; padding: 17px 13px; }
+
 }
 
 .fight {
@@ -356,3 +319,4 @@ select.test-control option { background: var(--panel); }
 .story-start strong { display: block; font: 700 19px var(--serif); margin-bottom: 4px; }
 .story-start p { text-align: center; color: var(--muted); font-size: 13px; }
 .story-start .actions { margin-top: auto; }
+.reader .fight { max-height: calc(100dvh - 185px); overflow-y: auto; overflow-wrap: anywhere; }
