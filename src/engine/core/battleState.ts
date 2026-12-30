@@ -32,6 +32,7 @@ export type BattleUnit = {
   column: number;
   row: number;
   readonly level?: number;
+  wild?: { kind: import("../../translate/registries").WildKind; leader: boolean };
   companion?: import("./riding").Companion;
   borrowed?: import("./beasts").Borrowed;
   hideSpent?: true;

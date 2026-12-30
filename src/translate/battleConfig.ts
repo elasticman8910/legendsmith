@@ -150,7 +150,7 @@ type ValidationResult =
   | { ok: true; config: BattleConfig; warnings: string[] }
   | { ok: false; errors: string[] };
 
-export function validateBattleConfig(input: unknown): ValidationResult {
+export function validateBattleConfig(input: unknown, { encounter = false } = {}): ValidationResult {
   const result = battleConfigSchema.safeParse(input);
   if (!result.success) {
     const errors = result.error.issues.map(issue => {
@@ -177,6 +177,10 @@ export function validateBattleConfig(input: unknown): ValidationResult {
   }
 
   const config = result.data;
+  if (!encounter && config.schema_version === "1.4" &&
+      config.units.some(u => u.faction === "enemy" && !rosterIds.includes(u.roster_ref))) {
+    return { ok: false, errors: ["Wild beasts are only available in story encounters."] };
+  }
   config.mechanics = keepKnown(config.mechanics, mechanicIds, "mechanic");
   config.environment.tags = keepKnown(config.environment.tags, vocab.environment_tags, "environment tag");
   return { ok: true, config, warnings };

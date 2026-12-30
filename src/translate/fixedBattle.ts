@@ -6,20 +6,22 @@ import { createBattleState, openingSide } from "../engine/core/battleState";
 import { GRID, placeUnits } from "../engine/core/placeUnits";
 import { placeBeasts } from "../engine/core/beasts";
 import { equipItems } from "../engine/core/carriedItems";
-import { withBeasts } from "./beastChoice";
+import { beasts, beastBuild, startingStealth, withBeasts } from "./beastChoice";
 import { candidates, enemyTraining, trainUnit } from "./standaloneParty";
 import { classWeapons, promotionFor, selectedPromotion } from "./promotions";
-import { loadRegistries } from "./registries";
+import { loadRegistries, wildKind } from "./registries";
 import type { BattleConfig } from "./battleConfig";
 import type { Bag } from "./itemRegistry";
 
 const { roster } = loadRegistries();
+const encounterRoster = { ...roster, units: [...roster.units, ...beasts.filter(b => b.id !== "horse")
+  .map(({ id, name, stats }) => ({ id, name, stats, role: "melee", skills: [] }))] };
 const id = z.string().regex(/\S/, "Expected a nonblank unit ID");
 const classRef = z.string().refine(ref => candidates.includes(ref), "Expected a class unit from the party roster");
 export const partySize = z.int().min(1).max(8);
 export const battleLevel = z.int().min(1).max(40);
 const opponent = z.strictObject({
-  id, roster_ref: classRef, faction: z.literal("enemy"),
+  id, roster_ref: classRef.or(wildKind), faction: z.literal("enemy"),
   level_offset: z.int().default(0), joins_at: partySize.default(1),
   promotion: z.string().optional(), weapon: z.string().optional(), beast: z.string().optional(),
   steps: z.strictObject({ "13": z.string().optional(), "22": z.string().optional() }).optional(),
@@ -96,7 +98,7 @@ export function scaledBattle(source: ScaledBattle, level: number, size: number) 
   const active = { ...config, units, objectives, exit_triggers: config.exit_triggers.filter(present) };
   const placement = placeUnits(active, GRID.columns, GRID.rows);
   if (!placement.ok) throw Error(placement.error);
-  const state = createBattleState(active, placement.positions, roster, {
+  const state = createBattleState(active, placement.positions, source.cast ? encounterRoster : roster, {
     enemy_ai: "scored", second_hit: true, defeat_rule: "downed",
   }, [], level);
   const team = equipItems(state.units, stash).flatMap((unit, i) => {
@@ -109,6 +111,14 @@ export function scaledBattle(source: ScaledBattle, level: number, size: number) 
       return [{ ...trained, name: source.characters?.find(c => c.id === slot.id)?.name ?? trained.name }];
     }
     const rank = Math.min(40, Math.max(1, level + slot.level_offset));
+    const entry = source.cast?.find(row => row.id === slot.id)?.entry;
+    if (entry?.beast) {
+      const kind = entry.beast, leader = !!entry.leader;
+      const build = beastBuild(beasts.find(b => b.id === kind)!, rank);
+      const hp = leader ? Math.round(build.stats.hp * 1.5) : build.stats.hp;
+      return [{ ...unit, ...build, ...startingStealth(build.skills), wild: { kind, leader },
+        stats: { ...build.stats, hp }, maxHp: hp, hp }];
+    }
     const setup = training(slot, rank);
     const trained = trainUnit(unit, rank, setup.focus, setup.promotions, setup.weapons, setup.steps);
     return withBeasts([{ ...trained, name: unit.name }], {}, setup.beasts);

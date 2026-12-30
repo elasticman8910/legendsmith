@@ -53,7 +53,7 @@ export function placeBeasts(state: BattleState): BattleState | null {
 }
 
 export function tamerBonus(user: BattleUnit, target: BattleUnit) {
-  if (!target.creature && !target.form && (!target.companion || target.companion.coveredBy)) return 0;
+  if (!target.wild && !target.creature && !target.form && (!target.companion || target.companion.coveredBy)) return 0;
   const effect = user.skills.find(s => s.effect.type === "tamer")?.effect;
   return effect?.type === "tamer" ? effect.bonus : 0;
 }

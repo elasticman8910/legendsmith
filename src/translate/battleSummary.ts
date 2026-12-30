@@ -4,7 +4,7 @@ import { objectName, wasDefeated } from "./battleWords";
 import { counts } from "../engine/core/carriedItems";
 import { z } from "zod";
 import { isInBattle, type BattleState, type BattleUnit } from "../engine/core/battleState";
-import { loadRegistries } from "./registries";
+import { loadRegistries, wildKind } from "./registries";
 
 const { vocab } = loadRegistries();
 const keyEvent = z.strictObject({
@@ -26,6 +26,7 @@ const current = previous.extend({
   schema_version: z.literal("1.4"),
   units: z.array(z.strictObject({
     id: z.string(), name: z.string(), role: z.string().optional(), class: z.string(),
+    kind: wildKind.optional(), leader: z.boolean().optional(), downAtVictory: z.boolean().optional(),
     faction: z.enum(["ally", "enemy"]), fate: z.enum(["standing", "down", "dead", "fled"]),
   })),
 });
@@ -183,6 +184,8 @@ export function summarizeBattle(state: BattleState): SummaryResult {
   const result = schema.safeParse({
     schema_version: "1.4",
     units: state.units.map(u => ({
+      // Enemy settlement records death even when the count was still running at victory.
+      ...(u.wild && { ...u.wild, downAtVictory: state.outcome === "victory" && !!u.defeated && (u.downCount ?? 0) > 0 }),
       id: u.id, name: u.name, role: identity(u).displayRole, class: unitClass(u), faction: u.faction, fate: unitFate(u),
     })),
     items_used: used, items_left: left,
