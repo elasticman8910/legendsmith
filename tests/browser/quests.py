@@ -65,6 +65,8 @@ def check(page, story):
     tap("Skip battle TEST")
     tap("Won")
     tap("Continue story")
+    expect(page.locator(".results h1")).to_have_text("Victory")
+    expect(page.locator(".results")).not_to_contain_text("Fallen")
     tap("See level-ups")
     expect(page.locator(".changes")).to_be_visible()
     page.reload()
@@ -102,6 +104,7 @@ def check(page, story):
         expect(page.locator(".prepare")).to_be_visible()
 
     seed([1,30,0,20,23])
+    expect(page.locator(".difficulty.even").first).to_have_css("color", "rgb(244, 212, 141)")
     capture("board")
     for i in [1,20,23,30]:
         open_card(i)
@@ -119,6 +122,7 @@ def check(page, story):
     expect(page.locator(".notice")).to_contain_text("Nella")
     tap("TEST Skip: done")
     expect(page.locator(".results")).to_contain_text("Found")
+    expect(page.locator(".results h1")).to_have_text("Victory")
     capture("found")
     page.reload()
     expect(page.locator(".quest-board")).to_be_visible()
@@ -170,8 +174,9 @@ def check(page, story):
         open_card(22)
         prepare()
         checks = page.get_by_role("checkbox")
+        keep = [0] if hero else [1, 2, 3]
         for i in range(4):
-            if i != (0 if hero else 1):
+            if i not in keep:
                 checks.nth(i).tap()
         tap("To formation")
         tap("Start battle")
@@ -188,11 +193,19 @@ def check(page, story):
         expect(page.get_by_text("Try again",exact=True)).to_be_visible()
         reset = mode == "standard" and hero
         if reset:
-            expect(page.locator(".game-over")).to_be_visible()
+            expect(page.locator(".game-over h2")).to_have_text("Defeat")
+            expect(page.locator(".game-over p")).to_have_text("You have fallen.")
             capture("game-over")
         tap("Return to Camp")
         if not reset:
-            expect(page.locator(".results")).to_contain_text("Failed")
+            expect(page.locator(".results h1")).to_have_text("Defeat")
+            fallen = page.locator(".results section").filter(has_text="Fallen")
+            if mode == "standard":
+                expect(fallen.locator(".paid > div > b")).to_have_text(["Ser Aldric", "Mira", "Tobin"])
+                expect(fallen.locator(".mini")).to_have_count(3)
+                capture("fallen")
+            else:
+                expect(fallen).to_have_count(0)
             tap("Return to Camp")
         expect(page.locator(".quest-board")).to_be_visible()
         assert saved()["day"] == 2

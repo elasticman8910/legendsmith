@@ -46,7 +46,7 @@
 .quest-board b { font: bold 18px var(--serif); }
 .difficulty { display: inline-block; border-radius: 6px; border: 1px solid; padding: 3px 7px; font: 600 12px var(--sans); }
 .difficulty.easy { color: #91dfad; }
-.difficulty.even { color: #9fcbff; }
+.difficulty.even { color: #f4d48d; }
 .difficulty.horde, .difficulty.hard, .camp .urgent { color: #ffad70; }
 .difficulty.mini-boss, .difficulty.boss { color: #ff929c; }
 .difficulty.boss { background: #4b2029; }

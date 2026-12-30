@@ -13,7 +13,10 @@ import { applyMode } from "../src/translate/mode";
 import type { ScreenBattle } from "./screenBattle";
 
 import type { rewards } from "../src/story/progress";
-type Results = { quest?: boolean; found?: string; title: string; outcome: "victory" | "defeat"; paid: ReturnType<typeof rewards> };
+type Results = {
+  title: string; outcome: "victory" | "defeat"; paid: ReturnType<typeof rewards>;
+  quest?: boolean; found?: string; fallen?: ReturnType<typeof settleQuest>["results"]["fallen"];
+};
 
 type Session = {
   story: Story;

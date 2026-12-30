@@ -1,5 +1,7 @@
 import type { BattleSummary } from "../translate/battleSummary";
 import type { SavedStory, Story } from "./schema";
+import { memberChoices } from "../translate/storyField";
+import { classes, fieldMember, memberName } from "./lineupBattle";
 import { rewards } from "./progress";
 import { survivors, unitId } from "./party";
 import { z } from "zod";
@@ -122,6 +124,15 @@ export function settleQuest(story: Story, save: SavedStory, pool: Notice[], id: 
     if (fate === "dead" && !easy && !member.protagonist) dead.push(member.character);
     else if (fate === "down" || fate === "dead") down.push(member.character);
   }
+  // The saved party loses these setups and levels before Results opens.
+  const fallen = players.filter(m => dead.includes(m.character)).map(member => {
+    const field = fieldMember(member, save.setups, save.progress);
+    const { ref, level, promotion } = memberChoices(field, offer.level);
+    return {
+      character: member.character, name: memberName(story, member), level,
+      rosterRef: ref, promotedLetters: promotion?.letters, job: promotion?.name ?? classes.get(ref)!.name,
+    };
+  });
   const paid = reset ? [] : rewards(save, { level: offer.level, encounter: q }, { lineup, dead, outcome: result.outcome });
   const bag = save.bag.map(s => {
     const spent = reset ? 0 : result.items_used.find(i => i.id === s.id)?.count ?? 0;
@@ -151,5 +162,5 @@ export function settleQuest(story: Story, save: SavedStory, pool: Notice[], id: 
     progress: save.progress.filter(p => !dead.includes(p.character)).map(p => paid.find(r => r.before === p)?.after ?? p),
     quest_log: [...save.quest_log,log], quests: dusk(save.quests,done ? id : undefined) };
   next.quests = fillBoard(next,save.quests.chapter,pool);
-  return { next, reset, results: { title: q.title, outcome: result.outcome, paid, found, quest: true } };
+  return { next, reset, results: { title: q.title, outcome: result.outcome, paid, fallen, found, quest: true } };
 }

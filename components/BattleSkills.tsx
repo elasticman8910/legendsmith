@@ -283,8 +283,8 @@ export function GameOver({ returnToCamp, unit, storyHref, retry }: {
 }) {
   return <section className="game-over">
     <div className="panel">
-      <h2>Game over</h2>
-      <p>{unit ? deathText(label(unit.name), !!storyHref) : "The fight is lost."}</p>
+      <h2>{returnToCamp ? "Defeat" : "Game over"}</h2>
+      <p>{unit ? (returnToCamp ? "You have fallen." : deathText(label(unit.name), !!storyHref)) : "The fight is lost."}</p>
       <div className="actions">
         <button className="primary" onClick={retry}>Try again</button>
         {returnToCamp ? <button onClick={returnToCamp}>Return to Camp</button> : <Link href={storyHref ?? "/battle"} replace={!!storyHref}>{storyHref ? "Back to before the battle" : "Battles"}</Link>}

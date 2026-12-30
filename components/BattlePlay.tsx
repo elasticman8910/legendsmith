@@ -134,7 +134,8 @@ export default function BattlePlay({ questReturn, title, storyId, talk, descript
   const previewAction = focus?.kind === "item" ? previewItem : previewSkill;
   const actionPreview = state && actionId && focused ? previewAction(state, actionId, focused.id) : null;
   const result = !speech.active && state?.outcome ? summarizeBattle(state) : null;
-  const dead = state ? keyDeath(state) : undefined;
+  const dead = questReturn ? state?.units.find(u => u.id === "hero" && u.defeated)
+    : state ? keyDeath(state) : undefined;
   const gameOver = !speech.active && !!storyHref && state?.outcome === "defeat" && state.rules.defeat_rule === "downed"
     && state.units.some(u => u.id === "hero" && u.faction === "ally");
   const easyLoss = storyHref && state?.outcome === "defeat" && state.rules.defeat_rule === "easy";

@@ -23,7 +23,7 @@ export default function StoryResults() {
     if (!results) router.replace(new URLSearchParams(location.search).has("quest") ? reader + "/camp?tab=quests" : reader);
   }, [results, reader, router]);
   if (!results) return null;
-  const heading = results.quest ? (results.outcome === "victory" ? "Done" : "Failed") : results.outcome === "victory" ? "Victory" : "Defeat";
+  const heading = results.outcome === "victory" ? "Victory" : "Defeat";
   const rows = results.paid.map(reward => {
     const { member, after, before } = reward;
     const choices = memberChoices(fieldMember(member, progress.setups, [after]), after.level);
@@ -100,6 +100,14 @@ export default function StoryResults() {
         </div>;
       })}
     </section></>}
+    {!!results.fallen?.length && <section>
+      <h2>Fallen</h2>
+      {results.fallen.map(({ character, name, rosterRef, promotedLetters, job, level }) =>
+        <div className="paid" key={character}>
+          <Badge unit={{ rosterRef, name, faction: "ally", promotedLetters }} />
+          <div><b>{name}</b><small>{job} · Lv {level}</small></div>
+        </div>)}
+    </section>}
     {results.found && <section><h2>Found</h2><b>{itemsById.get(results.found)?.name}</b></section>}
     <div className="actions">
       {!!raised.length && <button onClick={() => open(0)}>See level-ups</button>}

@@ -1059,7 +1059,7 @@
     "guest": "Garrod",
     "fight": {
       "title": "The Old Soldier",
-      "description": "He held the door so others could leave.",
+      "description": "He held the door so that the others could leave.",
       "goal": {
         "type": "defeat_all"
       },

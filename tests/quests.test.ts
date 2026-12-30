@@ -30,6 +30,8 @@ const lineup = ready.party.map(m => m.character);
 
 test("40 strict quest records, protected guests and no story exits", () => {
   expect(quests).toHaveLength(40);
+  expect(notices.find(q => q.id === "the-old-soldier")?.hook)
+    .toBe("He held the door so that the others could leave.");
   expect(notices.filter(n => n.paw)).toHaveLength(11);
   for (const extra of [{extra:true},{id:"wrong"},{item:"unknown"},{guest:"Wrong"},
     {fight:{...quests[0].fight,cast:[{class:"unit_guard",flees:true}]}}])
@@ -172,6 +174,9 @@ for (const mode of ["easy","standard"] as const) for (const hero of [true,false]
     const lost = !done && hero && mode==="standard";
     const dead = mode==="standard" && !lost;
     expect(reset).toBe(lost);
+    expect(results.fallen).toEqual(dead ? [{
+      character: "char_mira", name: "Mira", rosterRef: "unit_scout", level: 6, job: "Scout",
+    }] : []);
     expect(results.paid.map(r=>r.xp)).toEqual(lost ? [] : chosen.filter(id=>!dead || id!=="char_mira").map(()=>done?100:50));
     expect(next.bag.map(s=>s.count)).toEqual([99,lost?2:1]);
     expect(next.quests.board.find(o=>o.quest===rescue)?.days).toBe(done?undefined:2);
@@ -186,6 +191,22 @@ for (const mode of ["easy","standard"] as const) for (const hero of [true,false]
     expect(startLevel(story,next.scene_id)).toBe(startLevel(story,save.scene_id));
   });
 }
+
+test("Fallen keeps the class and level from before permanent losses, even with no survivors", () => {
+  const save = rescueSave("standard");
+  const party = lineup.slice(1);
+  save.progress.find(p => p.character === "char_mira")!.level = 20;
+  save.setups.find(s => s.character === "char_mira")!.setup = { promotion: "unit_scout:ranger", weapon: "bow" };
+  const { results, next } = settleQuest(story,save,notices,rescue,party,{
+    outcome:"defeat", items_used:[], unit_fates:{ char_mira:"dead", char_aldric:"dead", char_tobin:"dead" },
+  },now);
+  expect(results.paid).toEqual([]);
+  expect(results.fallen.map(r => r.name)).toEqual(["Ser Aldric", "Mira", "Tobin"]);
+  expect(results.fallen[1]).toMatchObject({ job:"Ranger", promotedLetters:"RA", level:20 });
+  expect(next.party.map(m => m.character)).toEqual(["char_player"]);
+  expect(next.quest_log[0].outcome).toBe("failed");
+  expect(load(next)).toEqual(next);
+});
 
 test("migrate 1.9 deterministically, replace removed notices, preserve history without the pool", () => {
   const {day,quests,quest_log,...old} = ready;
