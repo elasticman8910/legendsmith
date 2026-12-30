@@ -1,3 +1,5 @@
+import { notices } from "../questCatalog";
+import { QuestProvider } from "../../../components/camp/QuestPool";
 import Link from "next/link";
 import { StorySession } from "../../../components/StorySession";
 import { prepareStoryScreen, browserStory } from "../../../src/story/storyBattle";
@@ -26,5 +28,5 @@ export default async function StoryLayout({ params, children }: {
     if (next.type !== "battle") return [];
     return [{ id, ...prepareStoryScreen(story, next) }];
   });
-  return <StorySession key={id} story={browserStory(story, battles)} battles={battles}>{children}</StorySession>;
+  return <QuestProvider pool={notices}><StorySession key={id} story={browserStory(story, battles)} battles={battles}>{children}</StorySession></QuestProvider>;
 }

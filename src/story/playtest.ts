@@ -170,6 +170,8 @@ export function turnText(story: Story, save: SavedStory, openEnds: string[]) {
   }
   const turn = {
     mode: save.mode,
+    day: save.day,
+    quests: save.quest_log.slice(-5).reverse().map(({title,outcome,day,down,dead}) => ({ title,outcome,day,down,dead })),
     expected_level: expectedLevel(story, save),
     waiting_for: save.scene_id,
     arrived_by: arrival(story, save),

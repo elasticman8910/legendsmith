@@ -7,10 +7,10 @@ a fight returns to the reader.
 
 ## Order of the screen
 
-1. Show Story on the left, Camp in the middle and “N in the party” below it.
-2. Start on Party. Let the contents scroll above two fixed tabs, Party and
-   Stash, with room for the safe area. Mark the selected tab in gold.
-3. Keep the tab or open unit in the address so a reload restores the view.
+1. Show Story on the left, Camp in the middle and “N in the party · Day D” below it.
+2. Start on Party. Let the contents scroll above three fixed tabs, Party,
+   Stash and [Quests](QUESTS_SCREEN.md), with room for the safe area. Mark the selected tab in gold.
+3. Keep the tab, open notice or open unit in the address so a reload restores the view.
    Changing views replaces the Camp history entry.
 
 ## Party

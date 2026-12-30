@@ -30,11 +30,13 @@ export function survivors(party: Party, dead: string[]) {
   return party.filter(m => !dead.includes(m.character));
 }
 
-export function mandatory(member: Member, battle: Pick<BattleInstruction, "required">) {
+export function mandatory(member: Member, battle: Pick<BattleInstruction, "required"> & { optionalHero?: boolean }) {
+  if (battle.optionalHero) return false;
   return !!member.protagonist || !!battle.required?.includes(member.character);
 }
 
-function orderedParty(party: Party, battle: BattleInstruction) {
+function orderedParty(party: Party, battle: BattleInstruction & { optionalHero?: boolean }) {
+  if (battle.optionalHero) return party;
   const priority = (m: Member) => m.protagonist ? 0 : mandatory(m, battle) ? 1 : 2;
   return [...party].sort((a, b) => priority(a) - priority(b));
 }
@@ -51,6 +53,7 @@ export function validLineup(party: Party, battle: BattleInstruction, chosen: str
 }
 
 export function toggleMember(party: Party, battle: BattleInstruction, chosen: string[], id: string) {
+  if (battle.lineup?.max === 1 && validLineup(party, battle, [id])) return [id];
   const selected = new Set(chosen);
   if (selected.has(id)) selected.delete(id);
   else selected.add(id);

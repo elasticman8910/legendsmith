@@ -37,14 +37,19 @@ export const memberProgress = progressSchema.safeExtend({
 type Row = z.infer<typeof memberProgress>;
 type RecordEntry = SavedStory["battles"][number];
 
-function fightLevel(fight: BattleInstruction) {
+type Fight = Pick<BattleInstruction, "level" | "battle"> & {
+  encounter?: Pick<NonNullable<BattleInstruction["encounter"]>, "difficulty">;
+};
+export const baseAward = (difficulty: keyof typeof rules.reward) => rules.reward[difficulty];
+
+function fightLevel(fight: Fight) {
   return fight.level ?? index.find(b => b.id === fight.battle)?.level ?? 1;
 }
 
-export function award<T extends Balance>(row: T, fight: BattleInstruction, outcome: RecordEntry["outcome"]) {
+export function award<T extends Balance>(row: T, fight: Fight, outcome: RecordEntry["outcome"]) {
   const diff = fightLevel(fight) - row.level;
   const percent = Math.max(rules.minimum, 100 + diff * (diff > 0 ? rules.above : rules.below));
-  const base = rules.reward[fight.encounter?.difficulty ?? "even"];
+  const base = baseAward(fight.encounter?.difficulty ?? "even");
   const xp = Math.round(base * percent * (outcome === "defeat" ? rules.loss : 100) / 10000);
   return { xp, after: carry(row, xp) };
 }
@@ -134,7 +139,7 @@ export function atEntry(story: Story, before: SavedStory, next: SavedStory, prev
   return { ...next, progress: [...rows.values()] };
 }
 
-export function rewards(save: SavedStory, fight: BattleInstruction, record: RecordEntry) {
+export function rewards(save: SavedStory, fight: Fight, record: Pick<RecordEntry, "lineup" | "dead" | "outcome">) {
   return record.lineup.flatMap(id => {
     const member = save.party.find(m => m.character === id);
     const before = save.progress.find(p => p.character === id);

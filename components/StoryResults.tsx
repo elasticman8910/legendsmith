@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { itemsById } from "../src/translate/itemRegistry";
 import { growingStats } from "../src/engine/core/focus";
 import { classes, memberChoices } from "../src/translate/storyField";
 import { fieldMember, memberName } from "../src/story/lineupBattle";
@@ -19,7 +20,7 @@ export default function StoryResults() {
   const [page, show] = useState(-1);
   const [editing, edit] = useState(false);
   useEffect(() => {
-    if (!results) router.replace(reader);
+    if (!results) router.replace(new URLSearchParams(location.search).has("quest") ? reader + "/camp?tab=quests" : reader);
   }, [results, reader, router]);
   if (!results) return null;
   const heading = results.outcome === "victory" ? "Victory" : "Defeat";
@@ -79,6 +80,7 @@ export default function StoryResults() {
   const max = Math.max(...amounts);
   return <main className="prepare results">
     <header><h1>{heading}</h1><div className="turn">{results.title}</div></header>
+    {!!rows.length && <>
     <section className="earned">
       <strong>+{min}{min !== max && " to +" + max} XP</strong>
       <p>{min === max ? "for everyone who fought" : "by level"}</p>
@@ -97,10 +99,19 @@ export default function StoryResults() {
           {levels || !needed ? <strong>Level {after.level}</strong> : <small>{after.xp} / {needed}</small>}
         </div>;
       })}
-    </section>
+    </section></>}
+    {!!results.fallen?.length && <section>
+      <h2>Fallen</h2>
+      {results.fallen.map(({ character, name, rosterRef, promotedLetters, job, level }) =>
+        <div className="paid" key={character}>
+          <Badge unit={{ rosterRef, name, faction: "ally", promotedLetters }} />
+          <div><b>{name}</b><small>{job} · Lv {level}</small></div>
+        </div>)}
+    </section>}
+    {results.found && <section><h2>Found</h2><b>{itemsById.get(results.found)?.name}</b></section>}
     <div className="actions">
       {!!raised.length && <button onClick={() => open(0)}>See level-ups</button>}
-      <button className="primary" onClick={() => router.replace(reader)}>Continue story</button>
+      <button className="primary" onClick={() => router.replace(results.quest ? reader + "/camp?tab=quests" : reader)}>{results.quest ? "Return to Camp" : "Continue story"}</button>
     </div>
   </main>;
 }

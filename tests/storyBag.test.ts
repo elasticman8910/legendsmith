@@ -97,7 +97,7 @@ test("1.4 stories and saves start empty and preserve prior turns and falls", asy
   expect(startStory(parsed, now).bag).toEqual([]);
   expect(storySchema.safeParse({ ...story, schema_version: "1.4" }).success).toBe(false);
   const saved = continueStory(story, hold, { outcome: "victory", turns: 8, unit_fates: { char_mira: "down" } }, now, party!.map(m => m.character));
-  const { bag: oldBag, party: oldParty, battles, setups, mode, progress, ...previous } = saved;
+  const { bag: oldBag, party: oldParty, battles, setups, mode, progress, day, quests, quest_log, ...previous } = saved;
   const { lineup, down, dead, ...record } = battles[0];
   storage({ ...previous, battles: [{ ...record, fallen: down }], schema_version: "1.4" });
   expect(await loadStory(story)).toEqual({ ...saved, progress: hold.progress, bag: [] });

@@ -1,3 +1,4 @@
+import { fillBoard, newDay, type Notice } from "./quests";
 import { migrateProgress } from "./progress";
 import type { RememberedBattle } from "./playtestBattle";
 import type { PartySteps } from "../translate/classTree";
@@ -22,13 +23,13 @@ export async function loadCard(story: Pick<Story, "id">) {
   return null;
 }
 
-export async function loadStory(story: Story): Promise<SavedStory | null> {
+export async function loadStory(story: Story, pool?: Notice[]): Promise<SavedStory | null> {
   let value: unknown;
   try {
     value = JSON.parse(localStorage.getItem(key(story.id)) ?? "null");
   } catch { return null; }
   const saved = saveSchema.safeParse(value).data;
-  if (saved?.schema_version === "1.8" || saved?.schema_version === "1.9") {
+  if (saved?.schema_version === "1.8" || saved?.schema_version === "1.9" || saved?.schema_version === "1.10") {
     // A redacted scene cannot verify a past opponent locally. Only check ids
     // already in the record. Never request the cast to open a save.
     const verified = new Map<string, string[]>();
@@ -42,30 +43,36 @@ export async function loadStory(story: Story): Promise<SavedStory | null> {
       if (!await checkAmbushRecord(story.id, r.scene_id, ids)) return null;
       verified.set(r.scene_id, [...verified.get(r.scene_id) ?? [], ...ids]);
     }
-    return checkStorySave(story, saved, verified);
+    return checkStorySave(story, saved, verified, pool);
   }
-  return checkStorySave(story, value);
+  return checkStorySave(story, value, undefined, pool);
 }
 
 // These were the permanent-loss battles before modes replaced the index rules.
 const oldDeaths = new Set(["slay-the-brute", "the-rearguard", "the-burning-ford",
   "the-ember-circle", "the-night-riders", "the-proving-ground"]);
 
-export function checkStorySave(story: Story, value: unknown, verified?: Map<string, string[]>): SavedStory | null {
+export function checkStorySave(story: Story, value: unknown, verified?: Map<string, string[]>, pool?: Notice[]): SavedStory | null {
   try {
     const result = saveSchema.safeParse(value);
     if (!result.success) return null;
     const data = result.data;
-    if (data.schema_version === "1.9") return fitsStory(story, data, verified) ? data : null;
-    function upgrade(old: SavedStory) {
-      const save = migrateProgress(story, old);
-      return fitsStory(story, save, verified) ? save : null;
+    const chapter = story.scenes.find(s => s.id === data.scene_id)?.chapter ?? "";
+    const first = newDay(data.story_id,data.updated_at);
+    first.quests.chapter = chapter;
+    const added = { ...first, schema_version: "1.10" as const };
+    function restore(save: SavedStory) {
+      if (!fitsStory(story, save, verified)) return null;
+      return pool ? { ...save, quests: fillBoard(save,chapter,pool) } : save;
     }
-    if (data.schema_version === "1.8") return upgrade({ ...data, schema_version: "1.9", progress: [] });
+    if (data.schema_version === "1.10") return restore(data);
+    if (data.schema_version === "1.9") return restore({ ...data, ...added });
+    const upgrade = (old: SavedStory) => restore(migrateProgress(story, old));
+    if (data.schema_version === "1.8") return upgrade({ ...data, ...added, progress: [] });
     const records: (Pick<SavedStory["battles"][number], "scene_id" | "outcome"> & { turns?: number | null; lineup?: string[]; fallen?: string[] })[] = data.schema_version === "1.0" ? [] : data.battles;
     const save: SavedStory = {
       ...startingMemory(story), pins: [], attempted_pins: [], bag: [], party: [], setups: [], ...data,
-      schema_version: "1.9", progress: [], mode: "easy",
+      ...added, progress: [], mode: "easy",
       battles: records.map(record => {
         const next = story.scenes.find(s => s.id === record.scene_id)?.next;
         const permanent = next?.type === "battle" && oldDeaths.has(next.battle ?? "");

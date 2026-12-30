@@ -24,6 +24,7 @@ type Props = ScreenBattle & {
   reveal?: () => ReturnType<typeof revealBattle>;
   onStart?: () => void;
   size?: number;
+  questReturn?: (summary: BattleSummary) => void;
   resultActions?: (summary: BattleSummary, restart: () => void) => React.ReactNode;
 };
 
@@ -83,7 +84,7 @@ export default function FormationScreen(props: Props) {
       setPlaying(first);
       setFormation(null);
     } catch {
-      setError("Could not load the ambush. Tap Start battle to retry.");
+      setError(props.questReturn ? "Cannot reach that place right now." : "Could not load the ambush. Tap Start battle to retry.");
     } finally {
       setPending(false);
     }
@@ -137,7 +138,7 @@ function Placement({ title, description, storyHref, goalText, formation, setForm
         <div className="unit-info" aria-live="polite"><Instructions formation={formation} /></div>
         <div className="actions">
           <button disabled={pending} onClick={reset}><Icon name="restart" />Reset</button>
-          <button disabled={pending} className="primary" onClick={start}><Icon name="flag" />Start battle</button>
+          <button disabled={pending} className="primary" onClick={start}><Icon name="flag" />{error === "Cannot reach that place right now." ? "Try again" : "Start battle"}</button>
         </div>
         <section className="panel goals" aria-label="Goals">
           <h3>Goals</h3>

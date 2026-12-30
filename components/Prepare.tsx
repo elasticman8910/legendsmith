@@ -103,13 +103,14 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
 }
 
 type Props = {
+  questBack?: string;
   story: Story; save: SavedStory; screen: ScreenBattle; battle: BattleInstruction;
   start: (ids: string[], setups:SavedStory["setups"], progress: SavedStory["progress"]) => void;
 };
 
-export default function Prepare({ story, save, screen, battle, start }: Props) {
+export default function Prepare({ questBack, story, save, screen, battle, start }: Props) {
   const { chosen, rows, toggle, supplies, progress, preferences } = useStoryParty(story,save,battle,screen.initialState!.fixedLevel!);
-  return <PrepareView screen={screen} storyHref={`/story/${story.id}`} rows={rows} bag={save.bag}
+  return <PrepareView screen={screen} storyHref={questBack ?? `/story/${story.id}`} quest={!!questBack} rows={rows} bag={save.bag}
     guests={guestIds(battle)} chosen={chosen} max={battle.lineup?.max ?? 4} supplies={supplies}
     toggle={toggle} start={() => start(chosen, preferences(), progress)} />;
 }
@@ -126,11 +127,11 @@ type ViewProps = {
     level: number; setLevel: (level: number) => void;
     focus: PartyFocus; chooseFocus: (id: string, focus: Focus) => void;
   };
-  screen: ScreenBattle; storyHref?: string; rows: Row[]; bag: SavedStory["bag"];
+  screen: ScreenBattle; quest?: boolean; storyHref?: string; rows: Row[]; bag: SavedStory["bag"];
   guests?: string[]; chosen: string[]; max: number; toggle: (id: string) => void; start: () => void;
 };
 
-export function PrepareView({ screen, storyHref, rows, supplies, guests, chosen, max, toggle, start, levelChoice }: ViewProps) {
+export function PrepareView({ quest, screen, storyHref, rows, supplies, guests, chosen, max, toggle, start, levelChoice }: ViewProps) {
   const [picker, setPicker] = useState<"ally" | "enemy" | null>(null);
   const [sheet, setSheet] = useState<Row | null>(null);
   const state = screen.initialState!;
@@ -197,7 +198,7 @@ export function PrepareView({ screen, storyHref, rows, supplies, guests, chosen,
             </span>
           </button>
           <button role="checkbox" aria-label={name} aria-checked={checked}
-            disabled={locked || (checked ? chosen.length === 1 : chosen.length >= max)}
+            disabled={locked || (checked ? chosen.length === 1 : chosen.length >= max && !(quest && max === 1))}
             onClick={() => toggle(id)}>
             <span aria-hidden="true">{checked && "✓"}</span>
           </button>
@@ -228,7 +229,7 @@ export function PrepareView({ screen, storyHref, rows, supplies, guests, chosen,
   return <main className="prepare">
     <header>
       <Link href={storyHref ?? "/battle"} replace={!!storyHref}>
-        <Icon name="back" />{storyHref ? "Story" : "Battles"}
+        <Icon name="back" />{quest ? "Back" : storyHref ? "Story" : "Battles"}
       </Link>
       <h1>{screen.title}</h1><div className="turn">Prepare</div>
     </header>
