@@ -24,14 +24,14 @@ export type FieldParty = { mode?: Mode; members: FieldMember[]; guests: string[]
 
 const { roster } = loadRegistries();
 export const classes = new Map(roster.units.map(u => [u.id, u]));
-const starters = ["unit_fighter", "unit_guard", "unit_scout", "unit_class_mage", "unit_acolyte", "unit_monk"];
+export const starters = ["unit_fighter", "unit_guard", "unit_scout", "unit_class_mage", "unit_acolyte", "unit_monk"] as const;
 const legacy = new Map([
   ["unit_hero_swordsman", { ref: "unit_fighter", weapon: "sword" }],
   ["unit_knight", { ref: "unit_guard" }],
   ["unit_mage", { ref: "unit_class_mage" }],
   ["unit_militia_archer", { ref: "unit_scout", weapon: "bow" }],
 ]);
-export const storyUnit = id.refine(unit => starters.includes(unit) || legacy.has(unit), "Unknown party unit.");
+export const storyUnit = id.refine(unit => starters.some(s => s === unit) || legacy.has(unit), "Unknown party unit.");
 
 export function canStartWith(unit: string, weapon: string) {
   return storyUnit.safeParse(unit).success && classWeapons(legacy.get(unit)?.ref ?? unit).includes(weapon);

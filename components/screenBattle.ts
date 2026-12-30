@@ -16,7 +16,7 @@ export function screenBattle(id: string, battle: PreparedBattle) {
       ...battle, ambushId: id,
       goalText: { win: goals(initialState, "win", true), lose: goals(initialState, "lose", true) },
       initialState: { ...board, ...hidden },
-      scaled: { ...battle.scaled, config: { ...config, ...hidden, narrative_context: "",
+      scaled: { stash: battle.scaled.stash, config: { ...config, ...hidden, narrative_context: "",
         units: config.units.filter(u => u.faction === "ally") } },
     };
   }
