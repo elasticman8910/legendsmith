@@ -241,6 +241,7 @@ Use tabs A, B, C, D, E and F of `docs/ui/reference/battle-classes-mockup.html` a
 
 Use tabs A through F of docs/ui/reference/battle-actions-mockup.html. Keep the unit tokens. Hide the preview tabs.
 
+- End turn in the action row asks “Are you sure?” when any ally has a legal move or action left. Count each controllable body once, including a choice of stance. Keep playing has focus and leaves the selection alone. The all-finished prompt ends the turn directly.
 - The row reads Attack, Skills, Items, Wait, Undo, End turn. Each button is at least 44px wide. Keep all labels visible at 320px.
 - Skills opens the sheet from tab B upward from the bottom of the action row. Cover the row and unit panel, then only the lower grid needed (roughly one third with two skills at 320×568). Stop at the top of the grid and scroll inside for long lists. Show name, description and “Ready” for usable skills. A cooldown entry of zero shows “Ready next turn”. Otherwise show “Ready in N turns”, where N is the stored count plus one. Grey out unavailable rows and explain the cooldown, missing target or spent action. When the only heal target is at full health, show “Already at full HP”. Cancel closes the sheet.
 - Show remaining stash counts on Prepare. In battle, list the two slots in the ally panel, including while down. After revival, clear any prior Recovery, Stealth or shield markers.

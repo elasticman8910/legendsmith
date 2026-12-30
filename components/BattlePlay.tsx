@@ -6,6 +6,7 @@ import DialogueBox from "./DialogueBox";
 import { canBoard, canMount, dismount, dropSquares, mount } from "../src/engine/core/riding";
 import dynamic from "next/dynamic";
 import { ActionSheet, SkillPanel, DispelPanel, DownPanel, GameOver, keyDeath } from "./BattleSkills";
+import { EndTurnQuestion, unfinishedCount } from "./EndTurn";
 import { BattleActions, remainingActions } from "./BattleActions";
 import { previewDispel, previewItem, previewSkill } from "../src/engine/core/skills";
 import { BattleMenu, useBoardView, useBattleSettings } from "./BattleBack";
@@ -62,7 +63,9 @@ export default function BattlePlay({ title, storyId, talk, description, initialS
   const beforeApproach = useRef<BattleState | null>(null);
   const [state, setState] = useState(initialState);
   const { cursor, point } = useCursor(state, settings.pad.enabled && !(view.diamonds && state?.outcome));
-  const [paused, setPaused] = useState(false);
+  const [menuOpen, setPaused] = useState(false);
+  const [endCount, setEndCount] = useState(0);
+  const paused = menuOpen || endCount > 0;
   const [playback, ready] = useState<PlaybackControl | null>(null);
   const speech = useBattleTalk(state, talk, playback);
   const blocked = paused || speech.active;
@@ -367,7 +370,12 @@ export default function BattlePlay({ title, storyId, talk, description, initialS
                   </div>
                 ) : (
                   <BattleActions state={state} selected={selected} sheet={sheet || focus?.kind === "wait"}
-                    canAttack={canAttack} setFocus={setFocus} apply={apply} />
+                    canAttack={canAttack} setFocus={setFocus} apply={apply} requestEnd={() => {
+                      if (blocked) return;
+                      const count = unfinishedCount(state);
+                      if (count) setEndCount(count);
+                      else apply(endPhase(state));
+                    }} />
                 )}
                 {ice?.illusion && !aiming && <div className="attack-preview ice-note">
                   Ice Illusion · Chills enemies that step here · Ends at {ice.name}'s next turn
@@ -378,6 +386,8 @@ export default function BattlePlay({ title, storyId, talk, description, initialS
             {view.diamonds && resultButtons}
           </section>
         )}
+        {endCount > 0 && state && <EndTurnQuestion count={endCount} stay={() => setEndCount(0)}
+          end={() => { setEndCount(0); apply(endPhase(state)); }} />}
         {focus?.kind === "wait" && selected && state && (
           <ShieldChoice unit={selected} wait={choice => apply(waitUnit(chooseRune(state, choice)))} cancel={() => setFocus(null)}
             aim={(hold, rune) => setFocus({ kind: "shield", hold, rune, id: selected.id, facing: selected.facing })} />

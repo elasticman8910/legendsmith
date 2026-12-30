@@ -2,7 +2,7 @@ import { canUseAction, frozenSpin } from "../src/engine/core/ice";
 import { releasesOnFinish } from "../src/engine/core/channel";
 import { inventory } from "../src/engine/core/carriedItems";
 import { canRaiseShield, hasWaitChoice } from "../src/engine/core/shield";
-import { endPhase, waitUnit, type BattleUnit, type BattleState } from "../src/engine/core/battleState";
+import { waitUnit, type BattleUnit, type BattleState } from "../src/engine/core/battleState";
 import { reachableTiles, undoableUnit, undoMove } from "../src/engine/core/movement";
 import { itemOptions, skillOptions, skillStatus } from "../src/engine/core/skills";
 import type { UnitFocus } from "../src/engine/scene/battle";
@@ -36,10 +36,11 @@ export function remainingActions(state: BattleState, unit: BattleUnit, canAttack
   return unit.hasAttacked ? "Can move" : "Move + act";
 }
 
-export function BattleActions({ state, selected, sheet, canAttack, setFocus, apply }: {
+export function BattleActions({ state, selected, sheet, canAttack, setFocus, apply, requestEnd }: {
   state: BattleState;
   selected?: BattleUnit;
   sheet: boolean;
+  requestEnd?: () => void;
   canAttack: boolean;
   setFocus: (next: UnitFocus) => void;
   apply: (next: BattleState) => void;
@@ -65,7 +66,7 @@ export function BattleActions({ state, selected, sheet, canAttack, setFocus, app
       <button disabled={!undoableUnit(state)} onClick={() => apply(undoMove(state))}>
         <Icon name="undo" />Undo
       </button>
-      <button disabled={state.phase !== "ally"} onClick={() => apply(endPhase(state))}>
+      <button disabled={state.phase !== "ally"} onClick={requestEnd}>
         <Icon name="flag" />End turn
       </button>
     </div>

@@ -3,6 +3,7 @@ import os
 from shutil import which
 
 from playwright.sync_api import expect, sync_playwright
+from turn_helpers import confirm_end
 
 
 def check(page):
@@ -35,6 +36,7 @@ def check(page):
         page.locator("canvas").wait_for()
         if page.locator("strong.ally").count():
             tap("End turn")
+            confirm_end(page)
         expect(page.locator("strong.enemy")).to_be_visible()
         capture(name + "-enemy")
 

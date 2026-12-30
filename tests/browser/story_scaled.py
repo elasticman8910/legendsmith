@@ -4,6 +4,7 @@ import os
 import re
 from shutil import which
 from playwright.sync_api import expect, sync_playwright
+from turn_helpers import confirm_end
 
 BASE = os.getenv("BATTLE_URL", "http://localhost:3000")
 
@@ -43,6 +44,7 @@ def check(page):
             if button("Continue story").is_visible():
                 return
             end.tap()
+            confirm_end(page)
             page.wait_for_timeout(300)
         raise AssertionError("Waiting should lose this encounter")
 
