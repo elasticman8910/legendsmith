@@ -1,3 +1,4 @@
+import { memberProgress } from "./progress";
 import { modeSchema } from "../translate/mode";
 import { setupSchema } from "../translate/storyField";
 import { ids, partySchema } from "./party";
@@ -38,7 +39,7 @@ const setupSave = partySave.extend({
   })).refine(rows => new Set(rows.map(row => row.character)).size === rows.length, "Duplicate character setup."),
 });
 
-const currentSave = setupSave.extend({
+const modeSave = setupSave.extend({
   schema_version: z.literal("1.8"), mode: modeSchema,
   battles: z.array(battleRecord.extend({
     turns: z.int().positive().nullable(), lineup: ids.max(8), down: ids, dead: ids,
@@ -46,10 +47,15 @@ const currentSave = setupSave.extend({
     .refine(r => !r.down.some(id => r.dead.includes(id)))),
 });
 
+const currentSave = modeSave.extend({
+  schema_version: z.literal("1.9"),
+  progress: z.array(memberProgress).refine(rows => new Set(rows.map(r => r.character)).size === rows.length),
+}).refine(save => save.party.every(m => save.progress.some(r => r.character === m.character)));
+
 export const saveSchema = z.discriminatedUnion("schema_version", [
   z.strictObject({ ...progress, schema_version: z.literal("1.0") }),
   z.strictObject({ ...progress, schema_version: z.literal("1.1"), battles: z.array(battleRecord) }),
-  previousSave, pinnedSave, castSave, bagSave, partySave, setupSave, currentSave,
+  previousSave, pinnedSave, castSave, bagSave, partySave, setupSave, modeSave, currentSave,
 ]);
 
 export type SavedStory = z.infer<typeof currentSave>;

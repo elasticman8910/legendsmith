@@ -1,3 +1,4 @@
+import { atEntry, rewards } from "./progress";
 import { changeParty, defaultLineup, mandatory, survivors, unitId, validLineup } from "./party";
 import { enterScene, startingMemory, writeRecap } from "./notes";
 import type { BattleSummary } from "../translate/battleSummary";
@@ -6,13 +7,13 @@ import type { BattleInstruction, SavedStory, Story, StoryLine } from "./schema";
 
 import { pinDisplayed, pinsFit } from "./pins";
 
-export function enterStoryScene(story: Story, save: SavedStory) {
-  return pinDisplayed(story, enterScene(story, save), true);
+export function enterStoryScene(story: Story, save: SavedStory, previousChapter?: string) {
+  return atEntry(story, save, pinDisplayed(story, enterScene(story, save), true), previousChapter);
 }
 
 export function startStory(story: Story, now: string, mode: SavedStory["mode"] = "standard"): SavedStory {
   return enterStoryScene(story, {
-    ...startingMemory(story), schema_version: "1.8", mode, setups: [], party: story.party ?? [], bag: story.bag ?? [],
+    ...startingMemory(story), schema_version: "1.9", progress: [], mode, setups: [], party: story.party ?? [], bag: story.bag ?? [],
     pins: [], attempted_pins: [], battles: [], story_id: story.id, scene_id: story.start,
     line_index: 0, choices: [], finished: false, updated_at: now,
   });
@@ -61,7 +62,7 @@ export function advance(story: Story, save: SavedStory, now: string): SavedStory
   if (save.line_index >= lines.length) return save;
   const index = save.line_index + 1;
   if (index === lines.length && next.type === "goto") {
-    return enterStoryScene(story, { ...save, scene_id: next.scene, line_index: 0, updated_at: now });
+    return enterStoryScene(story, { ...save, scene_id: next.scene, line_index: 0, updated_at: now }, currentScene(story, save).chapter);
   }
   const advanced = {
     ...save, line_index: index, updated_at: now,
@@ -77,7 +78,7 @@ export function choose(story: Story, save: SavedStory, id: string, now: string):
   return enterStoryScene(story, {
     ...save, scene_id: choice.goto, line_index: 0, updated_at: now,
     choices: [...save.choices, { scene_id: save.scene_id, choice_id: id }],
-  });
+  }, currentScene(story, save).chapter);
 }
 
 export function endingRecap(story: Story, save: SavedStory) {
@@ -122,19 +123,19 @@ export function casualties(save: SavedStory, battle: BattleInstruction, lineup: 
   return result;
 }
 
-export function continueStory(
+export function continueBattle(
   story: Story, save: SavedStory, summary: Pick<BattleSummary, "outcome" | "turns" | "unit_fates"> & { items_used?: SavedStory["bag"]; items_left?: SavedStory["bag"] }, now: string,
   chosen?: string[],
-): SavedStory {
+) {
   const battle = pendingBattle(story, save);
-  if (!battle) return save;
+  if (!battle) return { save, paid: [] };
   const { outcome, turns, unit_fates } = summary;
   const lineup = chosen ?? defaultLineup(save.party, battle);
-  if (story.party && !validLineup(save.party, battle, lineup)) return save;
-  if (save.mode !== "easy" && outcome === "defeat" && save.party.some(m => m.protagonist && lineup.includes(m.character))) return save;
+  if (story.party && !validLineup(save.party, battle, lineup)) return { save, paid: [] };
+  if (save.mode !== "easy" && outcome === "defeat" && save.party.some(m => m.protagonist && lineup.includes(m.character))) return { save, paid: [] };
   const { down, dead } = casualties(save, battle, lineup, unit_fates);
   const party = survivors(save.party, dead);
-  if (story.party && !party.some(m => m.protagonist)) return save;
+  if (story.party && !party.some(m => m.protagonist)) return { save, paid: [] };
   const title = battle.encounter?.title ?? battles.find(entry => entry.id === battle.battle)!.title;
   const chapter = battle.chapter;
   const notes = save.notes.map(note => {
@@ -150,14 +151,24 @@ export function continueStory(
   }).filter(stack => stack.count > 0);
   const removed = save.party.filter(m => !party.includes(m)).map(m => m.character);
   const setups = save.setups.filter(row => !removed.includes(row.character));
-  return enterStoryScene(story, {
-    ...save, party, notes, bag, setups, scene_id: destination(battle[outcome], { down, dead }), line_index: 0, updated_at: now,
-    battles: [...save.battles, { scene_id: save.scene_id, outcome, turns, down, dead, lineup }],
-  });
+  const record = { scene_id: save.scene_id, outcome, turns, down, dead, lineup };
+  const paid = rewards(save, battle, record);
+  const progress = save.progress.filter(p => !removed.includes(p.character))
+    .map(row => paid.find(r => r.before === row)?.after ?? row);
+  const next = enterStoryScene(story, {
+    ...save, progress, party, notes, bag, setups, scene_id: destination(battle[outcome], { down, dead }), line_index: 0, updated_at: now,
+    battles: [...save.battles, record],
+  }, currentScene(story, save).chapter);
+  return { save: next, paid };
+}
+
+export function continueStory(...args: Parameters<typeof continueBattle>) {
+  return continueBattle(...args).save;
 }
 
 // The scene determines which history to consume. Only jumps can loop without consuming a record.
 export function fitsStory(story: Story, save: SavedStory, verified?: Map<string, string[]>) {
+  if ((!story.party && save.progress.length) || save.progress.some(row => !story.characters.some(c => c.id === row.character))) return false;
   if (save.setups.some(row => !story.characters.some(c => c.id === row.character))) return false;
   if (save.story_id !== story.id || !pinsFit(story, save)) return false;
   if (save.remembered.some(id => !story.scenes.some(s => s.id === id))) return false;
