@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { loadMessage, pasteStory, resumePaste } from "../../src/story/playtest";
 import { jumpToScene, saveText } from "../../src/story/playtestJump";
 import type { SavedStory } from "../../src/story/schema";
-import { startStory } from "../../src/story/reader";
+import { currentScene, startStory } from "../../src/story/reader";
 import {
   checkStorySave, clearStory, loadStory, removePlaytestBattle, removePlaytestStory, saveStory, writePlaytestStory,
 } from "../../src/story/storage";
@@ -65,7 +65,8 @@ export default function TestTools({ state, update }: { state: State; update: (st
       }
       const save = checked ? await loadStory(checked.story) : null;
       const resume = save && checked
-        ? resumePaste(next.story, checked.openEnds, next.openEnds, save, new Date().toISOString()) : null;
+        ? resumePaste(next.story, checked.openEnds, next.openEnds, save, new Date().toISOString(),
+          currentScene(checked.story, save).chapter) : null;
       const json = JSON.stringify(story, null, 2);
       if (!writePlaytestStory(json)) {
         setErrors(["Cannot save the story in this browser."]);

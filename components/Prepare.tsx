@@ -1,5 +1,6 @@
 "use client";
 
+import { xpNeeded } from "../src/story/progress";
 import Loadouts from "./camp/Loadouts";
 import { UnitDetails, EnemySkillCaption } from "./UnitDetails";
 import { BeastChoice, type BeastEditor } from "./BeastChoice";
@@ -47,7 +48,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
   const weapon = base && promotionWeapon(member.unit, promoted, choice.weapon);
   const gains = earned(promoted, level ?? 1, promoted && tree?.steps[promoted.key]);
   const equipment = loadout(role.equipment, promoted, weapon?.id);
-  const grown = statsAtLevel({ ...role, stats: { ...role.stats, move: classMove(member.unit, promoted) }, equipment }, level ?? 1, mods, editor?.focus, weapon, gains.stats, promoted?.needs.stats.map(n => n.stat)).stats;
+  const grown = statsAtLevel({ ...role, stats: { ...role.stats, move: classMove(member.unit, promoted) }, equipment }, level ?? 1, mods, member.sheet?.training ?? editor?.focus, weapon, gains.stats, promoted?.needs.stats.map(n => n.stat)).stats;
   const mounted = promoted?.mount || (promoted?.hybrid === "beastmaster" && beast?.selected === "horse");
   const { move, range, ...stats } = grown;
   const skills = [...role.skills, ...(promoted?.skills ?? []).map(s => s.id), ...gains.skills.map(s => s.id)];
@@ -57,7 +58,8 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
       <h1 className={choice?.enemy ? "sheet-level enemy-title" : level ? "sheet-level" : undefined}>
         {name}{level && <small> Level {level}</small>}
       </h1>
-      {member.character && <div className="turn">{promoted?.name ?? role.name}</div>}
+      {member.character && <div className="turn">{promoted?.name ?? role.name}
+        {backLabel === "Camp" && member.sheet && level && level < 40 && ` · ${member.sheet.xp} / ${xpNeeded(level)} XP`}</div>}
     </header>
     <section>
       <h2>Stats</h2>
@@ -102,14 +104,14 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
 
 type Props = {
   story: Story; save: SavedStory; screen: ScreenBattle; battle: BattleInstruction;
-  start: (ids: string[], setups:SavedStory["setups"]) => void;
+  start: (ids: string[], setups:SavedStory["setups"], progress: SavedStory["progress"]) => void;
 };
 
 export default function Prepare({ story, save, screen, battle, start }: Props) {
-  const { chosen, rows, toggle, supplies, preferences } = useStoryParty(story,save,battle,screen.initialState!.fixedLevel!);
+  const { chosen, rows, toggle, supplies, progress, preferences } = useStoryParty(story,save,battle,screen.initialState!.fixedLevel!);
   return <PrepareView screen={screen} storyHref={`/story/${story.id}`} rows={rows} bag={save.bag}
     guests={guestIds(battle)} chosen={chosen} max={battle.lineup?.max ?? 4} supplies={supplies}
-    toggle={toggle} start={() => start(chosen,preferences())} />;
+    toggle={toggle} start={() => start(chosen, preferences(), progress)} />;
 }
 
 type ViewProps = {
@@ -173,7 +175,7 @@ export function PrepareView({ screen, storyHref, rows, supplies, guests, chosen,
     setPicker(next);
   }
   const list = (
-    <section className={enemy ? "enemy-picker" : undefined}>
+    <section className={enemy ? "enemy-picker" : storyHref ? "story-party" : undefined}>
       <h2>{enemy ? "Who you face" : "Who comes"} <small aria-live="polite">{chosen.length} chosen · up to {max}</small></h2>
       {rows.map(member => {
         const { id, locked } = member;
@@ -191,6 +193,7 @@ export function PrepareView({ screen, storyHref, rows, supplies, guests, chosen,
             <span className="member-name">
               <b>{name}{!enemy && promoted && <i className="promotion-tag">Promoted</i>}</b>
               <small>{secondary}</small>
+              {member.sheet?.eligible && <strong className="promotable">Can promote</strong>}
             </span>
           </button>
           <button role="checkbox" aria-label={name} aria-checked={checked}

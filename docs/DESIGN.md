@@ -24,7 +24,35 @@ The player chooses Easy or Standard once before beginning a story. Standard is s
 
 A story starts with an ordered party of up to twelve characters. Recruit and leave instructions run once on scene entry. The protagonist cannot leave. Before a story battle, choose a lineup on Prepare and set each member’s training, class, equipment and items. The story chooses the size limit and can override the battle level. The protagonist and any required members still present must come. Guests join outside the limit. The lineup and guests determine placement and the team’s average Speed.
 
-An ambush hides the enemies and opening order through Prepare and formation. Trying again keeps the lineup. Returning to Battle ahead allows another choice. Continue story records the participants and removes permanent deaths. Members still down at the end stay in the party. Standalone battles open directly in formation unless their index entry offers a party.
+An ambush hides the enemies and opening order through Prepare and formation. Trying again keeps the lineup. Returning to Battle ahead allows another choice. Continue records the participants and removes permanent deaths. Members still down at the end stay in the party. Standalone battles open directly in formation unless their index entry offers a party.
+
+### Party growth
+
+Before the first battle record, use the nearest fight in breadth-first order
+from the current scene, including that scene. Use its specified level or
+the battle index level. With no reachable fight use 1. Recheck on scene
+entry and story paste. Everyone starts at that level with zero XP and
+the former default training. Focus edits retrain from level 1 until then.
+
+Continue pays each surviving lineup member once, including members still
+down. Reserves and guests earn nothing. The fight, its outcome, the XP and
+the next scene save together. Retries and leaving before Continue pay nothing.
+[Results](ui/RESULTS_SCREEN.md) shows the awards without changing them.
+
+Use `data/progression.json`. Easy encounters pay 60, even and indexed fights
+100, hard and mini-boss 130, horde 150 and boss 200. For each level above
+the member add 25% of base. Each level below subtracts 20%, down to 10%
+of base. Halve a carried defeat. Round once to the nearest whole XP and
+carry the balance through all affordable steps. Level 40 holds zero XP.
+The 39 steps cost 11,550 XP in total.
+
+After a battle, new recruits share the pre-entry party average rounded down.
+Returning members keep progress and rise to that average if lower. On a change
+of chapter text, raise anyone more than five levels below expected to five
+below. These raises clear XP and keep training. The expected level belongs
+to an imaginary member who started at the first recorded fight's level and
+earned every recorded award. Before any record use the current start level.
+Compute it on demand, independently of the saved balances.
 
 ## Battle engine
 Built and playable. All rules are pure code in src/engine/core/.
@@ -93,7 +121,7 @@ This standalone battle opens Prepare. Choose Easy or Standard on Prepare. The pa
 
 Levels are whole numbers from 1 to 40. A class and its variant start with identical stats at level 1. Every later level adds a share of each stat’s original value. Unfocused stats gain 4/60 (6.7%), a single focus gains 6/60 (10%), and a pair of focused stats each gain 5/60 (8.3%). This applies to HP, Attack, Magic, Defense, Resistance and Speed. Keep the accumulated sixtieths for each stat.
 
-The battle helper can also field story members at individual levels. A training
+Story members fight at individual levels. A training
 history records the starting focus at level 1 and each later change. A segment's
 `from` is the level when the player set that focus. Switching at 6 keeps the
 first five gains and changes the gain from 6 to 7. Add the growth before
@@ -103,10 +131,10 @@ per-level points field.
 For members with a history, only the player's chosen promotion can apply, and
 only when the member's own level and grown stats qualify. Promotion leaves the
 history intact. Tree grants and companions follow the member's level. The fight
-keeps its own level. Current stories supply no progress and still use the
-existing defaults. Earning levels and recording progress in saves come later.
+keeps its own level. Choose promotions in Camp or Prepare. Reaching the
+requirements alone leaves the member in the starting class.
 
-On Prepare, tap a member’s name to choose one or two stats. Recalculate all levels with the same focus. Reset restores the default. Fighter focuses Attack, Guard Defense, Scout Speed, Mage Magic, Acolyte Resistance and Monk HP. Variants focus the stat in their name. Enemies always use their class default.
+On practice Prepare, tap a member’s name to choose one or two stats. Recalculate all levels with the same focus. Reset restores the default. Fighter focuses Attack, Guard Defense, Scout Speed, Mage Magic, Acolyte Resistance and Monk HP. Variants focus the stat in their name. Enemies always use their class default.
 
 Round once to the nearest integer, halves up, before applying battle modifiers. Move and Range do not grow. Everyone starts at full HP. Story battles and standalone battles without a party remain at level 1.
 
@@ -222,4 +250,4 @@ Out for v1: multiplayer, AI-generated images in the base tier, AI-generated vide
 
 ### Story-written fights
 
-A 1.9 story may supply a cast and goal alongside its party instructions. The encounter builder fits that cast to the lineup maximum and compiles it to the same scaled battle configuration used by indexed fights. Personal names and face numbers are deterministic display data independent of combat randomness. Dialogue waits for action playback and pauses input before the next action. Only the finished summary feeds character fates back to the story. Save version 1.8 and practice battle rules stay unchanged.
+A 1.9 story may supply a cast and goal alongside its party instructions. The encounter builder fits that cast to the lineup maximum and compiles it to the same scaled battle configuration used by indexed fights. Personal names and face numbers are deterministic display data independent of combat randomness. Dialogue waits for action playback and pauses input before the next action. Only the finished summary feeds character fates back to the story. Story saves use version 1.9. Practice battle rules stay unchanged.

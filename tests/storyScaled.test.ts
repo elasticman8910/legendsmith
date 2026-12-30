@@ -150,8 +150,9 @@ test("a 1.6 save migrates and character setups survive leaving but not death or 
   const draft = source(next);
   const story = storySchema.parse({...draft, scenes: [draft.scenes[0], {...draft.scenes[1], remember: [{type: "leave", character: "bo"}]}]});
   const card = advance(story, startStory(story, now), now);
-  const {setups, mode, ...old} = card;
-  expect(checkStorySave(story, {...old, schema_version: "1.6"})).toEqual({...card, mode: "easy"});
+  const {setups, mode, progress, ...old} = card;
+  expect(checkStorySave(story, {...old, schema_version: "1.6"})).toEqual({ ...card, mode: "easy",
+    setups: ["ana", "bo"].map(character => ({ character, setup: { promotion: "unit_fighter" }, loadouts: [] })) });
   const row = {character: "bo", setup: {weapon: "daggers"}, loadouts: [{name: "Reserve", setup: {weapon: "bow"}}]};
   const save = {...card, setups: [row], bag: stash};
   expect(checkStorySave(story, save)).toEqual(save);

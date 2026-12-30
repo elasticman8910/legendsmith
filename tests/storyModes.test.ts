@@ -64,7 +64,7 @@ test.each(["slay-the-brute","the-rearguard","the-burning-ford","the-ember-circle
   "Easy migration retains a death from %s", id => {
     const draft = structuredClone(story);
     pendingBattle(draft, card)!.battle = id;
-    const { mode, ...old } = continueStory(draft, card, { outcome:"victory",turns:4,unit_fates:{char_mira:"dead"} }, now);
+    const { mode, progress, ...old } = continueStory(draft, card, { outcome:"victory",turns:4,unit_fates:{char_mira:"dead"} }, now);
     const saved = checkStorySave(draft, { ...old, schema_version:"1.7",
       battles:[{scene_id:"hold",outcome:"victory",turns:4,lineup,fallen:["char_mira"]}] })!;
     expect(saved.mode).toBe("easy");
@@ -110,7 +110,7 @@ test.each([0,1,2,3,4,5,6,7])("1.%i progress resumes in Easy at the same line", m
     { notes, recaps, remembered, deleted }, { pins, attempted_pins }, {}, { bag }, { party }, { setups },
   ];
   const old = Object.assign({ schema_version: "1." + minor }, ...fields.slice(0, minor + 1));
-  expect(checkStorySave(story, old)).toMatchObject({ schema_version: "1.8", mode: "easy", scene_id, line_index });
+  expect(checkStorySave(story, old)).toMatchObject({ schema_version: "1.9", mode: "easy", scene_id, line_index });
 });
 
 test("a Standard wipe offers Game over only in story play", () => {

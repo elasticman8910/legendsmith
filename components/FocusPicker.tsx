@@ -15,17 +15,19 @@ export function toggleFocus(focus: Focus, stat: Stat): Focus {
 }
 
 export type FocusEditor = {
+  trained?: boolean;
   focus: Focus;
   change: (focus: Focus) => void;
 };
 
 const order: Stat[] = ["attack", "defense", "magic", "resistance", "speed", "hp"];
 
-export function FocusPicker({ preset, focus, change }: FocusEditor & { preset: Focus }) {
+export function FocusPicker({ preset, focus, change, trained }: FocusEditor & { preset: Focus }) {
   return <section className="focus-picker" aria-label="Focus">
     <div>
       <div>
         <h2>Focus</h2>
+        {trained && <p>A new focus counts from the next level. Stats already gained stay.</p>}
         <p>Pick one stat or two. Two stats share the bonus.</p>
       </div>
       <button onClick={() => change(preset)}>Reset</button>

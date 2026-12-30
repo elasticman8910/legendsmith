@@ -2,7 +2,7 @@ import { fitCast } from "../translate/encounter";
 import type { BattleSummary } from "../translate/battleSummary";
 import type { BattleInstruction, SavedStory, Story } from "./schema";
 import { defaultLineup, unitId } from "./party";
-import { casualties, continueStory, pendingBattle } from "./reader";
+import { casualties, continueBattle, pendingBattle } from "./reader";
 
 type Outcome = BattleSummary["outcome"];
 type Field = {
@@ -49,15 +49,19 @@ export function canSkip(save: SavedStory, outcome: Outcome, dead: string[], batt
   return outcome === "victory" && !save.party.some(m => m.protagonist && dead.includes(m.character));
 }
 
-export function skipBattle(story: Story, save: SavedStory, outcome: Outcome, turns: number,
+export function skipBattle(...args: Parameters<typeof skipWithRewards>) {
+  return skipWithRewards(...args).save;
+}
+
+export function skipWithRewards(story: Story, save: SavedStory, outcome: Outcome, turns: number,
   down: string[], now: string, dead: string[] = []) {
   const battle = pendingBattle(story, save);
-  if (!battle || !canSkip(save, outcome, dead, battle, down)) return save;
+  if (!battle || !canSkip(save, outcome, dead, battle, down)) return { save, paid: [] };
   const fighters = [...skipLineup(story, save, battle),
     ...otherFighters(battle).map(({ character }) => ({ id: character, character }))];
   const unit_fates = Object.fromEntries(fighters.map(({ id, character }) =>
     [id, dead.includes(character) ? "dead" : down.includes(character) ? "down" : "standing"] as const));
-  return continueStory(story, save, { outcome, turns: limitTurns(turns), unit_fates }, now);
+  return continueBattle(story, save, { outcome, turns: limitTurns(turns), unit_fates }, now);
 }
 
 export function skippedResult(save: SavedStory, battle: BattleInstruction, title: string) {

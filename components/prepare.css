@@ -37,6 +37,7 @@
 .party-row button:first-child { flex: 1; min-width: 0; gap: 9px; }
 .party-row .mini { flex-basis: 34px; height: 36px; }
 .party-row .member-name { min-width: 0; }
+.story-party .member-name { padding-block: 6px; }
 .party-row .member-name b, .sheet-skill b {
   display: block; font: 650 14px/1.15 var(--sans); color: #f6efdc; margin-bottom: 2px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -196,3 +197,5 @@
 }
 .loadouts [role=status] svg { flex: none; color: var(--gold); }
 .loadouts .actions { margin-top: 8px; }
+.promotable { display: inline-block; color: #a6ebba; font: 600 12px var(--sans); }
+.camp-member .promotable { float: right; padding: 4px 7px; border: 1px solid; border-radius: 12px; }

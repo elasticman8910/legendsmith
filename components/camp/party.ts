@@ -10,17 +10,17 @@ export function campGroups(save: SavedStory) {
   return [
     { title: "Last line-up", ids: last.lineup.filter(id => ids.includes(id)) },
     { title: "Also in camp", ids: ids.filter(id => !last.lineup.includes(id)) },
-  ];
+  ].filter(group => group.ids.length);
 }
 
-export function campParty(story: Story, save: SavedStory, level: number, update: (next: SavedStory) => void) {
+export function campParty(story: Story, save: SavedStory, level: number | undefined, update: (next: SavedStory) => void) {
   const groups = campGroups(save);
   const members = groups.flatMap(group => group.ids).map(id => ({
     id, setup: save.setups.find(row => row.character === id)?.setup,
   }));
   const slots = handOut(save.bag, members);
-  const { rows } = storyRows(story, save, level, save.setups, slots, (setups, deal) => {
-    update({ ...save, setups: deal ? saveSlots(setups, deal) : setups });
+  const { rows } = storyRows(story, save, level, save.setups, slots, (setups, deal, progress = save.progress) => {
+    update({ ...save, progress, setups: deal ? saveSlots(setups, deal) : setups });
   });
   return { groups, rows, slots };
 }

@@ -9,8 +9,9 @@ export function memberName(story: Story, m: Member) {
   return m.protagonist ? "You" : story.characters.find(c => c.id === m.character)!.name;
 }
 
-export function fieldMember(m: Member, setups: SavedStory["setups"] = []): FieldMember {
-  return { id: unitId(m), unit: m.unit, weapon: m.weapon, setup: setups.find(s => s.character === m.character)?.setup };
+export function fieldMember(m: Member, setups: SavedStory["setups"] = [], progress: SavedStory["progress"] = []): FieldMember {
+  const row = progress.find(p => p.character === m.character);
+  return { progress: row && { level: row.level, growth: row.growth }, id: unitId(m), unit: m.unit, weapon: m.weapon, setup: setups.find(s => s.character === m.character)?.setup };
 }
 
 export function nameAllies(state: BattleState, story: Story, party: Party) {
@@ -21,9 +22,9 @@ export function nameAllies(state: BattleState, story: Story, party: Party) {
 }
 
 export function fieldParty(story: Story, battle: BattleInstruction, base: BattleState, party: Party, ids: string[],
-  setups: SavedStory["setups"] = [], stash: SavedStory["bag"] = [], mode?: SavedStory["mode"]) {
+  setups: SavedStory["setups"] = [], stash: SavedStory["bag"] = [], mode?: SavedStory["mode"], progress: SavedStory["progress"] = []) {
   if (!validLineup(party, battle, ids)) throw Error("Invalid lineup.");
-  const members = ids.map(id => fieldMember(party.find(m => m.character === id)!, setups));
+  const members = ids.map(id => fieldMember(party.find(m => m.character === id)!, setups, progress));
   return nameAllies(fieldMembers(base, { mode, members, guests: guestIds(battle), stash }), story, party);
 }
 

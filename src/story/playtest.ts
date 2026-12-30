@@ -1,3 +1,4 @@
+import { atEntry, expectedLevel } from "./progress";
 import { readPlaytestBattle } from "./storage";
 import { TEST_TOOLS } from "./testTools";
 import { z } from "zod";
@@ -91,13 +92,14 @@ export function withOpenEnds(raw: unknown) {
   return { story: { ...input, scenes }, openEnds };
 }
 
-export function resumePaste(story: Story, previousEnds: string[], openEnds: string[], save: SavedStory, now: string) {
+export function resumePaste(story: Story, previousEnds: string[], openEnds: string[], save: SavedStory, now: string,
+  previousChapter?: string) {
   const filled = previousEnds.includes(save.scene_id) && !openEnds.includes(save.scene_id)
     && story.scenes.some(scene => scene.id === save.scene_id);
-  const next = filled ? enterStoryScene(story, { ...save, line_index: 0, updated_at: now }) : save;
+  const next = filled ? enterStoryScene(story, { ...save, line_index: 0, updated_at: now }, previousChapter) : save;
   const pastEnd = openEnds.includes(next.scene_id) && (next.finished || next.line_index !== 0);
   if (pastEnd || !fitsStory(story, next)) return { save: startStory(story, now, save.mode), restarted: true };
-  return { save: next, restarted: false };
+  return { save: !filled && !next.battles.length ? atEntry(story, next, next) : next, restarted: false };
 }
 
 export function cleanAction(text: string) {
@@ -168,10 +170,12 @@ export function turnText(story: Story, save: SavedStory, openEnds: string[]) {
   }
   const turn = {
     mode: save.mode,
+    expected_level: expectedLevel(story, save),
     waiting_for: save.scene_id,
     arrived_by: arrival(story, save),
     chapter: currentScene(story, save).chapter,
     party: save.party.map(({ character, unit, protagonist }) => ({
+      level: save.progress.find(p => p.character === character)!.level,
       character, name: protagonist ? "You" : names.get(character), unit, protagonist: !!protagonist,
     })),
     bag: save.bag,

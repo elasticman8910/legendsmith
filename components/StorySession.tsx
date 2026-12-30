@@ -10,12 +10,16 @@ import { goals } from "./battleGoals";
 import { applyMode } from "../src/translate/mode";
 import type { ScreenBattle } from "./screenBattle";
 
+import type { rewards } from "../src/story/progress";
+type Results = { title: string; outcome: "victory" | "defeat"; paid: ReturnType<typeof rewards> };
+
 type Session = {
   story: Story;
   progress: SavedStory;
   update: (next: SavedStory) => void;
   battle?: ScreenBattle;
-  campLevel: number;
+  results?: Results;
+  finish: (next: SavedStory, paid: Results["paid"]) => void;
   started: boolean;
   setStarted: (started: boolean) => void;
 };
@@ -38,6 +42,7 @@ export function StorySession({ story, battles, children }: {
   const path = usePathname();
   const router = useRouter();
   const [progress, setProgress] = useState<SavedStory | null>(null);
+  const [results, setResults] = useState<Results>();
   const [choosing, setChoosing] = useState(false);
   const [started, setStarted] = useState(false);
   useEffect(() => {
@@ -58,7 +63,8 @@ export function StorySession({ story, battles, children }: {
   useEffect(() => {
     const reader = "/story/" + story.id;
     if (path === reader) setStarted(false);
-    if (choosing && path === reader + "/camp") router.replace(reader);
+    if (path !== reader + "/results") setResults(undefined);
+    if (choosing && (path === reader + "/camp" || path === reader + "/results")) router.replace(reader);
   }, [path, story.id, choosing, router]);
 
   function update(next: SavedStory) {
@@ -86,12 +92,20 @@ export function StorySession({ story, battles, children }: {
     initialState.objectives = { ...objectives, lose: objectives.lose.filter(g => g.type !== "unit_dies" || g.target_id !== "hero") };
     battle = { ...battle, initialState, goalText: battle.goalText && { ...battle.goalText, lose: goals(initialState, "lose") } };
   }
-  const previous = progress.battles.at(-1)?.scene_id;
-  const campLevel = battle?.initialState?.fixedLevel
-    ?? battles.find(b => b.id === previous)?.initialState?.fixedLevel
-    ?? battles[0]?.initialState?.fixedLevel ?? 1;
+  function finish(next: SavedStory, paid: Results["paid"]) {
+    const record = next.battles.at(-1);
+    if (!battle || !record || next === progress) return;
+    update(next);
+    setStarted(false);
+    const reader = "/story/" + story.id;
+    if (paid.length) {
+      setResults({ title: battle.title, outcome: record.outcome, paid });
+      if (started) router.replace(reader + "/results");
+      else router.push(reader + "/results");
+    } else if (started) router.replace(reader);
+  }
   return (
-    <Context.Provider value={{ story, progress, update, battle, campLevel, started, setStarted }}>
+    <Context.Provider value={{ story, progress, update, battle, results, finish, started, setStarted }}>
       {children}
     </Context.Provider>
   );
