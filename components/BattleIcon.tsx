@@ -1,3 +1,4 @@
+import { beastArt } from "../src/engine/scene/beastArt";
 import { classLabel } from "../src/engine/scene/token";
 import type { BattleUnit } from "../src/engine/core/battleState";
 
@@ -28,11 +29,16 @@ export function Icon({ name }: { name: keyof typeof paths }) {
   );
 }
 
-export function Badge({ unit }: { unit: Pick<BattleUnit, "name" | "faction" | "rosterRef" | "promotedLetters" | "creature" | "companion"> }) {
-  if (unit.companion && unit.companion.kind !== "horse") return <span aria-hidden="true" className="mini creature beast">
-    <svg viewBox="0 0 100 100" width="24" height="24">
-      {unit.companion.kind === "hawk" ? <path fill="#ccfff5" d="M0 16L39 32L50 20L61 32L100 16L84 44H74L82 50L60 59L66 81H34L40 59L18 50L26 44H16Z"/> : <>
-      <path fill="#ccfff5" d={unit.companion.kind === "wolf" ? "M8 8L38 27H62L92 8L85 60L50 92L15 60Z"
+
+export function Badge({ unit }: { unit: Pick<BattleUnit, "name" | "faction" | "rosterRef" | "promotedLetters" | "creature" | "companion" | "wild"> }) {
+  const beast = unit.wild?.kind ?? unit.companion?.kind;
+  if (beast && beast !== "horse") return <span aria-hidden="true" className={unit.wild ? "mini creature enemy" : "mini creature beast"}
+    style={unit.wild ? { clipPath: "circle()" } : undefined}>
+    <svg viewBox="0 0 100 100" width="24" height="24" style={{ position: "relative" }}>
+      {beast === "boar" || beast === "spider" ? <>
+        <path fill={unit.wild ? "#fff2df" : "#ccfff5"} d={beastArt[beast].shape} />
+        <path fill="#052c36" fillRule="evenodd" d={beastArt[beast].detail} /></> : beast === "hawk" ? <path fill="#ccfff5" d="M0 16L39 32L50 20L61 32L100 16L84 44H74L82 50L60 59L66 81H34L40 59L18 50L26 44H16Z"/> : <>
+      <path fill="#ccfff5" d={beast === "wolf" ? "M8 8L38 27H62L92 8L85 60L50 92L15 60Z"
         : "M20 40A17 17 0 1 1 36 24H64A17 17 0 1 1 80 40A35 33 0 1 1 20 40Z"} />
       <path fill="#052c36" d="M25 40L42 46V53H30Z M75 40L58 46V53H70Z M40 62H60L50 74Z" /></>}
     </svg>

@@ -8,6 +8,8 @@ export function AidPanel({ preview }: { preview: NonNullable<ReturnType<typeof p
   return <div className={`attack-preview single-preview skill-preview ${preview.friendly ? "warning" : "help"}`} aria-live="polite">
     <b>{skill.name}{user !== hit && " · " + hit.name}</b>
     {skill.effect.type === "lifelink" && <div>You take half their damage. They heal for half the damage you take.</div>}
+    {support.web && <div>{support.web === "pinned" ? "Pinned through the next turn · no damage"
+      : support.web === "ward" ? "Spell Ward blocks Web" : "Ice rune blocks Web"}</div>}
     {support.hex && <>
       <div>Resistance {support.hex.before} → {support.hex.after}</div>
       {support.hex.blocked && <div>Spell Ward blocks Hexed</div>}
