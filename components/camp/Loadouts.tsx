@@ -11,6 +11,12 @@ export type LoadoutEditor = {
   equip: (slots: Kit["slots"], weapon?: string) => void;
 };
 
+export function wearLoadout(kit: Kit, setup: Places[number]["setup"], equip: LoadoutEditor["equip"]) {
+  const { slots, weapon, warning } = putOn(kit, setup);
+  equip(slots, warning ? undefined : weapon);
+  return warning;
+}
+
 export function itemName(id: string | null) {
   return id ? itemsById.get(id)!.name : "Empty";
 }
@@ -42,8 +48,7 @@ export default function Loadouts({ kit, places, store, equip }: LoadoutEditor) {
     setEditing(index);
   }
   function wear(entry: Places[number]) {
-    const { slots, weapon, warning } = putOn(kit, entry.setup);
-    equip(slots, weapon);
+    const warning = wearLoadout(kit, entry.setup, equip);
     setNotice({ entry, warning });
     setMenu(undefined);
     setEditing(undefined);

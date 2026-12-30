@@ -11,7 +11,7 @@ import { itemName } from "./Loadouts";
 import { campParty } from "./party";
 
 export default function Camp() {
-  const { story, progress, started, update, campLevel } = useStory();
+  const { story, progress, started, update } = useStory();
   const params = useSearchParams();
   const router = useRouter();
   const reader = "/story/" + story.id;
@@ -21,7 +21,7 @@ export default function Camp() {
   }, [blocked, reader, router]);
   if (blocked) return null;
 
-  const { groups, rows, slots } = campParty(story, progress, campLevel, update);
+  const { groups, rows, slots } = campParty(story, progress, undefined, update);
   const stash = params.get("tab") === "stash";
   const member = rows.find(row => row.id === params.get("unit"));
   function show(query = "") {
@@ -59,7 +59,8 @@ export default function Camp() {
         return <button className="camp-member" key={id} onClick={() => show("?unit=" + encodeURIComponent(id))}>
           <Badge unit={{ rosterRef: row.unit, name: row.name, faction: "ally",
             promotedLetters: row.sheet.choice.promotion?.letters }} />
-          <span><b>{row.name}</b><small>{row.className}</small>
+          <span>{row.sheet.eligible && <strong className="promotable">Can promote</strong>}
+            <b>{row.name}</b><small>{row.className} · Lv {row.sheet.level}</small>
             <span className="camp-gear">
               <span><Icon name="attack" />{row.held.name}</span>
               {slots[id].map((item, index) => <span key={index} className={item ? "" : "empty"}>

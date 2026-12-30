@@ -1,3 +1,4 @@
+import { train, canPromote } from "../src/story/progress";
 import { editSetup, saveSlots } from "../src/story/loadouts";
 import type { LoadoutEditor } from "./camp/Loadouts";
 import { useState } from "react";
@@ -16,12 +17,16 @@ import type { BeastEditor } from "./BeastChoice";
 
 export type StorySheet = {
   loadouts: LoadoutEditor;
+  training: ReturnType<typeof memberChoices>["training"];
+  eligible: boolean;
+  xp: number;
   level: number; editor: FocusEditor; choice: PromotionChoice; tree: TreeEditor; beast: BeastEditor; supplies: Supplies;
 };
 
 export function useStoryParty(story: Story, save: SavedStory, battle: BattleInstruction, level: number) {
   const { party, bag } = save;
   const [chosen, select] = useState(() => defaultLineup(party, battle));
+  const [progress, setProgress] = useState(save.progress);
   const [setups, edit] = useState(save.setups);
   const gear = (id: string) => setups.find(row => row.character === id)?.setup;
   const [slots, setSlots] = useState(() => handOut(bag, chosen.map(id => ({ id, setup: gear(id) }))));
@@ -34,15 +39,16 @@ export function useStoryParty(story: Story, save: SavedStory, battle: BattleInst
     select(next);
   }
 
-  const { rows, supplies } = storyRows(story, save, level, setups, slots, (next, deal) => {
+  const { rows, supplies } = storyRows(story, { ...save, progress }, level, setups, slots, (next, deal, trained) => {
+    if (trained) setProgress(trained);
     edit(next);
     if (deal) setSlots(deal);
   }, battle);
-  return { chosen, rows, toggle, supplies, preferences: () => saveSlots(setups, slots) };
+  return { chosen, progress, rows, toggle, supplies, preferences: () => saveSlots(setups, slots) };
 }
 
-export function storyRows(story: Story, save: SavedStory, level: number, setups: SavedStory["setups"],
-  slots: Loadout, edit: (rows: SavedStory["setups"], deal?: Loadout) => void, battle?: BattleInstruction) {
+export function storyRows(story: Story, save: SavedStory, level: number | undefined, setups: SavedStory["setups"],
+  slots: Loadout, edit: (rows: SavedStory["setups"], deal?: Loadout, trained?: SavedStory["progress"]) => void, battle?: BattleInstruction) {
   const { party, bag } = save;
   const names = Object.fromEntries(party.map(member => [member.character, memberName(story, member)]));
   const supplies: Supplies = {
@@ -51,7 +57,8 @@ export function storyRows(story: Story, save: SavedStory, level: number, setups:
   };
   const rows = party.map(member => {
     const id = member.character;
-    const { ref, focus, promotion, weapon, steps, beasts } = memberChoices(fieldMember(member, setups), level);
+    const choices = memberChoices(fieldMember(member, setups, save.progress), level ?? 1);
+    const { ref, training, focus, promotion, weapon, steps, beasts } = choices;
     const role = classes.get(ref)!;
     const held = promotionWeapon(ref, promotion, weapon);
     const mounted = !!promotion?.mount || beasts[ref] === "horse";
@@ -64,14 +71,15 @@ export function storyRows(story: Story, save: SavedStory, level: number, setups:
     }
     const className = promotion?.name ?? role.name;
     const sheet: StorySheet = {
-      level, supplies,
+      level: choices.level, training, eligible: canPromote(choices), supplies,
+      xp: save.progress.find(p => p.character === id)!.xp,
       loadouts: {
         kit: { id, role: className, weapon, weapons: classWeapons(ref, promotion), bag, slots, names },
         places: setups.find(row => row.character === id)?.loadouts ?? [],
         store: places => edit(editSetup(setups, id, {}, places)),
         equip: (deal, key) => edit(key ? editSetup(setups, id, { weapon: key }) : setups, deal),
       },
-      editor: { focus, change: stats => change({ focus: [...stats] }) },
+      editor: { focus, trained: !!save.battles.length, change: stats => edit(setups, undefined, train(save, id, stats)) },
       choice: {
         promotion, active: !!promotion, weapon, equip: key => change({ weapon: key }),
         toggle: key => {
@@ -83,7 +91,7 @@ export function storyRows(story: Story, save: SavedStory, level: number, setups:
       beast: { selected: beasts[ref], choose: beast => change({ beast }) },
     };
     return { ...member, id, unit: ref, name: names[id], className, held, locked, sheet,
-      detail: className + " · Move " + move + " · Range " + range + suffix };
+      detail: className + " · Lv " + choices.level + " · Move " + move + " · Range " + range + suffix };
   });
 
   return { rows, supplies };

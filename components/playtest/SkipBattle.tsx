@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { canSkip, otherFighters, limitTurns, skipBattle, skippedResult, skipLineup } from "../../src/story/playtestBattle";
+import { canSkip, otherFighters, limitTurns, skipWithRewards, skippedResult, skipLineup } from "../../src/story/playtestBattle";
 import { pendingBattle } from "../../src/story/reader";
 import { writePlaytestBattle } from "../../src/story/storage";
 import { revealStoryBattle } from "../../app/battle/reveal";
@@ -19,7 +19,7 @@ export default function SkipBattle() {
 
 function SkipSheet({ close }: { close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const { story, progress, battle, update } = useStory();
+  const { story, progress, battle, finish } = useStory();
   const [cast, setCast] = useState<Encounter["cast"]>();
   const [error, setError] = useState(false);
   const complete = revealedStory(story, progress.scene_id, cast);
@@ -62,11 +62,11 @@ function SkipSheet({ close }: { close: () => void }) {
 
   function proceed() {
     if (!allowed || !battle?.initialState) return;
-    const next = skipBattle(complete, progress, won ? "victory" : "defeat", turns, down, new Date().toISOString(), dead);
+    const { save: next, paid } = skipWithRewards(complete, progress, won ? "victory" : "defeat", turns, down, new Date().toISOString(), dead);
     if (next.battles.length === progress.battles.length) return;
     writePlaytestBattle(next, skippedResult(next, instruction, battle.title));
     close();
-    update(next);
+    finish(next, paid);
   }
 
   return (
