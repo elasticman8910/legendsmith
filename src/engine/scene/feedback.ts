@@ -1,5 +1,5 @@
 import type Phaser from "phaser";
-import { diamondOf, project, anchor, height, squareToScreen } from "./projection";
+import { diamondOf, project, anchor, height, width, squareToScreen } from "./projection";
 import { GRID } from "../core/placeUnits";
 import { attackSource, rearBonus, hitResult, pushPlan, skillImpact } from "../core/combat";
 import { onBoard, type BattleState, type BattleUnit } from "../core/battleState";
@@ -184,4 +184,25 @@ export function showFeedback(scene: Phaser.Scene, state: BattleState, pops: Pop[
     else display();
   }
   return texts;
+}
+
+// Stay at the departure square as the figure retreats. Leave room for
+// damage numbers above it, even when motion is off.
+export function showFlight(scene: Phaser.Scene, unit: BattleUnit) {
+  const text = scene.add.text(0, 0, "Fled", {
+    fontFamily: "Arial, sans-serif", fontStyle: "bold", fontSize: "48px",
+    color: "#ffe29a", stroke: "#090b10", strokeThickness: 8,
+  }).setOrigin(.5);
+  const position = () => {
+    const view = diamondOf(scene);
+    const { x, y } = project(unit, view);
+    const half = text.width / 2;
+    text.setPosition(Math.max(half, Math.min(width - half, x)),
+      Math.max(32, Math.min(height - 32, y - (view ? view.span * .18 : 0))));
+  };
+  position();
+  scene.events.on("postupdate", position);
+  text.once("destroy", () => scene.events.off("postupdate", position));
+  scene.time.delayedCall(1000, () => text.destroy());
+  return text;
 }

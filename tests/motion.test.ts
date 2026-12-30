@@ -43,6 +43,7 @@ function record(before: BattleState, after: BattleState, route: Tile[] | null = 
     },
     hurt: (_, hp) => order("hurt " + hp),
     fall: () => order("fall"),
+    flee: unit => order("flee " + unit.id),
     settle: () => order("settle"),
     flash: () => order("flash"),
     numbers: () => calls.push("number"),
@@ -225,4 +226,13 @@ test("enemy cast flashes before simultaneous impacts", async () => {
   expect(calls).toEqual(["flash", "number", "hurt 50", "hurt 50"]);
   await vi.runAllTimersAsync();
   expect(calls.at(-1)).toBe("settle");
+});
+
+test("a fleeing target retreats after the hit instead of falling", async () => {
+  const before = fight("fighter", 1, 20);
+  before.exit_triggers = [{ condition: "hp_below_pct", target_id: "enemy_fighter", threshold: .25, action: "flee_battle" }];
+  const { play, calls } = record(before, attackUnit(before, "enemy_fighter"));
+  await vi.runAllTimersAsync();
+  await play.done;
+  expect(calls).toEqual(["melee enemy_fighter", "number", "hurt 7", "flee enemy_fighter", "settle"]);
 });

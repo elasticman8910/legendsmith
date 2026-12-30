@@ -37,7 +37,7 @@ test("shared names identify the enemy in the attack preview and Latest", () => {
   Object.assign(target, { column: 5, row: 8 });
   const p = previewAttack(s, "scout", target.id)!;
   const action = attackText(unit(s, "scout").name, target.name, p.hit.name, p.hit !== target);
-  expect(`${action}: ${attackDamageText(p)}`).toBe("Scout attacks Hestrin: 10 + 5 damage");
+  expect(`${action}: ${attackDamageText(p)}`).toBe("Scout attacks Hestrin: 15 damage (10 + 5)");
   expect(latestEvent(attackUnit(s, target.id))).toBe("Scout hits Hestrin twice for 10 and 5 (35 HP left)");
 });
 
@@ -94,7 +94,7 @@ test("a ranged double hit uses the interceptor's Speed and Defense for both hits
   Object.assign(unit(s, "enemy_fighter"), { column: 5, row: 7 });
   Object.assign(unit(s, "enemy_scout"), { column: 5, row: 6 });
   const p = previewAttack(s, "scout", "enemy_scout")!;
-  expect(attackDamageText(p)).toBe("10 + 5 damage");
+  expect(attackDamageText(p)).toBe("15 damage (10 + 5)");
   const after = attackUnit(s, "enemy_scout");
   expect(after.log[0]).toMatchObject({ aimedId: "enemy_scout", targetId: "enemy_fighter", targetHpAfter: 45 });
   expect(latestEvent(after)).toBe("Scout's shot at Rennil hits Uldreth twice for 10 and 5 (45 HP left)");

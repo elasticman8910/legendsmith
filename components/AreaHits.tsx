@@ -1,5 +1,7 @@
 import type { previewArea } from "../src/engine/core/area";
-import type { BattleRules, BattleUnit, ImpactExtras } from "../src/engine/core/battleState";
+import { releasePreview } from "../src/engine/core/channel";
+import { flightText, hitChange } from "../src/translate/battleWords";
+import type { BattleState, BattleRules, BattleUnit, ImpactExtras } from "../src/engine/core/battleState";
 import { elementNames } from "../src/engine/core/creatures";
 import { answerNotes, runeNotes } from "./runeText";
 import { ShieldNote } from "./Shield";
@@ -11,25 +13,28 @@ export type DefeatRule = BattleRules["defeat_rule"];
 
 type Hit = ImpactExtras & { steady?: number; pierced?: number; edge?: number; swordEdge?: number; retaliate?: number; hit: BattleUnit; damage: number; secondDamage?: number; unshieldedDamage?: number; targetHpAfter: number };
 
-export function HitRow({ preview, rule, own, path }: { preview: Hit; rule: DefeatRule; own?: boolean; path?: boolean }) {
+export function HitRow({ preview, rule, own, path, result }: { result?: BattleState; preview: Hit; rule: DefeatRule; own?: boolean; path?: boolean }) {
   const { hit, targetHpAfter: hp, damage, secondDamage } = preview;
   const gain = hp - hit.hp;
+  const flight = flightText(result, hit.id);
   const total = damage + (preview.iceDamage ?? preview.addedDamage ?? 0)
     + (secondDamage ?? 0) + (preview.secondIceDamage ?? preview.secondAddedDamage ?? 0);
-  const first = preview.immune ? "Immune" : damage ? "−" + damage : "0";
-  const change = gain > 0 ? "+" + gain : first + (secondDamage ? " −" + secondDamage : "");
+  const change = gain > 0 ? "+" + gain
+    : preview.immune ? "Immune" + (secondDamage ? " −" + secondDamage : "")
+    : damage ? hitChange(preview) : "0";
   const width = (amount: number) => amount / hit.maxHp * 100 + "%";
   return <div className="hit-row">
     <Badge unit={hit} />
     <div className="hit-details">
       <div className="hit-values">
         <b className={own ? "own-hit" : undefined}>{hit.name}{own && " (yours)"}</b>
-        <span>{hit.hp} → {hp}{hp === 0 && " " + (hit.creature ? "Vanishes" : defeatWord[rule])}
+        <span style={flight || secondDamage ? { whiteSpace: "normal" } : undefined}>{hit.hp} → {hp}{hp === 0 && " " + (hit.creature ? "Vanishes" : defeatWord[rule])}
           {(!preview.statusOnly && (!preview.cleansed || gain > 0)) &&
             <strong className={gain > 0 ? "gain" : undefined}>{preview.iceDamage || preview.addedDamage ? "−" + total : change}</strong>}
+          {flight}
         </span>
       </div>
-      {preview.strikes && preview.strikes.length > 1 && <div>
+      {preview.strikes && preview.strikes.length > 2 && <div>
         {preview.bleedHits && preview.strikes.every(n => n === preview.strikes![0])
           ? preview.strikes[0] + " × " + preview.strikes.length : preview.strikes.join(" + ")}
       </div>}
@@ -72,7 +77,7 @@ export function HitRow({ preview, rule, own, path }: { preview: Hit; rule: Defea
   </div>;
 }
 
-export function BurnRow({ hits, user, rule }: { hits: Hit[]; user: BattleUnit; rule: DefeatRule }) {
+export function BurnRow({ hits, user, rule, result }: { result?: BattleState; hits: Hit[]; user: BattleUnit; rule: DefeatRule }) {
   const burn = hits.reduce((total, hit) => total + (hit.burn ?? 0), 0);
   if (!burn) return null;
   const melt = hits.find(hit => hit.burnMelt)?.burnMelt;
@@ -82,23 +87,35 @@ export function BurnRow({ hits, user, rule }: { hits: Hit[]; user: BattleUnit; r
     {[...new Set(hits.flatMap(answerNotes))].map(note => <div key={note}>{note}</div>)}
     {hits.some(h => h.burnBlinds) && <div>Blinds</div>}
     {melt && <div className="magic-note">Melt +{melt}%</div>}
-    <HitRow rule={rule} preview={{ hit: user, damage: burn, targetHpAfter: hp, holdFast: hits.find(h => h.burnHeld)?.burnHeld }} />
+    <HitRow result={result} rule={rule} preview={{ hit: user, damage: burn, targetHpAfter: hp, holdFast: hits.find(h => h.burnHeld)?.burnHeld }} />
   </div>;
+}
+
+// A channel start spends the action. Its displayed hits describe a release
+// at current positions, so project its exits using that same release.
+export function areaResult(preview: NonNullable<ReturnType<typeof previewArea>>) {
+  const { result, skill, user } = preview;
+  if (skill.channel && result.exit_triggers.length) {
+    const caster = result.units.find(u => u.id === user.id);
+    if (caster?.channel) return releasePreview(result, caster)?.result ?? result;
+  }
+  return result;
 }
 
 export function AreaHits({ preview }: { preview: NonNullable<ReturnType<typeof previewArea>> }) {
   if (!preview.hits.length) return null;
+  const result = areaResult(preview);
   return <section className="panel area-hits" aria-label="Units hit">
     {preview.skill.channel && <h3>Standing in the area now</h3>}
     {"rush" in preview ? preview.hits.map(h =>
-      <HitRow key={h.hit.id} preview={h} rule={preview.result.rules.defeat_rule} own={h.friendly} />)
-      : <HitList path={preview.skill.area?.shape === "path"} hits={preview.hits} rule={preview.result.rules.defeat_rule} />}
-    <BurnRow hits={preview.hits} user={preview.user} rule={preview.result.rules.defeat_rule} />
+      <HitRow result={result} key={h.hit.id} preview={h} rule={preview.result.rules.defeat_rule} own={h.friendly} />)
+      : <HitList result={result} path={preview.skill.area?.shape === "path"} hits={preview.hits} rule={preview.result.rules.defeat_rule} />}
+    <BurnRow result={result} hits={preview.hits} user={preview.user} rule={preview.result.rules.defeat_rule} />
   </section>;
 }
 
-export function HitList({ hits, rule, path }: { path?: boolean; hits: (Hit & { friendly: boolean })[]; rule: DefeatRule }) {
+export function HitList({ hits, rule, path, result }: { result?: BattleState; path?: boolean; hits: (Hit & { friendly: boolean })[]; rule: DefeatRule }) {
   return [...hits].sort((a, b) => Number(a.friendly) - Number(b.friendly)
     || a.hit.row - b.hit.row || a.hit.column - b.hit.column)
-    .map(hit => <HitRow key={hit.hit.id} preview={hit} own={hit.friendly && !hit.cleansed} path={path} rule={rule} />);
+    .map(hit => <HitRow result={result} key={hit.hit.id} preview={hit} own={hit.friendly && !hit.cleansed} path={path} rule={rule} />);
 }

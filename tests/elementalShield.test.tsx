@@ -86,7 +86,7 @@ test("an adjacent staff lands both hits, the first triggers Flame Shield", () =>
   expect(preview).toMatchObject({damage:26,secondDamage:26});
   const html = renderToStaticMarkup(<AttackPanel selected={attacker} focused={rune} preview={preview} downed />);
   expect(html).toContain("18 back");
-  expect(html).toContain("−26 −26");
+  expect(html).toContain("−52 (26 + 26)");
   const result = attackUnitById(s,attacker.id,rune.id);
   expect(get(result,rune.id).hp).toBe(rune.hp - 52);
   expect(get(result,attacker.id).hp).toBe(attacker.hp-18);

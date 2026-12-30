@@ -5,7 +5,7 @@ import { onBoard, type BattleState, type BattleUnit, type Tile } from "../core/b
 import { hasHide } from "../core/beasts";
 import { faceToward, type Facing } from "../core/facing";
 import { badge } from "./channelArt";
-import { feedbackSince, showFeedback } from "./feedback";
+import { feedbackSince, showFeedback, showFlight } from "./feedback";
 import type { BoardView } from "./motion";
 import { EffectKit, colors } from "./effects";
 import type { Color } from "../../translate/presentation";
@@ -14,7 +14,7 @@ import { drawDimmedToken, drawToken, tokenOpacity } from "./token";
 
 type Context = CanvasRenderingContext2D;
 type Frame = (time: number) => void;
-type Pose = { squash?: number; light?: number; tip?: number; glow?: string };
+type Pose = { flight?: number; squash?: number; light?: number; tip?: number; glow?: string };
 
 // Only these display copies move. Phaser supplies one clock for all simultaneous orders.
 export class TokenView implements BoardView {
@@ -151,6 +151,18 @@ export class TokenView implements BoardView {
     Object.assign(this.copy(unit), unit);
   }
 
+  async flee(unit: BattleUnit) {
+    const actor = this.copy(unit);
+    this.numbersShown.push(showFlight(this.scene, unit));
+    await this.animate(300, t => {
+      actor.row = unit.row + (unit.faction === "ally" ? .55 : -.55) * t;
+      this.poses.set(unit.id, { flight: t });
+    });
+    if (this.cancelled) return;
+    this.poses.delete(unit.id);
+    Object.assign(actor, unit);
+  }
+
   async flash(tiles: Tile[]) {
     this.area = tiles;
     await this.animate(320, () => {});
@@ -182,18 +194,19 @@ export class TokenView implements BoardView {
       (cursor?.column === u.column && cursor.row === u.row));
     const order = view ? depthOrder(units, view, standing) : units;
     if (view) for (const u of order) atTile(ctx, u, () => {
-      ctx.globalAlpha = tokenOpacity(state, u, forming);
+      ctx.globalAlpha = tokenOpacity(state, u, forming) * (1 - (this.poses.get(u.id)?.flight ?? 0));
       plate(ctx, u, direction && u.id === state.selectedUnitId ? direction : u.facing);
     });
     for (const unit of order) {
+      const flight = this.poses.get(unit.id)?.flight ?? 0;
       const faded = view && chosen.some(u => covers(unit, u, view));
       if (view) {
         ctx.save();
         upright(ctx, unit, view, this.lift.get(unit.id));
       }
       const paint = (canvas: Context) => this.drawUnit(canvas, unit, state, inspection, direction,
-        marks, forming, clocks, view ? undefined : notches);
-      if (faded) {
+        marks, forming, clocks, view || flight ? undefined : notches);
+      if (faded || flight) {
         // Fade the complete figure once, including every badge.
         if (!this.buffer) {
           const canvas = document.createElement("canvas");
@@ -206,8 +219,10 @@ export class TokenView implements BoardView {
         this.buffer.translate(80 - pos.x, 80 - pos.y);
         paint(this.buffer);
         this.buffer.restore();
-        ctx.globalAlpha = .4;
+        ctx.save();
+        ctx.globalAlpha = (faded ? .4 : 1) * (1 - flight);
         ctx.drawImage(this.buffer.canvas, pos.x - 80, pos.y - 80);
+        ctx.restore();
       } else paint(ctx);
       if (view) {
         ctx.restore();

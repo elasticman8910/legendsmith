@@ -42,7 +42,7 @@ test("attack and approach show both boosted hits and the combined HP loss", () =
   unit(s, "scout").stealth = { hidden: false, bonus: .5 };
   for (const row of attackRows(s, "enemy_mage")) {
     expect(row).toContain("Hestrin");
-    expect(row).toContain("50 → 27<strong>−15 −8");
+    expect(row).toContain("50 → 27<strong>−23 (15 + 8)");
     expect(row).toContain("width:46%");
   }
 });
@@ -50,7 +50,7 @@ test("attack and approach show both boosted hits and the combined HP loss", () =
 test("both shielded amounts match the attack result", () => {
   const s = setup();
   Object.assign(unit(s, "enemy_guard"), { facing: "left", shield: { fraction: .5, priorFacing: "up" } });
-  for (const row of attackRows(s, "enemy_guard")) expect(row).toContain("60 → 54<strong>−4 −2");
+  for (const row of attackRows(s, "enemy_guard")) expect(row).toContain("60 → 54<strong>−6 (4 + 2)");
 });
 
 test.each([["downed", "Downed"], ["fainted", "Fainted"], ["death", "Defeated"]] as const)(

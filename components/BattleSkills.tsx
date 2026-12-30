@@ -13,7 +13,7 @@ import { effectiveDefense, effectiveResistance } from "../src/engine/core/combat
 import { BurnRow, HitRow } from "./AreaHits";
 import { castingMoves } from "../src/engine/core/actionReach";
 import { effectCount, strikeCost } from "../src/engine/core/hybridStrikes";
-import { mendText, pushText, label, objectName, skillsTitle, skillText, recovery, deathText } from "../src/translate/battleWords";
+import { attackDamageText, mendText, pushText, label, objectName, skillsTitle, skillText, recovery, deathText } from "../src/translate/battleWords";
 import { recoveryAmount } from "../src/engine/core/status";
 import Link from "next/link";
 import type { BattleState, BattleUnit } from "../src/engine/core/battleState";
@@ -169,8 +169,8 @@ export function SkillPanel(props: SkillPanelProps) {
     {"judgment" in preview.skill && preview.skill.judgment && <div>Store {props.user.judgment}</div>}
     {removed && <div>{removed.length ? "Breaks: " + removed.join(", ") : "Nothing to break"}</div>}
     {"pin" in preview.skill && preview.skill.pin && !("warded" in preview && preview.warded) && !("blockedStatus" in preview && preview.blockedStatus === "Pinned") && <div>Pins the target</div>}
-    <BurnRow hits={[preview]} user={props.user} rule={props.state.rules.defeat_rule} />
-    {!["ice_illusion", "aegis", "elemental_shield", "fortify"].includes(preview.skill.effect.type) && <HitRow preview={preview} rule={props.state.rules.defeat_rule} />}
+    <BurnRow result={preview.result} hits={[preview]} user={props.user} rule={props.state.rules.defeat_rule} />
+    {!["ice_illusion", "aegis", "elemental_shield", "fortify"].includes(preview.skill.effect.type) && <HitRow result={preview.result} preview={preview} rule={props.state.rules.defeat_rule} />}
   </div>;
 }
 
@@ -215,7 +215,6 @@ function SkillDetails({ state, user, actionId, item, preview }: SkillPanelProps)
   const shield = <ShieldNote amount={"unshieldedDamage" in preview && typeof preview.unshieldedDamage === "number" ? preview.unshieldedDamage : undefined} />;
   const after = result.units.find(unit => unit.id === hit.id)!;
   let consequence = "";
-  if (after.fled) consequence = " · flees";
   if (after.downed) consequence = after.downCount === undefined ? " · goes down" : ` · down count ${after.downCount}`;
   if (after.defeated) consequence = state.rules.defeat_rule === "fainted" ? " · defeated" : " · dead";
   if (after.defeated && hit.downCount === 1) consequence = " · dies immediately";
@@ -238,9 +237,9 @@ function SkillDetails({ state, user, actionId, item, preview }: SkillPanelProps)
       <div className="stats">{label(hit.name)} {hit.hp} to {targetHpAfter} HP. {cooldownText(skill.cooldown)}</div>
     </div>;
   }
-  const total = damage + ("secondDamage" in preview ? preview.secondDamage ?? 0 : 0);
+  const amount = attackDamageText({ damage, secondDamage: "secondDamage" in preview ? preview.secondDamage : undefined });
   const effect = damage
-    ? `${total} damage · ${targetHpAfter} HP${consequence}`
+    ? `${amount} · ${targetHpAfter} HP${consequence}`
     : `${recovery(label(hit.name), skill.effect.type === "revive")} with ${targetHpAfter}/${hit.maxHp} HP.`;
   return (
     <div>

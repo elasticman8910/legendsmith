@@ -1,7 +1,7 @@
 import type Phaser from "phaser";
 import type { Facing } from "../core/facing";
 import type { BattleState, Tile } from "../core/battleState";
-import { feedbackSince, showFeedback } from "./feedback";
+import { feedbackSince, showFeedback, showFlight } from "./feedback";
 import { changes, Playback, type PlaybackControl, type UnitView } from "./playback";
 import { starts } from "./skillClip";
 import { TokenView } from "./tokenView";
@@ -28,6 +28,9 @@ export class MotionBoard implements PlaybackControl {
     this.skip();
     if (!this.scale) {
       showFeedback(this.scene, after, feedbackSince(before, after), true);
+      for (const event of after.log.slice(before.log.length)) {
+        if (event.type === "fled") showFlight(this.scene, after.units.find(u => u.id === event.unitId)!);
+      }
       return;
     }
     const { moves, events } = changes(before, after);
