@@ -26,7 +26,7 @@ import { goals } from "../../../../components/battleGoals";
 type Quest = { screen: ScreenBattle; request: QuestRequest };
 
 export default function Fight({ quest }: { quest?: Quest }) {
-  const { story, progress, update, finish, finishQuest, battle: pending, started, setStarted } = useStory();
+  const { story, progress, picked, update, finish, finishQuest, battle: pending, started, setStarted } = useStory();
   const battle = quest?.screen ?? pending;
   const [selection, setSelection] = useState<{ ids:string[]; setups:SavedStory["setups"]; progress:SavedStory["progress"] } | null>(null);
   const [revealed, setRevealed] = useState<{ talk?: BattleTalk; cast?: Encounter["cast"] }>();
@@ -50,7 +50,7 @@ export default function Fight({ quest }: { quest?: Quest }) {
       lose: goals(state,"lose",false,true) } } : battle!;
   }
   if ((quest || story.party) && !lineup) {
-    return <Prepare questBack={quest && board + "&quest=" + quest.request.id} story={story} save={progress} screen={screen(base)} battle={instruction} start={(ids, setups, progress) => setSelection({ ids, setups, progress })} />;
+    return <Prepare picked={picked} questBack={quest && board + "&quest=" + quest.request.id} story={story} save={progress} screen={screen(base)} battle={instruction} start={(ids, setups, progress) => setSelection({ ids, setups, progress })} />;
   }
   const size = instruction.lineup?.max ?? 4;
   async function reveal() {

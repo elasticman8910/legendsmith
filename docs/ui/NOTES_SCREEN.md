@@ -31,3 +31,8 @@ Follow mockup tabs D, E and G. Keep the actions immediately below the form.
 ## Phone layout
 
 At 320 × 568 and 390 × 844 keep the header, tabs and actions visible. Only the list scrolls. Use one gold action at most, controls at least 44px tall, 16px input text and a minimum text size of 12px. The Notes button preserves the reader layout.
+
+On the Story tab below the chapters show **In your words** only if the
+player wrote about a sent party. Show the title and read-only words
+for each outing, newest first. Interleave quests at the number of story
+battles recorded when they ended.

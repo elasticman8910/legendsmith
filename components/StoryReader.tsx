@@ -109,6 +109,7 @@ export default function StoryReader() {
               {camp && <Link className="camp-first" href={camp}><Tent />Camp first</Link>}
               <button className="primary" onClick={beginBattle}>Begin battle</button>
             </div>
+            {camp && progress.story_mode && <Link className="send-link" href={`/story/${story.id}/send`}>Send them</Link>}
             {TEST_TOOLS && <SkipBattle key={scene.id} />}
           </section>
         )}

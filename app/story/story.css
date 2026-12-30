@@ -338,3 +338,10 @@ select.test-control option { background: var(--panel); }
 }
 /* Role tags set their size inline on the battle screen. */
 .reader .fight small, .prepare:has(.party-row) small { font-size: 12px !important; }
+
+.reader .fight .send-link {
+  display: grid; place-items: center; margin-top: 8px; min-height: 46px;
+  border: 1px solid var(--gold-lo); border-radius: 8px; background: #30291e; font-weight: 600;
+}
+.written { margin-top: 12px; overflow-wrap: anywhere; }
+.written p { white-space: pre-wrap; margin: 5px 0; }

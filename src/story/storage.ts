@@ -29,7 +29,7 @@ export async function loadStory(story: Story, pool?: Notice[]): Promise<SavedSto
     value = JSON.parse(localStorage.getItem(key(story.id)) ?? "null");
   } catch { return null; }
   const saved = saveSchema.safeParse(value).data;
-  if (saved?.schema_version === "1.8" || saved?.schema_version === "1.9" || saved?.schema_version === "1.10") {
+  if (saved?.schema_version === "1.8" || saved?.schema_version === "1.9" || saved?.schema_version === "1.10" || saved?.schema_version === "1.11") {
     // A redacted scene cannot verify a past opponent locally. Only check ids
     // already in the record. Never request the cast to open a save.
     const verified = new Map<string, string[]>();
@@ -60,12 +60,15 @@ export function checkStorySave(story: Story, value: unknown, verified?: Map<stri
     const chapter = story.scenes.find(s => s.id === data.scene_id)?.chapter ?? "";
     const first = newDay(data.story_id,data.updated_at);
     first.quests.chapter = chapter;
-    const added = { ...first, schema_version: "1.10" as const };
+    const fresh = { story_mode: false, resting: [], rest_days: [], schema_version: "1.11" as const };
+    const added = { ...first, ...fresh };
     function restore(save: SavedStory) {
       if (!fitsStory(story, save, verified)) return null;
       return pool ? { ...save, quests: fillBoard(save,chapter,pool) } : save;
     }
-    if (data.schema_version === "1.10") return restore(data);
+    if (data.schema_version === "1.11") return restore({ ...data,
+      resting: data.resting.filter(r => data.party.some(m => m.character === r.character)) });
+    if (data.schema_version === "1.10") return restore({ ...data, ...fresh });
     if (data.schema_version === "1.9") return restore({ ...data, ...added });
     const upgrade = (old: SavedStory) => restore(migrateProgress(story, old));
     if (data.schema_version === "1.8") return upgrade({ ...data, ...added, progress: [] });

@@ -1,0 +1,48 @@
+{
+  "victory": { "easy": 95, "even": 85, "hard": 70, "horde": 70, "mini-boss": 70, "boss": 55 },
+  "level": 10, "empty": 10, "minimum": 20, "maximum": 98,
+  "downed": { "easy": 2, "even": 6, "hard": 10, "horde": 9, "mini-boss": 10, "boss": 13 },
+  "wounded": { "easy": 10, "even": 25, "hard": 40, "horde": 35, "mini-boss": 40, "boss": 50 },
+  "defeat": { "downed": 30, "wounded": 50 },
+  "rest": { "wounded": 1, "downed": 2 },
+  "home": {
+    "victory": [
+      "They came back after dark, with mud to the knees and very little to say. It is done.",
+      "You heard them before you saw them. Someone was singing, badly. It is done.",
+      "They were back before the fire burned low. Whatever happened out there, it is finished.",
+      "The kettle was still warm when they came in. They sat down first and told it second."
+    ],
+    "defeat": [
+      "They came back by the long road. Nobody needed to ask how it went.",
+      "They put their things down by the fire and did not look up for a while. It is not done.",
+      "It was quiet when they came in. It had gone wrong early, they said, and then it kept going wrong.",
+      "They were gone too long. When they came, they came slowly."
+    ]
+  },
+  "away": {
+    "victory": [
+      "You walked back in the last of the light. It is done, and you are tired in the good way.",
+      "It was harder than it sounded and shorter than you feared. It is done.",
+      "You were back before the fire burned low. Someone had kept a bowl warm.",
+      "On the way home you told it twice already. It gets better each time."
+    ],
+    "defeat": [
+      "You came back by the long road, so there would be time to think.",
+      "It went wrong early. You got out, and that is all there is to say for it.",
+      "You sat down by the fire and let somebody else tend it. It is not done.",
+      "The road back was longer than the road out."
+    ]
+  },
+  "battle": {
+    "victory": [
+      "It was over by the time the dust settled. The field is yours.",
+      "You held. It cost what it cost.",
+      "The noise stopped all at once, and you were still there."
+    ],
+    "defeat": [
+      "You gave ground, and then you gave more of it.",
+      "The line broke. What was left of the day went badly.",
+      "It was lost before anyone said so."
+    ]
+  }
+}

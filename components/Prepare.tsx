@@ -1,6 +1,7 @@
 "use client";
 
 import { xpNeeded } from "../src/story/progress";
+import { RestLabel } from "./camp/Recovery";
 import Loadouts from "./camp/Loadouts";
 import { UnitDetails, EnemySkillCaption } from "./UnitDetails";
 import { BeastChoice, type BeastEditor } from "./BeastChoice";
@@ -30,6 +31,7 @@ import "./prepare.css";
 
 type Row = {
   id: string; name: string; unit: string; detail: string;
+  rest?: SavedStory["resting"][number]; unavailable?: boolean;
   sheet?: StorySheet; locked?: boolean; protagonist?: boolean; character?: string;
 };
 
@@ -61,6 +63,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
       {member.character && <div className="turn">{promoted?.name ?? role.name}
         {backLabel === "Camp" && member.sheet && level && level < 40 && ` · ${member.sheet.xp} / ${xpNeeded(level)} XP`}</div>}
     </header>
+    {member.rest && <div className="turn"><RestLabel rest={member.rest} /></div>}
     <section>
       <h2>Stats</h2>
       <dl>{(Object.keys(stats) as (keyof typeof stats)[]).map(key => {
@@ -103,13 +106,13 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
 }
 
 type Props = {
-  questBack?: string;
+  questBack?: string; picked?: string[];
   story: Story; save: SavedStory; screen: ScreenBattle; battle: BattleInstruction;
   start: (ids: string[], setups:SavedStory["setups"], progress: SavedStory["progress"]) => void;
 };
 
-export default function Prepare({ questBack, story, save, screen, battle, start }: Props) {
-  const { chosen, rows, toggle, supplies, progress, preferences } = useStoryParty(story,save,battle,screen.initialState!.fixedLevel!);
+export default function Prepare({ questBack, picked, story, save, screen, battle, start }: Props) {
+  const { chosen, rows, toggle, supplies, progress, preferences } = useStoryParty(story,save,battle,screen.initialState!.fixedLevel!,picked);
   return <PrepareView screen={screen} storyHref={questBack ?? `/story/${story.id}`} quest={!!questBack} rows={rows} bag={save.bag}
     guests={guestIds(battle)} chosen={chosen} max={battle.lineup?.max ?? 4} supplies={supplies}
     toggle={toggle} start={() => start(chosen, preferences(), progress)} />;
@@ -188,7 +191,7 @@ export function PrepareView({ quest, screen, storyHref, rows, supplies, guests, 
         const mounted = promoted?.mount || (promoted?.hybrid === "beastmaster" && side?.beast?.(id).selected === "horse");
         const detail = weapon ? `Move ${equippedMove(classMove(id, promoted), weapon, loadout(role.equipment, promoted, weapon.id)) + Number(!!mounted)} · Range ${mounted && weapon.id === "daggers" ? 2 : weapon.range}` : member.detail;
         const secondary = enemy ? "Focus: " + enemy.focus[id].map(stat => statNames[stat]).join(" + ") : detail;
-        return <div key={id} className={checked ? "party-row chosen" : "party-row"}>
+        return <div key={id} className={checked ? "party-row chosen" : member.unavailable ? "party-row resting" : "party-row"}>
           <button onClick={() => { setSheet(member); window.scrollTo(0, 0); }}>
             <Badge unit={{ rosterRef: member.unit, promotedLetters: promoted?.letters ?? member.sheet?.choice.promotion?.letters, name: member.protagonist ? "You" : role.name, faction: enemy ? "enemy" : "ally" }} />
             <span className="member-name">

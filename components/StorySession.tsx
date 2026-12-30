@@ -6,7 +6,7 @@ import { pendingBattle, startStory } from "../src/story/reader";
 import type { SavedStory, Story } from "../src/story/schema";
 import { loadStory, saveStory } from "../src/story/storage";
 import { QuestPool } from "./camp/QuestPool";
-import { fillBoard, settleQuest } from "../src/story/quests";
+import { fallenMembers, fillBoard, settleQuest } from "../src/story/quests";
 import StoryStart from "./StoryStart";
 import { goals } from "./battleGoals";
 import { applyMode } from "../src/translate/mode";
@@ -26,6 +26,8 @@ type Session = {
   results?: Results;
   finishQuest: (id: string, lineup: string[], result: Parameters<typeof settleQuest>[5]) => void;
   finish: (next: SavedStory, paid: Results["paid"]) => void;
+  picked?: string[];
+  pick: (ids?: string[]) => void;
   started: boolean;
   setStarted: (started: boolean) => void;
 };
@@ -51,12 +53,14 @@ export function StorySession({ story, battles, children }: {
   const [progress, setProgress] = useState<SavedStory | null>(null);
   const [results, setResults] = useState<Results>();
   const [choosing, setChoosing] = useState(false);
+  const [picked, pick] = useState<string[]>();
   const [started, setStarted] = useState(false);
   useEffect(() => {
     let active = true;
     loadStory(story,pool).then(saved => {
       if (!active) return;
       if (story.id !== "playtest" && (!saved || new URLSearchParams(location.search).has("begin"))) {
+        setProgress(saved);
         setChoosing(true);
         return;
       }
@@ -70,6 +74,7 @@ export function StorySession({ story, battles, children }: {
   useEffect(() => {
     const reader = "/story/" + story.id;
     if (path === reader) setStarted(false);
+    if (path !== reader + "/battle" && path !== reader + "/quest") pick(undefined);
     if (path !== reader + "/results") setResults(undefined);
     if (choosing && (path === reader + "/camp" || path === reader + "/results")) router.replace(reader);
   }, [path, story.id, choosing, router]);
@@ -77,7 +82,7 @@ export function StorySession({ story, battles, children }: {
   function update(next: SavedStory) {
     if (progress?.finished && !next.finished) {
       if (story.id !== "playtest") return setChoosing(true);
-      next = { ...next, mode: progress.mode };
+      next = { ...next, mode: progress.mode, story_mode: progress.story_mode };
     }
     const chapter = story.scenes.find(s => s.id === next.scene_id)?.chapter ?? "";
     next = { ...next, quests: fillBoard(next, chapter, pool) };
@@ -86,7 +91,7 @@ export function StorySession({ story, battles, children }: {
   }
 
   if (choosing) return <StoryStart title={story.title} begin={mode => {
-    const fresh = startStory(story, new Date().toISOString(), mode);
+    const fresh = startStory(story, new Date().toISOString(), mode, progress?.story_mode);
     void saveStory(fresh);
     setProgress(fresh);
     setChoosing(false);
@@ -103,13 +108,14 @@ export function StorySession({ story, battles, children }: {
   }
   function finish(next: SavedStory, paid: Results["paid"]) {
     const record = next.battles.at(-1);
-    if (!battle || !record || next === progress) return;
+    if (!progress || !battle || !record || next === progress) return;
     update(next);
     setStarted(false);
     const reader = "/story/" + story.id;
-    if (paid.length) {
-      setResults({ title: battle.title, outcome: record.outcome, paid });
-      if (started) router.replace(reader + "/results");
+    if (paid.length || record.told) {
+      const fallen = record.told ? fallenMembers(story, progress, record.dead, battle.initialState?.fixedLevel ?? 1) : undefined;
+      setResults({ title: battle.title, outcome: record.outcome, paid, fallen });
+      if (started || record.told) router.replace(reader + "/results");
       else router.push(reader + "/results");
     } else if (started) router.replace(reader);
   }
@@ -123,7 +129,7 @@ export function StorySession({ story, battles, children }: {
     router.replace(reader + "/results?quest=1");
   }
   return (
-    <Context.Provider value={{ story, progress, update, battle, results, finish, finishQuest, started, setStarted }}>
+    <Context.Provider value={{ story, progress, update, picked, pick, battle, results, finish, finishQuest, started, setStarted }}>
       {children}
     </Context.Provider>
   );

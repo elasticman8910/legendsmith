@@ -50,3 +50,8 @@ answers the player's action. Handwritten stories offer fixed choices only.
 - All wording comes from the story data, not from the mockup.
 
 For the playtest back link and waiting card, see [Story test tools](STORY_TEST_TOOLS.md).
+
+With [Story mode](STORY_MODE.md) on, Battle ahead offers Send them below
+Camp first and Begin battle. The party page has a Story back link.
+Accepting a defeat follows its story exit on either difficulty. Starting
+the fight instead keeps all regular battle and Game over rules.

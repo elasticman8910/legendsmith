@@ -199,3 +199,7 @@
 .loadouts .actions { margin-top: 8px; }
 .promotable { display: inline-block; color: #a6ebba; font: 600 12px var(--sans); }
 .camp-member .promotable { float: right; padding: 4px 7px; border: 1px solid; border-radius: 12px; }
+.prepare .party-row.resting { opacity: .55; }
+.rest-mark { display: inline-block; color: var(--gold-hi); font-size: 12px; padding: 1px 5px;
+  border: 1px solid; border-radius: 5px; margin-block: 2px; }
+.rest-mark.downed { color: #ffad70; }

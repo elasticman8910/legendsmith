@@ -1,5 +1,6 @@
 "use client";
 
+import { Moon, RestLabel, RestSheet, Settings, Treatment } from "./Recovery";
 import Quests from "./Quests";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -30,6 +31,9 @@ export default function Camp() {
     history.replaceState(null, "", reader + "/camp" + query);
     window.scrollTo(0, 0);
   }
+  const canRest = !!progress.battles.length || !!progress.resting.length;
+  if (params.has("settings")) return <Settings back={() => show()} />;
+
   if (member) return <UnitSheet member={member} {...member.sheet} backLabel="Camp" back={() => show()} />;
 
   const board = <Quests id={params.get("quest")} show={show} />;
@@ -37,6 +41,12 @@ export default function Camp() {
   return <main className="camp">
     <header>
       <Link href={reader} replace><Icon name="back" />Story</Link>
+      {!quests && !stash && <button className="settings-link" aria-label="Settings" onClick={() => show("?settings")}>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+          <path d="M10 2h4l.7 2.7 2 .9L19 4.3l2.7 3-1.5 2.3.7 1.7 2.1.7-.6 4-2.5.1-1.4 1.8.6 2.3-3.6 1.7-1.7-2H11l-1.6 2L6 20.2l.5-2.3-1.6-1.8-2.6-.1-.8-4 2.4-.7.7-1.7-1.5-2.3 2.7-3 2.3 1.3 1.4-.9Z" />
+          <circle cx="12" cy="12" r="3.5"/>
+        </svg>
+      </button>}
       <h1>{quests ? "Quests" : "Camp"}</h1>
       <div className="turn">{!quests && rows.length + " in the party · "}Day {progress.day}</div>
     </header>
@@ -60,11 +70,11 @@ export default function Camp() {
       <h2>{group.title}<small>{group.ids.length}</small></h2>
       {group.ids.map(id => {
         const row = rows.find(member => member.id === id)!;
-        return <button className="camp-member" key={id} onClick={() => show("?unit=" + encodeURIComponent(id))}>
+        return <div className="camp-row" key={id}><button className="camp-member" onClick={() => show("?unit=" + encodeURIComponent(id))}>
           <Badge unit={{ rosterRef: row.unit, name: row.name, faction: "ally",
             promotedLetters: row.sheet.choice.promotion?.letters }} />
           <span>{row.sheet.eligible && <strong className="promotable">Can promote</strong>}
-            <b>{row.name}</b><small>{row.className} · Lv {row.sheet.level}</small>
+            <b>{row.name}</b><small>{row.className} · Lv {row.sheet.level}{row.rest && <> · <RestLabel rest={row.rest} /></>}</small>
             <span className="camp-gear">
               <span><Icon name="attack" />{row.held.name}</span>
               {slots[id].map((item, index) => <span key={index} className={item ? "" : "empty"}>
@@ -72,9 +82,17 @@ export default function Camp() {
             </span>
           </span>
           <span aria-hidden="true">›</span>
-        </button>;
+        </button>
+        {row.rest && <Treatment id={id} />}</div>;
       })}
     </section>)}
+    {!quests && !stash && canRest && <>
+      <button className="day-end" aria-haspopup="dialog"
+        onClick={() => history.pushState({ restSheet: true }, "", "?rest")}>
+        <Moon />Rest for a day
+      </button>
+      {params.has("rest") && <RestSheet back={() => history.state?.restSheet ? history.back() : show()} />}
+    </>}
     <nav aria-label="Camp">
       <button aria-pressed={!stash && !quests} onClick={() => show()}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4" />

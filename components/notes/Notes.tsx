@@ -1,5 +1,6 @@
 "use client";
 
+import { writtenWords } from "../../src/story/telling";
 import { itemsById } from "../../src/translate/itemRegistry";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -40,10 +41,11 @@ function Card({ title, text, locked, status, onClick }: {
 }
 
 function List({ tab, open }: { tab: number; open: (params: Record<string, string>) => void }) {
-  const { progress } = useStory();
+  const { story, progress } = useStory();
   if (tab === 0) {
+    const words = writtenWords(story, progress);
     const chapters = storyChapters(progress);
-    return chapters.length ? chapters.map(({ title, recap, lines }) => (
+    return <>{chapters.length ? chapters.map(({ title, recap, lines }) => (
       <section key={title} className={`note chapter ${recap?.locked ? "mine" : ""}`}>
         {recap ? (
           <Card title={title} text={recap.text} locked={recap.locked} status={recap.finished ? undefined : "now"}
@@ -51,7 +53,11 @@ function List({ tab, open }: { tab: number; open: (params: Record<string, string
         ) : <h2 className="heading">{title}</h2>}
         <Quotes lines={lines} />
       </section>
-    )) : <p>Nothing here yet.</p>;
+    )) : !words.length && <p>Nothing here yet.</p>}
+      {!!words.length && <section className="note chapter">
+        <h2 className="heading">In your words</h2>
+        {words.map(({title,words},i) => <div key={i} className="written"><b>{title}</b><p>{words}</p></div>)}
+      </section>}</>;
   }
   const notes = progress.notes.filter(n => n.kind === kinds[tab - 1]);
   if (!notes.length) return <p>Nothing here yet.</p>;
