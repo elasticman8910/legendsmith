@@ -1,5 +1,6 @@
 "use client";
 
+import SendParty from "./SendParty";
 import Link from "next/link";
 import { useContext } from "react";
 import { baseAward } from "../../src/story/progress";
@@ -44,22 +45,35 @@ export default function Quests({ id, show }: { id: string | null; show: (query: 
     const goal = q.goal.type === "survive" ? "Hold out for " + q.goal.turns + " turns"
       : q.goal.type === "defeat_all" ? "Defeat every enemy"
       : q.kind === "Great Hunt" ? "Bring down the beast" : "Bring down their leader";
+    const ready = progress.party.filter(m => !progress.resting.some(r => r.character === m.character));
     function skip(outcome: "victory" | "defeat") {
-      finishQuest(q.id, progress.party.slice(0,size).map(m => m.character), { outcome, unit_fates: {}, items_used: [] });
+      finishQuest(q.id, ready.slice(0,size).map(m => m.character), { outcome, unit_fates: {}, items_used: [] });
     }
-    return <main className="camp notice">
-      <header><h1><Kind q={q} /></h1><div className="turn">Level {level} · {days}</div></header>
+    const sections = <>
       <section><h2>{q.title}</h2>{badge}<p>{q.text}</p></section>
       <section><h2>Objective</h2><p>{goal}</p>{q.guest && <p>{q.guest} must stay standing</p>}<small>Party of up to {size}</small></section>
       <section><h2>Rewards</h2><p><strong>{xp} XP each</strong>{item && " · " + item}</p></section>
+    </>;
+    const tools = TEST_TOOLS && <div className="quest-actions">
+      <button disabled={!ready.length} onClick={() => skip("victory")}><small>TEST</small> Skip: done</button>
+      <button disabled={!ready.length} onClick={() => skip("defeat")}><small>TEST</small> Skip: failed</button>
+    </div>;
+    const heading = <><h1><Kind q={q} /></h1><div className="turn">Level {level} · {days}</div></>;
+    if (progress.story_mode) return <SendParty key={q.id} title={q.title} quest={q} tools={tools}
+      back={() => show(here)} heading={heading}
+      instruction={{ type: "battle", optionalHero: true, lineup: { max: size }, level, victory: here, defeat: here }}>
+      {sections}
+    </SendParty>;
+    return <main className="camp notice">
+      <header>{heading}</header>
+      {sections}
+      {!ready.length && <p>Everyone is resting.</p>}
       <div className="quest-actions">
         <button onClick={() => show(here)}>Leave it</button>
-        <Link href={"/story/" + story.id + "/quest?id=" + q.id}>Choose party</Link>
-        {TEST_TOOLS && <>
-          <button onClick={() => skip("victory")}><small>TEST</small> Skip: done</button>
-          <button onClick={() => skip("defeat")}><small>TEST</small> Skip: failed</button>
-        </>}
+        {ready.length ? <Link href={"/story/" + story.id + "/quest?id=" + q.id}>Choose party</Link>
+          : <button disabled>Choose party</button>}
       </div>
+      {tools}
     </main>;
   }
   return <div className="quest-board">

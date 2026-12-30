@@ -17,8 +17,9 @@ function PrepareQuest() {
   const [error, fail] = useState(false);
   const [attempt, retry] = useState(0);
   const level = offer?.level, size = offer?.size;
+  const ready = progress.party.length > progress.resting.length;
   useEffect(() => {
-    if (!id || !level || !size) {
+    if (!ready || !id || !level || !size) {
       if (!loaded) router.replace("/story/" + story.id + "/camp?tab=quests");
       return;
     }
@@ -30,7 +31,7 @@ function PrepareQuest() {
       if (active) setLoaded({ day, screen, request });
     }).catch(() => { if (active) fail(true); });
     return () => { active = false; };
-  }, [story, id, level, size, day, router, loaded, attempt]);
+  }, [story, id, level, size, day, router, loaded, attempt, ready]);
   // Settlement can remove party members before the result route mounts.
   if (loaded && loaded.day !== day) return null;
   if (error) return <main className="prepare"><p role="alert">Cannot reach that place right now.</p>

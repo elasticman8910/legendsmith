@@ -1,9 +1,10 @@
+import { available } from "../src/story/telling";
 import { train, canPromote } from "../src/story/progress";
 import { editSetup, saveSlots } from "../src/story/loadouts";
 import type { LoadoutEditor } from "./camp/Loadouts";
 import { useState } from "react";
 import { assign, remaining, slotsFor, type Loadout } from "../src/engine/core/carriedItems";
-import { defaultLineup, mandatory, toggleMember } from "../src/story/party";
+import { defaultLineup, mandatory, toggleMember, validLineup } from "../src/story/party";
 import { fieldMember, memberName, classes } from "../src/story/lineupBattle";
 import type { Story, SavedStory, BattleInstruction } from "../src/story/schema";
 import { handOut, memberChoices, type Setup } from "../src/translate/storyField";
@@ -23,15 +24,17 @@ export type StorySheet = {
   level: number; editor: FocusEditor; choice: PromotionChoice; tree: TreeEditor; beast: BeastEditor; supplies: Supplies;
 };
 
-export function useStoryParty(story: Story, save: SavedStory, battle: BattleInstruction, level: number) {
+export function useStoryParty(story: Story, save: SavedStory, battle: BattleInstruction, level: number, picked?: string[]) {
   const { party, bag } = save;
-  const [chosen, select] = useState(() => defaultLineup(party, battle));
+  const allowed = available(party, battle, save.resting);
+  const [chosen, select] = useState(() => picked && validLineup(allowed, battle, picked) ? picked :
+    defaultLineup(available(party, battle, save.resting, true), battle));
   const [progress, setProgress] = useState(save.progress);
   const [setups, edit] = useState(save.setups);
   const gear = (id: string) => setups.find(row => row.character === id)?.setup;
   const [slots, setSlots] = useState(() => handOut(bag, chosen.map(id => ({ id, setup: gear(id) }))));
   function toggle(id: string) {
-    const next = toggleMember(party, battle, chosen, id);
+    const next = toggleMember(allowed, battle, chosen, id);
     const desired = { ...slots };
     const previous = gear(id)?.items;
     if (!chosen.includes(id) && previous) desired[id] = previous;
@@ -64,7 +67,9 @@ export function storyRows(story: Story, save: SavedStory, level: number | undefi
     const mounted = !!promotion?.mount || beasts[ref] === "horse";
     const move = equippedMove(classMove(ref, promotion), held, loadout(role.equipment, promotion, weapon)) + Number(mounted);
     const range = mounted && weapon === "daggers" ? 2 : held.range;
+    const rest = save.resting.find(r => r.character === id);
     const locked = !!battle && mandatory(member, battle);
+    const unavailable = !!battle && !!rest && !available(party,battle,save.resting).includes(member);
     const suffix = member.protagonist && locked ? " · always comes" : locked ? " · must come" : "";
     function change(patch: Setup) {
       edit(editSetup(setups, id, patch));
@@ -90,8 +95,8 @@ export function storyRows(story: Story, save: SavedStory, level: number | undefi
       tree: { steps, change: next => { if (promotion) change({ steps: next[promotion.key] }); } },
       beast: { selected: beasts[ref], choose: beast => change({ beast }) },
     };
-    return { ...member, id, unit: ref, name: names[id], className, held, locked, sheet,
-      detail: className + " · Lv " + choices.level + " · Move " + move + " · Range " + range + suffix };
+    return { ...member, id, unit: ref, name: names[id], className, held, locked: locked || unavailable, sheet, rest, unavailable,
+      detail: className + " · Lv " + choices.level + " · Move " + move + " · Range " + range + suffix + (rest ? " · Resting" : "") };
   });
 
   return { rows, supplies };

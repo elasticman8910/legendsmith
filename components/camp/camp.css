@@ -70,3 +70,35 @@
 .quest-actions a { background: linear-gradient(var(--gold-hi),var(--gold)); color: #251907; }
 .quest-actions button:has(small) { border: 1px dashed #69d6cf; color: #92e7dc; font-size: 13px; }
 .quest-actions small { color: inherit; font-size: 12px; }
+
+.camp .camp-back {
+  display: flex; align-items: center; position: absolute; top: 1px; left: 0;
+  min-height: 44px; padding: 0; font-weight: 600; color: var(--gold);
+}
+.camp.telling > header:not(:has(a,button)) h1 { margin: 8px 0 0; font-size: 22px; }
+.telling .turn { overflow-wrap: anywhere; }
+.camp button:disabled { opacity: .55; cursor: default; }
+.camp .gold { background: linear-gradient(var(--gold-hi),var(--gold)); color: #251907; }
+.camp .return-line { width: min(94%,450px); font: 17px/1.5 var(--serif); text-align: left; margin: 12px 0; }
+.camp .party-pick h2 { justify-content: start; gap: 10px; }
+.camp .party-pick h2 button, .camp .tell-choices button {
+  min-height: 44px; background: var(--panel-hi); border: 1px solid var(--line); border-radius: 8px;
+}
+.camp .party-pick h2 button { color: var(--gold-hi); margin-left: auto; padding: 0 12px; }
+.camp .pick-row {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; width: 100%;
+  text-align: left; padding: 4px 0; font-weight: 600;
+}
+.pick-row b { margin-left: auto; width: 23px; height: 23px; border: 1px solid var(--muted);
+  border-radius: 5px; color: var(--gold-hi); text-align: center; }
+.pick-row .mini { flex-shrink: 0; }
+.camp .pick-row small, .camp.telling h2 small { margin: 0; }
+.camp.telling h2 { font-size: 18px; }
+.tell-choices { display: flex; gap: 4px; margin-top: 7px; }
+.camp .tell-choices button { flex: 1; font: 600 12px var(--sans); padding: 0; }
+.camp .tell-choices [aria-pressed=true] { color: var(--gold-hi); background: #332c20; border-color: var(--gold); }
+.tell-row { margin-top: 12px; }
+.telling textarea { width: 100%; margin-top: 9px; font: 16px var(--sans); background: var(--bg); color: inherit;
+  border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+.telling .count { float: right; }
+.telling [role=alert] { color: var(--hp-low); }
