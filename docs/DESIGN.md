@@ -93,6 +93,19 @@ This standalone battle opens Prepare. Choose Easy or Standard on Prepare. The pa
 
 Levels are whole numbers from 1 to 40. A class and its variant start with identical stats at level 1. Every later level adds a share of each stat’s original value. Unfocused stats gain 4/60 (6.7%), a single focus gains 6/60 (10%), and a pair of focused stats each gain 5/60 (8.3%). This applies to HP, Attack, Magic, Defense, Resistance and Speed. Keep the accumulated sixtieths for each stat.
 
+The battle helper can also field story members at individual levels. A training
+history records the starting focus at level 1 and each later change. A segment's
+`from` is the level when the player set that focus. Switching at 6 keeps the
+first five gains and changes the gain from 6 to 7. Add the growth before
+rounding once. Each segment is an object with room for a later optional
+per-level points field.
+
+For members with a history, only the player's chosen promotion can apply, and
+only when the member's own level and grown stats qualify. Promotion leaves the
+history intact. Tree grants and companions follow the member's level. The fight
+keeps its own level. Current stories supply no progress and still use the
+existing defaults. Earning levels and recording progress in saves come later.
+
 On Prepare, tap a member’s name to choose one or two stats. Recalculate all levels with the same focus. Reset restores the default. Fighter focuses Attack, Guard Defense, Scout Speed, Mage Magic, Acolyte Resistance and Monk HP. Variants focus the stat in their name. Enemies always use their class default.
 
 Round once to the nearest integer, halves up, before applying battle modifiers. Move and Range do not grow. Everyone starts at full HP. Story battles and standalone battles without a party remain at level 1.
