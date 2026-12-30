@@ -1,3 +1,4 @@
+import { boardSchema } from "./quests";
 import { memberProgress } from "./progress";
 import { modeSchema } from "../translate/mode";
 import { setupSchema } from "../translate/storyField";
@@ -47,15 +48,26 @@ const modeSave = setupSave.extend({
     .refine(r => !r.down.some(id => r.dead.includes(id)))),
 });
 
-const currentSave = modeSave.extend({
+const trainedSave = modeSave.extend({
   schema_version: z.literal("1.9"),
   progress: z.array(memberProgress).refine(rows => new Set(rows.map(r => r.character)).size === rows.length),
-}).refine(save => save.party.every(m => save.progress.some(r => r.character === m.character)));
+});
+
+const positive = z.int().positive();
+const questRecord = z.strictObject({
+  quest: text, title: text, level: positive.max(40), day: positive, outcome: z.enum(["done","failed"]),
+  lineup: ids.min(1).max(8), down: ids, dead: ids, scene_id: text,
+  choices: z.int().nonnegative(), battles: positive,
+}).refine(r => [...r.down,...r.dead].every(id => r.lineup.includes(id)) && !r.dead.some(id => r.down.includes(id)));
+const currentSave = trainedSave.extend({
+  schema_version: z.literal("1.10"), day: positive, quests: boardSchema, quest_log: z.array(questRecord),
+}).refine(save => save.day === save.quest_log.length + 1 &&
+  save.quest_log.every((q,i) => q.day === i + 1));
 
 export const saveSchema = z.discriminatedUnion("schema_version", [
   z.strictObject({ ...progress, schema_version: z.literal("1.0") }),
   z.strictObject({ ...progress, schema_version: z.literal("1.1"), battles: z.array(battleRecord) }),
-  previousSave, pinnedSave, castSave, bagSave, partySave, setupSave, modeSave, currentSave,
-]);
+  previousSave, pinnedSave, castSave, bagSave, partySave, setupSave, modeSave, trainedSave, currentSave,
+]).refine(save => !("progress" in save) || save.party.every(m => save.progress.some(r => r.character === m.character)));
 
 export type SavedStory = z.infer<typeof currentSave>;

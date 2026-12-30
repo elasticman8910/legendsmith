@@ -1,3 +1,4 @@
+import { newDay } from "./quests";
 import { atEntry, rewards } from "./progress";
 import { changeParty, defaultLineup, mandatory, survivors, unitId, validLineup } from "./party";
 import { enterScene, startingMemory, writeRecap } from "./notes";
@@ -8,12 +9,17 @@ import type { BattleInstruction, SavedStory, Story, StoryLine } from "./schema";
 import { pinDisplayed, pinsFit } from "./pins";
 
 export function enterStoryScene(story: Story, save: SavedStory, previousChapter?: string) {
-  return atEntry(story, save, pinDisplayed(story, enterScene(story, save), true), previousChapter);
+  const entered = enterScene(story, save);
+  const gone = save.quest_log.flatMap(q => q.dead);
+  const present = gone.length ? { ...entered, party: survivors(entered.party, gone) } : entered;
+  const next = atEntry(story, save, pinDisplayed(story, present, true), previousChapter);
+  const chapter = currentScene(story, next).chapter;
+  return next.quests.chapter === chapter ? next : { ...next, quests: { ...next.quests, chapter, board: [] } };
 }
 
 export function startStory(story: Story, now: string, mode: SavedStory["mode"] = "standard"): SavedStory {
   return enterStoryScene(story, {
-    ...startingMemory(story), schema_version: "1.9", progress: [], mode, setups: [], party: story.party ?? [], bag: story.bag ?? [],
+    ...startingMemory(story), ...newDay(story.id,now), schema_version: "1.10", progress: [], mode, setups: [], party: story.party ?? [], bag: story.bag ?? [],
     pins: [], attempted_pins: [], battles: [], story_id: story.id, scene_id: story.start,
     line_index: 0, choices: [], finished: false, updated_at: now,
   });
@@ -198,6 +204,8 @@ export function replayParty(story: Story, save: SavedStory, legacy = false, veri
   let id = story.start;
   let choices = 0;
   let battles = 0;
+  let quest = 0;
+  const lost: string[] = [];
   const jumps = new Set<string>();
   let party = story.party ?? [];
   const applied = new Set<string>();
@@ -206,8 +214,21 @@ export function replayParty(story: Story, save: SavedStory, legacy = false, veri
     const scene = scenes.get(id);
     if (!scene) return null;
     if (!applied.has(id) && scene.remember?.some(e => e.type === "recruit" || e.type === "leave")) {
-      party = changeParty(party, scene.remember);
+      party = survivors(changeParty(party, scene.remember), lost);
       applied.add(id);
+    }
+    // Process successive days at the same scene after its one-time party changes.
+    while (quest < save.quest_log.length) {
+      const q = save.quest_log[quest];
+      if (q.scene_id !== id || q.choices !== choices || q.battles !== battles) break;
+      const hero = party.find(m => m.protagonist)?.character;
+      // The playtest mode can change between quests. Validate the party at the time,
+      // without interpreting a past outcome using today’s mode.
+      if (!battles || !hero || !q.lineup.length || q.lineup.some(who => !party.some(m => m.character === who)) ||
+          q.dead.includes(hero) || [...q.dead,...q.down].some(who => !q.lineup.includes(who))) return null;
+      party = survivors(party,q.dead);
+      lost.push(...q.dead);
+      quest++;
     }
     if (id === save.scene_id && choices === save.choices.length && battles === save.battles.length) break;
     const next = scene.next;
@@ -241,5 +262,6 @@ export function replayParty(story: Story, save: SavedStory, legacy = false, veri
       id = choice.goto;
     }
   }
+  if (quest !== save.quest_log.length) return null;
   return { party, battles: records, applied };
 }

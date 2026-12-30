@@ -1,3 +1,7 @@
+import type { BattleSummary } from "../translate/battleSummary";
+import type { SavedStory, Story } from "./schema";
+import { rewards } from "./progress";
+import { survivors, unitId } from "./party";
 import { z } from "zod";
 import { encounterSchema } from "../translate/encounter";
 import { stackSchema } from "../translate/itemRegistry";
@@ -98,4 +102,54 @@ export function dusk(quests: Board, completed?: string): Board {
   const board = quests.board.filter(o => o.quest !== completed && o.days > 1)
     .map(o => ({ ...o, days: o.days - 1 }));
   return { ...quests, board };
+}
+
+type Result = Pick<BattleSummary,"outcome" | "unit_fates" | "items_used">;
+
+export function settleQuest(story: Story, save: SavedStory, pool: Notice[], id: string,
+  lineup: string[], result: Result, now: string) {
+  const offer = save.quests.board.find(o => o.quest === id);
+  const q = pool.find(q => q.id === id);
+  const players = save.party.filter(m => lineup.includes(m.character));
+  if (!offer || !q || !players.length || players.length !== lineup.length || players.length > offer.size)
+    throw Error("This quest or party is unavailable.");
+  const done = result.outcome === "victory";
+  const easy = save.mode === "easy";
+  const reset = !done && !easy && players.some(m => m.protagonist);
+  const down: string[] = [], dead: string[] = [];
+  if (!reset) for (const member of players) {
+    const fate = result.unit_fates[unitId(member)];
+    if (fate === "dead" && !easy && !member.protagonist) dead.push(member.character);
+    else if (fate === "down" || fate === "dead") down.push(member.character);
+  }
+  const paid = reset ? [] : rewards(save, { level: offer.level, encounter: q }, { lineup, dead, outcome: result.outcome });
+  const bag = save.bag.map(s => {
+    const spent = reset ? 0 : result.items_used.find(i => i.id === s.id)?.count ?? 0;
+    return { id: s.id, count: s.count - spent };
+  }).filter(s => s.count > 0);
+  const found = done ? q.item : undefined;
+  if (found) {
+    const held = bag.find(s => s.id === found);
+    if (held) held.count = Math.min(99,held.count + 1);
+    else bag.push({ id: found, count: 1 });
+  }
+  const chapter = save.battles.map(b => story.scenes.find(s => s.id === b.scene_id)?.next)
+    .map(f => f?.type === "battle" ? f.chapter : undefined).findLast(Boolean);
+  const notes = save.notes.map(note => {
+    if (!chapter || note.kind !== "person" || !note.character_id) return note;
+    const died = dead.includes(note.character_id);
+    if (!died && !down.includes(note.character_id)) return note;
+    const line = { chapter, text: `${died ? "Died" : "Was struck down"} in the battle at ${q.title}.` };
+    return { ...note, history: [line,...note.history] };
+  });
+  const log: SavedStory["quest_log"][number] = {
+    quest: id, title: q.title, day: save.day, level: offer.level, outcome: done ? "done" : "failed",
+    lineup, down, dead, scene_id: save.scene_id, choices: save.choices.length, battles: save.battles.length,
+  };
+  const next = { ...save, day: save.day + 1, updated_at: now, bag, notes, party: survivors(save.party,dead),
+    setups: save.setups.filter(s => !dead.includes(s.character)),
+    progress: save.progress.filter(p => !dead.includes(p.character)).map(p => paid.find(r => r.before === p)?.after ?? p),
+    quest_log: [...save.quest_log,log], quests: dusk(save.quests,done ? id : undefined) };
+  next.quests = fillBoard(next,save.quests.chapter,pool);
+  return { next, reset, results: { title: q.title, outcome: result.outcome, paid, found, quest: true } };
 }
