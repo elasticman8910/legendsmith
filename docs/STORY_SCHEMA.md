@@ -1,6 +1,6 @@
 # Story files and saved stories
 
-New stories use `schema_version` "1.9". Saves still use "1.8". Readers accept stories from "1.0" through "1.9". A story file never selects a mode. Unknown fields are rejected.
+New stories use `schema_version` "1.9". Saves use "1.9". Readers accept stories from "1.0" through "1.9". A story file never selects a mode. Unknown fields are rejected.
 
 ## Story file
 
@@ -153,28 +153,51 @@ A scene can include `{"type":"give","id":"bandage","count":2}` in `remember`.
 Apply it once on first entry in list order. Increment an existing stack or append
 a new one. Counts must be integers from 1 to 99 and gifts fill a stack up to 99.
 
-Each battle attempt starts with the saved bag. Only Continue story subtracts `items_used` before the next scene’s gifts. Drop depleted stacks and ignore `items_left`. Without `items_used` the bag stays unchanged. Leaving, retrying, reloading, skipping and returning to Battle ahead leave the saved bag untouched. Start over restores
+Each battle attempt starts with the saved bag. Only Continue subtracts `items_used` before the next scene’s gifts. Drop depleted stacks and ignore `items_left`. Without `items_used` the bag stays unchanged. Leaving, retrying, reloading, skipping and returning to Battle ahead leave the saved bag untouched. Start over restores
 the story’s starting supplies. Editable item notes are independent of bag contents.
 
 ## Saved story
 
+Version 1.9 adds a `progress` list with rows like this one.
+
+```json
+{ "character": "char_player", "level": 10, "xp": 75,
+  "growth": [{ "from": 1, "focus": ["attack"] }, { "from": 10, "focus": ["speed"] }] }
+```
+
+Require one row per party member and unique, known character IDs. Departures retain progress. Death removes it along with the setup. Without a party use an empty list.
+Levels run from 1 to 40. XP is a nonnegative integer below the next step cost, zero at 40. Growth starts at 1 and advances strictly through the current level.
+A focus set at 10 first affects the step to 11. A story file supplies none of these fields.
+
+Migrate older saves through 1.8. Use the pending fight's level, otherwise
+the last recorded fight's level, otherwise the nearest reachable fight's
+level or 1. Start at zero XP. Move the old effective focus into the first
+segment and remove setup focus. Preserve an implicit promotion by writing
+its key. Keep explicit choices, including null. Both versions check past
+ambush opponent IDs on the server without exposing the hidden cast.
+
+Never infer a saved balance from battle records. Keep the highest published
+cost per step in `historicalCosts` when tuning `data/progression.json`.
+If a lower cost makes a previously valid balance cover a level, carry that
+balance forward. Never replay rewards on load.
+
 Version 1.7 adds `setups`. Older saves receive an empty list. Each entry has a unique story `character`, a `setup` checked by the battle schema and `loadouts` (named setups, initially empty). No party or supply check applies on load. Start battle writes the choices. Returning to a lower level leaves higher-level choices intact. Permanent deaths remove entries and departures keep them. Start over and Jump clear the list.
 
-Camp writes only `setups` and saves edits immediately. Prepare commits its edits at Start battle. Each member can save three loadouts in the existing array. Each is `{ name, setup }`, with a trimmed name of 1 to 20 characters, unique per member ignoring case. Write only `weapon` and the two ordered `items` slots in the loadout setup. Ignore any other fields in older loadouts when equipping. A loadout requests gear and reserves no stock. Camp assigns items over the whole party in last line-up order followed by remaining party order. A shortage leaves a slot empty. These editing rules add no validation to existing saves.
+Camp writes `setups` and training changes to `progress` and saves edits immediately. Prepare commits its edits at Start battle. Each member can save three loadouts in the existing array. Each is `{ name, setup }`, with a trimmed name of 1 to 20 characters, unique per member ignoring case. Write only `weapon` and the two ordered `items` slots in the loadout setup. Ignore any other fields in older loadouts when equipping. A loadout requests gear and reserves no stock. Camp assigns items over the whole party in last line-up order followed by remaining party order. A shortage leaves a slot empty. These editing rules add no validation to existing saves.
 
-The save stores the current `party` in the same shape and order as the story file. Each battle record also stores `lineup`, the ordered character IDs who fought, excluding guests. The selection is local to the visit until Continue story.
+The save stores the current `party` in the same shape and order as the story file. Each battle record also stores `lineup`, the ordered character IDs who fought, excluding guests. The selection is local to the visit until Continue.
 
-Version 1.8 adds `mode`. New games write `easy` or `standard`. The reserved value `hardcore` follows Standard. Migrate every earlier save to Easy. Old `fallen` lists become `dead` for slay-the-brute, the-rearguard, the-burning-ford, the-ember-circle, the-night-riders and the-proving-ground. For every other battle they become `down`. This list is fixed independently of the current index. Easy saves can therefore contain earlier deaths. The Pass at Dusk keeps the original ending for a migrated player fall and updates pinned copies of revised lines.
+Version 1.8 adds `mode`. New games write `easy` or `standard`. The reserved value `hardcore` follows Standard. Migrate every earlier save to Easy. Old `fallen` lists become `dead` for slay-the-brute, the-rearguard, the-burning-ford, the-ember-circle, the-night-riders and the-proving-ground. For every other battle they become `down`. This list is fixed independently of the current index. Easy saves can therefore contain earlier deaths.
 
 To read older saves, start from the file’s party. Follow recorded choices, jumps and battle exits through the current scene, applying each scene’s party changes once. Infer historical lineups from starting members, required members and recorded falls, leaving out newly added optional recruits. Remove permanent deaths as their records are replayed. Add missing recruit notes without overwriting edits or restoring deleted notes. Do not replay gifts or history. Validate a current save against this same route, including party order, roster IDs, protagonist, required members and recorded falls. Only older stories without a party may retain an empty party.
 
 One document per story keeps the `story_id`, current `scene_id` and zero-based `line_index`. An index equal to the line count means the reader is showing choices, a battle card or an ending. A jump goes directly to line zero of its destination. The ordered `choices` list records each decision as a pair of `scene_id` and `choice_id`. The chosen text appears as the player's first earlier line on entering that scene. Only an end card sets `finished` to true. The UTC timestamp `updated_at` records when progress last changed.
 
-Versions 1.1 and later require an ordered `battles` list. Each entry records the scene that started the battle and an `outcome` of `victory` or `defeat`. Continue story appends the result and opens line zero of the corresponding scene. Trying again leaves the list unchanged. Only the card position persists during play. Reloading discards the fight.
+Versions 1.1 and later require an ordered `battles` list. Each entry records the scene that started the battle and an `outcome` of `victory` or `defeat`. Continue appends the result, awards XP and saves line zero of the destination before showing [results](ui/RESULTS_SCREEN.md). Trying again leaves the list unchanged. Only the card position persists during play. Reloading discards the fight.
 
 Each battle record has positive integer `turns` and two disjoint lists of unique character IDs, `down` and `dead`, from the final fates of the lineup, guests and tied opponents. Fled and absent characters appear in neither list. Only permanent losses in the party remove party members. A down member stays. A dead member and their setup leave in any mode. The first matching branch determines the destination during play and replay. A Standard defeat with a fielded protagonist records nothing.
 
-Continue story writes “Was struck down in the battle at <battle title>.” for down and “Died in the battle at <battle title>.” for dead, once per linked person even when locked. Skip deleted notes. Replay never writes history. Leaving, retrying and returning before battle record nothing. Records before 1.4 have empty lists and `turns: null`.
+Continue writes “Was struck down in the battle at <battle title>.” for down and “Died in the battle at <battle title>.” for dead, once per linked person even when locked. Skip deleted notes. Replay never writes history. Leaving, retrying and returning before battle record nothing. Records before 1.4 have empty lists and `turns: null`.
 
 Version 1.2 adds four arrays to the 1.1 example below.
 
@@ -185,7 +208,7 @@ Version 1.2 adds four arrays to the 1.1 example below.
 
 Story entries start unlocked. New player notes and edits to notes or recaps lock them unless explicitly unlocked. Locked content is protected. A “so far” update leaves a locked recap unchanged. An ending marks an unfinished recap as finished and supplies its title. It preserves locked text and the lock, or replaces unlocked text with the ending recap. Later story writes leave finished recaps untouched. The editor derives attribution from the lock and unsaved changes without storing a separate author field. History additions are independent of the person lock. Starting over resets all four arrays to their initial values.
 
-The reader gives a 1.0 save an empty battle list. Versions 1.0 and 1.1 receive starting notes and empty history, recap and tracking lists without replaying earlier updates. The next write uses 1.8 through `src/story/storage.ts` alone. Starting at the first scene, it follows jumps and consumes the next choice or battle record according to the scene type. All records must match the route and lead to the saved position. Saves pointing to removed scenes start fresh.
+The reader gives a 1.0 save an empty battle list. Versions 1.0 and 1.1 receive starting notes and empty history, recap and tracking lists without replaying earlier updates. The next write uses 1.9 through `src/story/storage.ts` alone. Starting at the first scene, it follows jumps and consumes the next choice or battle record according to the scene type. All records must match the route and lead to the saved position. Saves pointing to removed scenes start fresh.
 
 ```json
 {
@@ -224,7 +247,7 @@ including remember instructions and automatic pins, before checking save compati
 Restart an incompatible save in the same mode. A fresh playtest defaults to Standard. Jump and Start over retain the selected mode. Keep other progress unchanged.
 
 Copy my turn writes `LEGENDSMITH TURN v1`, a newline and two-space JSON. Include
-`mode`, `waiting_for`, `arrived_by` (battle arrivals include `down` and `dead`), `chapter`, the ordered `party` with names and protagonist
+`mode`, `expected_level`, `waiting_for`, `arrived_by` (battle arrivals include `down` and `dead`), `chapter`, the ordered `party` with `level`, names and protagonist
 flags, `bag`, newest-first `pins`, `player_notes` (locked notes followed by locked recaps)
 and `open_ends`. Prefer the last battle when its first matching outcome exit leads here,
 then the last choice when its destination matches, otherwise report a jump.
@@ -235,7 +258,7 @@ and two-space JSON. The object contains `scene`, `battle`, `title`, `mode`,
 `key_events`, `items_used` and `items_left`. Missing item lists become empty arrays.
 A real 1.4 result carries every summary unit with ID, name, optional role, class, faction and fate. Keep event order, tag, unit_id and detail. An inline encounter supplies its title and difficulty instead of a catalog ID. Copy my turn includes the remembered result on arrival from that fight.
 
-Continue story in any story writes one separate browser entry at
+Continuing a battle in any story writes one separate browser entry at
 `legendsmith:playtest:battle` with `story_id`, the resulting battle record `count`
 and `result`. A real result uses the object above. A skip stores `skipped: true`
 and only the fields from scene through dead. Skips use the ordinary continuation

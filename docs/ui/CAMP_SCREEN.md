@@ -17,15 +17,16 @@ a fight returns to the reader.
 
 Before the first battle show one Party group. After a battle show Last line-up
 in recorded order, leaving out anyone who died or left. Show everyone else
-under Also in camp in party order. Give each heading a count. Show the badge,
-story name, class, weapon and two items. Label unused slots Empty.
+under Also in camp in party order. Omit empty groups. Give each heading a count. Show the badge,
+story name, class, level, weapon and two items. Add a green Can promote mark when a path is open and the member is unpromoted. Label unused slots Empty.
 
 Tap a member to open the [unit sheet](PREPARE_SCREEN.md). Camp returns to
-Party. Use the level from Battle ahead, then the last recorded battle, then
-the first battle in scene order, then 1. Show it on the sheet only. Keep
-saved choices that need a higher level.
+Party. Show the member’s level and XP towards the next level under the
+name. At 40 show the level alone. Use actual training for stats and promotion
+requirements. The player chooses a promotion. Changing focus after the first
+recorded fight affects only future levels.
 
-Every edit saves immediately. Only setups change. Leaving Camp never spends
+Every edit saves immediately. Focus edits change training history. Other edits change setups. An unusable loadout weapon leaves the saved weapon untouched, even when no weapon was saved. Leaving Camp never spends
 supplies or advances the story. When no one has saved items, deal as on
 Prepare, starting with the last line-up. Restore saved slots in that order
 while stock lasts. On the first item change or Put on, save everyone's shown
