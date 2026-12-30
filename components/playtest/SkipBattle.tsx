@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { canSkip, limitTurns, skipBattle, skippedResult, skipLineup } from "../../src/story/playtestBattle";
+import { canSkip, otherFighters, limitTurns, skipBattle, skippedResult, skipLineup } from "../../src/story/playtestBattle";
 import { pendingBattle } from "../../src/story/reader";
 import { writePlaytestBattle } from "../../src/story/storage";
 import { useStory } from "../StorySession";
@@ -24,7 +24,17 @@ function SkipSheet({ close }: { close: () => void }) {
   const down = Object.keys(fates).filter(id => fates[id] === "Down");
   const dead = Object.keys(fates).filter(id => fates[id] === "Died");
   const [turns, setTurns] = useState(5);
-  const allowed = canSkip(progress, won ? "victory" : "defeat", dead);
+  const [revealed, reveal] = useState(!battle?.ambushId);
+  const others = otherFighters(instruction);
+  const allowed = (revealed || !instruction.encounter) && canSkip(progress, won ? "victory" : "defeat", dead, instruction, down);
+  function row(character: string, name: string, canDie: boolean) {
+    return <div className="skip-member" key={character} role="group" aria-label={name}>
+      <span>{name}</span>
+      {["Standing", "Down", "Died"].map(fate => fate === "Died" && !canDie ? null :
+        <button key={fate} className="test-control" aria-pressed={(fates[character] ?? "Standing") === fate}
+          onClick={() => setFates({ ...fates, [character]: fate })}>{fate}</button>)}
+    </div>;
+  }
 
   useEffect(() => {
     dialog.current?.showModal();
@@ -50,16 +60,15 @@ function SkipSheet({ close }: { close: () => void }) {
       {standard && <small>A loss in Standard is game over.</small>}
       <strong>At the end of the fight</strong>
       <div className="skip-members">
-        {skipLineup(story, progress, instruction).map(({ id, character, name }) => (
-          <div className="skip-member" key={character} role="group" aria-label={name}>
-            <span>{name}</span>
-            {["Standing", "Down", "Died"].map(fate => fate === "Died" && (!standard || id === "hero") ? null :
-              <button key={fate} className="test-control" aria-pressed={(fates[character] ?? "Standing") === fate}
-                onClick={() => setFates({ ...fates, [character]: fate })}>{fate}</button>)}
-          </div>
-        ))}
+        {skipLineup(story, progress, instruction).map(m => row(m.character, m.name, standard && m.id !== "hero"))}
+        {!revealed && instruction.encounter && <button className="test-control" onClick={() => reveal(true)}>Reveal for skip</button>}
+        {revealed && others.length > 0 && <>
+          <strong>Others in this fight</strong>
+          {others.map(m => row(m.character, story.characters.find(c => c.id === m.character)?.name ?? m.character,
+            standard || m.enemy))}
+        </>}
       </div>
-      <small>“Died” only in Standard, and never for you.</small>
+      {!allowed && revealed && <small>The chosen fates contradict the outcome.</small>}
       <div className="skip-turns">
         <strong>Turns</strong>
         <button className="test-control" aria-label="Fewer turns" disabled={turns === 1}

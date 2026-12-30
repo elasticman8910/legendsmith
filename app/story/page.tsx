@@ -1,3 +1,4 @@
+import { storyCard } from "../../src/story/storyBattle";
 import Link from "next/link";
 import { Icon } from "../../components/BattleIcon";
 import StoryList from "../../components/StoryList";
@@ -11,7 +12,7 @@ export default function StoriesPage() {
         <Link href="/"><Icon name="back" />Home</Link>
         <h1>Stories</h1>
       </header>
-      <StoryList stories={stories} />
+      <StoryList stories={stories.map(storyCard)} />
     </main>
   );
 }

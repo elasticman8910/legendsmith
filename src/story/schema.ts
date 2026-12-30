@@ -1,3 +1,4 @@
+import { buildEncounter, encounterSchema } from "../translate/encounter";
 import { battleLevel } from "../translate/fixedBattle";
 import { canStartWith } from "../translate/storyField";
 import { ids, rosterId, partySchema, type Party } from "./party";
@@ -27,8 +28,18 @@ const route = z.union([
       [entry.if_fallen, entry.if_down, entry.if_dead].filter(Boolean).length === (i < entries.length - 1 ? 1 : 0)),
       "Only the last battle exit must be unconditional."),
 ]);
+const speech = z.strictObject({ speaker: text, expression: z.enum(vocab.expressions), text: text.max(140) });
+const talk = z.strictObject({
+  start: z.array(speech).max(6).optional(),
+  during: z.array(z.strictObject({
+    when: z.union([z.strictObject({ turn: z.int().min(2) }), z.strictObject({ hurt: text }), z.strictObject({ down: text })]),
+    lines: z.array(speech).min(1).max(3),
+  })).max(6).optional(),
+  win: z.array(speech).max(4).optional(), loss: z.array(speech).max(4).optional(),
+});
 const battleInstruction = z.strictObject({
-  type: z.literal("battle"), battle: text, victory: route, defeat: route,
+  type: z.literal("battle"), battle: text.optional(), encounter: encounterSchema.optional(), talk: talk.optional(),
+  victory: route, defeat: route,
   level: battleLevel.optional(),
   lineup: z.strictObject({ max: z.int().min(1).max(8) }).optional(),
   guests: ids.optional(), required: ids.optional(),
@@ -58,7 +69,7 @@ const scene = z.strictObject({
 });
 
 export const storySchema = z.strictObject({
-  schema_version: z.enum(["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8"]),
+  schema_version: z.enum(["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9"]),
   party: partySchema.optional(),
   bag: bagSchema.optional(),
   notes: z.array(noteInput).optional(),
@@ -69,7 +80,7 @@ export const storySchema = z.strictObject({
   function report(message: string) {
     ctx.addIssue({ code: "custom", message });
   }
-  const split = story.schema_version === "1.8";
+  const split = story.schema_version === "1.8" || story.schema_version === "1.9";
   const scaled = story.schema_version === "1.7" || split;
   const modern = story.schema_version === "1.6" || scaled;
   if (!scaled && (story.party?.some(m => m.weapon) || story.scenes.some(s =>
@@ -90,29 +101,39 @@ export const storySchema = z.strictObject({
   const exits = new Map<string, string[]>();
   for (const { id, lines, next } of story.scenes) {
     for (const { speaker, pin } of lines) {
-      if (pin && !["1.3", "1.4", "1.5", "1.6", "1.7", "1.8"].includes(story.schema_version)) report("Pinned lines require story version 1.3.");
+      if (pin && !["1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9"].includes(story.schema_version)) report("Pinned lines require story version 1.3.");
       if (speaker && !speakers.has(speaker)) report(`Unknown speaker ${speaker} in ${id}.`);
     }
     const targets: string[] = [];
     if (next.type === "battle") {
       if (story.schema_version === "1.0") report("Battle scenes require story version 1.1.");
-      const source = loadBattle(next.battle);
-      const result = source?.result;
-      if (!result?.ok) report(`Unknown battle ${next.battle} in ${id}.`);
-      if (scaled && (source?.retired || (result?.ok && result.config.schema_version !== "1.4"))) {
+      if (!!next.battle === !!next.encounter) report("Choose exactly one battle or encounter in " + id + ".");
+      if ((next.encounter || next.talk) && story.schema_version !== "1.9") report("Encounters and talk require version 1.9.");
+      const source = next.battle && loadBattle(next.battle) || undefined;
+      let config = source?.result.ok ? source.result.config : undefined;
+      if (next.encounter) {
+        if (next.guests) report("Guests belong inside the encounter.");
+        if (!next.level) report("An encounter needs a level.");
+        else try {
+          config = buildEncounter(next.encounter, next.level, next.lineup?.max ?? 4, id, story.characters).config;
+        } catch (error) {
+          report("Invalid encounter in " + id + ". " + String(error));
+        }
+      } else if (!config) report(`Unknown battle ${next.battle} in ${id}.`);
+      if (scaled && (source?.retired || (config && config.schema_version !== "1.4"))) {
         report("This battle is not ready for stories yet.");
       }
       if (modern) {
         if (next.cast) report("Replace cast with a party in version 1.6.");
         if (!next.chapter) report("A party battle requires a chapter.");
-        if (result?.ok) {
-          encounters.set(id, result.config);
-          validateEncounter(next, result.config, speakers, report);
+        if (config) {
+          encounters.set(id, config);
+          validateEncounter(next, config, speakers, report);
         }
       } else if (next.lineup || next.required || next.guests) report("Lineups require version 1.6.");
       const cast = Object.entries(next.cast ?? {});
       if (cast.length && !next.chapter) report("A battle cast requires a chapter.");
-      if (!["1.4", "1.5", "1.6", "1.7", "1.8"].includes(story.schema_version) && (next.cast || next.chapter ||
+      if (!["1.4", "1.5", "1.6", "1.7", "1.8", "1.9"].includes(story.schema_version) && (next.cast || next.chapter ||
           Array.isArray(next.victory) || Array.isArray(next.defeat))) report("Battle casts and branches require 1.4.");
       for (const [unit, character] of cast) {
         if (!legacyCast.has(unit)) report(`Cast unit ${unit} must be an ally in ${next.battle}.`);
@@ -125,7 +146,8 @@ export const storySchema = z.strictObject({
             report(`Use ${split ? "if_down or if_dead" : "if_fallen"} in ${id}.`);
           }
           const who = entry.if_fallen ?? entry.if_down ?? entry.if_dead;
-          if (who && !(modern ? speakers.has(who) : cast.some(([, c]) => c === who))) {
+          const guest = who && story.schema_version === "1.9" && next.guests?.includes(who);
+          if (who && !guest && !(modern ? speakers.has(who) : cast.some(([, c]) => c === who))) {
             report(`Unknown battle character ${who} in ${id}.`);
           }
           targets.push(entry.goto);

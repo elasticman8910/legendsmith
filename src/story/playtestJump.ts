@@ -1,5 +1,5 @@
 import { advance, choose, currentScene, fitsStory, startStory, visibleChoices } from "./reader";
-import { skipBattle, skipLineup } from "./playtestBattle";
+import { skipBattle, skipLineup, otherFighters } from "./playtestBattle";
 import type { SavedStory, Story } from "./schema";
 
 function* arrivals(story: Story, entry: SavedStory, now: string) {
@@ -17,11 +17,14 @@ function* arrivals(story: Story, entry: SavedStory, now: string) {
     const members = skipLineup(story, save, next);
     for (const outcome of ["victory", "defeat"] as const) {
       if (outcome === "defeat" && save.mode !== "easy") break;
-      yield skipBattle(story, save, outcome, 5, [], now);
-      for (const m of members) yield skipBattle(story, save, outcome, 5, [m.character], now);
-      if (save.mode === "easy") continue;
-      for (const m of members) {
-        if (m.id !== "hero") yield skipBattle(story, save, outcome, 5, [], now, [m.character]);
+      const fight = next.encounter;
+      const leader = outcome === "victory" && fight?.goal.type === "defeat_leader"
+        && fight.cast?.find(e => e.leader)?.character;
+      const required = leader ? [leader] : [];
+      yield skipBattle(story, save, outcome, 5, required, now);
+      for (const { character } of [...members, ...otherFighters(next)]) {
+        if (character !== leader) yield skipBattle(story, save, outcome, 5, [...required, character], now);
+        yield skipBattle(story, save, outcome, 5, character === leader ? [] : required, now, [character]);
       }
     }
   }

@@ -12,13 +12,38 @@ function key(id: string) {
   return `legendsmith:story:${id}`;
 }
 
-export async function loadStory(story: Story): Promise<SavedStory | null> {
+// The picker has only card metadata. Full validation still runs when opening a story.
+export async function loadCard(story: Pick<Story, "id">) {
   try {
-    const raw = localStorage.getItem(key(story.id));
-    return raw ? checkStorySave(story, JSON.parse(raw)) : null;
-  } catch {
-    return null;
+    const data = saveSchema.safeParse(JSON.parse(localStorage.getItem(key(story.id)) ?? "null")).data;
+    if (data?.story_id === story.id) return { finished: data.finished, mode: "mode" in data ? data.mode : "easy" };
+  } catch { /* Storage is optional. */ }
+  return null;
+}
+
+export async function loadStory(story: Story): Promise<SavedStory | null> {
+  let value: unknown;
+  try {
+    value = JSON.parse(localStorage.getItem(key(story.id)) ?? "null");
+  } catch { return null; }
+  const saved = saveSchema.safeParse(value).data;
+  if (saved?.schema_version === "1.8") {
+    // A redacted scene cannot verify a past opponent locally. Only check ids
+    // already in the record. Never request the cast to open a save.
+    const verified = new Map<string, string[]>();
+    for (const r of saved.battles) {
+      const fight = story.scenes.find(s => s.id === r.scene_id)?.next;
+      if (fight?.type !== "battle" || !fight.encounter || fight.encounter.cast) continue;
+      const ids = [...r.down, ...r.dead].filter(id => !r.lineup.includes(id) &&
+        !fight.encounter!.guests.some(g => g.character === id));
+      if (!ids.length) continue;
+      const { checkAmbushRecord } = await import("../../app/battle/reveal");
+      if (!await checkAmbushRecord(story.id, r.scene_id, ids)) return null;
+      verified.set(r.scene_id, [...verified.get(r.scene_id) ?? [], ...ids]);
+    }
+    return fitsStory(story, saved, verified) ? saved : null;
   }
+  return checkStorySave(story, value);
 }
 
 // These were the permanent-loss battles before modes replaced the index rules.
@@ -37,7 +62,7 @@ export function checkStorySave(story: Story, value: unknown): SavedStory | null 
       schema_version: "1.8", mode: "easy",
       battles: records.map(record => {
         const next = story.scenes.find(s => s.id === record.scene_id)?.next;
-        const permanent = next?.type === "battle" && oldDeaths.has(next.battle);
+        const permanent = next?.type === "battle" && oldDeaths.has(next.battle ?? "");
         const fallen = record.fallen ?? [];
         return { scene_id: record.scene_id, outcome: record.outcome,
           turns: record.turns ?? null, lineup: record.lineup ?? [],

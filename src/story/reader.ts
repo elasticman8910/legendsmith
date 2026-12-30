@@ -102,10 +102,18 @@ export function destination(route: BattleInstruction["victory"], { down, dead }:
   })!.goto;
 }
 
+function others(fight: BattleInstruction) {
+  return fight.encounter ? [
+    ...fight.encounter.guests.map(g => g.character),
+    ...(fight.encounter.cast ?? []).flatMap(e => e.character ? [e.character] : []),
+  ] : fight.guests ?? [];
+}
+
 export function casualties(save: SavedStory, battle: BattleInstruction, lineup: string[], fates: BattleSummary["unit_fates"]) {
   const fighters = save.party.length
     ? save.party.filter(m => lineup.includes(m.character)).map(m => [unitId(m), m.character])
     : Object.entries(battle.cast ?? {});
+  for (const id of others(battle)) fighters.push([id, id]);
   const result: Casualties = { down: [], dead: [] };
   for (const [id, character] of fighters) {
     const fate = fates[id];
@@ -127,7 +135,7 @@ export function continueStory(
   const { down, dead } = casualties(save, battle, lineup, unit_fates);
   const party = survivors(save.party, dead);
   if (story.party && !party.some(m => m.protagonist)) return save;
-  const title = battles.find(entry => entry.id === battle.battle)!.title;
+  const title = battle.encounter?.title ?? battles.find(entry => entry.id === battle.battle)!.title;
   const chapter = battle.chapter;
   const notes = save.notes.map(note => {
     if (!chapter || note.kind !== "person" || !note.character_id) return note;
@@ -149,7 +157,7 @@ export function continueStory(
 }
 
 // The scene determines which history to consume. Only jumps can loop without consuming a record.
-export function fitsStory(story: Story, save: SavedStory) {
+export function fitsStory(story: Story, save: SavedStory, verified?: Map<string, string[]>) {
   if (save.setups.some(row => !story.characters.some(c => c.id === row.character))) return false;
   if (save.story_id !== story.id || !pinsFit(story, save)) return false;
   if (save.remembered.some(id => !story.scenes.some(s => s.id === id))) return false;
@@ -158,7 +166,7 @@ export function fitsStory(story: Story, save: SavedStory) {
     if (note.kind === "person" && note.character_id &&
         !story.characters.some(c => c.id === note.character_id)) return false;
   }
-  const route = replayParty(story, save);
+  const route = replayParty(story, save, false, verified);
   if (!route || (story.party && !route.party.some(m => m.protagonist))) return false;
   for (const scene of story.scenes) {
     if (!scene.remember?.some(e => e.type === "recruit" || e.type === "leave")) continue;
@@ -174,7 +182,7 @@ export function fitsStory(story: Story, save: SavedStory) {
   return save.finished ? next.type === "end" : next.type === "choices" || next.type === "battle";
 }
 
-export function replayParty(story: Story, save: SavedStory, legacy = false) {
+export function replayParty(story: Story, save: SavedStory, legacy = false, verified?: Map<string, string[]>) {
   const scenes = new Map(story.scenes.map(scene => [scene.id, scene]));
   let id = story.start;
   let choices = 0;
@@ -210,7 +218,7 @@ export function replayParty(story: Story, save: SavedStory, legacy = false) {
         party.some(m => m.character === id && mandatory(m, next))) : record.lineup;
       if (story.party && !validLineup(party, next, lineup)) return null;
       const cast = story.party ? lineup : Object.values(next.cast ?? {});
-      if (fallen.some(character => !cast.includes(character))) return null;
+      if (fallen.some(character => !cast.includes(character) && !others(next).includes(character) && !verified?.get(id)?.includes(character))) return null;
       party = survivors(party, record.dead);
       records.push({ ...record, lineup });
       id = destination(next[record.outcome], record);
