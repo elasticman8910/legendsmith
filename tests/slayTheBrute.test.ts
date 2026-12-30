@@ -43,15 +43,14 @@ type Play = [string, number, number, string | [number, number]];
 const turns: Play[][] = [
   [["mage",6,6,"wait"], ["fighter",3,5,"wait"], ["guard",4,6,"wait"], ["scout",5,4,"hide"]],
   [["mage",6,3,[4,1]], ["fighter",2,4,"bandit_1"], ["guard",4,4,"bandit_1"], ["scout",5,0,"bandit_3"]],
-  [["mage",4,2,"brute"], ["fighter",3,3,"bandit_2"], ["guard",4,1,"brute"], ["scout",3,0,"brute"]],
-  [["mage",4,2,[3,3]], ["guard",2,2,"bandit_1"], ["scout",3,0,"brute"]],
-  [["mage",4,2,"brute"], ["guard",3,2,"wait"], ["scout",5,1,"brute"]],
-  [["guard",5,3,"brute"], ["scout",6,2,"brute"]],
-  [["guard",5,1,"brute"], ["scout",6,0,"brute"]],
+  [["scout",3,0,"brute"], ["fighter",2,4,"bandit_2"], ["mage",4,2,"brute"], ["guard",4,1,"brute"]],
+  [["mage",5,2,"brute"], ["guard",4,0,"brute"], ["scout",5,1,"brute"]],
+  [["guard",6,1,"brute"], ["scout",7,2,"brute"]],
+  [["guard",6,1,"brute"]],
   [["guard",6,1,"brute"]],
 ];
 
-test("the default four on pure paths drive off bandits and defeat the Brute", () => {
+test("the default four on pure paths defeat the Brute", () => {
   const party = defaultTicks(base);
   const initial = fieldLineup(base, 4, party, 10, {}, party);
   let state = startBattle({ ...initial, enemySeed: 6 }, openFormation(initial))!;
@@ -68,6 +67,6 @@ test("the default four on pure paths drive off bandits and defeat the Brute", ()
       state = waitUnit(next);
     }
   }
-  expect(state.log.some(e => e.type === "fled" && e.unitId.startsWith("bandit_"))).toBe(true);
-  expect(state).toMatchObject({ outcome: "victory", turn: 8 });
+  expect(state.log.some(e => e.type === "fled" && e.unitId.startsWith("bandit_"))).toBe(false);
+  expect(state).toMatchObject({ outcome: "victory", turn: 7 });
 });

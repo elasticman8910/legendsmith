@@ -125,6 +125,7 @@ test("downing the Brute wins immediately with all bandits still standing", () =>
 
 test("a fled bandit cannot be targeted, act or keep a side in battle", () => {
   const s = prepare();
+  s.exit_triggers = [{ condition: "hp_below_pct", action: "flee_battle", threshold: 0.25, target_id: "bandit_1" }];
   const bandit = s.units.find(u => u.id === "bandit_1")!;
   Object.assign(s.units[0], { column: bandit.column, row: 1 });
   expect(attackTargets(s, "fighter")).toContain(bandit);

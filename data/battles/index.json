@@ -45,7 +45,7 @@
     "id": "slay-the-brute",
     "file": "slay_the_brute.json",
     "title": "Slay the Brute",
-    "description": "Bring down the Brute. His bandits run when they are badly hurt.",
+    "description": "Bring down the Brute.",
     "schema_version": "1.4",
     "level": 10,
     "party": {"max": 4},

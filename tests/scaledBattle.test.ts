@@ -62,7 +62,10 @@ test("the archer trains both stats before promoting and keeps the bow", () => {
 
 test("objectives and triggers track actual enemy IDs, even out of join order", () => {
   const battle = prepareBattle(brute,"standalone")!.scaled!;
-  const config = { ...battle.config, objectives:{ ...battle.config.objectives,
+  const exit_triggers = ["bandit_1","bandit_2","bandit_4"].map(target_id => ({
+    condition:"hp_below_pct" as const, action:"flee_battle" as const, target_id, threshold:0.25,
+  }));
+  const config = { ...battle.config, exit_triggers, objectives:{ ...battle.config.objectives,
     lose:[{ type:"unit_dies" as const, target_id:"bandit_4" }] } };
   for (const size of [2,3]) {
     const s = scaledBattle({ ...battle, config }, 10, size)!;
@@ -115,7 +118,7 @@ test("no hidden setup crosses the screen boundary, reveal validates id, size and
   const revealed = await revealPractice(ambush,6,20);
   expect(revealed.units).toHaveLength(6);
   expect(revealed.units[0]).toMatchObject({id:"bandit_leader",level:22});
-  expect(revealed.exit_triggers).toHaveLength(1);
+  expect(revealed.exit_triggers).toEqual([]);
   for (const invalid of [undefined,0,1.5,"5",41]) {
     await expect(revealPractice(ambush,invalid,10)).rejects.toThrow();
     await expect(revealPractice(ambush,4,invalid)).rejects.toThrow();

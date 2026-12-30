@@ -2,7 +2,7 @@ import { prepareBattle } from "../src/translate/prepareBattle";
 import { resolveBattle } from "../src/engine/core/resolution";
 import { readdirSync } from "node:fs";
 import { expect, test } from "vitest";
-import { battleIndexSchema, loadBattleIndex } from "../src/translate/battleIndex";
+import { battleIndexSchema, loadBattleIndex, loadBattle as currentBattle } from "../src/translate/battleIndex";
 import { loadBattle } from "./fixtures/legacy";
 import { loadRegistries } from "../src/translate/registries";
 import { createBattleState, endPhase } from "../src/engine/core/battleState";
@@ -73,13 +73,26 @@ test("Hold the Pass ends in defeat without player actions", () => {
   expect(idlePass().outcome).toBe("defeat");
 });
 
-test.each(["bandit_1", "bandit_2", "bandit_3", "bandit_4"])("Slay the Brute lets %s flee below a quarter HP", id => {
-  const state = prepareBattle("slay-the-brute")!.initialState!;
-  const bandit = state.units.find(unit => unit.id === id)!;
-  bandit.hp = bandit.maxHp / 4;
-  expect(resolveBattle(state).log).toEqual([]);
-  bandit.hp--;
-  const result = resolveBattle(state);
-  expect(result.log.at(-1)).toMatchObject({ type: "fled", unitId: id });
-  expect(result.units.find(unit => unit.id === id)).toMatchObject({ fled: true, defeated: false });
+test.each(index.filter(entry => !entry.retired))("$title never asks a unit to flee", ({ id }) => {
+  const result = currentBattle(id)!.result;
+  if (!result.ok) throw Error(result.errors.join(", "));
+  expect(result.config.exit_triggers.some(exit => exit.action === "flee_battle")).toBe(false);
+});
+
+test.each(["bandit_1", "bandit_2", "bandit_3", "bandit_4", "bandit_5", "bandit_6"])(
+  "Slay the Brute keeps %s fighting at one HP", id => {
+    const state = prepareBattle("slay-the-brute", "standalone", 6)!.initialState!;
+    state.units.find(u => u.id === id)!.hp = 1;
+    const result = resolveBattle(state);
+    expect(result.log).toEqual([]);
+    expect(result.units.find(u => u.id === id)).toMatchObject({ fled: false, defeated: false });
+  });
+
+test("Bandit Ambush requires defeating the leader even below a fifth of his HP", () => {
+  const state = prepareBattle("bandit-ambush")!.initialState!;
+  const leader = state.units.find(u => u.id === "bandit_leader")!;
+  leader.hp = 1;
+  expect(resolveBattle(state).outcome).toBeNull();
+  Object.assign(leader, { hp: 0, downed: true, downCount: 2 });
+  expect(resolveBattle(state).outcome).toBe("victory");
 });
