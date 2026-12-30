@@ -25,15 +25,17 @@ test("a double tap opens Wait for a ready Guard even if the first tap deselected
   }
 });
 
-test("a double tap after an attack, skill or item waits immediately", () => {
+test("a double tap after an attack waits immediately but an item keeps the stance card", () => {
   const injured = ready();
   injured.bag = [{ id: "bandage", count: 1 }];
   unit(injured).hp -= 5;
   const attacked = attackUnit(ready(), "fighter");
-  for (const state of [attacked, useSkill(ready(), "guard_bash", "fighter"), useItem(injured, "bandage", "guard")]) {
+  for (const state of [attacked, useSkill(ready(), "guard_bash", "fighter")]) {
     expect(unit(state)).toMatchObject({ hasAttacked: true, hasActed: false });
     expect(allyDoubleTap(state, unit(state))).toEqual({ state: waitUnit(state), focus: null });
   }
+  const healed = useItem(injured, "bandage", "guard");
+  expect(allyDoubleTap(healed, unit(healed))?.focus).toEqual({ kind: "wait", id: "guard" });
   // After attacking, moving to the double-tapped destination already finishes the Guard.
   const moved = moveUnit(attacked, 4, 7);
   expect(unit(moved)).toMatchObject({ row: 7, hasActed: true });

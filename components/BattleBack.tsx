@@ -68,7 +68,7 @@ function Switch({ label, hint, enabled, toggle }: {
   </div>;
 }
 
-function keepFocus(event: KeyboardEvent<HTMLDialogElement>) {
+export function keepFocus(event: KeyboardEvent<HTMLDialogElement>) {
   if (event.key !== "Tab") return;
   const controls = event.currentTarget.querySelectorAll<HTMLElement>("button:enabled, a[href]");
   const first = controls[0], last = controls[controls.length - 1];

@@ -23,11 +23,7 @@ const routes: Route[] = [
     [["mage", "+storm enemy_guard", [4, 7]], ["scout", "+blink 4 3 4 4", [3, 3]], ["guard", "enemy_monk", [4, 2]]],
     [["scout", "+hide"], ["guard", "enemy_monk"]],
     [["scout", "enemy_monk"], ["guard", "+walk", [3, 4]]],
-    [["scout", "+blink 3 5 3 6", [4, 5]], ["guard", "enemy_guard", [4, 5]]],
-    [["guard", "+bash enemy_guard"]],
-    [["guard", "enemy_guard"]],
-    [["guard", "+walk", [4, 3]]],
-    [["guard", "+bash enemy_guard", [3, 2]]],
+    [["scout", "+blink 3 3 3 2", [2, 3]], ["mage", [2, 3], [2, 7]]],
   ] },
   { origin: "mage", formation: [[6, 8], [2, 9], [5, 8], [4, 8]], seed: 114, turns: [
     [["scout", "+hide", [5, 4]]],
@@ -35,9 +31,9 @@ const routes: Route[] = [
     [["mage", "rune", [5, 7]], ["fighter", "cut enemy_scout", [7, 7]], ["scout", "+blink 6 5 7 5", [6, 4]], ["guard", "+challenge"]],
     [["mage", "+cross 3 6 5 5"], ["scout", "enemy_monk", [6, 1]], ["fighter", "+spin 7 2", [7, 3]], ["guard", "enemy_guard"]],
     [["fighter", "cut enemy_monk", [6, 0]], ["scout", "enemy_monk", [5, 1]]],
-    [["mage", "+cross 4 6 5 3"], ["fighter", "+walk", [6, 4]], ["scout", "+blink 5 6 6 6", [5, 4]]],
-    [["mage", "+attack enemy_guard 5 1"], ["scout", "enemy_fighter", [4, 4]]],
-    [["mage", [5, 3]]],
+    [["fighter", "+walk", [5, 2]], ["mage", "+cross 4 5 6 3"], ["scout", "+blink 5 5 6 5", [5, 3]]],
+    [["mage", "enemy_fighter", [5, 3]], ["scout", "enemy_fighter", [4, 3]]],
+    [["mage", "+cross 5 5 5 1"], ["scout", "enemy_guard", [5, 5]]],
   ] },
 ];
 

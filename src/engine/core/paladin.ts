@@ -31,7 +31,7 @@ export function devotionPercent(unit: BattleUnit) {
 
 export function revive(unit: BattleUnit, hp: number): BattleUnit {
   return { ...unit, bleed: undefined, hp, downed: false, hasActed: !!unit.companion?.mountOnly, hasMoved: false, hasAttacked: false,
-    movedFrom: null, facingBeforeMove: undefined, ...(unit.castFortify && { castFortify: undefined }) };
+    movedFrom: null, facingBeforeMove: undefined, stanceAfterAction: undefined, ...(unit.castFortify && { castFortify: undefined }) };
 }
 
 export function restored(unit: BattleUnit, percent: number) {

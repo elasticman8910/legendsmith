@@ -6,6 +6,7 @@ import { splitHits, settleLinks } from "./lifelink";
 import { strikeCost } from "./hybridStrikes";
 import { blockedShot, rubbleAt, damageRubble } from "./rubble";
 import { blocksStatus } from "./statusEffects";
+import { hasStance } from "./shield";
 import { canChooseRune } from "./runes";
 import { applyConduct, conduct, reach } from "./elements";
 import { credit } from "./paladin";
@@ -301,9 +302,12 @@ function applyHit(state: BattleState, attackerId: string, aimedId: string,
 // Attacks, skills and items share the same action slot, commitment and movement rules.
 export function spendAction(state: BattleState, attackerId: string, aim: Tile, action?: Skill | Item, resolve = true): BattleState {
   const attacker = state.units.find(unit => unit.id === attackerId)!;
-  const keepsWait = action?.effect.type === "elemental_shield"
+  // Ordinary strikes have no action object. A damaging skill is an attack
+  // even on a miss. Other actions can leave a legal stance for Wait.
+  const stanceAfterAction = action && action.effect.type !== "damage" && hasStance(attacker);
+  const keepsWait = stanceAfterAction || (action?.effect.type === "elemental_shield"
     ? attacker.skills.some(s => s.end_turn)
-    : canChooseRune(attacker) || (action?.effect.type === "fortify" && !action.effect.stat) || action?.effect.type === "aegis";
+    : canChooseRune(attacker) || (action?.effect.type === "fortify" && !action.effect.stat) || action?.effect.type === "aegis");
   const guard = action && "guard" in action && action.guard;
   const frozenSpin = attacker.chill === 3 && action && "area" in action && action.area?.shape === "whirlwind";
   const finished = !keepsWait && (frozenSpin || !!guard || attacker.hasMoved || state.rules.action_order === "move_then_attack");
@@ -312,7 +316,7 @@ export function spendAction(state: BattleState, attackerId: string, aim: Tile, a
   const fired = (!action || action.effect.type === "damage") && isInBattle(attacker) &&
     attacker.skills.some(s => s.effect.type === "steady_aim");
   const units = state.units.map(unit => unit === attacker
-    ? { ...afterAction(unit, action), ...(fired && { fired: true }), ...primeEdge(unit, action), facing: faceToward(unit, aim, unit.facing), cooldowns, hasAttacked: true, hasActed: finished, movedFrom: null,
+    ? { ...afterAction(unit, action), ...(stanceAfterAction && { stanceAfterAction: true as const }), ...(fired && { fired: true }), ...primeEdge(unit, action), facing: faceToward(unit, aim, unit.facing), cooldowns, hasAttacked: true, hasActed: finished, movedFrom: null,
       ...(guard && isInBattle(attacker) && { shield: { strike: true as const, fraction: guard, priorFacing: unit.facing } }),
       ...(action && "judgment" in action && action.judgment && { judgment: 0 }),
       ...(unit.recovery && { recovery: undefined }),

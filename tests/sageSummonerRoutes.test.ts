@@ -21,9 +21,8 @@ const routes: Route[] = [
     [["mage", [4, 2], [4, 6]], ["fighter", "+spin 5 3", [5, 5]], ["scout", "+blink 6 3 6 2", [6, 4]], ["guard", "+protect", [4, 7]]],
     [["mage", "clean fighter", [2, 5]], ["fighter", "cut enemy_fighter", [3, 6]], ["scout", "enemy_monk", [7, 3]], ["guard", "+challenge", [4, 6]]],
     [["mage", "+cross 4 6 2 2"], ["scout", "enemy_monk", [5, 3]], ["guard", "revive fighter", [2, 6]]],
-    [["fighter", "+spin 1 9", [1, 8]], ["scout", "+blink 8 3 9 3", [7, 3]], ["guard", "+bash enemy_guard", [3, 6]]],
-    [["mage", [8, 2], [4, 2]], ["scout", "+hide", [5, 4]], ["guard", "+challenge", [3, 5]]],
-    [["mage", "enemy_guard", [4, 3]], ["scout", "enemy_guard", [5, 5]], ["guard", "enemy_guard"]],
+    [["fighter", "+spin 1 9", [1, 7]], ["guard", "+protect", [1, 8]], ["scout", "+blink 6 3 7 3", [6, 2]], ["mage", "+attack enemy_guard 1 0"]],
+    [["scout", "enemy_monk", [5, 3]], ["mage", "+attack enemy_guard 1 3"]],
     [["mage", "enemy_guard"]],
   ] },
   { hybrid: "summoner", formation: [[5, 9], [6, 8], [6, 9], [7, 8]], seed: 120, turns: [

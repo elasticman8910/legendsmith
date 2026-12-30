@@ -110,7 +110,7 @@ Some classes get an extra button beside Wait. These are not abilities and have n
 | Confront | Sentinel | Opponents stop on entering any of the four adjacent squares, even after Stealth. They can still act. No damage reduction. Lasts until the next own phase. | Facing only. All four squares are held whichever way it faces. |
 
 - Hold the Line is a separate choice and does not replace Raise Shield, so a Guardian can guard its front and still let enemies slip past when that suits the plan.
-- Using an ability that takes the action but is not an attack still allows one of these to end the turn.
+- An item or non-attacking skill spends the action but leaves ready Wait stances available to either side, including after moving. Silence, channeling and action restrictions still block them. An ordinary attack or damaging skill closes them even on a miss. Guarded Strike raises its own shield.
 - "Next to" means the four squares that share an edge, since movement is four-directional.
 - Lead's readings, put to the Director twice and not objected to: Hold the Line stops stealthed units as Confront does. Confront is chosen at the end of the turn in place of Wait and is unavailable after attacking, like the others.
 

@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 from shutil import which
 from playwright.sync_api import sync_playwright, expect
+from turn_helpers import confirm_end
 
 base = os.getenv("BATTLE_URL", "http://localhost:3000")
 fixture = Path(__file__).parents[1] / "fixtures" / "ridge.json"
@@ -107,6 +108,7 @@ def exercise(page, view, case):
             line.tap()
         elif page.locator(".turn-panel:not([inert]) button:enabled").filter(has_text="End turn").count() and not line.is_visible():
             page.locator(".turn-panel:not([inert]) button:enabled").filter(has_text="End turn").tap()
+            confirm_end(page)
         elif page.get_by_text("Game over", exact=True).count() or page.get_by_text("Continue story", exact=True).count():
             break
         else:

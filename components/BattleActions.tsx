@@ -1,8 +1,8 @@
 import { canUseAction, frozenSpin } from "../src/engine/core/ice";
 import { releasesOnFinish } from "../src/engine/core/channel";
 import { inventory } from "../src/engine/core/carriedItems";
-import { canRaiseShield, hasWaitChoice } from "../src/engine/core/shield";
-import { endPhase, waitUnit, type BattleUnit, type BattleState } from "../src/engine/core/battleState";
+import { canRaiseShield, hasWaitChoice, hasStance, shieldSkill } from "../src/engine/core/shield";
+import { waitUnit, type BattleUnit, type BattleState } from "../src/engine/core/battleState";
 import { reachableTiles, undoableUnit, undoMove } from "../src/engine/core/movement";
 import { itemOptions, skillOptions, skillStatus } from "../src/engine/core/skills";
 import type { UnitFocus } from "../src/engine/scene/battle";
@@ -22,12 +22,17 @@ export function remainingActions(state: BattleState, unit: BattleUnit, canAttack
   if (!canAttack && inventory(state, unit).some(i => itemOptions(state, unit.id, i.id).length)) {
     return unit.hasMoved || !reachableTiles(state, unit.id).length ? "Can use item" : "Move + act";
   }
+  const canMove = !unit.hasMoved && reachableTiles(state, unit.id).length > 0;
+  if (!canAttack && hasStance(unit) && (unit.hasAttacked || !canMove)) {
+    const stance = canRaiseShield(unit) ? "raise shield" : shieldSkill(unit, true) ? "hold the line" : "confront";
+    return canMove ? "Can move or " + stance : "Can " + stance;
+  }
   if (unit.hasMoved) {
-    if (!canAttack && hasWaitChoice(unit)) return canRaiseShield(unit) ? "Can raise shield" : unit.rune ? "Can choose rune" : "Can confront";
+    if (!canAttack && hasWaitChoice(unit)) return "Can choose rune";
     if (unit.castFortify) return "Can wait";
     return canAttack ? "Can act" : "Can use skill";
   }
-  if (!reachableTiles(state, unit.id).length) {
+  if (!canMove) {
     if (canAttack) return "Can attack";
     const available = unit.skills.some(s => s.summoner_cost || s.effect.type === "dispel" || s.effect.type === "summon"
       ? skillStatus(state, unit, s) === "Ready" : skillOptions(state, unit.id, s.id).length);
@@ -36,10 +41,11 @@ export function remainingActions(state: BattleState, unit: BattleUnit, canAttack
   return unit.hasAttacked ? "Can move" : "Move + act";
 }
 
-export function BattleActions({ state, selected, sheet, canAttack, setFocus, apply }: {
+export function BattleActions({ state, selected, sheet, canAttack, setFocus, apply, requestEnd }: {
   state: BattleState;
   selected?: BattleUnit;
   sheet: boolean;
+  requestEnd?: () => void;
   canAttack: boolean;
   setFocus: (next: UnitFocus) => void;
   apply: (next: BattleState) => void;
@@ -65,7 +71,7 @@ export function BattleActions({ state, selected, sheet, canAttack, setFocus, app
       <button disabled={!undoableUnit(state)} onClick={() => apply(undoMove(state))}>
         <Icon name="undo" />Undo
       </button>
-      <button disabled={state.phase !== "ally"} onClick={() => apply(endPhase(state))}>
+      <button disabled={state.phase !== "ally"} onClick={requestEnd}>
         <Icon name="flag" />End turn
       </button>
     </div>

@@ -106,7 +106,7 @@ export function undoMove(state: BattleState): BattleState {
   state = undoCrossings(undoReveal(state, unit), unit);
   const lowered = undoShield(unit);
   // Undoing Wait after a drop-off cannot refund the ride that placed the horse.
-  if ((unit.castFortify || (unit.rune && unit.hasAttacked) || unit.rideRoute) && !unit.movedFrom) {
+  if ((unit.stanceAfterAction || unit.castFortify || (unit.rune && unit.hasAttacked) || unit.rideRoute) && !unit.movedFrom) {
     const restored = replaceUnit(state, { ...lowered, hasActed: false });
     return { ...restored, selectedUnitId: unit.id, undoableUnitId: null };
   }

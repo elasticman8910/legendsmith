@@ -164,7 +164,7 @@ test("raising follows Wait undo with or without a move and never forces auto-wai
   }
 });
 
-test("the card is unavailable after spending the action and shield is absent from Skills", () => {
+test("the card is unavailable after attacking and shield is absent from Skills", () => {
   const s = setup("guard");
   Object.assign(unit(s,"enemy_guard"),tile(4,3));
   const user = unit(s,"guard");
@@ -174,7 +174,11 @@ test("the card is unavailable after spending the action and shield is absent fro
   expect(useSkill(s,"raise_shield","guard")).toBe(s);
   s.bag = [{ id: "bandage", count: 1 }];
   user.hp -= 4;
-  for (const spent of [attackUnit(s,"enemy_guard"), useSkill(s,"guard_bash","enemy_guard"), useItem(s,"bandage","guard")]) {
+  const healed = useItem(s,"bandage","guard");
+  expect(healed).not.toBe(s);
+  expect(canRaiseShield(unit(healed,"guard"))).toBe(true);
+  expect(unit(raiseShield(healed,"down"),"guard").shield).toBeDefined();
+  for (const spent of [attackUnit(s,"enemy_guard"), useSkill(s,"guard_bash","enemy_guard")]) {
     expect(spent).not.toBe(s);
     expect(canRaiseShield(unit(spent,"guard"))).toBe(false);
     expect(raiseShield(spent,"down")).toBe(spent);

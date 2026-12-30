@@ -3,6 +3,7 @@ import os
 import re
 from shutil import which
 from playwright.sync_api import expect, sync_playwright
+from turn_helpers import confirm_end
 
 BASE = os.getenv("BATTLE_URL", "http://localhost:3000")
 
@@ -108,6 +109,7 @@ def check(page, case="controls"):
                     prompt.tap()
                 else:
                     tap("End turn")
+                    confirm_end(page)
             raise AssertionError("Hold the Pass should be over")
 
         def result(name, *labels):
@@ -243,6 +245,7 @@ def check(page, case="controls"):
     menu("Diamonds", "Normal")
     capture("switched")
     tap("End turn")
+    confirm_end(page)
     expect(page.locator("strong.enemy")).to_be_visible()
     expect(page.locator("strong.ally")).to_be_visible()
     capture("after-enemy")
@@ -274,6 +277,7 @@ def check(page, case="controls"):
     page.touchscreen.tap(box["x"] + .35*box["width"], box["y"] + .95*box["height"])
     expect(page.locator(".unit-info")).to_contain_text("Fighter")
     tap("End turn")
+    confirm_end(page)
     expect(page.locator("strong.enemy")).to_be_visible()
     expect(page.locator("strong.ally")).to_be_visible()
     assert not errors, errors

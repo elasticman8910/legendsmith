@@ -3,6 +3,7 @@ import os
 from shutil import which
 
 from playwright.sync_api import expect, sync_playwright
+from turn_helpers import confirm_end
 
 BASE = os.getenv("BATTLE_URL", "http://localhost:3000")
 
@@ -147,6 +148,7 @@ def check(page):
     page.reload()
     start()
     press("End turn")
+    confirm_end(page)
     press("Menu")
     paused_event = page.locator(".event").text_content()
     page.wait_for_timeout(1600)
