@@ -1,0 +1,1311 @@
+[
+  {
+    "id": "wolves-at-the-lambing-pens",
+    "kind": "Hunt",
+    "max": 4,
+    "from": 1,
+    "text": "The shepherds sit up all night with torches, and still the pens are lighter each morning. They have stopped blaming each other. They want the pack gone before the lambs come.",
+    "fight": {
+      "title": "Wolves at the Lambing Pens",
+      "description": "Three farms have lost sheep since the new moon.",
+      "goal": {
+        "type": "defeat_all"
+      },
+      "difficulty": "even",
+      "ambush": false,
+      "cast": [
+        {
+          "beast": "wolf",
+          "role": "Wolf"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "boars-in-the-barley",
+    "kind": "Hunt",
+    "max": 3,
+    "from": 1,
+    "text": "A field of barley takes a season to grow and one evening to lose. The farmer has mended the fence twice. The boars seem to enjoy the fence.",
+    "fight": {
+      "title": "Boars in the Barley",
+      "description": "They come at dusk and leave nothing standing.",
+      "goal": {
+        "type": "defeat_all"
+      },
+      "difficulty": "easy",
+      "ambush": false,
+      "cast": [
+        {
+          "beast": "boar",
+          "role": "Boar"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "what-spins-in-the-cellar",
+    "kind": "Hunt",
+    "max": 2,
+    "from": 1,
+    "text": "First the cat would not go down. Then the potboy would not. There is good wine under that floor, and something has been wrapping the barrels.",
+    "item": "bandage",
+    "fight": {
+      "title": "What Spins in the Cellar",
+      "description": "The innkeeper would like his cellar back.",
+      "goal": {
+        "type": "defeat_all"
+      },
+      "difficulty": "easy",
+      "ambush": false,
+      "cast": [
+        {
+          "beast": "spider",
+          "role": "Cave Spider"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "hawks-above-the-goat-path",
+    "kind": "Hunt",
+    "max": 3,
+    "from": 1,
+    "text": "The birds nest on the ledges and drop on anything smaller than a pony. A boy came home with his coat torn open from collar to hem. The path is the only way to the high meadow.",
+    "fight": {
+      "title": "Hawks Above the Goat Path",
+      "description": "The goats look up now. So do the goatherds.",
+      "goal": {
+        "type": "defeat_all"
+      },
+      "difficulty": "easy",
+      "ambush": false,
+      "cast": [
+        {
+          "beast": "hawk",
+          "role": "Great Hawk"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "carrion-season",
+    "kind": "Hunt",
+    "max": 5,
+    "from": 4,
+    "text": "The armies marched on and left the field as it was. Now the wolves have learned the taste, and the birds have learned to follow the wolves. The burial party will not go out alone.",
+    "fight": {
+      "title": "Carrion Season",
+      "description": "After the battle came the ones who eat.",
+      "goal": {
+        "type": "defeat_all"
+      },
+      "difficulty": "even",
+      "ambush": false,
+      "cast": [
+        {
+          "beast": "wolf",
+          "role": "Wolf"
+        },
+        {
+          "beast": "wolf",
+          "role": "Wolf"
+        },
+        {
+          "beast": "hawk",
+          "role": "Great Hawk"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "the-bear-at-the-honey-trees",
+    "kind": "Hunt",
+    "max": 3,
+    "from": 3,
+    "text": "The beekeepers have worked those trees for forty years. The bear has worked them for one week and shows no sign of sharing. The wolves trail behind her for the scraps.",
+    "fight": {
+      "title": "The Bear at the Honey Trees",
+      "description": "She has decided the orchard is hers.",
+      "goal": {
+        "type": "defeat_all"
+      },
+      "difficulty": "mini-boss",
+      "ambush": false,
+      "cast": [
+        {
+          "beast": "bear",
+          "leader": true,
+          "role": "Great Bear"
+        },
+        {
+          "beast": "wolf",
+          "role": "Wolf"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "webs-across-the-mine-road",
+    "kind": "Hunt",
+    "max": 4,
+    "from": 5,
+    "text": "The miners cut the webs each morning and find them whole again by noon. The strands are as thick as rope now. Nobody has seen how far back they go.",
+    "fight": {
+      "title": "Webs Across the Mine Road",
+      "description": "Two carts went in. One horse came out.",
+      "goal": {
+        "type": "defeat_all"
+      },
+      "difficulty": "even",
+      "ambush": false,
+      "cast": [
+        {
+          "beast": "spider",
+          "role": "Cave Spider"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "the-long-winter-pack",
+    "kind": "Hunt",
+    "max": 5,
+    "from": 5,
+    "text": "They are thin, and there are far too many of them. The village has barred its doors, but doors are no help to the woodcutters who are still out there.",
+    "fight": {
+      "title": "The Long Winter Pack",
+      "description": "Hunger has brought them down from the hills.",
+      "goal": {
+        "type": "defeat_all"
+      },
+      "difficulty": "horde",
+      "ambush": false,
+      "cast": [
+        {
+          "beast": "wolf",
+          "role": "Starving Wolf"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "the-white-wolfs-run",
+    "kind": "Hunt",
+    "max": 4,
+    "from": 6,
+    "text": "They used to scatter at a shout. Now they wait, and circle, and choose. The trappers swear the white one stands back and watches how it goes.",
+    "fight": {
+      "title": "The White Wolf’s Run",
+      "description": "The pack was only a pack until he came.",
+      "goal": {
+        "type": "defeat_all"
+      },
+      "difficulty": "mini-boss",
+      "ambush": false,
+      "cast": [
+        {
+          "beast": "wolf",
+          "leader": true,
+          "role": "White Wolf"
+        },
+        {
+          "beast": "wolf",
+          "role": "Wolf"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "the-grey-sow-of-fenwick",
+    "kind": "Great Hunt",
+    "max": 4,
+    "from": 8,
+    "text": "There are broken spears in her hide older than the men who hunt her now. Fenwick has stopped sending its sons into that wood. It is asking for strangers instead.",
+    "fight": {
+      "title": "The Grey Sow of Fenwick",
+      "description": "Nobody who went in after her has asked to go again.",
+      "goal": {
+        "type": "defeat_leader"
+      },
+      "difficulty": "boss",
+      "ambush": false,
+      "cast": [
+        {
+          "beast": "boar",
+          "leader": true,
+          "role": "Grey Sow"
+        },
+        {
+          "beast": "boar",
+          "role": "Boar"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "old-nine-toes",
+    "kind": "Great Hunt",
+    "max": 5,
+    "from": 12,
+    "text": "A trap took one toe, long ago. He has been looking for the trapper ever since, one cabin at a time. The snow is fresh this morning, and the prints lead uphill.",
+    "fight": {
+      "title": "Old Nine-Toes",
+      "description": "You will know him by the track he leaves.",
+      "goal": {
+        "type": "defeat_leader"
+      },
+      "difficulty": "boss",
+      "ambush": false,
+      "cast": [
+        {
+          "beast": "bear",
+          "leader": true,
+          "role": "Old Nine-Toes"
+        },
+        {
+          "beast": "wolf",
+          "role": "Wolf"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "poachers-in-the-deer-park",
+    "kind": "Hunt",
+    "max": 3,
+    "from": 1,
+    "text": "A hungry family takes one deer and hides it. These men take ten and sell the antlers. The warden is old, and they laughed when he told them to leave.",
+    "item": "bandage",
+    "fight": {
+      "title": "Poachers in the Deer Park",
+      "description": "The herd is half what it was in spring.",
+      "goal": {
+        "type": "defeat_all"
+      },
+      "difficulty": "easy",
+      "ambush": false,
+      "cast": [
+        {
+          "class": "unit_scout",
+          "promotion": "unit_scout:ranger",
+          "weapon": "bow",
+          "role": "Poacher"
+        },
+        {
+          "class": "unit_fighter",
+          "role": "Poacher"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "toll-on-the-old-bridge",
+    "kind": "Hunt",
+    "max": 4,
+    "from": 1,
+    "text": "The new toll is whatever you happen to be carrying. They have hung a chain across and painted a sign, as if a sign made it lawful.",
+    "fight": {
+      "title": "Toll on the Old Bridge",
+      "description": "The bridge has been free for a hundred years.",
+      "goal": {
+        "type": "defeat_all"
+      },
+      "difficulty": "even",
+      "ambush": false,
+      "cast": [
+        {
+          "class": "unit_fighter",
+          "role": "Toll Taker"
+        },
+        {
+          "class": "unit_guard",
+          "role": "Toll Taker"
+        },
+        {
+          "class": "unit_scout",
+          "promotion": "unit_scout:ranger",
+          "weapon": "bow",
+          "role": "Lookout"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "the-grain-thieves",
+    "kind": "Hunt",
+    "max": 4,
+    "from": 4,
+    "text": "They took the seed grain along with the bread grain, so this is two winters stolen, not one. The cart tracks are deep and they lead to the old quarry.",
+    "fight": {
+      "title": "The Grain Thieves",
+      "description": "A village can count the days it has left.",
+      "goal": {
+        "type": "defeat_all"
+      },
+      "difficulty": "hard",
+      "ambush": false,
+      "cast": [
+        {
+          "class": "unit_fighter",
+          "role": "Grain Thief"
+        },
+        {
+          "class": "unit_guard",
+          "role": "Cart Guard"
+        },
+        {
+          "class": "unit_scout",
+          "role": "Grain Thief"
+        },
+        {
+          "class": "unit_class_mage",
+          "role": "Hedge-Mage"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "smoke-on-the-far-hill",
+    "kind": "Hunt",
+    "max": 6,
+    "from": 8,
+    "text": "Deserters, mostly, with stolen boots and no plan beyond the next farm. One by one they would be nothing. They are not one by one.",
+    "fight": {
+      "title": "Smoke on the Far Hill",
+      "description": "They light no small fires, because nobody has stopped them.",
+      "goal": {
+        "type": "defeat_all"
+      },
+      "difficulty": "horde",
+      "ambush": false,
+      "cast": [
+        {
+          "class": "unit_fighter",
+          "role": "Deserter"
+        },
+        {
+          "class": "unit_scout",
+          "promotion": "unit_scout:ranger",
+          "weapon": "bow",
+          "role": "Deserter"
+        },
+        {
+          "class": "unit_fighter",
+          "role": "Deserter"
+        },
+        {
+          "class": "unit_guard",
+          "role": "Deserter"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "the-ferrymans-killer",
+    "kind": "Bounty",
+    "max": 3,
+    "from": 3,
+    "text": "He was seen at the old crossing, wearing the ferryman’s coat. The boy who brought word saw others by the fire. The village wants him brought down before he moves on.",
+    "fight": {
+      "title": "The Ferryman’s Killer",
+      "description": "He was seen at the old crossing. He is not alone.",
+      "goal": {
+        "type": "defeat_leader"
+      },
+      "difficulty": "hard",
+      "ambush": false,
+      "cast": [
+        {
+          "class": "unit_fighter",
+          "leader": true,
+          "role": "Ferryman’s Killer"
+        },
+        {
+          "class": "unit_scout",
+          "role": "Cutthroat"
+        },
+        {
+          "class": "unit_fighter",
+          "role": "Cutthroat"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "the-man-who-sold-the-well",
+    "kind": "Bounty",
+    "max": 2,
+    "from": 1,
+    "text": "Four families paid him for the same water. He has a new name in the next valley, a new hat, and a hired sword to stand beside him while he talks.",
+    "item": "bandage",
+    "fight": {
+      "title": "The Man Who Sold the Well",
+      "description": "He sold it four times. It was never his.",
+      "goal": {
+        "type": "defeat_leader"
+      },
+      "difficulty": "easy",
+      "ambush": false,
+      "cast": [
+        {
+          "class": "unit_scout",
+          "leader": true,
+          "role": "Swindler"
+        },
+        {
+          "class": "unit_fighter",
+          "role": "Hired Sword"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "the-horse-thief",
+    "kind": "Bounty",
+    "max": 3,
+    "from": 1,
+    "text": "Good horses are gone from every stable on the road, and the same whistling was heard each time. He is resting the string in the hollow.",
+    "fight": {
+      "title": "The Horse Thief",
+      "description": "He never steals the slow ones.",
+      "goal": {
+        "type": "defeat_leader"
+      },
+      "difficulty": "easy",
+      "ambush": false,
+      "cast": [
+        {
+          "class": "unit_scout",
+          "leader": true,
+          "role": "Horse Thief"
+        },
+        {
+          "class": "unit_scout",
+          "role": "Stable Hand"
+        },
+        {
+          "class": "unit_fighter",
+          "role": "Stable Hand"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "red-hannes-last-raid",
+    "kind": "Bounty",
+    "max": 4,
+    "from": 1,
+    "text": "The note was nailed to the granary door: tomorrow, and do not be brave. Her camp is close. For once somebody could send word to her.",
+    "named": "Red Hanne",
+    "fight": {
+      "title": "Red Hanne’s Last Raid",
+      "description": "She always sends word first. It is a kind of pride.",
+      "goal": {
+        "type": "defeat_leader"
+      },
+      "difficulty": "even",
+      "ambush": false,
+      "cast": [
+        {
+          "class": "unit_fighter",
+          "leader": true,
+          "role": "Raider Chief",
+          "character": "quest_named"
+        },
+        {
+          "class": "unit_scout",
+          "promotion": "unit_scout:ranger",
+          "weapon": "bow",
+          "role": "Raider"
+        },
+        {
+          "class": "unit_fighter",
+          "role": "Raider"
+        },
+        {
+          "class": "unit_acolyte",
+          "role": "Raider Healer"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "the-false-healer",
+    "kind": "Bounty",
+    "max": 3,
+    "from": 1,
+    "text": "She came with the fever and she will leave with the silver. The cure is chalk and river water. Her guards do not let anyone ask questions at the bedside.",
+    "item": "healing_draught",
+    "fight": {
+      "title": "The False Healer",
+      "description": "Her patients pay twice, and then they are buried.",
+      "goal": {
+        "type": "defeat_leader"
+      },
+      "difficulty": "even",
+      "ambush": false,
+      "cast": [
+        {
+          "class": "unit_acolyte",
+          "leader": true,
+          "role": "False Healer"
+        },
+        {
+          "class": "unit_guard",
+          "role": "Sickroom Guard"
+        },
+        {
+          "class": "unit_monk",
+          "role": "Bearer"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "the-hedge-mages-debt",
+    "kind": "Bounty",
+    "max": 4,
+    "from": 5,
+    "text": "He asked for three nights’ lodging and was charged for four. That was the whole quarrel. He has not finished collecting on it, and the mill is only the first house on the lane.",
+    "fight": {
+      "title": "The Hedge-Mage’s Debt",
+      "description": "The miller says his son is made of glass now.",
+      "goal": {
+        "type": "defeat_leader"
+      },
+      "difficulty": "hard",
+      "ambush": false,
+      "cast": [
+        {
+          "class": "unit_class_mage",
+          "leader": true,
+          "role": "Hedge-Mage"
+        },
+        {
+          "class": "unit_class_mage",
+          "role": "Pupil"
+        },
+        {
+          "class": "unit_guard",
+          "role": "Sworn Guard"
+        },
+        {
+          "class": "unit_fighter",
+          "role": "Sworn Blade"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "the-captain-without-a-company",
+    "kind": "Bounty",
+    "max": 4,
+    "from": 4,
+    "text": "He still drills them at dawn and still calls the villages enemy ground. The men who stayed with him are the ones who liked it. He is very good at this, and that is the trouble.",
+    "fight": {
+      "title": "The Captain Without a Company",
+      "description": "The war ended. He did not.",
+      "goal": {
+        "type": "defeat_leader"
+      },
+      "difficulty": "mini-boss",
+      "ambush": false,
+      "cast": [
+        {
+          "class": "unit_guard",
+          "leader": true,
+          "role": "Captain"
+        },
+        {
+          "class": "unit_fighter",
+          "role": "Veteran"
+        },
+        {
+          "class": "unit_scout",
+          "promotion": "unit_scout:ranger",
+          "weapon": "bow",
+          "role": "Veteran"
+        },
+        {
+          "class": "unit_fighter",
+          "role": "Veteran"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "the-butcher-of-low-marsh",
+    "kind": "Bounty",
+    "max": 4,
+    "from": 8,
+    "text": "They will draw you a map, though. They will give you bread for the road, and dry boots, and a place at the table when you come back. An old woman presses your hand and says only: be quick.",
+    "fight": {
+      "title": "The Butcher of Low Marsh",
+      "description": "Nobody in Low Marsh will say what he did.",
+      "goal": {
+        "type": "defeat_leader"
+      },
+      "difficulty": "boss",
+      "ambush": false,
+      "cast": [
+        {
+          "class": "unit_fighter",
+          "leader": true,
+          "role": "Butcher"
+        },
+        {
+          "class": "unit_guard",
+          "role": "Marsh Guard"
+        },
+        {
+          "class": "unit_monk",
+          "role": "Marsh Brawler"
+        },
+        {
+          "class": "unit_acolyte",
+          "role": "Marsh Healer"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "until-the-mill-stops-burning",
+    "kind": "Watch",
+    "max": 3,
+    "from": 1,
+    "text": "Every pair of hands is on the bucket line, so there is nobody left to watch the road. The looters have worked that out as well.",
+    "item": "bandage",
+    "fight": {
+      "title": "Until the Mill Stops Burning",
+      "description": "Keep the looters off while the village saves its grain.",
+      "goal": {
+        "type": "survive",
+        "turns": 5
+      },
+      "difficulty": "easy",
+      "ambush": false,
+      "cast": [
+        {
+          "class": "unit_fighter",
+          "role": "Looter"
+        },
+        {
+          "class": "unit_scout",
+          "role": "Looter"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "a-grave-worth-guarding",
+    "kind": "Watch",
+    "max": 2,
+    "from": 1,
+    "text": "He was buried with his ring, and the wrong people were at the funeral. By morning the stone will be set and nobody will move it. It is a long time until morning.",
+    "item": "smelling_salts",
+    "fight": {
+      "title": "A Grave Worth Guarding",
+      "description": "The widow asks for one quiet night.",
+      "goal": {
+        "type": "survive",
+        "turns": 5
+      },
+      "difficulty": "easy",
+      "ambush": false,
+      "cast": [
+        {
+          "class": "unit_scout",
+          "role": "Grave Robber"
+        },
+        {
+          "class": "unit_fighter",
+          "role": "Grave Robber"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "until-the-ferry-crosses",
+    "kind": "Watch",
+    "max": 3,
+    "from": 1,
+    "text": "Two families, a cow, and everything they own. The ferryman says he needs a little time and a little quiet. He will have to settle for the time.",
+    "fight": {
+      "title": "Until the Ferry Crosses",
+      "description": "The boat is slow and the far bank is safe.",
+      "goal": {
+        "type": "survive",
+        "turns": 5
+      },
+      "difficulty": "even",
+      "ambush": false,
+      "cast": [
+        {
+          "class": "unit_fighter",
+          "role": "Pursuer"
+        },
+        {
+          "class": "unit_scout",
+          "promotion": "unit_scout:ranger",
+          "weapon": "bow",
+          "role": "Pursuer"
+        },
+        {
+          "class": "unit_fighter",
+          "role": "Pursuer"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "one-night-at-the-toll-house",
+    "kind": "Watch",
+    "max": 4,
+    "from": 2,
+    "text": "Someone in the counting room talked. The soldiers who should be here are a day away, the walls are good, and the door is not.",
+    "fight": {
+      "title": "One Night at the Toll House",
+      "description": "The strongbox leaves at dawn. So can you.",
+      "goal": {
+        "type": "survive",
+        "turns": 6
+      },
+      "difficulty": "even",
+      "ambush": false,
+      "cast": [
+        {
+          "class": "unit_fighter",
+          "role": "Robber"
+        },
+        {
+          "class": "unit_guard",
+          "role": "Door Breaker"
+        },
+        {
+          "class": "unit_scout",
+          "promotion": "unit_scout:ranger",
+          "weapon": "bow",
+          "role": "Robber"
+        },
+        {
+          "class": "unit_monk",
+          "role": "Robber"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "the-last-cart-out",
+    "kind": "Watch",
+    "max": 5,
+    "from": 4,
+    "text": "The village is empty except for one cart with a cracked wheel. The wheelwright has his sleeves rolled up. He does not look at the road, and he asks you to look at it for him.",
+    "item": "healing_tonic",
+    "fight": {
+      "title": "The Last Cart Out",
+      "description": "The old and the sick could not leave any faster.",
+      "goal": {
+        "type": "survive",
+        "turns": 7
+      },
+      "difficulty": "even",
+      "ambush": false,
+      "cast": [
+        {
+          "class": "unit_fighter",
+          "role": "Raider"
+        },
+        {
+          "class": "unit_scout",
+          "promotion": "unit_scout:ranger",
+          "weapon": "bow",
+          "role": "Raider"
+        },
+        {
+          "class": "unit_fighter",
+          "role": "Raider"
+        },
+        {
+          "class": "unit_class_mage",
+          "role": "Raider Mage"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "the-bell-must-ring",
+    "kind": "Watch",
+    "max": 4,
+    "from": 5,
+    "text": "The bell-ringer is seventy and she has not stopped since sundown. They have worked out where the warning comes from. They are on the stairs of the hill now.",
+    "fight": {
+      "title": "The Bell Must Ring",
+      "description": "As long as it rings, the valley knows to run.",
+      "goal": {
+        "type": "survive",
+        "turns": 6
+      },
+      "difficulty": "hard",
+      "ambush": false,
+      "cast": [
+        {
+          "class": "unit_fighter",
+          "role": "Raider"
+        },
+        {
+          "class": "unit_scout",
+          "role": "Raider"
+        },
+        {
+          "class": "unit_guard",
+          "role": "Shieldman"
+        },
+        {
+          "class": "unit_monk",
+          "role": "Raider"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "harvest-home",
+    "kind": "Watch",
+    "max": 5,
+    "from": 6,
+    "text": "All summer they let the farms alone, and people were fool enough to be grateful. Now they have come with empty wagons. Hold the lane until the riders from the next valley arrive.",
+    "fight": {
+      "title": "Harvest Home",
+      "description": "They waited until the barns were full.",
+      "goal": {
+        "type": "survive",
+        "turns": 7
+      },
+      "difficulty": "horde",
+      "ambush": false,
+      "cast": [
+        {
+          "class": "unit_fighter",
+          "role": "Reaver"
+        },
+        {
+          "class": "unit_scout",
+          "role": "Reaver"
+        },
+        {
+          "class": "unit_fighter",
+          "role": "Reaver"
+        },
+        {
+          "class": "unit_scout",
+          "promotion": "unit_scout:ranger",
+          "weapon": "bow",
+          "role": "Reaver"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "the-tinkers-daughter",
+    "kind": "Rescue",
+    "max": 4,
+    "from": 1,
+    "text": "She keeps the family’s forge and knows every ditch on that farm, which is why they have not found her yet. They have started on the ditches.",
+    "item": "smelling_salts",
+    "guest": "Nella",
+    "fight": {
+      "title": "The Tinker’s Daughter",
+      "description": "She hid when the raiders came. Bring her out alive.",
+      "goal": {
+        "type": "defeat_all"
+      },
+      "difficulty": "even",
+      "ambush": false,
+      "cast": [
+        {
+          "class": "unit_fighter",
+          "role": "Raider"
+        },
+        {
+          "class": "unit_scout",
+          "role": "Raider"
+        },
+        {
+          "class": "unit_guard",
+          "role": "Raider"
+        }
+      ],
+      "guests": [
+        {
+          "character": "quest_guest",
+          "class": "unit_scout",
+          "must_stand": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "the-apprentices-mistake",
+    "kind": "Rescue",
+    "max": 3,
+    "from": 1,
+    "text": "He is up a tree, he is out of spells he trusts, and he is apologizing to everyone. They are not in a forgiving mood.",
+    "item": "bandage",
+    "guest": "Pim",
+    "fight": {
+      "title": "The Apprentice’s Mistake",
+      "description": "He meant to light a candle. He lit the bandits’ tent.",
+      "goal": {
+        "type": "defeat_all"
+      },
+      "difficulty": "easy",
+      "ambush": false,
+      "cast": [
+        {
+          "class": "unit_fighter",
+          "role": "Singed Bandit"
+        },
+        {
+          "class": "unit_scout",
+          "role": "Singed Bandit"
+        }
+      ],
+      "guests": [
+        {
+          "character": "quest_guest",
+          "class": "unit_class_mage",
+          "must_stand": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "the-surveyor-who-saw-too-much",
+    "kind": "Rescue",
+    "max": 3,
+    "from": 2,
+    "text": "She followed a line of pegs into the hills and found out what they were for. She has the drawings under her coat. The people who planted the pegs want them back.",
+    "guest": "Ysolde",
+    "fight": {
+      "title": "The Surveyor Who Saw Too Much",
+      "description": "Her map shows a road that is not supposed to exist.",
+      "goal": {
+        "type": "defeat_all"
+      },
+      "difficulty": "even",
+      "ambush": false,
+      "cast": [
+        {
+          "class": "unit_scout",
+          "role": "Smuggler"
+        },
+        {
+          "class": "unit_fighter",
+          "role": "Smuggler"
+        },
+        {
+          "class": "unit_scout",
+          "promotion": "unit_scout:ranger",
+          "weapon": "bow",
+          "role": "Smuggler"
+        }
+      ],
+      "guests": [
+        {
+          "character": "quest_guest",
+          "class": "unit_scout",
+          "must_stand": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "the-old-soldier",
+    "kind": "Rescue",
+    "max": 3,
+    "from": 3,
+    "text": "He told them he would be right behind them. That was at noon. There is still noise from the chapel, so he is still being stubborn.",
+    "item": "healing_tonic",
+    "guest": "Garrod",
+    "fight": {
+      "title": "The Old Soldier",
+      "description": "He held the door so others could leave.",
+      "goal": {
+        "type": "defeat_all"
+      },
+      "difficulty": "even",
+      "ambush": false,
+      "cast": [
+        {
+          "class": "unit_fighter",
+          "role": "Raider"
+        },
+        {
+          "class": "unit_monk",
+          "role": "Raider"
+        },
+        {
+          "class": "unit_class_mage",
+          "role": "Raider Mage"
+        }
+      ],
+      "guests": [
+        {
+          "character": "quest_guest",
+          "class": "unit_guard",
+          "must_stand": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "brother-osk-will-not-run",
+    "kind": "Rescue",
+    "max": 4,
+    "from": 5,
+    "text": "They asked him politely to leave, and then they asked him the other way. He has bolted the door and gone back to changing bandages. He says you may help, if you wipe your feet.",
+    "item": "healing_draught",
+    "guest": "Osk",
+    "fight": {
+      "title": "Brother Osk Will Not Run",
+      "description": "There are sick men in his house, and he is staying.",
+      "goal": {
+        "type": "defeat_all"
+      },
+      "difficulty": "hard",
+      "ambush": false,
+      "cast": [
+        {
+          "class": "unit_fighter",
+          "role": "Hired Blade"
+        },
+        {
+          "class": "unit_guard",
+          "role": "Hired Shield"
+        },
+        {
+          "class": "unit_scout",
+          "promotion": "unit_scout:ranger",
+          "weapon": "bow",
+          "role": "Hired Bow"
+        },
+        {
+          "class": "unit_class_mage",
+          "role": "Hired Mage"
+        }
+      ],
+      "guests": [
+        {
+          "character": "quest_guest",
+          "class": "unit_acolyte",
+          "must_stand": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "a-witness-for-the-morning",
+    "kind": "Rescue",
+    "max": 4,
+    "from": 6,
+    "text": "The court sits at sunrise and she is the only one who will speak. The man she means to name has sent his best to see that she does not. She has slept badly and she is still going.",
+    "guest": "Maren",
+    "fight": {
+      "title": "A Witness for the Morning",
+      "description": "She can name him. He knows it.",
+      "goal": {
+        "type": "defeat_all"
+      },
+      "difficulty": "mini-boss",
+      "ambush": false,
+      "cast": [
+        {
+          "class": "unit_scout",
+          "leader": true,
+          "role": "Silencer"
+        },
+        {
+          "class": "unit_fighter",
+          "role": "Hired Blade"
+        },
+        {
+          "class": "unit_scout",
+          "promotion": "unit_scout:ranger",
+          "weapon": "bow",
+          "role": "Hired Bow"
+        },
+        {
+          "class": "unit_guard",
+          "role": "Hired Shield"
+        }
+      ],
+      "guests": [
+        {
+          "character": "quest_guest",
+          "class": "unit_fighter",
+          "must_stand": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "a-purse-in-the-mud",
+    "kind": "Ambush",
+    "max": 3,
+    "from": 1,
+    "text": "The peddler saw it and kept walking, because he is an old peddler. He thinks somebody ought to have a word with whoever is sitting in the hedge.",
+    "item": "bandage",
+    "fight": {
+      "title": "A Purse in the Mud",
+      "description": "It is lying very neatly for a purse somebody dropped.",
+      "goal": {
+        "type": "defeat_all"
+      },
+      "difficulty": "easy",
+      "ambush": true,
+      "cast": [
+        {
+          "class": "unit_scout",
+          "role": "Footpad"
+        },
+        {
+          "class": "unit_fighter",
+          "role": "Footpad"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "the-quiet-road",
+    "kind": "Ambush",
+    "max": 4,
+    "from": 2,
+    "text": "Three wagons have gone missing on a stretch you could walk in an hour. Nobody has found a wheel or a shoe. Somebody has to walk it slowly and be worth robbing.",
+    "fight": {
+      "title": "The Quiet Road",
+      "description": "No birds. The carters noticed that first.",
+      "goal": {
+        "type": "defeat_all"
+      },
+      "difficulty": "even",
+      "ambush": true,
+      "cast": [
+        {
+          "class": "unit_scout",
+          "promotion": "unit_scout:ranger",
+          "weapon": "bow",
+          "role": "Highwayman"
+        },
+        {
+          "class": "unit_fighter",
+          "role": "Highwayman"
+        },
+        {
+          "class": "unit_scout",
+          "role": "Highwayman"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "the-friendly-innkeeper",
+    "kind": "Ambush",
+    "max": 3,
+    "from": 3,
+    "text": "The beds are clean, the fire is warm, and the door locks from the outside. A sister is looking for her brother, who wrote home about the soup.",
+    "item": "smelling_salts",
+    "fight": {
+      "title": "The Friendly Innkeeper",
+      "description": "Travelers praise the soup. None of them come back.",
+      "goal": {
+        "type": "defeat_all"
+      },
+      "difficulty": "even",
+      "ambush": true,
+      "cast": [
+        {
+          "class": "unit_monk",
+          "role": "Innkeeper"
+        },
+        {
+          "class": "unit_scout",
+          "role": "Kitchen Hand"
+        },
+        {
+          "class": "unit_acolyte",
+          "role": "Chambermaid"
+        }
+      ],
+      "guests": []
+    }
+  },
+  {
+    "id": "the-empty-campfire",
+    "kind": "Ambush",
+    "max": 4,
+    "from": 6,
+    "text": "A patrol sat here within the hour. Their packs are here, and their boots. Whoever moved them left the fire burning, the way you leave a lamp in a window.",
+    "fight": {
+      "title": "The Empty Campfire",
+      "description": "The pot is still warm.",
+      "goal": {
+        "type": "defeat_all"
+      },
+      "difficulty": "hard",
+      "ambush": true,
+      "cast": [
+        {
+          "class": "unit_scout",
+          "role": "Night Stalker"
+        },
+        {
+          "class": "unit_class_mage",
+          "role": "Night Caller"
+        },
+        {
+          "class": "unit_scout",
+          "promotion": "unit_scout:ranger",
+          "weapon": "bow",
+          "role": "Night Stalker"
+        },
+        {
+          "class": "unit_fighter",
+          "role": "Night Stalker"
+        }
+      ],
+      "guests": []
+    }
+  }
+]
