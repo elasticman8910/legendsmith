@@ -375,9 +375,13 @@ A small amber horseshoe at the lower right marks a mounted rider. Select the Out
 
 ## Beastmaster
 
-Tap the round teal token with pointed ears for Wolf, round ears for Bear or spread wings for Hawk. Its card shows name, level, HP, owner, stats and both skills. The Beastmaster's card and Skills list name the source of each borrowed skill, for example “Rend · from Wolf”. Both rows dim and say “Wolf is down” while unavailable. Reviving the beast restores them.
+Tap the round teal token with pointed ears for Wolf, tusks for Boar, round ears for Bear, spread wings for Hawk or eight legs for Spider. Its card shows name, level, HP, owner, stats and both skills. The Beastmaster's card and Skills list name the source of each borrowed skill, for example “Rend · from Wolf”. Both rows dim and say “Wolf is down” while unavailable. Reviving the beast restores them.
 
 Switch between the beast and owner until both have finished. Each can move, attack or use its own ability and Wait. The pair shares the turn lock without a leash. Hide appears independently on the Bear and its owner while each guard is ready. The label sits above the face, clear of the facing arrow and HP bar.
+
+In both views wild beasts use the same shapes on red tokens. Battle ahead and Prepare list each visible beast by role or kind with its level and skills. Duplicate names are numbered. The inspection and result panels identify leaders and show the kit without an owner. Ambushes withhold this information until the reveal.
+
+Gore previews the stopping square in gold, the push in teal or a blocked push message, and the target’s HP after the hit including Fury. Lurk uses the Stealth marker. Web previews Pinned or its blocker, with no HP loss.
 
 For Pounce, choose a marked landing square two steps away. Gold marks the landing. The crosshair and HP preview show the selected enemy. Tap another marked adjacent enemy to change the target, then Confirm. The leap cannot be undone. Maul uses the ordinary adjacent attack preview with “Pins the target” when it applies.
 

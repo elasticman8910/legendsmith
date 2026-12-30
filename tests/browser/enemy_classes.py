@@ -1,5 +1,6 @@
 """Run against npm start, or set BATTLE_URL for another local test server."""
 import os
+import re
 from shutil import which
 
 from playwright.sync_api import expect, sync_playwright
@@ -37,7 +38,10 @@ def check(page):
     badge("Battlemage", "BM")
     sheet("Assassin")
     tap("Promote to Beastmaster")
-    expect(page.locator(".beast-choice button")).to_have_count(4)
+    options = page.locator(".beast-choice button")
+    expect(options.filter(has_text=re.compile("^(Wolf|Bear|Hawk|Horse)"))).to_have_count(4)
+    expect(options.filter(has_text=re.compile("^(Boar|Spider)"))).to_have_count(2)
+    expect(options).to_have_count(6)
     page.locator(".beast-choice button").filter(has_text="Hawk").tap()
     layout()
     tap("Enemy")

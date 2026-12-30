@@ -132,6 +132,10 @@ A story 1.9 encounter compiles to the same scaled configuration. See [the story 
 
 Trim from the end, first ordinary entries and then named characters. Always keep the leader. If there are too few entries, repeat ordinary entries in order until full. With nobody eligible to repeat, use the shorter list. Characters keep their IDs. Assign the rest `enemy_1`, `enemy_2` and so on, skipping reserved character IDs. A leader goal uses `defeat_target`, survival uses `survive_turns`, and each required standing guest supplies a loss target. Fleeing uses the usual below-25% exit.
 
+Wild cast entries use the beast ID as the encounter roster reference. Only encounter compilation permits this reference. Each fielded wild enemy has `wild: { kind, leader }`, its own initiative and down count, and no owner, companion or creature record. Its role or species supplies the displayed name, numbered on duplicates. It skips personal name and face selection. A wild leader gains 50% max and starting HP after growth, rounded to the nearest integer with halves up.
+
+Wild enemy rows in summary 1.4 add `kind`, `leader` and `downAtVictory`. The last flag distinguishes a down count still running when victory settled the enemy from a count that had expired. The existing final fate and death log still apply. Other rows are unchanged.
+
 ### Personal names
 
 Pick the first available name from `data/unit_names.json` starting at the integer face seed modulo the list length. Reserve story names, You and names already in use. The seed comes from battle and unit IDs for catalog enemies, or story, scene, original cast index and repeat number for encounters. Combat random draws remain independent. A catalog enemy's former label without its number becomes its display role. An unnamed encounter opponent defaults to its class label. A tied character uses the story name and only an explicitly supplied role. These labels have no effect on tactical roles.
@@ -575,11 +579,13 @@ At each gain, cap the new total at effective Defense plus effective Resistance. 
 
 ### Beastmaster and fighting companions
 
-Roster 1.15 uses a separate `beasts` array. Each record has a unique `id` (one each of `wolf`, `bear`, `hawk` and `horse`), a `name`, level-1 `stats`, a `passive` skill ID and an `ability` skill ID. The standalone lineup stores `beasts` keyed by the owner's roster ID. Missing or unknown choices default to Wolf. Unpromoting drops the choice.
+Roster 1.15 uses a separate `beasts` array. Each record has a unique `id` (one each of `wolf`, `boar`, `bear`, `hawk`, `spider` and `horse`), a `name`, level-1 `stats`, a `passive` skill ID and an `ability` skill ID. The standalone lineup stores `beasts` keyed by the owner's roster ID. Missing or unknown choices default to Wolf. Unpromoting drops the choice.
 
 For fighting beasts the passive `companion` grants a separate battle unit with its own name, battle level, stats, exact Speed, HP and cooldowns. Its `companion` holds the beast kind and owner ID. For beasts other than horses, allocate orthogonal neighbours after formation in up, down, left, right order. Try another assignment if a later beast would have no square. Require a free neighbour for each owner. The beast uses ordinary down counts and revival. It remains on the board if its owner falls. Dispel can clear effects but cannot remove the beast.
 
 The group shares commitment and counts once at the last body's completion. Only the owner contributes to opening Speed, party fates and defeat cost. The owner's `borrowed` record retains the beast name and both skill definitions. Only a standing beast supplies active entries in the owner's skills.
+
+Companions and wild enemies share the same level-based skill lookup. Only the base pair is granted. Fury reads its holder’s HP before a hit. Gore uses the charge area with zero bonus and `push: true` independent of weapon. Lurk initializes the usual Stealth state and Web applies Pinned through the target’s next turn without a damage event.
 
 Skills 1.39 reuses `open_wound` for Rend and the `pin` flag for Maul. The `pounce` area takes a positive strike `bonus` and requires an instant range-2 melee skill. Resolve one targeted hit from the landing square. The `thick_hide` passive halves the first damaging hit while `hideSpent` is unset. Each holder clears that flag at own phase start.
 
