@@ -11,6 +11,10 @@ Begin battle opens Prepare inside the story visit. The header shows the battle t
 - **Stash** shows the saved stock and how many are left to hand out. Use the automatic practice distribution first. On later visits restore chosen members’ slots in lineup order while stock lasts. Leave unavailable slots empty. Unticking returns supplies. Start battle saves setups. Only Continue story spends items.
 - **To formation** is the only gold action. It opens the existing placement screen with the chosen members and guests. Trying again keeps that lineup. To choose again, return to Battle ahead and press Begin battle.
 
+## Story loadouts
+
+Directly after Stats show the same three [Loadouts](CAMP_SCREEN.md#loadouts) places as Camp. A member must be chosen to put on or save held gear. Use the current lineup's available stock. Keep changes local until Start battle, including changes to names. The sheet returns to Prepare here and Camp in Camp. Practice and enemy sheets omit Loadouts.
+
 ## Standalone battles
 
 Only entries with `party` open Prepare. The rest open formation directly. In The Proving Ground, Battles returns to the list. Show the battle title, Prepare, the usual goals and the remaining stash.

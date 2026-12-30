@@ -7,11 +7,11 @@ The approved look is docs/ui/reference/story-screen-mockup.html, chosen by the D
 Show an Easy or Standard tag beside a saved story title. Continue opens the saved line. Start, Start again, confirmed Start over and a direct visit without a save show “Before you begin”. Show Stories, the story title, “When a unit goes down” and the two radio cards. Select Standard initially. Show “You choose once. This cannot be changed during the story.” Only the gold “Begin the story” button replaces progress. Returning to Stories leaves the previous save intact. Playtest skips this screen.
 
 ## Order of the screen, top to bottom
-1. Header: "Stories" back link on the left, story title centered, chapter line under it and Notes on the right.
+1. Keep Stories on the left and [Camp](CAMP_SCREEN.md) beside Notes on the right. Give each link at least 44 × 44px. Center the title and chapter between them, one line each with an ellipsis. Below 360px show only the Stories arrow with its accessible name. Keep Test tools visible for playtest. Show Camp whenever the party is present during reading, including the waiting card and Battle ahead. Hide it before beginning and at the end.
 2. Scene panel: the place line in gold capitals, then the earlier lines of the current scene, newest at the bottom. When they do not fit, the oldest fade out at the top.
 3. Dialogue box: the current line. A spoken line shows the speaker's name on a gold tab on the box's top edge. Narration has no tab and is italic serif. A small gold arrow shows there is more. Tapping anywhere on the box moves on.
 4. Choices, when the scene offers them: one button per choice under the dialogue box, all with equal weight. The arrow is hidden.
-5. After the last line of a battle scene, the Battle ahead card replaces the dialogue box. It shows the battle title, win and lose objectives, and a gold "Begin battle" button.
+5. After the last line of a battle scene, the Battle ahead card replaces the dialogue box. It shows the battle title, win and lose objectives, and a gold "Begin battle" button. With a party, put a plain "Camp first" to its left. Returning from Camp preserves the card or current line.
 6. At the end of the story: an end card in place of the dialogue box, with "The end" in gold capitals, the ending text, the saved recap under "Saved to your notes" when available, and two buttons, "Start over" and "Stories".
 
 ## Remembering a line

@@ -1,0 +1,58 @@
+# Camp
+
+Open Camp from the reader or choose **Camp first** on Battle ahead. Story and
+browser Back return to the same line. Camp also works at a playtest open end.
+A direct visit without a party, before beginning, after the ending or during
+a fight returns to the reader.
+
+## Order of the screen
+
+1. Show Story on the left, Camp in the middle and “N in the party” below it.
+2. Start on Party. Let the contents scroll above two fixed tabs, Party and
+   Stash, with room for the safe area. Mark the selected tab in gold.
+3. Keep the tab or open unit in the address so a reload restores the view.
+   Changing views replaces the Camp history entry.
+
+## Party
+
+Before the first battle show one Party group. After a battle show Last line-up
+in recorded order, leaving out anyone who died or left. Show everyone else
+under Also in camp in party order. Give each heading a count. Show the badge,
+story name, class, weapon and two items. Label unused slots Empty.
+
+Tap a member to open the [unit sheet](PREPARE_SCREEN.md). Camp returns to
+Party. Use the level from Battle ahead, then the last recorded battle, then
+the first battle in scene order, then 1. Show it on the sheet only. Keep
+saved choices that need a higher level.
+
+Every edit saves immediately. Only setups change. Leaving Camp never spends
+supplies or advances the story. When no one has saved items, deal as on
+Prepare, starting with the last line-up. Restore saved slots in that order
+while stock lasts. On the first item change or Put on, save everyone's shown
+slots together.
+
+## Loadouts
+
+Show three places after Stats. Save starts with “Loadout 1”, “Loadout 2” or
+“Loadout 3”. Trim the name and require 1 to 20 characters. Names are unique
+within a unit, ignoring case. Show the weapon and items in words. Mark a
+matching place On. The menu offers Rename, Replace with what is held now and
+Delete. Confirm deletion. Keep remaining entries together in saved order.
+
+Put on leaves an unusable weapon in the loadout and explains why the held
+weapon stayed. Return the member's two items before filling slots in order.
+Never take another member's supplies. List unfilled requests below the places,
+including the holder or the lack of stock. Leave empty closes the notice.
+Fill the rest uses the strongest free healing item for healing and a free
+revival item for revival. Keep filled slots and the weapon. Report any slot
+that still has no suitable item.
+
+## Stash
+
+Show each stack in bag order with its effect, total count and carriers.
+Use “The stash is empty.” when needed. To change a slot, go to Party.
+
+## Phone layout
+
+Use at least 12px text, 16px name input and 44px controls. Allow item labels
+to wrap. Keep the tabs reachable in portrait at 320 × 568 and 390 × 844.
