@@ -2,8 +2,8 @@ import { treeSchema, grantId, options, stepLevels, type PartySteps, earned } fro
 import { z } from "zod";
 import { equipped, equipmentList, weaponList } from "./weapons";
 import data from "../../data/promotions.json";
-import { statsAtLevel, type BattleState, type BattleUnit } from "../engine/core/battleState";
-import { growingStats, type Focus, type PartyFocus } from "../engine/core/focus";
+import { statsAtLevel, type Training, type BattleState, type BattleUnit } from "../engine/core/battleState";
+import { growingStats, type PartyFocus } from "../engine/core/focus";
 import { loadRegistries } from "./registries";
 import { equippedSkills, masteredSkill, skillsById } from "./skillRegistry";
 
@@ -144,7 +144,7 @@ export function savedSteps(saved: unknown, promoted: string[]) {
   return result;
 }
 
-export function promoteUnit(unit: BattleUnit, chosen: string[], choices: WeaponChoices = {}, focus?: Focus, steps?: PartySteps) {
+export function promoteUnit(unit: BattleUnit, chosen: string[], choices: WeaponChoices = {}, focus?: Training, steps?: PartySteps) {
   const rule = selectedPromotion(unit.rosterRef, chosen);
   if (!rule || !unit.level || !qualifies(rule.needs, unit.level, unit.stats) || unit.promotedLetters) return unit;
   const entry = units.get(unit.rosterRef)!;
