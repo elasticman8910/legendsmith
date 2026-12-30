@@ -19,7 +19,7 @@ import { ShieldAim, ShieldChoice } from "./Shield";
 import { chooseRune, raiseShield } from "../src/engine/core/shield";
 import { summarizeBattle, type BattleSummary as Summary } from "../src/translate/battleSummary";
 import BattleSummary from "./BattleSummary";
-import { autoRuneChoice, allyDoubleTap, DOUBLE_TAP_MS, isDoubleTap, shieldTap } from "./gridTap";
+import { moveAfterAction, autoRuneChoice, allyDoubleTap, DOUBLE_TAP_MS, isDoubleTap, shieldTap } from "./gridTap";
 import { useRef, useState } from "react";
 import { attackDestination } from "../src/engine/core/boardReach";
 import { useEnemyTurn } from "./useEnemyTurn";
@@ -85,6 +85,14 @@ export default function BattlePlay({ title, storyId, talk, description, initialS
         setWarning({ warnings, next, focus });
         return;
       }
+    }
+    const move = moveAfterAction(state, next);
+    if (move) {
+      previousTap.current = null;
+      if (cursor) point({ column: move.actor.column, row: move.actor.row });
+      setState(move.state);
+      setFocus(null);
+      return;
     }
     setState(next);
     setFocus(focus ?? autoRuneChoice(state, next));

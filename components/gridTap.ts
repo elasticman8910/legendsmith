@@ -25,6 +25,18 @@ export function allyDoubleTap(state: BattleState, unit: BattleUnit) {
   return waited === state ? null : { state: waited, focus: null };
 }
 
+// The board shows move tiles for a selection without a targeting focus.
+// Only return to that view on the transition that spends the action.
+export function moveAfterAction(before: BattleState | null, next: BattleState | null) {
+  if (!before?.selectedUnitId || !next || next.phase !== "ally" || next.outcome) return null;
+  const id = before.selectedUnitId;
+  const actor = next.units.find(u => u.id === id);
+  if (!actor?.hasAttacked || actor.hasMoved || before.units.find(u => u.id === id)?.hasAttacked ||
+      !reachableTiles(next, id).length) return null;
+  const state = next.selectedUnitId === id ? next : selectUnit(next, id);
+  return state.selectedUnitId === id ? { state, actor } : null;
+}
+
 export function autoRuneChoice(before: BattleState | null, next: BattleState | null) {
   if (!next?.selectedUnitId || next.outcome || next.phase !== "ally") return null;
   const unit = next.units.find(u => u.id === next.selectedUnitId);

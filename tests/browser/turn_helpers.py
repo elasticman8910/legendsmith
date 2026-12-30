@@ -28,6 +28,15 @@ def check(page, story, view):
         if width == 320 and not story and view == "Top view" and (folder := os.getenv("SCREEN_DIR")):
             page.screenshot(path=f"{folder}/{name}.png")
 
+    def tile(c, r):
+        box = page.locator("canvas").bounding_box()
+        if view == "Diamonds":
+            x, y = .5 + .049*(c-r), .5 + .0245*(c+r-9)
+        else:
+            x, y = (c+.5)/10, (r+.5)/10
+        page.touchscreen.tap(box["x"] + box["width"]*x, box["y"] + box["height"]*y)
+        page.wait_for_timeout(200)
+
     if story:
         page.goto(BASE + "/story/the-pass-at-dusk")
         page.get_by_text("Easy", exact=True).tap()
@@ -49,6 +58,23 @@ def check(page, story, view):
     tap("Resume")
     tap("Start battle")
     expect(page.locator("strong.ally")).to_be_visible()
+    if view == "Diamonds":
+        tap("Whole board")
+    tile(3, 9)
+    tap("Attack")
+    tile(4, 9)
+    tap("Confirm")
+    expect(page.locator(".remaining")).to_have_text("Can move")
+    tap("Wait")
+    tile(4, 9)
+    tap("Items")
+    page.get_by_text("Bandage" if story else "Healing Tonic", exact=True).first.tap()
+    tile(4, 9)
+    tap("Confirm")
+    expect(page.locator(".remaining")).to_contain_text("Can move")
+    capture("move-after-item")
+    tile(4, 8)
+    expect(page.locator(".event")).to_be_visible()
     before = page.locator(".battle-stage").inner_text()
     tap("End turn")
     question = page.get_by_role("dialog", name="Are you sure?")
