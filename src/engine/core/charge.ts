@@ -14,8 +14,9 @@ import { clearOnFall } from "./status";
 
 export function chargeDescription(skill: Skill, weapon?: string, onFoot = false) {
   const area = skill.area;
+  if (area?.shape === "charge" && area.push) return skill.description;
   const description = area?.shape === "charge" && weapon === "sword"
-    ? area[weapon] : skill.description;
+    ? area[weapon] ?? skill.description : skill.description;
   return description + (onFoot ? " · 2 squares on foot" : "");
 }
 
@@ -41,7 +42,7 @@ export function chargePlan(state: BattleState, user: BattleUnit, skill: Skill, a
       const stop = route.at(-1)!;
       const behind = { column: column + dx, row: row + dy };
       const targets = [unit];
-      if (user.weapon?.pattern === "line" && !user.dazzled) {
+      if (!skill.area.push && user.weapon?.pattern === "line" && !user.dazzled) {
         const second = state.units.find(u => isInBattle(u) && !distance(u, behind));
         if (second) targets.push(second);
       }
@@ -68,7 +69,7 @@ export function chargeImpact(state: BattleState, user: BattleUnit, skill: Skill,
     hitResult(source, victim, false, victim, area.bonus));
   splitHits(state, moved, hits);
   conduct(state, hits, moved, false);
-  const push = user.weapon?.id === "sword" && !hits[0].defeats ? pushPlan(state, moved, target) : null;
+  const push = (area.push || user.weapon?.id === "sword") && !hits[0].defeats ? pushPlan(state, moved, target) : null;
   return { moved, hits, ride: { ...plan, push } };
 }
 

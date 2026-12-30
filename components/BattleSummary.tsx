@@ -1,3 +1,4 @@
+import { WildDetails } from "./RoleTag";
 import { itemsById, type Bag } from "../src/translate/itemRegistry";
 import { label } from "../src/translate/battleWords";
 import type { BattleState } from "../src/engine/core/battleState";
@@ -34,7 +35,7 @@ export default function BattleSummary({ state, result }: { state: BattleState; r
       <dl>
         {state.units.filter(unit => !unit.creature && !unit.companion).map(unit => (
           <div key={unit.id}>
-            <dt>{unit.name}</dt>
+            <dt>{unit.name}<WildDetails unit={unit} /></dt>
             <dd>{summary.unit_fates[unit.id][0].toUpperCase() + summary.unit_fates[unit.id].slice(1)}</dd>
           </div>
         ))}

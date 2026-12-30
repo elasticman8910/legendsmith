@@ -209,7 +209,7 @@ Rejected along the way: a push on the axe (it moved to Shield Bash), and two ear
 | Magic + Resistance | Sage | **Dispel** clears harmful effects on allies, helpful effects on enemies and ice illusions. | Level 10. Mage needs Magic 33 and Resistance 11. Acolyte needs Resistance 16 and Magic 28. |
 | Attack + Resistance | Templar | **Smite** strikes along a direction and Silences. | Level 10. Fighter needs Attack 33 and Resistance 11. Acolyte needs Resistance 16 and Attack 28. |
 | Resistance + HP | Warden | **Lifelink** shares damage with one ally. | Level 10. Acolyte needs Resistance 16 and HP 88. Monk needs HP 155 and Resistance 11. |
-| Speed + HP | Beastmaster | **Companion** brings a Wolf, Bear, Hawk or rideable Horse that shares its skills. | Level 10. Scout needs Speed 16 and HP 88. Monk needs HP 155 and Speed 11. |
+| Speed + HP | Beastmaster | **Companion** brings a Wolf, Boar, Bear, Hawk, Spider or rideable Horse that shares its skills. | Level 10. Scout needs Speed 16 and HP 88. Monk needs HP 155 and Speed 11. |
 | Speed + Defense | Outrider | **Charge** depends on the equipped set. | Level 10. Scout needs Speed 16 and Defense 11. Guard needs Defense 16 and Speed 11. |
 | Attack + Speed | Ranger | **Charged Shot** requires a bow. | Level 10. Fighter needs Attack 33 and Speed 11. Scout needs Speed 16 and Attack 28. |
 | Speed + Resistance | Chronomancer | **Haste** grants a quarter of the caster’s Speed. | Level 10. Scout needs Speed 16 and Resistance 11. Acolyte needs Resistance 16 and Speed 11. |
@@ -229,15 +229,21 @@ A Scout chooses daggers or bow and keeps Stealth. A Monk keeps fists and Recover
 | Beast | HP | Attack | Defense | Magic | Resistance | Speed | Move | Range |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Wolf | 40 | 17 | 5 | 0 | 5 | 9 | 5 | 1 |
+| Boar | 70 | 18 | 7 | 0 | 4 | 6 | 4 | 1 |
+| Spider | 45 | 15 | 5 | 0 | 5 | 8 | 4 | 1 |
 | Bear | 90 | 19 | 8 | 0 | 5 | 4 | 3 | 1 |
 | Hawk | 30 | 12 | 4 | 0 | 6 | 10 | 6 | 1 |
 | Horse | 30 | 14 | 6 | 0 | 6 | 8 | 5 | 1 |
+
+Wild encounters use the same stats and skills for every kind except Horse. Wild enemies each have their own turn and count for victory. Apply the difficulty level adjustment first, grow the stats, then multiply a leader’s HP by 1.5 and round halves up. Tamer applies. The remaining rules in this section describe companions.
 
 These are level-1 stats. Each growing stat gains 1/15 of its starting value per level without focus. Fighting beasts use physical attacks with Speed-based second hits. Enemies target them normally. They can take friendly fire, receive healing and statuses, go down, revive or die. They cost no party or formation slot and do not affect victory, defeat or gold loss.
 
 A standing fighting beast shares both skills with its owner. Each keeps separate cooldowns and guard state. A fall suspends the owner's borrowed skills until revival.
 
 - **Wolf.** Rend adds one Bleed stack per damaging ordinary hit, up to three. The Wolf always applies Rend. Its owner needs daggers or fists for Bleed. Pounce spends the action to jump over an adjacent unit or rubble to a free square in a straight line. Ignore held squares. Strike one adjacent enemy from the landing square for +25% once. Cooldown 1. A normal move remains available if unused.
+- **Boar.** At half HP or less, Fury adds 30% to the holder’s damage, additive with other bonuses. Gore spends move and action, stops before the first enemy within three straight squares and hits once at ordinary strength. It pushes a surviving target one square if legal. Charge’s path, movement limits and blocked push apply. Cooldown 2.
+- **Spider.** Lurk starts both holders in Stealth, subject to the normal reveal rules including Keen Eyes. Web spends the action to pin one visible enemy within three through its next turn without damage. Ice rune and Spell Ward can block it. Cooldown 2.
 - **Bear.** Thick Hide halves the first damaging hit of an attack or skill each round, rounding halves up. It refreshes at the start of the holder's side's turn. Bleed and HP costs leave it intact. Maul uses Pin's 75% strike, movement restriction through the target's next turn, counters and cooldown 2.
 - **Hawk.** Only the Hawk flies. Units, rubble, held squares and illusions do not interrupt flight. It needs a free landing square and still obeys movement statuses. Keen Eyes ends enemy Stealth within three squares of either holder during movement, on hiding and at either phase start. Dive deals one ordinary physical hit within three squares over obstacles, using the holder's stats. It spends the action and leaves movement available. Cooldown 1.
 - **Horse.** Start mounted. Fleet gives the Horse Move 6 and adds 1 Move to the Beastmaster on foot before chill. The mounted bonus replaces Fleet while riding. Kick delivers one ordinary physical hit to an adjacent enemy and applies the Shield Bash push, including throwing a rider off on a successful push. It spends the action, keeps a rider mounted and has cooldown 1 for each holder independently.

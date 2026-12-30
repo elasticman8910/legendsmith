@@ -1,4 +1,5 @@
 import { drawElement } from "./creatureArt";
+import { beastArt } from "./beastArt";
 import { hasHide } from "../core/beasts";
 import { iceMarks } from "./iceArt";
 import { protectionMarks, recoveryGreen, stanceBadge } from "./stanceBadges";
@@ -219,7 +220,7 @@ function horseshoe(ctx: Context, x: number, y: number, scale: number) {
 
 function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected: boolean) {
   const ally = unit.faction === "ally";
-  const shape = new Path2D(unit.companion || unit.creature || unit.form ? "M60 7A42 42 0 1 1 60 91A42 42 0 1 1 60 7Z" : ally
+  const shape = new Path2D(unit.wild || unit.companion || unit.creature || unit.form ? "M60 7A42 42 0 1 1 60 91A42 42 0 1 1 60 7Z" : ally
     ? "M12 8H108V55L60 90 12 55Z"
     : "M12 7L33 18H87L108 7V55L87 88H33L12 55Z");
   const gradient = ctx.createLinearGradient(0, 8, 0, 90);
@@ -235,8 +236,8 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
     ctx.stroke(shape);
   }
   if (unit.stealth?.hidden) ctx.globalAlpha = .38;
-  const beast = unit.companion && unit.companion.kind !== "horse" && unit.companion.kind;
-  ctx.fillStyle = beast ? (finished ? "#416766" : "#09857e") : unit.companion ? "#ffbb4f" : gradient;
+  const beast = unit.wild?.kind ?? (unit.companion?.kind !== "horse" && unit.companion?.kind);
+  ctx.fillStyle = unit.wild ? gradient : beast ? (finished ? "#416766" : "#09857e") : unit.companion ? "#ffbb4f" : gradient;
   ctx.fill(shape);
   ctx.strokeStyle = ally ? (finished ? "#bcbec2" : "#d7ebff") : "#2a0a06";
   ctx.lineWidth = 5;
@@ -253,7 +254,17 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
   else if (finished) ctx.globalAlpha = 0.7;
   const letters = classLabel(unit.rosterRef, unit.name, unit.promotedLetters);
   const variant = classCodes.get(unit.rosterRef)?.length === 3;
-  if (beast === "hawk") {
+  if (beast === "boar" || beast === "spider") {
+    const art = beastArt[beast];
+    ctx.save();
+    ctx.translate(19, 8);
+    ctx.scale(.82, .82);
+    ctx.fillStyle = unit.wild ? "#fff2df" : "#ccfff5";
+    ctx.fill(new Path2D(art.shape));
+    ctx.fillStyle = unit.wild ? "#50150c" : "#073b40";
+    ctx.fill(new Path2D(art.detail), "evenodd");
+    ctx.restore();
+  } else if (beast === "hawk") {
     ctx.fillStyle = "#ccfff5";
     ctx.fill(new Path2D("M19 27L50 40L60 29L70 40L101 27L89 49H78L86 54L68 61L74 80H46L52 61L34 54L42 49H31Z"));
     ctx.fillStyle = "#073b40";

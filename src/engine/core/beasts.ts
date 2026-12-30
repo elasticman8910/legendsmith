@@ -1,10 +1,17 @@
+import type { BeastKind } from "../../translate/registries";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
 import { neighbors, stepAccess } from "./reachability";
 import { isInBattle } from "./resolution";
 
-export type BeastKind = "wolf" | "bear" | "hawk" | "horse";
+export type { BeastKind };
 export type BeastChoices = Record<string, BeastKind>;
 export type Borrowed = Pick<BattleUnit, "name" | "skills">;
+
+export function fury(unit: BattleUnit) {
+  if (unit.hp * 2 > unit.maxHp) return 0;
+  const effect = unit.skills.find(s => s.effect.type === "fury")?.effect;
+  return effect?.type === "fury" ? effect.bonus : 0;
+}
 
 export function hasHide(unit: BattleUnit) {
   return !unit.hideSpent && unit.skills.some(s => s.effect.type === "thick_hide");
@@ -46,7 +53,7 @@ export function placeBeasts(state: BattleState): BattleState | null {
 }
 
 export function tamerBonus(user: BattleUnit, target: BattleUnit) {
-  if (!target.creature && !target.form && (!target.companion || target.companion.coveredBy)) return 0;
+  if (!target.wild && !target.creature && !target.form && (!target.companion || target.companion.coveredBy)) return 0;
   const effect = user.skills.find(s => s.effect.type === "tamer")?.effect;
   return effect?.type === "tamer" ? effect.bonus : 0;
 }

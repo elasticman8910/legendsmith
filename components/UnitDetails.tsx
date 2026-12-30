@@ -1,3 +1,4 @@
+import { unitClass } from "../src/translate/unitNames";
 import { RoleTag } from "./RoleTag";
 import { skillDescription } from "../src/engine/core/area";
 import { hasHide } from "../src/engine/core/beasts";
@@ -36,7 +37,7 @@ export function CarriedItems({ unit }: { unit: BattleUnit }) {
 export function UnitDetails({ unit, inspecting, phase, actions, state, ride }: Props) {
   const { attack, magic, speed, range } = unit.stats;
   const percent = devotionPercent(unit);
-  const showLevel = (unit.level ?? 1) > 1 || unit.companion?.kind === "horse";
+  const showLevel = !!unit.wild || (unit.level ?? 1) > 1 || unit.companion?.kind === "horse";
   const peers = state?.units.filter(u => unit.lifelink === u.id || u.lifelink === unit.id);
   const owner = state && unit.creature && ownerOf(state, unit);
   const bodies = state ? creatures(state, unit.id) : [];
@@ -68,6 +69,7 @@ export function UnitDetails({ unit, inspecting, phase, actions, state, ride }: P
       {unit.haste && <div className="magic-note">Haste</div>}
       {unit.quickening && <div className="gain">Quickening · +{unit.quickening} Move</div>}
       {unit.bleed && <div className="own-hit">Bleed ×{unit.bleed} · loses {unit.bleed * 5}% of max HP each turn · any heal stops it</div>}
+      {unit.wild && <div>{unit.wild.leader && "Leader · "}{unitClass(unit)} · {unit.skills.map(s => s.name).join(" · ")}</div>}
       {unit.companion && !unit.companion.mountOnly && <div>{unit.skills.map(s => s.name).join(" · ")}</div>}
       {unit.borrowed?.skills.map(s => <div key={s.id} className={unit.skills.some(k => k.id === s.id) ? "" : "lost-kit"}>
         {s.name} · from {unit.borrowed!.name}

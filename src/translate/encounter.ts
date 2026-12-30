@@ -1,3 +1,5 @@
+import { wildKind } from "./registries";
+import { beasts } from "./beastChoice";
 import { z } from "zod";
 import difficulty from "../../data/encounter_difficulty.json";
 import { validateBattleConfig } from "./battleConfig";
@@ -9,9 +11,16 @@ const flag = z.literal(true).optional();
 const line = id.regex(/^[^\r\n]+$/);
 const origin = z.enum(starters);
 const cast = z.strictObject({
-  class: origin, promotion: id.optional(), weapon: id.optional(),
+  class: origin.optional(), beast: wildKind.optional(), promotion: id.optional(), weapon: id.optional(),
   leader: flag, flees: flag, role: line.max(24).optional(), character: id.optional(),
 }).superRefine((entry, ctx) => {
+  if (entry.beast) {
+    for (const field of ["class", "promotion", "weapon", "flees", "character"] as const) {
+      if (entry[field] !== undefined) ctx.addIssue({ code: "custom", path: [field], message: "A wild beast cannot have " + field });
+    }
+    return;
+  }
+  if (!entry.class) return ctx.addIssue({ code: "custom", message: "Give a cast entry either class or beast." });
   const result = fixedUnit.safeParse({ id: entry.character ?? "enemy", faction: "enemy", name: "enemy",
     roster_ref: entry.class, promotion: entry.promotion, weapon: entry.weapon });
   if (!result.success) for (const issue of result.error.issues) {
@@ -74,8 +83,9 @@ export function buildEncounter(input: Encounter, level: number, size: number, se
   const enemyId = ids("enemy_");
   const slotId = ids("slot_");
   const enemies = rows.map(({ entry: e }) => ({
-    id: e.character ?? enemyId(), roster_ref: e.class, faction: "enemy",
-    name: characters.find(c => c.id === e.character)?.name ?? e.role ?? classes.get(e.class)!.name,
+    id: e.character ?? enemyId(), roster_ref: e.beast ?? e.class, faction: "enemy",
+    name: characters.find(c => c.id === e.character)?.name ?? e.role
+      ?? (e.beast ? beasts.find(b => b.id === e.beast)!.name : classes.get(e.class!)!.name),
     promotion: e.promotion, weapon: e.weapon,
     level_offset: e.leader && "leader" in band ? band.leader : band.offset,
   }));
@@ -94,7 +104,7 @@ export function buildEncounter(input: Encounter, level: number, size: number, se
     exit_triggers: enemies.filter((_, i) => rows[i].entry.flees).map(e => ({
       target_id: e.id, condition: "hp_below_pct", threshold: difficulty.fleeBelow, action: "flee_battle",
     })),
-  });
+  }, { encounter: true });
   if (!result.ok) throw Error(result.errors.join(" "));
   if (result.config.schema_version !== "1.4") throw Error("Expected a scaled battle.");
   return { config: result.config, stash: [], seed, guests: fight.guests, characters,

@@ -1,3 +1,4 @@
+import { blocksStatus } from "./statusEffects";
 import { hexTarget } from "./circleEffects";
 import type { Skill } from "../../translate/skillRegistry";
 import type { BattleState, BattleUnit } from "./battleState";
@@ -31,6 +32,7 @@ export function quicken(state: BattleState): BattleState {
 export type SupportChange = {
   cost?: number;
   restored?: { unit: BattleUnit; after: number; cleared: string[] }[];
+  web?: "rune" | "ward" | "pinned";
   hex?: { before: number; after: number; removed: string[]; blocked: boolean };
   speed?: number;
   cooldowns?: { name: string; before: number; after: number }[];
@@ -42,6 +44,12 @@ export function previewAid(state: BattleState, user: BattleUnit, hit: BattleUnit
   const support: SupportChange = {};
   let next = state;
   switch (effect.type) {
+    case "web": {
+      support.web = blocksStatus(hit, "pinned") ? "rune" : hit.ward ? "ward" : "pinned";
+      const target = support.web === "rune" ? hit : hit.ward ? { ...hit, ward: false } : { ...hit, pinned: true as const };
+      next = { ...state, units: state.units.map(u => u === hit ? target : u) };
+      break;
+    }
     case "hex": {
       const target = hexTarget(hit, state.phase);
       support.hex = { before: effectiveResistance(hit), after: effectiveResistance(target),

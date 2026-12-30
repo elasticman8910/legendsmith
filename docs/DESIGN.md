@@ -251,3 +251,5 @@ Out for v1: multiplayer, AI-generated images in the base tier, AI-generated vide
 ### Story-written fights
 
 A 1.9 story may supply a cast and goal alongside its party instructions. The encounter builder fits that cast to the lineup maximum and compiles it to the same scaled battle configuration used by indexed fights. Personal names and face numbers are deterministic display data independent of combat randomness. Dialogue waits for action playback and pauses input before the next action. Only the finished summary feeds character fates back to the story. Story saves use version 1.9. Practice battle rules stay unchanged.
+
+A story cast can mix class enemies with wild Wolves, Boars, Bears, Hawks and Spiders. Each wild beast takes a full enemy turn, counts toward the goal and uses its kind’s companion stats, passive and ability. A leader has half again as much HP. A wild beast has no bond or personal face. Its role or kind is its name. The Beastmaster may also bring a Boar or Spider and borrow its kit while it stands.
