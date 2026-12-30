@@ -1,5 +1,6 @@
 "use client";
 
+import Loadouts from "./camp/Loadouts";
 import { UnitDetails, EnemySkillCaption } from "./UnitDetails";
 import { BeastChoice, type BeastEditor } from "./BeastChoice";
 import { ClassTree, type TreeEditor } from "./ClassTree";
@@ -31,7 +32,8 @@ type Row = {
   sheet?: StorySheet; locked?: boolean; protagonist?: boolean; character?: string;
 };
 
-export function UnitSheet({ member, supplies, level, mods, editor, choice, tree, beast, back }: {
+export function UnitSheet({ member, supplies, level, mods, editor, choice, tree, beast, back, backLabel = "Prepare", loadouts }: {
+  backLabel?: string; loadouts?: StorySheet["loadouts"];
   beast?: BeastEditor; tree?: TreeEditor;
   supplies?: Supplies; editor?: FocusEditor; choice?: PromotionChoice;
   member: Row; level?: number; mods?: BattleUnit["statMods"]; back: () => void;
@@ -51,7 +53,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
   const skills = [...role.skills, ...(promoted?.skills ?? []).map(s => s.id), ...gains.skills.map(s => s.id)];
   return <main className="prepare">
     <header>
-      <button onClick={back}><Icon name="back" />{choice?.enemy ? "Enemy" : "Prepare"}</button>
+      <button onClick={back}><Icon name="back" />{choice?.enemy ? "Enemy" : backLabel}</button>
       <h1 className={choice?.enemy ? "sheet-level enemy-title" : level ? "sheet-level" : undefined}>
         {name}{level && <small> Level {level}</small>}
       </h1>
@@ -68,6 +70,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
       })}</dl>
       <p>Move <b>{move + Number(!!mounted)}</b> · Range <b>{mounted && weapon?.id === "daggers" ? 2 : weapon?.range ?? range}</b>{mounted && " · Mounted"}</p>
     </section>
+    {loadouts && <Loadouts {...loadouts} />}
     {editor && role.focus && (rule && !editing
       ? <section className="focus-summary">
         <span>Focus: <b>{editor.focus.map(stat => statNames[stat]).join(" + ")}</b></span>
