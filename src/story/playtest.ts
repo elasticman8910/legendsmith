@@ -99,7 +99,7 @@ export function resumePaste(story: Story, previousEnds: string[], openEnds: stri
     && story.scenes.some(scene => scene.id === save.scene_id);
   const next = filled ? enterStoryScene(story, { ...save, line_index: 0, updated_at: now }, previousChapter) : save;
   const pastEnd = openEnds.includes(next.scene_id) && (next.finished || next.line_index !== 0);
-  if (pastEnd || !fitsStory(story, next)) return { save: { ...startStory(story, now, save.mode, save.story_mode), mode_changed: save.mode_changed }, restarted: true };
+  if (pastEnd || !fitsStory(story, next)) return { save: { ...startStory(story, now, save.mode, save.story_mode, save.storyteller), mode_changed: save.mode_changed }, restarted: true };
   return { save: !filled && !next.battles.length ? atEntry(story, next, next) : next, restarted: false };
 }
 
@@ -170,7 +170,8 @@ export function turnText(story: Story, save: SavedStory, openEnds: string[]) {
     if (next.type === "choices") for (const choice of next.choices) labels.set(choice.id, choice.text);
   }
   const turn = {
-    mode: save.mode,
+    mode: save.mode, storyteller: save.storyteller,
+    requests: save.requests.map(({ chapter, scene_id, text }) => ({ chapter, scene: scene_id, text })),
     day: save.day, story_mode: save.story_mode, resting: save.resting, days_rested: save.rest_days.length,
     quests: save.quest_log.slice(-5).reverse().map(({title,outcome,day,down,dead,told,wounded,words,enemy_shift,xp,piece}) => ({ piece: pieces.get(piece ?? "")?.name, title,outcome,day,down,dead,told,wounded,words,enemy_shift,xp })),
     expected_level: expectedLevel(story, save),

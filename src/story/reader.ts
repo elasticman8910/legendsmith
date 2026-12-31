@@ -20,12 +20,15 @@ export function enterStoryScene(story: Story, save: SavedStory, previousChapter?
   const chapter = currentScene(story, next).chapter;
   const quests = next.quests.chapter === chapter ? next.quests :
     { ...next.quests, chapter, board: next.quests.board.filter(o => o.quest === next.quests.pinned) };
-  return { ...next, setups, quests };
+  const { tried, ...arrived } = next;
+  return { ...arrived, setups, quests };
 }
 
-export function startStory(story: Story, now: string, mode: SavedStory["mode"] = "standard", story_mode = false): SavedStory {
+export function startStory(story: Story, now: string, mode: SavedStory["mode"] = "standard", story_mode = false,
+  storyteller: SavedStory["storyteller"] = "dawn"): SavedStory {
   return enterStoryScene(story, {
-    ...startingMemory(story), ...newDay(story.id,now), gear: [], schema_version: "1.14", mode_changed: false, story_mode, resting: [], rest_days: [], progress: [], mode, setups: [], party: story.party ?? [], bag: story.bag ?? [],
+    ...startingMemory(story), ...newDay(story.id,now), gear: [],
+    schema_version: "1.15", storyteller, requests: [], mode_changed: false, story_mode, resting: [], rest_days: [], progress: [], mode, setups: [], party: story.party ?? [], bag: story.bag ?? [],
     pins: [], attempted_pins: [], battles: [], story_id: story.id, scene_id: story.start,
     line_index: 0, choices: [], finished: false, updated_at: now,
   });

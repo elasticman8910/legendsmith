@@ -1,6 +1,6 @@
 # Story files and saved stories
 
-New stories use `schema_version` "1.9". Saves use "1.14". Readers accept stories from "1.0" through "1.9". A story file never selects a mode. Unknown fields are rejected.
+New stories use `schema_version` "1.9". Saves use "1.15". Readers accept stories from "1.0" through "1.9". A story file never selects a mode. Unknown fields are rejected.
 
 ## Story file
 
@@ -160,6 +160,19 @@ the story’s starting supplies. Editable item notes are independent of bag cont
 
 ## Saved story
 
+Save 1.15 adds the private [storyteller](ui/STORYTELLER_SCREEN.md) to the save only.
+Older saves start with Dawn, no requests and no attempted battle.
+
+- `storyteller` is `dawn`, `echo`, `ink`, `hush` or `fate`. An unknown voice falls back to Dawn.
+- `requests` holds `{ chapter, scene_id, text }` in the order sent. Use the full chapter
+  text and current scene ID. Trim the text, collapse whitespace to single spaces
+  and keep 1–300 characters. Drop malformed requests individually. A chapter
+  allows five requests across all scenes with that chapter text.
+- Optional `tried` names the pending story battle scene once the player enters
+  Prepare. Ignore it on load unless the same battle is still pending. Clear it
+  on scene entry or recording a battle. Quests leave it alone.
+- Greetings, replies and help are local. Only the player's requests persist.
+
 Save 1.14 adds optional `locked` and loadout preferences to each setup row.
 Each lock names one slot, `weapon`, `armor`, `first` or `second`. Keep only
 known slots, once each. Clear locks on departure or death. A loadout can
@@ -249,7 +262,7 @@ Migrate older saves through 1.8. Use the pending fight's level, otherwise
 the last recorded fight's level, otherwise the nearest reachable fight's
 level or 1. Start at zero XP. Move the old effective focus into the first
 segment and remove setup focus. Preserve an implicit promotion by writing
-its key. Keep explicit choices, including null. Versions 1.8 through 1.14 check past
+its key. Keep explicit choices, including null. Versions 1.8 through 1.15 check past
 ambush opponent IDs on the server without exposing the hidden cast.
 
 Never infer a saved balance from battle records. Keep the highest published
@@ -284,7 +297,7 @@ Version 1.2 adds four arrays to the 1.1 example below.
 
 Story entries start unlocked. New player notes and edits to notes or recaps lock them unless explicitly unlocked. Locked content is protected. A “so far” update leaves a locked recap unchanged. An ending marks an unfinished recap as finished and supplies its title. It preserves locked text and the lock, or replaces unlocked text with the ending recap. Later story writes leave finished recaps untouched. The editor derives attribution from the lock and unsaved changes without storing a separate author field. History additions are independent of the person lock. Starting over resets all four arrays to their initial values.
 
-The reader gives a 1.0 save an empty battle list. Versions 1.0 and 1.1 receive starting notes and empty history, recap and tracking lists without replaying earlier updates. The next write uses 1.14 through `src/story/storage.ts` alone. Starting at the first scene, it follows jumps and consumes the next choice or battle record according to the scene type. All records must match the route and lead to the saved position. Saves pointing to removed scenes start fresh.
+The reader gives a 1.0 save an empty battle list. Versions 1.0 and 1.1 receive starting notes and empty history, recap and tracking lists without replaying earlier updates. The next write uses 1.15 through `src/story/storage.ts` alone. Starting at the first scene, it follows jumps and consumes the next choice or battle record according to the scene type. All records must match the route and lead to the saved position. Saves pointing to removed scenes start fresh.
 
 ```json
 {
@@ -323,6 +336,7 @@ including remember instructions and automatic pins, before checking save compati
 Restart an incompatible save in the same mode. A fresh playtest defaults to Standard. Jump and Start over retain the selected mode. Keep other progress unchanged.
 
 Copy my turn writes `LEGENDSMITH TURN v1`, a newline and two-space JSON. Include
+`storyteller` (the ID), `requests` (every request as `{ chapter, scene, text }`, oldest first),
 `mode`, `story_mode`, `resting`, `days_rested` (count), `day`, `quests` (latest five quest log entries, newest first, with title, outcome, day, down and dead), `expected_level`, `waiting_for`, `arrived_by` (battle arrivals include `down` and `dead`), `chapter`, the ordered `party` with `level`, names and protagonist
 flags, `bag`, newest-first `pins`, `player_notes` (locked notes followed by locked recaps)
 and `open_ends`. Prefer the last battle when its first matching outcome exit leads here,

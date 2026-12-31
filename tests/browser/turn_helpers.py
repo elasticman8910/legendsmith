@@ -39,6 +39,7 @@ def check(page, story, view):
 
     if story:
         page.goto(BASE + "/story/the-pass-at-dusk")
+        tap("Next")
         page.get_by_text("Easy", exact=True).tap()
         tap("Begin the story")
         for _ in range(8):

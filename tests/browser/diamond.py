@@ -72,6 +72,7 @@ def check(page, case="controls"):
             tap("Easy")
         else:
             page.goto(BASE + "/story/the-pass-at-dusk")
+            tap("Next")
             page.get_by_text(case, exact=True).tap()
             tap("Begin the story")
             for _ in range(8):

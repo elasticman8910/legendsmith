@@ -53,6 +53,7 @@ def run(page, slug):
         tap("Play from where I was")
     else:
         page.goto(reader)
+        tap("Next")
         tap("Begin the story")
     for _ in range(8):
         page.locator("button.dialogue").tap()
@@ -86,7 +87,7 @@ def run(page, slug):
     tap("Lock armor")
     locks = page.locator(".slot-lock svg").evaluate_all("els=>els.map(e=>getComputedStyle(e).color)")
     assert locks[0] == locks[2] == locks[3] != locks[1]
-    assert save()["schema_version"] == "1.14"
+    assert save()["schema_version"] == "1.15"
     tap("Loadouts")
     page.go_back()
     expect(panel).to_have_count(0)

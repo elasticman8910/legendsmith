@@ -40,6 +40,7 @@ def exercise(page, view, case):
         tap("Prepare")
     elif case == "story":
         page.goto(base + "/story/the-pass-at-dusk")
+        tap("Next")
         tap("Begin the story")
         for _ in range(8):
             page.locator("button.dialogue").tap()

@@ -49,6 +49,7 @@ def check(page):
         raise AssertionError("Waiting should lose this encounter")
 
     page.goto(BASE + "/story/the-pass-at-dusk")
+    tap("Next")
     expect(page.get_by_role("radio").last).to_be_checked()
     capture("start")
     page.get_by_text("Easy", exact=True).tap()
@@ -105,6 +106,7 @@ def check(page):
     capture("list")
     tap("Start over")
     tap("Start over")
+    tap("Next")
     expect(button("Begin the story")).to_be_visible()
     page.get_by_role("link", name="Stories").tap()
     expect(button("Continue")).to_be_visible()
