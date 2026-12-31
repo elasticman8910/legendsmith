@@ -1,3 +1,4 @@
+import { storytellerId, requestSchema } from "./storytellers";
 import { gearSchema } from "../translate/gear";
 import { wornSchema } from "./gear";
 import { enemyShift } from "../translate/fixedBattle";
@@ -124,7 +125,7 @@ const savedGear = z.object({
   accessories: z.array(gearSchema.shape.accessories.unwrap().element.shape.kind.nullable().catch(null))
     .transform(([a = null,b = null]) => [a, b === a ? null : b]),
 });
-const currentSave = z.strictObject({ ...ownedSave.shape,
+const lockedSave = z.strictObject({ ...ownedSave.shape,
   schema_version: z.literal("1.14"),
   setups: z.array(ownedSave.shape.setups.element.extend({
     locked: z.array(slot.nullable().catch(null)).transform(keys => [...new Set(keys.filter(k => k !== null))]).optional().catch(undefined),
@@ -134,10 +135,27 @@ const currentSave = z.strictObject({ ...ownedSave.shape,
   })).refine(rows => new Set(rows.map(r => r.character)).size === rows.length),
 }).refine(validDays).refine(validOptions);
 
-export const saveSchema = z.discriminatedUnion("schema_version", [
+const currentSave = z.strictObject({
+  ...lockedSave.shape, schema_version: z.literal("1.15"),
+  storyteller: storytellerId.catch("dawn"),
+  requests: z.array(requestSchema.nullable().catch(null)).catch([]).transform(rows => rows.filter(r => r !== null)),
+  tried: text.optional().catch(undefined),
+}).refine(validDays).refine(validOptions);
+
+const versions = z.discriminatedUnion("schema_version", [
   z.strictObject({ ...progress, schema_version: z.literal("1.0") }),
   z.strictObject({ ...progress, schema_version: z.literal("1.1"), battles: z.array(battleRecord) }),
-  previousSave, pinnedSave, castSave, bagSave, partySave, setupSave, modeSave, trainedSave, boardSave, storyModeSave, optionsSave, ownedSave, currentSave,
+  previousSave, pinnedSave, castSave, bagSave, partySave, setupSave, modeSave, trainedSave, boardSave, storyModeSave, optionsSave, ownedSave, lockedSave, currentSave,
 ]).refine(save => !("progress" in save) || save.party.every(m => save.progress.some(r => r.character === m.character)));
+
+// Earlier versions know nothing about chat, even when a pasted save includes it.
+export const saveSchema = z.preprocess(value => {
+  if (!value || typeof value !== "object" || !("schema_version" in value) || value.schema_version === "1.15") return value;
+  const old: Record<string, unknown> = { ...value };
+  delete old.storyteller;
+  delete old.requests;
+  delete old.tried;
+  return old;
+},versions);
 
 export type SavedStory = z.infer<typeof currentSave>;

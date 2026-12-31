@@ -4,7 +4,13 @@ The approved look is docs/ui/reference/story-screen-mockup.html, chosen by the D
 
 ## Before you begin
 
-Show an Easy or Standard tag beside a saved story title. Continue opens the saved line. Start, Start again, confirmed Start over and a direct visit without a save show “Before you begin”. Show Stories, the story title, “When a unit goes down” and the two radio cards. Select Standard initially. Show “You can change this once during the story.” Only the gold “Begin the story” button replaces progress. Returning to Stories leaves the previous save intact. Playtest skips this screen.
+Show an Easy or Standard tag beside a saved story title. Continue opens the saved line. Start, Start again, confirmed Start over and a direct visit without a save show “Before you begin”. Keep Stories and the story title above both steps.
+
+1. “Who tells your story” offers Dawn, Echo, Ink, Hush and Fate in that order.
+   Select Dawn initially. Each radio panel shows the gold initial ring, bold
+   name, italic title and description. Show “Sets the voice of your private chat
+   only.” and a gold Next button.
+2. “When a unit goes down” shows the two difficulty cards. Select Standard initially. Show “You can change this once during the story.” Back returns to the storytellers and keeps both selections. Only the gold “Begin the story” button replaces progress. Returning to Stories leaves the previous save intact. Playtest skips both steps and starts with Dawn. Both steps fit 320 × 568 without scrolling.
 
 ## Order of the screen, top to bottom
 1. Keep Stories on the left and [Camp](CAMP_SCREEN.md) beside Notes on the right. Give each link at least 44 × 44px. Center the title and chapter between them, one line each with an ellipsis. Below 360px show only the Stories arrow with its accessible name. Keep Test tools visible for playtest. Show Camp whenever the party is present during reading, including the waiting card and Battle ahead. Hide it before beginning and at the end.

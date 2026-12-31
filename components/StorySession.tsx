@@ -69,25 +69,26 @@ export function StorySession({ story, battles, children }: {
         setChoosing(true);
         return;
       }
+      if (!saved && location.pathname.endsWith("/storyteller")) router.replace("/story/" + story.id);
       const initial = saved ?? startStory(story, new Date().toISOString());
       setProgress(initial);
       if (!saved) void saveStory(initial);
     });
     return () => { active = false; };
-  }, [story,pool]);
+  }, [story,pool,router]);
 
   useEffect(() => {
     const reader = "/story/" + story.id;
     if (path === reader || path === reader + "/send") setStarted(false);
     if (path === reader || path === reader + "/results") pick(undefined);
     if (path !== reader + "/results") setResults(undefined);
-    if (choosing && (path === reader + "/camp" || path === reader + "/results")) router.replace(reader);
+    if (choosing && (path === reader + "/camp" || path === reader + "/results" || path === reader + "/storyteller")) router.replace(reader);
   }, [path, story.id, choosing, router]);
 
   function update(next: SavedStory) {
     if (progress?.finished && !next.finished) {
       if (story.id !== "playtest") return setChoosing(true);
-      next = { ...next, mode: progress.mode };
+      next = { ...next, mode: progress.mode, storyteller: progress.storyteller };
     }
     const chapter = story.scenes.find(s => s.id === next.scene_id)?.chapter ?? "";
     next = { ...next, quests: fillBoard(next, chapter, pool) };
@@ -95,8 +96,8 @@ export function StorySession({ story, battles, children }: {
     void saveStory(next);
   }
 
-  if (choosing) return <StoryStart title={story.title} begin={mode => {
-    const fresh = startStory(story, new Date().toISOString(), mode);
+  if (choosing) return <StoryStart title={story.title} begin={(mode, storyteller) => {
+    const fresh = startStory(story, new Date().toISOString(), mode, false, storyteller);
     void saveStory(fresh);
     setProgress(fresh);
     setChoosing(false);
@@ -111,6 +112,12 @@ export function StorySession({ story, battles, children }: {
     const { objectives } = initialState;
     initialState.objectives = { ...objectives, lose: objectives.lose.filter(g => g.type !== "unit_dies" || g.target_id !== "hero") };
     battle = { ...battle, initialState, goalText: battle.goalText && { ...battle.goalText, lose: goals(initialState, "lose") } };
+  }
+  function startBattle(value: boolean) {
+    setStarted(value);
+    if (value && pending && progress && progress.tried !== progress.scene_id) {
+      update({ ...progress, tried: progress.scene_id, updated_at: new Date().toISOString() });
+    }
   }
   function finish(next: SavedStory, paid: Results["paid"]) {
     const record = next.battles.at(-1);
@@ -136,7 +143,7 @@ export function StorySession({ story, battles, children }: {
     router.replace(reader + "/results?quest=1");
   }
   return (
-    <Context.Provider value={{ story, progress, update, plan, pick, battle, results, finish, finishQuest, started, setStarted }}>
+    <Context.Provider value={{ story, progress, update, plan, pick, battle, results, finish, finishQuest, started, setStarted: startBattle }}>
       {children}
     </Context.Provider>
   );

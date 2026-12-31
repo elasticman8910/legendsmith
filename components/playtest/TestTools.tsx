@@ -1,3 +1,4 @@
+import { storytellers, type StorytellerId } from "../../src/story/storytellers";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -22,14 +23,15 @@ export default function TestTools({ state, update }: { state: State; update: (st
   const [result, setResult] = useState("");
   const [errors, setErrors] = useState(state.errors);
   const scene = useRef<HTMLSelectElement>(null);
-  const [saved, setSaved] = useState<SavedStory | null>(null);
+  const [saved, setSaved] = useState<SavedStory | null>();
+  const canChoose = checked && !busy && saved !== undefined;
   const [loadingSave, setLoadingSave] = useState(false);
   const [notice, setNotice] = useState<{ kind: "jump" | "error" | "load"; text: string }>();
 
   useEffect(() => {
     let active = true;
     setNotice(undefined);
-    setSaved(null);
+    setSaved(undefined);
     if (checked) loadStory(checked.story).then(save => { if (active) setSaved(save); });
     return () => { active = false; };
   }, [checked]);
@@ -100,10 +102,10 @@ export default function TestTools({ state, update }: { state: State; update: (st
     return true;
   }
 
-  async function changeMode(mode: "standard" | "easy") {
-    if (!checked) return;
+  async function changeChoice(choice: { mode: "standard" | "easy" } | { storyteller: StorytellerId }) {
+    if (!canChoose) return;
     const now = new Date().toISOString();
-    const next = saved ? { ...saved, mode, updated_at: now } : startStory(checked.story, now, mode);
+    const next = { ...(saved ?? startStory(checked.story, now)), ...choice, updated_at: now };
     await saveStory(next);
     setSaved(next);
   }
@@ -112,7 +114,7 @@ export default function TestTools({ state, update }: { state: State; update: (st
     const id = scene.current?.value;
     if (!checked || !id) return;
     if (!confirm(`Jump to ${id}? This replaces your current place and notes. Copy your save first if you want it back.`)) return;
-    const save = jumpToScene(checked.story, id, new Date().toISOString(), saved?.mode, saved?.story_mode, saved?.mode_changed);
+    const save = jumpToScene(checked.story, id, new Date().toISOString(), saved?.mode, saved?.story_mode, saved?.mode_changed, saved?.storyteller);
     if (!save) setNotice({ kind: "error", text: `No playable route reaches ${id}.` });
     else if (await replaceSave(save)) setNotice({ kind: "jump", text: `Jumped to ${id}.` });
     else setNotice({ kind: "error", text: "Cannot save your place in this browser." });
@@ -126,7 +128,7 @@ export default function TestTools({ state, update }: { state: State; update: (st
 
   async function restart() {
     if (!checked || !confirm("Start over and erase your saved progress and all your notes?")) return;
-    if (!await replaceSave(startStory(checked.story, new Date().toISOString(), saved?.mode))) {
+    if (!await replaceSave(startStory(checked.story, new Date().toISOString(), saved?.mode, false, saved?.storyteller))) {
       setErrors(["Cannot save your place in this browser."]);
       return;
     }
@@ -182,12 +184,20 @@ export default function TestTools({ state, update }: { state: State; update: (st
           <h2>Mode</h2>
           <div className="test-row">
             {(["easy", "standard"] as const).map(mode => (
-              <button key={mode} className="test-control" disabled={!checked || busy}
+              <button key={mode} className="test-control" disabled={!canChoose}
                 aria-pressed={mode === (saved?.mode === "easy" ? "easy" : "standard")}
-                onClick={() => changeMode(mode)}>{mode === "easy" ? "Easy" : "Standard"}</button>
+                onClick={() => changeChoice({ mode })}>{mode === "easy" ? "Easy" : "Standard"}</button>
             ))}
           </div>
           <p>Real players cannot change the mode mid-story. This switch is for testing only and takes effect at the next fight.</p>
+        </section>
+        <section className="test-panel">
+          <h2>Storyteller</h2>
+          <div className="test-row voices">
+            {storytellers.map(({id,name}) => <button key={id} className="test-control" disabled={!canChoose}
+              aria-pressed={id === (saved?.storyteller ?? "dawn")} onClick={() => changeChoice({ storyteller: id })}>{name}</button>)}
+          </div>
+          <p>Real players choose once, before the story begins.</p>
         </section>
         <section className="test-panel">
           <h2><label htmlFor="jump-scene">Jump to a scene</label></h2>
@@ -196,7 +206,7 @@ export default function TestTools({ state, update }: { state: State; update: (st
               <option key={id} value={id}>{id} — {chapter}{checked.openEnds.includes(id) ? " (open end)" : ""}</option>
             ))}
           </select>
-          <button className="test-control" onClick={jump} disabled={!checked || busy}>Jump</button>
+          <button className="test-control" onClick={jump} disabled={!canChoose}>Jump</button>
           {notice?.kind === "jump" && <p role="status" className="test-success">{notice.text}</p>}
           {notice?.kind === "error" && <p role="alert">{notice.text}</p>}
         </section>
@@ -218,7 +228,7 @@ export default function TestTools({ state, update }: { state: State; update: (st
           {raw ? <Copy label="Copy whole story" text={raw} /> :
             <button className="test-control" disabled>Copy whole story</button>}
           <div className="test-row">
-            <button className="test-control" onClick={restart} disabled={!checked || busy}>Start over</button>
+            <button className="test-control" onClick={restart} disabled={!canChoose}>Start over</button>
             <button className="test-control" onClick={clear} disabled={busy}>Clear all</button>
           </div>
         </section>

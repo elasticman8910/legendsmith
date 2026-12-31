@@ -50,6 +50,7 @@ def check(page, story):
         tap("Play from where I was")
     else:
         page.goto(reader)
+        tap("Next")
         page.get_by_text("Easy", exact=True).tap()
         tap("Begin the story")
     page.locator(".camp-link").tap()

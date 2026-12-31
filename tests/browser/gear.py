@@ -56,6 +56,7 @@ def run(page):
             expect(other).to_have_css("color", "rgb(189, 181, 161)")
 
     page.goto(reader)
+    tap("Next")
     tap("Begin the story")
     for _ in range(8):
         page.locator("button.dialogue").tap()

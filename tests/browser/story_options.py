@@ -92,6 +92,7 @@ def run(page, slug, easy):
         restore(json.loads(Path(os.environ["MAIN_SAVE"]).read_text()))
     else:
         page.goto(reader)
+        tap("Next")
         tap("Begin the story")
     page.locator(".camp-link").tap()
     tap("Settings")

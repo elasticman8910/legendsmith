@@ -73,6 +73,7 @@ def run(page, slug, easy):
         tap("Play from where I was")
     else:
         page.goto(reader)
+        tap("Next")
         if easy:
             page.get_by_text("Easy",exact=True).tap()
         tap("Begin the story")
@@ -230,7 +231,7 @@ def run(page, slug, easy):
         switch.tap()
         tap("Turn on")
         assert save()["party"]==legacy["party"] and save()["quest_log"]==legacy["quest_log"]
-        assert save()["schema_version"]=="1.14"
+        assert save()["schema_version"]=="1.15"
         print("Migrated 1.10")
     restore(before)
     send_story()

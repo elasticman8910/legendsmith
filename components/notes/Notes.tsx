@@ -1,7 +1,7 @@
 "use client";
 
 import { writtenWords } from "../../src/story/telling";
-import { itemsById } from "../../src/translate/itemRegistry";
+import { voice } from "../../src/story/storytellers";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -32,7 +32,7 @@ function Card({ title, text, locked, status, onClick }: {
         <span className="heading">{title}</span>
         {locked && <span className="tag yours"><NoteIcon name="lock" />Yours</span>}
         {status && <span className={status === "done" ? "tag done" : "tag open"}>
-          {status === "done" && <NoteIcon name="check" />}{status[0].toUpperCase() + status.slice(1)}
+          {status === "done" && <NoteIcon name="check" />}{status === "now" ? "You are here" : status[0].toUpperCase() + status.slice(1)}
         </span>}
       </span>
       <span className="text">{text}</span>
@@ -45,15 +45,26 @@ function List({ tab, open }: { tab: number; open: (params: Record<string, string
   if (tab === 0) {
     const words = writtenWords(story, progress);
     const chapters = storyChapters(progress);
-    return <>{chapters.length ? chapters.map(({ title, recap, lines }) => (
-      <section key={title} className={`note chapter ${recap?.locked ? "mine" : ""}`}>
-        {recap ? (
-          <Card title={title} text={recap.text} locked={recap.locked} status={recap.finished ? undefined : "now"}
-            onClick={() => open({ recap: String(recap.chapter) })} />
-        ) : <h2 className="heading">{title}</h2>}
-        <Quotes lines={lines} />
+    const teller = voice(progress.storyteller);
+    return <>
+      <section className="note speaker">
+        <span className="voice-ring" aria-hidden="true">{teller.name[0]}</span>
+        <div><strong className="heading">{teller.name}</strong><em className="text">{teller.title}</em></div>
+        <Link className="btn gold" href={`/story/${story.id}/storyteller`}>Speak</Link>
       </section>
-    )) : !words.length && <p>Nothing here yet.</p>}
+      {chapters.map(({ title, recap, lines }) => (
+        <section key={title} className={`note chapter ${recap?.locked ? "mine" : ""}`}>
+          {recap ? (
+            <Card title={title} text={recap.text} locked={recap.locked} status={recap.finished ? undefined : "now"}
+              onClick={() => open({ recap: String(recap.chapter) })} />
+          ) : <h2 className="heading">{title}</h2>}
+          <Quotes lines={lines} />
+        </section>
+      ))}
+      {!progress.finished && <section className="note">
+        <h2 className="heading">? ? ? ?</h2>
+        <p className="text">Not written yet. It depends on what you do.</p>
+      </section>}
       {!!words.length && <section className="note chapter">
         <h2 className="heading">In your words</h2>
         {words.map(({title,words},i) => <div key={i} className="written"><b>{title}</b><p>{words}</p></div>)}
@@ -150,18 +161,6 @@ export default function Notes() {
             ))}
           </div>
           <div className="list" data-tab={tabs[tab]} key={tab} inert={!!confirming}>
-            {tab === 3 && <>
-              <h2 className="sub">Bag</h2>
-              {!progress.bag.length && <p>The bag is empty.</p>}
-              {progress.bag.map(({ id, count }) => {
-                const item = itemsById.get(id)!;
-                return <section className="note" key={id}>
-                  <div className="heading">{item.name} x{count}</div>
-                  <div className="text">{item.description}</div>
-                </section>;
-              })}
-              <h2 className="sub">Item notes</h2>
-            </>}
             <List tab={tab} open={show} />
           </div>
           {confirming && note ? (

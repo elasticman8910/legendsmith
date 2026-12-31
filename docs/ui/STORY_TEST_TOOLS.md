@@ -19,12 +19,16 @@ on all playtest pages and makes the check return 404.
 4. “Play from where I was” is the one gold action. Disable it without a valid story.
    Opening any playtest page without a usable story shows these tools and the reason.
 5. Mode follows Play. Select Easy or Standard for the next fight. A new playtest defaults to Standard. Jump, Start over and pasting keep the chosen mode. Load save restores the saved mode, including Easy for versions through 1.7. Regular stories never show this switch.
-6. “Jump to a scene” lists each scene id followed by the chapter, in story order.
+6. Storyteller follows Mode. Five test buttons select Dawn (initially), Echo,
+   Ink, Hush or Fate. Show “Real players choose once, before the story begins.”
+   Changing voice keeps the requests. Jump and Start over keep the voice and
+   clear requests and the attempted battle. Load save uses Dawn through 1.14.
+7. “Jump to a scene” lists each scene id followed by the chapter, in story order.
    Mark unfinished destinations “(open end)”. Disable the list and Jump until a story
    passes the check.
-7. “Save as text” offers Copy save and Load save. Disable Copy save without a save
+8. “Save as text” offers Copy save and Load save. Disable Copy save without a save
    and Load save without a checked story.
-8. Under “Playtest story”, Copy whole story copies the raw source. Start over asks
+9. Under “Playtest story”, Copy whole story copies the raw source. Start over asks
    “Start over and erase your saved progress and all your notes?” and keeps the story.
    Clear all asks “Remove the playtest story and its save?” and removes both.
 
@@ -74,6 +78,8 @@ unchanged. Use the same dashed teal controls and TEST tags as the reader.
   Show [results](RESULTS_SCREEN.md) for a party. Skip and Jump award ordinary XP.
   Jump opens the destination directly. Before any fight, recheck the starting
   level after a paste. Load save migrates earlier versions to 1.12.
+- Copy my turn includes the storyteller ID and every saved request in order
+  as `{ chapter, scene, text }`. Help answers stay out of the turn.
 - Copy my turn includes the mode, `expected_level` and each party member’s `level`. Battle arrivals and copied results distinguish down and dead.
   Jump tries standing, down and eligible deaths for party members, guests and tied opponents. Copy battle result and the remembered result in Copy my turn include personal names, roles, classes and character IDs, plus the encounter title and difficulty. Paste checks encounters and talk along with the story and fills open exits as usual. The full pasted story stays local, including hidden cast information.
   Only Easy also tries a loss.
