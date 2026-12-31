@@ -279,7 +279,7 @@ Scored boards carry a numeric `enemySeed` and `enemyDraws` cursor. Preserve both
 
 Scored battles also save `formedUp` and `quietPhases`, initially false and zero. During a phase, `enemyCouldAdvance` records whether anyone had a closer destination and `enemyPhaseStart` indexes the first log entry of the phase. These fields let a restored battle finish the phase exactly once.
 
-The scoring registry `data/enemy_ai.json` version 1.3 adds hybrid `setup` points and the `summon` and `form` fractions of caster max HP. See [the values](ENEMY_AI.md#hybrid-setup). It retains `status.challenged` (0.2) for each Challenged player unit that could attack a teammate of the Guardian. It includes engagement multipliers for zero, one and two or more quiet phases alongside the HP, protection, cost, exposure, countdown, status, setup, position and selection weights. Setup entries use skill IDs and the status rates use battle-unit fields. See [enemy decisions and weights](ENEMY_AI.md).
+The scoring registry `data/enemy_ai.json` version 1.4 sets the ally count for Howl, enemy count for Roar and enemy distance for Brood in `beasts`. Version 1.3 added hybrid `setup` points and the `summon` and `form` fractions of caster max HP. See [the values](ENEMY_AI.md#hybrid-setup). It retains `status.challenged` (0.2) for each Challenged player unit that could attack a teammate of the Guardian. It includes engagement multipliers for zero, one and two or more quiet phases alongside the HP, protection, cost, exposure, countdown, status, setup, position and selection weights. Setup entries use skill IDs and the status rates use battle-unit fields. See [enemy decisions and weights](ENEMY_AI.md).
 
 ### Enemy lineup in The Proving Ground
 
@@ -460,9 +460,9 @@ translator prompt is generated FROM these files — never hand-written separatel
 or they will drift apart.
 
 - `data/mechanics_registry.json` — available mechanic modules + short descriptions
-- `data/unit_roster.json` (1.15) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
+- `data/unit_roster.json` (1.16) — units, roles, class stats, optional focus and a unique list of known skill IDs per unit. The Bandit Mage has Flame Cross. The Bandit Sorcerer has Firestorm and the Bandit Archer has Silencing Shot.
 - `data/items_registry.json` (1.2) — unique id, name, single-line description, range and a heal, revive or dispel effect. No current item dispels directly. All four items have range one. Healing Tonic uses `{"type":"heal","fraction":0.3}`. A heal fraction must be positive and at most one. Multiply by target maximum HP, round halves up and cap at full HP. Bandage restores 15% of max HP, Healing Draught restores 20% and Smelling Salts revives at 50% HP.
-- `data/skills_registry.json` (1.41) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon and creature spells omit cooldown. Optional `element` accepts `"fire"`, `"ice"`, `"lightning"` or `"earth"`. Flame Cross, both Firestorms, Flare, Detonate, Cleansing Fire and Spellstrike deal Fire. Ice Spike and Frost Shards deal Ice. Ice Illusion grants the ice attack for the equipped weapon.
+- `data/skills_registry.json` (1.42) — skills with a unique `id`, `name`, single-line `description`, integer `range`, `effect` and nonnegative integer `cooldown` counting unavailable own turns after use. Passives, Summon and creature spells omit cooldown. Optional `element` accepts `"fire"`, `"ice"`, `"lightning"` or `"earth"`. Flame Cross, both Firestorms, Flare, Detonate, Cleansing Fire and Spellstrike deal Fire. Ice Spike and Frost Shards deal Ice. Ice Illusion grants the ice attack for the equipped weapon.
 - `data/vocab.json` — dispositions, behaviors, objective types, trigger conditions, actions, factions, environment tags, event tags
 
 **Rule: if it's not in a registry, the LLM can't use it, and the validator
@@ -507,7 +507,7 @@ damage effects. Bleed has no element.
 
 Every battle unit carries a runtime `level`, a whole number from 1 to 40. Reject any other level. Standalone battles without a party use level 1. Stories can override the indexed level. Version 1.4 supplies a default party level and enemy offsets. Roster files and summaries still omit them.
 
-Roster 1.15 allows an optional `focus` list of one or two distinct stats drawn from `hp`, `attack`, `magic`, `defense`, `resistance` and `speed`. The twelve Proving Ground units have defaults. Each side can override them independently on Prepare. Apply the chosen focus for all levels.
+Roster 1.16 allows an optional `focus` list of one or two distinct stats drawn from `hp`, `attack`, `magic`, `defense`, `resistance` and `speed`. The twelve Proving Ground units have defaults. Each side can override them independently on Prepare. Apply the chosen focus for all levels.
 
 Level 1 uses the original class value. For each subsequent level add whole sixtieths of that original value to each stat’s growth total. Add 4 for an unfocused stat (including every stat if focus is absent), 6 for a sole focus or 5 for each member of a pair. The exact stat is `base × (60 + total) / 60`. Move and Range never grow.
 
@@ -621,13 +621,17 @@ At each gain, cap the new total at effective Defense plus effective Resistance. 
 
 ### Beastmaster and fighting companions
 
-Roster 1.15 uses a separate `beasts` array. Each record has a unique `id` (one each of `wolf`, `boar`, `bear`, `hawk`, `spider` and `horse`), a `name`, level-1 `stats`, a `passive` skill ID and an `ability` skill ID. The standalone lineup stores `beasts` keyed by the owner's roster ID. Missing or unknown choices default to Wolf. Unpromoting drops the choice.
+Roster 1.16 uses a separate `beasts` array. Each record has a unique `id` (one each of `wolf`, `boar`, `bear`, `hawk`, `spider` and `horse`), a `name`, level-1 `stats`, and ordered `steps`. Each step holds a `level` and an array of registry IDs in `skills`. Level 1 grants a passive then an ability. Levels 13 and 22 each grant one further skill, except for Horse which has just the first step. No ID repeats within a kind. The standalone lineup stores `beasts` keyed by the owner's roster ID. Missing or unknown choices default to Wolf. Unpromoting drops the choice.
 
 For fighting beasts the passive `companion` grants a separate battle unit with its own name, battle level, stats, exact Speed, HP and cooldowns. Its `companion` holds the beast kind and owner ID. For beasts other than horses, allocate orthogonal neighbours after formation in up, down, left, right order. Try another assignment if a later beast would have no square. Require a free neighbour for each owner. The beast uses ordinary down counts and revival. It remains on the board if its owner falls. Dispel can clear effects but cannot remove the beast.
 
-The group shares commitment and counts once at the last body's completion. Only the owner contributes to opening Speed, party fates and defeat cost. The owner's `borrowed` record retains the beast name and both skill definitions. Only a standing beast supplies active entries in the owner's skills.
+The group shares commitment and counts once at the last body's completion. Only the owner contributes to opening Speed, party fates and defeat cost. The owner's `borrowed` record retains the beast name and all unlocked skill definitions. Only a standing beast supplies active entries in the owner's skills.
 
-Companions and wild enemies share the same level-based skill lookup. Only the base pair is granted. Fury reads its holder’s HP before a hit. Gore uses the charge area with zero bonus and `push: true` independent of weapon. Lurk initializes the usual Stealth state and Web applies Pinned through the target’s next turn without a damage event.
+Companions and wild enemies share the same level-based skill lookup. Apply all steps through the unshifted rank, including when an enemy shifts across an unlock. A companion uses its owner's training rank. Sharing suspends on a fall. Each holder keeps cooldowns, lethal protection and Brood use across suspension and revival.
+
+Skills 1.42 adds Pack Tactics, Howl, Thick Skull, Rampage, Harry, Stoop, Venom, Brood, Roar and Unstoppable. Roar and Unstoppable use the existing Challenge and Hold Fast effects. Venom records `weakened` on the impact and the target. It is one harmful fraction, cleared at the end of the affected side's phase. A Spiderling is a non-elemental summoned creature with a bond to the actual summoner. When a companion summons, its owner's group still advances the clock only once. Spiderlings use normal summon and vanish events, never receive permanent fates and do not count toward defeat-all.
+
+Fury reads its holder’s HP before a hit. Gore uses the charge area with zero bonus and `push: true` independent of weapon. Lurk initializes the usual Stealth state and Web applies Pinned through the target’s next turn without a damage event.
 
 Skills 1.39 reuses `open_wound` for Rend and the `pin` flag for Maul. The `pounce` area takes a positive strike `bonus` and requires an instant range-2 melee skill. Resolve one targeted hit from the landing square. The `thick_hide` passive halves the first damaging hit while `hideSpent` is unset. Each holder clears that flag at own phase start.
 
@@ -826,7 +830,7 @@ A damage skill with an area may add `"channel": { "turns": 1 }`. Turns must be a
 
 ### Skill presentation
 
-The 1.41 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
+The 1.42 skill file includes a `presentation` for each active skill. A pulse with `on: "group"` plays on the caster and each standing ally touching it. The loader validates the gameplay fields strictly and passes the rules without visual metadata to the engine. It keeps presentation by skill id for the scene. Invalid or missing presentation falls back to a cast and a gold pulse on the user. Presentation metadata stays out of the battle state, log and summary.
 
 For an example, add this object to the registry’s `skills` array to define a single-target magic skill using the existing damage and targeting rules. Give its id to a unit in the roster to make it available. The scene finds the skill by the event name among that unit’s skills, so give it a distinct name within the unit’s list.
 

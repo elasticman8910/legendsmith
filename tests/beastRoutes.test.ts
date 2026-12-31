@@ -55,8 +55,11 @@ const routes: Route[] = [
     [["mage", "+storm enemy_guard", [9, 9]], ["scout", "enemy_monk"], ["scout_beast", "enemy_monk", [3, 3]], ["guard", "+walk", [4, 8]]],
     [["scout", "enemy_monk"], ["scout_beast", "enemy_monk"], ["guard", "+challenge", [7, 8]]],
     [["scout", "enemy_monk"], ["guard", "revive mage", [8, 9]]],
-    [["mage", "+cross 9 7 6 9"], ["scout", "enemy_monk", [4, 2]], ["guard", "enemy_guard", [9, 9]]],
-    [["mage", "enemy_guard"]],
+    [["mage", "+cross 7 8 6 9"], ["scout", "enemy_monk", [4, 2]], ["guard", "enemy_guard", [8, 8]]],
+    [["mage", "+storm enemy_guard", [6, 6]], ["guard", "enemy_guard", [9, 7]], ["scout", "+walk", [5, 4]]],
+    [["mage", "enemy_guard"], ["scout", "enemy_guard", [7, 5]], ["guard", "enemy_guard", [8, 6]]],
+    [["scout", "enemy_guard"], ["guard", "enemy_guard"]],
+    [["scout", "enemy_guard"]],
   ] },
   { kit: "horse", formation: [[5, 8], [6, 8], [3, 8], [5, 9]], seed: 22, turns: [
     [["mage", [6, 3], [6, 7]], ["fighter", "+spin 5 2", [5, 4]], ["guard", "+protect", [5, 6]], ["scout", "+walk", [4, 5]]],
@@ -195,7 +198,7 @@ test.each(routes)("level 20 $kit against the default five", ({ seed, kit, format
       if (kit !== "hawk" && play[1] === "revive " + pet) {
         expect(get(state,pet).downed).toBe(true);
         const retained = [kit === "bear" ? "recovery" : "stealth", "tamer", "lifeshare"];
-        const borrowed = kickRoute ? ["fleet", "kick"] : kit === "bear" ? ["thick_hide", "maul"] : ["rend", "pounce"];
+        const borrowed = kickRoute ? ["fleet", "kick"] : kit === "bear" ? ["thick_hide", "maul", "roar"] : ["rend", "pounce", "pack_tactics"];
         expect(get(state,owner).skills.map(s => s.id)).toEqual(retained);
         expect(get(next,owner).skills.map(s => s.id)).toEqual([...retained, ...borrowed]);
         revived = !get(next,pet).downed;

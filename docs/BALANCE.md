@@ -239,7 +239,7 @@ Wild encounters use the same stats and skills for every kind except Horse. Wild 
 
 These are level-1 stats. Each growing stat gains 1/15 of its starting value per level without focus. Fighting beasts use physical attacks with Speed-based second hits. Enemies target them normally. They can take friendly fire, receive healing and statuses, go down, revive or die. They cost no party or formation slot and do not affect victory, defeat or gold loss.
 
-A standing fighting beast shares both skills with its owner. Each keeps separate cooldowns and guard state. A fall suspends the owner's borrowed skills until revival.
+A standing fighting beast shares every unlocked skill with its owner. Each keeps separate cooldowns and guard state. A fall suspends the owner's borrowed skills until revival.
 
 - **Wolf.** Rend adds one Bleed stack per damaging ordinary hit, up to three. The Wolf always applies Rend. Its owner needs daggers or fists for Bleed. Pounce spends the action to jump over an adjacent unit or rubble to a free square in a straight line. Ignore held squares. Strike one adjacent enemy from the landing square for +25% once. Cooldown 1. A normal move remains available if unused.
 - **Boar.** At half HP or less, Fury adds 30% to the holder’s damage, additive with other bonuses. Gore spends move and action, stops before the first enemy within three straight squares and hits once at ordinary strength. It pushes a surviving target one square if legal. Charge’s path, movement limits and blocked push apply. Cooldown 2.
@@ -247,6 +247,18 @@ A standing fighting beast shares both skills with its owner. Each keeps separate
 - **Bear.** Thick Hide halves the first damaging hit of an attack or skill each round, rounding halves up. It refreshes at the start of the holder's side's turn. Bleed and HP costs leave it intact. Maul uses Pin's 75% strike, movement restriction through the target's next turn, counters and cooldown 2.
 - **Hawk.** Only the Hawk flies. Units, rubble, held squares and illusions do not interrupt flight. It needs a free landing square and still obeys movement statuses. Keen Eyes ends enemy Stealth within three squares of either holder during movement, on hiding and at either phase start. Dive deals one ordinary physical hit within three squares over obstacles, using the holder's stats. It spends the action and leaves movement available. Cooldown 1.
 - **Horse.** Start mounted. Fleet gives the Horse Move 6 and adds 1 Move to the Beastmaster on foot before chill. The mounted bonus replaces Fleet while riding. Kick delivers one ordinary physical hit to an adjacent enemy and applies the Shield Bash push, including throwing a rider off on a successful push. It spends the action, keeps a rider mounted and has cooldown 1 for each holder independently.
+
+The level-13 and level-22 steps use the rank before a Story mode shift.
+
+| Kind | 13 | 22 |
+| --- | --- | --- |
+| Wolf | Pack Tactics adds 20% to hits beside a standing ally with the same skill. One neighbour is enough, including the owner. | Howl grants the other allied beasts and Beastmasters within two squares Haste equal to a quarter of the user's exact Speed until its next turn. Cooldown 3. |
+| Boar | Thick Skull blocks pins and pushes. | Rampage extends Gore through the first target like a lance. A second enemy directly behind takes a half-strength hit before the push. Dazzled limits the line. |
+| Hawk | Harry adds Silence to Dive through the target's next turn, subject to Spell Ward and the Lightning rune. | Stoop extends Dive to five squares with 25% extra damage from four or five. |
+| Spider | Venom renews Weakened through the victim's next turn. Hits and damaging skills deal 20% less. Normal harmful-effect removal and ward rules apply. | Brood once per holder places up to two Spiderlings on free neighbours in normal summon order. Each has 40% of summoner max HP and Attack rounded to whole points, other Spider stats at its level, Lurk and Web. |
+| Bear | Roar uses Challenge within two squares with cooldown 3. | Unstoppable uses Hold Fast once per holder. |
+
+The enemy prefers a useful Howl with at least one recipient, Brood with room and an opponent within four, or Roar with at least two foes or one threatening a lower-HP ally in ordinary attack range.
 
 A free Beastmaster's Horse moves and acts in its owner's group and has ordinary target priority. A ride spends only the rider's movement. After dismounting and separating, the Horse can still use its own remaining move and action. It can be mounted after acting. Mount costs the Beastmaster's action. A standing Horse shares Fleet and Kick even while ridden. Both skills return on revival. Only a Beastmaster who chose Horse can ride.
 

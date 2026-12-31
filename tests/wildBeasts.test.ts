@@ -37,7 +37,7 @@ test.each([
         const { stats } = statsAtLevel(kind, rank);
         if (!i) stats.hp = Math.round(stats.hp * 1.5);
         expect(u).toMatchObject({ stats, maxHp: stats.hp, hp: stats.hp, wild: { kind: beast, leader: !i } });
-        expect(u.skills.map(s => s.id)).toEqual([kind.passive,kind.ability]);
+        expect(u.skills.map(s => s.id)).toEqual(kind.steps.filter(step => step.level <= rank).flatMap(step => step.skills));
         expect([u.companion,u.creature,"face" in u,!!u.flies]).toEqual([undefined,undefined,false,beast === "hawk"]);
       });
     }
