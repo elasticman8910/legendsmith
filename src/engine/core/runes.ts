@@ -27,6 +27,16 @@ export function half(damage: number) {
   return Math.max(1, Math.round(damage / 2));
 }
 
+// Only hits can use the temporary shield. Armor keeps working after an answer.
+export function guarded(unit: BattleUnit, element: Element | undefined, source: "hit" | "ground" | "status" = "hit"): element is ShieldElement {
+  return !!element && (unit.gear?.armor?.element === element ||
+    (source === "hit" && unit.elementalShield === element));
+}
+
+export function elementDamage(unit: BattleUnit, element: Element, damage: number, source: "hit" | "ground" | "status") {
+  return damage && guarded(unit, element, source) ? half(damage) : damage;
+}
+
 // Measure from the body striking now, including diagonal neighbours.
 export function answer(user: BattleUnit, hit: BattleUnit, magic: boolean,
   magicHit: (source: BattleUnit, target: BattleUnit, bonus: number) => number): ImpactExtras {
@@ -43,7 +53,7 @@ export function answer(user: BattleUnit, hit: BattleUnit, magic: boolean,
   const ice = answered === "ice";
   const burnMelt = fire ? (user.chill ?? 0) * 50 : 0;
   const raw = magicHit(hit, user, burnMelt / 100);
-  const burn = user.elementalShield === answered ? half(raw) : raw;
+  const burn = elementDamage(user, answered, raw, "hit");
   const blocked = ice && blocksStatus(user, "chill") ? "Chill"
     : fire && user.dazzled && blocksStatus(user, "blinded") ? "Blinded" : undefined;
   const ward = user.ward && (ice || answered === "lightning" || user.dazzled) && !blocked;

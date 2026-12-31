@@ -2,13 +2,13 @@ import { nameUnits } from "./unitNames";
 import type { Encounter, Naming, fitCast } from "./encounter";
 import { memberChoices } from "./storyField";
 import { z } from "zod";
-import { earned } from "./classTree";
+import { enemyGear } from "./gear";
 import { createBattleState, openingSide, statsAtLevel } from "../engine/core/battleState";
 import { GRID, placeUnits } from "../engine/core/placeUnits";
 import { placeBeasts } from "../engine/core/beasts";
 import { equipItems } from "../engine/core/carriedItems";
 import { beasts, beastBuild, startingStealth, withBeasts } from "./beastChoice";
-import { candidates, enemyTraining, trainUnit } from "./standaloneParty";
+import { candidates, enemyTraining, equipCompanion, fieldStats, trainUnit } from "./standaloneParty";
 import { classWeapons, promotionFor, selectedPromotion } from "./promotions";
 import { loadRegistries, wildKind } from "./registries";
 import type { BattleConfig } from "./battleConfig";
@@ -115,29 +115,25 @@ export function scaledBattle(source: ScaledBattle, level: number, size: number, 
       return [{ ...trained, name: source.characters?.find(c => c.id === slot.id)?.name ?? trained.name }];
     }
     const rank = shiftedLevel(level, slot.level_offset);
-    const adjusted = shiftedLevel(level + slot.level_offset, shift);
+    const adjusted = shiftedLevel(rank, shift);
+    const gear = enemyGear(rank);
     const entry = source.cast?.find(row => row.id === slot.id)?.entry;
     if (entry?.beast) {
       const kind = entry.beast, leader = !!entry.leader;
-      const build = beastBuild(beasts.find(b => b.id === kind)!, adjusted, rank);
+      const beast = beasts.find(b => b.id === kind)!;
+      const build = beastBuild(beast, adjusted, rank);
+      if (gear) Object.assign(build, statsAtLevel(beast, adjusted, undefined, undefined, undefined, [], [], gear));
       const hp = leader ? Math.round(build.stats.hp * 1.5) : build.stats.hp;
       return [{ ...unit, ...build, ...startingStealth(build.skills), wild: { kind, leader },
         stats: { ...build.stats, hp }, maxHp: hp, hp }];
     }
     const setup = training(slot, rank);
     let trained = trainUnit(unit, rank, setup.focus, setup.promotions, setup.weapons, setup.steps);
-    // Lock the build first. Only the six growing stats use the adjusted level.
-    if (adjusted !== rank) {
-      const ref = slot.roster_ref;
-      const rule = trained.promotedLetters ? selectedPromotion(ref, setup.promotions) : undefined;
-      const steps = earned(rule, rank, rule && setup.steps[rule.key]);
-      const base = roster.units.find(u => u.id === ref)!;
-      const { stats, exactSpeed } = statsAtLevel(base, adjusted, trained.statMods, setup.focus[ref],
-        trained.weapon, steps.stats, rule?.needs.stats.map(n => n.stat));
-      trained = { ...trained, level: adjusted, exactSpeed, hp: stats.hp, maxHp: stats.hp,
-        stats: { ...stats, move: trained.stats.move, range: trained.stats.range } };
+    if (adjusted !== rank || gear) {
+      trained = fieldStats(trained, adjusted, setup.focus[slot.roster_ref], setup.promotions, setup.steps, gear);
     }
-    return withBeasts([{ ...trained, name: unit.name }], {}, setup.beasts, rank);
+    return withBeasts([{ ...trained, name: unit.name }], {}, setup.beasts, rank)
+      .map(member => equipCompanion(member, gear));
   });
   const firstMover = openingSide(team);
   return placeBeasts({ ...state, ...(shift && { enemyShift: shift }), stash, fixedLevel: level, units: nameUnits(team, source), firstMover, phase: firstMover });

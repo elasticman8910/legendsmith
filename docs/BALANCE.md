@@ -409,6 +409,28 @@ Spellstrike costs one action and has cooldown 1. Count up to four straight or di
 
 A Slayer starts with an axe for Sunder and may choose a sword for Sweep or a lance for neither. Aim a lance at a legal visible unit on either of the next two squares in a straight cardinal line. There is no interception. Hit every standing unit there, including hidden units and allies when friendly fire is on. Skip downed units. Apply ordinary physical modifiers and Speed separately per target. First hits land nearest first, then second hits.
 
+## Worn gear
+
+[Gear rules](../data/gear.json) supply all point values, grade bands and
+factors. Multiply the piece's points by `1 + (wearer level − 1) / growthDivisor`.
+Combine all contributions before rounding. The weapon grade adds Magic
+for a staff and Attack otherwise, including fists. Armor adds Defense and
+Resistance equally. Element armor uses the reduced factor in exchange for
+halving damage of the chosen element.
+
+Apply the accessory factor first. Power follows the weapon stat, Guard
+adds both defenses, Vigor converts points to maximum HP and Swift applies
+its further factor to Speed. These additions never satisfy promotion
+requirements. They count for Devotion, Wellspring, Judgment, Fortify,
+Mend and the Fire rune.
+
+The enemy switch defaults off. When enabled, the band at the original
+rank gives enemies, wild beasts, enemy companions and horses a weapon,
+non-elemental armor, Power and Vigor of the same grade. Below the
+first band leave all slots empty. The level shift changes the growth
+amount only. It starts from the rank after applying the enemy offset
+and clamping, so even the lowest visible rank can move up immediately.
+
 ## Weapons and accessories
 
 - **The current class determines weapons and base Move.** Keep a compatible weapon on class change. If it no longer fits, equip the new default. A new Slayer always starts with the axe.

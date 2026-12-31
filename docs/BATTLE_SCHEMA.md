@@ -402,7 +402,8 @@ At battle start the existing standalone lineup key stores `slots` keyed by roste
 ### Story mode enemy levels
 
 For indexed battles, encounters and quests, accept an integer shift from
-−2 to 2, default 0. Clamp fight level plus enemy offset plus shift to 1–40.
+−2 to 2, default 0. Clamp fight level plus enemy offset to 1–40 first.
+Add the shift to this visible rank and clamp again to 1–40.
 Use that level for stats and the owner's level for its companion. Choose
 the build at the original clamped rank, including promotion, weapon, focus,
 class steps, skills and beast abilities. Keep the party, guests, positions,
@@ -473,6 +474,34 @@ automatically expands what the story layer can request.
 Count each roster name separately on each side in battle config order. Only duplicates on that side get numbers starting at 1. When a base name occurs on both sides, prefix the enemy’s display name with “Enemy ” before any numbering. Keep those names throughout the battle, including the log and summary. Unit IDs stay unchanged.
 
 The default lineup in The Proving Ground has Scout and Enemy Scout, with no numbers. In The Proving Ground, prefix every enemy even if its class is absent from the lineup. The Monk is always Enemy Monk. The legacy Bandit Ambush still has Bandit 1 and Bandit 2. Scaled battles use the names in the file. The six classes use two-letter board labels with a lower-case suffix for variants, followed by any number, as specified in `docs/ui/BATTLE_SCREEN.md`.
+
+### Worn gear
+
+`FieldMember.gear` is optional input to fielding. It never enters the battle
+file, story file, save or summary. The strict `gearSchema` accepts only
+these optional fields.
+
+- `weapon` is a grade. Omit the piece for plain equipment.
+- `armor` holds `grade` and optional `element` (fire, ice or lightning).
+- `accessories` holds up to two objects with `kind` (power, guard, vigor or
+  swift) and `grade`. Each kind may occur once.
+
+Grades are fine, superior and master. The battle unit keeps its fixed
+`gear` and the exact additions by stat in `gearGains`. Unit details show
+each piece separately to one decimal place. Units without gear omit both
+fields. See [balance](BALANCE.md#worn-gear) for point allocation.
+
+Resolve promotion requirements without gear. After growth and tree steps,
+add gear to exact stats before rounding and applying stat modifiers. Keep
+the exact Speed bonus for second hits. When Swift is present the opening
+comparison uses both teams' exact speeds. Otherwise use displayed speeds.
+
+Element armor halves matching damage once, even with a matching shield or
+rune. Apply this to direct hits, the elemental part of an imbued attack and
+damage returned by a shield. Armor remains after a shield answers. Ground
+and status damage use armor alone in the shared elemental calculation.
+There are currently no damaging elemental tiles or recurring elemental
+damage effects. Bleed has no element.
 
 ### Stats and damage
 

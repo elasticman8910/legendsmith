@@ -1,3 +1,4 @@
+import { gearPieces } from "../src/translate/gear";
 import { unitClass } from "../src/translate/unitNames";
 import { RoleTag } from "./RoleTag";
 import { skillDescription } from "../src/engine/core/area";
@@ -34,6 +35,20 @@ export function CarriedItems({ unit }: { unit: BattleUnit }) {
   return <div>Items: {unit.slots.map(id => id ? itemsById.get(id)!.name : "Empty").join(" · ")}</div>;
 }
 
+function title(word: string) {
+  return word === "hp" ? "HP" : word[0].toUpperCase() + word.slice(1);
+}
+
+function WornGear({ unit }: { unit: BattleUnit }) {
+  if (!unit.gear) return null;
+  return gearPieces(unit.gear, unit.level!, unit.weapon?.id).map(({ grade, kind, element, gains }) => {
+    const piece = kind === "weapon" || kind === "armor" ? kind : title(kind);
+    return <div key={kind}>{title(grade)} {element && title(element) + " "}{piece}
+      {Object.entries(gains).map(([stat, amount]) => " · " + title(stat) + " +" + amount.toFixed(1))}
+    </div>;
+  });
+}
+
 export function UnitDetails({ unit, inspecting, phase, actions, state, ride }: Props) {
   const { attack, magic, speed, range } = unit.stats;
   const percent = devotionPercent(unit);
@@ -44,7 +59,7 @@ export function UnitDetails({ unit, inspecting, phase, actions, state, ride }: P
   const element = (unit.form ?? unit.creature)?.element;
   const elementName = element && elementNames[element];
   const name = unit.form ? unit.name + " · " + elementName + " form" : showLevel || unit.creature ? unit.name : label(unit.name);
-  return <>
+  const details = <>
     <Badge unit={unit} />
     <div className="unit-details">
       <div className={unit.companion || unit.creature || unit.form ? "unit-heading bound" : showLevel ? "unit-heading leveled" : "unit-heading"}>
@@ -121,4 +136,10 @@ export function UnitDetails({ unit, inspecting, phase, actions, state, ride }: P
       {unit.downCount !== undefined && unit.downCount < 3 && <div>Down count {unit.downCount} of 3{unit.downCount === 1 && " · next fall is death"}</div>}
     </div>
   </>;
+  if (!unit.gear) return details;
+  // Give the armor line the full panel width below the badge.
+  return <div style={{ width: "100%", minWidth: 0 }}>
+    <div style={{ display: "flex", gap: 7 }}>{details}</div>
+    <div style={{ marginTop: 5, fontSize: 12, fontWeight: 400, lineHeight: 1.5 }}><WornGear unit={unit} /></div>
+  </div>;
 }

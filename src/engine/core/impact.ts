@@ -2,7 +2,7 @@ import { steadyAim } from "./aim";
 import { fury, hasHide, tamerBonus } from "./beasts";
 import { bloodrage, wardStatuses } from "./hybridStrikes";
 import { blocksStatus } from "./statusEffects";
-import { answer, canChill, fireDefense, half } from "./runes";
+import { answer, canChill, fireDefense, guarded, half } from "./runes";
 import { immune, reactions, reactionFields } from "./elements";
 import { withPrevention, type Prevention } from "./protection";
 import { executioner, holdsFast, retaliate, withoutGuard } from "./treeCombat";
@@ -132,7 +132,7 @@ function magicHit(source: BattleUnit, target: BattleUnit, bonus = 0, share = 1) 
 function firstHit(user: BattleUnit, hit: BattleUnit, damage: number,
   magic: boolean, element?: Skill["element"]): Impact {
   const response = answer(user, hit, magic, magicHit);
-  const halved = element && hit.elementalShield === element;
+  const halved = guarded(hit, element);
   if (halved) damage = half(damage);
   if (damage && hasHide(hit)) damage = half(damage);
   const melt = element === "fire" && damage ? (hit.chill ?? 0) * 50 : 0;
@@ -260,7 +260,7 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
       const melt = extra === "fire" ? (target.chill ?? 0) / 2 : 0;
       if (melt) first.melt = melt * 100;
       let added = magicHit(attacker, target, bonus + melt + fireBonus, imbue ? 1 : iceShare);
-      if (target.elementalShield === extra) {
+      if (guarded(target, extra)) {
         first.halved = extra;
         added = half(added);
       }
@@ -282,7 +282,7 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
   const base = Math.round(strength * difference);
   if (base <= 0) return first;
   if (follow !== target) first.pierced = follow.pierced!.cut;
-  const stillHalved = first.halved && !first.answered;
+  const stillHalved = first.halved && (!first.answered || target.gear?.armor?.element === first.halved);
   const followUp = strike(base, 0, first.targetHpAfter);
   const stalwart = target.skills.some(s => s.effect.type === "stalwart");
   const followDamage = stillHalved && magic ? half(followUp) : followUp;
