@@ -54,3 +54,10 @@ export function gearGains(gear: Gear, level: number, weapon?: string) {
   }
   return total;
 }
+
+export function enemyGear(rank: number): Gear | undefined {
+  if (!rules.enemy.enabled) return;
+  const grade = rules.enemy.bands.findLast(band => rank >= band.from)?.grade;
+  if (grade) return { weapon: grade, armor: { grade },
+    accessories: [{ kind: "power", grade }, { kind: "vigor", grade }] };
+}

@@ -1,5 +1,5 @@
 import { earned } from "./classTree";
-import type { Gear } from "./gear";
+import { enemyGear, type Gear } from "./gear";
 import { nameUnits, unitClass } from "./unitNames";
 import { beastsFor, withBeasts } from "./beastChoice";
 import { placeBeasts, type BeastChoices } from "../engine/core/beasts";
@@ -147,6 +147,14 @@ export function fieldStats(unit: BattleUnit, level: number, focus: Training, pro
   return { ...unit, ...build, level, stats, hp: stats.hp, maxHp: stats.hp };
 }
 
+// Companions are created after their owner's class and equipment have been resolved.
+export function equipCompanion(unit: BattleUnit, gear?: Gear): BattleUnit {
+  if (!gear || !unit.companion) return unit;
+  const beast = roster.beasts.find(b => b.id === unit.companion!.kind)!;
+  const build = statsAtLevel(beast, unit.level!, undefined, undefined, undefined, [], [], gear);
+  return { ...unit, ...build, hp: build.stats.hp, maxHp: build.stats.hp };
+}
+
 export function fieldLineup(state: BattleState, max: number, chosen: string[], level = 1,
   partyFocus: PartyFocus = {}, promotions: string[] = [], weapons: WeaponChoices = {},
   enemy?: ChosenEnemies, slots?: Loadout, steps?: PartySteps, beasts: BeastChoices = {}): BattleState {
@@ -177,10 +185,12 @@ export function fieldLineup(state: BattleState, max: number, chosen: string[], l
     return original ? { ...original, ...placement.positions[unit.id], name: unit.name } : unit;
   });
   const rivals = enemy ?? enemyTraining(level, [...enemies.keys()]);
+  const gear = enemyGear(level);
   const units = placed.map(unit => unit.guest ? unit : unit.faction === "ally"
     ? trainUnit(unit, level, partyFocus, promotions, weapons, steps)
-    : trainUnit(unit, level, rivals.focus, rivals.promotions, rivals.weapons, rivals.steps));
-  const team = withBeasts(state.stash ? equipItems(units, state.stash, slots) : units, beasts, rivals.beasts);
+    : trainUnit(unit, level, rivals.focus, rivals.promotions, rivals.weapons, rivals.steps, gear));
+  const team = withBeasts(state.stash ? equipItems(units, state.stash, slots) : units, beasts, rivals.beasts)
+    .map(unit => unit.faction === "enemy" ? equipCompanion(unit, gear) : unit);
   // Fixed opponents already carry their individual levels, equipment and companions.
   if (fixed) team.push(...state.units.filter(u => u.faction === "enemy"));
   const firstMover = opponents.length || fixed ? openingSide(team) : "ally";
