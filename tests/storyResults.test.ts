@@ -112,7 +112,7 @@ test("a locked person's history gets exactly one entry, and deletion is respecte
 
 test.each(["1.2", "1.3"])("legacy %s record has no falls and retains the default route", async version => {
   const base = continueStory(story, card, { ...victory, unit_fates: {} }, now);
-  const { bag, party, setups, mode, progress, day, quests, quest_log,story_mode,resting,rest_days,mode_changed, ...old } = base;
+  const { bag, party, setups, mode, progress, day, quests, quest_log,story_mode,resting,rest_days,mode_changed,gear, ...old } = base;
   const { pins, attempted_pins, ...rest } = old;
   const legacy = { ...(version === "1.2" ? rest : old), schema_version: version,
     battles: [{ scene_id: "hold", outcome: "victory" }] };

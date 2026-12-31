@@ -1,6 +1,6 @@
 # Story files and saved stories
 
-New stories use `schema_version` "1.9". Saves use "1.12". Readers accept stories from "1.0" through "1.9". A story file never selects a mode. Unknown fields are rejected.
+New stories use `schema_version` "1.9". Saves use "1.13". Readers accept stories from "1.0" through "1.9". A story file never selects a mode. Unknown fields are rejected.
 
 ## Story file
 
@@ -160,6 +160,24 @@ the story’s starting supplies. Editable item notes are independent of bag cont
 
 ## Saved story
 
+Save 1.13 adds owned gear and a quest pin. Earlier versions start with
+`gear: []`, no worn pieces and no pinned notice. Assign rewards to existing
+eligible notices when loading the board.
+
+- `gear` stacks are unique `{ piece, count }` pairs with counts from 1 to 99,
+  including equipment in use. Keys are `weaponId:grade`,
+  `startingClassId[:element]:grade` or `fit:kind:grade`, for example
+  `bow:fine`, `unit_guard:fire:master` and `light:swift:superior`.
+  See [piece definitions](../data/gear_pieces.json). Plain pieces have no key.
+- Each setup row may have `worn` beside `setup`, with optional `weapon`,
+  `armor` and `accessories` (up to two keys or null places). On load drop
+  unknown pieces and invalid pins. Allocate stock in party order, clearing
+  excess, incompatible or duplicate-kind equipment.
+- `quests.pinned` optionally names one posted quest. Offers can carry a
+  `piece` key. Successful quest log entries store the paid key.
+- Copy my turn adds `gear` to equipped members as names in slot order and
+  `piece` to rewarded quest entries as the displayed name.
+
 Save 1.12 adds `mode_changed`, a boolean. All older saves receive false.
 Keep the existing `story_mode` setting. A change of difficulty applies from
 the next fight. Keep earlier defeats and deaths valid in either difficulty.
@@ -221,7 +239,7 @@ Migrate older saves through 1.8. Use the pending fight's level, otherwise
 the last recorded fight's level, otherwise the nearest reachable fight's
 level or 1. Start at zero XP. Move the old effective focus into the first
 segment and remove setup focus. Preserve an implicit promotion by writing
-its key. Keep explicit choices, including null. Versions 1.8 through 1.12 check past
+its key. Keep explicit choices, including null. Versions 1.8 through 1.13 check past
 ambush opponent IDs on the server without exposing the hidden cast.
 
 Never infer a saved balance from battle records. Keep the highest published
@@ -231,7 +249,7 @@ balance forward. Never replay rewards on load.
 
 Version 1.7 adds `setups`. Older saves receive an empty list. Each entry has a unique story `character`, a `setup` checked by the battle schema and `loadouts` (named setups, initially empty). No party or supply check applies on load. Start battle writes the choices. Returning to a lower level leaves higher-level choices intact. Permanent deaths remove entries and departures keep them. Start over and Jump clear the list.
 
-Camp writes `setups` and training changes to `progress` and saves edits immediately. Prepare commits its edits at Start battle. Each member can save three loadouts in the existing array. Each is `{ name, setup }`, with a trimmed name of 1 to 20 characters, unique per member ignoring case. Write only `weapon` and the two ordered `items` slots in the loadout setup. Ignore any other fields in older loadouts when equipping. A loadout requests gear and reserves no stock. Camp assigns items over the whole party in last line-up order followed by remaining party order. A shortage leaves a slot empty. These editing rules add no validation to existing saves.
+Camp writes `setups` and training changes to `progress` and saves edits immediately. Prepare commits its edits at Start battle. Each member can save three loadouts in the existing array. Each is `{ name, setup }`, with a trimmed name of 1 to 20 characters, unique per member ignoring case. Write only `weapon` and the two ordered `items` slots in the loadout setup. Ignore any other fields in older loadouts when equipping. A loadout requests a weapon type and items and reserves no stock. Camp assigns items over the whole party in last line-up order followed by remaining party order. A shortage leaves a slot empty. These editing rules add no validation to existing saves.
 
 The save stores the current `party` in the same shape and order as the story file. Each battle record also stores `lineup`, the ordered character IDs who fought, excluding guests. The selection is local to the visit until Continue.
 
@@ -256,7 +274,7 @@ Version 1.2 adds four arrays to the 1.1 example below.
 
 Story entries start unlocked. New player notes and edits to notes or recaps lock them unless explicitly unlocked. Locked content is protected. A “so far” update leaves a locked recap unchanged. An ending marks an unfinished recap as finished and supplies its title. It preserves locked text and the lock, or replaces unlocked text with the ending recap. Later story writes leave finished recaps untouched. The editor derives attribution from the lock and unsaved changes without storing a separate author field. History additions are independent of the person lock. Starting over resets all four arrays to their initial values.
 
-The reader gives a 1.0 save an empty battle list. Versions 1.0 and 1.1 receive starting notes and empty history, recap and tracking lists without replaying earlier updates. The next write uses 1.12 through `src/story/storage.ts` alone. Starting at the first scene, it follows jumps and consumes the next choice or battle record according to the scene type. All records must match the route and lead to the saved position. Saves pointing to removed scenes start fresh.
+The reader gives a 1.0 save an empty battle list. Versions 1.0 and 1.1 receive starting notes and empty history, recap and tracking lists without replaying earlier updates. The next write uses 1.13 through `src/story/storage.ts` alone. Starting at the first scene, it follows jumps and consumes the next choice or battle record according to the scene type. All records must match the route and lead to the saved position. Saves pointing to removed scenes start fresh.
 
 ```json
 {

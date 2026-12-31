@@ -40,6 +40,10 @@ Keep controls at least 44px and text at least 12px at both phone sizes.
 Save the day before showing Done or Failed. Pay surviving fighters the usual
 level-adjusted XP on completion or half on failure. Spend used items, then
 add a completed quest's item up to 99 per stack. Show it under Found.
+For a [gear reward](GEAR.md) show the piece already added to the stash.
+Offer Put on for the surviving member gaining most and confirm “Worn by”
+with their name. Otherwise say “In the stash”. Under No XP omit the line
+about everyone who fought.
 Use the same level-up pages. Omit the XP list when nobody survived.
 Return to Camp and reloading results both lead to the Quests tab.
 

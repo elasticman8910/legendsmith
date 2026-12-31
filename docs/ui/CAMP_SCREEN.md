@@ -18,7 +18,7 @@ a fight returns to the reader.
 Before the first battle show one Party group. After a battle show Last line-up
 in recorded order, leaving out anyone who died or left. Show everyone else
 under Also in camp in party order. Omit empty groups. Give each heading a count. Show the badge,
-story name, class, level, weapon and two items. Add a green Can promote mark when a path is open and the member is unpromoted. Label unused slots Empty.
+story name, class, level and four [gear pictures](GEAR.md). Wrap the pictures below the name on narrow screens. Add a green Can promote mark when a path is open and the member is unpromoted.
 
 Tap a member to open the [unit sheet](PREPARE_SCREEN.md). Camp returns to
 Party. Show the member’s level and XP towards the next level under the
@@ -34,7 +34,7 @@ slots together.
 
 ## Loadouts
 
-Show three places after Stats. Save starts with “Loadout 1”, “Loadout 2” or
+Show three places after Gear. Save starts with “Loadout 1”, “Loadout 2” or
 “Loadout 3”. Trim the name and require 1 to 20 characters. Names are unique
 within a unit, ignoring case. Show the weapon and items in words. Mark a
 matching place On. The menu offers Rename, Replace with what is held now and
@@ -50,7 +50,7 @@ that still has no suitable item.
 
 ## Stash
 
-Show each stack in bag order with its effect, total count and carriers.
+Start with [Gear](GEAR.md#stash). Choose Items to show each stack in bag order with its effect, total count and carriers.
 Use “The stash is empty.” when needed. To change a slot, go to Party.
 
 ## Phone layout
@@ -86,7 +86,7 @@ Once the board opens or a member needs rest, show a moon and **Rest for a day**
 below the party. Open **Rest for a day?** as a bottom sheet with a gold top
 edge over the dimmed Party tab. Keep focus inside. List who will be ready,
 who still needs a day and, under **Gone by morning**, which notices will
-expire. With no such changes say “Nothing here will change but the day.”
+expire. Include difficulty, XP and Pin on each row. Pin immediately and refresh the list, including any released notice due tonight. Stay up keeps the pin. With no such changes say “Nothing here will change but the day.”
 
 Only the list scrolls. Keep **Stay up** and the gold **Rest** button with
 the same moon side by side and in view. Stay up, Escape and browser Back

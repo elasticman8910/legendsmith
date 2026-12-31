@@ -55,3 +55,6 @@ member died. Fought story battles keep their existing results.
 
 Leaving or reloading before acceptance restores the notice or the battle
 card without a record. The player's [words](NOTES_SCREEN.md) remain with the record.
+
+On They have returned, show the posted piece alongside Found on success.
+Settling the account awards it once, just as in a played quest.
