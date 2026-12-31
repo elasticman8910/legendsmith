@@ -1,3 +1,4 @@
+import { gearSchema, type Gear } from "./gear";
 import { face } from "./unitNames";
 import { applyMode, type Mode } from "./mode";
 import { z } from "zod";
@@ -38,7 +39,7 @@ export const setupSchema = z.strictObject({
   items: z.tuple([slot, slot]).optional(),
 });
 export type Setup = z.infer<typeof setupSchema>;
-export type FieldMember = { id: string; unit: string; setup?: Setup; weapon?: string; progress?: z.infer<typeof progressSchema> };
+export type FieldMember = { gear?: Gear; id: string; unit: string; setup?: Setup; weapon?: string; progress?: z.infer<typeof progressSchema> };
 export type FieldParty = { mode?: Mode; members: FieldMember[]; guests: string[]; stash: Bag };
 
 const { roster } = loadRegistries();
@@ -81,7 +82,8 @@ export function memberChoices(member: FieldMember, fightLevel: number) {
   const promotions = promotion ? [promotion.key] : [];
   const steps = savedSteps({ steps: promotion && { [promotion.key]: setup.steps } }, promotions);
   const beasts = beastsFor({ beasts: { [ref]: setup.beast } }, promotions);
-  return { ref, level, training, focus, promotion, promotions, weapon, steps, beasts };
+  return { ref, level, training, focus, promotion, promotions, weapon, steps, beasts,
+    ...(member.gear !== undefined && { gear: gearSchema.parse(member.gear) }) };
 }
 
 export function handOut(stash: Bag, members: Pick<FieldMember, "id" | "setup">[]) {
@@ -101,8 +103,8 @@ export function fieldMembers(base: BattleState, { members, guests, stash, mode }
   const placement = placeUnits({ units }, GRID.columns, GRID.rows);
   if (!placement.ok) throw Error(placement.error);
   const team = createUnits({ units: recruits }, placement.positions, roster).flatMap((unit, i) => {
-    const { ref, training, level, promotions, weapon, steps, beasts } = choices[i];
-    const trained = trainUnit(unit, level, { [ref]: training }, promotions, { [ref]: weapon }, steps);
+    const { ref, training, level, promotions, weapon, steps, beasts, gear } = choices[i];
+    const trained = trainUnit(unit, level, { [ref]: training }, promotions, { [ref]: weapon }, steps, gear);
     const member = { ...trained, face: face(unit.id), slots: slots[unit.id] };
     return withBeasts([member], beasts);
   });

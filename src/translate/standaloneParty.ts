@@ -1,3 +1,5 @@
+import { earned } from "./classTree";
+import type { Gear } from "./gear";
 import { nameUnits, unitClass } from "./unitNames";
 import { beastsFor, withBeasts } from "./beastChoice";
 import { placeBeasts, type BeastChoices } from "../engine/core/beasts";
@@ -118,9 +120,9 @@ export function enemyFor(state: BattleState, level: number, saved?: unknown): Ch
 }
 
 export function trainUnit(unit: BattleUnit, level: number, partyFocus: Record<string, Training>,
-  promotions: string[], weapons: WeaponChoices, steps?: PartySteps) {
+  promotions: string[], weapons: WeaponChoices, steps?: PartySteps, gear?: Gear) {
   const focus = partyFocus[unit.rosterRef];
-  if (unit.level === level && !focus && !promotions.length && !weapons[unit.rosterRef]) return unit;
+  if (!gear && unit.level === level && !focus && !promotions.length && !weapons[unit.rosterRef]) return unit;
   const base = roster.units.find(entry => entry.id === unit.rosterRef)!;
   const weapon = promotionWeapon(base.id, undefined, weapons[base.id]);
   const { stats, exactSpeed } = statsAtLevel(base, level, unit.statMods, focus, weapon);
@@ -128,7 +130,21 @@ export function trainUnit(unit: BattleUnit, level: number, partyFocus: Record<st
   const learned = equippedSkills([...unit.skills, ...(unit.unavailableSkills ?? [])], weapon, unit.equipment);
   const ready = { ...unit, level, stats, weapon, attackType: weapon.attack_type, exactSpeed,
     hp: stats.hp, maxHp: stats.hp, skills: learned.skills, unavailableSkills: learned.unavailableSkills };
-  return promoteUnit(ready, promotions, weapons, focus, steps);
+  const trained = promoteUnit(ready, promotions, weapons, focus, steps);
+  return gear ? fieldStats(trained, level, focus, promotions, steps, gear) : trained;
+}
+
+// Resolve class and tree first. Gear and enemy shifts cannot qualify a unit for promotion.
+export function fieldStats(unit: BattleUnit, level: number, focus: Training, promotions: string[],
+  steps?: PartySteps, gear?: Gear): BattleUnit {
+  const ref = unit.rosterRef;
+  const rule = unit.promotedLetters ? selectedPromotion(ref, promotions) : undefined;
+  const gains = earned(rule, unit.level!, rule && steps?.[rule.key]);
+  const base = roster.units.find(u => u.id === ref)!;
+  const build = statsAtLevel(base, level, unit.statMods, focus, unit.weapon, gains.stats,
+    rule?.needs.stats.map(n => n.stat), gear);
+  const stats = { ...build.stats, move: unit.stats.move, range: unit.stats.range };
+  return { ...unit, ...build, level, stats, hp: stats.hp, maxHp: stats.hp };
 }
 
 export function fieldLineup(state: BattleState, max: number, chosen: string[], level = 1,

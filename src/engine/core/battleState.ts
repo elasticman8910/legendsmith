@@ -1,3 +1,4 @@
+import { gearGains, type Gear, type Gains } from "../../translate/gear";
 import { finishEngagement } from "./engagement";
 import type { ShieldElement } from "./creatures";
 import { frozenSpin } from "./ice";
@@ -44,6 +45,8 @@ export type BattleUnit = {
   creature?: import("./creatures").Bond;
   form?: import("./creatures").CreatureForm;
   readonly exactSpeed: number;
+  readonly gear?: Gear;
+  readonly gearGains?: Gains;
   readonly statMods?: Partial<BattleUnit["stats"]>;
   stats: Roster["units"][number]["stats"];
   weapon?: Weapon;
@@ -250,9 +253,11 @@ export type BattleState = {
 };
 
 export function openingSide(units: BattleUnit[]) {
+  // Keep the original rounded comparison unless a Swift piece can affect the race.
+  const exact = units.some(u => u.gearGains?.speed);
   function average(side: BattleState["phase"]) {
     const team = units.filter(unit => !unit.creature && !unit.companion && unit.faction === side);
-    return team.reduce((total, unit) => total + unit.stats.speed, 0) / team.length;
+    return team.reduce((total, unit) => total + (exact ? unit.exactSpeed : unit.stats.speed), 0) / team.length;
   }
   return average("enemy") > average("ally") ? "enemy" : "ally";
 }
@@ -279,7 +284,7 @@ function growthTotal(stat: Stat, level: number, training?: Training) {
 }
 
 export function statsAtLevel(entry: ClassLine, level: number, mods?: BattleUnit["statMods"], focus: Training | undefined = entry.focus,
-  weapon = entry.weapons && equipped(entry.weapons), steps: readonly Stat[] = [], choices: readonly Stat[] = []) {
+  weapon = entry.weapons && equipped(entry.weapons), steps: readonly Stat[] = [], choices: readonly Stat[] = [], gear?: Gear) {
   if (!Number.isInteger(level) || level < 1 || level > 40) {
     throw new RangeError("Level must be a whole number from 1 to 40.");
   }
@@ -287,11 +292,13 @@ export function statsAtLevel(entry: ClassLine, level: number, mods?: BattleUnit[
     const valid = isHistory(focus) ? focus.every(s => validFocus(s.focus)) : validFocus(focus);
     if (!entry.focus || !valid) throw new RangeError("Invalid focus.");
   }
+  const gains = gear && gearGains(gear, level, weapon?.id);
   const exact = { ...entry.stats, move: equippedMove(entry.stats.move, weapon, entry.equipment) };
   for (const key of growingStats) {
     const total = growthTotal(key, level, focus);
     const count = steps.filter(stat => stat === key).length;
     exact[key] = exactStat(entry.stats[key], total, stepUnits(entry.stats, key, choices) * count);
+    if (gains) exact[key] += gains[key] ?? 0;
   }
   const stats = { ...exact };
   for (const key of Object.keys(stats) as (keyof typeof stats)[]) {
@@ -299,7 +306,7 @@ export function statsAtLevel(entry: ClassLine, level: number, mods?: BattleUnit[
     const grown = Math.round(exact[key]);
     stats[key] = Math.max(minimum, Math.round(grown * (mods?.[key] ?? 1)));
   }
-  return { stats, exactSpeed: exact.speed };
+  return { stats, exactSpeed: exact.speed, ...(gear && { gear, gearGains: gains }) };
 }
 
 export function createUnits(config: Pick<BattleConfig, "units">, positions: Positions, roster: Roster, level = 1): BattleUnit[] {

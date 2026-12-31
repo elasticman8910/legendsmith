@@ -1,0 +1,16 @@
+{
+  "points": { "fine": 1, "superior": 1.5, "master": 2 },
+  "accessoryFactor": 0.5,
+  "vigorHp": 5,
+  "swiftFactor": 0.5,
+  "elementArmorFactor": 0.5,
+  "growthDivisor": 15,
+  "enemy": {
+    "enabled": false,
+    "bands": [
+      { "from": 5, "grade": "fine" },
+      { "from": 12, "grade": "superior" },
+      { "from": 20, "grade": "master" }
+    ]
+  }
+}
