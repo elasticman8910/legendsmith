@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { pendingBattle, startStory } from "../src/story/reader";
 import type { SavedStory, Story } from "../src/story/schema";
@@ -15,7 +15,7 @@ import type { ScreenBattle } from "./screenBattle";
 import type { rewards, XP } from "../src/story/progress";
 type Results = {
   title: string; outcome: "victory" | "defeat"; paid: ReturnType<typeof rewards>;
-  quest?: boolean; found?: string; fallen?: ReturnType<typeof settleQuest>["results"]["fallen"];
+  quest?: boolean; piece?: string; found?: string; fallen?: ReturnType<typeof settleQuest>["results"]["fallen"];
 };
 
 export type Plan = {
@@ -55,6 +55,7 @@ export function StorySession({ story, battles, children }: {
   const path = usePathname();
   const router = useRouter();
   const [progress, setProgress] = useState<SavedStory | null>(null);
+  const settledFrom = useRef<SavedStory | null>(null);
   const [results, setResults] = useState<Results>();
   const [choosing, setChoosing] = useState(false);
   const [plan, pick] = useState<Plan>();
@@ -125,8 +126,9 @@ export function StorySession({ story, battles, children }: {
     } else if (started) router.replace(reader);
   }
   function finishQuest(id: string, lineup: string[], result: Parameters<typeof settleQuest>[5]) {
-    if (!progress) return;
+    if (!progress || progress === settledFrom.current || !progress.quests.board.some(o => o.quest === id)) return;
     const settled = settleQuest(story, progress, pool, id, lineup, result, new Date().toISOString());
+    settledFrom.current = progress;
     update(settled.next);
     const reader = "/story/" + story.id;
     if (settled.reset) return router.replace(reader + "/camp?tab=quests");

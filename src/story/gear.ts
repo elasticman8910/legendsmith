@@ -1,6 +1,6 @@
 import { z } from "zod";
 import data from "../../data/gear_pieces.json";
-import { gearPieces, gearSchema, type Gear } from "../translate/gear";
+import { gearGains, gearSchema, type Gear } from "../translate/gear";
 import { memberChoices, starters } from "../translate/storyField";
 import { classWeapons } from "../translate/promotions";
 import { weaponsById } from "../translate/weapons";
@@ -140,4 +140,57 @@ export function repairGear(save: SavedStory): SavedStory {
     kept.set(character,worn);
   }
   return { ...save, gear, setups: save.setups.map(s => s.worn ? {...s,worn:kept.get(s.character)} : s) };
+}
+
+export function rewardGrade(difficulty: string, level: number) {
+  if (!rules.quests.some(q => q === difficulty)) return;
+  return difficulty === "boss" || level >= rules.superiorFrom ? "superior" : "fine";
+}
+
+export function prize(save: Company, quality: Grade, shown: Set<string>, draw: (size: number) => number) {
+  const rank = grade.options.indexOf(quality) + 1;
+  const free = inventory(save).filter(p => p.free > 0 && p.rank >= rank);
+  const wanted: string[] = [], fallback: string[] = [];
+  const options = [...pieces.values()].filter(p => p.grade === quality && !p.gear.armor?.element);
+  for (const { character } of save.party) {
+    const w = wearer(save,character);
+    const focus = w.focus[0];
+    const preferred: Kind = focus === "hp" ? "vigor" : focus === "speed" ? "swift"
+      : focus === "defense" || focus === "resistance" ? "guard" : "power";
+    const taken = new Set(w.worn?.accessories?.map(k => pieces.get(k ?? "")?.kind));
+    for (const slot of slots) {
+      const usable = (p: Piece) => fits(w,p,slot) && (!p.weapon || p.weapon === w.weapon);
+      const possible = options.filter(usable);
+      fallback.push(...possible.map(p => p.key));
+      if ((wornAt(w.worn,slot)?.rank ?? 0) >= rank || free.some(usable)) continue;
+      const target = ([preferred,...rules.fallback] as Kind[]).find(k => !taken.has(k));
+      const pick = possible.find(p => !p.kind || p.kind === target);
+      if (pick) {
+        wanted.push(pick.key);
+        if (pick.kind) taken.add(pick.kind);
+      }
+    }
+  }
+  const fresh = wanted.filter(key => !shown.has(key));
+  const list = fresh.length ? fresh : wanted.length ? wanted : fallback;
+  return list[draw(list.length)];
+}
+
+export function recommendation(save: Company, p: Piece) {
+  const suitable: string[] = [];
+  let best: { user: Wearer; slot: Slot; gain: number } | undefined;
+  for (const { character } of save.party) {
+    const user = wearer(save,character);
+    const amount = (piece: Piece) => Object.values(gearGains(piece.gear,user.level,piece.weapon ?? user.weapon))
+      .reduce((sum,n) => sum+n,0);
+    for (const slot of slots) {
+      if (!fits(user,p,slot)) continue;
+      if (!suitable.includes(character)) suitable.push(character);
+      const current = wornAt(user.worn,slot);
+      if (current && current.rank >= p.rank) continue;
+      const gain = amount(p) - (current ? amount(current) : 0);
+      if (gain > (best?.gain ?? 0)) best = { user, slot, gain };
+    }
+  }
+  return { suitable, best };
 }

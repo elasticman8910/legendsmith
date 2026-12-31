@@ -1,3 +1,4 @@
+import { prize, rewardGrade } from "./gear";
 import { afterBattle, type Told } from "./telling";
 import type { BattleSummary } from "../translate/battleSummary";
 import type { SavedStory, Story } from "./schema";
@@ -73,16 +74,23 @@ function candidates(pool: Notice[], shown: Notice[], seen: Board["seen"]) {
   return possible.filter(q => age(q) === oldest);
 }
 
-type Company = {
-  quests: Board; battles: unknown[]; party: { character: string }[];
-  progress: { character: string; level: number }[];
-};
+type Company = Pick<SavedStory,"quests"|"party"|"progress"|"battles"|"gear"|"setups">;
+
+export function pinQuest(board: Board, id: string): Board {
+  if (!board.board.some(o => o.quest === id)) return board;
+  return { ...board, pinned: board.pinned === id ? undefined : id };
+}
+
+export function expiring(board: Board, except?: string) {
+  return board.board.filter(o => o.days === 1 && o.quest !== board.pinned && o.quest !== except);
+}
 
 export function fillBoard(save: Company, chapter: string, pool: Notice[]): Board {
   const old = save.quests;
-  const board = old.chapter !== chapter || !save.battles.length ? [] :
-    old.board.filter(o => pool.some(q => q.id === o.quest));
+  const board = !save.battles.length ? [] : old.board.filter(o =>
+    (old.chapter === chapter || o.quest === old.pinned) && pool.some(q => q.id === o.quest));
   const next = { ...old, chapter, board, seen: { ...old.seen } };
+  if (!board.some(o => o.quest === next.pinned)) delete next.pinned;
   if (!save.battles.length || !save.party.length) return next;
   const levels = save.party.map(m => save.progress.find(p => p.character === m.character)!.level).sort((a,b) => b-a);
   function scale(q: Notice) {
@@ -98,13 +106,24 @@ export function fillBoard(save: Company, chapter: string, pool: Notice[]): Board
     next.seen[choice.id] = next.draws;
     board.push({ quest: choice.id, ...scale(choice), days: 3 + draw(next,3) });
   }
+  // Fork the stream after posting. Never consume a board draw for gear.
+  const stream = { ...next, seed: next.seed ^ 0x51ac3f };
+  const shown = new Set(board.map(o => o.piece ?? ""));
+  next.board = board.map(o => {
+    const grade = rewardGrade(pool.find(q => q.id === o.quest)!.difficulty,o.level);
+    if (o.piece || !grade) return o;
+    const piece = prize(save,grade,shown,n => draw(stream,n));
+    shown.add(piece);
+    return { ...o, piece };
+  });
   return next;
 }
 
 export function dusk(quests: Board, completed?: string): Board {
-  const board = quests.board.filter(o => o.quest !== completed && o.days > 1)
-    .map(o => ({ ...o, days: o.days - 1 }));
-  return { ...quests, board };
+  const pinned = quests.pinned === completed ? undefined : quests.pinned;
+  const board = quests.board.filter(o => o.quest !== completed && (o.quest === pinned || o.days > 1))
+    .map(o => o.quest === pinned ? o : { ...o, days: o.days - 1 });
+  return { ...quests, pinned, board };
 }
 
 // Results needs the party's names, setups and levels from before permanent losses.
@@ -145,6 +164,13 @@ export function settleQuest(story: Story, save: SavedStory, pool: Notice[], id: 
     const spent = reset || telling ? 0 : result.items_used.find(i => i.id === s.id)?.count ?? 0;
     return { id: s.id, count: s.count - spent };
   }).filter(s => s.count > 0);
+  const piece = done ? offer.piece : undefined;
+  const gear = save.gear.map(row => ({ ...row }));
+  if (piece) {
+    const stack = gear.find(g => g.piece === piece);
+    if (stack) stack.count = Math.min(99, stack.count + 1);
+    else gear.push({piece,count:1});
+  }
   const found = done ? q.item : undefined;
   if (found) {
     const held = bag.find(s => s.id === found);
@@ -161,14 +187,14 @@ export function settleQuest(story: Story, save: SavedStory, pool: Notice[], id: 
     return { ...note, history: [line,...note.history] };
   });
   const log: SavedStory["quest_log"][number] = {
-    quest: id, title: q.title, day: save.day, level: offer.level, outcome: done ? "done" : "failed",
+    ...(piece && { piece }), quest: id, title: q.title, day: save.day, level: offer.level, outcome: done ? "done" : "failed",
     lineup, down, dead, ...telling, ...options, scene_id: save.scene_id, choices: save.choices.length, battles: save.battles.length,
   };
-  const next = { ...save, day: save.day + 1, updated_at: now, bag, notes, party: survivors(save.party,dead),
+  const next = { ...save, gear, day: save.day + 1, updated_at: now, bag, notes, party: survivors(save.party,dead),
     setups: save.setups.filter(s => !dead.includes(s.character)),
     progress: save.progress.filter(p => !dead.includes(p.character)).map(p => paid.find(r => r.before === p)?.after ?? p),
     resting: afterBattle(save.resting, lineup, dead, down, telling),
     quest_log: [...save.quest_log,log], quests: dusk(save.quests,done ? id : undefined) };
   next.quests = fillBoard(next,save.quests.chapter,pool);
-  return { next, reset, results: { title: q.title, outcome: result.outcome, paid, fallen, found, quest: true } };
+  return { next, reset, results: { title: q.title, outcome: result.outcome, paid, fallen, found, piece, quest: true } };
 }

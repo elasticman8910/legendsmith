@@ -70,14 +70,14 @@ export function GearPanel({ company, names, user, put }: GearEditor) {
       <Picture slot={i} piece={piece}/>
       <span><b>{name}</b>{piece && <small>{benefits(piece,user)}</small>}
         {slot !== undefined && i === "weapon" && <small>{weaponNote(user,weapon)}</small>}
-        {from && <small>{names[from]} is wearing it</small>}
+        {from && <small>{names[from]} {names[from] === "You" ? "are" : "is"} wearing it</small>}
         {!piece && slot !== undefined && typeof i === "string" && <small>Plain, always there</small>}
       </span>
       <strong>{action}</strong>
     </button>;
   }
   const current = slot === undefined ? undefined : wornAt(user.worn,slot);
-  const choices = inventory(company).filter(p => slot !== undefined && fits(user,p,slot));
+  const choices = slot === undefined ? [] : inventory(company).filter(p => fits(user,p,slot));
   return <section className="equipment"><h2>Gear</h2>
     {slots.map(i => option(i,label(i),wornAt(user.worn,i)))}
     {slot !== undefined && <Confirm title={label(slot) + " · " + names[user.id]} cancel="Close" back={close}>
@@ -106,7 +106,7 @@ export function GearStash({ company, names }: GearEditor) {
           const holders = p.holders.map(h => names[h.id]);
           const can = team.filter(w => fits({...w,worn:undefined},p,i)).map(w => names[w.id]);
           return <div className="piece-row" key={p.key}><Picture slot={i} piece={p}/>
-            <span><b>{p.name}</b>{!!holders.length && <small>{holders.join(", ")} {holders.length === 1 ? "wears" : "wear"} it</small>}
+            <span><b>{p.name}</b>{!!holders.length && <small>{holders.join(", ")} {holders.length === 1 && holders[0] !== "You" ? "wears" : "wear"} it</small>}
               {!!p.free && <small>Fits {can.join(", ") || "nobody here"}</small>}</span>
             <strong>{p.free ? "Free" : ""}{p.count > 1 && " ×" + p.count}</strong>
           </div>;

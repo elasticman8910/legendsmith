@@ -1,5 +1,10 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
+import { pieces } from "../../src/story/gear";
+import { pinQuest } from "../../src/story/quests";
+import { Confirm, Warnings } from "./Recovery";
+import { Reward } from "./Reward";
 import SendParty from "./SendParty";
 import Link from "next/link";
 import { useContext } from "react";
@@ -29,15 +34,18 @@ function Kind({ q }: { q: Notice }) {
 }
 
 export default function Quests({ id, show }: { id: string | null; show: (query: string) => void }) {
-  const { story, progress, finishQuest } = useStory();
+  const confirm = useSearchParams().has("pin");
+  const { story, progress, update, finishQuest } = useStory();
   const pool = useContext(QuestPool);
+  const pinned = progress.quests.pinned;
   const board = progress.quests.board.flatMap(o => {
     const q = pool.find(n => n.id === o.quest);
     if (!q) return [];
-    const days = <span className={o.days === 1 ? "urgent" : ""}>{o.days} {o.days === 1 ? "day" : "days"} left</span>;
+    const days = pinned === q.id ? <strong>Pinned</strong> : <span className={o.days === 1 ? "urgent" : ""}>{o.days} {o.days === 1 ? "day" : "days"} left</span>;
     const badge = <span className={"difficulty " + q.difficulty}>{labels[q.difficulty]}</span>;
-    return [{ ...o, q, days, badge, xp: baseAward(q.difficulty), item: q.item && itemsById.get(q.item)!.name }];
+    return [{ ...o, q, days, badge, xp: baseAward(q.difficulty), item: pieces.get(o.piece ?? "")?.name ?? (q.item && itemsById.get(q.item)!.name) }];
   });
+  board.sort((a,b) => Number(b.quest === pinned) - Number(a.quest === pinned));
   const here = "?tab=quests";
   const opened = board.find(row => row.q.id === id);
   if (opened) {
@@ -52,13 +60,25 @@ export default function Quests({ id, show }: { id: string | null; show: (query: 
     const sections = (amount: number) => <>
       <section><h2>{q.title}</h2>{badge}<p>{q.text}</p></section>
       <section><h2>Objective</h2><p>{goal}</p>{q.guest && <p>{q.guest} must stay standing</p>}<small>Party of up to {size}</small></section>
-      <section><h2>Rewards</h2><p><strong>{amount ? amount + " XP each" : "No XP"}</strong>{item && " · " + item}</p></section>
+      <section><h2>Rewards</h2><p><strong>{amount ? amount + " XP each" : "No XP"}</strong>{!opened.piece && item && " · " + item}</p>
+        {opened.piece && <Reward id={opened.piece}/>}</section>
     </>;
     const tools = TEST_TOOLS && <div className="quest-actions">
       <button disabled={!ready.length} onClick={() => skip("victory")}><small>TEST</small> Skip: done</button>
       <button disabled={!ready.length} onClick={() => skip("defeat")}><small>TEST</small> Skip: failed</button>
     </div>;
-    const heading = <><h1><Kind q={q} /></h1><div className="turn">Level {level} · {days}</div></>;
+    const pin = () => update({...progress, quests: pinQuest(progress.quests,q.id)});
+    const replacing = pinned && pinned !== q.id && pool.find(n => n.id === pinned);
+    const close = () => history.state?.pinSheet ? history.back() : show(here + "&quest=" + id);
+    const heading = <>
+      <button className="pin-quest" aria-pressed={q.id === pinned}
+        onClick={() => replacing ? history.pushState({pinSheet:true},"",location.href + "&pin") : pin()}>
+        {q.id === pinned ? "Pinned" : "Pin"}
+      </button>
+      {confirm && replacing && <Confirm title="Pin this quest?" cancel="Not now" action="Pin it" accept={pin} back={close}>
+        <p>This lets go of {replacing.title}</p>
+      </Confirm>}
+      <h1><Kind q={q} /></h1><div className="turn">Level {level} · {days}</div></>;
     if (progress.story_mode) return <SendParty key={q.id} title={q.title} quest={q} tools={tools}
       back={() => show(here)} heading={heading}
       instruction={{ type: "battle", optionalHero: true, lineup: { max: size }, level, victory: here, defeat: here }}>
@@ -67,6 +87,7 @@ export default function Quests({ id, show }: { id: string | null; show: (query: 
     return <main className="camp notice">
       <header>{heading}</header>
       {sections(xp)}
+      <Warnings except={q.id}/>
       {!ready.length && <p>Everyone is resting.</p>}
       <div className="quest-actions">
         <button onClick={() => show(here)}>Leave it</button>
@@ -79,7 +100,7 @@ export default function Quests({ id, show }: { id: string | null; show: (query: 
   return <div className="quest-board">
     {!board.length && <p>No word has reached you yet.</p>}
     {board.map(({ q, badge, days, level, xp, item }) =>
-      <button key={q.id} onClick={() => show(here + "&quest=" + q.id)}>
+      <button className={q.id === pinned ? "quest-pinned" : ""} key={q.id} onClick={() => show(here + "&quest=" + q.id)}>
         <span><Kind q={q} />{badge}</span>
         <b>{q.title}</b><small>{q.hook}</small>
         <span className="quest-meta"><strong>{xp} XP</strong>Level {level}{item && <span>{item}</span>}{days}</span>

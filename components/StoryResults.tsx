@@ -1,5 +1,6 @@
 "use client";
 
+import { Reward } from "./camp/Reward";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { itemsById } from "../src/translate/itemRegistry";
@@ -83,7 +84,7 @@ export default function StoryResults() {
     {!!rows.length && <>
     <section className="earned">
       <strong>{max ? <>+{min}{min !== max && " to +" + max} XP</> : "No XP"}</strong>
-      <p>{min === max ? "for everyone who fought" : "by level"}</p>
+      {!!max && <p>{min === max ? "for everyone who fought" : "by level"}</p>}
     </section>
     <section>
       <h2>Who fought</h2>
@@ -108,6 +109,7 @@ export default function StoryResults() {
           <div><b>{name}</b><small>{job} · Lv {level}</small></div>
         </div>)}
     </section>}
+    {results.piece && <section><h2>Found</h2><Reward id={results.piece} found /></section>}
     {results.found && <section><h2>Found</h2><b>{itemsById.get(results.found)?.name}</b></section>}
     <div className="actions">
       {!!raised.length && <button onClick={() => open(0)}>See level-ups</button>}

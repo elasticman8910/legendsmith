@@ -144,3 +144,13 @@ body:has(.rest-sheet[open]) { overflow: hidden; }
 .settings strong { color: var(--gold-hi); font-size: 14px; }
 .settings .rest-list p { display: flex; gap: 8px; font-size: 14px; color: var(--text); }
 .settings .rest-list p::before { content: "◇"; color: var(--gold); }
+.camp .pin-quest, .last-day button {
+  color: var(--gold-hi); min-width: 48px; min-height: 44px; border: 1px solid var(--line); border-radius: 8px;
+}
+.camp .pin-quest { position: absolute; top: 0; right: 0; padding: 0 6px; }
+.camp .pin-quest[aria-pressed=true] { background: var(--gold); color: #231709; }
+.quest-board button.quest-pinned { border-color: var(--gold); box-shadow: inset 3px 0 var(--gold); }
+.notice header:has(.pin-quest) :is(h1,.turn) { margin-inline: 70px; }
+.last-day { display: flex; align-items: center; justify-content: space-between; gap: 7px; padding: 6px 0; font-size: 14px; }
+.last-day button { flex: none; }
+.notice h3 { font: 600 16px var(--serif); margin: 0; }
