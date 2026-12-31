@@ -134,7 +134,7 @@ Trim from the end, first ordinary entries and then named characters. Always keep
 
 Wild cast entries use the beast ID as the encounter roster reference. Only encounter compilation permits this reference. Each fielded wild enemy has `wild: { kind, leader }`, its own initiative and down count, and no owner, companion or creature record. Its role or species supplies the displayed name, numbered on duplicates. It skips personal name and face selection. A wild leader gains 50% max and starting HP after growth, rounded to the nearest integer with halves up.
 
-Wild enemy rows in summary 1.4 add `kind`, `leader` and `downAtVictory`. The last flag distinguishes a down count still running when victory settled the enemy from a count that had expired. The existing final fate and death log still apply. Other rows are unchanged.
+Wild enemy rows in summary 1.4 add `kind`, `leader` and `downAtVictory`. The last flag distinguishes a down count still running when victory settled the enemy from a count that had expired. The existing final fate and death log still apply.
 
 ### Personal names
 
@@ -446,6 +446,11 @@ Consumed by the Story Layer.
 ### Field rules
 
 - All battles emit version 1.4. Readers still accept 1.3 without the roster. The new `units` array lists fielded units with ID, name, optional role, class, faction and fate, including companions. Include both item arrays even when empty. List used counts by first use and remaining stacks in bag order.
+- In version 1.4, a row in `units` may also have a `condition`. Existing summaries without it remain valid. On either outcome in every mode, only the player’s own party members qualify. Omit the field for guests, creatures, companions, beasts, horses and enemies.
+  - Use `downed` for a living member whose final fate is `down`. Omit the field for `dead` and `fled`.
+  - Use `wounded` for a standing member whose final HP divided by final maximum HP (including gear) is at or below the `wounded` share in `data/conditions.json`. Compare without rounding. Healing above that share clears this reason.
+  - A standing member who previously fell is also `wounded`, even at full HP. Read the full log before ranking events. Use the same fall markers on attacks and cast hits as for `unit_downed`. A `revive` event or an `item` event with a revive effect also proves a fall, including one caused by Bleed.
+  - Otherwise omit `condition`. The campaign decides how to use it.
 - Rank up to six `key_events` by drama, then earliest turn and log order. Each ally still down contributes a `unit_downed` candidate ranked with an ally death, for example “went down to Gethan on turn 4”. Use the last fall. For an objective lost when the Villager goes down, use `objective_failed` instead. The closed tag list lives in data/vocab.json.
 - `unit_fates` gives every participant’s final state. Use `standing` for a survivor on their feet, including after revival, `down` for a living unit still down on either outcome, `dead` for a death and `fled` for an exit. Creatures and companions stay outside this list.
 - No raw telemetry, coordinates, damage numbers, or turn-by-turn logs ever

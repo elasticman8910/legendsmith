@@ -1,12 +1,14 @@
 import { enemyShift } from "./fixedBattle";
 import { identity, unitClass } from "./unitNames";
-import { bagSchema, type Bag } from "./itemRegistry";
+import { bagSchema, itemsById, type Bag } from "./itemRegistry";
 import { objectName, wasDefeated } from "./battleWords";
 import { counts } from "../engine/core/carriedItems";
 import { z } from "zod";
 import { isInBattle, type BattleState, type BattleUnit } from "../engine/core/battleState";
 import { loadRegistries, wildKind } from "./registries";
+import conditions from "../../data/conditions.json";
 
+const { wounded } = z.strictObject({ wounded: z.number().min(0).max(1) }).parse(conditions);
 const { vocab } = loadRegistries();
 const keyEvent = z.strictObject({
   tag: z.enum(vocab.event_tags),
@@ -28,6 +30,7 @@ const current = previous.extend({
   enemy_shift: enemyShift.refine(n => n !== 0).optional(),
   units: z.array(z.strictObject({
     id: z.string(), name: z.string(), role: z.string().optional(), class: z.string(),
+    condition: z.enum(["wounded", "downed"]).optional(),
     kind: wildKind.optional(), leader: z.boolean().optional(), downAtVictory: z.boolean().optional(),
     faction: z.enum(["ally", "enemy"]), fate: z.enum(["standing", "down", "dead", "fled"]),
   })),
@@ -53,6 +56,13 @@ function unitFate(unit: BattleUnit) {
   return "standing";
 }
 
+function condition(unit: BattleUnit, fell: Set<string>) {
+  if (unit.faction !== "ally" || unit.guest || unit.creature || unit.companion || unit.wild) return;
+  const fate = unitFate(unit);
+  if (fate === "down") return "downed";
+  if (fate === "standing" && (unit.hp / unit.maxHp <= wounded || fell.has(unit.id))) return "wounded";
+}
+
 function percentage(hp: number, unit: BattleUnit) {
   return Math.round(100 * hp / unit.maxHp);
 }
@@ -70,7 +80,8 @@ function failedObjective(state: BattleState) {
   }
 }
 
-function keyEvents(state: BattleState) {
+function summaryEvents(state: BattleState) {
+  const fell = new Set<string>();
   const units = new Map(state.units.map(unit => [unit.id, unit]));
   const failed = failedObjective(state);
   const candidates: Candidate[] = [];
@@ -107,10 +118,15 @@ function keyEvents(state: BattleState) {
       }
       return;
     }
+    // A revival also proves a fall from an indirect cause such as Bleed.
+    if (entry.type === "revive" || (entry.type === "item" && itemsById.get(entry.itemId)?.effect.type === "revive")) {
+      fell.add(entry.targetId);
+    }
     if (entry.type !== "attack") return;
     const unit = units.get(entry.targetId)!;
     if (unit.creature || unit.companion) return;
     if (entry.downed || entry.downCount !== undefined) {
+      fell.add(unit.id);
       if (unit.faction === "ally" && unitFate(unit) === "down") {
         const detail = `went down to ${objectName(units.get(entry.attackerId)!.name)} on turn ${turn}`;
         falls.set(unit.id, { priority: 1, turn, index, event: { tag: "unit_downed", unit_id: unit.id, detail } });
@@ -163,7 +179,7 @@ function keyEvents(state: BattleState) {
     const detail = failed.defeated ? wasDefeated(failed.name) : `${failed.name} fled`;
     events.unshift({ tag: "objective_failed", unit_id: failed.id, detail });
   }
-  return events.slice(0, 6);
+  return { keyEvents: events.slice(0, 6), fell };
 }
 
 export function summarizeBattle(state: BattleState): SummaryResult {
@@ -183,18 +199,23 @@ export function summarizeBattle(state: BattleState): SummaryResult {
     else used.push({ id: event.itemId, count: 1 });
   }
   const left = state.stash ? counts(state.units.flatMap(u => u.slots ?? [])) : state.bag;
+  const { keyEvents, fell } = summaryEvents(state);
   const result = schema.safeParse({
     schema_version: "1.4",
     ...(state.enemyShift && { enemy_shift: state.enemyShift }),
-    units: state.units.map(u => ({
-      // Enemy settlement records death even when the count was still running at victory.
-      ...(u.wild && { ...u.wild, downAtVictory: state.outcome === "victory" && !!u.defeated && (u.downCount ?? 0) > 0 }),
-      id: u.id, name: u.name, role: identity(u).displayRole, class: unitClass(u), faction: u.faction, fate: unitFate(u),
-    })),
+    units: state.units.map(u => {
+      const status = condition(u, fell);
+      return {
+        ...(status && { condition: status }),
+        // Enemy settlement records death even when the count was still running at victory.
+        ...(u.wild && { ...u.wild, downAtVictory: state.outcome === "victory" && !!u.defeated && (u.downCount ?? 0) > 0 }),
+        id: u.id, name: u.name, role: identity(u).displayRole, class: unitClass(u), faction: u.faction, fate: unitFate(u),
+      };
+    }),
     items_used: used, items_left: left,
     outcome: state.outcome,
     turns: state.turn,
-    key_events: keyEvents(state),
+    key_events: keyEvents,
     unit_fates: Object.fromEntries(participants.map(unit => [unit.id, unitFate(unit)])),
   });
   if (!result.success) return { ok: false, error: result.error.message };
