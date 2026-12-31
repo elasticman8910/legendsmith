@@ -60,7 +60,7 @@ def run(page, slug, easy):
 
     def settings():
         tap("Settings")
-        page.get_by_role("switch").wait_for()
+        page.locator(".settings").wait_for()
 
     def send_story():
         page.locator(".send-link").tap()
@@ -82,7 +82,8 @@ def run(page, slug, easy):
     switch = page.get_by_role("switch")
     expect(switch).to_have_attribute("aria-checked","false")
     switch.tap()
-    expect(switch).to_have_attribute("aria-checked","true")
+    tap("Turn on")
+    expect(switch).to_have_count(0)
     check("settings")
     tap("Camp")
     page.locator("header a").tap()
@@ -211,12 +212,12 @@ def run(page, slug, easy):
     expect(sheet).to_have_count(0)
     assert save()["resting"]==[dict(character="char_mira",fate="downed",left=1)]
     settings()
-    switch.tap()
+    expect(switch).to_have_count(0)
     tap("Camp")
     tap("Quests")
     page.locator(".quest-board button").first.tap()
-    expect(page.get_by_text("Choose party",exact=True)).to_be_visible()
-    assert not save()["story_mode"]
+    expect(page.get_by_text("Send them",exact=True)).to_be_visible()
+    assert save()["story_mode"]
     page.goto(reader+"/notes")
     page.get_by_text("In your words",exact=True).wait_for()
     expect(page.get_by_text("Nella made it home before dark.",exact=True)).to_be_visible()
@@ -227,8 +228,9 @@ def run(page, slug, easy):
         settings()
         expect(switch).to_have_attribute("aria-checked","false")
         switch.tap()
+        tap("Turn on")
         assert save()["party"]==legacy["party"] and save()["quest_log"]==legacy["quest_log"]
-        assert save()["schema_version"]=="1.11"
+        assert save()["schema_version"]=="1.12"
         print("Migrated 1.10")
     restore(before)
     send_story()
@@ -332,6 +334,7 @@ def ambush(page):
     page.locator(".camp-link").tap()
     tap("Settings")
     page.get_by_role("switch").tap()
+    tap("Turn on")
     tap("Camp")
     page.locator("header a").tap()
     page.locator("button.dialogue").tap()
@@ -380,7 +383,7 @@ def ambush(page):
     expect(page.get_by_role("dialog")).to_have_count(0)
     assert saved()["day"]==1
     tap("Settings")
-    page.get_by_role("switch").wait_for()
+    page.locator(".settings").wait_for()
     page.go_back()
     page.locator(".camp-link").wait_for()
     assert saved()["story_mode"]

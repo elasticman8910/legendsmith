@@ -12,10 +12,14 @@ import { goals } from "./battleGoals";
 import { applyMode } from "../src/translate/mode";
 import type { ScreenBattle } from "./screenBattle";
 
-import type { rewards } from "../src/story/progress";
+import type { rewards, XP } from "../src/story/progress";
 type Results = {
   title: string; outcome: "victory" | "defeat"; paid: ReturnType<typeof rewards>;
   quest?: boolean; found?: string; fallen?: ReturnType<typeof settleQuest>["results"]["fallen"];
+};
+
+export type Plan = {
+  quest?: string; chosen: string[]; shift: number; xp: XP; screen?: ScreenBattle;
 };
 
 type Session = {
@@ -26,8 +30,8 @@ type Session = {
   results?: Results;
   finishQuest: (id: string, lineup: string[], result: Parameters<typeof settleQuest>[5]) => void;
   finish: (next: SavedStory, paid: Results["paid"]) => void;
-  picked?: string[];
-  pick: (ids?: string[]) => void;
+  plan?: Plan;
+  pick: (plan?: Plan) => void;
   started: boolean;
   setStarted: (started: boolean) => void;
 };
@@ -53,7 +57,7 @@ export function StorySession({ story, battles, children }: {
   const [progress, setProgress] = useState<SavedStory | null>(null);
   const [results, setResults] = useState<Results>();
   const [choosing, setChoosing] = useState(false);
-  const [picked, pick] = useState<string[]>();
+  const [plan, pick] = useState<Plan>();
   const [started, setStarted] = useState(false);
   useEffect(() => {
     let active = true;
@@ -73,8 +77,8 @@ export function StorySession({ story, battles, children }: {
 
   useEffect(() => {
     const reader = "/story/" + story.id;
-    if (path === reader) setStarted(false);
-    if (path !== reader + "/battle" && path !== reader + "/quest") pick(undefined);
+    if (path === reader || path === reader + "/send") setStarted(false);
+    if (path === reader || path === reader + "/results") pick(undefined);
     if (path !== reader + "/results") setResults(undefined);
     if (choosing && (path === reader + "/camp" || path === reader + "/results")) router.replace(reader);
   }, [path, story.id, choosing, router]);
@@ -82,7 +86,7 @@ export function StorySession({ story, battles, children }: {
   function update(next: SavedStory) {
     if (progress?.finished && !next.finished) {
       if (story.id !== "playtest") return setChoosing(true);
-      next = { ...next, mode: progress.mode, story_mode: progress.story_mode };
+      next = { ...next, mode: progress.mode };
     }
     const chapter = story.scenes.find(s => s.id === next.scene_id)?.chapter ?? "";
     next = { ...next, quests: fillBoard(next, chapter, pool) };
@@ -91,7 +95,7 @@ export function StorySession({ story, battles, children }: {
   }
 
   if (choosing) return <StoryStart title={story.title} begin={mode => {
-    const fresh = startStory(story, new Date().toISOString(), mode, progress?.story_mode);
+    const fresh = startStory(story, new Date().toISOString(), mode);
     void saveStory(fresh);
     setProgress(fresh);
     setChoosing(false);
@@ -99,7 +103,8 @@ export function StorySession({ story, battles, children }: {
   }} />;
   if (!progress) return <main className="reader" aria-busy="true" />;
   const pending = pendingBattle(story, progress);
-  let battle = pending ? battles.find(item => item.id === progress.scene_id) : undefined;
+  let battle: ScreenBattle | undefined = pending ? battles.find(item => item.id === progress.scene_id) : undefined;
+  if (pending && started && !plan?.quest && plan?.screen) battle = plan.screen;
   if (battle?.initialState && progress.mode === "easy") {
     const initialState = applyMode(battle.initialState, "easy");
     const { objectives } = initialState;
@@ -129,7 +134,7 @@ export function StorySession({ story, battles, children }: {
     router.replace(reader + "/results?quest=1");
   }
   return (
-    <Context.Provider value={{ story, progress, update, picked, pick, battle, results, finish, finishQuest, started, setStarted }}>
+    <Context.Provider value={{ story, progress, update, plan, pick, battle, results, finish, finishQuest, started, setStarted }}>
       {children}
     </Context.Provider>
   );

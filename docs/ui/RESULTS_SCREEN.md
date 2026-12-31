@@ -6,6 +6,8 @@ Continue on the battle card and Continue story in Skip battle save the outcome
 and XP before opening results. A story without a party goes to the reader.
 Keep the award details in the session only. A direct visit, reload or browser
 Back returns to the saved scene. Never pay XP from this screen.
+Show the amounts actually awarded, including the chosen multiplier.
+Use “No XP” for a zero award on both the return report and results.
 
 ## Who fought
 

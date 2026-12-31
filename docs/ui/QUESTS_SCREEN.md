@@ -42,7 +42,9 @@ Allow wrapping and vertical scrolling down to 320 × 568.
 ## Sending a party
 
 In [Story mode](STORY_MODE.md) replace Leave it with a Quests back link.
-Show the party after Rewards, then Fight it yourself and the gold Send
+Show This battle between Rewards and Party. Match the base victory XP
+in both panels. Validate the level shift and XP in the fight address on
+reload. Ignore both outside Story mode. Show the party after these panels, then Fight it yourself and the gold Send
 them button. The hero can stay home. Resting members cannot go, even with
 Story mode off. If nobody can go, show “Everyone is resting.” and disable
 dispatch, Prepare and test actions. A sent failure with the hero pays half

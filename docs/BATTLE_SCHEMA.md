@@ -399,7 +399,20 @@ Each ally has a pair of `slots` containing item IDs or null. Enemies have none. 
 
 At battle start the existing standalone lineup key stores `slots` keyed by roster ID. Missing slots data deals the default hand-out. Restore in party order then slot order, dropping unknown or excess copies and ignoring absent units.
 
+### Story mode enemy levels
+
+For indexed battles, encounters and quests, accept an integer shift from
+−2 to 2, default 0. Clamp fight level plus enemy offset plus shift to 1–40.
+Use that level for stats and the owner's level for its companion. Choose
+the build at the original clamped rank, including promotion, weapon, focus,
+class steps, skills and beast abilities. Keep the party, guests, positions,
+names, goals and fight level unchanged. Validate again on reveal. Ambush
+previews omit enemy units, counts and dialogue.
+
 ## 2. Outbound: Battle Summary
+
+Version 1.4 includes optional `enemy_shift` for a nonzero shift only.
+Omit the state field `enemyShift` and the summary field for Same.
 
 Produced by the Outbound Translator (telemetry → compressed payload).
 Consumed by the Story Layer.

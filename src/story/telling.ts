@@ -1,3 +1,4 @@
+import { shiftedLevel } from "../translate/fixedBattle";
 import { z } from "zod";
 import data from "../../data/telling.json";
 import battles from "../../data/battles/index.json";
@@ -44,6 +45,11 @@ export function afterBattle(resting: Rest[], lineup: string[], dead: string[], d
     else if (left > row.left) Object.assign(row, { fate, left });
   }
   return rows;
+}
+
+export function changeDifficulty(save: SavedStory, now: string): SavedStory {
+  if (save.mode_changed || save.mode === "hardcore") return save;
+  return { ...save, mode: save.mode === "easy" ? "standard" : "easy", mode_changed: true, updated_at: now };
 }
 
 export function restDay(save: SavedStory, pool: Notice[], now: string): SavedStory {
@@ -110,14 +116,14 @@ export function contradiction(battle: BattleInstruction, account: Account) {
   });
 }
 
-export function suggest(save: SavedStory, battle: BattleInstruction, lineup: string[], quest?: Notice) {
+export function suggest(save: SavedStory, battle: BattleInstruction, lineup: string[], quest?: Notice, shift = 0) {
   const difficulty = quest?.difficulty ?? battle.encounter?.difficulty ?? "even";
   const level = battle.level ?? battles.find(b => b.id === battle.battle)?.level ?? 1;
   const size = battle.lineup?.max ?? 4;
   const places = Math.min(size, available(save.party,battle,save.resting).length);
   const levels = lineup.map(id => save.progress.find(p => p.character === id)?.level ?? level);
   const seed = JSON.stringify([save.quests.seed, ...(quest ? [quest.id, save.day] : [save.scene_id])]);
-  const won = draw(seed,"outcome") * 100 < chance(difficulty,level,levels,places);
+  const won = draw(seed,"outcome") * 100 < chance(difficulty,shiftedLevel(level, save.story_mode ? shift : 0),levels,places);
   const outcome = won ? "victory" : "defeat";
   const down = won ? rules.downed[difficulty] : rules.defeat.downed;
   const hurt = won ? rules.wounded[difficulty] : rules.defeat.wounded;

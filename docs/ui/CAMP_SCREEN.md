@@ -61,8 +61,21 @@ to wrap. Keep the tabs reachable in portrait at 320 × 568 and 390 × 844.
 ## Settings and recovery
 
 The Party header gear opens Settings at `?settings`. Camp returns to the
-party. The [Story mode](STORY_MODE.md) switch saves immediately. Show the
-original Easy or Standard choice read-only below it.
+party. The [Story mode](STORY_MODE.md) switch opens **Turn on Story mode?**.
+Explain sending a party, choosing enemy levels and XP, and the permanent
+commitment. Offer Not now and Turn on. Replace the switch with a tick and
+“On for the rest of this story” after confirmation.
+
+Show Difficulty and the current Easy or Standard setting. Offer one change
+to the other difficulty. Explain the new death and defeat rules, that prior
+deaths stand, and that the change is final. Offer Keep and Change buttons
+naming their difficulties. Afterward show “You have already changed this.”
+The change affects future fights only. The player can still choose Killed
+when editing a sent party's account.
+
+Use the same bottom sheet as Rest for both confirmations. Trap focus,
+scroll only the list, keep actions visible and accept once per opening.
+Escape and browser Back cancel without saving.
 
 Show **Misses 1 battle** or **Misses 2 battles** beside the level and on
 the sheet, with Wounded in gold or Downed in orange. Show a single Use

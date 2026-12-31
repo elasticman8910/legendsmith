@@ -112,7 +112,7 @@ export default function TestTools({ state, update }: { state: State; update: (st
     const id = scene.current?.value;
     if (!checked || !id) return;
     if (!confirm(`Jump to ${id}? This replaces your current place and notes. Copy your save first if you want it back.`)) return;
-    const save = jumpToScene(checked.story, id, new Date().toISOString(), saved?.mode, saved?.story_mode);
+    const save = jumpToScene(checked.story, id, new Date().toISOString(), saved?.mode, saved?.story_mode, saved?.mode_changed);
     if (!save) setNotice({ kind: "error", text: `No playable route reaches ${id}.` });
     else if (await replaceSave(save)) setNotice({ kind: "jump", text: `Jumped to ${id}.` });
     else setNotice({ kind: "error", text: "Cannot save your place in this browser." });
@@ -126,7 +126,7 @@ export default function TestTools({ state, update }: { state: State; update: (st
 
   async function restart() {
     if (!checked || !confirm("Start over and erase your saved progress and all your notes?")) return;
-    if (!await replaceSave(startStory(checked.story, new Date().toISOString(), saved?.mode, saved?.story_mode))) {
+    if (!await replaceSave(startStory(checked.story, new Date().toISOString(), saved?.mode))) {
       setErrors(["Cannot save your place in this browser."]);
       return;
     }

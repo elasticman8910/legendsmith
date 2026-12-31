@@ -6,11 +6,11 @@ import { contradiction, otherFates, others, type Account, type Fate } from "../.
 import type { BattleInstruction } from "../../src/story/schema";
 import type { Notice } from "../../src/story/quests";
 import { memberName } from "../../src/story/lineupBattle";
-import { rewards } from "../../src/story/progress";
+import { rewards, type XP } from "../../src/story/progress";
 import { useStory } from "../StorySession";
 
 type Props = {
-  title: string; battle: BattleInstruction; quest?: Notice; lineup: string[];
+  xpChoice?: XP; title: string; battle: BattleInstruction; quest?: Notice; lineup: string[];
   account: Account; line: string; accept: (account: Account) => void;
 };
 
@@ -25,7 +25,7 @@ function Choices<T extends string>({ values, value, change }: {
   </div>;
 }
 
-export default function ReturnReport({ title, battle, quest, lineup, account, line, accept }: Props) {
+export default function ReturnReport({ xpChoice, title, battle, quest, lineup, account, line, accept }: Props) {
   const { story, progress } = useStory();
   const [draft, edit] = useState<Account>();
   const names = new Map(story.characters.map(c => [c.id, c.name]));
@@ -76,7 +76,7 @@ export default function ReturnReport({ title, battle, quest, lineup, account, li
 
   const { outcome, fates } = account;
   const fight = quest ? { level: battle.level, encounter: quest } : battle;
-  const xp = rewards(progress, fight, { lineup, outcome, dead: [] }).map(r => r.xp);
+  const xp = rewards(progress, fight, { lineup, outcome, dead: lineup.filter(id => fates[id] === "killed"), xp: xpChoice }).map(r => r.xp);
   const min = Math.min(...xp), max = Math.max(...xp);
   const healthy = members.filter(m => fates[m.character] === "unhurt");
   const unhurt = healthy.length === members.length ? "Everyone" :
@@ -87,7 +87,7 @@ export default function ReturnReport({ title, battle, quest, lineup, account, li
     <p className="return-line"><i>{line}</i></p>
     <section>
       <h2>{outcome === "victory" ? "Victory" : "Defeat"}</h2>
-      <strong>+{min}{min === max ? " XP each" : " to +" + max + " XP"}</strong>
+      <strong>{xp.length && max ? <>+{min}{min === max ? " XP each" : " to +" + max + " XP"}</> : "No XP"}</strong>
       {members.filter(m => !healthy.includes(m)).map(m => <p key={m.character}>
         {memberName(story,m)} {fates[m.character] === "downed" ? "went down" : m.protagonist ? "were wounded" : "was wounded"}</p>)}
       {!!healthy.length && <p>{unhurt} {plural ? "are" : "is"} unhurt</p>}

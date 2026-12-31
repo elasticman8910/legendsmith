@@ -73,7 +73,7 @@ unchanged. Use the same dashed teal controls and TEST tags as the reader.
   Continue story uses ordinary exits, history and party changes and keeps the bag.
   Show [results](RESULTS_SCREEN.md) for a party. Skip and Jump award ordinary XP.
   Jump opens the destination directly. Before any fight, recheck the starting
-  level after a paste. Load save migrates earlier versions to 1.11.
+  level after a paste. Load save migrates earlier versions to 1.12.
 - Copy my turn includes the mode, `expected_level` and each party member’s `level`. Battle arrivals and copied results distinguish down and dead.
   Jump tries standing, down and eligible deaths for party members, guests and tied opponents. Copy battle result and the remembered result in Copy my turn include personal names, roles, classes and character IDs, plus the encounter title and difficulty. Paste checks encounters and talk along with the story and fills open exits as usual. The full pasted story stays local, including hidden cast information.
   Only Easy also tries a loss.
@@ -113,7 +113,11 @@ and up to five latest quests in reverse order, with title, outcome, day,
 down and dead. Jump, Start over and a restarted paste start at day 1.
 Pasting a new chapter into a waiting scene replaces the board.
 
-Jump and Start over preserve Story mode but clear rests, days and history.
+Jump preserves Story mode and the used difficulty change. Start over clears
+both. Both clear rests, days and history. The Mode control does not spend
+the difficulty change. Copy battle result includes a nonzero `enemy_shift`.
+Copy my turn includes that field and non-default `xp` when present in
+the arrival battle or recent quest records.
 Test battle lineups use the same defaults for resting members. Copy my turn
 includes the setting, resting rows, number of days rested and, when present,
 the told flag, wounded IDs and player words on the arrival battle and last

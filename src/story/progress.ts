@@ -40,17 +40,32 @@ type RecordEntry = SavedStory["battles"][number];
 type Fight = Pick<BattleInstruction, "level" | "battle"> & {
   encounter?: Pick<NonNullable<BattleInstruction["encounter"]>, "difficulty">;
 };
-export const baseAward = (difficulty: keyof typeof rules.reward) => rules.reward[difficulty];
+export type XP = "normal" | "none" | "double";
+export type BattleOptions = { enemy_shift?: number; xp?: XP };
+
+export function recordOptions(save: SavedStory, options: BattleOptions) {
+  if (!save.story_mode) return {};
+  return {
+    ...(options.enemy_shift && { enemy_shift: options.enemy_shift }),
+    ...(options.xp && options.xp !== "normal" && { xp: options.xp }),
+  };
+}
+
+function payout(amount: number, xp: XP = "normal") {
+  return xp === "none" ? 0 : xp === "double" ? amount * 2 : amount;
+}
+
+export const baseAward = (difficulty: keyof typeof rules.reward, xp?: XP) => payout(rules.reward[difficulty], xp);
 
 function fightLevel(fight: Fight) {
   return fight.level ?? index.find(b => b.id === fight.battle)?.level ?? 1;
 }
 
-export function award<T extends Balance>(row: T, fight: Fight, outcome: RecordEntry["outcome"]) {
+export function award<T extends Balance>(row: T, fight: Fight, outcome: RecordEntry["outcome"], choice?: XP) {
   const diff = fightLevel(fight) - row.level;
   const percent = Math.max(rules.minimum, 100 + diff * (diff > 0 ? rules.above : rules.below));
   const base = baseAward(fight.encounter?.difficulty ?? "even");
-  const xp = Math.round(base * percent * (outcome === "defeat" ? rules.loss : 100) / 10000);
+  const xp = payout(Math.round(base * percent * (outcome === "defeat" ? rules.loss : 100) / 10000), choice);
   return { xp, after: carry(row, xp) };
 }
 
@@ -139,12 +154,12 @@ export function atEntry(story: Story, before: SavedStory, next: SavedStory, prev
   return { ...next, progress: [...rows.values()] };
 }
 
-export function rewards(save: SavedStory, fight: Fight, record: Pick<RecordEntry, "lineup" | "dead" | "outcome">) {
+export function rewards(save: SavedStory, fight: Fight, record: Pick<RecordEntry, "lineup" | "dead" | "outcome"> & { xp?: XP }) {
   return record.lineup.flatMap(id => {
     const member = save.party.find(m => m.character === id);
     const before = save.progress.find(p => p.character === id);
     return member && before && !record.dead.includes(id)
-      ? [{ member, before, ...award(before, fight, record.outcome) }] : [];
+      ? [{ member, before, ...award(before, fight, record.outcome, record.xp) }] : [];
   });
 }
 

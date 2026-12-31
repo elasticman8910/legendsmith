@@ -23,11 +23,14 @@ import type { ScreenBattle } from "../../../../components/screenBattle";
 import type { BattleInstruction } from "../../../../src/story/schema";
 import { goals } from "../../../../components/battleGoals";
 
-type Quest = { screen: ScreenBattle; request: QuestRequest };
+import type { XP } from "../../../../src/story/progress";
+type Quest = { xp: XP; screen: ScreenBattle; request: QuestRequest };
 
 export default function Fight({ quest }: { quest?: Quest }) {
-  const { story, progress, picked, update, finish, finishQuest, battle: pending, started, setStarted } = useStory();
+  const { story, progress, plan, update, finish, finishQuest, battle: pending, started, setStarted } = useStory();
   const battle = quest?.screen ?? pending;
+  const picked = plan?.quest === quest?.request.id ? plan?.chosen : undefined;
+  const xp = quest?.xp ?? plan?.xp;
   const [selection, setSelection] = useState<{ ids:string[]; setups:SavedStory["setups"]; progress:SavedStory["progress"] } | null>(null);
   const [revealed, setRevealed] = useState<{ talk?: BattleTalk; cast?: Encounter["cast"] }>();
   const lineup = selection?.ids ?? null;
@@ -56,17 +59,17 @@ export default function Fight({ quest }: { quest?: Quest }) {
   async function reveal() {
     if (quest) return revealQuest(quest.request);
     if (story.id !== "playtest") {
-      const data = await revealStoryBattle(story.id, progress.scene_id);
+      const data = await revealStoryBattle(story.id, progress.scene_id, base.enemyShift);
       setRevealed({ talk: data.talk, cast: data.cast });
       return data;
     }
     // Pasted stories exist only in this browser. Never post a cast to a reveal endpoint.
     setRevealed({ talk: resolveTalk(story, instruction) });
-    if (!instruction.encounter) return revealBattle(instruction.battle!, size, base.fixedLevel);
+    if (!instruction.encounter) return revealBattle(instruction.battle!, size, base.fixedLevel, base.enemyShift);
     const level = instruction.level!;
     const source = buildEncounter(instruction.encounter, level, size,
       JSON.stringify([story.id, progress.scene_id]), story.characters);
-    const full = scaledBattle(source, level, size)!;
+    const full = scaledBattle(source, level, size, base.enemyShift)!;
     return { units: full.units.filter(u => u.faction === "enemy"),
       objectives: full.objectives, exit_triggers: full.exit_triggers };
   }
@@ -81,9 +84,9 @@ export default function Fight({ quest }: { quest?: Quest }) {
     if (quest) {
       if (leaving.current) return;
       leaving.current = true;
-      return finishQuest(quest.request.id, lineup!, summary);
+      return finishQuest(quest.request.id, lineup!, { ...summary, xp });
     }
-    const { save: next, paid } = continueBattle(complete, progress, summary, new Date().toISOString(), lineup ?? undefined);
+    const { save: next, paid } = continueBattle(complete, progress, { ...summary, xp }, new Date().toISOString(), lineup ?? undefined);
     if (TEST_TOOLS && next.battles.length > progress.battles.length) writePlaytestBattle(next, result(summary));
     leaving.current = true;
     finish(next, paid);
@@ -95,7 +98,7 @@ export default function Fight({ quest }: { quest?: Quest }) {
       size={size} reveal={reveal} storyId={story.id}
       talk={battle.ambushId ? revealed?.talk : resolveTalk(story, instruction)}
       onStart={() => { if (selection) update({ ...progress, setups: selection.setups, progress: selection.progress }); }}
-      storyHref={quest ? board : reader}
+      storyHref={quest ? (progress.story_mode ? board + "&quest=" + quest.request.id : board) : plan ? reader + "/send" : reader}
       resultActions={(summary, restart) => (
         <>
           {summary.outcome === "defeat" && <button className="primary" onClick={restart}>Try again</button>}

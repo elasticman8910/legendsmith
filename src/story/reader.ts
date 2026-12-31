@@ -1,6 +1,6 @@
 import { available, afterBattle, type Told } from "./telling";
 import { newDay } from "./quests";
-import { atEntry, rewards } from "./progress";
+import { atEntry, rewards, recordOptions, type BattleOptions } from "./progress";
 import { changeParty, defaultLineup, mandatory, survivors, unitId, validLineup } from "./party";
 import { enterScene, startingMemory, writeRecap } from "./notes";
 import type { BattleSummary } from "../translate/battleSummary";
@@ -21,7 +21,7 @@ export function enterStoryScene(story: Story, save: SavedStory, previousChapter?
 
 export function startStory(story: Story, now: string, mode: SavedStory["mode"] = "standard", story_mode = false): SavedStory {
   return enterStoryScene(story, {
-    ...startingMemory(story), ...newDay(story.id,now), schema_version: "1.11", story_mode, resting: [], rest_days: [], progress: [], mode, setups: [], party: story.party ?? [], bag: story.bag ?? [],
+    ...startingMemory(story), ...newDay(story.id,now), schema_version: "1.12", mode_changed: false, story_mode, resting: [], rest_days: [], progress: [], mode, setups: [], party: story.party ?? [], bag: story.bag ?? [],
     pins: [], attempted_pins: [], battles: [], story_id: story.id, scene_id: story.start,
     line_index: 0, choices: [], finished: false, updated_at: now,
   });
@@ -132,7 +132,7 @@ export function casualties(save: SavedStory, battle: BattleInstruction, lineup: 
 }
 
 export function continueBattle(
-  story: Story, save: SavedStory, summary: Pick<BattleSummary, "outcome" | "unit_fates"> & { turns: number | null; telling?: Told; items_used?: SavedStory["bag"]; items_left?: SavedStory["bag"] }, now: string,
+  story: Story, save: SavedStory, summary: Pick<BattleSummary, "outcome" | "unit_fates"> & BattleOptions & { turns: number | null; telling?: Told; items_used?: SavedStory["bag"]; items_left?: SavedStory["bag"] }, now: string,
   chosen?: string[],
 ) {
   const battle = pendingBattle(story, save);
@@ -159,7 +159,7 @@ export function continueBattle(
   }).filter(stack => stack.count > 0);
   const removed = save.party.filter(m => !party.includes(m)).map(m => m.character);
   const setups = save.setups.filter(row => !removed.includes(row.character));
-  const record = { scene_id: save.scene_id, outcome, turns: telling ? null : turns, down, dead, lineup, ...telling };
+  const record = { scene_id: save.scene_id, outcome, turns: telling ? null : turns, down, dead, lineup, ...telling, ...recordOptions(save, summary) };
   const paid = rewards(save, battle, record);
   const progress = save.progress.filter(p => !removed.includes(p.character))
     .map(row => paid.find(r => r.before === row)?.after ?? row);

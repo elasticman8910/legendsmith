@@ -90,6 +90,7 @@ export function battleResult(save: SavedStory, battle: BattleInstruction, title:
   return {
     scene: save.scene_id, battle: battle.battle, title, difficulty: battle.encounter?.difficulty, mode: save.mode,
     outcome, turns, lineup, down, dead, units, key_events,
+    ...(summary.schema_version === "1.4" && summary.enemy_shift && { enemy_shift: summary.enemy_shift }),
     items_used: summary.items_used,
     items_left: summary.items_left,
   };

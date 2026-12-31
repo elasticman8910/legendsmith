@@ -98,7 +98,7 @@ export function resumePaste(story: Story, previousEnds: string[], openEnds: stri
     && story.scenes.some(scene => scene.id === save.scene_id);
   const next = filled ? enterStoryScene(story, { ...save, line_index: 0, updated_at: now }, previousChapter) : save;
   const pastEnd = openEnds.includes(next.scene_id) && (next.finished || next.line_index !== 0);
-  if (pastEnd || !fitsStory(story, next)) return { save: startStory(story, now, save.mode, save.story_mode), restarted: true };
+  if (pastEnd || !fitsStory(story, next)) return { save: { ...startStory(story, now, save.mode, save.story_mode), mode_changed: save.mode_changed }, restarted: true };
   return { save: !filled && !next.battles.length ? atEntry(story, next, next) : next, restarted: false };
 }
 
@@ -139,13 +139,13 @@ function arrival(story: Story, save: SavedStory) {
   const record = save.battles.at(-1);
   const fight = story.scenes.find(scene => scene.id === record?.scene_id)?.next;
   if (record && fight?.type === "battle") {
-    const { outcome, turns, down, dead, lineup, told, wounded, words } = record;
+    const { outcome, turns, down, dead, lineup, told, wounded, words, enemy_shift, xp } = record;
     const target = destination(fight[outcome], record);
     if (target === save.scene_id) {
       const remembered = TEST_TOOLS && !told ? readPlaytestBattle() : null;
       const result = remembered?.story_id === save.story_id && remembered.count === save.battles.length
         ? remembered.result : undefined;
-      return { type: "battle", scene: record.scene_id, battle: fight.battle, title: fight.encounter?.title, difficulty: fight.encounter?.difficulty, outcome, turns, down, dead, lineup, result, told, wounded, words };
+      return { type: "battle", scene: record.scene_id, battle: fight.battle, title: fight.encounter?.title, difficulty: fight.encounter?.difficulty, outcome, turns, down, dead, lineup, result, told, wounded, words, enemy_shift, xp };
     }
   }
   const pick = save.choices.at(-1);
@@ -171,7 +171,7 @@ export function turnText(story: Story, save: SavedStory, openEnds: string[]) {
   const turn = {
     mode: save.mode,
     day: save.day, story_mode: save.story_mode, resting: save.resting, days_rested: save.rest_days.length,
-    quests: save.quest_log.slice(-5).reverse().map(({title,outcome,day,down,dead,told,wounded,words}) => ({ title,outcome,day,down,dead,told,wounded,words })),
+    quests: save.quest_log.slice(-5).reverse().map(({title,outcome,day,down,dead,told,wounded,words,enemy_shift,xp}) => ({ title,outcome,day,down,dead,told,wounded,words,enemy_shift,xp })),
     expected_level: expectedLevel(story, save),
     waiting_for: save.scene_id,
     arrived_by: arrival(story, save),

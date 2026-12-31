@@ -1,3 +1,4 @@
+import { enemyShift } from "./fixedBattle";
 import { identity, unitClass } from "./unitNames";
 import { bagSchema, type Bag } from "./itemRegistry";
 import { objectName, wasDefeated } from "./battleWords";
@@ -24,6 +25,7 @@ const previous = z.strictObject({
 });
 const current = previous.extend({
   schema_version: z.literal("1.4"),
+  enemy_shift: enemyShift.refine(n => n !== 0).optional(),
   units: z.array(z.strictObject({
     id: z.string(), name: z.string(), role: z.string().optional(), class: z.string(),
     kind: wildKind.optional(), leader: z.boolean().optional(), downAtVictory: z.boolean().optional(),
@@ -183,6 +185,7 @@ export function summarizeBattle(state: BattleState): SummaryResult {
   const left = state.stash ? counts(state.units.flatMap(u => u.slots ?? [])) : state.bag;
   const result = schema.safeParse({
     schema_version: "1.4",
+    ...(state.enemyShift && { enemy_shift: state.enemyShift }),
     units: state.units.map(u => ({
       // Enemy settlement records death even when the count was still running at victory.
       ...(u.wild && { ...u.wild, downAtVictory: state.outcome === "victory" && !!u.defeated && (u.downCount ?? 0) > 0 }),

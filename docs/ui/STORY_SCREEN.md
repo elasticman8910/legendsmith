@@ -4,7 +4,7 @@ The approved look is docs/ui/reference/story-screen-mockup.html, chosen by the D
 
 ## Before you begin
 
-Show an Easy or Standard tag beside a saved story title. Continue opens the saved line. Start, Start again, confirmed Start over and a direct visit without a save show “Before you begin”. Show Stories, the story title, “When a unit goes down” and the two radio cards. Select Standard initially. Show “You choose once. This cannot be changed during the story.” Only the gold “Begin the story” button replaces progress. Returning to Stories leaves the previous save intact. Playtest skips this screen.
+Show an Easy or Standard tag beside a saved story title. Continue opens the saved line. Start, Start again, confirmed Start over and a direct visit without a save show “Before you begin”. Show Stories, the story title, “When a unit goes down” and the two radio cards. Select Standard initially. Show “You can change this once during the story.” Only the gold “Begin the story” button replaces progress. Returning to Stories leaves the previous save intact. Playtest skips this screen.
 
 ## Order of the screen, top to bottom
 1. Keep Stories on the left and [Camp](CAMP_SCREEN.md) beside Notes on the right. Give each link at least 44 × 44px. Center the title and chapter between them, one line each with an ellipsis. Below 360px show only the Stories arrow with its accessible name. Keep Test tools visible for playtest. Show Camp whenever the party is present during reading, including the waiting card and Battle ahead. Hide it before beginning and at the end.
@@ -52,6 +52,6 @@ answers the player's action. Handwritten stories offer fixed choices only.
 For the playtest back link and waiting card, see [Story test tools](STORY_TEST_TOOLS.md).
 
 With [Story mode](STORY_MODE.md) on, Battle ahead offers Send them below
-Camp first and Begin battle. The party page has a Story back link.
+Camp first and Begin battle. Begin battle always uses Same and Normal. The party page has a Story back link.
 Accepting a defeat follows its story exit on either difficulty. Starting
 the fight instead keeps all regular battle and Game over rules.

@@ -32,7 +32,8 @@ export function facing(state: BattleState) {
   const counts = new Map<string, number>();
   for (const unit of state.units) {
     if (unit.faction !== "enemy" || unit.companion) continue;
-    const name = identity(unit).displayRole ?? unit.name.replace(/ \d+$/, "");
+    const role = identity(unit).displayRole ?? unit.name.replace(/ \d+$/, "");
+    const name = state.enemyShift ? role + " Lv " + unit.level : role;
     counts.set(name, (counts.get(name) ?? 0) + 1);
   }
   return [...counts].map(([name, count]) => name + " x" + count).join(", ");

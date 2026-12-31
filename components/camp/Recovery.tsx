@@ -1,7 +1,8 @@
 "use client";
 
 import { useContext, useEffect, useRef } from "react";
-import { remedy, restDay, treat, type Rest } from "../../src/story/telling";
+import { useSearchParams } from "next/navigation";
+import { changeDifficulty, remedy, restDay, treat, type Rest } from "../../src/story/telling";
 import { memberName } from "../../src/story/lineupBattle";
 import { useStory } from "../StorySession";
 import { Icon } from "../BattleIcon";
@@ -23,20 +24,41 @@ export function Treatment({ id }: { id: string }) {
 
 export function Settings({ back }: { back: () => void }) {
   const { progress, update } = useStory();
+  const sheet = useSearchParams().get("confirm");
+  const easy = progress.mode === "easy";
+  const current = easy ? "Easy" : "Standard";
+  const target = easy ? "Standard" : "Easy";
+  const allowed = !progress.mode_changed && progress.mode !== "hardcore";
+  const open = (what: string) => history.pushState({ confirmation: true }, "", "?settings&confirm=" + what);
+  const close = () => history.state?.confirmation ? history.back() : history.replaceState(null, "", "?settings");
   return <main className="camp settings">
     <header><button className="camp-back" onClick={back}><Icon name="back" />Camp</button>
       <h1>Settings</h1><div className="turn">This story</div></header>
     <section><h2>How this story is played</h2>
-      <button role="switch" aria-checked={progress.story_mode} onClick={() =>
-        update({ ...progress, story_mode: !progress.story_mode, updated_at: new Date().toISOString() })}>
-        Story mode<span aria-hidden="true" />
-      </button>
-      <p>Send a party on a quest or into battle and hear how it went. You can change what happened. You can still fight any battle yourself.</p>
+      {progress.story_mode ? <b>Story mode</b> :
+        <button role="switch" aria-checked={false} onClick={() => open("story")}>Story mode<span aria-hidden="true" /></button>}
+      <p>Send a party and hear how it went. Change what happened, the enemies' levels and the XP. You can still fight any battle yourself.</p>
+      {progress.story_mode && <strong>✓ On for the rest of this story</strong>}
     </section>
-    <section><h2>When a unit goes down</h2>
-      <b>{progress.mode === "easy" ? "Easy" : "Standard"}</b>
-      <p>Chosen at the start of the story.</p>
+    <section><h2>Difficulty <small>{current}</small></h2>
+      <p>{easy ? "Nobody dies in a fight." : "A unit that is not helped in time dies."}{" "}
+        {allowed ? "You can change this once in this story." : "You have already changed this."}</p>
+      {allowed && <button className="difficulty-change" onClick={() => open("difficulty")}>Change to {target}</button>}
     </section>
+    {sheet === "story" && !progress.story_mode &&
+      <Confirm title="Turn on Story mode?" cancel="Not now" action="Turn on" back={close}
+        accept={() => update({ ...progress, story_mode: true, updated_at: new Date().toISOString() })}>
+        <p>Send a party, or fight any battle yourself</p>
+        <p>Choose the enemies' levels and the XP</p>
+        <p>It stays on for the rest of this story</p>
+      </Confirm>}
+    {sheet === "difficulty" && allowed &&
+      <Confirm title={"Change to " + target + "?"} cancel={"Keep " + current} action={"Change to " + target}
+        back={close} accept={() => update(changeDifficulty(progress, new Date().toISOString()))}>
+        <p>{easy ? "A unit that is not helped in time dies" : "Nobody dies in a fight from now on"}</p>
+        <p>{easy ? "If you lose a story battle, you must fight it again" : "Those who have died stay dead"}</p>
+        <p>This is your one change. It cannot be changed back</p>
+      </Confirm>}
   </main>;
 }
 
@@ -50,6 +72,28 @@ export function RestSheet({ back }: { back: () => void }) {
   const { progress, story, update } = useStory();
   const pool = useContext(QuestPool);
   const expiring = progress.quests.board.filter(o => o.days === 1);
+  return <Confirm title="Rest for a day?" cancel="Stay up" action={<><Moon />Rest</>} back={back}
+    accept={() => update(restDay(progress, pool, new Date().toISOString()))}>
+      {progress.resting.map(({character,left}) => {
+        const member = progress.party.find(m => m.character === character)!;
+        return <p key={character}>{memberName(story, member)} will {left === 1 ? "be ready" : "need 1 more day"}</p>;
+      })}
+      {!!expiring.length && <><h3 className="urgent">Gone by morning:</h3>
+        {expiring.map(o => <p key={o.quest}>{pool.find(q => q.id === o.quest)?.title}</p>)}</>}
+      {!expiring.length && !progress.resting.length && <p>Nothing here will change but the day.</p>}
+  </Confirm>;
+}
+
+function Confirm({ title, cancel, action, back, accept, children }: {
+  title: string; cancel: string; action: React.ReactNode; back: () => void; accept: () => void; children: React.ReactNode;
+}) {
+  const done = useRef(false);
+  function close(apply = false) {
+    if (done.current) return;
+    done.current = true;
+    if (apply) accept();
+    back();
+  }
   const sheet = useRef<HTMLDialogElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const confirm = useRef<HTMLButtonElement>(null);
@@ -59,7 +103,7 @@ export function RestSheet({ back }: { back: () => void }) {
     return () => dialog.close();
   }, []);
   return <dialog ref={sheet} className="rest-sheet" aria-labelledby="rest-title"
-    onCancel={event => { event.preventDefault(); back(); }}
+    onCancel={event => { event.preventDefault(); close(); }}
     onKeyDown={event => {
       if (event.key !== "Tab") return;
       // Keep Tab inside the sheet even when the browser would focus its toolbar.
@@ -70,22 +114,13 @@ export function RestSheet({ back }: { back: () => void }) {
         (event.shiftKey ? last : first).focus();
       }
     }}>
-    <h2 id="rest-title">Rest for a day?</h2>
+    <h2 id="rest-title">{title}</h2>
     <div className="rest-list" tabIndex={0} ref={list}>
-      {progress.resting.map(({character,left}) => {
-        const member = progress.party.find(m => m.character === character)!;
-        return <p key={character}>{memberName(story, member)} will {left === 1 ? "be ready" : "need 1 more day"}</p>;
-      })}
-      {!!expiring.length && <><h3 className="urgent">Gone by morning:</h3>
-        {expiring.map(o => <p key={o.quest}>{pool.find(q => q.id === o.quest)?.title}</p>)}</>}
-      {!expiring.length && !progress.resting.length && <p>Nothing here will change but the day.</p>}
+      {children}
     </div>
     <div className="quest-actions">
-      <button autoFocus onClick={back}>Stay up</button>
-      <button className="gold" ref={confirm} onClick={() => {
-        update(restDay(progress, pool, new Date().toISOString()));
-        back();
-      }}><Moon />Rest</button>
+      <button autoFocus onClick={() => close()}>{cancel}</button>
+      <button className="gold" ref={confirm} onClick={() => close(true)}>{action}</button>
     </div>
   </dialog>;
 }

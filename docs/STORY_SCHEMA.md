@@ -1,6 +1,6 @@
 # Story files and saved stories
 
-New stories use `schema_version` "1.9". Saves use "1.11". Readers accept stories from "1.0" through "1.9". A story file never selects a mode. Unknown fields are rejected.
+New stories use `schema_version` "1.9". Saves use "1.12". Readers accept stories from "1.0" through "1.9". A story file never selects a mode. Unknown fields are rejected.
 
 ## Story file
 
@@ -160,6 +160,17 @@ the story’s starting supplies. Editable item notes are independent of bag cont
 
 ## Saved story
 
+Save 1.12 adds `mode_changed`, a boolean. All older saves receive false.
+Keep the existing `story_mode` setting. A change of difficulty applies from
+the next fight. Keep earlier defeats and deaths valid in either difficulty.
+
+With `story_mode` true, battle records and quest log entries may carry
+`enemy_shift` (−2, −1, 1 or 2) and `xp` ("none" or "double"). Omit Same
+and Normal. Record the shift from a fought summary or the sent party's
+orders. Never replay either field to determine saved levels. Copy my turn
+includes both fields when present in the arrival battle and recent quests.
+Copy battle result includes the shift when present.
+
 Save 1.11 adds the following to 1.10. Story files remain at 1.9.
 
 - `story_mode` is a per-story boolean, initially false.
@@ -210,7 +221,7 @@ Migrate older saves through 1.8. Use the pending fight's level, otherwise
 the last recorded fight's level, otherwise the nearest reachable fight's
 level or 1. Start at zero XP. Move the old effective focus into the first
 segment and remove setup focus. Preserve an implicit promotion by writing
-its key. Keep explicit choices, including null. Versions 1.8 through 1.11 check past
+its key. Keep explicit choices, including null. Versions 1.8 through 1.12 check past
 ambush opponent IDs on the server without exposing the hidden cast.
 
 Never infer a saved balance from battle records. Keep the highest published
@@ -245,7 +256,7 @@ Version 1.2 adds four arrays to the 1.1 example below.
 
 Story entries start unlocked. New player notes and edits to notes or recaps lock them unless explicitly unlocked. Locked content is protected. A “so far” update leaves a locked recap unchanged. An ending marks an unfinished recap as finished and supplies its title. It preserves locked text and the lock, or replaces unlocked text with the ending recap. Later story writes leave finished recaps untouched. The editor derives attribution from the lock and unsaved changes without storing a separate author field. History additions are independent of the person lock. Starting over resets all four arrays to their initial values.
 
-The reader gives a 1.0 save an empty battle list. Versions 1.0 and 1.1 receive starting notes and empty history, recap and tracking lists without replaying earlier updates. The next write uses 1.11 through `src/story/storage.ts` alone. Starting at the first scene, it follows jumps and consumes the next choice or battle record according to the scene type. All records must match the route and lead to the saved position. Saves pointing to removed scenes start fresh.
+The reader gives a 1.0 save an empty battle list. Versions 1.0 and 1.1 receive starting notes and empty history, recap and tracking lists without replaying earlier updates. The next write uses 1.12 through `src/story/storage.ts` alone. Starting at the first scene, it follows jumps and consumes the next choice or battle record according to the scene type. All records must match the route and lead to the saved position. Saves pointing to removed scenes start fresh.
 
 ```json
 {

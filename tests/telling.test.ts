@@ -202,7 +202,7 @@ test("treatment spends the smallest matching item; days and fought quests advanc
 
 test("1.10 deaths migrate, unknown rests drop, malformed records cannot load", () => {
   const past = settleQuest(story,board,notices,rescue.id,[mage],{...fought,unit_fates:{[mage]:"dead"},items_used:[]},now).next;
-  const {resting,story_mode,rest_days,...old}=past;
+  const {resting,story_mode,rest_days,mode_changed,...old}=past;
   const save = check({...old,schema_version:"1.10"})!;
   expect(save).toEqual({...past,story_mode:false});
   const row = {character:mage,fate:"wounded",left:1};
