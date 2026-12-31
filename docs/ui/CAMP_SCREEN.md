@@ -20,6 +20,12 @@ in recorded order, leaving out anyone who died or left. Show everyone else
 under Also in camp in party order. Omit empty groups. Give each heading a count. Show the badge,
 story name, class, level and four [gear pictures](GEAR.md). Wrap the pictures below the name on narrow screens. Add a green Can promote mark when a path is open and the member is unpromoted.
 
+When the free stock can improve the party, put “Better gear is waiting”
+above the groups. Count members who would change. Show a green arrow labeled
+“Better gear is free” for each member who could upgrade individually.
+After accepting [Optimize party](GEAR.md#optimize), replace the card with
+the change count and Undo. Keep Rest for a day and the bottom tabs in place.
+
 Tap a member to open the [unit sheet](PREPARE_SCREEN.md). Camp returns to
 Party. Show the member’s level and XP towards the next level under the
 name. At 40 show the level alone. Use actual training for stats and promotion
@@ -34,18 +40,18 @@ slots together.
 
 ## Loadouts
 
-Show three places after Gear. Save starts with “Loadout 1”, “Loadout 2” or
+Open Loadouts from Gear in a bottom sheet with three places. Save starts with “Loadout 1”, “Loadout 2” or
 “Loadout 3”. Trim the name and require 1 to 20 characters. Names are unique
-within a unit, ignoring case. Show the weapon and items in words. Mark a
-matching place On. The menu offers Rename, Replace with what is held now and
+within a unit, ignoring case. Show weapon, armor, accessory kinds and items in words. Mark a
+matching place On. The menu offers Rename, Replace with what is worn now and
 Delete. Confirm deletion. Keep remaining entries together in saved order.
 
 Put on leaves an unusable weapon in the loadout and explains why the held
 weapon stayed. Return the member's two items before filling slots in order.
-Never take another member's supplies. List unfilled requests below the places,
+Use the best free grades as described in [Gear](GEAR.md). Never take another member's supplies. List unfilled requests below the places,
 including the holder or the lack of stock. Leave empty closes the notice.
 Fill the rest uses the strongest free healing item for healing and a free
-revival item for revival. Keep filled slots and the weapon. Report any slot
+revival item for revival. For missing gear follow Optimize using only free pieces and the missing slots. Keep filled slots and the weapon. Report any slot
 that still has no suitable item.
 
 ## Stash

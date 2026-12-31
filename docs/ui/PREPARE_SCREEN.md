@@ -14,7 +14,9 @@ Begin battle opens Prepare inside the story visit. The header shows the battle t
 
 ## Story loadouts
 
-[Gear](GEAR.md) follows Stats on story members and replaces Weapon. Show Move and reach in its picker. Directly after Gear show the same three [Loadouts](CAMP_SCREEN.md#loadouts) places as Camp. A member must be chosen to put on or save held gear. Use the current lineup's available stock. Keep changes local until Start battle, including changes to names. The sheet returns to Prepare here and Camp in Camp. Practice and enemy sheets omit Loadouts.
+[Gear](GEAR.md) follows Stats on story members and replaces Weapon. Show Move and reach in its picker. Open the same three [Loadouts](CAMP_SCREEN.md#loadouts) places as Camp from the Gear heading. Disable Loadouts with an explanation on an unchosen member. Keep individual Optimize and the four slot locks available.
+
+Show Better gear is waiting above Who comes for the chosen members in display order. Preview any borrowing from units staying behind, including losses. Use the same Undo and [Optimize rules](GEAR.md#optimize) as Camp. Use the current lineup's available stock. Keep changes local until Start battle, including changes to names. The sheet returns to Prepare here and Camp in Camp. Practice and enemy sheets omit Loadouts.
 
 ## Standalone battles
 

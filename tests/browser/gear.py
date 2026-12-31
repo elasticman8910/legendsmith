@@ -89,7 +89,7 @@ def run(page):
     members.first.tap()
 
     def sheet(prefix):
-        rows = page.locator(".equipment > .piece-row")
+        rows = page.locator(".equipment .slot-line > .piece-row")
         expect(rows).to_have_count(4)
         assert icon(rows.first) == sword
         check_gains(rows)

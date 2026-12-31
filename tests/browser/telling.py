@@ -230,7 +230,7 @@ def run(page, slug, easy):
         switch.tap()
         tap("Turn on")
         assert save()["party"]==legacy["party"] and save()["quest_log"]==legacy["quest_log"]
-        assert save()["schema_version"]=="1.13"
+        assert save()["schema_version"]=="1.14"
         print("Migrated 1.10")
     restore(before)
     send_story()
