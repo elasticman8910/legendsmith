@@ -1,5 +1,6 @@
 "use client";
 
+import { GearPanel } from "./camp/Gear";
 import { xpNeeded } from "../src/story/progress";
 import { RestLabel } from "./camp/Recovery";
 import Loadouts from "./camp/Loadouts";
@@ -50,7 +51,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
   const weapon = base && promotionWeapon(member.unit, promoted, choice.weapon);
   const gains = earned(promoted, level ?? 1, promoted && tree?.steps[promoted.key]);
   const equipment = loadout(role.equipment, promoted, weapon?.id);
-  const grown = statsAtLevel({ ...role, stats: { ...role.stats, move: classMove(member.unit, promoted) }, equipment }, level ?? 1, mods, member.sheet?.training ?? editor?.focus, weapon, gains.stats, promoted?.needs.stats.map(n => n.stat)).stats;
+  const { stats: grown, gearGains } = statsAtLevel({ ...role, stats: { ...role.stats, move: classMove(member.unit, promoted) }, equipment }, level ?? 1, mods, member.sheet?.training ?? editor?.focus, weapon, gains.stats, promoted?.needs.stats.map(n => n.stat), member.sheet?.equipment.gear);
   const mounted = promoted?.mount || (promoted?.hybrid === "beastmaster" && beast?.selected === "horse");
   const { move, range, ...stats } = grown;
   const skills = [...role.skills, ...(promoted?.skills ?? []).map(s => s.id), ...gains.skills.map(s => s.id)];
@@ -65,16 +66,17 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
     </header>
     {member.rest && <div className="turn"><RestLabel rest={member.rest} /></div>}
     <section>
-      <h2>Stats</h2>
+      <h2>Stats{gearGains && <small className="gear-gain">green is from gear</small>}</h2>
       <dl>{(Object.keys(stats) as (keyof typeof stats)[]).map(key => {
         const focused = editor?.focus.includes(key);
         return <div key={key} className={focused ? "focused" : undefined}>
           <dt>{key === "resistance" && !editor ? "Resist" : statNames[key]}</dt>
-          <dd>{stats[key]}{editor && <small>{growthLabel(key, editor.focus)}</small>}</dd>
+          <dd>{stats[key]}{gearGains?.[key] && <small className="gear-gain"> +{gearGains[key]!.toFixed(1)}</small>}{editor && <small>{growthLabel(key, editor.focus)}</small>}</dd>
         </div>;
       })}</dl>
       <p>Move <b>{move + Number(!!mounted)}</b> · Range <b>{mounted && weapon?.id === "daggers" ? 2 : weapon?.range ?? range}</b>{mounted && " · Mounted"}</p>
     </section>
+    {member.sheet && <GearPanel {...member.sheet.equipment} />}
     {loadouts && <Loadouts {...loadouts} />}
     {editor && role.focus && (rule && !editing
       ? <section className="focus-summary">
@@ -82,9 +84,9 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
         {!choice?.enemy && <button onClick={() => setEditing(true)}>Change focus</button>}
       </section>
       : <FocusPicker {...editor} preset={role.focus} />)}
-    {choice && level && <PromotionPanel id={member.unit} stats={grown} level={level} choice={choice} />}
+    {choice && level && <PromotionPanel id={member.unit} stats={gearGains ? statsAtLevel(role, level, undefined, member.sheet?.training).stats : grown} level={level} choice={choice} />}
     {promoted && level && <ClassTree enemy={choice?.enemy} rule={promoted} weapon={weapon} level={level} base={role.stats} editor={tree} />}
-    {base && weapon && <WeaponPanel weapon={weapon} equipment={equipment} options={base}
+    {!member.sheet && base && weapon && <WeaponPanel weapon={weapon} equipment={equipment} options={base}
       hybrid={promoted?.hybrid} equip={choice.equip} />}
     {beast && promoted?.hybrid === "beastmaster" && <BeastChoice level={level!} editor={beast} />}
     {supplies && <ItemSlots supplies={supplies} id={member.id} />}

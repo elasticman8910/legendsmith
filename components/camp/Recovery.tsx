@@ -84,14 +84,14 @@ export function RestSheet({ back }: { back: () => void }) {
   </Confirm>;
 }
 
-function Confirm({ title, cancel, action, back, accept, children }: {
-  title: string; cancel: string; action: React.ReactNode; back: () => void; accept: () => void; children: React.ReactNode;
+export function Confirm({ title, cancel, action, back, accept, children }: {
+  title: string; cancel: string; action?: React.ReactNode; back: () => void; accept?: () => void; children: React.ReactNode;
 }) {
   const done = useRef(false);
   function close(apply = false) {
     if (done.current) return;
     done.current = true;
-    if (apply) accept();
+    if (apply) accept?.();
     back();
   }
   const sheet = useRef<HTMLDialogElement>(null);
@@ -119,8 +119,8 @@ function Confirm({ title, cancel, action, back, accept, children }: {
       {children}
     </div>
     <div className="quest-actions">
-      <button autoFocus onClick={() => close()}>{cancel}</button>
-      <button className="gold" ref={confirm} onClick={() => close(true)}>{action}</button>
+      <button autoFocus ref={!action ? confirm : undefined} onClick={() => close()}>{cancel}</button>
+      {action && <button className="gold" ref={confirm} onClick={() => close(true)}>{action}</button>}
     </div>
   </dialog>;
 }
