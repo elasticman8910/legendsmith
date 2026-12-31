@@ -2,7 +2,7 @@ import { changeWeapon, equip, wearer } from "../src/story/gear";
 import type { GearEditor } from "./camp/Gear";
 import { available } from "../src/story/telling";
 import { train, canPromote } from "../src/story/progress";
-import { editSetup, saveSlots } from "../src/story/loadouts";
+import { dress, fillGear, editSetup, saveSlots } from "../src/story/loadouts";
 import type { LoadoutEditor } from "./camp/Loadouts";
 import { useState } from "react";
 import { assign, remaining, slotsFor, type Loadout } from "../src/engine/core/carriedItems";
@@ -81,7 +81,7 @@ export function storyRows(story: Story, save: SavedStory, level: number | undefi
     }
     const className = promotion?.name ?? role.name;
     const sheet: StorySheet = {
-      equipment: { company, names, user: wearer(company,id), gear: choices.gear,
+      equipment: { company, edit,  names, user: wearer(company,id), gear: choices.gear,
         put: (slot,key,from,plain) => edit(equip(company,id,slot,key,from,plain)) },
       level: choices.level, training, eligible: canPromote(choices), supplies,
       xp: save.progress.find(p => p.character === id)!.xp,
@@ -89,7 +89,8 @@ export function storyRows(story: Story, save: SavedStory, level: number | undefi
         kit: { id, role: className, weapon, weapons: classWeapons(ref, promotion), bag, slots, names },
         places: setups.find(row => row.character === id)?.loadouts ?? [],
         store: places => edit(editSetup(setups, id, {}, places)),
-        equip: (deal, key) => key ? change({ weapon: key }, deal) : edit(setups,deal),
+        equip: (deal, key, plan) => edit(dress(company,id,key,plan),deal),
+        fill: (deal, missing) => edit(fillGear(company,id,missing),deal),
       },
       editor: { focus, trained: !!save.battles.length, change: stats => edit(setups, undefined, train(save, id, stats)) },
       choice: {

@@ -198,7 +198,7 @@ export function lockKey(slot: Slot) {
   return slot === 0 ? "first" : slot === 1 ? "second" : slot;
 }
 
-export function toggleLock(save: Company, id: string, slot: Slot) {
+export function toggleLock(save: Company, id: string, slot: Slot): Company["setups"] {
   const key = lockKey(slot);
   return editSetup(save.setups,id,{}).map(row => {
     if (row.character !== id) return row;

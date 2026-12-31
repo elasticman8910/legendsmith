@@ -226,3 +226,12 @@
 .equipment .rest-sheet .quest-actions { grid-template-columns: 1fr; }
 .equipment .rest-sheet .quest-actions button { color: inherit; }
 .stash-tabs button[aria-pressed=true] { color: var(--gold-hi); border-color: var(--gold); }
+
+.slot-line { display: grid; grid-template-columns: minmax(0,1fr) 44px; border-top: 1px solid var(--line); }
+.prepare .slot-line .piece-row { border: none; grid-template-columns: 40px 1fr; padding-block: 6px; }
+.prepare .slot-line .piece-row small { display: inline; margin-right: 6px; }
+.slot-line b { display: block; }
+.prepare button.slot-lock { color: var(--muted); opacity: .75; background: none; border: none; min-height: 44px; }
+.prepare button.slot-lock[aria-pressed=true] { color: var(--gold-hi); opacity: 1; }
+.equipment h2 small { overflow-wrap: anywhere; }
+.loadouts .actions { position: static; }

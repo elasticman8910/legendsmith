@@ -3,7 +3,6 @@
 import { GearPanel } from "./camp/Gear";
 import { xpNeeded } from "../src/story/progress";
 import { RestLabel } from "./camp/Recovery";
-import Loadouts from "./camp/Loadouts";
 import { UnitDetails, EnemySkillCaption } from "./UnitDetails";
 import { BeastChoice, type BeastEditor } from "./BeastChoice";
 import { ClassTree, type TreeEditor } from "./ClassTree";
@@ -76,8 +75,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
       })}</dl>
       <p>Move <b>{move + Number(!!mounted)}</b> · Range <b>{mounted && weapon?.id === "daggers" ? 2 : weapon?.range ?? range}</b>{mounted && " · Mounted"}</p>
     </section>
-    {member.sheet && <GearPanel {...member.sheet.equipment} />}
-    {loadouts && <Loadouts {...loadouts} />}
+    {member.sheet && loadouts && <GearPanel {...member.sheet.equipment} loadouts={loadouts} />}
     {editor && role.focus && (rule && !editing
       ? <section className="focus-summary">
         <span>Focus: <b>{editor.focus.map(stat => statNames[stat]).join(" + ")}</b></span>

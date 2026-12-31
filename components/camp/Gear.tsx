@@ -3,7 +3,9 @@ import { gearGains, type Gear } from "../../src/translate/gear";
 import { classes } from "../../src/translate/storyField";
 import { classMove, loadout } from "../../src/translate/promotions";
 import { equippedMove, weaponsById } from "../../src/translate/weapons";
-import { equip, fits, inventory, pieceName, slots, wearer, wornAt, type Slot, type Wearer } from "../../src/story/gear";
+import Loadouts, { heldNow, type LoadoutEditor } from "./Loadouts";
+import { matches } from "../../src/story/loadouts";
+import { lockKey, toggleLock, equip, fits, inventory, pieceName, slots, wearer, wornAt, type Slot, type Wearer } from "../../src/story/gear";
 import { statNames } from "../FocusPicker";
 import { Confirm } from "./Recovery";
 import "./camp.css";
@@ -11,6 +13,7 @@ import "./camp.css";
 type Piece = NonNullable<ReturnType<typeof wornAt>>;
 export type GearEditor = {
   company: Parameters<typeof equip>[0]; user: Wearer; gear?: Gear; names: Record<string,string>;
+  edit: (setups: GearEditor["company"]["setups"]) => void;
   put: (slot: Slot, key?: string, from?: string, plain?: string) => void;
 };
 function label(slot: Slot) {
@@ -53,14 +56,18 @@ function weaponNote(user: Wearer, key: string) {
   return "Move " + (move + Number(!!mounted)) + " · Range " + (mounted && key === "daggers" ? 2 : w.range) + " · " + w.note;
 }
 
-export function GearPanel({ company, names, user, put }: GearEditor) {
+export function GearPanel({ company, names, user, put, edit, loadouts }: GearEditor & { loadouts: LoadoutEditor }) {
+  const [list, showList] = useState(false);
+  const held = heldNow(loadouts.kit,user);
+  const active = held.items && loadouts.places.find(p => matches(held,p.setup,p.gear));
   const [slot, select] = useState<Slot>();
   useEffect(() => {
-    const close = () => select(undefined);
+    const close = () => { select(undefined); showList(false); };
     window.addEventListener("popstate",close);
     return () => window.removeEventListener("popstate",close);
   },[]);
   function close() {
+    showList(false);
     select(undefined);
     if (history.state?.gearPicker) history.back();
   }
@@ -79,18 +86,41 @@ export function GearPanel({ company, names, user, put }: GearEditor) {
         }
       }}>
       <Picture slot={i} piece={piece} weapon={weapon}/>
-      <span><b>{name}</b>{piece && <small className="gear-gain">{benefits(piece,user)}</small>}
+      <span><b>{name}</b>{slot === undefined && <small>{label(i)}</small>}{piece && <small className="gear-gain">{benefits(piece,user)}</small>}
         {slot !== undefined && i === "weapon" && <small>{weaponNote(user,weapon)}</small>}
         {from && <small>{names[from]} {names[from] === "You" ? "are" : "is"} wearing it</small>}
         {!piece && slot !== undefined && typeof i === "string" && <small>Plain, always there</small>}
       </span>
-      <strong>{action}</strong>
+      {slot !== undefined && <strong>{action}</strong>}
     </button>;
   }
   const current = slot === undefined ? undefined : wornAt(user.worn,slot);
   const choices = slot === undefined ? [] : inventory(company).filter(p => fits(user,p,slot));
-  return <section className="equipment"><h2>Gear</h2>
-    {slots.map(i => option(i,label(i),wornAt(user.worn,i)))}
+  return <section className="equipment"><h2>Gear <small>{active?.name}</small></h2>
+    <div className="actions">
+      <button disabled={!held.items} onClick={() => {
+        history.pushState({ gearPicker: true },"",location.href);
+        showList(true);
+      }}>Loadouts</button>
+    </div>
+    {!held.items && <p>Choose this unit to use loadouts.</p>}
+    {slots.map(i => {
+      const locked = user.locked.includes(lockKey(i));
+      const name = typeof i === "string" ? i : lockKey(i) + " accessory";
+      return <div className="slot-line" key={i}>
+        {option(i,label(i),wornAt(user.worn,i))}
+        <button className="slot-lock" aria-label={(locked ? "Unlock " : "Lock ") + name}
+          aria-pressed={locked} onClick={() => edit(toggleLock(company,user.id,i))}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+            <rect x="5" y="10" width="14" height="11" rx="2"/>
+            <path d={locked ? "M8 10V7a4 4 0 0 1 8 0v3" : "M8 10V7a4 4 0 0 1 8 0"}/>
+          </svg>
+        </button>
+      </div>;
+    })}
+    {list && <Confirm title={"Loadouts · " + names[user.id]} cancel="Close" back={close}>
+      <Loadouts {...loadouts} user={user} company={company}/>
+    </Confirm>}
     {slot !== undefined && <Confirm title={label(slot) + " · " + names[user.id]} cancel="Close" back={close}>
       {option(slot,"Worn",current)}
       {choices.filter(p => p.free && p.key !== current?.key).map(p => option(slot,"Put on",p))}
