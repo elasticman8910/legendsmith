@@ -13,7 +13,7 @@ export function Reward({ id, found }: { id: string; found?: boolean }) {
   const slot = piece.weapon ? "weapon" : piece.armor ? "armor" : 0;
   return <div className="reward">
     <div className="piece-row"><Picture slot={slot} piece={piece}/><span><b>{piece.name}</b>
-      {best && !worn && <small>{benefits(piece,best.user)} on {name(best.user.id)}</small>}
+      {best && !worn && <small className="gear-gain">{benefits(piece,best.user)} on {name(best.user.id)}</small>}
       {!worn && <small>Fits {suitable.map(name).join(", ") || "nobody here"}{best && " · better than worn"}</small>}
     </span></div>
     {found && (worn ? <strong>Worn by {worn}</strong> : best ?

@@ -242,3 +242,35 @@ test("the pinned notice survives real chapter entry and time spent elsewhere",()
   expect(after.quests.board).toContainEqual(s.quests.board[0]);
   expect(after.quests.board.length).toBeLessThanOrEqual(5);
 });
+
+const bow = pieces.get("bow:fine")!;
+
+test("a found bow fits both, but Put on keeps the sword and upgrades Mira's bow", () => {
+  const s = { ...won, gear: [{ piece: bow.key, count: 1 }] };
+  const { suitable, best } = recommendation(s, bow);
+  expect(suitable).toEqual([hero, mira]);
+  expect(best?.user.id).toBe(mira);
+  const setups = equip(s, best!.user.id, best!.slot, bow.key);
+  expect(wearer({ ...s, setups }, mira).worn?.weapon).toBe(bow.key);
+  for (const id of ids) {
+    expect(wearer({ ...s, setups }, id).weapon).toBe(wearer(s, id).weapon);
+  }
+  // Choosing another type by hand still works.
+  const manual = equip(s, hero, "weapon", bow.key);
+  expect(wearer({ ...s, setups: manual }, hero).weapon).toBe("bow");
+});
+
+test("of two Scouts, only the one holding a bow gets the bow recommendation", () => {
+  const s = { ...won, party: [
+    { character: hero, unit: "unit_scout", weapon: "daggers" },
+    { character: mira, unit: "unit_scout", weapon: "bow" },
+  ] };
+  expect(recommendation(s, bow).best?.user.id).toBe(mira);
+  const setups = editSetup([], mira, { weapon: "daggers" });
+  expect(recommendation({ ...s, setups }, bow)).toEqual({ suitable: [hero, mira], best: undefined });
+});
+
+test.each(["fine", "superior", "master"])("a %s bow already worn leaves the Fine bow in the stash", grade => {
+  const s = { ...won, setups: [row(mira, { weapon: "bow:" + grade })] };
+  expect(recommendation(s, bow)).toEqual({ suitable: [hero, mira], best: undefined });
+});

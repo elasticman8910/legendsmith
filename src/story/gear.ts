@@ -186,6 +186,7 @@ export function recommendation(save: Company, p: Piece) {
     for (const slot of slots) {
       if (!fits(user,p,slot)) continue;
       if (!suitable.includes(character)) suitable.push(character);
+      if (p.weapon && user.weapon !== p.weapon) continue;
       const current = wornAt(user.worn,slot);
       if (current && current.rank >= p.rank) continue;
       const gain = amount(p) - (current ? amount(current) : 0);

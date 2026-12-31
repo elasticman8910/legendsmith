@@ -203,7 +203,7 @@
 .rest-mark { display: inline-block; color: var(--gold-hi); font-size: 12px; padding: 1px 5px;
   border: 1px solid; border-radius: 5px; margin-block: 2px; }
 .rest-mark.downed { color: #ffad70; }
-.prepare .gear-gain { color: #96e7ae; font: 600 12px var(--sans); }
+.prepare .gear-gain { font: 600 12px var(--sans); }
 .prepare h2 .gear-gain { float: right; }
 .slot-strip { display: flex; gap: 5px; margin-top: 6px; }
 .slot-art {
@@ -221,6 +221,8 @@
 }
 .piece-row strong, .prepare .piece-row strong { font: 600 12px var(--sans); color: var(--gold-hi); }
 .prepare .piece-row small { display: block; font: 12px/1.4 var(--sans); color: var(--muted); }
+.prepare .gear-gain, .piece-row small.gear-gain { color: #96e7ae; }
 .piece-row:has(.empty) b { color: var(--muted); }
 .equipment .rest-sheet .quest-actions { grid-template-columns: 1fr; }
+.equipment .rest-sheet .quest-actions button { color: inherit; }
 .stash-tabs button[aria-pressed=true] { color: var(--gold-hi); border-color: var(--gold); }

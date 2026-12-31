@@ -309,6 +309,11 @@ training stat. Attack or Magic calls for Power, Defense or Resistance for
 Guard, HP for Vigor and Speed for Swift. For duplicates try Vigor, Guard,
 Power then Swift. If every slot is covered, choose a fitting piece.
 
+On a notice and after a victory, Fits includes everyone who can use the
+piece. For a weapon, recommend the greatest upgrade among members already
+holding that type. If none gains, keep the find in the stash. Changing
+weapon type by hand remains available on the unit sheet.
+
 ## Story mode and recovery
 
 [Story mode](ui/STORY_MODE.md) starts off per story. Once enabled, it

@@ -16,10 +16,21 @@ export type GearEditor = {
 function label(slot: Slot) {
   return slot === "weapon" ? "Weapon" : slot === "armor" ? "Armor" : "Accessory";
 }
-export function Picture({ slot, piece }: { slot: Slot; piece?: Piece }) {
+
+const weaponPaths: Record<string, string> = {
+  sword: "M3 21l6-6m-4-4 8 8m-6-6L17 3l4-1-1 5L11 17",
+  bow: "M5 2Q23 12 5 22L9 12ZM2 12H22M18 8l4 4-4 4",
+  axe: "M4 21L17 3M9 5Q15 5 19 10L22 14Q17 18 12 16L13 11L8 9Z",
+  lance: "M2 22L14 10M11 8L22 2L16 13ZM7 13L11 17",
+  daggers: "M3 3L9 6L17 16L15 18L5 9ZM14 19L19 14M16 17L21 22M14 8L16 5L22 2L19 9L16 12M9 15L4 21M3 15L9 21",
+  staff: "M8 22L12 10Q6 5 13 2Q20 1 19 7Q18 11 14 10L10 22ZM13 6L15 5L16 7L14 8Z",
+  fists: "M6 14L3 10V5L7 4L8 2H12L13 3H17L18 5H21V12L18 16V22H6ZM7 4V8M12 3V8M17 4V9M3 9H12L14 12L9 15M6 16L18 19M6 20L18 16",
+};
+
+export function Picture({ slot, piece, weapon }: { slot: Slot; piece?: Piece; weapon?: string }) {
   return <span className={"slot-art" + (piece ? "" : " empty")} aria-hidden="true">
     <svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.6" fill="none">
-      {slot === "weapon" ? <path d="m3 21 6-6m-4-4 8 8m-6-6L17 3l4-1-1 5L11 17"/> :
+      {slot === "weapon" ? <path strokeLinecap="round" strokeLinejoin="round" d={weaponPaths[piece?.weapon ?? weapon!]}/> :
         slot === "armor" ? <path d="M3 4l5-2q4 7 8 0l5 2-3 7v9l-6 2-6-2v-9zM6 16h12"/> :
           <><circle cx="12" cy="14" r="7"/><path d="M8 5l4-3 4 3-4 5z"/></>}
     </svg><i>{"◆".repeat(piece?.rank ?? 0)}</i>
@@ -27,7 +38,7 @@ export function Picture({ slot, piece }: { slot: Slot; piece?: Piece }) {
 }
 export function Pictures({ user }: {user: Wearer}) {
   return <span className="slot-strip">{slots.map(slot =>
-    <Picture key={slot} slot={slot} piece={wornAt(user.worn,slot)} />)}</span>;
+    <Picture key={slot} slot={slot} weapon={user.weapon} piece={wornAt(user.worn,slot)} />)}</span>;
 }
 export function benefits(p: Piece, user: Wearer) {
   return Object.entries(gearGains(p.gear,user.level,p.weapon ?? user.weapon))
@@ -67,8 +78,8 @@ export function GearPanel({ company, names, user, put }: GearEditor) {
           close();
         }
       }}>
-      <Picture slot={i} piece={piece}/>
-      <span><b>{name}</b>{piece && <small>{benefits(piece,user)}</small>}
+      <Picture slot={i} piece={piece} weapon={weapon}/>
+      <span><b>{name}</b>{piece && <small className="gear-gain">{benefits(piece,user)}</small>}
         {slot !== undefined && i === "weapon" && <small>{weaponNote(user,weapon)}</small>}
         {from && <small>{names[from]} {names[from] === "You" ? "are" : "is"} wearing it</small>}
         {!piece && slot !== undefined && typeof i === "string" && <small>Plain, always there</small>}
