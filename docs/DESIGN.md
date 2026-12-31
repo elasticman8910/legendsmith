@@ -134,6 +134,14 @@ history intact. Tree grants and companions follow the member's level. The fight
 keeps its own level. Choose promotions in Camp or Prepare. Reaching the
 requirements alone leaves the member in the starting class.
 
+Worn gear is fixed when a party member enters a battle. The battle side
+accepts it now. The game does not yet supply it through the stash or saves.
+A promotion must qualify without it. Ordinary hits, skills, recovery and
+turn order use the equipped stats. Element armor remains effective even
+after a temporary shield has answered an attack. Guests wear no gear.
+Enemy gear is disabled in [the gear rules](../data/gear.json). When enabled,
+use the original visible rank for the grade and the shifted level for growth.
+
 On practice Prepare, tap a member’s name to choose one or two stats. Recalculate all levels with the same focus. Reset restores the default. Fighter focuses Attack, Guard Defense, Scout Speed, Mage Magic, Acolyte Resistance and Monk HP. Variants focus the stat in their name. Enemies always use their class default.
 
 Round once to the nearest integer, halves up, before applying battle modifiers. Move and Range do not grow. Everyone starts at full HP. Story battles and standalone battles without a party remain at level 1.
@@ -226,7 +234,7 @@ Tasks 1–3 are built. Task 4 has fixed growth and a level selector in The Provi
 Planned for Phase 6. A module is an optional rule set that a battle can switch on, listed in data/mechanics_registry.json, so that different stories can fight differently. Nothing here is built yet. Candidates:
 
 - Terrain: tiles that block shots, slow movement or give cover; height.
-- Elemental resistance and gear. Example the Director wants supported: a mage channels a fire spell onto an ally wearing fire armor, the ally walks into the enemy group, and the spell goes off around them.
+- Future use of elemental armor with area spells. Example the Director wants supported: a mage channels a fire spell onto an ally wearing fire armor, the ally walks into the enemy group, and the spell goes off around them.
 - More enemy behaviors and effects for unit dispositions.
 - A second battle engine with menu-based turn combat, using the same battle config and battle summary. The battle part of the game must stay replaceable.
 
@@ -285,6 +293,7 @@ and difficulty. See [results](ui/RESULTS_SCREEN.md) for the loss rules.
 stays on. Difficulty can change once in Camp, independently of Story mode.
 A story battle stays exactly the same when the player comes back to it.
 The only exception is an enemy level shift chosen by the player in Story mode.
+Apply the shift to each enemy's already clamped rank, then clamp again.
 Adjust the opposing level for the suggestion too, clamped to 1–40, without
 changing the draws. XP uses the original fight level. Apply None or Double
 after the normal rounded award, including any reduction for defeat. Keep
