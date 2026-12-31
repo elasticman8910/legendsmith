@@ -75,8 +75,8 @@ test("the final weapon determines Power, both accessories appear in details",()=
   expect(unit.gearGains?.magic).toBeCloseTo(4.8);
   expect(unit.gearGains?.attack).toBeUndefined();
   const panel = renderToStaticMarkup(<UnitDetails unit={unit} inspecting />);
-  for(const text of ["Master weapon · Magic +3.2","Master Fire armor · Defense +1.6 · Resistance +1.6",
-    "Master Power · Magic +1.6","Superior Swift · Speed +0.6"]) expect(panel).toContain(text);
+  for(const text of ["Master staff · Magic +3.2","Master Mage&#x27;s robe (Fire) · Defense +1.6 · Resistance +1.6",
+    "Master power ring · Magic +1.6","Superior swift band · Speed +0.6"]) expect(panel).toContain(text);
   const sword = field(member("unit_class_mage",20,full,{promotion:"unit_class_mage:runeknight",weapon:"sword"}));
   expect(sword.weapon?.id).toBe("sword");
   expect(sword.gearGains?.attack).toBeGreaterThan(0);

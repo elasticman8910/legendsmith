@@ -47,7 +47,7 @@ test("switching difficulty changes future fights only, including quests",()=>{
 });
 
 test.each([false,true])("1.11 preserves Story mode %s with one unused change", story_mode=>{
-  const {mode_changed,...old} = card;
+  const {mode_changed,gear,...old} = card;
   expect(check({...old,story_mode,schema_version:"1.11"})).toEqual({...card,story_mode});
 });
 

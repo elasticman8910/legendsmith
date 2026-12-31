@@ -264,6 +264,16 @@ A story cast can mix class enemies with wild Wolves, Boars, Bears, Hawks and Spi
 
 At level 13 each fighting kind gains a third skill and at 22 a fourth. Wolves reward staying together, boars break through a line, hawks strike and silence from afar, spiders weaken their prey and raise a brood, and bears draw attacks and survive a lethal blow. The two new skills use the same progression in either faction. Summoned Spiderlings stay at their summoner's level with only Lurk and Web.
 
+## Party equipment
+
+Each owned [piece](ui/GEAR.md) belongs to the party. Its wearer reserves
+one copy. Death or departure frees that copy. Armor follows the starting
+class. Accessories fit Fighter and Guard, Scout and Monk, or Mage and Acolyte.
+Two accessories must differ in kind. Weapon fit follows the current class.
+Selecting plain gear releases the piece. A promotion or loadout changing the
+weapon type takes the best available copy of the new type. Loadouts remember
+only the weapon type and items.
+
 ## Camp days and optional quests
 
 The party starts on day 1. The first recorded story battle unlocks the
@@ -280,14 +290,31 @@ even if a smaller team goes. Draw a lifetime of three to five days.
 Fill missing Easy then Medium places first when possible. Exclude duplicates
 and a second Boss. Prefer at most two of a kind among eligible candidates,
 counting Great Hunts as Hunts. Draw unseen quests first, otherwise choose the
-one shown longest ago. Replacing the chapter text clears all notices before
+one shown longest ago. Replacing the chapter text clears all unpinned notices before
 refilling, including at a newly supplied playtest scene.
 
 Returning from a completed or failed quest or resting ends a day. Take down a
-completed notice, age the others by one day, remove expired notices and
+completed notice, age the other unpinned notices by one day, remove expired notices and
 refill. A failed quest can be attempted again while it remains posted.
 Survivors earn story battle XP for their own level against the quest's level
 and difficulty. See [results](ui/RESULTS_SCREEN.md) for the loss rules.
+
+Keep one pinned notice in its board place through chapter changes, failed
+attempts and rest. Unpinning resumes the remaining days. Success clears the pin.
+
+Hard, Horde, Mini-boss and Boss notices pay one piece only on success.
+Fix it at posting using an independent draw from the board seed. Offer
+Fine below level 12 and Superior thereafter or for any Boss. Prefer a
+lower-grade slot with no adequate free copy. Avoid repeats on the board
+while another wanted piece exists. Use the held weapon type and the first
+training stat. Attack or Magic calls for Power, Defense or Resistance for
+Guard, HP for Vigor and Speed for Swift. For duplicates try Vigor, Guard,
+Power then Swift. If every slot is covered, choose a fitting piece.
+
+On a notice and after a victory, Fits includes everyone who can use the
+piece. For a weapon, recommend the greatest upgrade among members already
+holding that type. If none gains, keep the find in the stash. Changing
+weapon type by hand remains available on the unit sheet.
 
 ## Story mode and recovery
 

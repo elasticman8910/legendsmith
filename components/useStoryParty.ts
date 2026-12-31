@@ -1,3 +1,5 @@
+import { changeWeapon, equip, wearer } from "../src/story/gear";
+import type { GearEditor } from "./camp/Gear";
 import { available } from "../src/story/telling";
 import { train, canPromote } from "../src/story/progress";
 import { editSetup, saveSlots } from "../src/story/loadouts";
@@ -17,6 +19,7 @@ import type { TreeEditor } from "./ClassTree";
 import type { BeastEditor } from "./BeastChoice";
 
 export type StorySheet = {
+  equipment: GearEditor;
   loadouts: LoadoutEditor;
   training: ReturnType<typeof memberChoices>["training"];
   eligible: boolean;
@@ -71,18 +74,22 @@ export function storyRows(story: Story, save: SavedStory, level: number | undefi
     const locked = !!battle && mandatory(member, battle);
     const unavailable = !!battle && !!rest && !available(party,battle,save.resting).includes(member);
     const suffix = member.protagonist && locked ? " · always comes" : locked ? " · must come" : "";
-    function change(patch: Setup) {
-      edit(editSetup(setups, id, patch));
+    const company = { ...save, setups };
+    function change(patch: Setup, deal?: Loadout) {
+      const next = editSetup(setups,id,patch);
+      edit(changeWeapon({ ...company, setups: next },id,weapon), deal);
     }
     const className = promotion?.name ?? role.name;
     const sheet: StorySheet = {
+      equipment: { company, names, user: wearer(company,id), gear: choices.gear,
+        put: (slot,key,from,plain) => edit(equip(company,id,slot,key,from,plain)) },
       level: choices.level, training, eligible: canPromote(choices), supplies,
       xp: save.progress.find(p => p.character === id)!.xp,
       loadouts: {
         kit: { id, role: className, weapon, weapons: classWeapons(ref, promotion), bag, slots, names },
         places: setups.find(row => row.character === id)?.loadouts ?? [],
         store: places => edit(editSetup(setups, id, {}, places)),
-        equip: (deal, key) => edit(key ? editSetup(setups, id, { weapon: key }) : setups, deal),
+        equip: (deal, key) => key ? change({ weapon: key }, deal) : edit(setups,deal),
       },
       editor: { focus, trained: !!save.battles.length, change: stats => edit(setups, undefined, train(save, id, stats)) },
       choice: {

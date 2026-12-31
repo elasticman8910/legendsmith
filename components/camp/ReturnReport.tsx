@@ -1,5 +1,6 @@
 "use client";
 
+import { pieces } from "../../src/story/gear";
 import { useState } from "react";
 import { itemsById } from "../../src/translate/itemRegistry";
 import { contradiction, otherFates, others, type Account, type Fate } from "../../src/story/telling";
@@ -76,6 +77,7 @@ export default function ReturnReport({ xpChoice, title, battle, quest, lineup, a
 
   const { outcome, fates } = account;
   const fight = quest ? { level: battle.level, encounter: quest } : battle;
+  const piece = pieces.get(progress.quests.board.find(o => o.quest === quest?.id)?.piece ?? "");
   const xp = rewards(progress, fight, { lineup, outcome, dead: lineup.filter(id => fates[id] === "killed"), xp: xpChoice }).map(r => r.xp);
   const min = Math.min(...xp), max = Math.max(...xp);
   const healthy = members.filter(m => fates[m.character] === "unhurt");
@@ -91,6 +93,7 @@ export default function ReturnReport({ xpChoice, title, battle, quest, lineup, a
       {members.filter(m => !healthy.includes(m)).map(m => <p key={m.character}>
         {memberName(story,m)} {fates[m.character] === "downed" ? "went down" : m.protagonist ? "were wounded" : "was wounded"}</p>)}
       {!!healthy.length && <p>{unhurt} {plural ? "are" : "is"} unhurt</p>}
+      {piece && outcome === "victory" && <p>Found · {piece.name}</p>}
       {quest?.item && outcome === "victory" && <p>Found · {itemsById.get(quest.item)?.name}</p>}
     </section>
     <div className="quest-actions">

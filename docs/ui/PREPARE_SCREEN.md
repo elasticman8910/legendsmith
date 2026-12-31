@@ -14,7 +14,7 @@ Begin battle opens Prepare inside the story visit. The header shows the battle t
 
 ## Story loadouts
 
-Directly after Stats show the same three [Loadouts](CAMP_SCREEN.md#loadouts) places as Camp. A member must be chosen to put on or save held gear. Use the current lineup's available stock. Keep changes local until Start battle, including changes to names. The sheet returns to Prepare here and Camp in Camp. Practice and enemy sheets omit Loadouts.
+[Gear](GEAR.md) follows Stats on story members and replaces Weapon. Show Move and reach in its picker. Directly after Gear show the same three [Loadouts](CAMP_SCREEN.md#loadouts) places as Camp. A member must be chosen to put on or save held gear. Use the current lineup's available stock. Keep changes local until Start battle, including changes to names. The sheet returns to Prepare here and Camp in Camp. Practice and enemy sheets omit Loadouts.
 
 ## Standalone battles
 
@@ -98,7 +98,7 @@ For Summoner (SU), choose level 10 and focus on Magic and HP. Mage needs Magic 3
 
 For Sage (SG), select level 10 and focus on Magic and Resistance. Mage needs Magic 33 and Resistance 11. Acolyte needs Resistance 16 and Magic 28. Variants use the same needs. Tap Promote to Sage. Show Staff as plain text, keep Flame Cross or Mend from the starting class and mark Dispel as new. Show Purify at 16 and Cleansing Fire at 19 in the Tree. Select level 20 or higher to see both descriptions. The existing promotion, Undo, eligibility and lineup storage rules apply.
 
-Show Weapon before Skills. The current class controls its list and base Move. Show Daggers · Move +1 and Move −1 for Bow, Staff and Shield. Fixed gear uses plain text. On party and enemy sheets, a promotion previews any forced switch by naming both weapons. Keep compatible choices except on taking Slayer, which selects Axe. List skills needing another available weapon in grey with the reason. Hide skills the class cannot equip for. Save both sides’ weapons even before promotion. Invalid or missing saved weapons fall back to the class default.
+On practice sheets show Weapon before Skills. The current class controls its list and base Move. Show Daggers · Move +1 and Move −1 for Bow, Staff and Shield. Fixed gear uses plain text. On party and enemy sheets, a promotion previews any forced switch by naming both weapons. Keep compatible choices except on taking Slayer, which selects Axe. List skills needing another available weapon in grey with the reason. Hide skills the class cannot equip for. Save both sides’ weapons even before promotion. Invalid or missing saved weapons fall back to the class default.
 
 New Slayers start with Axe. Save the choice per roster ID with the lineup at Start battle. Undo or losing eligibility clears the choice and restores Sword.
 

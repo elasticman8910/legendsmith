@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "armor": {
+    "unit_fighter": "Fighter's mail", "unit_guard": "Guard's plate",
+    "unit_scout": "Scout's leathers", "unit_monk": "Monk's garb",
+    "unit_class_mage": "Mage's robe", "unit_acolyte": "Acolyte's vestments"
+  },
+  "fists": "hand wraps",
+  "fits": {
+    "front": ["unit_fighter", "unit_guard"],
+    "light": ["unit_scout", "unit_monk"],
+    "caster": ["unit_class_mage", "unit_acolyte"]
+  },
+  "names": {"power":"power ring", "guard":"guard amulet", "vigor":"vigor charm", "swift":"swift band"},
+  "fallback": ["vigor","guard","power","swift"],
+  "quests": ["hard","horde","mini-boss","boss"],
+  "superiorFrom": 12
+}

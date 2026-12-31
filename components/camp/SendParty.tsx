@@ -1,5 +1,6 @@
 "use client";
 
+import { Warnings } from "./Recovery";
 import { questBattle } from "../../app/story/questActions";
 import { shiftIndexedBattle, shiftStoryBattle } from "../../app/story/shiftBattle";
 import { scaledBattle, shiftedLevel } from "../../src/translate/fixedBattle";
@@ -167,6 +168,7 @@ export default function SendParty({ instruction, title, quest, children, heading
       })}
       {!chosen.length && <p>Everyone is resting.</p>}
     </section>
+    {quest && <Warnings except={quest.id}/>}
     {error && <p role="alert">No word has come back yet.</p>}
     <div className="quest-actions">
       <button disabled={!chosen.length || waiting} onClick={fight}>{error === "fight" ? "Try again" : "Fight it yourself"}</button>

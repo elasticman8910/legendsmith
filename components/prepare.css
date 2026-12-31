@@ -203,3 +203,26 @@
 .rest-mark { display: inline-block; color: var(--gold-hi); font-size: 12px; padding: 1px 5px;
   border: 1px solid; border-radius: 5px; margin-block: 2px; }
 .rest-mark.downed { color: #ffad70; }
+.prepare .gear-gain { font: 600 12px var(--sans); }
+.prepare h2 .gear-gain { float: right; }
+.slot-strip { display: flex; gap: 5px; margin-top: 6px; }
+.slot-art {
+  display: grid; width: 40px; height: 42px; place-items: center; background: #10141f;
+  color: var(--gold); border: 1px solid #977545; border-radius: 7px;
+}
+.slot-art i { font: 12px/12px var(--sans); letter-spacing: -1px; }
+.slot-art.empty { opacity: .58; border: 1px dashed var(--muted); }
+.slot-art.empty i { display: none; }
+.piece-row, .prepare button.piece-row {
+  display: grid; grid-template-columns: 40px 1fr auto; align-items: center; text-align: left;
+  gap: 8px; padding: 9px 0; background: none; width: 100%; color: var(--text);
+  border: none; border-top: 1px solid var(--line); border-radius: 0; font: 14px/1.35 var(--sans);
+  white-space: normal; overflow-wrap: anywhere; box-shadow: none;
+}
+.piece-row strong, .prepare .piece-row strong { font: 600 12px var(--sans); color: var(--gold-hi); }
+.prepare .piece-row small { display: block; font: 12px/1.4 var(--sans); color: var(--muted); }
+.prepare .gear-gain, .piece-row small.gear-gain { color: #96e7ae; }
+.piece-row:has(.empty) b { color: var(--muted); }
+.equipment .rest-sheet .quest-actions { grid-template-columns: 1fr; }
+.equipment .rest-sheet .quest-actions button { color: inherit; }
+.stash-tabs button[aria-pressed=true] { color: var(--gold-hi); border-color: var(--gold); }

@@ -9,11 +9,13 @@ import { itemsById } from "../../src/translate/itemRegistry";
 import { Badge, Icon } from "../BattleIcon";
 import { UnitSheet } from "../Prepare";
 import { useStory } from "../StorySession";
-import { itemName } from "./Loadouts";
+import { GearStash, Pictures } from "./Gear";
+import { useState } from "react";
 import { campParty } from "./party";
 
 export default function Camp() {
   const { story, progress, started, update, pick } = useStory();
+  const [items, setItems] = useState(false);
   const params = useSearchParams();
   const router = useRouter();
   const reader = "/story/" + story.id;
@@ -52,7 +54,11 @@ export default function Camp() {
       <div className="turn">{!quests && rows.length + " in the party · "}Day {progress.day}</div>
     </header>
     {quests ? board : stash ? <>
-      <section>
+      <div className="quest-actions stash-tabs">
+        <button aria-pressed={!items} onClick={() => setItems(false)}>Gear</button>
+        <button aria-pressed={items} onClick={() => setItems(true)}>Items</button>
+      </div>
+      {!items ? <GearStash {...rows[0].sheet.equipment} /> : <><section>
         <h2>Stash</h2>
         {!progress.bag.length && <p>The stash is empty.</p>}
         {progress.bag.map(({ id, count }) => {
@@ -67,7 +73,7 @@ export default function Camp() {
         })}
       </section>
       {!!progress.bag.length && <p>Names show who carries each item.</p>}
-    </> : groups.map(group => <section key={group.title}>
+    </>}</> : groups.map(group => <section key={group.title}>
       <h2>{group.title}<small>{group.ids.length}</small></h2>
       {group.ids.map(id => {
         const row = rows.find(member => member.id === id)!;
@@ -76,11 +82,7 @@ export default function Camp() {
             promotedLetters: row.sheet.choice.promotion?.letters }} />
           <span>{row.sheet.eligible && <strong className="promotable">Can promote</strong>}
             <b>{row.name}</b><small>{row.className} · Lv {row.sheet.level}{row.rest && <> · <RestLabel rest={row.rest} /></>}</small>
-            <span className="camp-gear">
-              <span><Icon name="attack" />{row.held.name}</span>
-              {slots[id].map((item, index) => <span key={index} className={item ? "" : "empty"}>
-                <Icon name="items" />{itemName(item)}</span>)}
-            </span>
+            <Pictures user={row.sheet.equipment.user} />
           </span>
           <span aria-hidden="true">›</span>
         </button>

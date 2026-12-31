@@ -1,7 +1,8 @@
+import { battleGear } from "./gear";
 import { identity } from "../translate/unitNames";
 export { classes } from "../translate/storyField";
 import type { BattleState } from "../engine/core/battleState";
-import { fieldMembers, type FieldMember } from "../translate/storyField";
+import { memberChoices, fieldMembers, type FieldMember } from "../translate/storyField";
 import { unitId, validLineup, type Member, type Party } from "./party";
 import type { BattleInstruction, Story, SavedStory } from "./schema";
 
@@ -11,7 +12,11 @@ export function memberName(story: Story, m: Member) {
 
 export function fieldMember(m: Member, setups: SavedStory["setups"] = [], progress: SavedStory["progress"] = []): FieldMember {
   const row = progress.find(p => p.character === m.character);
-  return { progress: row && { level: row.level, growth: row.growth }, id: unitId(m), unit: m.unit, weapon: m.weapon, setup: setups.find(s => s.character === m.character)?.setup };
+  const field = { progress: row && { level: row.level, growth: row.growth }, id: unitId(m), unit: m.unit, weapon: m.weapon, setup: setups.find(s => s.character === m.character)?.setup };
+  const worn = setups.find(s => s.character === m.character)?.worn;
+  if (!worn) return field;
+  const gear = battleGear(worn, memberChoices(field,1).weapon);
+  return gear ? { ...field, gear } : field;
 }
 
 export function nameAllies(state: BattleState, story: Story, party: Party) {

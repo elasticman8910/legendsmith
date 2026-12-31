@@ -1,3 +1,4 @@
+import { weaponsById } from "../translate/weapons";
 import { z } from "zod";
 import index from "../../data/battles/index.json";
 import data from "../../data/progression.json";
@@ -171,15 +172,15 @@ export function canPromote({ ref, level, promotion, training }: ReturnType<typeo
 
 // The sheet rounds for display. Compare the underlying sixtieths for the percentage.
 export function levelStats(member: Member, setups: SavedStory["setups"], row: Row) {
-  const { ref, promotion, steps } = memberChoices(fieldMember(member, setups, [row]), row.level);
+  const { ref, promotion, steps, gear, weapon } = memberChoices(fieldMember(member, setups, [row]), row.level);
   const role = classes.get(ref)!;
   const gains = earned(promotion, row.level, promotion && steps[promotion.key]).stats;
   const paths = promotion?.needs.stats.map(n => n.stat) ?? [];
-  const { stats } = statsAtLevel(role, row.level, undefined, row.growth, undefined, gains, paths);
+  const { stats, gearGains } = statsAtLevel(role, row.level, undefined, row.growth, weaponsById.get(weapon), gains, paths, gear);
   function exact(stat: Stat) {
     const total = row.growth.reduce((sum, segment, i) => sum +
       ((row.growth[i + 1]?.from ?? row.level) - segment.from) * growthStep(stat, segment.focus), 0);
-    return exactStat(role.stats[stat], total, gains.filter(s => s === stat).length * stepUnits(role.stats, stat, paths));
+    return exactStat(role.stats[stat], total, gains.filter(s => s === stat).length * stepUnits(role.stats, stat, paths)) + (gearGains?.[stat] ?? 0);
   }
   return { stats, exact };
 }

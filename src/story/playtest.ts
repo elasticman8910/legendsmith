@@ -1,3 +1,4 @@
+import { pieces, slots, wornAt } from "./gear";
 import { atEntry, expectedLevel } from "./progress";
 import { readPlaytestBattle } from "./storage";
 import { TEST_TOOLS } from "./testTools";
@@ -171,12 +172,13 @@ export function turnText(story: Story, save: SavedStory, openEnds: string[]) {
   const turn = {
     mode: save.mode,
     day: save.day, story_mode: save.story_mode, resting: save.resting, days_rested: save.rest_days.length,
-    quests: save.quest_log.slice(-5).reverse().map(({title,outcome,day,down,dead,told,wounded,words,enemy_shift,xp}) => ({ title,outcome,day,down,dead,told,wounded,words,enemy_shift,xp })),
+    quests: save.quest_log.slice(-5).reverse().map(({title,outcome,day,down,dead,told,wounded,words,enemy_shift,xp,piece}) => ({ piece: pieces.get(piece ?? "")?.name, title,outcome,day,down,dead,told,wounded,words,enemy_shift,xp })),
     expected_level: expectedLevel(story, save),
     waiting_for: save.scene_id,
     arrived_by: arrival(story, save),
     chapter: currentScene(story, save).chapter,
     party: save.party.map(({ character, unit, protagonist }) => ({
+      ...turnGear(save,character),
       level: save.progress.find(p => p.character === character)!.level,
       character, name: protagonist ? "You" : names.get(character), unit, protagonist: !!protagonist,
     })),
@@ -200,4 +202,10 @@ export function loadMessage(added: number, replaced: number, ends: number) {
   const scenes = added === 1 ? "scene" : "scenes";
   const destinations = ends === 1 ? "open end" : "open ends";
   return `Loaded. ${added} ${scenes} added, ${replaced} replaced. ${ends} ${destinations}.`;
+}
+
+function turnGear(save: SavedStory, id: string) {
+  const worn = save.setups.find(row => row.character === id)?.worn;
+  const gear = slots.map(slot => wornAt(worn,slot)?.name).filter(Boolean);
+  return gear.length ? { gear } : {};
 }

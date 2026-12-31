@@ -1,3 +1,4 @@
+import { pieces, repairGear } from "./gear";
 import { fillBoard, newDay, type Notice } from "./quests";
 import { migrateProgress } from "./progress";
 import type { RememberedBattle } from "./playtestBattle";
@@ -29,7 +30,7 @@ export async function loadStory(story: Story, pool?: Notice[]): Promise<SavedSto
     value = JSON.parse(localStorage.getItem(key(story.id)) ?? "null");
   } catch { return null; }
   const saved = saveSchema.safeParse(value).data;
-  if (saved?.schema_version === "1.8" || saved?.schema_version === "1.9" || saved?.schema_version === "1.10" || saved?.schema_version === "1.11" || saved?.schema_version === "1.12") {
+  if (saved?.schema_version === "1.8" || saved?.schema_version === "1.9" || saved?.schema_version === "1.10" || saved?.schema_version === "1.11" || saved?.schema_version === "1.12" || saved?.schema_version === "1.13") {
     // A redacted scene cannot verify a past opponent locally. Only check ids
     // already in the record. Never request the cast to open a save.
     const verified = new Map<string, string[]>();
@@ -60,16 +61,20 @@ export function checkStorySave(story: Story, value: unknown, verified?: Map<stri
     const chapter = story.scenes.find(s => s.id === data.scene_id)?.chapter ?? "";
     const first = newDay(data.story_id,data.updated_at);
     first.quests.chapter = chapter;
-    const version = { schema_version: "1.12" as const, mode_changed: false };
+    const version = { gear: [], schema_version: "1.13" as const, mode_changed: false };
     const fresh = { ...version, story_mode: false, resting: [], rest_days: [] };
     const added = { ...first, ...fresh };
     function restore(save: SavedStory) {
       if (!fitsStory(story, save, verified)) return null;
+      save = repairGear({ ...save, resting: save.resting.filter(r => save.party.some(m => m.character === r.character)) });
+      const board = save.quests;
+      if (!board.board.some(o => o.quest === board.pinned)) delete board.pinned;
+      for (const row of [...board.board,...save.quest_log]) if (!pieces.has(row.piece ?? "")) delete row.piece;
       return pool ? { ...save, quests: fillBoard(save,chapter,pool) } : save;
     }
+    if (data.schema_version === "1.13") return restore(data);
     if (data.schema_version === "1.11" || data.schema_version === "1.12") return restore({ ...data,
-      schema_version: "1.12", mode_changed: data.schema_version === "1.12" && data.mode_changed,
-      resting: data.resting.filter(r => data.party.some(m => m.character === r.character)) });
+      gear: [], schema_version: "1.13", mode_changed: data.schema_version === "1.12" && data.mode_changed });
     if (data.schema_version === "1.10") return restore({ ...data, ...fresh });
     if (data.schema_version === "1.9") return restore({ ...data, ...added });
     const upgrade = (old: SavedStory) => restore(migrateProgress(story, old));

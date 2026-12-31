@@ -1,6 +1,8 @@
 "use client";
 
 import { useContext, useEffect, useRef } from "react";
+import { expiring, pinQuest } from "../../src/story/quests";
+import { baseAward } from "../../src/story/progress";
 import { useSearchParams } from "next/navigation";
 import { changeDifficulty, remedy, restDay, treat, type Rest } from "../../src/story/telling";
 import { memberName } from "../../src/story/lineupBattle";
@@ -71,27 +73,26 @@ export function Moon() {
 export function RestSheet({ back }: { back: () => void }) {
   const { progress, story, update } = useStory();
   const pool = useContext(QuestPool);
-  const expiring = progress.quests.board.filter(o => o.days === 1);
+  const last = expiring(progress.quests);
   return <Confirm title="Rest for a day?" cancel="Stay up" action={<><Moon />Rest</>} back={back}
     accept={() => update(restDay(progress, pool, new Date().toISOString()))}>
       {progress.resting.map(({character,left}) => {
         const member = progress.party.find(m => m.character === character)!;
         return <p key={character}>{memberName(story, member)} will {left === 1 ? "be ready" : "need 1 more day"}</p>;
       })}
-      {!!expiring.length && <><h3 className="urgent">Gone by morning:</h3>
-        {expiring.map(o => <p key={o.quest}>{pool.find(q => q.id === o.quest)?.title}</p>)}</>}
-      {!expiring.length && !progress.resting.length && <p>Nothing here will change but the day.</p>}
+      <Warnings />
+      {!last.length && !progress.resting.length && <p>Nothing here will change but the day.</p>}
   </Confirm>;
 }
 
-function Confirm({ title, cancel, action, back, accept, children }: {
-  title: string; cancel: string; action: React.ReactNode; back: () => void; accept: () => void; children: React.ReactNode;
+export function Confirm({ title, cancel, action, back, accept, children }: {
+  title: string; cancel: string; action?: React.ReactNode; back: () => void; accept?: () => void; children: React.ReactNode;
 }) {
   const done = useRef(false);
   function close(apply = false) {
     if (done.current) return;
     done.current = true;
-    if (apply) accept();
+    if (apply) accept?.();
     back();
   }
   const sheet = useRef<HTMLDialogElement>(null);
@@ -119,8 +120,29 @@ function Confirm({ title, cancel, action, back, accept, children }: {
       {children}
     </div>
     <div className="quest-actions">
-      <button autoFocus onClick={() => close()}>{cancel}</button>
-      <button className="gold" ref={confirm} onClick={() => close(true)}>{action}</button>
+      <button autoFocus ref={!action ? confirm : undefined} onClick={() => close()}>{cancel}</button>
+      {action && <button className="gold" ref={confirm} onClick={() => close(true)}>{action}</button>}
     </div>
   </dialog>;
+}
+
+export function Warnings({ except }: { except?: string }) {
+  const { progress, update } = useStory();
+  const pool = useContext(QuestPool);
+  const rows = expiring(progress.quests,except);
+  if (!rows.length) return null;
+  const old = pool.find(q => q.id === progress.quests.pinned);
+  const content = <>
+    <h3 className="urgent">{except ? "Gone when they return" : "Gone by morning"}</h3>
+    {old && <p>Pinning this lets go of {old.title}</p>}
+    {rows.map(o => {
+      const q = pool.find(q => q.id === o.quest)!;
+      const difficulty = q.difficulty === "even" ? "Medium" : q.difficulty[0].toUpperCase() + q.difficulty.slice(1);
+      return <div className="last-day" key={q.id}><span>{q.title}
+        <small>{difficulty} · {baseAward(q.difficulty)} XP</small></span>
+        <button onClick={() => update({ ...progress, quests: pinQuest(progress.quests,q.id) })}>Pin</button>
+      </div>;
+    })}
+  </>;
+  return except ? <section>{content}</section> : content;
 }

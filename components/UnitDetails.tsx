@@ -1,3 +1,4 @@
+import { pieceName } from "../src/story/gear";
 import { gearPieces } from "../src/translate/gear";
 import { unitClass } from "../src/translate/unitNames";
 import { RoleTag } from "./RoleTag";
@@ -42,8 +43,7 @@ function title(word: string) {
 function WornGear({ unit }: { unit: BattleUnit }) {
   if (!unit.gear) return null;
   return gearPieces(unit.gear, unit.level!, unit.weapon?.id).map(({ grade, kind, element, gains }) => {
-    const piece = kind === "weapon" || kind === "armor" ? kind : title(kind);
-    return <div key={kind}>{title(grade)} {element && title(element) + " "}{piece}
+    return <div key={kind}>{pieceName(kind,unit.rosterRef,unit.weapon?.id ?? "fists",grade,element)}
       {Object.entries(gains).map(([stat, amount]) => " · " + title(stat) + " +" + amount.toFixed(1))}
     </div>;
   });

@@ -1094,7 +1094,6 @@
     "max": 4,
     "from": 5,
     "text": "They asked him politely to leave, and then they asked him the other way. He has bolted the door and gone back to changing bandages. He says you may help, if you wipe your feet.",
-    "item": "healing_draught",
     "guest": "Osk",
     "fight": {
       "title": "Brother Osk Will Not Run",

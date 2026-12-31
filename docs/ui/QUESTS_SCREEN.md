@@ -4,11 +4,11 @@
 
 Choose Quests in Camp. Center the heading above the current day. Until the
 first story fight is recorded, show “No word has reached you yet.” Afterward
-display up to five notices, oldest first. One tap anywhere on a card opens it.
+display up to five notices, pinned first with a gold edge and Pinned in place of days, then oldest first. One tap anywhere on a card opens it.
 Keep the address at `camp?tab=quests`, adding `&quest=<id>` for the open notice.
 On reload, fall back to the board if the notice is gone.
 
-Each card shows kind, difficulty, title, hook, base XP, level, any item and days
+Each card shows kind, difficulty, title, hook, base XP, level, any item or piece and days
 left. Use orange for “1 day left”. Use a paw for beast Hunts and Great Hunts,
 a sword for other Hunts, a skull for Bounty, a shield for Watch, a person for
 Rescue and an eye for Ambush. Label easy green Easy and even light gold Medium.
@@ -21,7 +21,17 @@ Display the kind above “Level N · N days left”, then the title, difficulty 
 full text. The objective says “Defeat every enemy”, “Bring down their leader”,
 “Bring down the beast” for a Great Hunt, or “Hold out for N turns”. Add the
 guest's name and “must stay standing” if present. Show the fixed party limit
-and the base XP each fighter can earn, followed by any item.
+and the base XP each fighter can earn, followed by any item or [piece](GEAR.md). For gear show its picture, name
+and who it fits. When someone gains, show the greatest improvement with
+the member's name and “better than worn”.
+
+Use Pin at top right. Gold Pinned unpins the notice. Replacing a pin asks
+“Pin this quest?” and names the notice released. Offer Not now and Pin it.
+Above the actions list other unpinned notices due tonight under “Gone when
+they return”. Show title, difficulty, XP and immediate Pin as on Rest. If
+a pin exists, say “Pinning this lets go of” and its title. Refresh the rows
+immediately. A pinned notice pauses at its current days until released or
+completed, including across chapters.
 
 Leave it returns to the board. Choose party opens [Prepare](PREPARE_SCREEN.md).
 The guest joins outside the limit. The hero may stay home. An unavailable
