@@ -236,8 +236,8 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
     ctx.stroke(shape);
   }
   if (unit.stealth?.hidden) ctx.globalAlpha = .38;
-  const beast = unit.wild?.kind ?? (unit.companion?.kind !== "horse" && unit.companion?.kind);
-  ctx.fillStyle = unit.wild ? gradient : beast ? (finished ? "#416766" : "#09857e") : unit.companion ? "#ffbb4f" : gradient;
+  const beast = unit.creature && !unit.creature.element ? "spider" : unit.wild?.kind ?? (unit.companion?.kind !== "horse" && unit.companion?.kind);
+  ctx.fillStyle = unit.wild || (unit.creature && !ally) ? gradient : beast ? (finished ? "#416766" : "#09857e") : unit.companion ? "#ffbb4f" : gradient;
   ctx.fill(shape);
   ctx.strokeStyle = ally ? (finished ? "#bcbec2" : "#d7ebff") : "#2a0a06";
   ctx.lineWidth = 5;
@@ -288,7 +288,7 @@ function tokenBody(ctx: Context, unit: BattleUnit, finished: boolean, inspected:
     ctx.fillStyle = "#fff";
     ctx.strokeText("SU", 32, 75);
     ctx.fillText("SU", 32, 75);
-  } else if (unit.creature) drawElement(ctx, unit.creature.element);
+  } else if (unit.creature?.element) drawElement(ctx, unit.creature.element);
   else if (letters) {
     // Keep longer labels above the shield point, with room for the check.
     const baseline = hasHide(unit) || unit.channel || unit.dazzled ? 56 : variant ? (finished || unit.facing === "up" ? 47 : 37) : (finished ? 59 : ally ? 46 : 54);

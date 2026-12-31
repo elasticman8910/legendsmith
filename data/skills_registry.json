@@ -720,15 +720,58 @@
       "effect": {"type": "time_slip"}, "cooldown": 2,
       "presentation": {"pose": "cast", "effects": [{"type": "pulse", "color": "arcane", "on": "target"}]}
     },
-    {"range": 0, "effect": {"type": "pack_tactics", "bonus": 0.2}, "id": "pack_tactics", "name": "Pack Tactics", "description": "Hits deal 20% more beside an ally with Pack Tactics."},
-    {"id": "howl", "name": "Howl", "description": "Allied beasts and Beastmasters within 2 gain a quarter of your Speed until your next turn.", "range": 0, "effect": {"type": "howl", "radius": 2, "fraction": 0.25}, "cooldown": 3, "presentation": {"pose": "cast", "effects": [{"type": "pulse", "color": "arcane", "on": "group"}]}},
-    {"range": 0, "effect": {"type": "thick_skull"}, "id": "thick_skull", "name": "Thick Skull", "description": "Cannot be pinned or pushed."},
-    {"range": 0, "effect": {"type": "rampage", "fraction": 0.5}, "id": "rampage", "name": "Rampage", "description": "Gore also hits the enemy behind the target for half damage."},
-    {"range": 0, "effect": {"type": "harry"}, "id": "harry", "name": "Harry", "description": "Dive silences through the target\u2019s next turn."},
-    {"range": 0, "effect": {"type": "stoop", "reach": 5, "minimum": 4, "bonus": 0.25}, "id": "stoop", "name": "Stoop", "description": "Dive reaches 5 and deals 25% more from 4 or 5 squares."},
-    {"range": 0, "effect": {"type": "venom", "fraction": 0.2}, "id": "venom", "name": "Venom", "description": "Hits leave the target Weakened through its next turn, dealing 20% less damage."},
-    {"id": "brood", "name": "Brood", "description": "Summon up to two adjacent Spiderlings once per battle.", "range": 1, "effect": {"type": "brood", "count": 2, "fraction": 0.4, "leash": 3}, "presentation": {"pose": "cast", "effects": [{"type": "burst", "color": "arcane"}]}, "cooldown": 0},
-    {"id": "roar", "name": "Roar", "description": "Enemies within 2 squares can attack only you until your next turn", "range": 0, "effect": {"type": "challenge"}, "cooldown": 3, "presentation": {"pose": "cast", "effects": [{"type": "pulse", "color": "arcane", "on": "group"}]}, "area": {"shape": "radius", "size": 2}},
-    {"id": "unstoppable", "name": "Unstoppable", "description": "Survive the first lethal blow with 1 HP, once per battle.", "range": 0, "effect": {"type": "hold_fast"}}
+    {
+      "id": "pack_tactics", "name": "Pack Tactics", "range": 0,
+      "description": "Hits deal 20% more beside an ally with Pack Tactics.",
+      "effect": {"type": "pack_tactics", "bonus": 0.2}
+    },
+    {
+      "id": "howl", "name": "Howl", "range": 0, "cooldown": 3,
+      "description": "Allied beasts and Beastmasters within 2 gain a quarter of your Speed until your next turn.",
+      "effect": {"type": "howl", "radius": 2, "fraction": 0.25},
+      "presentation": {"pose": "cast", "effects": [{"type": "pulse", "color": "arcane", "on": "group"}]}
+    },
+    {
+      "id": "thick_skull", "name": "Thick Skull", "range": 0,
+      "description": "Cannot be pinned or pushed.",
+      "effect": {"type": "thick_skull"}
+    },
+    {
+      "id": "rampage", "name": "Rampage", "range": 0,
+      "description": "Gore also hits the enemy behind the target for half damage.",
+      "effect": {"type": "rampage", "fraction": 0.5}
+    },
+    {
+      "id": "harry", "name": "Harry", "range": 0,
+      "description": "Dive silences through the target’s next turn.",
+      "effect": {"type": "harry"}
+    },
+    {
+      "id": "stoop", "name": "Stoop", "range": 0,
+      "description": "Dive reaches 5 and deals 25% more from 4 or 5 squares.",
+      "effect": {"type": "stoop", "reach": 5, "minimum": 4, "bonus": 0.25}
+    },
+    {
+      "id": "venom", "name": "Venom", "range": 0,
+      "description": "Hits leave the target Weakened through its next turn, dealing 20% less damage.",
+      "effect": {"type": "venom", "fraction": 0.2}
+    },
+    {
+      "id": "brood", "name": "Brood", "range": 1, "cooldown": 0,
+      "description": "Summon up to two adjacent Spiderlings once per battle.",
+      "effect": {"type": "brood", "count": 2, "fraction": 0.4, "leash": 3},
+      "presentation": {"pose": "cast", "effects": [{"type": "burst", "color": "arcane"}]}
+    },
+    {
+      "id": "roar", "name": "Roar", "range": 0, "cooldown": 3,
+      "description": "Enemies within 2 squares can attack only you until your next turn",
+      "effect": {"type": "challenge"}, "area": {"shape": "radius", "size": 2},
+      "presentation": {"pose": "cast", "effects": [{"type": "pulse", "color": "arcane", "on": "group"}]}
+    },
+    {
+      "id": "unstoppable", "name": "Unstoppable", "range": 0,
+      "description": "Survive the first lethal blow with 1 HP, once per battle.",
+      "effect": {"type": "hold_fast"}
+    }
   ]
 }

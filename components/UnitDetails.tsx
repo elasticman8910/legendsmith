@@ -84,6 +84,7 @@ export function UnitDetails({ unit, inspecting, phase, actions, state, ride }: P
       {unit.haste && <div className="magic-note">Haste</div>}
       {unit.quickening && <div className="gain">Quickening · +{unit.quickening} Move</div>}
       {unit.bleed && <div className="own-hit">Bleed ×{unit.bleed} · loses {unit.bleed * 5}% of max HP each turn · any heal stops it</div>}
+      {unit.creature && !unit.creature.element && <div>{unit.skills.map(s => s.name).join(" · ")}</div>}
       {unit.wild && <div>{unit.wild.leader && "Leader · "}{unitClass(unit)} · {unit.skills.map(s => s.name).join(" · ")}</div>}
       {unit.companion && !unit.companion.mountOnly && <div>{unit.skills.map(s => s.name).join(" · ")}</div>}
       {unit.borrowed?.skills.map(s => <div key={s.id} className={unit.skills.some(k => k.id === s.id) ? "" : "lost-kit"}>
@@ -104,7 +105,7 @@ export function UnitDetails({ unit, inspecting, phase, actions, state, ride }: P
       {unit.edge?.spell && <div>Arcane Edge · next spell +{unit.edge.spell * 100}%</div>}
       {unit.skills.some(s => s.effect.type === "retaliate") && <div>Retaliate · {state?.units
         .filter(target => unit.marks?.includes(target.id)).map(target => target.name).join(", ") || "No marks"}</div>}
-      {unit.skills.some(s => s.effect.type === "hold_fast") && <div>Hold Fast · {unit.holdFastUsed ? "Used" : "Ready"}</div>}
+      {unit.skills.some(s => s.effect.type === "hold_fast") && <div>{unit.skills.find(s => s.effect.type === "hold_fast")?.name} · {unit.holdFastUsed ? "Used" : "Ready"}</div>}
       {percent !== undefined && <div>Devotion · {Math.round(percent)}%</div>}
       {unit.judgment !== undefined && <div>Judgment · {unit.judgment} · cap {judgmentCap(unit)}</div>}
       {unit.pinned && <div>Pinned · Cannot move</div>}
@@ -132,6 +133,7 @@ export function UnitDetails({ unit, inspecting, phase, actions, state, ride }: P
           <EnemySkillCaption />
           {unit.skills.slice().reverse().map(skill => <div key={skill.id}><b>{skill.name}</b> · {skillDescription(skill, unit.weapon, unit.dazzled)}</div>)}
         </div>}
+      {unit.weakened && <div>Weakened · −{unit.weakened * 100}% damage</div>}
       {unit.silencePhases && <div>Silenced: no skills {phase === unit.faction ? "this" : "next"} turn</div>}
       {unit.downCount !== undefined && unit.downCount < 3 && <div>Down count {unit.downCount} of 3{unit.downCount === 1 && " · next fall is death"}</div>}
     </div>

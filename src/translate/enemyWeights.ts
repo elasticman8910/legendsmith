@@ -3,7 +3,8 @@ import data from "../../data/enemy_ai.json";
 
 const n = z.number().nonnegative();
 export const enemyWeights = z.strictObject({
-  schema_version: z.literal("1.3"),
+  schema_version: z.literal("1.4"),
+  beasts: z.strictObject({ howlAllies: z.int().positive(), roarEnemies: z.int().positive(), broodReach: z.int().positive() }),
   damage: n, down: n, friendlyDamage: n, friendlyDown: n,
   status: z.strictObject({
     interrupt: n, silencePhases: n, pinned: n, sunderedUntil: n,

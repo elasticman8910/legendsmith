@@ -25,7 +25,7 @@ export function answerNotes(hit: ImpactExtras) {
 export function runeNotes(hit: ImpactExtras) {
   const notes = [];
   if (hit.wardedBack) notes.push("Ward blocked the status");
-  if (hit.blockedStatus) notes.push(hit.blockedStatus + " · Blocked by rune");
+  if (hit.blockedStatus) notes.push(hit.blockedStatus === "Thick Skull" ? "Thick Skull blocks pin" : hit.blockedStatus + " · Blocked by rune");
   if (hit.halved) notes.push("Halved by " + shieldNames[hit.halved]);
   if (hit.immuneBack) notes.push("Attacker immune");
   if (hit.imbue && (hit.imbuedStaff || hit.immuneBonus)) {

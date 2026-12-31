@@ -43,10 +43,15 @@ export const rosterSchema = z.strictObject({
     id: beastKind, flies: z.literal(true).optional(), name: label, stats: statsSchema,
     steps: z.array(z.strictObject({
       level: z.int().positive(), skills: z.array(label.refine(id => skillsById.has(id))).nonempty(),
-    })).nonempty().refine(([first]) => first.level === 1 && first.skills.length === 2 &&
+    })).nonempty().refine(([first]) => first?.level === 1 && first.skills.length === 2 &&
       isPassive(skillsById.get(first.skills[0])?.effect.type ?? "") &&
       skillsById.get(first.skills[1])?.cooldown !== undefined, "Expected a passive and an ability"),
-  })).length(beastKind.options.length).refine(rows => new Set(rows.map(b => b.id)).size === rows.length, "Duplicate beast"),
+  }).refine(({id, steps}) => {
+    const levels = id === "horse" ? [1] : [1, 13, 22];
+    const ids = steps.flatMap(s => s.skills);
+    return steps.length === levels.length && new Set(ids).size === ids.length &&
+      steps.every((s, i) => s.level === levels[i] && (!i || s.skills.length === 1));
+  }, "Invalid beast skill progression")).length(beastKind.options.length).refine(rows => new Set(rows.map(b => b.id)).size === rows.length, "Duplicate beast"),
   units: z.array(z.strictObject({
     id: label, name: label, role: label, stats: statsSchema,
     weapons: weaponList.optional(),

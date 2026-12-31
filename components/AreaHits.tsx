@@ -44,6 +44,9 @@ export function HitRow({ preview, rule, own, path, result }: { result?: BattleSt
       {preview.prayer && !own && <div>{hit.faction === "enemy" ? "Enemy · " : ""}Heals +{gain}</div>}
       {preview.cleansed && <div className="gain">Cleansed</div>}
       {!!preview.cleared?.length && <div>{preview.cleansed || gain > 0 ? "Clears: " : "Removes: "}{preview.cleared.join(", ")}</div>}
+      {preview.packBonus && <div>Pack Tactics +{preview.packBonus * 100}%</div>}
+      {preview.stoopBonus && <div>Stoop +{preview.stoopBonus * 100}%</div>}
+      {preview.weakened && <div>Weakened · −{preview.weakened * 100}% damage through next turn</div>}
       {preview.steady !== undefined && <div>Steady Aim +{preview.steady * 100}%</div>}
       {preview.pierced && <div>Pierced {preview.pierced * 100}%</div>}
       {preview.edge && <div className="magic-note">{path && "Fire · "}Arcane Edge +{preview.edge * 100}%</div>}
@@ -53,7 +56,7 @@ export function HitRow({ preview, rule, own, path, result }: { result?: BattleSt
       {preview.sharedBack && <div>Linked · {preview.sharedBack.damage} back to {preview.sharedBack.name}</div>}
       {preview.warded && <div className="magic-note">Spell Ward</div>}
       {preview.silenced && <div className="magic-note">Silenced</div>}
-      {preview.holdFast && <div className="magic-note">Hold Fast</div>}
+      {preview.holdFast && <div className="magic-note">{preview.hit.skills.find(s => s.effect.type === "hold_fast")?.name}</div>}
       {preview.earthDamage !== undefined && <div className="magic-note">{damage - preview.earthDamage} + {preview.earthDamage || "Immune to"} Earth</div>}
       {path && <div className="magic-note">{preview.immune ? "Immune" : damage} Fire{secondDamage && " + " + secondDamage + " sword"}<ShieldNote amount={preview.unshieldedDamage} /></div>}
       {preview.addedDamage && preview.imbue && <div className="magic-note">{damage} physical + {preview.addedDamage} {elementNames[preview.imbue]}

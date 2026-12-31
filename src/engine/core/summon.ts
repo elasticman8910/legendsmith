@@ -1,6 +1,7 @@
 import type { BattleState, BattleUnit, Tile } from "./battleState";
 import { skillRules, startingSpell, type Skill } from "../../translate/skillRegistry";
 import { beastBuild, beasts, startingStealth } from "../../translate/beastChoice";
+import { revealHidden } from "./beasts";
 import { groupId, creatures, elementNames, type Element } from "./creatures";
 import { distance } from "./impact";
 import { neighbors, stepAccess } from "./reachability";
@@ -118,5 +119,5 @@ export function brood(state: BattleState, user: BattleUnit, effect: Extract<Skil
     });
     log.push({ type: "summon", turn: state.turn, unitId: user.id, creatureId: id, square, hp });
   }
-  return { tiles, next: { ...state, units, log } };
+  return { tiles, next: revealHidden({ ...state, units, log }) };
 }

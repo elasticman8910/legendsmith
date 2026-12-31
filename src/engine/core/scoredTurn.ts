@@ -1,3 +1,4 @@
+import { howlTargets } from "./support";
 import { atEdge, engagement, formationLine } from "./engagement";
 import { enemyWeights as weights } from "../../translate/enemyWeights";
 import { isPassive, type Skill } from "../../translate/skillRegistry";
@@ -25,6 +26,21 @@ type Candidate = Plan & {
 };
 const find = (s: BattleState, id: string) => s.units.find(u => u.id === id)!;
 
+// A roar also draws a lone foe away from a lower-HP ally in its attack range.
+function usefulCall(state: BattleState, user: BattleUnit, skill: Skill) {
+  const limits = weights.beasts;
+  const effect = skill.effect;
+  if (effect.type === "howl") return howlTargets(state, user, effect.radius)
+    .filter(u => (u.haste?.bonus ?? 0) < user.exactSpeed * effect.fraction).length >= limits.howlAllies;
+  if (effect.type === "brood") return !user.broodUsed && state.units.some(u =>
+    u.faction !== user.faction && isInBattle(u) && distance(user, u) <= limits.broodReach);
+  if (skill.id !== "roar" || skill.area?.shape !== "radius") return true;
+  const radius = skill.area.size;
+  const foes = state.units.filter(u => isInBattle(u) && u.faction !== user.faction && distance(user, u) <= radius);
+  return foes.length >= limits.roarEnemies || foes.some(foe => state.units.some(u =>
+    u.faction === user.faction && isInBattle(u) && u.hp < user.hp && distance(u, foe) <= foe.stats.range));
+}
+
 // Each plan is an actual immutable engine result. Nothing is replayed with
 // different legality or damage rules once the chooser selects its turn.
 function* actions(s: BattleState, user: BattleUnit): Generator<Plan> {
@@ -39,6 +55,7 @@ function* actions(s: BattleState, user: BattleUnit): Generator<Plan> {
   yield* formExit(s, user);
   for (const skill of user.skills) {
     if (skill.end_turn || isPassive(skill.effect.type) || Object.hasOwn(user.cooldowns, skill.id)) continue;
+    if (!usefulCall(s, user, skill)) continue;
     if (skill.area) {
       for (const tile of areaCentres(user, skill, s)) {
         const cast = previewArea(s, id, skill.id, tile);
@@ -259,7 +276,8 @@ export function scoredTurn(state: BattleState, user: BattleUnit) {
   const all = Array.from(candidates(state, user)).filter(c => !c.helpsPlayerMore);
   const behind = all.filter(c => !c.ahead);
   const legal = behind.length ? behind : all;
-  const options = committedPlans(state, user, legal);
+  const calls = all.filter(c => c.skill && ["howl", "brood", "roar"].includes(c.skill.id));
+  const options = calls.length ? calls : committedPlans(state, user, legal);
   const enemyCouldAdvance = state.enemyCouldAdvance || legal.some(c => c.closer);
   const best = options.reduce((v, c) => Math.max(v, c.score), -Infinity);
   const floor = best - Math.max(weights.band.minimum, Math.abs(best) * weights.band.fraction);
