@@ -1,5 +1,6 @@
 {
-  "schema_version": "1.3",
+  "schema_version": "1.4",
+  "beasts": { "howlAllies": 1, "roarEnemies": 2, "broodReach": 4 },
   "damage": 1,
   "down": 0.5,
   "friendlyDamage": 1.5,

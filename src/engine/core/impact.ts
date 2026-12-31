@@ -7,7 +7,8 @@ import { immune, reactions, reactionFields } from "./elements";
 import { withPrevention, type Prevention } from "./protection";
 import { executioner, holdsFast, retaliate, withoutGuard } from "./treeCombat";
 import { frontTiles, rearTiles } from "./facing";
-import type { BattleUnit, ImpactExtras, Tile } from "./battleState";
+import { isInBattle } from "./resolution";
+import type { BattleState, BattleUnit, ImpactExtras, Tile } from "./battleState";
 import { skillRules, type Skill } from "../../translate/skillRegistry";
 
 export function distance(a: Tile, b: Tile) {
@@ -111,7 +112,7 @@ export type Impact = ImpactExtras & {
 
 export function extras(hit: ImpactExtras): ImpactExtras {
   const { burn, addedDamage, secondAddedDamage, melt, burnMelt, iceDamage, secondIceDamage, chillHits } = hit;
-  return { ...(hit.focus && { focus: hit.focus }), ...(hit.bleedHits && { bleedHits: hit.bleedHits }), ...(hit.strikes && { strikes: hit.strikes }),
+  return { ...(hit.weakened && { weakened: hit.weakened }), ...(hit.focus && { focus: hit.focus }), ...(hit.bleedHits && { bleedHits: hit.bleedHits }), ...(hit.strikes && { strikes: hit.strikes }),
     ...(hit.shared && { shared: hit.shared }), ...(hit.sharedBack && { sharedBack: hit.sharedBack }),
     ...(hit.challenged && { challenged: true }), ...(hit.prayer && { prayer: true }),
     ...reactionFields(hit), ...(hit.warded && { warded: true }), ...(hit.silenced && { silenced: true }), ...(hit.earthDamage !== undefined && {earthDamage:hit.earthDamage}), ...(hit.cleansed && { cleansed: true, healed: hit.healed }), ...(hit.cleared && { cleared: hit.cleared }),
@@ -126,7 +127,11 @@ const iceShare = (skillRules.skills.find(s => s.effect.type === "ice_illusion")?
 function magicHit(source: BattleUnit, target: BattleUnit, bonus = 0, share = 1) {
   const base = damageBeforeChannel(source, target, { type: "damage", magic: true, power: 0 });
   const infused = Math.round(base * share);
-  return applyChannelPenalty(target, Math.round(infused * (1 + bonus)));
+  return outgoing(source, applyChannelPenalty(target, Math.round(infused * (1 + bonus))));
+}
+
+function outgoing(user: BattleUnit, damage: number) {
+  return user.weakened && damage ? Math.max(1, Math.round(damage * (1 - user.weakened))) : damage;
 }
 
 function firstHit(user: BattleUnit, hit: BattleUnit, damage: number,
@@ -180,7 +185,7 @@ function skillStrike(user: BattleUnit, hit: BattleUnit, effect: DamageEffect, ai
   const fraction = "magic" in effect ? 1 : shieldFraction(user, defense, aim);
   const fire = element === "fire";
   const melt = fire ? (hit.chill ?? 0) / 2 : 0;
-  const damage = applyShield(hit, edge ? Math.round(raw * (1 + bonus + melt)) : Math.round(base * (1 + melt)), fraction);
+  const damage = outgoing(user, applyShield(hit, edge ? Math.round(raw * (1 + bonus + melt)) : Math.round(base * (1 + melt)), fraction));
   const comparison = fraction < 1 ? { unshieldedDamage: applyChannelPenalty(hit, base) } : {};
   const warded = hit.ward && "magic" in effect && damage > 0;
   const impact = firstHit(user, hit, warded ? half(damage) : damage, "magic" in effect, element);
@@ -192,11 +197,19 @@ export function secondHitStrength(speed: number, targetSpeed: number) {
   return Math.min(1, Math.max(0, (speed - targetSpeed) / targetSpeed));
 }
 
-export function hitResult(attacker: BattleUnit, target: BattleUnit, secondHit = false, aim: Tile = target, strikeBonus = 0, pierce?: Skill["pierce"]) {
-  return withPrevention(attacker, target, (source, hit) => ordinary(source, hit, secondHit, aim, strikeBonus, pierce));
+export function hitResult(attacker: BattleUnit, target: BattleUnit, secondHit = false, aim: Tile = target, strikeBonus = 0,
+  pierce?: Skill["pierce"], state?: BattleState, scale = 1) {
+  const pack = attacker.skills.find(s => s.effect.type === "pack_tactics")?.effect;
+  const bonus = pack?.type === "pack_tactics" && state?.units.some(u => u.faction === attacker.faction &&
+    u.id !== attacker.id && isInBattle(u) && distance(u, attacker) === 1 &&
+    u.skills.some(s => s.effect.type === pack.type)) ? pack.bonus : 0;
+  const hit = withPrevention(attacker, target, (source, victim) =>
+    ordinary(source, victim, secondHit, aim, strikeBonus + bonus, pierce, scale));
+  if (bonus) hit.packBonus = bonus;
+  return hit;
 }
 
-function ordinary(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, aim: Tile, strikeBonus: number, pierce?: Skill["pierce"]): Impact {
+function ordinary(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, aim: Tile, strikeBonus: number, pierce: Skill["pierce"], scale: number): Impact {
   const element = (attacker.creature ?? attacker.form)?.element ?? (attacker.attackType === "magic" ? attacker.imbue : undefined) ??
     (attacker.iced && attacker.attackType === "magic" ? "ice" : undefined);
   if (immune(target, element)) return { ...immuneHit(attacker, target), ...(attacker.imbue && { imbue: attacker.imbue, imbuedStaff: true as const }) };
@@ -206,32 +219,38 @@ function ordinary(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, 
   const steady = steadyAim(attacker);
   const bonus = (steady ?? 0) + mountedBonus + strikeBonus + tamerBonus(attacker, target) + fury(attacker) + bloodrage(attacker) / 100 + (edge ?? 0) + rearBonus(attacker, target, aim) + retaliate(attacker, target) +
     (attacker.stealth && !attacker.stealth.hidden ? attacker.stealth.bonus : 0);
-  const result = reactions(strikes(attacker, target, secondHit, fraction, bonus, element, pierce), element ?? attacker.imbue, attacker.imbue === "lightning");
+  const result = reactions(strikes(attacker, target, secondHit, fraction, bonus, element, pierce, scale), element ?? attacker.imbue, attacker.imbue === "lightning");
   const icedStaff = attacker.iced && attacker.attackType === "magic";
   if (icedStaff || (attacker.imbue === "ice" && !result.immuneBonus)) {
     const secondIce = attacker.attackType === "magic" ? result.secondDamage : result.secondAddedDamage;
     if (blocksStatus(target, "chill")) result.blockedStatus = "Chill";
     else if (canChill(target)) result.chillHits = secondIce ? 2 : 1;
   }
+  const venom = attacker.skills.find(s => s.effect.type === "venom")?.effect;
+  if (venom?.type === "venom" && result.damage && !result.defeats) {
+    if (target.ward) result.warded = true;
+    if (!target.ward || result.secondDamage) result.weakened = venom.fraction;
+  }
   wardStatuses(result, true);
   if (steady !== undefined) result.steady = steady;
   if (edge) result.edge = edge;
   if (fraction === 1) return result;
-  const normal = strikes(attacker, target, secondHit, 1, bonus, element, pierce);
+  const normal = strikes(attacker, target, secondHit, 1, bonus, element, pierce, scale);
   return { ...result, unshieldedDamage: normal.damage + (normal.secondDamage ?? 0) + (normal.addedDamage ?? 0) + (normal.secondAddedDamage ?? 0)
     + (normal.iceDamage ?? 0) + (normal.secondIceDamage ?? 0) };
 }
 
 function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, fraction: number,
-  bonus: number, element?: Skill["element"], pierce?: Skill["pierce"]): Impact {
+  bonus: number, element?: Skill["element"], pierce?: Skill["pierce"], scale = 1): Impact {
   const magic = attacker.attackType === "magic";
   const imbue = attacker.imbue;
   const fireBonus = imbue === "fire" ? 0.5 : 0;
   const strike = (base: number, melt = 0, hp = target.hp) => {
     const boost = bonus + executioner(attacker, target, hp);
-    return applyShield(target, magic && fireBonus
+    const damage = applyShield(target, magic && fireBonus
       ? Math.round(base * (1 + boost + fireBonus + melt))
       : Math.round(Math.round(base * (1 + melt)) * (1 + boost)), fraction);
+    return outgoing(attacker, scale === 1 ? damage : Math.max(1, Math.round(damage * scale)));
   };
   // Keep the actual target for ward consumption, protection and event identity.
   function defenseAt(hit: number): BattleUnit {
@@ -291,7 +310,7 @@ function strikes(attacker: BattleUnit, target: BattleUnit, secondHit: boolean, f
     const scaled = Math.round(strength * (attacker.stats.magic - effectiveResistance(target)));
     const amount = imbue ? scaled : Math.round(scaled * iceShare);
     if (amount > 0) {
-      const applied = applyChannelPenalty(target, Math.round(amount * (1 + bonus + fireBonus)));
+      const applied = outgoing(attacker, applyChannelPenalty(target, Math.round(amount * (1 + bonus + fireBonus))));
       const extra = stillHalved ? half(applied) : applied;
       const added = stalwart ? half(extra) : extra;
       if (imbue) first.secondAddedDamage = added;

@@ -1,3 +1,4 @@
+import { brood } from "./summon";
 import { blocksStatus } from "./statusEffects";
 import { hexTarget } from "./circleEffects";
 import type { Skill } from "../../translate/skillRegistry";
@@ -29,7 +30,21 @@ export function quicken(state: BattleState): BattleState {
   return { ...state, units };
 }
 
+export function howlTargets(state: BattleState, user: BattleUnit, radius: number) {
+  return state.units.filter(u => u.id !== user.id && isInBattle(u) && u.faction === user.faction &&
+    (u.wild || u.borrowed || u.companion || (u.creature && !u.creature.element)) && distance(user, u) <= radius);
+}
+
+function hasten(hit: BattleUnit, amount: number) {
+  const base = hit.haste?.base ?? hit.exactSpeed;
+  const bonus = Math.max(hit.haste?.bonus ?? 0, amount);
+  const exactSpeed = base + bonus;
+  return { ...hit, haste: { base, bonus }, exactSpeed, stats: { ...hit.stats, speed: Math.round(exactSpeed) } };
+}
+
 export type SupportChange = {
+  brood?: import("./battleState").Tile[];
+  howl?: BattleUnit[];
   cost?: number;
   restored?: { unit: BattleUnit; after: number; cleared: string[] }[];
   web?: "rune" | "ward" | "pinned";
@@ -88,12 +103,22 @@ export function previewAid(state: BattleState, user: BattleUnit, hit: BattleUnit
       next = { ...next, units };
       break;
     }
+    case "brood": {
+      const plan = brood(state, user, effect);
+      support.brood = plan.tiles;
+      next = plan.next;
+      break;
+    }
+    case "howl": {
+      const targets = howlTargets(state, user, effect.radius);
+      const units = state.units.map(u => targets.includes(u) ? hasten(u, user.exactSpeed * effect.fraction) : u);
+      support.howl = units.filter((u, i) => u !== state.units[i]);
+      next = { ...state, units };
+      break;
+    }
     case "haste": {
-      const base = hit.haste?.base ?? hit.exactSpeed;
-      const bonus = Math.max(hit.haste?.bonus ?? 0, user.exactSpeed * effect.fraction);
-      const exactSpeed = base + bonus;
-      support.speed = Math.round(exactSpeed);
-      const buff = { ...hit, haste: { base, bonus }, exactSpeed, stats: { ...hit.stats, speed: support.speed } };
+      const buff = hasten(hit, user.exactSpeed * effect.fraction);
+      support.speed = buff.stats.speed;
       next = { ...next, units: state.units.map(u => u === hit ? buff : u) };
       break;
     }

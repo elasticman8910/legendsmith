@@ -41,12 +41,13 @@ export default function AreaPanel({ skill, preview, chooseSide }: {
     const push = preview.ride.push;
     const falls = skill.area?.shape === "ride_through" && result.units.find(u => u.id === user.id)?.hp === 0;
     return <div className="attack-preview area-preview" aria-live="polite">
+      {skill.id === "gore" && hits.length > 1 && <div>Rampage · second hit at half damage</div>}
       <b>{skill.name} · {falls ? "Fall on gold" : "Stop on gold"}</b>{push && (push.blocked ? " · Push blocked" : " · Push to teal")}
       {preview.friendly && <div className="own-hit">Your units will be hit</div>}
     </div>;
   }
   if (skill.effect.type === "challenge") return <div className="attack-preview area-preview">
-    <b>Challenge · within 2 squares</b>
+    <b>{skill.name} · within {skill.area?.shape === "radius" && skill.area.size} squares</b>
     <div>{hits.length ? hits.map(h => label(h.hit.name) + (h.warded ? " (Spell Ward)" : "")).join(", ") : "No enemies in reach"}</div>
   </div>;
   if (skill.channel) {

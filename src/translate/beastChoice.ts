@@ -20,8 +20,15 @@ export function beastsFor(saved: unknown, promotions: string[]) {
 
 // Wild and bonded beasts learn from the same level table.
 export function beastBuild(entry: typeof beasts[number], level: number, skillLevel = level) {
-  const steps = [{ level: 1, skills: [entry.passive, entry.ability] }];
+  const steps = entry.steps;
   const skills = steps.filter(step => step.level <= skillLevel).flatMap(step => step.skills.map(id => skillsById.get(id)!));
+  const stoop = skills.find(s => s.effect.type === "stoop")?.effect;
+  const dive = skills.findIndex(s => s.dive);
+  if (dive >= 0 && skills.some(s => s.effect.type === "harry")) {
+    skills[dive] = { ...skills[dive], silence: true, ...(stoop?.type === "stoop" && {
+      range: stoop.reach, description: "Strike over anything in the way · " + stoop.reach + " squares",
+    }) };
+  }
   return { ...statsAtLevel(entry, level), level, skills, ...(entry.flies && { flies: entry.flies }) };
 }
 

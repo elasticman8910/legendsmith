@@ -42,9 +42,9 @@ export function chargePlan(state: BattleState, user: BattleUnit, skill: Skill, a
       const stop = route.at(-1)!;
       const behind = { column: column + dx, row: row + dy };
       const targets = [unit];
-      if (!skill.area.push && user.weapon?.pattern === "line" && !user.dazzled) {
+      if (!user.dazzled && (skill.area.push ? user.skills.some(s => s.effect.type === "rampage") : user.weapon?.pattern === "line")) {
         const second = state.units.find(u => isInBattle(u) && !distance(u, behind));
-        if (second) targets.push(second);
+        if (second && (!skill.area.push || second.faction !== user.faction)) targets.push(second);
       }
       return { route, stop, targets, target: unit };
     }
@@ -65,8 +65,10 @@ export function chargeImpact(state: BattleState, user: BattleUnit, skill: Skill,
   if (!plan || area?.shape !== "charge") return null;
   const { route, stop, targets, target } = plan;
   const moved = { ...user, ...stop, ...iceOnRoute(state, user, route), facing: faceToward(stop, target), hasMoved: true };
+  const rampage = area.push && user.skills.find(s => s.effect.type === "rampage")?.effect;
   const hits = orderedImpacts(moved, targets, (source, victim) =>
-    hitResult(source, victim, false, victim, area.bonus));
+    hitResult(source, victim, false, victim, area.bonus, undefined, state,
+      victim !== target && rampage && rampage.type === "rampage" ? rampage.fraction : 1));
   splitHits(state, moved, hits);
   conduct(state, hits, moved, false);
   const push = (area.push || user.weapon?.id === "sword") && !hits[0].defeats ? pushPlan(state, moved, target) : null;

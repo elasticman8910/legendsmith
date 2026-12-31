@@ -2,21 +2,22 @@ import { answerNotes, runeNotes } from "./runeText";
 import { elementNames } from "../src/engine/core/creatures";
 import { itemsById } from "../src/translate/itemRegistry";
 import { mendText, pushText, channelText, silenceText, castText, skillText, label, objectName, shot } from "../src/translate/battleWords";
-import type { BattleState } from "../src/engine/core/battleState";
+import type { BattleUnit, BattleState } from "../src/engine/core/battleState";
 
-function eventText(state: Pick<BattleState, "log"> & { units: { id: string; name: string }[] }) {
+function eventText(state: Pick<BattleState, "log"> & { units: { id: string; name: string; skills?: BattleUnit["skills"] }[] }) {
   // The outcome has its own heading. Show the action that caused it.
   const event = state.log.at(state.log.at(-1)?.type === "outcome" ? -2 : -1);
   if (!event || event.type === "outcome") return null;
   const name = (id: string) => label(state.units.find(unit => unit.id === id)!.name);
+  const survival = (id: string) => state.units.find(u => u.id === id)?.skills?.find(s => s.effect.type === "hold_fast")?.name ?? "Hold Fast";
   function judgmentText(hit: Extract<BattleState["log"][number], { type: "attack" }>) {
-    const note = hit.holdFast ? " · Hold Fast" : "";
+    const note = hit.holdFast ? " · " + survival(hit.targetId) : "";
     return skillText(name(hit.attackerId), hit.skill!, name(hit.targetId), false) + ": " + hit.damage + " damage" + note;
   }
   if (event.type === "keen_eyes") return name(event.unitId) + " revealed " + name(event.targetId) + " with Keen Eyes";
   if (event.type === "aid") return name(event.unitId) + " used " + event.skill +
     (event.targetId === event.unitId ? "" : " on " + objectName(name(event.targetId)));
-  if (event.type === "bleed") return "Bleed · " + name(event.unitId) + " −" + event.lost + (event.held ? " · Hold Fast" : "");
+  if (event.type === "bleed") return "Bleed · " + name(event.unitId) + " −" + event.lost + (event.held ? " · " + survival(event.unitId) : "");
   if (event.type === "assassin_vanish") return name(event.unitId) + " entered Stealth with Vanish";
   if (event.type === "composure") return "Composure: " + name(event.unitId) + " +" + event.healed;
   if (event.type === "wellspring") return "Wellspring: " + name(event.unitId) + " +" + event.healed;
@@ -68,7 +69,9 @@ function eventText(state: Pick<BattleState, "log"> & { units: { id: string; name
     if (hits.some(h => h.burnHeld)) held.push(who);
     if (held.length) {
       const followUp = entry.type === "attack" && entry.holdFast && !entry.targetHpAfter && entry.secondDamage;
-      return held.join(", ") + " triggered Hold Fast at 1 HP" + (followUp ? " · Downed by the next hit" : "");
+      const saved = hits.find(h => h.holdFast);
+      const source = entry.type === "attack" ? entry.attackerId : entry.casterId;
+      return held.join(", ") + " triggered " + survival(saved?.targetId ?? source) + " at 1 HP" + (followUp ? " · Downed by the next hit" : "");
     }
     if (entry.type === "cast" && entry.path) {
       const sword = entry.hits.find(h => h.sword);
@@ -105,7 +108,7 @@ function eventText(state: Pick<BattleState, "log"> & { units: { id: string; name
     if (entry.type === "cast" && (entry === event || i + entry.followUps === state.log.length - 1)) {
       if (entry.released) return entry.skill + " goes off: " + (entry.hits.length ? entry.hits.length + " hit" : "Hits no one");
       if (entry.hits.some(h => h.prayer)) return name(entry.casterId) + " · Prayer healed and cleansed " + entry.hits.length + " units";
-      if (entry.skill === "Challenge") return name(entry.casterId) + " used Challenge · " + entry.hits.filter(h => h.challenged).length + " challenged";
+      if (entry.skill === "Challenge" || entry.skill === "Roar") return name(entry.casterId) + " used " + entry.skill + " · " + entry.hits.filter(h => h.challenged).length + " challenged";
       return castText(name(entry.casterId), entry.skill, entry.hits.length, !!entry.facing);
     }
     if (!["died", "fled", "outcome"].includes(entry.type)) break;
@@ -219,6 +222,7 @@ function actionMessage(state: Parameters<typeof eventText>[0]) {
     const name = state.units.find(u => u.id === hit.targetId)?.name;
     for (const note of [...runeNotes(hit), ...answerNotes(hit)]) notes.add(note);
     if ((hit.immune && !hit.imbue) || hit.immuneIce) notes.add(name + " · Immune");
+    if (hit.weakened) notes.add(name + " · Weakened");
     if (hit.shared) notes.add(hit.shared.name + " took " + (hit.shared.damage + (hit.shared.second ?? 0)) + " via Lifelink");
     if (hit.warded) notes.add(name + " · Spell Ward");
     if (hit.imbue && hit.chillHits) notes.add("+" + hit.chillHits + " Chill");

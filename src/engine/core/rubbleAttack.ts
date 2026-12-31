@@ -29,7 +29,7 @@ export function previewRubble(state: BattleState, user: BattleUnit, tile: Tile, 
   const broken = skill ? breakRubble(state, [rock]) : damageRubble(state, user, [rock]);
   // A lance can pass through one bystander before reaching the first rock.
   const bystander = !skill && user.weapon?.pattern === "line" ? inLine(state, user, rock)[0] : undefined;
-  const hit = bystander && hitResult(user, bystander, state.rules.second_hit);
+  const hit = bystander && hitResult(user, bystander, state.rules.second_hit, bystander, 0, undefined, state);
   const result = hit ? dealDamage(broken, user.id, hit.hit.id, hit)
     : spendAction(broken, user.id, rock, skill);
   return { rock, left: rubbleAt(broken, rock)?.stacks ?? 0, hit, result };

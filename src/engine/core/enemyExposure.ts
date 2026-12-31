@@ -24,7 +24,7 @@ export function threats(onlyAttacker?: string) {
     const key = [target.id, target.rune, target.pierced?.cut, target.facing, target.hp, target.shield?.fraction, target.fortifyBonus,
       target.sanctuary, target.aegis, target.elementalShield, !!target.channel, state.rubble?.map(t => [t.column,t.row]).join(),
       ...state.units.map(u => [u.column,u.row,u.facing,!!u.shield?.holding,!!u.confronting,u.hp,u.chill,
-        u.challenged,!!u.pinned,!!u.blinded,u.dazzled,!!u.channel,u.stealth?.hidden,!!u.haste,!!u.lifelink].join())].join("|");
+        u.challenged,u.weakened,!!u.pinned,!!u.blinded,u.dazzled,!!u.channel,u.stealth?.hidden,!!u.haste,!!u.lifelink].join())].join("|");
     const cached = cache.get(key);
     if (cached !== undefined) return cached;
     const units = state.units.map(u => u.faction === "enemy" ? u : {
@@ -42,9 +42,9 @@ export function threats(onlyAttacker?: string) {
         if (state.rules.line_of_sight && u.weapon?.pattern !== "line" && shotPath(tile, target).some(t =>
           units.some(o => o !== u && isInBattle(o) && !o.stealth?.hidden && !distance(t, o)))) continue;
         const source = { ...attackSource(next, u), hasMoved: tile !== u, column: tile.column, row: tile.row };
-        const hit = hitResult(source, target, state.rules.second_hit);
+        const hit = hitResult(source, target, state.rules.second_hit, target, 0, undefined, next);
         best = Math.max(best, target.hp - hit.targetHpAfter);
-        if (!u.skills.some(s => s.effect.type === "backstab") && !target.shield) break;
+        if (!u.skills.some(s => s.effect.type === "backstab" || s.effect.type === "pack_tactics") && !target.shield) break;
       }
       total += best;
       if (total >= target.hp) break;

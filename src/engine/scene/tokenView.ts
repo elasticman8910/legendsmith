@@ -308,6 +308,16 @@ export class TokenView implements BoardView {
       ctx.textAlign = "center";
       ctx.fillText("H", x, 81);
     });
+    if (unit.weakened && !unit.downed) atTile(ctx, unit, () => {
+      ctx.fillStyle = "#381b42";
+      ctx.beginPath();
+      ctx.arc(22, 82, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#f7afff";
+      ctx.font = "bold 26px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("↓", 22, 90);
+    });
     if (unit.bleed && !unit.downed) atTile(ctx, unit, () => {
       const drop = new Path2D("M98 39Q78 62 78 74A20 20 0 0 0 118 74Q118 62 98 39Z");
       ctx.lineWidth = 6;

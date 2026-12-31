@@ -100,6 +100,8 @@ export type BattleUnit = {
   edge?: { weapon?: number; spell?: number };
   marks?: string[];
   pinned?: true;
+  weakened?: number;
+  broodUsed?: true;
   holdFastUsed?: true;
   shield?: { strike?: true; holding?: boolean; fraction: number; priorFacing: Facing };
   stealth?: { hidden: boolean; bonus: number };
@@ -125,6 +127,9 @@ export type ImpactExtras = {
   downed?: true;
   focus?: string;
   bleedHits?: number;
+  weakened?: number;
+  packBonus?: number;
+  stoopBonus?: number;
   strikes?: number[];
   earthDamage?: number;
   immune?: true;

@@ -5,7 +5,7 @@ import { isInBattle } from "./resolution";
 export type ShieldElement = "fire" | "ice" | "lightning";
 export type Element = ShieldElement | "earth";
 export const elementNames = { fire: "Fire", ice: "Ice", lightning: "Lightning", earth: "Earth" };
-export type Bond = { ownerId: string; element: Element; leash: number; vanished?: true };
+export type Bond = { ownerId: string; group?: string; element?: Element; leash: number; vanished?: true };
 export type CreatureForm = Pick<BattleUnit, "skills" | "weapon" | "attackType"> & {
   element: Element; range: number; leash: number;
 };
@@ -29,7 +29,7 @@ export function spellPayment(state: BattleState, unit: BattleUnit, skill: Battle
 
 export function groupId(unit: BattleUnit) {
   if (unit.companion && !unit.companion.mountOnly) return unit.companion.ownerId;
-  return unit.creature?.ownerId ?? unit.id;
+  return unit.creature?.group ?? unit.creature?.ownerId ?? unit.id;
 }
 
 export function creatures(state: BattleState, ownerId: string) {
@@ -37,7 +37,8 @@ export function creatures(state: BattleState, ownerId: string) {
 }
 
 export function ownerOf(state: BattleState, unit: BattleUnit) {
-  return groupId(unit) !== unit.id ? state.units.find(u => u.id === groupId(unit)) : unit;
+  const id = unit.creature?.ownerId ?? groupId(unit);
+  return id !== unit.id ? state.units.find(u => u.id === id) : unit;
 }
 
 // A completed body can still bind its unfinished partners after selection clears.
@@ -77,6 +78,8 @@ export function checkBonds(state: BattleState) {
 }
 
 export function endGroup(state: BattleState, owner: BattleUnit) {
-  for (const body of outOfReach(state, owner.id, owner)) state = vanish(state, body, "out of reach");
+  for (const summoner of state.units.filter(u => u.id === owner.id || u.companion?.ownerId === owner.id)) {
+    for (const body of outOfReach(state, summoner.id, summoner)) state = vanish(state, body, "out of reach");
+  }
   return state;
 }

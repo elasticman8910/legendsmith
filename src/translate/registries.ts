@@ -38,15 +38,20 @@ export type BeastKind = z.infer<typeof beastKind>;
 export type WildKind = z.infer<typeof wildKind>;
 
 export const rosterSchema = z.strictObject({
-  schema_version: z.literal("1.15"),
+  schema_version: z.literal("1.16"),
   beasts: z.array(z.strictObject({
     id: beastKind, flies: z.literal(true).optional(), name: label, stats: statsSchema,
-    passive: label.refine(id => isPassive(skillsById.get(id)?.effect.type ?? ""), "Unknown passive"),
-    ability: label.refine(id => {
-      const skill = skillsById.get(id);
-      return skill && !isPassive(skill.effect.type) && skill.cooldown !== undefined;
-    }, "Unknown ability"),
-  })).length(beastKind.options.length).refine(rows => new Set(rows.map(b => b.id)).size === rows.length, "Duplicate beast"),
+    steps: z.array(z.strictObject({
+      level: z.int().positive(), skills: z.array(label.refine(id => skillsById.has(id))).nonempty(),
+    })).nonempty().refine(([first]) => first?.level === 1 && first.skills.length === 2 &&
+      isPassive(skillsById.get(first.skills[0])?.effect.type ?? "") &&
+      skillsById.get(first.skills[1])?.cooldown !== undefined, "Expected a passive and an ability"),
+  }).refine(({id, steps}) => {
+    const levels = id === "horse" ? [1] : [1, 13, 22];
+    const ids = steps.flatMap(s => s.skills);
+    return steps.length === levels.length && new Set(ids).size === ids.length &&
+      steps.every((s, i) => s.level === levels[i] && (!i || s.skills.length === 1));
+  }, "Invalid beast skill progression")).length(beastKind.options.length).refine(rows => new Set(rows.map(b => b.id)).size === rows.length, "Duplicate beast"),
   units: z.array(z.strictObject({
     id: label, name: label, role: label, stats: statsSchema,
     weapons: weaponList.optional(),

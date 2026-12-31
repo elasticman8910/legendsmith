@@ -8,6 +8,7 @@ import { crosshair, drawAreaAim, drawAreaTargets } from "./areaArt";
 import { castingMoves } from "../core/actionReach";
 import type { Facing } from "../core/facing";
 import { markTarget, showHolds, shieldFront, shieldArrows, tintTiles, highlightArea, atTile, drawNotch, drawRoute } from "./tileArt";
+import { broodTiles } from "../core/summon";
 import { dispelTargets, itemOptions, skillOptions } from "../core/skills";
 import { inspectionArea } from "../core/boardReach";
 import Phaser from "phaser";
@@ -244,6 +245,9 @@ class BattleScene extends Phaser.Scene {
     const inspected = state.units.find(u => u.id === inspection);
     if (!forming && (inspected || selected)) drawLeash(ctx, state, inspected ?? selected!);
     const action = focus?.kind === "skill" ? selected?.skills.find(s => s.id === focus.actionId) : undefined;
+    if (selected && action?.effect.type === "brood") {
+      tintTiles(ctx, broodTiles(state, selected, action.effect.count), "rgba(90,200,120,.55)");
+    }
     const mend = action && "scale" in action.effect;
     if (selected && mend) {
       const allies = skillOptions(state, selected.id, action.id).map(o => o.hit).filter(u => !u.stealth?.hidden);

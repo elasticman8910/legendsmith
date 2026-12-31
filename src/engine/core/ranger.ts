@@ -18,7 +18,7 @@ export function arrowPath(user: Tile, aim: Tile, units: BattleUnit[], rubble?: R
 export function rangerHits(state: BattleState, user: BattleUnit, area: Area, aim: Tile, targets: BattleUnit[]) {
   const charged = area.shape === "charged";
   const hits = orderedImpacts(user, targets, (source, unit) => {
-    const hit = hitResult(source, unit, charged && state.rules.second_hit, charged ? aim : unit, area.multiplier - 1);
+    const hit = hitResult(source, unit, charged && state.rules.second_hit, charged ? aim : unit, area.multiplier - 1, undefined, state);
     hit.strikes = hit.secondDamage ? [hit.damage, hit.secondDamage] : [hit.damage];
     return hit;
   });

@@ -58,7 +58,7 @@ export function ActionSheet({ state, user, items, setFocus, apply }: Pick<ListPr
       const centre = skill.range === 0 ? { column: user.column, row: user.row } : null;
       return setFocus({ kind: "area", id: null, actionId, centre });
     }
-    const self = skill && ["sacrifice", "ice_illusion", "fortify", "recovery", "stealth"].includes(skill.effect.type);
+    const self = skill && ["howl", "brood", "sacrifice", "ice_illusion", "fortify", "recovery", "stealth"].includes(skill.effect.type);
     setFocus({ kind: "skill", id: self ? user.id : null, actionId });
   }
   const List = items ? ItemList : SkillList;
@@ -168,7 +168,7 @@ export function SkillPanel(props: SkillPanelProps) {
     </div>}
     {"judgment" in preview.skill && preview.skill.judgment && <div>Store {props.user.judgment}</div>}
     {removed && <div>{removed.length ? "Breaks: " + removed.join(", ") : "Nothing to break"}</div>}
-    {"pin" in preview.skill && preview.skill.pin && !("warded" in preview && preview.warded) && !("blockedStatus" in preview && preview.blockedStatus === "Pinned") && <div>Pins the target</div>}
+    {"pin" in preview.skill && preview.skill.pin && !("warded" in preview && preview.warded) && !("blockedStatus" in preview && (preview.blockedStatus === "Pinned" || preview.blockedStatus === "Thick Skull")) && <div>Pins the target</div>}
     <BurnRow result={preview.result} hits={[preview]} user={props.user} rule={props.state.rules.defeat_rule} />
     {!["ice_illusion", "aegis", "elemental_shield", "fortify"].includes(preview.skill.effect.type) && <HitRow result={preview.result} preview={preview} rule={props.state.rules.defeat_rule} />}
   </div>;

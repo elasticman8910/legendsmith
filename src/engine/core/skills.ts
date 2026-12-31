@@ -2,7 +2,8 @@ import { revealHidden, syncBeasts } from "./beasts";
 import { chargeDirections } from "./charge";
 import { rideStops } from "./rideThrough";
 import { healHp } from "./bleed";
-import { canAccelerate, previewAid } from "./support";
+import { broodTiles } from "./summon";
+import { howlTargets, canAccelerate, previewAid } from "./support";
 import { wallStrike } from "./wall";
 import { rubbleAt, breakRubble } from "./rubble";
 import { rubbleTargets } from "./rubbleAttack";
@@ -72,6 +73,8 @@ export function skillOptions(state: BattleState, userId: string, skillId: string
   const skill = user?.skills.find(s => s.id === skillId);
   if (!user || !skill || !ready(state, user, skill) || isPassive(skill.effect.type) || skill.end_turn || skill.area) return [];
   if (skill.effect.type === "summon") return [];
+  if (skill.effect.type === "brood") return broodTiles(state, user, skill.effect.count).length ? [{ aimed: user, hit: user }] : [];
+  if (skill.effect.type === "howl") return howlTargets(state, user, skill.effect.radius).length ? [{ aimed: user, hit: user }] : [];
   if (skill.effect.type === "dispel") {
     return dispelTargets(state, user, skill).flatMap(({ target }) => target ? [{ aimed: target, hit: target }] : []);
   }
@@ -130,6 +133,10 @@ export function skillStatus(state: BattleState, user: BattleUnit, skill: Skill) 
       (!skill.area || wallStrike(skill.area, user.weapon) || (skill.area.shape === "path" && user.weapon?.id === skill.area.charge_weapon))) return "Blinded";
   if (skill.judgment && !user.judgment) return "Nothing stored";
   if (skill.effect.type === "recovery" && user.recovery) return "In Recovery";
+  if (skill.effect.type === "brood") {
+    if (user.broodUsed) return "Already used";
+    if (!broodTiles(state, user, skill.effect.count).length) return "No free square";
+  }
   if (user.silencePhases) return "Silenced";
   if (user.channel) return "Channeling";
   if (Object.hasOwn(user.cooldowns, skill.id)) {
@@ -207,9 +214,12 @@ export function previewSkillById(state: BattleState, userId: string, skillId: st
   }
   if (effect.type === "damage") {
     const source = skill.judgment ? { ...user, stats: { ...user.stats, magic: user.judgment ?? 0 } } : user;
-    const impact = skill.pierce ? hitResult(user, hit, state.rules.second_hit, aimed, 0, skill.pierce)
-      : skill.dive || skill.ordinary_hit ? hitResult(user, hit) : skillImpact(source, hit, effect, aimed, skill.contact, skill.element, skill.break_guard, 0, strikeBonus(skill, hit));
-    if (skill.pin && blocksStatus(hit, "pinned")) impact.blockedStatus = "Pinned";
+    const stoop = skill.dive && user.skills.find(s => s.effect.type === "stoop")?.effect;
+    const bonus = stoop && stoop.type === "stoop" && distance(user, hit) >= stoop.minimum ? stoop.bonus : 0;
+    const impact = skill.pierce ? hitResult(user, hit, state.rules.second_hit, aimed, 0, skill.pierce, state)
+      : skill.dive || skill.ordinary_hit ? hitResult(user, hit, false, hit, bonus, undefined, state) : skillImpact(source, hit, effect, aimed, skill.contact, skill.element, skill.break_guard, 0, strikeBonus(skill, hit));
+    if (bonus) impact.stoopBonus = bonus;
+    if (skill.pin && blocksStatus(hit, "pinned")) impact.blockedStatus = hit.rune === "ice" ? "Pinned" : "Thick Skull";
     if (skill.silence && blocksStatus(hit, "silencePhases")) impact.blockedStatus = "Silence";
     // Include resolution so a last defender dying or a target fleeing is visible before Confirm.
     conduct(state, [impact], user, skill.element === "lightning");

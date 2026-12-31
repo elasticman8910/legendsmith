@@ -131,11 +131,12 @@ test("Borrowed kit disappears on a fall, returns on revival and stays gone on de
   for (const state of [s,down,revived,dead]) {
     const user = get(state,owner.id);
     const active = state===s || state===revived;
-    expect(user.skills.map(k=>k.id)).toEqual(active ? ["stealth","tamer","lifeshare","rend","pounce"] : ["stealth","tamer","lifeshare"]);
+    expect(user.skills.map(k=>k.id)).toEqual(active ? ["stealth","tamer","lifeshare","rend","pounce","pack_tactics"] : ["stealth","tamer","lifeshare"]);
     const pane = renderToStaticMarkup(<UnitDetails unit={user} inspecting={false} state={state}/>);
     const list = renderToStaticMarkup(<SkillList state={state} user={user} choose={()=>{}} cancel={()=>{}}/>);
     for (const text of [pane,list]) {
       expect(text).toContain("Rend · from Wolf");
+      expect(text).toContain("Pack Tactics · from Wolf");
       expect(text.includes("Wolf is down")).toBe(!active);
     }
   }

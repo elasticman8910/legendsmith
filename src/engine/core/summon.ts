@@ -1,6 +1,8 @@
 import type { BattleState, BattleUnit, Tile } from "./battleState";
 import { skillRules, startingSpell, type Skill } from "../../translate/skillRegistry";
-import { creatures, elementNames, type Element } from "./creatures";
+import { beastBuild, beasts, startingStealth } from "../../translate/beastChoice";
+import { revealHidden } from "./beasts";
+import { groupId, creatures, elementNames, type Element } from "./creatures";
 import { distance } from "./impact";
 import { neighbors, stepAccess } from "./reachability";
 import { damagedUnit, spendAction } from "./combat";
@@ -92,4 +94,30 @@ export function leaveForm(state: BattleState) {
   };
   if (fallen.defeated) next.log.push({ type: "died", turn: state.turn, unitId: user.id });
   return advanceChannels(resolveBattle(clearOnFall(next)), user.id);
+}
+
+export function broodTiles(state: BattleState, user: BattleUnit, count: number) {
+  return user.broodUsed ? [] : neighbors(user).filter(t => stepAccess(state, user, t) === "stop").slice(0, count);
+}
+
+export function brood(state: BattleState, user: BattleUnit, effect: Extract<Skill["effect"], { type: "brood" }>) {
+  const tiles = broodTiles(state, user, effect.count);
+  const units = state.units.map(u => u === user ? { ...u, broodUsed: true as const } : u);
+  const log = [...state.log];
+  const build = beastBuild(beasts.find(b => b.id === "spider")!, user.level!, 1);
+  const hp = Math.max(1, Math.round(user.maxHp * effect.fraction));
+  const attack = Math.max(1, Math.round(user.stats.attack * effect.fraction));
+  for (const square of tiles) {
+    const id = user.id + "_spiderling_" + units.length;
+    units.push({
+      ...build, ...startingStealth(build.skills), ...square, id, name: "Spiderling",
+      creature: { ownerId: user.id, group: groupId(user), leash: effect.leash },
+      role: "melee", rosterRef: "spider", faction: user.faction, facing: user.facing,
+      hp, maxHp: hp, attackType: "physical", stats: { ...build.stats, hp, attack },
+      cooldowns: {}, hasActed: false, hasAttacked: false, hasMoved: false,
+      movedFrom: null, downed: false, saved: false, defeated: false, fled: false,
+    });
+    log.push({ type: "summon", turn: state.turn, unitId: user.id, creatureId: id, square, hp });
+  }
+  return { tiles, next: revealHidden({ ...state, units, log }) };
 }
