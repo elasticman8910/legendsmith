@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { pendingBattle, startStory } from "../src/story/reader";
+import { pendingBattle, resumeReading, startStory } from "../src/story/reader";
 import type { SavedStory, Story } from "../src/story/schema";
 import { loadStory, saveStory } from "../src/story/storage";
 import { QuestPool } from "./camp/QuestPool";
@@ -86,6 +86,7 @@ export function StorySession({ story, battles, children }: {
   }, [path, story.id, choosing, router]);
 
   function update(next: SavedStory) {
+    next = resumeReading(story, next);
     if (progress?.finished && !next.finished) {
       if (story.id !== "playtest") return setChoosing(true);
       next = { ...next, mode: progress.mode, storyteller: progress.storyteller };

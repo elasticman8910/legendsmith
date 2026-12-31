@@ -1,3 +1,4 @@
+import { destinations } from "./reactions";
 import { weaponsById } from "../translate/weapons";
 import { z } from "zod";
 import index from "../../data/battles/index.json";
@@ -76,7 +77,7 @@ export function startLevel(story: Story, scene: string) {
   for (const id of queue) {
     const next = scenes.get(id);
     if (next?.type === "battle") return fightLevel(next);
-    if (next?.type === "goto") queue.add(next.scene);
+    if (next?.type === "goto" || next?.type === "chapter_end") for (const target of destinations(next.scene)) queue.add(target);
     if (next?.type === "choices") for (const choice of next.choices) queue.add(choice.goto);
   }
   return 1;

@@ -18,11 +18,27 @@ Show an Easy or Standard tag beside a saved story title. Continue opens the save
 3. Dialogue box: the current line. A spoken line shows the speaker's name on a gold tab on the box's top edge. Narration has no tab and is italic serif. A small gold arrow shows there is more. Tapping anywhere on the box moves on.
 4. Choices, when the scene offers them: one button per choice under the dialogue box, all with equal weight. The arrow is hidden.
 5. After the last line of a battle scene, the Battle ahead card replaces the dialogue box. It shows the battle title, win and lose objectives, and a gold "Begin battle" button. With a party, put a plain "Camp first" to its left. Returning from Camp preserves the card or current line.
-6. At the end of the story: an end card in place of the dialogue box, with "The end" in gold capitals, the ending text, the saved recap under "Saved to your notes" when available, and two buttons, "Start over" and "Stories".
+6. When a chapter closes, show the chapter card below.
+7. At the end of the story: an end card in place of the dialogue box, with "The end" in gold capitals, the ending text, the saved recap under "Saved to your notes" when available, and two buttons, "Start over" and "Stories".
+
+Omit a dead character's dialogue from both the box and earlier lines, even
+on returning from a quest. Keep narration and anyone who merely left. If
+nothing remains to read, follow the jump or show the choices or card at once.
+
+## Chapter complete
+
+Use state G after the last visible line. Keep Camp and Notes in the header.
+In place of dialogue show the notes icon with “Chapter N complete”, the
+recap title, “Saved to your notes:” and the saved words. Let long recap
+text scroll inside the card. Keep both actions in view at 320 × 568.
+
+Plain “Edit recap” opens that chapter in Notes. Gold “Next chapter” enters
+the next scene. Reloading or returning from Notes keeps the card in place
+until the player moves on.
 
 ## Remembering a line
 
-A round pin sits over the top right edge of the dialogue box as in tabs A, D and E. Keep its 44 × 44 tap area separate from the dialogue button. Neither the pin nor its message changes the layout. Keep the pin beside the last line during choices. Hide it on battle and ending cards.
+A round pin sits over the top right edge of the dialogue box as in tabs A, D and E. Keep its 44 × 44 tap area separate from the dialogue button. Neither the pin nor its message changes the layout. Keep the pin beside the last line during choices. Hide it on battle, chapter and ending cards.
 
 Tapping the pin remembers the exact line and fills the pin gold. Tapping again forgets it. A story can also pin a line on first display. Announce "Remembered" above the pin for about two seconds. At capacity, keep existing lines and show "20 lines remembered. Unpin one in Notes." for a manual attempt. Unpinning remains available. Messages appear and disappear without motion.
 

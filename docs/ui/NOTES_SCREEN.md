@@ -7,7 +7,8 @@ Use the [Notes mockup](reference/notes-screen-mockup.html) without its preview t
 - Open Story first. The other tabs are People, Places, Items and Threads, in that order. An empty list says "Nothing here yet."
 - Start Story with the [storyteller](STORYTELLER_SCREEN.md) card. Show the initial ring, bold name, title below and a gold Speak link.
 - Show finished recaps oldest first, then the unfinished recap with a “You are here” tag. Tap a recap to edit its text.
-- At the ending, replace "so far" with the chapter title and remove “You are here”. A locked recap keeps "Yours" and the player's text. Show the same saved text under "Saved to your notes" on the end card.
+- When a chapter closes or the story ends, replace "so far" with the chapter title and remove “You are here”. A locked recap keeps "Yours" and the player's text. Show the same saved text under "Saved to your notes" on the end card.
+- “Edit recap” on the chapter card opens that recap directly. Save returns to the card with the new words. Story or Cancel returns without editing. Remembered quotes survive the death of their speaker.
 - Until the story ends, follow the chapters with an inactive “? ? ? ?” card reading “Not written yet. It depends on what you do.” Keep “In your words” last.
 - Tap a person to see their Now card and History, newest line first. Tap a history line to correct it. Edit note opens the person's name and text.
 - Items lists only item notes. Keep Add a note and the existing editor. Show “Nothing here yet.” when empty. Supplies are in Camp.

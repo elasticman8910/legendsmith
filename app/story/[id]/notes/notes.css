@@ -149,6 +149,7 @@ textarea.field{flex:none;height:112px;padding:9px 11px;line-height:1.4;resize:no
 .notes-screen .chapter .top .heading { white-space: normal; flex-basis: 120px; }
 .chat .btn.ask { border-color: var(--gold); color: var(--gold-hi); }
 .chat .list > * { flex: none; }
+.chat .answer:last-child { margin-bottom: 4px; }
 .chat .list > p { max-width: 88%; padding: 10px 12px; line-height: 1.4; }
 .chat .request { align-self: flex-end; background: #2b3347; border-radius: 12px 12px 2px 12px; }
 .chat .reply {

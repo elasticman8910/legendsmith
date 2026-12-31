@@ -22,8 +22,9 @@ return to the reader. Use the same page for playtest.
   limit input to 300 characters and show the count from 250. Disable Send
   on blank input. Save immediately and clear the box on sending.
 - Centre “Asking for help is free · N of 5 free requests left” below.
-  Count requests by the full chapter text. At zero, keep the voice's
-  limit message last. Disable the box and Send at zero or at the ending.
+  Count requests by the full chapter text. At zero, show the voice's
+  limit message after the fifth reply. Put a new help answer below it and
+  scroll the answer into view. Disable the box and Send at zero or at the ending.
 
 ## What should I do next?
 
@@ -33,11 +34,12 @@ first matching line from the selected voice.
 
 1. Finished story.
 2. Playtest open end.
-3. Pending battle already tried. Include the card below.
-4. Pending battle. Use the Battle ahead title and win text with a lower-case
+3. Chapter card. Use the voice’s chapter line alone.
+4. Pending battle already tried. Include the card below.
+5. Pending battle. Use the Battle ahead title and win text with a lower-case
    first letter. For an ambush use the same public wording.
-5. Visible choices. Use the current place.
-6. Reading. Use the current place.
+6. Visible choices. Use the current place.
+7. Reading. Use the current place.
 
 Entering a story fight counts even when the player turns back from Prepare.
 Quests do not count. Recording the fight or changing scene clears the attempt.

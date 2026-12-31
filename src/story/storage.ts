@@ -9,7 +9,7 @@ import type { PartyFocus } from "../engine/core/focus";
 import { startingMemory } from "./notes";
 import { saveSchema, type SavedStory } from "./saveSchema";
 import type { Story } from "./schema";
-import { fitsStory, pendingBattle, replayParty } from "./reader";
+import { currentScene, fitsStory, pendingBattle, replayParty, resumeReading } from "./reader";
 
 function key(id: string) {
   return `legendsmith:story:${id}`;
@@ -72,7 +72,8 @@ export function checkStorySave(story: Story, value: unknown, verified?: Map<stri
       const board = save.quests;
       if (!board.board.some(o => o.quest === board.pinned)) delete board.pinned;
       for (const row of [...board.board,...save.quest_log]) if (!pieces.has(row.piece ?? "")) delete row.piece;
-      return pool ? { ...save, quests: fillBoard(save,chapter,pool) } : save;
+      save = resumeReading(story, save);
+      return pool ? { ...save, quests: fillBoard(save, currentScene(story, save).chapter, pool) } : save;
     }
     if (data.schema_version === "1.15") return restore(data);
     if (data.schema_version === "1.13" || data.schema_version === "1.14") return restore({ ...data, ...chat });

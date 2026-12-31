@@ -1,4 +1,4 @@
-import { currentScene, pendingBattle, visibleChoices } from "./reader";
+import { chapterCard, currentScene, pendingBattle, visibleChoices } from "./reader";
 import type { Story, SavedStory } from "./schema";
 import { voice } from "./storytellers";
 
@@ -11,6 +11,7 @@ export function storytellerHelp(story: Story & { ahead?: { title: string; goal: 
   const rows: Row[] = [];
   if (save.finished) return { text: lines.finished, rows };
   if (openEnds.includes(save.scene_id)) return { text: lines.open, rows };
+  if (chapterCard(story, save)) return { text: lines.chapter, rows };
   if (pendingBattle(story, save) && story.ahead) {
     const { title, goal } = story.ahead;
     if (save.tried !== save.scene_id) {

@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.10", "id": "ash", "title": "Ash and Roots",
+  "description": "One bell calls the council.", "start": "gate",
+  "characters": [{"id":"hero","name":"You"},{"id":"hesta","name":"Hesta"},{"id":"dace","name":"Dace"}],
+  "party": [{"character":"hero","unit":"unit_guard","protagonist":true},{"character":"hesta","unit":"unit_militia_archer"}],
+  "scenes": [
+    { "id":"gate", "chapter":"Chapter 1 - Ash", "place":"The gate",
+      "lines":[{"speaker":null,"text":"Dace reaches through the bars."}],
+      "next":{"type":"choices","choices":[
+        {"id":"wait","text":"Wait here.","goto":"pass"},
+        {"id":"free_dace","text":"Free Dace.","goto":"pass"}
+      ]} },
+    { "id":"pass", "chapter":"Chapter 1 - Ash", "place":"The pass",
+      "lines":[{"speaker":null,"text":"A horn sounds."}],
+      "next":{"type":"battle","battle":"hold-the-pass","level":5,"chapter":1,"victory":"trail","defeat":"trail"} },
+    { "id":"trail", "chapter":"Chapter 1 - Ash", "place":"The path",
+      "lines":[{"speaker":"hesta","expression":"neutral","text":"Look up.","pin":true},
+        {"speaker":null,"text":"The tower stands."},
+        {"speaker":"hesta","expression":"happy","text":"We are home."},
+        {"speaker":null,"text":"The smoke clears."}],
+      "next":{"type":"goto","scene":[{"if_dead":"hesta","goto":"grief"},{"if_chose":"free_dace","goto":"free"},{"goto":"common"}]} },
+    { "id":"grief", "chapter":"Chapter 1 - Ash", "place":"The ridge",
+      "lines":[{"speaker":null,"text":"You carry Hesta's bow."}],"next":{"type":"goto","scene":"bell"} },
+    { "id":"free", "chapter":"Chapter 1 - Ash", "place":"The ridge",
+      "lines":[{"speaker":null,"text":"Dace walks beside you."}],"next":{"type":"goto","scene":"bell"} },
+    { "id":"common", "chapter":"Chapter 1 - Ash", "place":"The ridge",
+      "lines":[{"speaker":null,"text":"The gate stays shut."}],"next":{"type":"goto","scene":"bell"} },
+    { "id":"bell", "chapter":"Chapter 1 - Ash", "place":"The bell tower",
+      "remember":[{"type":"so_far","chapter":1,"title":"Ash","text":"Smoke rises from the pass."}],
+      "lines":[{"speaker":null,"text":"The bell rope is rough with ash."},{"speaker":null,"text":"You pull it once. Across the valley, a second bell answers."}],
+      "next":{"type":"chapter_end","recap":{"chapter":1,"title":"Ash and Roots","text":"You crossed the pass and rang the old bell. Somewhere beyond the ridge, someone heard you."},
+        "scene":[{"if_dead":"hesta","goto":"alone"},{"if_absent":"hesta","goto":"apart"},{"goto":"council"}]} },
+    { "id":"alone", "chapter":"Chapter 2 - Roots", "place":"The council",
+      "lines":[{"speaker":null,"text":"One chair stays empty."}],"next":{"type":"end","ending":"Alone."} },
+    { "id":"apart", "chapter":"Chapter 2 - Roots", "place":"The council",
+      "lines":[{"speaker":"hesta","expression":"happy","text":"I came back."}],"next":{"type":"end","ending":"Reunion."} },
+    { "id":"council", "chapter":"Chapter 2 - Roots", "place":"The council",
+      "lines":[{"speaker":null,"text":"The council gathers.","pin":true}],"next":{"type":"end","ending":"Together."} }
+  ]
+}

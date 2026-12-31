@@ -39,6 +39,12 @@ replaces your current place and notes. Copy your save first if you want it back.
 On confirmation show “Jumped to <scene id>.” or “No playable route reaches <scene id>.”
 Stay in Test tools. Tap Play from where I was to read.
 
+Jump can stop at the first visible line of a chapter-ending scene or pass
+through its card and save the finished recap. At a fork it follows the
+first matching condition. Where routes meet, earlier choices and deaths
+can still lead to different destinations. Missing destinations in these
+lists are open ends until the storyteller supplies them.
+
 Copy save uses the usual Copied message or selectable text box. Load save opens a
 bottom sheet with a dashed teal top edge, “Load a save” and a TEST tag. The five-line
 text box scrolls inside itself. Paste fills it or says “Press and hold in the box to
@@ -80,6 +86,8 @@ unchanged. Use the same dashed teal controls and TEST tags as the reader.
   level after a paste. Load save migrates earlier versions to 1.12.
 - Copy my turn includes the storyteller ID and every saved request in order
   as `{ chapter, scene, text }`. Help answers stay out of the turn.
+  Include closed chapters in `player_notes` with their final titles and saved
+  words, even when the player left them unedited.
 - Copy my turn includes the mode, `expected_level` and each party member’s `level`. Battle arrivals and copied results distinguish down and dead.
   Jump tries standing, down and eligible deaths for party members, guests and tied opponents. Copy battle result and the remembered result in Copy my turn include personal names, roles, classes and character IDs, plus the encounter title and difficulty. Paste checks encounters and talk along with the story and fills open exits as usual. The full pasted story stays local, including hidden cast information.
   Only Easy also tries a loss.

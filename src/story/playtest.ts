@@ -1,3 +1,4 @@
+import { destinations } from "./reactions";
 import { pieces, slots, wornAt } from "./gear";
 import { atEntry, expectedLevel } from "./progress";
 import { readPlaytestBattle } from "./storage";
@@ -57,18 +58,17 @@ export function pasteStory(text: string, stored: unknown) {
 const target = z.object({ goto: z.string() });
 const exit = z.union([z.string(), z.array(target)]);
 const links = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("goto"), scene: z.string() }),
+  z.object({ type: z.enum(["goto", "chapter_end"]), scene: exit }),
   z.object({ type: z.literal("choices"), choices: z.array(target) }),
   z.object({ type: z.literal("battle"), victory: exit, defeat: exit }),
 ]);
 
-function destinations(value: unknown) {
+function linksFrom(value: unknown) {
   const next = links.safeParse(value).data;
   if (!next) return [];
-  if (next.type === "goto") return [next.scene];
+  if ("scene" in next) return destinations(next.scene);
   if (next.type === "choices") return next.choices.map(choice => choice.goto);
-  return [next.victory, next.defeat].flatMap(route =>
-    typeof route === "string" ? [route] : route.map(entry => entry.goto));
+  return [next.victory, next.defeat].flatMap(destinations);
 }
 
 export function withOpenEnds(raw: unknown) {
@@ -78,7 +78,7 @@ export function withOpenEnds(raw: unknown) {
   const scenes = [...input.scenes];
   const known = new Set(scenes.map(scene => scene.id));
   for (const scene of input.scenes) {
-    for (const destination of destinations(scene.next)) {
+    for (const destination of linksFrom(scene.next)) {
       const id = destination.trim();
       if (!id || known.has(id)) continue;
       known.add(id);
@@ -124,7 +124,7 @@ export function appendAction(raw: unknown, sceneId: string, input: string) {
   const used = new Set<string>();
   for (const item of story.scenes) {
     used.add(item.id);
-    for (const id of destinations(item.next)) used.add(id.trim());
+    for (const id of linksFrom(item.next)) used.add(id.trim());
     for (const choice of prompt.safeParse(item.next).data?.choices ?? []) used.add(choice.id.trim());
   }
   const prefix = "own_" + sceneId + "_";
@@ -189,7 +189,7 @@ export function turnText(story: Story, save: SavedStory, openEnds: string[]) {
       ...save.notes.filter(n => n.locked).map(n => ({
         id: n.id, kind: n.kind, name: n.name, text: n.text, ...(n.kind === "thread" && { status: n.status }),
       })),
-      ...save.recaps.filter(r => r.locked).map(({ chapter, title, text }) => ({ chapter, title, text })),
+      ...save.recaps.filter(r => r.locked || r.finished).map(({ chapter, title, text }) => ({ chapter, title, text })),
     ],
     choices: save.choices.map(({ scene_id, choice_id }) => ({
       scene: scene_id, choice_id, text: labels.get(choice_id), typed: choice_id.startsWith("own_"),

@@ -1,6 +1,6 @@
 # Story files and saved stories
 
-New stories use `schema_version` "1.9". Saves use "1.15". Readers accept stories from "1.0" through "1.9". A story file never selects a mode. Unknown fields are rejected.
+New stories use `schema_version` "1.10". Saves use "1.15". Readers accept stories from "1.0" through "1.10". A story file never selects a mode. Unknown fields are rejected.
 
 ## Story file
 
@@ -13,9 +13,54 @@ Each entry in `data/stories/index.json` gives the story's `id`, JSON `file` name
 - When the type is `goto`, `scene` names the destination. All destinations must exist. When the type is `end`, `ending` supplies the last message. At least one scene must end the story.
 - Version 1.1 adds a fourth instruction, `battle`. Its `battle` field must match an id in `data/battles/index.json`. Both `victory` and `defeat` must name scenes in this story. Both destinations count when checking reachability. The battle supplies its own title and objectives.
 
+### Reactions and chapter endings in 1.10
+
+A `goto` or `chapter_end` accepts a scene ID or a list in `scene`. Versions
+through 1.9 accept only a single ID for `goto` and cannot close chapters.
+Choices still name one destination. Battle exits still test only that battle.
+
+```json
+{
+  "type": "chapter_end",
+  "recap": { "chapter": 1, "title": "Ash and Roots", "text": "We rang the bell." },
+  "scene": [
+    { "if_dead": "hesta", "goto": "alone" },
+    { "if_absent": "hesta", "goto": "apart" },
+    { "goto": "council" }
+  ]
+}
+```
+
+Read the list in order and take the first match. Give each entry exactly
+one condition except the last, which has only `goto`. A condition can be
+any of the following.
+
+- `if_dead` checks all deaths recorded in story battles and quests so far.
+- `if_absent` checks the party at departure. A companion can be absent
+  because they never joined, left or died.
+- `if_chose` checks whether the player picked that choice ID earlier,
+  including a typed choice.
+
+Use known character IDs other than the protagonist and known choice IDs.
+Check every destination for reachability, possible parties and starting
+level. When checking a save, replay party changes, choices, battles and
+quests up to each jump. Later events cannot change an earlier decision.
+
+A `chapter_end` requires the same recap as an ending. Every destination
+must have different chapter text. Reading the last line closes the recap
+and gives it the final title, keeping any locked text. Next chapter takes
+the selected exit and applies normal chapter entry rules. See the
+[playable example](../tests/fixtures/chapters.json).
+
+In every version, omit a dead speaker's lines from both the current dialogue
+and earlier scene lines. Keep narration and lines from living companions who
+left. After a quest, resume at the next visible line. If none remains, use
+the scene's exit immediately, stopping a repeating chain of silent jumps.
+File indices and past pins stay intact. Battle talk is separate.
+
 ### Encounters and talk
 
-In 1.9 a battle instruction takes exactly one of an indexed `battle` ID or an inline `encounter`. Keep chapter, lineup, required members and exits on the instruction. An encounter needs a level and keeps its guests inside the encounter. Either source can have `talk`. See [a complete playable fixture](../tests/fixtures/ridge.json).
+From 1.9 a battle instruction takes exactly one of an indexed `battle` ID or an inline `encounter`. Keep chapter, lineup, required members and exits on the instruction. An encounter needs a level and keeps its guests inside the encounter. Either source can have `talk`. See [a complete playable fixture](../tests/fixtures/ridge.json).
 
 ```json
 {
@@ -212,7 +257,7 @@ orders. Never replay either field to determine saved levels. Copy my turn
 includes both fields when present in the arrival battle and recent quests.
 Copy battle result includes the shift when present.
 
-Save 1.11 adds the following to 1.10. Story files remain at 1.9.
+Save 1.11 adds the following to 1.10.
 
 - `story_mode` is a per-story boolean, initially false.
 - `resting` lists distinct characters with `character`, `fate` (wounded or
@@ -280,7 +325,7 @@ Version 1.8 adds `mode`. New games write `easy` or `standard`. The reserved valu
 
 To read older saves, start from the file’s party. Follow recorded choices, jumps and battle exits through the current scene, applying each scene’s party changes once. Infer historical lineups from starting members, required members and recorded falls, leaving out newly added optional recruits. Remove permanent deaths as their records are replayed. Add missing recruit notes without overwriting edits or restoring deleted notes. Do not replay gifts or history. Validate a current save against this same route, including party order, roster IDs, protagonist, required members and recorded falls. Only older stories without a party may retain an empty party.
 
-One document per story keeps the `story_id`, current `scene_id` and zero-based `line_index`. An index equal to the line count means the reader is showing choices, a battle card or an ending. A jump goes directly to line zero of its destination. The ordered `choices` list records each decision as a pair of `scene_id` and `choice_id`. The chosen text appears as the player's first earlier line on entering that scene. Only an end card sets `finished` to true. The UTC timestamp `updated_at` records when progress last changed.
+One document per story keeps the `story_id`, current `scene_id` and zero-based `line_index`. An index equal to the line count means the reader is showing choices, a battle card, a chapter card or an ending. A jump starts at the first visible line of its destination. The ordered `choices` list records each decision as a pair of `scene_id` and `choice_id`. The chosen text appears as the player's first earlier line on entering that scene. Only an end card sets `finished` to true. The UTC timestamp `updated_at` records when progress last changed.
 
 Versions 1.1 and later require an ordered `battles` list. Each entry records the scene that started the battle and an `outcome` of `victory` or `defeat`. Continue appends the result, awards XP and saves line zero of the destination before showing [results](ui/RESULTS_SCREEN.md). Trying again leaves the list unchanged. Only the card position persists during play. Reloading discards the fight.
 
@@ -324,12 +369,12 @@ Replace matching ids in place and append new entries in pack order. A pack needs
 existing story. Check the complete result before changing either document.
 
 POST `{ "story": … }` to `/api/playtest` (300 KB maximum). For each missing choice,
-jump or battle destination, including conditional exits, append one temporary ending
+jump, chapter or battle destination, including conditional exits, append one temporary ending
 with the first referring scene's chapter and place. Its narration is “The story is not
 written past this point yet.” and its ending is “Waiting for the storyteller.”
 Run the regular story validator and prepare all battle screens. Return the checked
 story, battles and ordered `openEnds` separately. Errors leave both documents intact.
-Only the browser keeps the source. Temporary scenes never enter it.
+Only the browser keeps the source. Temporary scenes never enter it. Check for a different chapter on a chapter exit once its real destination exists.
 
 Wait at line zero. When a paste fills the current end, run ordinary scene entry once,
 including remember instructions and automatic pins, before checking save compatibility.
@@ -338,7 +383,7 @@ Restart an incompatible save in the same mode. A fresh playtest defaults to Stan
 Copy my turn writes `LEGENDSMITH TURN v1`, a newline and two-space JSON. Include
 `storyteller` (the ID), `requests` (every request as `{ chapter, scene, text }`, oldest first),
 `mode`, `story_mode`, `resting`, `days_rested` (count), `day`, `quests` (latest five quest log entries, newest first, with title, outcome, day, down and dead), `expected_level`, `waiting_for`, `arrived_by` (battle arrivals include `down` and `dead`), `chapter`, the ordered `party` with `level`, names and protagonist
-flags, `bag`, newest-first `pins`, `player_notes` (locked notes followed by locked recaps)
+flags, `bag`, newest-first `pins`, `player_notes` (locked notes followed by locked or finished recaps with their saved titles)
 and `open_ends`. Prefer the last battle when its first matching outcome exit leads here,
 then the last choice when its destination matches, otherwise report a jump.
 
@@ -357,11 +402,11 @@ For a battle arrival, include `arrived_by.result` in the turn only when both sto
 id and count match. Ignore old results without the new fields.
 
 Jump to a scene starts fresh and searches breadth-first, keeping the first arrival
-at each scene. Read lines and follow jumps and choices in their usual order. At a
+at each scene for each distinct set of reaction answers. Read visible lines and follow chapter endings, jumps and choices in their usual order. At a
 battle try a five-turn win with nobody fallen, then a win with each default fighter
 down individually. In Standard try each companion dead individually. Only Easy repeats the search for a loss. Ignore refused skips. Use the first route
 to the target only if its save passes `fitsStory`. This includes all normal scene
-entry effects and leaves the reader at line zero, even at an open end.
+entry effects and leaves the reader at the first visible line, line zero at an open end.
 
 Copy save writes `LEGENDSMITH SAVE v1`, a newline and the playtest save as two-space
 JSON. Load save reads from the first opening brace to the last closing brace and
