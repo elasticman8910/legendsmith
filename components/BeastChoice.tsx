@@ -14,10 +14,10 @@ export function BeastChoice({ level, editor }: { level: number; editor: BeastEdi
         <b>{b.name}</b> · HP {s.hp} · Move {s.move} · Range {s.range}{b.flies && " · Flies"}
         <small>Atk {s.attack} · Def {s.defense} · Mag {s.magic} · Res {s.resistance} · Spd {s.speed}</small>
         {b.id === "horse" && <small>Can be ridden · +1 Move mounted</small>}
-        {[b.passive, b.ability].map(id => {
+        {b.steps.flatMap(step => step.skills.map(id => {
           const skill = skillsById.get(id)!;
-          return <small key={id}><b>{skill.name}</b> · {skill.description}</small>;
-        })}
+          return <small key={id}><b>{step.level > level && step.level + ": "}{skill.name}</b> · {skill.description}</small>;
+        }))}
       </button>;
     })}
   </section>;

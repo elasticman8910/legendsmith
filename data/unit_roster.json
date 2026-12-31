@@ -1,28 +1,28 @@
 {
-  "schema_version": "1.15",
+  "schema_version": "1.16",
   "beasts": [
     {
-      "id": "wolf", "name": "Wolf", "passive": "rend", "ability": "pounce",
+      "id": "wolf", "name": "Wolf", "steps": [{"level": 1, "skills": ["rend", "pounce"]}, {"level": 13, "skills": ["pack_tactics"]}, {"level": 22, "skills": ["howl"]}],
       "stats": { "hp": 40, "attack": 17, "defense": 5, "magic": 0, "resistance": 5, "speed": 9, "move": 5, "range": 1 }
     },
     {
-      "id": "bear", "name": "Bear", "passive": "thick_hide", "ability": "maul",
+      "id": "bear", "name": "Bear", "steps": [{"level": 1, "skills": ["thick_hide", "maul"]}, {"level": 13, "skills": ["roar"]}, {"level": 22, "skills": ["unstoppable"]}],
       "stats": { "hp": 90, "attack": 19, "defense": 8, "magic": 0, "resistance": 5, "speed": 4, "move": 3, "range": 1 }
     },
     {
-      "id": "hawk", "name": "Hawk", "passive": "keen_eyes", "ability": "dive", "flies": true,
+      "id": "hawk", "name": "Hawk", "steps": [{"level": 1, "skills": ["keen_eyes", "dive"]}, {"level": 13, "skills": ["harry"]}, {"level": 22, "skills": ["stoop"]}], "flies": true,
       "stats": { "hp": 30, "attack": 12, "defense": 4, "magic": 0, "resistance": 6, "speed": 10, "move": 6, "range": 1 }
     },
     {
-      "id": "boar", "name": "Boar", "passive": "fury", "ability": "gore",
+      "id": "boar", "name": "Boar", "steps": [{"level": 1, "skills": ["fury", "gore"]}, {"level": 13, "skills": ["thick_skull"]}, {"level": 22, "skills": ["rampage"]}],
       "stats": { "hp": 70, "attack": 18, "defense": 7, "magic": 0, "resistance": 4, "speed": 6, "move": 4, "range": 1 }
     },
     {
-      "id": "spider", "name": "Spider", "passive": "lurk", "ability": "web",
+      "id": "spider", "name": "Spider", "steps": [{"level": 1, "skills": ["lurk", "web"]}, {"level": 13, "skills": ["venom"]}, {"level": 22, "skills": ["brood"]}],
       "stats": { "hp": 45, "attack": 15, "defense": 5, "magic": 0, "resistance": 5, "speed": 8, "move": 4, "range": 1 }
     },
     {
-      "id": "horse", "name": "Horse", "passive": "fleet", "ability": "kick",
+      "id": "horse", "name": "Horse", "steps": [{"level": 1, "skills": ["fleet", "kick"]}],
       "stats": { "hp": 30, "attack": 14, "defense": 6, "magic": 0, "resistance": 6, "speed": 8, "move": 5, "range": 1 }
     }
   ],
