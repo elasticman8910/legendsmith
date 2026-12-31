@@ -119,3 +119,31 @@ test("unread lines get the reading line in each voice", () => {
       .toEqual({ text: teller.reading.replace("{place}", place), rows: [] });
   }
 });
+
+test("each storyteller has her own protest, stay and farewell lines", () => {
+  expect(voice("dawn")).toMatchObject({
+    protest: "You would send me away? I have watched you since the first page.",
+    stay: "Good. I had not finished watching.",
+    go: "Go, then. I will still be watching. I always am.",
+  });
+  expect(voice("echo")).toMatchObject({
+    protest: "Replace me? Mid-song? The audience will riot.",
+    stay: "Ha! I knew you had taste.",
+    go: "Fine! But I am keeping the good verses.",
+  });
+  expect(voice("ink")).toMatchObject({
+    protest: "A change of chronicler is requested. For the record, I object.",
+    stay: "Request withdrawn. The record will be kind to you.",
+    go: "Objection noted. Handing over the pen. It is a very good pen.",
+  });
+  expect(voice("hush")).toMatchObject({
+    protest: "Oh. Did I put you to sleep a little too well?",
+    stay: "Mm. Good. Stay under the blanket.",
+    go: "All right. I will tuck the story in for them. Sweet dreams.",
+  });
+  expect(voice("fate")).toMatchObject({
+    protest: "Wow. Okay. You know I can see how this ends, right?",
+    stay: "Knew it. Literally.",
+    go: "Fine, fine. No hard feelings. Mostly.",
+  });
+});

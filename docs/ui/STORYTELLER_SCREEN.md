@@ -26,6 +26,28 @@ return to the reader. Use the same page for playtest.
   limit message after the fifth reply. Put a new help answer below it and
   scroll the answer into view. Disable the box and Send at zero or at the ending.
 
+## Change storyteller
+
+- Until the story ends, put “···” at the right of the header with the
+  accessible name “More”. It opens one row below it, “Change storyteller”.
+  Tapping outside or pressing Escape closes the menu.
+- Add the current storyteller’s protest to the conversation and show a
+  gold-edged “Change storyteller?” card below. Hide More, help, the composer
+  and the counter until the player decides. Keep any unsent text.
+- Show “What is already told stays in <Name>'s voice. The rest will sound
+  different. The requests you have used this chapter stay used.” List the
+  other four in start-screen order with their initial rings, names and
+  italic titles. Keep the plain “Stay with <Name>” button full width.
+- Staying replaces the card with the current storyteller’s stay line
+  and leaves the save alone. Choosing someone else replaces the card with
+  the outgoing voice’s farewell, a “<New name> now tells your story”
+  divider and the new greeting. Update the header and composer at once.
+- Scroll the conversation to show the card or latest reply. Keep earlier
+  words in their original voice during this visit. On returning, show the
+  saved requests in the current voice without the exchange.
+- Only the storyteller ID changes in the save. Changes are free and
+  unlimited, even after all five requests for the chapter are used.
+
 ## What should I do next?
 
 Keep a single temporary answer. Asking again moves the new answer to the
