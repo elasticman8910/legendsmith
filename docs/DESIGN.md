@@ -272,7 +272,16 @@ class. Accessories fit Fighter and Guard, Scout and Monk, or Mage and Acolyte.
 Two accessories must differ in kind. Weapon fit follows the current class.
 Selecting plain gear releases the piece. A promotion or loadout changing the
 weapon type takes the best available copy of the new type. Loadouts remember
-only the weapon type and items.
+weapon type, ordinary or elemental armor, accessory kinds and the two items.
+They request the highest free grade, counting the member’s own pieces as free.
+Locks belong to slots and affect only [Optimize](ui/GEAR.md#optimize).
+
+Optimize preserves weapon type, elemental armor and locked slots. It chooses
+accessories for current training. It works through the last line-up, then the
+rest of camp, repeating until there are no upgrades. Prepare uses the chosen
+members in display order. With explicit permission the line-up can also use
+unlocked ordinary gear from reserves. Reserves then choose from the free stock.
+Show the net changes before applying them. Keep one temporary Undo.
 
 ## Camp days and optional quests
 

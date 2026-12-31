@@ -24,7 +24,7 @@ export const wornSchema = z.strictObject({
   accessories: z.array(z.string().nullable()).max(2).optional(),
 });
 type Worn = z.infer<typeof wornSchema>;
-type Company = Pick<SavedStory,"party"|"setups"|"progress"|"gear">;
+export type Company = Pick<SavedStory,"party"|"setups"|"progress"|"gear">;
 export type Slot = "weapon" | "armor" | 0 | 1;
 export const slots: Slot[] = ["weapon","armor",0,1];
 type Grade = z.infer<typeof grade>;
@@ -79,7 +79,7 @@ export function wearer(save: Company, id: string) {
   const point = save.progress.find(p => p.character === id);
   const c = memberChoices({ id, unit: m.unit, weapon: m.weapon, setup: row?.setup,
     progress: point && { level: point.level, growth: point.growth } },1);
-  return { ...c, id, worn: row?.worn, weapons: classWeapons(c.ref,c.promotion), fit: group(c.ref) };
+  return { ...c, id, locked: row?.locked ?? [], worn: row?.worn, weapons: classWeapons(c.ref,c.promotion), fit: group(c.ref) };
 }
 export type Wearer = ReturnType<typeof wearer>;
 export function fits(w: Wearer, p: Piece, slot: Slot) {
@@ -95,7 +95,7 @@ export function inventory(save: Company) {
   }).sort((a,b) => b.rank - a.rank);
 }
 
-function setSlot(worn: Worn = {}, slot: Slot, key?: string): Worn {
+export function setSlot(worn: Worn = {}, slot: Slot, key?: string): Worn {
   if (typeof slot !== "number") return { ...worn, [slot]: key };
   const accessories = [...worn.accessories ?? [null,null]];
   accessories[slot] = key ?? null;
@@ -154,9 +154,7 @@ export function prize(save: Company, quality: Grade, shown: Set<string>, draw: (
   const options = [...pieces.values()].filter(p => p.grade === quality && !p.gear.armor?.element);
   for (const { character } of save.party) {
     const w = wearer(save,character);
-    const focus = w.focus[0];
-    const preferred: Kind = focus === "hp" ? "vigor" : focus === "speed" ? "swift"
-      : focus === "defense" || focus === "resistance" ? "guard" : "power";
+    const preferred = trainingKind(w.focus[0]);
     const taken = new Set(w.worn?.accessories?.map(k => pieces.get(k ?? "")?.kind));
     for (const slot of slots) {
       const usable = (p: Piece) => fits(w,p,slot) && (!p.weapon || p.weapon === w.weapon);
@@ -194,4 +192,99 @@ export function recommendation(save: Company, p: Piece) {
     }
   }
   return { suitable, best };
+}
+
+export function lockKey(slot: Slot) {
+  return slot === 0 ? "first" : slot === 1 ? "second" : slot;
+}
+
+export function toggleLock(save: Company, id: string, slot: Slot): Company["setups"] {
+  const key = lockKey(slot);
+  return editSetup(save.setups,id,{}).map(row => {
+    if (row.character !== id) return row;
+    const list = row.locked ?? [];
+    return { ...row, locked: list.includes(key) ? list.filter(k => k !== key) : [...list,key] };
+  });
+}
+
+function trainingKind(stat: string): Kind {
+  return stat === "hp" ? "vigor" : stat === "speed" ? "swift"
+    : stat === "defense" || stat === "resistance" ? "guard" : "power";
+}
+export function wantedKinds(focus: string[]) {
+  const [first,second] = focus.map(trainingKind);
+  return [first, second && second !== first ? second : first === "vigor" ? "guard" : "vigor"] as Kind[];
+}
+
+// The same selection is used for a preview, a free-only upgrade and filling loadout gaps.
+export function improve(user: Wearer, stock: Piece[], open = slots.filter(s => !user.locked.includes(lockKey(s)))) {
+  const worn = (s: Slot) => wornAt(user.worn,s);
+  function replace(s: Slot, p?: Piece) {
+    if (p && open.includes(s)) user = { ...user, worn: setSlot(user.worn,s,p.key) };
+  }
+  for (const s of ["weapon","armor"] as const) {
+    const old = worn(s);
+    if (old?.gear.armor?.element) continue;
+    replace(s,stock.find(p => p.rank > (old?.rank ?? 0) && !p.gear.armor?.element &&
+      (s === "weapon" ? p.weapon === user.weapon : p.armor === user.ref)));
+  }
+  const places = [0,1] as const;
+  const available = stock.filter(p => p.fit === user.fit);
+  const wanted = wantedKinds(user.focus);
+  for (const k of [...wanted,...rules.fallback.filter(k => !wanted.includes(k))]) {
+    const best = available.find(p => p.kind === k);
+    if (!best) continue;
+    const held = places.find(i => worn(i)?.kind === k);
+    if (held !== undefined) {
+      if (best.rank > worn(held)!.rank) replace(held,best);
+    } else if (wanted.includes(k)) {
+      const target = places.find(i => open.includes(i) && !worn(i)) ??
+        places.find(i => open.includes(i) && !wanted.includes(worn(i)!.kind!) && worn(i)!.rank <= best.rank);
+      if (target !== undefined) replace(target,best);
+    }
+  }
+  for (const i of places) {
+    if (worn(i)) continue;
+    replace(i,available.filter(p => p.kind !== worn(i ? 0 : 1)?.kind)
+      .sort((a,b) => b.rank-a.rank || rules.fallback.indexOf(a.kind!) - rules.fallback.indexOf(b.kind!))[0]);
+  }
+  return user.worn;
+}
+
+export function optimize(save: Company, order: string[], donors: string[] = []) {
+  const transfers = new Map<string,string>();
+  const next = { ...save };
+  function assign(id: string, worn?: Worn) {
+    next.setups = editSetup(next.setups,id,{}).map(r => r.character === id ? {...r,worn} : r);
+  }
+  function pass(ids: string[], borrow: boolean) {
+    let changed;
+    do {
+      changed = false;
+      for (const id of ids) {
+        const user = wearer(next,id);
+        const stock = inventory(next).map(p => {
+          const source = borrow && !p.free && !p.gear.armor?.element && p.holders.find(h =>
+            donors.includes(h.id) && !next.setups.find(r => r.character === h.id)?.locked?.includes(lockKey(h.slot)));
+          return { ...p, source };
+        }).filter(p => p.free || p.source);
+        const worn = improve(user,stock);
+        if (worn === user.worn) continue;
+        for (const s of slots) {
+          const piece = wornAt(worn,s);
+          if (!piece || piece === wornAt(user.worn,s)) continue;
+          const source = stock.find(p => p.key === piece.key)?.source;
+          if (source) {
+            assign(source.id,setSlot(wearer(next,source.id).worn,source.slot));
+            transfers.set(source.id + ":" + source.slot,id);
+          }
+        }
+        assign(id,worn);
+        changed = true;
+      }
+    } while (changed);
+  }
+  pass(order,!!donors.length);
+  if (donors.length) pass(donors,false);
+  return { setups: next.setups, transfers };
 }

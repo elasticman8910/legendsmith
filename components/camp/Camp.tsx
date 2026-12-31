@@ -1,5 +1,6 @@
 "use client";
 
+import { useOptimize } from "./Optimize";
 import { Moon, RestLabel, RestSheet, Settings, Treatment } from "./Recovery";
 import Quests from "./Quests";
 import Link from "next/link";
@@ -23,9 +24,12 @@ export default function Camp() {
   useEffect(() => {
     if (blocked) router.replace(reader);
   }, [blocked, reader, router]);
-  if (blocked) return null;
 
   const { groups, rows, slots } = campParty(story, progress, undefined, update);
+  const lineup = progress.battles.at(-1)?.lineup.filter(id => rows.some(r => r.id === id)) ?? rows.map(r => r.id);
+  const upgrades = useOptimize(rows[0]?.sheet.equipment,lineup);
+  if (blocked) return null;
+  if (upgrades.page) return upgrades.page;
   const stash = params.get("tab") === "stash";
   const quests = params.get("tab") === "quests";
   const member = rows.find(row => row.id === params.get("unit"));
@@ -37,7 +41,7 @@ export default function Camp() {
   const canRest = !!progress.battles.length || !!progress.resting.length;
   if (params.has("settings")) return <Settings back={() => show()} />;
 
-  if (member) return <UnitSheet member={member} {...member.sheet} backLabel="Camp" back={() => show()} />;
+  if (member) return <UnitSheet member={member} upgrades={upgrades} {...member.sheet} backLabel="Camp" back={() => show()} />;
 
   const board = <Quests id={params.get("quest")} show={show} />;
   if (quests && progress.quests.board.some(o => o.quest === params.get("quest"))) return board;
@@ -53,6 +57,7 @@ export default function Camp() {
       <h1>{quests ? "Quests" : "Camp"}</h1>
       <div className="turn">{!quests && rows.length + " in the party · "}Day {progress.day}</div>
     </header>
+    {!quests && !stash && upgrades.card}
     {quests ? board : stash ? <>
       <div className="quest-actions stash-tabs">
         <button aria-pressed={!items} onClick={() => setItems(false)}>Gear</button>
@@ -84,7 +89,7 @@ export default function Camp() {
             <b>{row.name}</b><small>{row.className} · Lv {row.sheet.level}{row.rest && <> · <RestLabel rest={row.rest} /></>}</small>
             <Pictures user={row.sheet.equipment.user} />
           </span>
-          <span aria-hidden="true">›</span>
+          {upgrades.arrow(id)}
         </button>
         {row.rest && <Treatment id={id} />}</div>;
       })}

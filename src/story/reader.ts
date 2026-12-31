@@ -15,8 +15,8 @@ export function enterStoryScene(story: Story, save: SavedStory, previousChapter?
   const present = gone.length ? { ...entered, party: survivors(entered.party, gone) } : entered;
   const resting = save.resting.filter(r => present.party.some(m => m.character === r.character));
   const next = atEntry(story, save, pinDisplayed(story, { ...present, resting }, true), previousChapter);
-  const setups = next.setups.map(row => row.worn && !next.party.some(m => m.character === row.character)
-    ? { ...row, worn: undefined } : row);
+  const setups = next.setups.map(row => (row.worn || row.locked) && !next.party.some(m => m.character === row.character)
+    ? { ...row, worn: undefined, locked: undefined } : row);
   const chapter = currentScene(story, next).chapter;
   const quests = next.quests.chapter === chapter ? next.quests :
     { ...next.quests, chapter, board: next.quests.board.filter(o => o.quest === next.quests.pinned) };
@@ -25,7 +25,7 @@ export function enterStoryScene(story: Story, save: SavedStory, previousChapter?
 
 export function startStory(story: Story, now: string, mode: SavedStory["mode"] = "standard", story_mode = false): SavedStory {
   return enterStoryScene(story, {
-    ...startingMemory(story), ...newDay(story.id,now), gear: [], schema_version: "1.13", mode_changed: false, story_mode, resting: [], rest_days: [], progress: [], mode, setups: [], party: story.party ?? [], bag: story.bag ?? [],
+    ...startingMemory(story), ...newDay(story.id,now), gear: [], schema_version: "1.14", mode_changed: false, story_mode, resting: [], rest_days: [], progress: [], mode, setups: [], party: story.party ?? [], bag: story.bag ?? [],
     pins: [], attempted_pins: [], battles: [], story_id: story.id, scene_id: story.start,
     line_index: 0, choices: [], finished: false, updated_at: now,
   });
