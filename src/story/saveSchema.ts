@@ -1,3 +1,4 @@
+import { gearSchema } from "../translate/gear";
 import { wornSchema } from "./gear";
 import { enemyShift } from "../translate/fixedBattle";
 import { boardSchema } from "./quests";
@@ -107,7 +108,7 @@ function validOptions(save: Pick<z.infer<typeof optionsSaveBase>, 'story_mode' |
 
 const optionsSaveBase = z.strictObject(optionFields);
 const optionsSave = optionsSaveBase.refine(validDays).refine(validOptions);
-const currentSave = z.strictObject({
+const ownedSave = z.strictObject({
   ...optionFields,
   schema_version: z.literal("1.13"),
   gear: z.array(z.strictObject({ piece: z.string(), count: z.int().min(1).max(99) }))
@@ -117,10 +118,27 @@ const currentSave = z.strictObject({
   quest_log: z.array(optionsSave.shape.quest_log.element.safeExtend({ piece: z.string().optional() })),
 }).refine(validDays).refine(validOptions);
 
+const slot = z.enum(["weapon","armor","first","second"]);
+const savedGear = z.object({
+  element: gearSchema.shape.armor.unwrap().shape.element.catch(undefined),
+  accessories: z.array(gearSchema.shape.accessories.unwrap().element.shape.kind.nullable().catch(null))
+    .transform(([a = null,b = null]) => [a, b === a ? null : b]),
+});
+const currentSave = z.strictObject({ ...ownedSave.shape,
+  schema_version: z.literal("1.14"),
+  setups: z.array(ownedSave.shape.setups.element.extend({
+    locked: z.array(slot.nullable().catch(null)).transform(keys => [...new Set(keys.filter(k => k !== null))]).optional(),
+    loadouts: z.array(setupSave.shape.setups.element.shape.loadouts.element.extend({
+      gear: savedGear.optional().catch(undefined),
+    })),
+  })).refine(rows => new Set(rows.map(r => r.character)).size === rows.length),
+}).refine(validDays).refine(validOptions);
+
+
 export const saveSchema = z.discriminatedUnion("schema_version", [
   z.strictObject({ ...progress, schema_version: z.literal("1.0") }),
   z.strictObject({ ...progress, schema_version: z.literal("1.1"), battles: z.array(battleRecord) }),
-  previousSave, pinnedSave, castSave, bagSave, partySave, setupSave, modeSave, trainedSave, boardSave, storyModeSave, optionsSave, currentSave,
+  previousSave, pinnedSave, castSave, bagSave, partySave, setupSave, modeSave, trainedSave, boardSave, storyModeSave, optionsSave, ownedSave, currentSave,
 ]).refine(save => !("progress" in save) || save.party.every(m => save.progress.some(r => r.character === m.character)));
 
 export type SavedStory = z.infer<typeof currentSave>;
