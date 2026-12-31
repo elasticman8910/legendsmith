@@ -1,3 +1,4 @@
+import { sceneRoute, destinations } from "./reactions";
 import { buildEncounter, encounterSchema } from "../translate/encounter";
 import { battleLevel } from "../translate/fixedBattle";
 import { canStartWith } from "../translate/storyField";
@@ -51,7 +52,8 @@ const next = z.discriminatedUnion("type", [
     choices: z.array(choice).min(2, "Provide at least two choices.").max(4, "Provide at most four choices."),
   }),
   battleInstruction,
-  z.strictObject({ type: z.literal("goto"), scene: text }),
+  z.strictObject({ type: z.literal("goto"), scene: sceneRoute }),
+  z.strictObject({ type: z.literal("chapter_end"), recap: recapInput, scene: sceneRoute }),
   z.strictObject({ type: z.literal("end"), ending: text, recap: recapInput.optional() }),
 ]);
 
@@ -68,19 +70,23 @@ const scene = z.strictObject({
   id: text, chapter: text, place: text, lines: z.array(line).min(1), next,
 });
 
-export const storySchema = z.strictObject({
-  schema_version: z.enum(["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9"]),
+const file = z.strictObject({
+  schema_version: z.enum(["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10"]),
   party: partySchema.optional(),
   bag: bagSchema.optional(),
   notes: z.array(noteInput).optional(),
   id: text, title: text, description: text,
   characters: z.array(z.strictObject({ id: text, name: text })),
   start: text, scenes: z.array(scene).min(1),
-}).superRefine((story, ctx) => {
+});
+
+function checkStory(story: z.infer<typeof file>, ctx: z.RefinementCtx, openEnds: readonly string[]) {
   function report(message: string) {
     ctx.addIssue({ code: "custom", message });
   }
-  const split = story.schema_version === "1.8" || story.schema_version === "1.9";
+  const reactions = story.schema_version === "1.10";
+  const inline = reactions || story.schema_version === "1.9";
+  const split = inline || story.schema_version === "1.8";
   const scaled = story.schema_version === "1.7" || split;
   const modern = story.schema_version === "1.6" || scaled;
   if (!scaled && (story.party?.some(m => m.weapon) || story.scenes.some(s =>
@@ -98,17 +104,25 @@ export const storySchema = z.strictObject({
   if (scenes.size !== story.scenes.length) report("Duplicate scene id.");
   if (!scenes.has(story.start)) report(`Unknown start scene ${story.start}.`);
   const ids = new Set<string>();
+  for (const { next } of story.scenes) {
+    if (next.type !== "choices") continue;
+    for (const option of next.choices) {
+      if (ids.has(option.id)) report(`Duplicate choice id ${option.id}.`);
+      ids.add(option.id);
+    }
+  }
+  const hero = story.party?.find(m => m.protagonist)?.character;
   const exits = new Map<string, string[]>();
-  for (const { id, lines, next } of story.scenes) {
+  for (const { id, chapter, lines, next } of story.scenes) {
     for (const { speaker, pin } of lines) {
-      if (pin && !["1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9"].includes(story.schema_version)) report("Pinned lines require story version 1.3.");
+      if (pin && !["1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10"].includes(story.schema_version)) report("Pinned lines require story version 1.3.");
       if (speaker && !speakers.has(speaker)) report(`Unknown speaker ${speaker} in ${id}.`);
     }
     const targets: string[] = [];
     if (next.type === "battle") {
       if (story.schema_version === "1.0") report("Battle scenes require story version 1.1.");
       if (!!next.battle === !!next.encounter) report("Choose exactly one battle or encounter in " + id + ".");
-      if ((next.encounter || next.talk) && story.schema_version !== "1.9") report("Encounters and talk require version 1.9.");
+      if ((next.encounter || next.talk) && !inline) report("Encounters and talk require version 1.9.");
       const source = next.battle && loadBattle(next.battle) || undefined;
       let config = source?.result.ok ? source.result.config : undefined;
       if (next.encounter) {
@@ -133,7 +147,7 @@ export const storySchema = z.strictObject({
       } else if (next.lineup || next.required || next.guests) report("Lineups require version 1.6.");
       const cast = Object.entries(next.cast ?? {});
       if (cast.length && !next.chapter) report("A battle cast requires a chapter.");
-      if (!["1.4", "1.5", "1.6", "1.7", "1.8", "1.9"].includes(story.schema_version) && (next.cast || next.chapter ||
+      if (!["1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10"].includes(story.schema_version) && (next.cast || next.chapter ||
           Array.isArray(next.victory) || Array.isArray(next.defeat))) report("Battle casts and branches require 1.4.");
       for (const [unit, character] of cast) {
         if (!legacyCast.has(unit)) report(`Cast unit ${unit} must be an ally in ${next.battle}.`);
@@ -146,7 +160,7 @@ export const storySchema = z.strictObject({
             report(`Use ${split ? "if_down or if_dead" : "if_fallen"} in ${id}.`);
           }
           const who = entry.if_fallen ?? entry.if_down ?? entry.if_dead;
-          const guest = who && story.schema_version === "1.9" && next.guests?.includes(who);
+          const guest = who && inline && next.guests?.includes(who);
           if (who && !guest && !(modern ? speakers.has(who) : cast.some(([, c]) => c === who))) {
             report(`Unknown battle character ${who} in ${id}.`);
           }
@@ -154,14 +168,22 @@ export const storySchema = z.strictObject({
         }
       }
     }
-    if (next.type === "goto") targets.push(next.scene);
-    if (next.type === "choices") {
-      for (const option of next.choices) {
-        if (ids.has(option.id)) report(`Duplicate choice id ${option.id}.`);
-        ids.add(option.id);
-        targets.push(option.goto);
+    if (next.type === "goto" || next.type === "chapter_end") {
+      if (!reactions && (next.type === "chapter_end" || Array.isArray(next.scene)))
+        report(`Chapter endings and conditional jumps require story version 1.10 in ${id}.`);
+      if (Array.isArray(next.scene)) for (const entry of next.scene) {
+        const who = entry.if_dead ?? entry.if_absent;
+        if (who && !speakers.has(who)) report(`Unknown character ${who} in ${id}.`);
+        if (who && who === hero) report(`Do not test the protagonist in a jump from ${id}.`);
+        if (entry.if_chose && !ids.has(entry.if_chose)) report(`Unknown choice ${entry.if_chose} in ${id}.`);
+      }
+      for (const target of destinations(next.scene)) {
+        if (next.type === "chapter_end" && scenes.get(target)?.chapter === chapter && !openEnds.includes(target))
+          report(`Chapter ending ${id} must lead to a different chapter in ${target}.`);
+        targets.push(target);
       }
     }
+    if (next.type === "choices") targets.push(...destinations(next.choices));
     for (const target of targets) {
       if (!scenes.has(target)) report(`Unknown destination ${target} from ${id}.`);
     }
@@ -181,7 +203,9 @@ export const storySchema = z.strictObject({
     if (!reachable.has(id)) report(`Unreachable scene ${id}.`);
   }
   if (!story.scenes.some(s => s.next.type === "end")) report("The story needs an ending.");
-}).transform((story, ctx) => {
+}
+
+function legacyParty(story: z.infer<typeof file>, ctx: z.RefinementCtx) {
   if (story.party) return story;
   const party: Party = [];
   for (const scene of story.scenes) {
@@ -202,8 +226,14 @@ export const storySchema = z.strictObject({
     story.schema_version = "1.6";
   }
   return story;
-});
+}
 
+// An open end borrows its source chapter until a real scene replaces it.
+export function schemaForStory(openEnds: readonly string[] = []) {
+  return file.superRefine((story, ctx) => checkStory(story, ctx, openEnds)).transform(legacyParty);
+}
+
+export const storySchema = schemaForStory();
 export { saveSchema, type SavedStory } from "./saveSchema";
 export type Story = z.infer<typeof storySchema>;
 export type StoryLine = z.infer<typeof line>;

@@ -3,7 +3,7 @@
 import { writtenWords } from "../../src/story/telling";
 import { voice } from "../../src/story/storytellers";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useStory } from "../StorySession";
 import { deleteNote, editHistory } from "../../src/story/notes";
@@ -84,6 +84,7 @@ function List({ tab, open }: { tab: number; open: (params: Record<string, string
 export default function Notes() {
   const { story, progress, update } = useStory();
   const params = useSearchParams();
+  const router = useRouter();
   const [deleting, setDeleting] = useState(false);
   useEffect(() => {
     const dismiss = () => setDeleting(false);
@@ -103,7 +104,9 @@ export default function Notes() {
   if (recap) editor = { type: "recap", recap };
 
   const reader = `/story/${story.id}`;
+  const fromChapter = recap && params.get("from") === "chapter";
   function show(params: Record<string, string>, replace = false, nextTab = tab) {
+    if (fromChapter) return router.replace(reader);
     setDeleting(false);
     const query = new URLSearchParams({ tab: tabs[nextTab], ...params });
     const url = `${reader}/notes?${query}`;
@@ -130,7 +133,7 @@ export default function Notes() {
     <main className="notes-screen">
       <header>
         {editor || person
-          ? <button className="back" onClick={back}><NoteIcon name="back" />Notes</button>
+          ? <button className="back" onClick={back}><NoteIcon name="back" />{fromChapter ? "Story" : "Notes"}</button>
           : <Link className="back" href={reader} replace><NoteIcon name="back" />Story</Link>}
         <h1>{title}</h1>
         <p>{story.title}</p>

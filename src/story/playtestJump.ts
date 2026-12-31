@@ -1,4 +1,5 @@
-import { advance, choose, currentScene, fitsStory, startStory, visibleChoices } from "./reader";
+import { matches } from "./reactions";
+import { advance, choose, nextChapter, currentScene, fitsStory, startStory, visibleChoices } from "./reader";
 import { skipBattle, skipLineup, otherFighters } from "./playtestBattle";
 import type { SavedStory, Story } from "./schema";
 
@@ -7,10 +8,15 @@ function* arrivals(story: Story, entry: SavedStory, now: string) {
   // An ending has no exits. This also keeps open ends on their first line.
   if (next.type === "end") return;
   let save = entry;
-  for (let i = 0; i < lines.length; i++) save = advance(story, save, now);
+  for (let i = 0; i < lines.length && save.line_index < lines.length; i++) {
+    save = advance(story, save, now);
+    if (save.scene_id !== entry.scene_id) break;
+  }
 
   if (next.type === "goto") {
     yield save;
+  } else if (next.type === "chapter_end") {
+    yield nextChapter(story, save, now);
   } else if (next.type === "choices") {
     for (const choice of visibleChoices(story, save)) yield choose(story, save, choice.id, now);
   } else {
@@ -34,14 +40,20 @@ export function jumpToScene(story: Story, target: string, now: string, mode?: Sa
   storyteller?: SavedStory["storyteller"]): SavedStory | null {
   const start = { ...startStory(story, now, mode, storyMode, storyteller), mode_changed: changed };
   if (start.scene_id === target) return fitsStory(story, start) ? start : null;
-  const seen = new Set([start.scene_id]);
+  // At a merge, only histories that can affect a later jump need separate visits.
+  const conditions = story.scenes.flatMap(({ next }) => "scene" in next && Array.isArray(next.scene) ? next.scene : []);
+  function key(save: SavedStory) {
+    if (!conditions.length) return save.scene_id;
+    return JSON.stringify([save.scene_id, conditions.map(c => matches(c, save))]);
+  }
+  const seen = new Set([key(start)]);
   const queue = [start];
   // Mark on arrival so forks and cycles cannot enqueue another route to the same scene.
   for (let i = 0; i < queue.length; i++) {
     for (const save of arrivals(story, queue[i], now)) {
-      if (seen.has(save.scene_id)) continue;
+      if (seen.has(key(save))) continue;
       if (save.scene_id === target) return fitsStory(story, save) ? save : null;
-      seen.add(save.scene_id);
+      seen.add(key(save));
       queue.push(save);
     }
   }

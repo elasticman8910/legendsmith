@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { TEST_TOOLS } from "../../../src/story/testTools";
 import { withOpenEnds } from "../../../src/story/playtest";
-import { storySchema } from "../../../src/story/schema";
+import { schemaForStory } from "../../../src/story/schema";
 import { prepareStoryScreen } from "../../../src/story/storyBattle";
 import vocab from "../../../data/vocab.json";
 
@@ -42,6 +42,7 @@ function explain(error: z.ZodError, raw: unknown) {
     const suffix = where ? " (" + where + ")" : "";
     if (issue.code === "unrecognized_keys") return "Remove unknown fields: " + issue.keys.join(", ") + "." + suffix;
     if (issue.code === "invalid_type") return "Expected " + issue.expected + "." + suffix;
+    if (issue.code === "invalid_union" && field === "next" && offset === "scene") return issue.message + suffix;
     if (issue.code === "invalid_union") return "Check the instruction and its fields." + suffix;
     if (issue.code === "too_small" && issue.origin === "string") return "Enter some text." + suffix;
     return issue.message + suffix;
@@ -81,7 +82,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return failure(["Send one story object."]);
   try {
     const { story, openEnds } = withOpenEnds({ ...parsed.data.story, id: "playtest" });
-    const result = storySchema.safeParse(story);
+    const result = schemaForStory(openEnds).safeParse(story);
     if (!result.success) return failure(explain(result.error, story));
     const battles = [];
     for (const { id, next } of result.data.scenes) {

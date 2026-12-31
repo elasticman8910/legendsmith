@@ -1,0 +1,16 @@
+.reader .chapter-complete {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.chapter-complete .kicker, .chapter-complete .actions { flex: none; }
+.chapter-complete h2 { max-height: 3.45em; overflow-y: auto; flex: none; }
+.chapter-complete small { color: var(--muted); font-size: 12px; }
+.chapter-complete p {
+  overflow-y: auto;
+  font: 14px/1.4 var(--sans);
+  margin: 3px 0 12px;
+  color: #e4dcc8;
+}
+.chapter-complete .actions a { flex: 1; flex-direction: row; font-size: 15px; gap: 5px; }
+.chapter-complete .actions button { flex: 1.3; }

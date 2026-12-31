@@ -1,5 +1,6 @@
 "use client";
 
+import "../app/story/chapter.css";
 import DialogueBox from "./DialogueBox";
 import { EnemyNames } from "./RoleTag";
 import { useContext } from "react";
@@ -16,7 +17,7 @@ import NoteIcon from "./notes/NoteIcon";
 import LinePin from "./LinePin";
 import { Icon } from "./BattleIcon";
 import {
-  advance, choose, currentLine, currentScene, earlierLines, ending, endingRecap, startStory, visibleChoices,
+  advance, chapterCard, nextChapter, choose, currentLine, currentScene, earlierLines, ending, endingRecap, startStory, visibleChoices,
 } from "../src/story/reader";
 
 function Tent() {
@@ -51,6 +52,7 @@ export default function StoryReader() {
   const choices = visibleChoices(story, progress);
   const end = waiting ? null : ending(story, progress);
   const camp = !end && progress.party.length > 0 ? `/story/${story.id}/camp` : null;
+  const chapter = chapterCard(story, progress);
   const recap = endingRecap(story, progress);
   const canWrite = TEST_TOOLS && story.id === "playtest" && (choices.length === 2 || choices.length === 3);
   const buttons = choices.map(choice => (
@@ -111,6 +113,20 @@ export default function StoryReader() {
             </div>
             {camp && progress.story_mode && <Link className="send-link" href={`/story/${story.id}/send`}>Send them</Link>}
             {TEST_TOOLS && <SkipBattle key={scene.id} />}
+          </section>
+        )}
+        {chapter && (
+          <section className="fight chapter-complete" aria-label="Chapter complete">
+            <div className="kicker"><NoteIcon name="notes" />Chapter {chapter.chapter} complete</div>
+            <h2>{chapter.title}</h2>
+            <small>Saved to your notes:</small>
+            <p>{chapter.text}</p>
+            <div className="actions">
+              <Link href={`/story/${story.id}/notes?recap=${chapter.chapter}&from=chapter`}>
+                <NoteIcon name="pen" />Edit recap
+              </Link>
+              <button className="primary" onClick={() => update(nextChapter(story, progress, now()))}>Next chapter</button>
+            </div>
           </section>
         )}
         {end && (

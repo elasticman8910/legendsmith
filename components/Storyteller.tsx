@@ -14,7 +14,7 @@ type Answer = ReturnType<typeof storytellerHelp>;
 
 function Help({ answer }: { answer: Answer }) {
   return <>
-    <p className="reply">{answer.text}</p>
+    <p className="reply answer">{answer.text}</p>
     {!!answer.rows.length && <section className="note">
       <h2 className="heading">What can help</h2>
       {answer.rows.map(row => (
@@ -40,7 +40,11 @@ export default function Storyteller() {
   const { requests } = progress;
 
   useEffect(() => {
-    if (list.current) list.current.scrollTop = list.current.scrollHeight;
+    if (!list.current) return;
+    list.current.scrollTop = list.current.scrollHeight;
+    if (help?.position === requests.length) {
+      list.current.querySelector(".answer")?.scrollIntoView({ block: "nearest" });
+    }
   }, [help, requests]);
 
   function ask() {
@@ -67,14 +71,14 @@ export default function Storyteller() {
     <button className="btn ask" onClick={ask}>What should I do next?</button>
     <div className="list" role="log" aria-label="Conversation" ref={list}>
       <p className="reply">{teller.greeting}</p>
-      {help?.position === 0 && <Help answer={help.answer} />}
       {requests.map((request, i) => <Fragment key={i}>
+        {help?.position === i && <Help answer={help.answer} />}
         <p className="request">{request.text}</p>
         <p className="reply">{teller.replies[i % teller.replies.length]}</p>
         <small>Changes the story from your next scene.</small>
-        {help?.position === i + 1 && <Help answer={help.answer} />}
       </Fragment>)}
       {!left && <p className="reply">{teller.none}</p>}
+      {help?.position === requests.length && <Help answer={help.answer} />}
     </div>
     <form onSubmit={event => { event.preventDefault(); send(); }}>
       <div className="row">

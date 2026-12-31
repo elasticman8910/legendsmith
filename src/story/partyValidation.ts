@@ -6,7 +6,7 @@ import { changeParty, mandatory, unitId, type Party } from "./party";
 import type { BattleInstruction as Battle } from "./schema";
 type Source = {
   schema_version: string; start: string; party?: Party;
-  scenes: { id: string; remember?: Remember[]; next: Battle | { type: "goto" | "choices" | "end" } }[];
+  scenes: { id: string; remember?: Remember[]; next: Battle | { type: "goto" | "chapter_end" | "choices" | "end" } }[];
 };
 type Report = (message: string) => void;
 
@@ -73,7 +73,7 @@ export function validateParties(story: Source, characters: Set<string>, exits: M
     }
     for (const target of exits.get(id) ?? []) queue.push({ id: target, party, applied });
   }
-  if (story.schema_version !== "1.9") return;
+  if (story.schema_version !== "1.9" && story.schema_version !== "1.10") return;
   for (const { id, next } of story.scenes) {
     if (next.type !== "battle") continue;
     const possible = reachable.get(id) ?? new Set<string>();

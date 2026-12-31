@@ -1,111 +1,14 @@
 import { available, afterBattle, type Told } from "./telling";
-import { newDay } from "./quests";
-import { atEntry, rewards, recordOptions, type BattleOptions } from "./progress";
+import { rewards, recordOptions, type BattleOptions } from "./progress";
 import { changeParty, defaultLineup, mandatory, survivors, unitId, validLineup } from "./party";
-import { enterScene, startingMemory, writeRecap } from "./notes";
 import type { BattleSummary } from "../translate/battleSummary";
 import battles from "../../data/battles/index.json";
-import type { BattleInstruction, SavedStory, Story, StoryLine } from "./schema";
+import type { BattleInstruction, SavedStory, Story } from "./schema";
 
-import { pinDisplayed, pinsFit } from "./pins";
-
-export function enterStoryScene(story: Story, save: SavedStory, previousChapter?: string) {
-  const entered = enterScene(story, save);
-  const gone = [...save.quest_log.flatMap(q => q.dead), ...save.battles.flatMap(b => b.told ? b.dead.filter(id => b.lineup.includes(id)) : [])];
-  const present = gone.length ? { ...entered, party: survivors(entered.party, gone) } : entered;
-  const resting = save.resting.filter(r => present.party.some(m => m.character === r.character));
-  const next = atEntry(story, save, pinDisplayed(story, { ...present, resting }, true), previousChapter);
-  const setups = next.setups.map(row => (row.worn || row.locked) && !next.party.some(m => m.character === row.character)
-    ? { ...row, worn: undefined, locked: undefined } : row);
-  const chapter = currentScene(story, next).chapter;
-  const quests = next.quests.chapter === chapter ? next.quests :
-    { ...next.quests, chapter, board: next.quests.board.filter(o => o.quest === next.quests.pinned) };
-  const { tried, ...arrived } = next;
-  return { ...arrived, setups, quests };
-}
-
-export function startStory(story: Story, now: string, mode: SavedStory["mode"] = "standard", story_mode = false,
-  storyteller: SavedStory["storyteller"] = "dawn"): SavedStory {
-  return enterStoryScene(story, {
-    ...startingMemory(story), ...newDay(story.id,now), gear: [],
-    schema_version: "1.15", storyteller, requests: [], mode_changed: false, story_mode, resting: [], rest_days: [], progress: [], mode, setups: [], party: story.party ?? [], bag: story.bag ?? [],
-    pins: [], attempted_pins: [], battles: [], story_id: story.id, scene_id: story.start,
-    line_index: 0, choices: [], finished: false, updated_at: now,
-  });
-}
-
-export function currentScene(story: Story, save: SavedStory) {
-  return story.scenes.find(scene => scene.id === save.scene_id)!;
-}
-
-// One past the last line denotes a prompt, battle or end card.
-export function currentLine(story: Story, save: SavedStory): StoryLine | null {
-  if (save.finished || pendingBattle(story, save)) return null;
-  const { lines } = currentScene(story, save);
-  return lines[save.line_index] ?? lines.at(-1)!;
-}
-
-export function earlierLines(story: Story, save: SavedStory): StoryLine[] {
-  const { lines } = currentScene(story, save);
-  const count = save.finished || pendingBattle(story, save) ? lines.length : Math.min(save.line_index, lines.length - 1);
-  const history = lines.slice(0, count);
-  const last = save.choices.at(-1);
-  if (last) {
-    const next = story.scenes.find(scene => scene.id === last.scene_id)?.next;
-    if (next?.type === "choices") {
-      const choice = next.choices.find(option => option.id === last.choice_id);
-      if (choice?.goto === save.scene_id) {
-        history.unshift({ speaker: "char_player", expression: "neutral", text: choice.text });
-      }
-    }
-  }
-  return history;
-}
-
-export function visibleChoices(story: Story, save: SavedStory) {
-  const { lines, next } = currentScene(story, save);
-  return next.type === "choices" && save.line_index === lines.length ? next.choices : [];
-}
-
-export function ending(story: Story, save: SavedStory) {
-  const { next } = currentScene(story, save);
-  return save.finished && next.type === "end" ? next.ending : null;
-}
-
-export function advance(story: Story, save: SavedStory, now: string): SavedStory {
-  const { lines, next } = currentScene(story, save);
-  if (save.line_index >= lines.length) return save;
-  const index = save.line_index + 1;
-  if (index === lines.length && next.type === "goto") {
-    return enterStoryScene(story, { ...save, scene_id: next.scene, line_index: 0, updated_at: now }, currentScene(story, save).chapter);
-  }
-  const advanced = {
-    ...save, line_index: index, updated_at: now,
-    finished: index === lines.length && next.type === "end",
-  };
-  if (advanced.finished && next.type === "end" && next.recap) return writeRecap(advanced, next.recap, true);
-  return pinDisplayed(story, advanced, true);
-}
-
-export function choose(story: Story, save: SavedStory, id: string, now: string): SavedStory {
-  const choice = visibleChoices(story, save).find(option => option.id === id);
-  if (!choice) return save;
-  return enterStoryScene(story, {
-    ...save, scene_id: choice.goto, line_index: 0, updated_at: now,
-    choices: [...save.choices, { scene_id: save.scene_id, choice_id: id }],
-  }, currentScene(story, save).chapter);
-}
-
-export function endingRecap(story: Story, save: SavedStory) {
-  const { next } = currentScene(story, save);
-  if (!save.finished || next.type !== "end") return undefined;
-  return save.recaps.find(r => r.chapter === next.recap?.chapter);
-}
-
-export function pendingBattle(story: Story, save: SavedStory) {
-  const { lines, next } = currentScene(story, save);
-  return next.type === "battle" && save.line_index === lines.length && !save.finished ? next : null;
-}
+import { pinsFit } from "./pins";
+import { sceneDestination } from "./reactions";
+import { currentScene, enterStoryScene, pendingBattle } from "./reading";
+export * from "./reading";
 
 type Casualties = { down: string[]; dead: string[] };
 
@@ -206,7 +109,7 @@ export function fitsStory(story: Story, save: SavedStory, verified?: Map<string,
   const { lines, next } = currentScene(story, save);
   if (save.line_index < lines.length) return !save.finished;
   if (save.line_index !== lines.length) return false;
-  return save.finished ? next.type === "end" : next.type === "choices" || next.type === "battle";
+  return save.finished ? next.type === "end" : next.type === "choices" || next.type === "battle" || next.type === "chapter_end";
 }
 
 export function replayParty(story: Story, save: SavedStory, legacy = false, verified?: Map<string, string[]>) {
@@ -240,13 +143,18 @@ export function replayParty(story: Story, save: SavedStory, legacy = false, veri
       lost.push(...q.dead);
       quest++;
     }
-    if (id === save.scene_id && choices === save.choices.length && battles === save.battles.length) break;
+    if (id === save.scene_id && choices === save.choices.length && battles === save.battles.length &&
+        quest === save.quest_log.length) break;
     const next = scene.next;
     if (!next || next.type === "end") return null;
-    if (next.type === "goto") {
-      if (jumps.has(id)) return null;
-      jumps.add(id);
-      id = next.scene;
+    if (next.type === "goto" || next.type === "chapter_end") {
+      const step = JSON.stringify([id, applied.size, quest]);
+      if (jumps.has(step)) return null;
+      jumps.add(step);
+      // Later choices and casualties must not change an earlier reaction.
+      id = sceneDestination(next.scene, {
+        party, battles: records, choices: save.choices.slice(0, choices), quest_log: save.quest_log.slice(0, quest),
+      });
       continue;
     }
     jumps.clear();

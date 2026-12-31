@@ -1,3 +1,4 @@
+import { died } from "./reactions";
 import { z } from "zod";
 import type { SavedStory, Story } from "./schema";
 import type { Recap } from "./noteSchema";
@@ -40,8 +41,14 @@ export function pinsFit(story: Story, save: SavedStory) {
 export function displayedPosition(story: Story, save: SavedStory): Position | undefined {
   const scene = story.scenes.find(s => s.id === save.scene_id);
   if (!scene || save.finished) return;
-  if (save.line_index >= scene.lines.length && scene.next.type !== "choices") return;
-  return { scene_id: scene.id, line_index: Math.min(save.line_index, scene.lines.length - 1) };
+  let index = save.line_index;
+  while (index < scene.lines.length && died(save, scene.lines[index].speaker)) index++;
+  if (index >= scene.lines.length) {
+    if (scene.next.type !== "choices") return;
+    index = scene.lines.findLastIndex(line => !died(save, line.speaker));
+    if (index < 0) return;
+  }
+  return { scene_id: scene.id, line_index: index };
 }
 
 export function unpin(save: SavedStory, at: Position): SavedStory {
