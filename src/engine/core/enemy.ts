@@ -72,7 +72,7 @@ function candidates(state: BattleState, enemy: BattleUnit, positions: Position[]
       if (hit.faction !== "ally") continue;
       const line = attacker.weapon?.pattern === "line" ? previewAttack(ready, enemy.id, aimed.id) : null;
       if (line?.friendly) continue;
-      const strike = hitResult(attacker, hit, state.rules.second_hit, aimed);
+      const strike = hitResult(attacker, hit, state.rules.second_hit, aimed, 0, undefined, ready);
       const impacts = line?.hits ?? [strike];
       if (unsafeBurn(attacker, impacts)) continue;
       const lineDamage = line && impacts.reduce((sum, hit) => sum + totalDamage(hit), 0);

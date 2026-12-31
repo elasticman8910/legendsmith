@@ -88,7 +88,7 @@ export function attackUnit(state: BattleState, aimedId: string): BattleState {
 }
 
 export function attackSource(state: BattleState, unit: BattleUnit) {
-  if (!unit.creature) return unit;
+  if (!unit.creature?.element) return unit;
   return { ...unit, stats: { ...unit.stats, magic: ownerOf(state, unit)!.stats.magic } };
 }
 
@@ -99,8 +99,8 @@ export function previewAttack(state: BattleState, attackerId: string, aimedId: s
   if (!option) return null;
   const hits = attacker.weapon?.pattern === "line"
     ? orderedImpacts(attacker, inLine(state, attacker, option.aimed),
-        (source, target) => hitResult(source, target, state.rules.second_hit))
-    : [hitResult(attackSource(state, attacker), option.hit, state.rules.second_hit, option.aimed)];
+        (source, target) => hitResult(source, target, state.rules.second_hit, target, 0, undefined, state))
+    : [hitResult(attackSource(state, attacker), option.hit, state.rules.second_hit, option.aimed, 0, undefined, state)];
   splitHits(state, attacker, hits);
   if (rends(attacker)) {
     for (const hit of hits) if (hit.damage) inflictBleed(hit, hit.secondDamage ? 2 : 1);
@@ -168,6 +168,7 @@ export function struckUnit(state: BattleState, impact: Impact, source: string) {
   if (impact.immune) return next;
   if (next.hp < impact.hit.hp && next.skills.some(s => s.effect.type === "composure")) next.damagedSinceStart = true;
   if (impact.damage && hasHide(impact.hit)) next.hideSpent = true;
+  if (impact.weakened && next.hp) next.weakened = impact.weakened;
   if (impact.bleedHits) next.bleed = (next.bleed ?? 0) + impact.bleedHits;
   if (impact.warded) next.ward = false;
   if (impact.dazzles) next.dazzled ??= 1;
@@ -231,7 +232,7 @@ export function pushPlan(state: BattleState, user: Tile, hit: BattleUnit) {
   const column = hit.column + Math.sign(hit.column - user.column);
   const row = hit.row + Math.sign(hit.row - user.row);
   const offBoard = column < 0 || row < 0 || column >= GRID.columns || row >= GRID.rows;
-  const blocked = hit.skills.some(s => s.effect.type === "stalwart") || !!hit.shield || offBoard || !!rubbleAt(state,{ column,row }) || state.units.some(u => onBoard(u) && u.column === column && u.row === row);
+  const blocked = hit.skills.some(s => s.effect.type === "stalwart" || s.effect.type === "thick_skull") || !!hit.shield || offBoard || !!rubbleAt(state,{ column,row }) || state.units.some(u => onBoard(u) && u.column === column && u.row === row);
   return { tile: { column, row }, blocked, offBoard };
 }
 

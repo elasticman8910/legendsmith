@@ -1,7 +1,7 @@
 import { steadyAim } from "./aim";
 import { challengedBy } from "./circleEffects";
 import { devotion } from "./paladin";
-import { endGroup, groupId, ownerOf } from "./creatures";
+import { endGroup, groupId } from "./creatures";
 import { rubbleAt } from "./rubble";
 import { canUseAction } from "./ice";
 import type { BattleState, BattleUnit, Tile } from "./battleState";
@@ -172,7 +172,7 @@ export function finishUnitTurn(state: BattleState, id: string): BattleState {
     state = { ...state, units: state.units.map(u => u.id === id ? { ...u, chill: u.shieldChill, shieldChill: undefined, pinned: undefined, marks: undefined } : u) };
   }
   // Explicit waits already set hasActed. End turn must also finish each body in order.
-  const owner = ownerOf(state, unit)!;
+  const owner = state.units.find(u => u.id === groupId(unit))!;
   if (owner !== unit || state.units.some(u => u !== unit && groupId(u) === id && isInBattle(u))) {
     if (!unit.hasActed) {
       state = { ...state, units: state.units.map(u => u.id === id ? { ...u, hasActed: true } : u) };
@@ -196,7 +196,7 @@ function endSightEffects(state: BattleState, id: string): BattleState {
 // A sacrificed body is already off the board, so it cannot use the standing-unit finish path.
 export function finishSacrifice(state: BattleState, body: BattleUnit) {
   state = { ...state, selectedUnitId: null, undoableUnitId: null, beforeWaitTick: undefined };
-  const owner = ownerOf(state, body)!;
+  const owner = state.units.find(u => u.id === groupId(body))!;
   if (state.outcome || state.units.some(u => groupId(u) === owner.id && isInBattle(u) && !u.hasActed)) return state;
   return advanceChannels(endGroup(state, owner), owner.id);
 }

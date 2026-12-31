@@ -77,6 +77,7 @@ export function clearOnFall(state: BattleState) {
       ? { ...u, imbue: undefined, elementalShield: undefined, shieldChill: undefined } : u) };
     if (unit.dazzled || unit.blinded) state = { ...state, units: state.units.map(u => u.id === unit.id
       ? { ...u, dazzled: undefined, blinded: undefined } : u) };
+    if (unit.weakened) state = { ...state, units: state.units.map(u => u.id === unit.id ? { ...u, weakened: undefined } : u) };
     if (unit.pinned || unit.marks || unit.edge || unit.recklessAgain) state = { ...state, units: state.units.map(u => u.id === unit.id
       ? { ...u, pinned: undefined, marks: undefined, edge: undefined, recklessAgain: undefined } : u) };
     if (unit.judgment || unit.vigil) state = { ...state, units: state.units.map(u => u.id === unit.id
@@ -172,6 +173,7 @@ export function startStatuses(state: BattleState): BattleState {
 export function endStatuses(state: BattleState): BattleState {
   const units = state.units.map(unit => {
     if (unit.faction !== state.phase) return unit;
+    if (unit.weakened) unit = { ...unit, weakened: undefined };
     if (unit.companion?.mountOnly || unit.companion?.coveredBy) unit = { ...unit, chill: undefined, pinned: undefined, blinded: undefined,
       dazzled: unit.dazzled === 2 ? 1 : undefined };
     if (isInBattle(unit)) unit = finishAim(unit);

@@ -22,6 +22,13 @@ export function beastsFor(saved: unknown, promotions: string[]) {
 export function beastBuild(entry: typeof beasts[number], level: number, skillLevel = level) {
   const steps = entry.steps;
   const skills = steps.filter(step => step.level <= skillLevel).flatMap(step => step.skills.map(id => skillsById.get(id)!));
+  const stoop = skills.find(s => s.effect.type === "stoop")?.effect;
+  const dive = skills.findIndex(s => s.dive);
+  if (dive >= 0 && skills.some(s => s.effect.type === "harry")) {
+    skills[dive] = { ...skills[dive], silence: true, ...(stoop?.type === "stoop" && {
+      range: stoop.reach, description: "Strike over anything in the way · " + stoop.reach + " squares",
+    }) };
+  }
   return { ...statsAtLevel(entry, level), level, skills, ...(entry.flies && { flies: entry.flies }) };
 }
 

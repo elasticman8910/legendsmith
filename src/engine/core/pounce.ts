@@ -27,7 +27,7 @@ export function previewPounce(state: BattleState, user: BattleUnit, skill: Skill
   if (!target) return null;
   // The leap spends the action only. Keep any earlier walk spent, but never undo the jump.
   const landed = { ...user, ...leap.stop, ...iceOnRoute(state, user, [user, leap.stop]), movedFrom: null };
-  const hit = hitResult(landed, target, false, target, skill.area.bonus);
+  const hit = hitResult(landed, target, false, target, skill.area.bonus, undefined, state);
   if (hit.damage && rends(user)) inflictBleed(hit, 1);
   const moved = { ...state, units: state.units.map(u => u === user ? landed : u) };
   const result = dealDamage(moved, user.id, target.id, hit, skill);

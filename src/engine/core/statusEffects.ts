@@ -6,6 +6,7 @@ type Disable = "movement" | "action" | "neither";
 
 // Only effects with a disposition participate. Stances and channels have their own lifetimes.
 export const statusEffects = [
+  { field: "weakened", disable: "neither", disposition: "harmful", name: "Weakened" },
   { field: "bleed", disable: "neither", disposition: "harmful", name: "Bleed" },
   { field: "dazzled", disable: "neither", disposition: "harmful", name: "Dazzled" },
   { field: "blinded", disable: "action", disposition: "harmful", name: "Blinded" },
@@ -31,5 +32,6 @@ export const statusEffects = [
 
 export function blocksStatus(unit: BattleUnit, effect: typeof statusEffects[number]["field"] | { disable: Disable }) {
   const kind = typeof effect === "string" ? statusEffects.find(s => s.field === effect)!.disable : effect.disable;
+  if (effect === "pinned" && unit.skills.some(s => s.effect.type === "thick_skull")) return true;
   return (kind === "movement" && unit.rune === "ice") || (kind === "action" && unit.rune === "lightning");
 }
