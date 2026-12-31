@@ -80,7 +80,7 @@ export function fillRest({ id, bag, slots }: Kit, saved: Setup) {
 
 export function editSetup(rows: Row[], character: string, patch: Setup, places?: Places) {
   const old = rows.find(row => row.character === character);
-  const replacement = { character, setup: { ...old?.setup, ...patch }, loadouts: places ?? old?.loadouts ?? [] };
+  const replacement = { ...old, character, setup: { ...old?.setup, ...patch }, loadouts: places ?? old?.loadouts ?? [] };
   return old ? rows.map(row => row === old ? replacement : row) : [...rows, replacement];
 }
 

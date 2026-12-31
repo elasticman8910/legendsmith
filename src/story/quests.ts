@@ -33,11 +33,11 @@ export function notice({ id, kind, max, from, text, guest, item, fight }: Quest)
 export type Notice = ReturnType<typeof notice>;
 
 export const offerSchema = z.strictObject({
-  quest: text, level: battleLevel, size: partySize, days: z.int().min(1).max(5),
+  piece: z.string().optional(), quest: text, level: battleLevel, size: partySize, days: z.int().min(1).max(5),
 });
 export type Offer = z.infer<typeof offerSchema>;
 export const boardSchema = z.strictObject({
-  seed: z.uint32(), draws: z.int().nonnegative(), chapter: z.string(),
+  pinned: text.optional(), seed: z.uint32(), draws: z.int().nonnegative(), chapter: z.string(),
   board: z.array(offerSchema).max(5).refine(rows => new Set(rows.map(r => r.quest)).size === rows.length),
   seen: z.record(text,z.int().nonnegative()),
 });
