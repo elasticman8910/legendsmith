@@ -228,10 +228,38 @@
 .stash-tabs button[aria-pressed=true] { color: var(--gold-hi); border-color: var(--gold); }
 
 .slot-line { display: grid; grid-template-columns: minmax(0,1fr) 44px; border-top: 1px solid var(--line); }
-.prepare .slot-line .piece-row { border: none; grid-template-columns: 40px 1fr; padding-block: 6px; }
+.prepare .slot-line .piece-row { border: none; grid-template-columns: 40px 1fr; padding-block: 4px; }
 .prepare .slot-line .piece-row small { display: inline; margin-right: 6px; }
 .slot-line b { display: block; }
 .prepare button.slot-lock { color: var(--muted); opacity: .75; background: none; border: none; min-height: 44px; }
+.prepare button.slot-lock svg { color: inherit; }
 .prepare button.slot-lock[aria-pressed=true] { color: var(--gold-hi); opacity: 1; }
 .equipment h2 small { overflow-wrap: anywhere; }
 .loadouts .actions { position: static; }
+
+.camp .upgrade, .prepare .upgrade {
+  border: 1px solid var(--gold-lo); background: linear-gradient(#252b3a,#191c27);
+  padding: 10px; font: 14px/1.4 var(--sans); border-radius: 10px;
+}
+.upgrade > div > span { float: left; padding: 0 12px 0 2px; font-size: 24px; color: #96e7ae; }
+.camp-member > span.upgrade-arrow:last-child { color: #96e7ae; }
+.upgrade button {
+  width: 100%; min-height: 46px; margin-top: 8px; border: 1px solid var(--line);
+  border-radius: 8px; color: var(--text); background: var(--panel-hi); font: 600 14px var(--sans);
+}
+.upgrade button.primary { background: linear-gradient(#f8d887,#daaa47); color: #211506; font-weight: bold; }
+.prepare .undo-line { margin-bottom: 8px; }
+.camp .undo-line { width: min(100%,480px); text-align: left; }
+.optimize h2 { align-items: center; gap: 8px; }
+.optimize h2 small { margin-left: auto; max-width: 48%; text-align: right; }
+.optimize .mini { width: 30px; height: 33px; font-size: 12px; flex-shrink: 0; }
+.optimize section { overflow-wrap: anywhere; }
+.optimize .piece-row span:last-child { text-align: right; }
+.optimize small.loss { color: #ffbbab; }
+.optimize label { display: flex; align-items: center; min-height: 44px; gap: 9px; font: 14px var(--sans); }
+.optimize input { width: 24px; height: 24px; flex-shrink: 0; accent-color: var(--gold); }
+.optimize .actions button { white-space: normal; font-size: 14px; padding: 6px; }
+.equipment .rest-sheet:has(.loadouts) { max-height: 96dvh; gap: 9px; padding: 12px; }
+.prepare .slot-line button.slot-lock[aria-pressed=false] { color: #aaaec1; }
+.prepare .slot-line .piece-row small.gear-gain { display: block; }
+.camp .upgrade .primary { border-color: #f8dea3; }

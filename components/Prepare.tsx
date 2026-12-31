@@ -1,5 +1,6 @@
 "use client";
 
+import { useOptimize } from "./camp/Optimize";
 import { GearPanel } from "./camp/Gear";
 import { xpNeeded } from "../src/story/progress";
 import { RestLabel } from "./camp/Recovery";
@@ -9,7 +10,7 @@ import { ClassTree, type TreeEditor } from "./ClassTree";
 import { earned } from "../src/translate/classTree";
 import { ItemSlots, Stash, type Supplies } from "./ItemSlots";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { statsAtLevel, type BattleUnit } from "../src/engine/core/battleState";
 import { type Focus, type PartyFocus } from "../src/engine/core/focus";
 import { FocusPicker, growthLabel, statNames, type FocusEditor } from "./FocusPicker";
@@ -35,8 +36,8 @@ type Row = {
   sheet?: StorySheet; locked?: boolean; protagonist?: boolean; character?: string;
 };
 
-export function UnitSheet({ member, supplies, level, mods, editor, choice, tree, beast, back, backLabel = "Prepare", loadouts }: {
-  backLabel?: string; loadouts?: StorySheet["loadouts"];
+export function UnitSheet({ member, supplies, level, mods, editor, choice, tree, beast, back, backLabel = "Prepare", upgrades, loadouts }: {
+  upgrades?: ReturnType<typeof useOptimize>; backLabel?: string; loadouts?: StorySheet["loadouts"];
   beast?: BeastEditor; tree?: TreeEditor;
   supplies?: Supplies; editor?: FocusEditor; choice?: PromotionChoice;
   member: Row; level?: number; mods?: BattleUnit["statMods"]; back: () => void;
@@ -75,7 +76,7 @@ export function UnitSheet({ member, supplies, level, mods, editor, choice, tree,
       })}</dl>
       <p>Move <b>{move + Number(!!mounted)}</b> · Range <b>{mounted && weapon?.id === "daggers" ? 2 : weapon?.range ?? range}</b>{mounted && " · Mounted"}</p>
     </section>
-    {member.sheet && loadouts && <GearPanel {...member.sheet.equipment} loadouts={loadouts} />}
+    {member.sheet && loadouts && <GearPanel {...member.sheet.equipment} loadouts={loadouts} upgrades={upgrades} />}
     {editor && role.focus && (rule && !editing
       ? <section className="focus-summary">
         <span>Focus: <b>{editor.focus.map(stat => statNames[stat]).join(" + ")}</b></span>
@@ -139,6 +140,14 @@ export function PrepareView({ quest, screen, storyHref, rows, supplies, guests, 
   const [sheet, setSheet] = useState<Row | null>(null);
   const state = screen.initialState!;
   const [inspected, inspect] = useState<BattleUnit | null>(null);
+  const upgrades = useOptimize(rows[0]?.sheet?.equipment, rows.filter(r => chosen.includes(r.id)).map(r => r.id), true);
+  useEffect(() => {
+    if (upgrades.target && !sheet) {
+      const row = rows.find(r => r.sheet && r.id === upgrades.target);
+      if (row) setSheet(row);
+    }
+  },[upgrades.target,rows,sheet]);
+  if (upgrades.page) return upgrades.page;
   if (inspected) {
     const promotion = promotionsFor(inspected.rosterRef).find(p => p.letters === inspected.promotedLetters);
     return <main className="prepare">
@@ -159,7 +168,7 @@ export function PrepareView({ quest, screen, storyHref, rows, supplies, guests, 
   }
   if (sheet) {
     const current = rows.find(row => row.id === sheet.id);
-    if (current?.sheet) return <UnitSheet {...current.sheet} member={current} back={() => setSheet(null)} />;
+    if (current?.sheet) return <UnitSheet upgrades={upgrades} {...current.sheet} member={current} back={() => setSheet(null)} />;
     const original = enemy ? undefined : levelChoice && state.units.find(u => u.faction === "ally" && u.rosterRef === sheet.unit);
     const editor = side && side.focus[sheet.unit] ? {
       focus: side.focus[sheet.unit],
@@ -262,6 +271,7 @@ export function PrepareView({ quest, screen, storyHref, rows, supplies, guests, 
           onClick={() => levelChoice.setMode?.(mode)}>{mode === "easy" ? "Easy" : "Standard"}</button>)}
       </div>}
     </section>
+    {upgrades.card}
     {levelChoice ? <LabPanels chosen={chosen} max={max} promotions={levelChoice.promotions}
       enemy={levelChoice.enemy} open={open} opponents={levelChoice.opponents}
       hidden={!!screen.ambushId} guests={state.units.filter(u => u.guest)}

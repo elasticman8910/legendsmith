@@ -127,13 +127,12 @@ const savedGear = z.object({
 const currentSave = z.strictObject({ ...ownedSave.shape,
   schema_version: z.literal("1.14"),
   setups: z.array(ownedSave.shape.setups.element.extend({
-    locked: z.array(slot.nullable().catch(null)).transform(keys => [...new Set(keys.filter(k => k !== null))]).optional(),
+    locked: z.array(slot.nullable().catch(null)).transform(keys => [...new Set(keys.filter(k => k !== null))]).optional().catch(undefined),
     loadouts: z.array(setupSave.shape.setups.element.shape.loadouts.element.extend({
       gear: savedGear.optional().catch(undefined),
     })),
   })).refine(rows => new Set(rows.map(r => r.character)).size === rows.length),
 }).refine(validDays).refine(validOptions);
-
 
 export const saveSchema = z.discriminatedUnion("schema_version", [
   z.strictObject({ ...progress, schema_version: z.literal("1.0") }),

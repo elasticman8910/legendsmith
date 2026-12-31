@@ -1,3 +1,4 @@
+import type { useOptimize } from "./Optimize";
 import { useEffect, useState } from "react";
 import { gearGains, type Gear } from "../../src/translate/gear";
 import { classes } from "../../src/translate/storyField";
@@ -56,7 +57,7 @@ function weaponNote(user: Wearer, key: string) {
   return "Move " + (move + Number(!!mounted)) + " · Range " + (mounted && key === "daggers" ? 2 : w.range) + " · " + w.note;
 }
 
-export function GearPanel({ company, names, user, put, edit, loadouts }: GearEditor & { loadouts: LoadoutEditor }) {
+export function GearPanel({ company, names, user, put, edit, loadouts, upgrades }: GearEditor & { loadouts: LoadoutEditor; upgrades?: ReturnType<typeof useOptimize> }) {
   const [list, showList] = useState(false);
   const held = heldNow(loadouts.kit,user);
   const active = held.items && loadouts.places.find(p => matches(held,p.setup,p.gear));
@@ -97,11 +98,13 @@ export function GearPanel({ company, names, user, put, edit, loadouts }: GearEdi
   const current = slot === undefined ? undefined : wornAt(user.worn,slot);
   const choices = slot === undefined ? [] : inventory(company).filter(p => fits(user,p,slot));
   return <section className="equipment"><h2>Gear <small>{active?.name}</small></h2>
+    {upgrades?.notice(user.id)}
     <div className="actions">
       <button disabled={!held.items} onClick={() => {
         history.pushState({ gearPicker: true },"",location.href);
         showList(true);
       }}>Loadouts</button>
+      <button className="primary" onClick={() => upgrades?.open(user.id)}>Optimize</button>
     </div>
     {!held.items && <p>Choose this unit to use loadouts.</p>}
     {slots.map(i => {
