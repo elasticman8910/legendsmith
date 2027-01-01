@@ -19,9 +19,9 @@ const turn = { ...state, phase: "ally" as const, units: [ally, enemy] };
 async function readyScene() {
   vi.stubGlobal("window", { matchMedia: () => ({ matches: false }) });
   vi.stubGlobal("document", { hidden: false, createElement: vi.fn() });
-  vi.stubGlobal("Image", class { async decode() {} });
+  vi.stubGlobal("createImageBitmap", async () => ({}));
   vi.stubGlobal("fetch", async (url: string) => ({
-    ok: true, json: () => JSON.parse(readFileSync("public" + url, "utf8")),
+    ok: true, blob: async () => new Blob(), json: () => JSON.parse(readFileSync("public" + url, "utf8")),
   }));
   const { scene } = createBattle({} as HTMLElement, "normal");
   scene.sprites.sync(true, turn);

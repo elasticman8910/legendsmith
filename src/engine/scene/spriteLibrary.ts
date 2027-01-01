@@ -15,7 +15,7 @@ export type Clip = {
 type Moves = { idle: Clip; run: Record<string, Clip>; hide: Record<string, Clip> };
 export type Person = {
   kind: Kind; look: Look; legs: Pieces; height: number;
-  sheet: HTMLImageElement; legSheet: HTMLImageElement; moves: Moves;
+  sheet: ImageBitmap; legSheet: ImageBitmap; moves: Moves;
 };
 
 function kindOf(unit: BattleUnit): Kind | undefined {
@@ -69,10 +69,10 @@ const json = once(async path => {
   return response.json() as Promise<unknown>;
 });
 const picture = once(async path => {
-  const image = new Image();
-  image.src = path;
-  await image.decode();
-  return image;
+  const response = await fetch(path);
+  if (!response.ok) throw Error("Sprite file unavailable");
+  // A bitmap stays decoded so the first canvas draw won't re-decode an <img>.
+  return createImageBitmap(await response.blob());
 });
 
 export async function loadIndex() {

@@ -4,11 +4,11 @@ type Context = CanvasRenderingContext2D;
 export type Drawing = { whole?: string; clip?: Clip; progress?: number };
 type Style = { hidden?: boolean; finished: boolean; inspected: boolean; glow?: string; flash?: number; dim: boolean };
 
-function put(ctx: Context, sheet: HTMLImageElement, [x,y,w,h,ax,ay]: number[]) {
+function put(ctx: Context, sheet: ImageBitmap, [x,y,w,h,ax,ay]: number[]) {
   ctx.drawImage(sheet, x,y,w,h, -ax,-ay,w,h);
 }
 
-function limb(ctx: Context, sheet: HTMLImageElement, piece: number[], flip: boolean,
+function limb(ctx: Context, sheet: ImageBitmap, piece: number[], flip: boolean,
   [x0, y0, x1, y1]: number[]) {
   const mirror = flip ? -1 : 1;
   const px = (piece[6] - piece[4]) * mirror, py = piece[7] - piece[5];
