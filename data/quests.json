@@ -1,6 +1,7 @@
 [
   {
     "id": "wolves-at-the-lambing-pens",
+    "at": ["farmland", "mine"],
     "kind": "Hunt",
     "max": 4,
     "from": 1,
@@ -24,6 +25,7 @@
   },
   {
     "id": "boars-in-the-barley",
+    "at": ["farmland"],
     "kind": "Hunt",
     "max": 3,
     "from": 1,
@@ -47,6 +49,7 @@
   },
   {
     "id": "what-spins-in-the-cellar",
+    "at": ["town"],
     "kind": "Hunt",
     "max": 2,
     "from": 1,
@@ -71,6 +74,7 @@
   },
   {
     "id": "hawks-above-the-goat-path",
+    "at": ["mine"],
     "kind": "Hunt",
     "max": 3,
     "from": 1,
@@ -94,6 +98,7 @@
   },
   {
     "id": "carrion-season",
+    "at": ["road", "farmland"],
     "kind": "Hunt",
     "max": 5,
     "from": 4,
@@ -125,6 +130,7 @@
   },
   {
     "id": "the-bear-at-the-honey-trees",
+    "at": ["woods", "farmland"],
     "kind": "Hunt",
     "max": 3,
     "from": 3,
@@ -153,6 +159,7 @@
   },
   {
     "id": "webs-across-the-mine-road",
+    "at": ["mine", "road"],
     "kind": "Hunt",
     "max": 4,
     "from": 5,
@@ -176,6 +183,7 @@
   },
   {
     "id": "the-long-winter-pack",
+    "at": ["woods", "mine"],
     "kind": "Hunt",
     "max": 5,
     "from": 5,
@@ -199,6 +207,7 @@
   },
   {
     "id": "the-white-wolfs-run",
+    "at": ["woods", "mine"],
     "kind": "Hunt",
     "max": 4,
     "from": 6,
@@ -227,6 +236,7 @@
   },
   {
     "id": "the-grey-sow-of-fenwick",
+    "at": ["woods"],
     "kind": "Great Hunt",
     "max": 4,
     "from": 8,
@@ -255,6 +265,7 @@
   },
   {
     "id": "old-nine-toes",
+    "at": ["mine", "woods"],
     "kind": "Great Hunt",
     "max": 5,
     "from": 12,
@@ -283,6 +294,7 @@
   },
   {
     "id": "poachers-in-the-deer-park",
+    "at": ["woods"],
     "kind": "Hunt",
     "max": 3,
     "from": 1,
@@ -313,6 +325,7 @@
   },
   {
     "id": "toll-on-the-old-bridge",
+    "at": ["river", "road"],
     "kind": "Hunt",
     "max": 4,
     "from": 1,
@@ -346,6 +359,7 @@
   },
   {
     "id": "the-grain-thieves",
+    "at": ["mine", "farmland"],
     "kind": "Hunt",
     "max": 4,
     "from": 4,
@@ -381,6 +395,7 @@
   },
   {
     "id": "smoke-on-the-far-hill",
+    "at": ["mine", "farmland"],
     "kind": "Hunt",
     "max": 6,
     "from": 8,
@@ -418,6 +433,7 @@
   },
   {
     "id": "the-ferrymans-killer",
+    "at": ["river"],
     "kind": "Bounty",
     "max": 3,
     "from": 3,
@@ -450,6 +466,7 @@
   },
   {
     "id": "the-man-who-sold-the-well",
+    "at": ["town", "farmland"],
     "kind": "Bounty",
     "max": 2,
     "from": 1,
@@ -479,6 +496,7 @@
   },
   {
     "id": "the-horse-thief",
+    "at": ["road", "farmland"],
     "kind": "Bounty",
     "max": 3,
     "from": 1,
@@ -511,6 +529,7 @@
   },
   {
     "id": "red-hannes-last-raid",
+    "at": ["farmland", "woods"],
     "kind": "Bounty",
     "max": 4,
     "from": 1,
@@ -551,6 +570,7 @@
   },
   {
     "id": "the-false-healer",
+    "at": ["town"],
     "kind": "Bounty",
     "max": 3,
     "from": 1,
@@ -584,6 +604,7 @@
   },
   {
     "id": "the-hedge-mages-debt",
+    "at": ["farmland", "town"],
     "kind": "Bounty",
     "max": 4,
     "from": 5,
@@ -620,6 +641,7 @@
   },
   {
     "id": "the-captain-without-a-company",
+    "at": ["mine", "woods"],
     "kind": "Bounty",
     "max": 4,
     "from": 4,
@@ -658,6 +680,7 @@
   },
   {
     "id": "the-butcher-of-low-marsh",
+    "at": ["river", "woods"],
     "kind": "Bounty",
     "max": 4,
     "from": 8,
@@ -694,6 +717,7 @@
   },
   {
     "id": "until-the-mill-stops-burning",
+    "at": ["farmland", "town"],
     "kind": "Watch",
     "max": 3,
     "from": 1,
@@ -723,6 +747,7 @@
   },
   {
     "id": "a-grave-worth-guarding",
+    "at": ["town", "farmland"],
     "kind": "Watch",
     "max": 2,
     "from": 1,
@@ -752,6 +777,7 @@
   },
   {
     "id": "until-the-ferry-crosses",
+    "at": ["river"],
     "kind": "Watch",
     "max": 3,
     "from": 1,
@@ -786,6 +812,7 @@
   },
   {
     "id": "one-night-at-the-toll-house",
+    "at": ["road", "river"],
     "kind": "Watch",
     "max": 4,
     "from": 2,
@@ -824,6 +851,7 @@
   },
   {
     "id": "the-last-cart-out",
+    "at": ["farmland", "road"],
     "kind": "Watch",
     "max": 5,
     "from": 4,
@@ -863,6 +891,7 @@
   },
   {
     "id": "the-bell-must-ring",
+    "at": ["mine", "town"],
     "kind": "Watch",
     "max": 4,
     "from": 5,
@@ -899,6 +928,7 @@
   },
   {
     "id": "harvest-home",
+    "at": ["farmland"],
     "kind": "Watch",
     "max": 5,
     "from": 6,
@@ -937,6 +967,7 @@
   },
   {
     "id": "the-tinkers-daughter",
+    "at": ["farmland"],
     "kind": "Rescue",
     "max": 4,
     "from": 1,
@@ -976,6 +1007,7 @@
   },
   {
     "id": "the-apprentices-mistake",
+    "at": ["woods", "road"],
     "kind": "Rescue",
     "max": 3,
     "from": 1,
@@ -1011,6 +1043,7 @@
   },
   {
     "id": "the-surveyor-who-saw-too-much",
+    "at": ["mine", "road"],
     "kind": "Rescue",
     "max": 3,
     "from": 2,
@@ -1051,6 +1084,7 @@
   },
   {
     "id": "the-old-soldier",
+    "at": ["town", "mine"],
     "kind": "Rescue",
     "max": 3,
     "from": 3,
@@ -1090,6 +1124,7 @@
   },
   {
     "id": "brother-osk-will-not-run",
+    "at": ["town", "road"],
     "kind": "Rescue",
     "max": 4,
     "from": 5,
@@ -1134,6 +1169,7 @@
   },
   {
     "id": "a-witness-for-the-morning",
+    "at": ["town"],
     "kind": "Rescue",
     "max": 4,
     "from": 6,
@@ -1179,6 +1215,7 @@
   },
   {
     "id": "a-purse-in-the-mud",
+    "at": ["road"],
     "kind": "Ambush",
     "max": 3,
     "from": 1,
@@ -1207,6 +1244,7 @@
   },
   {
     "id": "the-quiet-road",
+    "at": ["road"],
     "kind": "Ambush",
     "max": 4,
     "from": 2,
@@ -1240,6 +1278,7 @@
   },
   {
     "id": "the-friendly-innkeeper",
+    "at": ["road", "town"],
     "kind": "Ambush",
     "max": 3,
     "from": 3,
@@ -1272,6 +1311,7 @@
   },
   {
     "id": "the-empty-campfire",
+    "at": ["woods", "mine"],
     "kind": "Ambush",
     "max": 4,
     "from": 6,

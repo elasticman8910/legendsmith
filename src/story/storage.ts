@@ -76,7 +76,7 @@ export function checkStorySave(story: Story, value: unknown, verified?: Map<stri
       if (!board.board.some(o => o.quest === board.pinned)) delete board.pinned;
       for (const row of [...board.board,...save.quest_log]) if (!pieces.has(row.piece ?? "")) delete row.piece;
       save = resumeReading(story, save);
-      return pool ? { ...save, quests: fillBoard(save, currentScene(story, save).chapter, pool) } : save;
+      return pool ? { ...save, quests: fillBoard(save, currentScene(story, save).chapter, pool, story) } : save;
     }
     if (data.schema_version === "1.16" || data.schema_version === "1.15") return restore({ ...data, schema_version: "1.16" });
     if (data.schema_version === "1.13" || data.schema_version === "1.14") return restore({ ...data, ...chat });

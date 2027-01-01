@@ -39,7 +39,7 @@ function position(place: Place, occupied: (col: number, row: number) => boolean,
       for (const column of [0, -1, 1]) {
         if (d && column !== side || occupied(column, row)) continue;
         const links = near.reduce((sum,p) => sum + Math.hypot(column - p.column, row - p.row), 0);
-        const cost = links + offset * (vertical ? 2 : .16) + Math.abs(column) * .25;
+        const cost = links + offset * (d ? 2 : .22) + Math.abs(column) * .16;
         if (cost < score) {
           score = cost;
           best = { id: place.id, column, row };

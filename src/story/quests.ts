@@ -1,3 +1,5 @@
+import { travel } from "./trips";
+import { daysBetween, placesSchema } from "./places";
 import { prize, rewardGrade } from "./gear";
 import { recovery, type BattleReport } from "./telling";
 import type { BattleSummary } from "../translate/battleSummary";
@@ -13,6 +15,7 @@ import { battleLevel, partySize } from "../translate/fixedBattle";
 
 const text = z.string().trim().min(1);
 const quest = z.strictObject({
+  at: z.array(placesSchema.element.shape.kind).min(1).max(2),
   id: text, kind: z.enum(["Hunt","Great Hunt","Watch","Rescue","Bounty","Ambush"]),
   max: partySize, from: battleLevel, text, item: stackSchema.shape.id.optional(),
   named: text.optional(), guest: text.optional(), fight: encounterSchema,
@@ -26,15 +29,15 @@ export const questSchema = z.array(quest).refine(rows => new Set(rows.map(q => q
 export type Quest = z.infer<typeof quest>;
 
 // Only these fields cross the layout boundary. The catalogue itself stays on the server.
-export function notice({ id, kind, max, from, text, guest, item, fight }: Quest) {
+export function notice({ id, at, kind, max, from, text, guest, item, fight }: Quest) {
   const { title, description, difficulty, goal } = fight;
-  return { id, kind, max, from, text, guest, item, title, hook: description, difficulty, goal,
+  return { id, at, kind, max, from, text, guest, item, title, hook: description, difficulty, goal,
     paw: (kind === "Hunt" || kind === "Great Hunt") && fight.cast.some(c => c.beast) };
 }
 export type Notice = ReturnType<typeof notice>;
 
 export const offerSchema = z.strictObject({
-  piece: z.string().optional(), quest: text, level: battleLevel, size: partySize, days: z.int().min(1).max(5),
+  at: text.optional().catch(undefined), piece: z.string().optional(), quest: text, level: battleLevel, size: partySize, days: z.int().min(1).max(18),
 });
 export type Offer = z.infer<typeof offerSchema>;
 export const boardSchema = z.strictObject({
@@ -74,18 +77,26 @@ function candidates(pool: Notice[], shown: Notice[], seen: Board["seen"]) {
   return possible.filter(q => age(q) === oldest);
 }
 
-type Company = Pick<SavedStory,"quests"|"party"|"progress"|"battles"|"gear"|"setups">;
+type Company = Pick<SavedStory,"place"|"known"|"quests"|"party"|"progress"|"battles"|"gear"|"setups">;
 
 export function pinQuest(board: Board, id: string): Board {
   if (!board.board.some(o => o.quest === id)) return board;
   return { ...board, pinned: board.pinned === id ? undefined : id };
 }
 
-export function expiring(board: Board, except?: string) {
-  return board.board.filter(o => o.days === 1 && o.quest !== board.pinned && o.quest !== except);
+export function expiring(board: Board, except?: string, days = 1) {
+  return board.board.filter(o => o.days <= days && o.quest !== board.pinned && o.quest !== except);
 }
 
-export function fillBoard(save: Company, chapter: string, pool: Notice[]): Board {
+export function questDistance(story: Story, save: SavedStory, offer: Offer) {
+  return offer.at && save.place ? daysBetween(story, save.place, offer.at) ?? 0 : 0;
+}
+
+export function tooLate(story: Story, save: SavedStory, offer: Offer) {
+  return save.quests.pinned !== offer.quest && offer.days <= questDistance(story, save, offer);
+}
+
+export function fillBoard(save: Company, chapter: string, pool: Notice[], story?: Story): Board {
   const old = save.quests;
   const board = !save.battles.length ? [] : old.board.filter(o =>
     (old.chapter === chapter || o.quest === old.pinned) && pool.some(q => q.id === o.quest));
@@ -99,12 +110,38 @@ export function fillBoard(save: Company, chapter: string, pool: Notice[]): Board
     return { size, level };
   }
   const eligible = pool.filter(q => scale(q).level >= q.from);
+  const places = story?.places?.filter(p => save.known?.includes(p.id)) ?? [];
+  const streamAt = { ...next, seed: next.seed ^ 0x3b752e };
+  function preferred(q: Notice) {
+    return q.at.find(kind => places.some(p => p.kind === kind));
+  }
+  function post(q: Notice) {
+    const kind = preferred(q);
+    const sites = places.filter(p => !kind || p.kind === kind);
+    const count = (id: string) => board.filter(o => o.at === id).length;
+    const fewest = Math.min(...sites.map(p => count(p.id)));
+    const ties = sites.filter(p => count(p.id) === fewest);
+    return ties[draw(streamAt, ties.length)].id;
+  }
+  // Keep old deadlines, including on notices first posted before maps.
+  if (places.length) board.forEach((offer,i) => {
+    if (!places.some(p => p.id === offer.at)) {
+      board[i] = { ...offer, at: post(pool.find(q => q.id === offer.quest)!) };
+    }
+  });
+  const local = places.length ? eligible.filter(preferred) : eligible;
   while (board.length < 5) {
-    const options = candidates(eligible, board.map(o => pool.find(q => q.id === o.quest)!), next.seen);
+    const shown = board.map(o => pool.find(q => q.id === o.quest)!);
+    let options = candidates(local, shown, next.seen);
+    if (!options.length && board.length < 3) options = candidates(eligible, shown, next.seen);
     if (!options.length) break;
     const choice = options[draw(next,options.length)];
     next.seen[choice.id] = next.draws;
-    board.push({ quest: choice.id, ...scale(choice), days: 3 + draw(next,3) });
+    if (places.length && story && save.place) {
+      const at = post(choice);
+      const days = 4 + draw(streamAt,4) + daysBetween(story, save.place, at)!;
+      board.push({ quest: choice.id, ...scale(choice), days, at });
+    } else board.push({ quest: choice.id, ...scale(choice), days: 3 + draw(next,3) });
   }
   // Fork the stream after posting. Never consume a board draw for gear.
   const stream = { ...next, seed: next.seed ^ 0x51ac3f };
@@ -147,6 +184,11 @@ export function settleQuest(story: Story, save: SavedStory, pool: Notice[], id: 
   const players = save.party.filter(m => lineup.includes(m.character));
   if (save.resting.some(r => lineup.includes(r.character)) || !offer || !q || !players.length || players.length !== lineup.length || players.length > offer.size)
     throw Error("This quest or party is unavailable.");
+  if (offer.at && offer.at !== save.place) {
+    if (!save.story_mode || !result.telling || tooLate(story, save, offer)) throw Error("Travel to the quest first.");
+    save = travel(story, save, offer.at, now, pool);
+    if (save.place !== offer.at) throw Error("Unknown quest destination.");
+  }
   const done = result.outcome === "victory";
   const { telling } = result;
   const easy = !telling && save.mode === "easy";
@@ -196,6 +238,6 @@ export function settleQuest(story: Story, save: SavedStory, pool: Notice[], id: 
     progress: save.progress.filter(p => !dead.includes(p.character)).map(p => paid.find(r => r.before === p)?.after ?? p),
     resting,
     quest_log: [...save.quest_log,log], quests: dusk(save.quests,done ? id : undefined) };
-  next.quests = fillBoard(next,save.quests.chapter,pool);
+  next.quests = fillBoard(next,save.quests.chapter,pool,story);
   return { next, reset, results: { title: q.title, outcome: result.outcome, paid, fallen, found, piece, quest: true } };
 }

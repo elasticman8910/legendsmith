@@ -75,7 +75,7 @@ export function RestSheet({ back }: { back: () => void }) {
   const pool = useContext(QuestPool);
   const last = expiring(progress.quests);
   return <Confirm title="Rest for a day?" cancel="Stay up" action={<><Moon />Rest</>} back={back}
-    accept={() => update(restDay(progress, pool, new Date().toISOString()))}>
+    accept={() => update(restDay(progress, pool, new Date().toISOString(), story))}>
       {progress.resting.map(({character,left}) => {
         const member = progress.party.find(m => m.character === character)!;
         return <p key={character}>{memberName(story, member)} will {left === 1 ? "be ready" : "need 1 more day"}</p>;

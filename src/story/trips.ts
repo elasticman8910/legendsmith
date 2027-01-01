@@ -36,12 +36,18 @@ export function repairTravel(story: Story, save: SavedStory, entered: Set<string
   const valid = new Set(storyPlaces(story).map(p => p.id));
   const clean = (ids: string[]) => [...new Set(ids.filter(id => valid.has(id)))];
   const { place, known, visited, map, trips, ...rest } = save;
-  if (!start) return trips?.length ? { ...rest, trips } : rest;
+  if (!start) {
+    if (rest.quests.board.some(o => o.at)) {
+      rest.quests = { ...rest.quests, board: rest.quests.board.map(({ at, ...o }) => o) };
+    }
+    return trips?.length ? { ...rest, trips } : rest;
+  }
   const current = story.scenes.find(s => s.id === save.scene_id)?.at ?? start.id;
   const here = place && valid.has(place) ? place : current;
+  const board = save.quests.board.map(o => o.at && !valid.has(o.at) ? { ...o, at: undefined } : o);
   const revealed = story.scenes.filter(s => entered.has(s.id)).flatMap(s => knownFromScene(story, s));
   const visits = clean([start.id, ...visited ?? [], here]);
-  return { ...rest, place: here, visited: visits, map: layout(story, map),
+  return { ...rest, quests: { ...rest.quests, board }, place: here, visited: visits, map: layout(story, map),
     known: clean([...known ?? [], ...knownAtStart(story).map(p => p.id), ...revealed.map(p => p.id), ...visits, current]),
     trips: (trips ?? []).map(t => valid.has(t.to) ? t : { ...t, to: current }) };
 }
@@ -61,7 +67,7 @@ export function travel(story: Story, save: SavedStory, to: string, now: string, 
   const next = { ...save, day: save.day + days, place: to, resting, quests, updated_at: now,
     known: [...new Set([...save.known ?? [], ...path])], visited: [...new Set([...save.visited ?? [], to])],
     trips: [...save.trips ?? [], trip] };
-  return pool ? { ...next, quests: fillBoard(next, quests.chapter, pool) } : next;
+  return pool ? { ...next, quests: fillBoard(next, quests.chapter, pool, story) } : next;
 }
 
 export function arrive(story: Story, save: SavedStory, scene: Story["scenes"][number]): SavedStory {

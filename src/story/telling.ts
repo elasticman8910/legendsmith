@@ -86,10 +86,10 @@ export function changeDifficulty(save: SavedStory, now: string): SavedStory {
   return { ...save, mode: save.mode === "easy" ? "standard" : "easy", mode_changed: true, updated_at: now };
 }
 
-export function restDay(save: SavedStory, pool: Notice[], now: string): SavedStory {
+export function restDay(save: SavedStory, pool: Notice[], now: string, story?: Story): SavedStory {
   const next = { ...save, updated_at: now, day: save.day + 1, rest_days: [...save.rest_days, save.day],
     resting: afterBattle(save.resting, [], [], []), quests: dusk(save.quests) };
-  return { ...next, quests: fillBoard(next, save.quests.chapter, pool) };
+  return { ...next, quests: fillBoard(next, save.quests.chapter, pool, story) };
 }
 
 export function remedy(save: SavedStory, id: string) {
