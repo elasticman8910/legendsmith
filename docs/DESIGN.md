@@ -309,8 +309,9 @@ preserves their delay. Rest or a battle missed counts down as usual.
 Fighting clears the flag. Keep existing story line-up exceptions.
 
 Entering a scene at another place moves everyone there, with or without
-`carried`. Record one trip with `story: true`, count its days as rest
-and clear any delay. Apply scene discoveries even at the same place.
+`carried`. Record one trip with `story: true`. Anyone behind rejoins the
+party. Both kinds of trip keep every remaining battle of recovery, even
+when the trip follows a fight immediately. Apply scene discoveries even at the same place.
 Voluntary travel leaves the scene and line intact until the party returns.
 
 ## Camp days and optional quests

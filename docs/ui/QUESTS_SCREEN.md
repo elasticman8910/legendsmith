@@ -13,6 +13,13 @@ and dispatch if the notice would expire by arrival and say “It will be
 over before you get there.” Pinning protects it. The test result buttons
 appear only at the quest's location.
 
+Hills are the first choice for Hawks Above the Goat Path, Old Nine-Toes,
+Smoke on the Far Hill, The Captain Without a Company, The Bell Must Ring
+and The Surveyor Who Saw Too Much. They are the second choice for Wolves
+at the Lambing Pens, The Long Winter Pack, The White Wolf’s Run, The Old
+Soldier and The Empty Campfire. What Spins in the Cellar prefers a town
+and can also appear at a mine.
+
 ## The board
 
 Choose Quests in Camp. Center the heading above the current day. Until the

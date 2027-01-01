@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import text from "../../data/travel.json";
 import { daysBetween, placesSchema } from "../../src/story/places";
@@ -6,7 +6,6 @@ import { memberName } from "../../src/story/lineupBattle";
 import type { Story } from "../../src/story/schema";
 import { remedy, treat } from "../../src/story/telling";
 import { travel } from "../../src/story/trips";
-import { Badge } from "../BattleIcon";
 import { useStory } from "../StorySession";
 import ScenePicture from "../ScenePicture";
 import { Confirm, Warnings } from "./Recovery";
@@ -22,7 +21,9 @@ export function askTravel(id: string) {
   history.pushState({ tripSheet: true }, "", url);
 }
 
-export function TravelSheet({ to, arrive }: { to: Site; arrive: () => void }) {
+export function TravelSheet({ to, badge, arrive }: {
+  to: Site; badge: (id: string) => React.ReactNode; arrive: () => void;
+}) {
   const { progress, story, update } = useStory();
   const days = daysBetween(story, progress.place!, to.id)!;
   const arrival = progress.day + days;
@@ -46,7 +47,7 @@ export function TravelSheet({ to, arrive }: { to: Site; arrive: () => void }) {
       const name = memberName(story, member);
       const item = remedy(progress, character);
       return <div className="last-day traveller" key={character}>
-        <Badge unit={{ rosterRef: member.unit, name, faction: "ally" }} />
+        {badge(character)}
         <span><b>{name} is {behind ? "still behind" : fate === "wounded" ? "wounded" : "down"}</b>
           <small>Arrives on day {arrival + left}, {left === 1 ? "a day" : "two days"} after you</small></span>
         {item && <button onClick={() => update(treat(progress, character, new Date().toISOString()))}>{item.name}</button>}
@@ -57,6 +58,12 @@ export function TravelSheet({ to, arrive }: { to: Site; arrive: () => void }) {
 
 export function Road({ place, done }: { place: Site; done: () => void }) {
   const { progress } = useStory();
+  // Go on sits under Travel. Let the second tap of a double tap pass.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setReady(true), 350);
+    return () => clearTimeout(timer);
+  }, []);
   const trip = progress.trips!.at(-1)!;
   const choices = lines[place.kind];
   const line = choices[(progress.quests.seed + trip.day) % choices.length];
@@ -76,6 +83,6 @@ export function Road({ place, done }: { place: Site; done: () => void }) {
       })}
     </svg>
     <p>{line}</p>
-    <button className="gold" onClick={done}>Go on</button>
+    <button className="gold" disabled={!ready} onClick={done}>Go on</button>
   </main>;
 }

@@ -9,7 +9,9 @@ The parchment scrolls vertically within the space above the destination
 card. Open with the party in view. Keep the rows tall enough for the
 longest wrapped caption. Use dotted links between known places and out
 to their immediate unknown neighbours. Draw a little terrain around each
-known pin. Hide more distant unknown places and roads between unknowns.
+known pin. The seven kinds are hills, woods, road, river, mine, farmland
+and town. Use faint hills and trees in empty cells, clear of all pins
+and labels. Hide more distant unknown places and roads between unknowns.
 
 Each 44px pin is a button announcing name, state and travel time. In order
 of priority, show the following.
@@ -40,7 +42,10 @@ cancel the trip. Pins and treatments already made remain in effect.
 the departure and arrival days, destination and the travelling party.
 The destination kind, board seed and departure day select a line from
 `data/travel.json`. “Go on” and reload both open the destination.
-Story-directed trips skip this screen.
+Ignore a second tap as the road opens. Story-directed trips skip this
+screen and bring everyone together. Travel never reduces the battles
+left to recover. Use the same class badges as Party on the trip sheet,
+including promotions.
 
 ## Looking around
 
@@ -53,3 +58,4 @@ Use the star to return to the story here. Use the current spot's name
 when there is one. Towns have a Notice board with the local count.
 Elsewhere show the local notices directly, expanding a lone notice.
 “Stay the night” opens the usual rest sheet when rest is available.
+If no action is available, show “Nothing keeps you here today.”

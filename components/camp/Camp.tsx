@@ -52,14 +52,19 @@ export default function Camp() {
 
   if (member) return <UnitSheet member={member} upgrades={upgrades} {...member.sheet} backLabel="Camp" back={() => show()} />;
 
+  function badge(row: typeof rows[number]) {
+    return <Badge unit={{ rosterRef: row.unit, name: row.name, faction: "ally",
+      promotedLetters: row.sheet.choice.promotion?.letters }} />;
+  }
   const to = story.places?.find(p => p.id === params.get("travel") && progress.known?.includes(p.id) && p !== here);
-  const sheet = to && <TravelSheet to={to} arrive={() => {
+  const sheet = to && <TravelSheet to={to} badge={id => badge(rows.find(row => row.id === id)!)} arrive={() => {
     history.replaceState(null, "", "?place");
     setRoad(true);
     window.scrollTo(0,0);
   }} />;
+  // Replace the tabs in the same render as the trip, before search params catch up.
+  if (road && here && progress.trips?.length) return <Road place={here} done={() => setRoad(false)} />;
   if (here && params.has("place")) {
-    if (road && progress.trips?.length) return <Road place={here} done={() => setRoad(false)} />;
     return <Place place={here} show={show} map={() => history.replaceState(null,"","?tab=map")} />;
   }
   const board = <Quests sheet={sheet} id={params.get("quest")} show={show} />;
@@ -102,8 +107,7 @@ export default function Camp() {
       {group.ids.map(id => {
         const row = rows.find(member => member.id === id)!;
         return <div className="camp-row" key={id}><button className="camp-member" onClick={() => show("?unit=" + encodeURIComponent(id))}>
-          <Badge unit={{ rosterRef: row.unit, name: row.name, faction: "ally",
-            promotedLetters: row.sheet.choice.promotion?.letters }} />
+          {badge(row)}
           <span>{row.sheet.eligible && <strong className="promotable">Can promote</strong>}
             <b>{row.name}</b><small>{row.className} · Lv {row.sheet.level}{row.rest && <> · <RestLabel rest={row.rest} /></>}</small>
             <Pictures user={row.sheet.equipment.user} />

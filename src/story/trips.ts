@@ -60,10 +60,9 @@ export function travel(story: Story, save: SavedStory, to: string, now: string, 
   const trip = { day: save.day, days, to, ...(together && { story: true as const }) };
   let quests = save.quests;
   for (let i = 0; i < days; i++) quests = dusk(quests);
-  const resting = save.resting.flatMap(({ character, fate, left }) => {
-    if (!together) return [{ character, fate, left, behind: true as const }];
-    return left > days ? [{ character, fate, left: left - days }] : [];
-  });
+  // Story travel reunites the party, but neither kind of trip is rest.
+  const resting = save.resting.map(({ character, fate, left }) =>
+    ({ character, fate, left, ...(!together && { behind: true as const }) }));
   const next = { ...save, day: save.day + days, place: to, resting, quests, updated_at: now,
     known: [...new Set([...save.known ?? [], ...path])], visited: [...new Set([...save.visited ?? [], to])],
     trips: [...save.trips ?? [], trip] };

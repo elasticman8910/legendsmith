@@ -11,6 +11,7 @@ const sign = {
   town: "M2 11l10-9 10 9M5 9v12h14V9M10 21v-7h4v7",
   woods: "M12 2l-6 9h3l-6 7h18l-6-7h3zM12 18v4",
   river: "M2 8q5-5 10 0t10 0M2 14q5-5 10 0t10 0M2 20q5-5 10 0t10 0",
+  hills: "M1 18Q7 2 13 14M9 18Q17 0 23 18M2 21h20",
   mine: "M2 20 9 6l4 8 3-10 6 16z",
   road: "M3 21C21 13 1 9 12 2M20 21C22 13 10 8 16 2",
   farmland: "M12 22V5m0 8Q4 11 5 5q6 0 7 8m0 5q8-1 7-8-6 0-7 8m0-10q-4-4 0-7 4 4 0 7",
@@ -22,8 +23,13 @@ export function Sign({ name }: { name: keyof typeof sign }) {
     strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round"><path d={sign[name]} /></svg>;
 }
 
-function Landscape({ kind }: { kind: Site["kind"] }) {
+export function Landscape({ kind }: { kind: Site["kind"] }) {
   return <svg aria-hidden="true" className={"terrain " + kind} viewBox="0 0 100 52">
+    {kind === "hills" && <g stroke="#77502c" strokeWidth="1.3">
+      <path fill="#b89155" d="M1 42Q18 3 37 24Q55 -6 73 29Q87 16 99 42"/>
+      <path fill="#d5b77a" d="M18 47Q36 14 55 37Q72 9 93 47"/>
+      <path fill="none" d="M48 15l-4 7m10-8-5 9m-9 11-6 10m39-15-6 10m11-9-4 7"/>
+    </g>}
     {kind === "mine" && <g fill="#b09060" stroke="#684424"><path d="M4 49 23 18 43 49M30 47 58 4 85 48M68 49 83 23 98 49" />
       <path fill="#efdaaa" stroke="none" d="M31 46 58 6 51 24 57 21 44 40ZM6 48 23 20 17 40Z"/></g>}
     {kind === "woods" && <g fill="#496638">{[2,32,66,14,46,80].map((x,i) =>
@@ -83,6 +89,15 @@ export default function MapTab({ look }: { look: () => void }) {
   return <>
     <div className="map-frame" ref={frame}>
       <div className="parchment">
+        {rows.map((row, i) => [-1, 0, 1].map(column => {
+          if (save.map!.some(p => p.column === column && p.row === row)) return null;
+          const pattern = Math.abs(row * 7 + column * 3 + story.id.length);
+          const left = 50 + column * 33 + (pattern % 5) - 2;
+          const top = 100 * (i + (pattern % 3 + 2) / 6) / rows.length;
+          return <span key={row + "/" + column} className="map-scenery" style={{ left: left+"%", top: top+"%" }}>
+            <Landscape kind={pattern % 2 ? "woods" : "hills"} />
+          </span>;
+        }))}
         <svg className="roads" aria-hidden="true" width="100%" height="100%">
           {sites.map((a,i) => sites.slice(i+1).map(b =>
             (known(a.id) || known(b.id)) && neighbours(story,a.id).includes(b.place)

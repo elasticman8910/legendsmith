@@ -43,6 +43,9 @@
 .terrain.river { width: 200px; left: -70px; top: -29px; }
 .terrain.woods { left: -26px; }
 .terrain.town { left: -30px; }
+.map-scenery { position: absolute; width: 26%; transform: translate(-50%,-50%); pointer-events: none; }
+.map-scenery .terrain { position: static; display: block; width: 100%; opacity: .38; }
+.map-scenery .woods { width: 76%; margin: auto; }
 .destination h2 small, .rest-sheet h2 small { flex-shrink: 0; margin-left: 8px; }
 .destination p { padding-top: 4px; }
 .camp .destination button, .camp.road-trip button {
