@@ -38,6 +38,7 @@ test("the three preferences persist independently, with defaults for invalid or 
 function menu(reduced: boolean, enabled: boolean, storyHref?: string) {
   const settings: ReturnType<typeof useBattleSettings> = {
     reduced, motion: reduced ? "off" : "fast", choose: vi.fn(),
+    sprites: { enabled: false, toggle: vi.fn() },
     pad: { enabled: false, toggle: vi.fn() }, reach: { enabled, toggle: vi.fn() },
   };
   return html(<>

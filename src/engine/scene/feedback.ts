@@ -1,3 +1,4 @@
+import { stageOf } from "./spriteStage";
 import type Phaser from "phaser";
 import { diamondOf, project, anchor, height, width, squareToScreen } from "./projection";
 import { GRID } from "../core/placeUnits";
@@ -170,7 +171,7 @@ export function showFeedback(scene: Phaser.Scene, state: BattleState, pops: Pop[
           const head = project(unit, view);
           const size = view.span / 190;
           text.setScale(size).setPosition(head.x, Math.max(35 * size,
-            head.y - view.span * .72 - size * (rise * (1 - text.alpha) + (delay ? 58 : 0))));
+            head.y - view.span * (!unit.downed && stageOf(scene)?.person(unit) ? 1.02 : .72) - size * (rise * (1 - text.alpha) + (delay ? 58 : 0))));
         };
         position();
         scene.events.on("postupdate", position);
@@ -198,7 +199,7 @@ export function showFlight(scene: Phaser.Scene, unit: BattleUnit) {
     const { x, y } = project(unit, view);
     const half = text.width / 2;
     text.setPosition(Math.max(half, Math.min(width - half, x)),
-      Math.max(32, Math.min(height - 32, y - (view ? view.span * .18 : 0))));
+      Math.max(32, Math.min(height - 32, y - (view ? view.span * (!unit.downed && stageOf(scene)?.person(unit) ? .45 : .18) : 0))));
   };
   position();
   scene.events.on("postupdate", position);

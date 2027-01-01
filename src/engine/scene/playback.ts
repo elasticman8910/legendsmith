@@ -24,6 +24,7 @@ export interface UnitView {
   walk(unit: BattleUnit, path: Tile[], slide: boolean): Promise<void>;
   strike(unit: BattleUnit, target: Tile & { id?: string }, ranged: boolean, impact: () => Promise<void>, skill?: boolean): Promise<void>;
   cast?(unit: BattleUnit, color: Color): Promise<void>;
+  sweep?(unit: BattleUnit, tiles: Tile[], hit: (tile: Tile) => Promise<void>): Promise<boolean>;
   guard?(unit: BattleUnit): Promise<void>;
   kit?: Pick<EffectKit, "projectile" | "pulse" | "arc" | "shove" | "burst" | "shake">;
   hurt(unit: BattleUnit, hp: number): Promise<void>;
@@ -34,7 +35,9 @@ export interface UnitView {
   numbers(pops: ReturnType<typeof feedbackSince>, index?: number): void;
 }
 
-function supportsEffects(view: UnitView): view is Required<UnitView> {
+export type EffectView = UnitView & Required<Pick<UnitView, "kit" | "cast" | "guard">>;
+
+function supportsEffects(view: UnitView): view is EffectView {
   return !!(view.kit && view.cast && view.guard);
 }
 

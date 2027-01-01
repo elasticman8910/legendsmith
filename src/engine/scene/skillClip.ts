@@ -4,7 +4,7 @@ import { frontTiles } from "../core/facing";
 import { itemsById } from "../../translate/itemRegistry";
 import { presentations } from "../../translate/skillRegistry";
 import { fallback, type Presentation } from "../../translate/presentation";
-import type { UnitView } from "./playback";
+import type { EffectView } from "./playback";
 import { feedbackSince } from "./feedback";
 
 type Event = BattleState["log"][number];
@@ -84,7 +84,7 @@ export function eventClip(before: BattleState, after: BattleState, event: Event)
     : { user, event, presentation, target };
 }
 
-export async function playClip(view: Required<UnitView>, clip: Clip, before: BattleState,
+export async function playClip(view: EffectView, clip: Clip, before: BattleState,
   after: BattleState, stopped: () => boolean) {
   const { user, target, event, presentation, tiles = [] } = clip;
   const { kit } = view;
@@ -99,15 +99,22 @@ export async function playClip(view: Required<UnitView>, clip: Clip, before: Bat
   const pops = fire ? feedbackSince(before, after, [fire]) : [];
   let reaction: Promise<void> | undefined;
 
-  async function react() {
-    if (pops.length) view.numbers(pops);
-    await Promise.all(hits.map(async hit => {
+  async function react(square?: Tile) {
+    const targets = square ? hits.filter(hit => {
+      const unit = before.units.find(u => u.id === hit.targetId);
+      return unit?.row === square.row && unit.column === square.column;
+    }) : hits;
+    if (square && !targets.length) return;
+    const numbers = square && fire?.type === "cast"
+      ? feedbackSince(before, after, [{ ...fire, hits: targets }]) : pops;
+    if (numbers.length) view.numbers(numbers);
+    await Promise.all(targets.map(async hit => {
       const victim = current(hit.targetId);
       if (hit.immune || hit.statusOnly || hit.cleansed || hit === sword) return;
       await view.hurt(victim, hit.targetHpAfter);
       if (!stopped() && !hit.targetHpAfter) await view.fall(victim);
     }));
-    if (hits.some(hit => hit.burn) && !stopped()) {
+    if (targets.some(hit => hit.burn) && !stopped()) {
       const attacker = current(user.id);
       await view.hurt(attacker, attacker.hp);
       if (!stopped() && !attacker.hp) await view.fall(attacker);
@@ -164,6 +171,9 @@ export async function playClip(view: Required<UnitView>, clip: Clip, before: Bat
   if (!release && !tick) {
     const color = effects.find(e => "color" in e)?.color ?? "gold";
     if (presentation.pose === "strike") {
+      if (event?.type === "cast" && effects[0]?.type === "arc" && view.sweep) {
+        if (await view.sweep(user, tiles, react) || stopped()) return;
+      }
       return view.strike(user, aim, effects.some(e => e.type === "projectile"), sequence, true);
     }
     if (presentation.pose === "guard") await view.guard(user);

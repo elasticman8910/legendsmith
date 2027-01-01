@@ -278,3 +278,19 @@ export function saveView(view: ReturnType<typeof readView>) {
     // A blocked preference store doesn't prevent switching mid-battle.
   }
 }
+
+export function readSprites() {
+  try {
+    return localStorage.getItem("legendsmith:sprites") === "on";
+  } catch {
+    return false;
+  }
+}
+
+export function saveSprites(enabled: boolean) {
+  try {
+    localStorage.setItem("legendsmith:sprites", enabled ? "on" : "off");
+  } catch {
+    // The in-memory setting still works.
+  }
+}

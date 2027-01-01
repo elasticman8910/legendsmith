@@ -57,3 +57,21 @@ export function stanceBadge(ctx: Context, unit: BattleUnit) {
   }
   ctx.restore();
 }
+
+export function crackedShield(ctx: Context, unit: BattleUnit, finished: boolean) {
+  if (unit.sunderedUntil || unit.pierced) {
+    ctx.save();
+    // Leave the upper left check visible when the unit also has a stance.
+    const checked = finished && (unit.recovery || unit.stealth?.bonus || unit.confronting || unit.shield);
+    ctx.translate(17, checked || unit.channel ? 72 : 16);
+    ctx.scale(.76, .76);
+    ctx.fillStyle = "#ffab72";
+    ctx.strokeStyle = "#19151d";
+    ctx.lineWidth = 5;
+    const broken = new Path2D("M-18 -16H18V2Q18 14 0 22Q-18 14 -18 2Z");
+    ctx.fill(broken);
+    ctx.stroke(broken);
+    ctx.stroke(new Path2D("M4 -16L-6 1H5L-3 19"));
+    ctx.restore();
+  }
+}

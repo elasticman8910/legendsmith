@@ -128,7 +128,7 @@ function Placement({ title, description, storyHref, goalText, formation, setForm
     </header>
     <div className="battle-stage">
       <div className="grid-frame">
-        <BattleGrid diamonds={view.diamonds} cursor={cursor} onTurn={view.rotate} motion={settings.motion}
+        <BattleGrid sprites={settings.sprites.enabled} diamonds={view.diamonds} cursor={cursor} onTurn={view.rotate} motion={settings.motion}
           state={board} focus={{ kind: "formation", id: inspected, zone }} onTile={place} />
         {cursor && !view.diamonds && <Cursor tile={cursor} />}
       </div>
