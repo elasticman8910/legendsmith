@@ -33,21 +33,21 @@
     "id": "cart-off-the-road", "title": "A Cart off the Road",
     "text": "A family, a broken axle, and riders coming back for the rest.",
     "button": "Help them", "day": true, "give": "bandage",
-    "fight": { "difficulty": "easy", "goal": { "type": "defeat_all" },
+    "from": 1, "fight": { "difficulty": "easy", "goal": { "type": "defeat_all" },
       "cast": [{ "class": "unit_fighter", "role": "Rider" }, { "class": "unit_scout", "role": "Rider" }] }
   },
   {
     "id": "wolves-at-the-milestone", "title": "Wolves at the Milestone",
     "text": "A shepherd is standing on the milestone. The wolves have decided to wait.",
     "button": "Drive them off", "day": true,
-    "fight": { "difficulty": "easy", "goal": { "type": "defeat_all" },
+    "from": 1, "fight": { "difficulty": "easy", "goal": { "type": "defeat_all" },
       "cast": [{ "beast": "wolf", "role": "Wolf" }] }
   },
   {
     "id": "borrowed-uniforms", "title": "Borrowed Uniforms",
     "text": "The men at the barrier wear good uniforms. None of them fit.",
     "button": "Ask who they are", "day": true, "give": "healing_draught",
-    "fight": { "difficulty": "even", "goal": { "type": "defeat_all" }, "cast": [
+    "from": 1, "fight": { "difficulty": "even", "goal": { "type": "defeat_all" }, "cast": [
       { "class": "unit_guard", "role": "False Guard" },
       { "class": "unit_fighter", "role": "False Guard" },
       { "class": "unit_scout", "weapon": "bow", "promotion": "unit_scout:ranger", "role": "Lookout" }
@@ -57,7 +57,7 @@
     "id": "humming-bridge", "title": "The Humming Bridge",
     "text": "The ropes hum as if there were wind. There is no wind.",
     "button": "Clear the bridge", "day": true,
-    "fight": { "difficulty": "even", "goal": { "type": "defeat_all" },
+    "from": 1, "fight": { "difficulty": "even", "goal": { "type": "defeat_all" },
       "cast": [{ "beast": "spider", "role": "Cave Spider" }] }
   },
   {
@@ -77,5 +77,40 @@
     "text": "Somebody nailed it up in a hurry, and the ink is running. You can still read where.",
     "button": "Take it down", "effect": "notice",
     "then": "You fold it while it is still a notice."
+  },
+  {
+    "id": "farmer-in-the-tree", "title": "The Farmer in the Tree",
+    "text": "A farmer is up his own apple tree. The boar underneath has nowhere else to be.",
+    "button": "Get him down", "day": true,
+    "from": 1, "fight": { "difficulty": "easy", "goal": { "type": "defeat_all" },
+      "cast": [{ "beast": "boar", "role": "Boar" }] }
+  },
+  {
+    "id": "a-new-toll", "title": "A New Toll",
+    "text": "A rope across the road, a table, and three men who have just invented a tax.",
+    "button": "Decline to pay", "day": true, "give": "healing_draught",
+    "from": 1, "fight": { "difficulty": "even", "goal": { "type": "defeat_all" }, "cast": [
+      { "class": "unit_fighter", "role": "Toll Man" },
+      { "class": "unit_guard", "role": "Toll Man" },
+      { "class": "unit_class_mage", "role": "Clerk" }
+    ] }
+  },
+  {
+    "id": "hawks-over-the-fish-cart", "title": "Hawks Over the Fish Cart",
+    "text": "The carter is under his cart. The hawks have had the fish and are looking at the horse.",
+    "button": "Chase them off", "day": true,
+    "from": 1, "fight": { "difficulty": "easy", "goal": { "type": "defeat_all" },
+      "cast": [{ "beast": "hawk", "role": "Hawk" }] }
+  },
+  {
+    "id": "fire-without-badges", "title": "The Fire Without Badges",
+    "text": "Soldiers with the badges cut off their coats, one fire, and your road runs past it. They have already seen you.",
+    "button": "Walk up to the fire", "day": true, "give": "healing_tonic",
+    "from": 4, "fight": { "difficulty": "hard", "goal": { "type": "defeat_all" }, "cast": [
+      { "class": "unit_guard", "role": "Deserter" },
+      { "class": "unit_fighter", "role": "Deserter" },
+      { "class": "unit_scout", "weapon": "bow", "promotion": "unit_scout:ranger", "role": "Deserter" },
+      { "class": "unit_acolyte", "role": "Deserter" }
+    ] }
   }
 ]

@@ -12,11 +12,12 @@ const entry = z.strictObject({
   id: text, title: text, text, button: text, day: z.literal(true).optional(),
   cost: stackSchema.shape.id.optional(), give: stackSchema.shape.id.optional(),
   effect: z.enum(["recover", "reveal", "notice"]).optional(), then: text.optional(),
+  from: z.int().min(1).max(40).optional(),
   fight: z.strictObject({
-    difficulty: z.enum(["easy", "even"]), goal: z.strictObject({ type: z.literal("defeat_all") }),
+    difficulty: z.enum(["easy", "even", "hard"]), goal: z.strictObject({ type: z.literal("defeat_all") }),
     cast: encounterSchema.shape.cast,
   }).optional(),
-}).refine(e => e.fight ? e.day && !e.then && !e.effect : e.then && (!!e.effect !== !!e.give))
+}).refine(e => e.fight ? e.from && e.day && !e.then && !e.effect : !e.from && e.then && (!!e.effect !== !!e.give))
   .transform(e => ({ ...e, fight: e.fight && encounterSchema.parse({
     ...e.fight, title: e.title, description: e.text, ambush: false,
   }) }));
@@ -48,23 +49,37 @@ function replaceLast(save: SavedStory, trip: Trip): SavedStory {
   return { ...save, trips: [...save.trips!.slice(0,-1), trip] };
 }
 
-// Start at one in three. After a quiet trip a coin toss keeps the long-run
-// rate at one in three despite the compulsory quiet trip after each event.
-export function meetOnRoad(story: Story, save: SavedStory, pool?: Notice[]) {
+// Only the previous encounter anchors the next interval. Its entire trip,
+// including any extra day spent helping, is outside that interval.
+export function roadInterval(seed: number, previousDay?: number) {
+  const stream = "road/" + seed + (previousDay === undefined ? "" : "/" + previousDay);
+  return 3 + Math.floor(draw(stream, "days") * 4);
+}
+
+export function meetOnRoad(story: Story, save: SavedStory, pool?: Notice[], catalogue = events) {
   const trips = save.trips!;
   const trip = trips.at(-1)!;
-  const past = trips.slice(0,-1).filter(t => !t.story && !t.sent);
-  if (past.at(-1)?.encounter) return save;
+  if (trip.story || trip.sent || trip.encounter) return save;
+  const walks = trips.filter(t => !t.story && !t.sent);
+  const index = walks.findLastIndex(t => t.encounter !== undefined);
+  const previous = walks[index];
+  const walked = walks.slice(index + 1).reduce((sum, t) => sum + t.days, 0);
+  if (walked < roadInterval(save.quests.seed, previous?.day)) return save;
+
   const seed = "road/" + save.quests.seed + "/" + trip.day;
-  if (draw(seed, "meet") >= (past.length ? .5 : 1/3)) return save;
   const unseen = discoveries(story, save);
-  const eligible = events.filter(e => fits(e,save,unseen.length,pool,story));
-  if (!eligible.length) return save;
-  const last = (e: Event) => past.findLast(t => t.encounter?.id === e.id)?.day ?? 0;
+  const scale = save.party.length ? questScale(save, 4) : undefined;
+  const available = catalogue.filter(e => (!e.from || (scale && scale.level >= e.from))
+    && fits(e, save, unseen.length, pool, story));
+  if (!available.length) return save;
+  const wantFight = !previous?.encounter || !find(previous.encounter.id)?.fight;
+  const preferred = available.filter(e => !!e.fight === wantFight);
+  const eligible = preferred.length ? preferred : available;
+  const last = (e: Event) => walks.findLast(t => t.encounter?.id === e.id)?.day ?? 0;
   const oldest = Math.min(...eligible.map(last));
   const choices = eligible.filter(e => last(e) === oldest);
   const e = choices[Math.floor(draw(seed, "choice") * choices.length)];
-  const encounter = { id:e.id, ...(e.fight && questScale(save,4)),
+  const encounter = { id:e.id, ...(e.fight && scale),
     ...(e.effect === "reveal" && { reveal: unseen[Math.floor(draw(seed,"place") * unseen.length)].id }) };
   return replaceLast(save, { ...trip, encounter });
 }
@@ -100,7 +115,7 @@ export function repairRoad(story: Story, save: SavedStory) {
   return { ...save, trips };
 }
 
-// A temporary offer reuses quest preparation and settlement without posting a notice.
+// The minimum level gates new draws only. Preparation uses the level saved on the trip.
 export function roadQuest(id: string): Quest | undefined {
   const e = find(id);
   if (e?.fight) return { id, text:e.text, fight:e.fight, max:4, from:1, at:[], kind:"Hunt", item:e.give };
