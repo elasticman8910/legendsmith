@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { loadMessage, pasteStory, resumePaste } from "../../src/story/playtest";
 import { jumpToScene, saveText } from "../../src/story/playtestJump";
 import type { SavedStory } from "../../src/story/schema";
-import { currentScene, startStory } from "../../src/story/reader";
+import { readScene, startStory } from "../../src/story/reader";
 import {
   checkStorySave, clearStory, loadStory, removePlaytestBattle, removePlaytestStory, saveStory, writePlaytestStory,
 } from "../../src/story/storage";
@@ -68,7 +68,7 @@ export default function TestTools({ state, update }: { state: State; update: (st
       const save = checked ? await loadStory(checked.story) : null;
       const resume = save && checked
         ? resumePaste(next.story, checked.openEnds, next.openEnds, save, new Date().toISOString(),
-          currentScene(checked.story, save).chapter) : null;
+          readScene(checked.story, save).chapter) : null;
       const json = JSON.stringify(story, null, 2);
       if (!writePlaytestStory(json)) {
         setErrors(["Cannot save the story in this browser."]);
@@ -203,7 +203,7 @@ export default function TestTools({ state, update }: { state: State; update: (st
           <h2><label htmlFor="jump-scene">Jump to a scene</label></h2>
           <select className="test-control" id="jump-scene" ref={scene} disabled={!checked || busy}>
             {checked?.story.scenes.map(({ id, chapter }) => (
-              <option key={id} value={id}>{id} — {chapter}{checked.openEnds.includes(id) ? " (open end)" : ""}</option>
+              <option key={id} value={id}>{id}{saved?.after && saved.scene_id === id ? "" : " — " + chapter}{checked.openEnds.includes(id) ? " (open end)" : ""}</option>
             ))}
           </select>
           <button className="test-control" onClick={jump} disabled={!canChoose}>Jump</button>

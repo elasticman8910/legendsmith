@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { pendingBattle, resumeReading, startStory } from "../src/story/reader";
+import { pendingBattle, readScene, resumeReading, startStory } from "../src/story/reader";
 import type { SavedStory, Story } from "../src/story/schema";
 import { loadStory, saveStory } from "../src/story/storage";
 import { QuestPool } from "./camp/QuestPool";
@@ -72,7 +72,7 @@ export function StorySession({ story, battles, children }: {
       if (!saved && location.pathname.endsWith("/storyteller")) router.replace("/story/" + story.id);
       const initial = saved ?? startStory(story, new Date().toISOString());
       setProgress(initial);
-      if (!saved || story.places) void saveStory(initial);
+      if (!saved || (story.places && !initial.after)) void saveStory(initial);
     });
     return () => { active = false; };
   }, [story,pool,router]);
@@ -91,7 +91,7 @@ export function StorySession({ story, battles, children }: {
       if (story.id !== "playtest") return setChoosing(true);
       next = { ...next, mode: progress.mode, storyteller: progress.storyteller };
     }
-    const chapter = story.scenes.find(s => s.id === next.scene_id)?.chapter ?? "";
+    const chapter = readScene(story, next).chapter;
     next = { ...next, quests: fillBoard(next, chapter, pool, story) };
     setProgress(next);
     void saveStory(next);

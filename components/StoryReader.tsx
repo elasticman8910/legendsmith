@@ -3,11 +3,11 @@
 import "../app/story/chapter.css";
 import DialogueBox from "./DialogueBox";
 import StoryWaits from "./camp/StoryWaits";
-import { waitingAt } from "../src/story/trips";
+import { travelHint } from "../src/story/trips";
 import ScenePicture from "./ScenePicture";
 import { scenePicture } from "../src/story/places";
 import { EnemyNames } from "./RoleTag";
-import { useContext } from "react";
+import { useContext, useEffect, useRef } from "react";
 import { OpenEnds } from "./playtest/PlaytestSession";
 import SkipBattle from "./playtest/SkipBattle";
 import { TEST_TOOLS } from "../src/story/testTools";
@@ -21,7 +21,7 @@ import NoteIcon from "./notes/NoteIcon";
 import LinePin from "./LinePin";
 import { Icon } from "./BattleIcon";
 import {
-  advance, chapterCard, nextChapter, choose, currentLine, currentScene, earlierLines, ending, endingRecap, startStory, visibleChoices,
+  advance, chapterCard, nextChapter, choose, currentLine, readScene, openStory, earlierLines, ending, endingRecap, startStory, visibleChoices,
 } from "../src/story/reader";
 
 function Tent() {
@@ -49,15 +49,21 @@ export default function StoryReader() {
   }
 
   const ends = useContext(OpenEnds);
-  const scene = currentScene(story, progress);
+  const scene = readScene(story, progress);
   const picture = scenePicture(story, scene);
-  const away = waitingAt(story, progress);
+  const trip = travelHint(story, progress);
+  const opening = useRef<typeof progress | null>(null);
+  useEffect(() => {
+    if (!progress.after || trip || opening.current === progress) return;
+    opening.current = progress;
+    update(openStory(story, progress));
+  }, [story, progress, update, trip]);
   const history = earlierLines(story, progress);
-  const waiting = ends?.includes(scene.id);
+  const waiting = !progress.after && ends?.includes(scene.id);
   const line = waiting ? null : currentLine(story, progress);
   const choices = visibleChoices(story, progress);
   const end = waiting ? null : ending(story, progress);
-  const camp = !end && progress.party.length > 0 ? `/story/${story.id}/camp` : null;
+  const camp = !end && (story.places || progress.party.length > 0) ? `/story/${story.id}/camp` : null;
   const chapter = chapterCard(story, progress);
   const recap = endingRecap(story, progress);
   const canWrite = TEST_TOOLS && story.id === "playtest" && (choices.length === 2 || choices.length === 3);
@@ -91,7 +97,7 @@ export default function StoryReader() {
         </div>
       </section>
       <section className="story-controls" aria-live="polite">
-        {away ? <StoryWaits at={away} /> : <>
+        {trip ? <StoryWaits trip={trip} /> : <>
         {waiting && ends && <OpenEnd ends={ends} />}
         {line && (
           <DialogueBox storyId={story.id} line={{ ...line, speakerName: line.speaker ? name(line.speaker) : undefined }}

@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { itemsById } from "../../src/translate/itemRegistry";
 import { Badge, Icon } from "../BattleIcon";
 import { UnitSheet } from "../Prepare";
+import { onMap } from "../../src/story/trips";
 import { useStory } from "../StorySession";
 import { GearStash, Pictures } from "./Gear";
 import { campParty } from "./party";
@@ -25,7 +26,8 @@ export default function Camp() {
   const router = useRouter();
   const reader = "/story/" + story.id;
   useEffect(() => { if (!params.has("place")) setRoad(false); }, [params]);
-  const blocked = started || progress.finished || !progress.party.length;
+  const mapOnly = !!story.places && !progress.party.length;
+  const blocked = started || progress.finished || (!progress.party.length && !mapOnly);
   useEffect(() => {
     if (blocked) router.replace(reader);
   }, [blocked, reader, router]);
@@ -38,7 +40,7 @@ export default function Camp() {
   const stash = params.get("tab") === "stash";
   const quests = params.get("tab") === "quests";
   const here = story.places?.find(p => p.id === progress.place);
-  const map = !!here && params.get("tab") === "map";
+  const map = !!here && (mapOnly || params.get("tab") === "map");
   const member = rows.find(row => row.id === params.get("unit"));
   function show(query = "") {
     if (!query.includes("quest=")) pick(undefined);
@@ -56,7 +58,7 @@ export default function Camp() {
     return <Badge unit={{ rosterRef: row.unit, name: row.name, faction: "ally",
       promotedLetters: row.sheet.choice.promotion?.letters }} />;
   }
-  const to = story.places?.find(p => p.id === params.get("travel") && progress.known?.includes(p.id) && p !== here);
+  const to = story.places?.find(p => p.id === params.get("travel") && onMap(story, progress, p.id) && p !== here);
   const sheet = to && <TravelSheet to={to} badge={id => badge(rows.find(row => row.id === id)!)} arrive={() => {
     history.replaceState(null, "", "?place");
     setRoad(true);
@@ -124,7 +126,7 @@ export default function Camp() {
       </button>
       {params.has("rest") && <RestSheet back={() => history.state?.restSheet ? history.back() : show()} />}
     </>}
-    <nav aria-label="Camp">
+    {!mapOnly && <nav aria-label="Camp">
       {here && <button aria-pressed={map} onClick={() => show("?tab=map")}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg>Map</button>}
       <button aria-pressed={!map && !stash && !quests} onClick={() => show()}>
@@ -137,7 +139,7 @@ export default function Camp() {
       <button aria-pressed={quests} onClick={() => show("?tab=quests")}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5a3 3 0 0 1 3-3h10v15M6 5v13m3 4a3 3 0 0 1-3-3v-2h13v2a3 3 0 0 1-3 3zM10 7h6m-6 5h5" /></svg>Quests
       </button>
-    </nav>
+    </nav>}
     {sheet}
   </main>;
 }
