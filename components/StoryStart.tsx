@@ -6,7 +6,7 @@ import "../app/story/[id]/notes/notes.css";
 
 const options = {
   easy: "Nobody dies. A unit that goes down gets back up after the fight. If you lose a fight, everyone recovers and the story carries on from the loss.",
-  standard: "A unit that stays down for 3 of its turns dies and is gone from the story. If you lose a fight, you try it again or go back to before it.",
+  standard: "A unit that stays down for 3 of its turns dies and is gone from the story. If you lose a fight, you try it again or go back to before it. A unit that ends a fight badly hurt misses the next one or two.",
 };
 
 export default function StoryStart({ title, begin }: { title: string; begin: (mode: keyof typeof options, storyteller: StorytellerId) => void }) {

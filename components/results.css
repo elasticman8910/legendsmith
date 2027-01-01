@@ -23,3 +23,12 @@
 }
 .results .reward button { min-height: 44px; width: 100%; border-radius: 8px; border: 1px solid var(--gold); background: var(--panel-hi); color: var(--gold-hi); font: 600 15px var(--sans); }
 .results .reward strong { color: var(--gold-hi); }
+.results .hurt .paid { border-top: 1px solid var(--line); }
+.results .hurt .rest-mark { display: block; width: fit-content; margin-top: 5px; padding: 2px 7px; border-radius: 12px; font-weight: 600; }
+.results .hurt .treated { color: #a6ebba; }
+.results .treat {
+  width: clamp(120px, 37vw, 152px); min-height: 48px; padding: 6px 4px;
+  border: 1px solid #535c71; border-radius: 9px; color: var(--text);
+  background: linear-gradient(#343b50, #212639); font: 600 13px/1.25 var(--sans);
+}
+.results .treat small { margin-top: 3px; font-weight: 600; }
