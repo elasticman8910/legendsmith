@@ -1,3 +1,4 @@
+import { placesSchema, validatePlaces } from "./places";
 import { sceneRoute, destinations } from "./reactions";
 import { buildEncounter, encounterSchema } from "../translate/encounter";
 import { battleLevel } from "../translate/fixedBattle";
@@ -66,12 +67,14 @@ const legacyCast = new Map([
 const recruit = z.strictObject({ type:z.literal("recruit"), character:text, unit:rosterId, weapon:text })
   .refine(m => canStartWith(m.unit, m.weapon), "This recruit cannot start with that weapon.");
 const scene = z.strictObject({
+  at: text.optional(), spot: text.optional(),
   remember: z.array(rememberEntry.or(recruit)).optional(),
   id: text, chapter: text, place: text, lines: z.array(line).min(1), next,
 });
 
 const file = z.strictObject({
-  schema_version: z.enum(["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10"]),
+  schema_version: z.enum(["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10", "1.11"]),
+  places: placesSchema.optional(),
   party: partySchema.optional(),
   bag: bagSchema.optional(),
   notes: z.array(noteInput).optional(),
@@ -84,7 +87,8 @@ function checkStory(story: z.infer<typeof file>, ctx: z.RefinementCtx, openEnds:
   function report(message: string) {
     ctx.addIssue({ code: "custom", message });
   }
-  const reactions = story.schema_version === "1.10";
+  validatePlaces(story, report);
+  const reactions = story.schema_version === "1.10" || story.schema_version === "1.11";
   const inline = reactions || story.schema_version === "1.9";
   const split = inline || story.schema_version === "1.8";
   const scaled = story.schema_version === "1.7" || split;
@@ -115,7 +119,7 @@ function checkStory(story: z.infer<typeof file>, ctx: z.RefinementCtx, openEnds:
   const exits = new Map<string, string[]>();
   for (const { id, chapter, lines, next } of story.scenes) {
     for (const { speaker, pin } of lines) {
-      if (pin && !["1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10"].includes(story.schema_version)) report("Pinned lines require story version 1.3.");
+      if (pin && ["1.0", "1.1", "1.2"].includes(story.schema_version)) report("Pinned lines require story version 1.3.");
       if (speaker && !speakers.has(speaker)) report(`Unknown speaker ${speaker} in ${id}.`);
     }
     const targets: string[] = [];
@@ -147,7 +151,7 @@ function checkStory(story: z.infer<typeof file>, ctx: z.RefinementCtx, openEnds:
       } else if (next.lineup || next.required || next.guests) report("Lineups require version 1.6.");
       const cast = Object.entries(next.cast ?? {});
       if (cast.length && !next.chapter) report("A battle cast requires a chapter.");
-      if (!["1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10"].includes(story.schema_version) && (next.cast || next.chapter ||
+      if (["1.0", "1.1", "1.2", "1.3"].includes(story.schema_version) && (next.cast || next.chapter ||
           Array.isArray(next.victory) || Array.isArray(next.defeat))) report("Battle casts and branches require 1.4.");
       for (const [unit, character] of cast) {
         if (!legacyCast.has(unit)) report(`Cast unit ${unit} must be an ally in ${next.battle}.`);

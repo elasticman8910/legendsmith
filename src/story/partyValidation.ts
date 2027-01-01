@@ -73,7 +73,7 @@ export function validateParties(story: Source, characters: Set<string>, exits: M
     }
     for (const target of exits.get(id) ?? []) queue.push({ id: target, party, applied });
   }
-  if (story.schema_version !== "1.9" && story.schema_version !== "1.10") return;
+  if (!["1.9", "1.10", "1.11"].includes(story.schema_version)) return;
   for (const { id, next } of story.scenes) {
     if (next.type !== "battle") continue;
     const possible = reachable.get(id) ?? new Set<string>();

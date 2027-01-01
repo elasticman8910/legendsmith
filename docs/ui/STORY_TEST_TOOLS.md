@@ -32,6 +32,19 @@ on all playtest pages and makes the check return 404.
    “Start over and erase your saved progress and all your notes?” and keeps the story.
    Clear all asks “Remove the playtest story and its save?” and removes both.
 
+## Places in playtest stories
+
+Load a whole 1.11 story with places or add them in a pack. Include the
+complete place when adding a link or spot. Keep its ID, name and kind.
+Places left out of a pack stay in the story. A pack cannot clear the list.
+Load it checks the merged story, including every scene's location. The
+loaded and replaced counts still refer to scenes.
+
+The reader keeps showing the author's place text. An open end takes the
+first referring scene's `at` and has no spot. With places, Copy my turn
+includes `places`, the current `at` and any `spot`. Without places the
+turn stays unchanged.
+
 ## Jump and save controls
 
 These tools apply only to the playtest story. Jump asks “Jump to <scene id>? This
