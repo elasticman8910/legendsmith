@@ -287,7 +287,7 @@ Show the net changes before applying them. Keep one temporary Undo.
 
 ## Places and travel
 
-Save 1.16 keeps the party's `place`, discovered IDs in `known`, destinations
+Save 1.17 keeps the party's `place`, discovered IDs in `known`, destinations
 in `visited`, permanent map cells in `map` and journeys in `trips`. Leave
 these fields out in a story without places. For earlier saves use the current
 scene's place. Recover discoveries from the starting places and scenes
@@ -308,11 +308,18 @@ On voluntary travel, hurt members keep their remaining count and get
 preserves their delay. Rest or a battle missed counts down as usual.
 Fighting clears the flag. Keep existing story line-up exceptions.
 
-Entering a scene at another place moves everyone there, with or without
-`carried`. Record one trip with `story: true`. Anyone behind rejoins the
-party. Both kinds of trip keep every remaining battle of recovery, even
-when the trip follows a fight immediately. Apply scene discoveries even at the same place.
-Voluntary travel leaves the scene and line intact until the party returns.
+Decide the destination once, at the exit. Record the choice, battle or
+chapter closure immediately. A scene here opens at once. A distant scene
+with `carried` takes everyone there on a single trip with `story: true`.
+Anyone behind rejoins the party with the same recovery count.
+
+For other distant scenes the story stops without spending a day. Travel
+uses the usual map rules. Keep the old chapter, request allowance and
+quest board until the player opens the story at the destination. Only then
+apply the new scene's party changes, discoveries, notes, gifts, chapter
+floor and first visible line. Resolve quests during the wait with the
+party that actually went. A death on the way cannot redirect the exit.
+Leaving an unfinished scene preserves its place and line until the party returns.
 
 ## Camp days and optional quests
 

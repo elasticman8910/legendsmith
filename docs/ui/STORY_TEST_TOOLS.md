@@ -52,7 +52,12 @@ turn stays unchanged.
 
 A mapped turn also includes `party_at`, `known`, `days_from_party` (one
 `id` and `days` per place, even unknown ones) and `days_travelled`. A pack
-extends the saved layout. Jump follows the same story trips as reading.
+extends the saved layout. Filling an open end can stop the story before
+a distant scene. While stopped, `waiting_for` identifies that scene and
+`entered: false` distinguishes it from a scene the party left mid-line.
+The chapter remains the one last read. Jump travels to each stop and opens
+the reader there, including along chains of silent scenes. Try the
+[four-place story](../../tests/fixtures/story-waits.json) and win the opening battle.
 Load save repairs old map references. Use the [six-place test story](../../tests/fixtures/map.json)
 to try travel. Skip a quest only after reaching it.
 
@@ -149,7 +154,7 @@ or items used. Both settle the day like a real quest. On Standard, skipping
 a failure with the hero advances just the day. Copy my turn includes the day
 and up to five latest quests in reverse order, with title, outcome, day,
 down and dead. Jump starts from day 1 and includes trips along its route. Start over and a restarted paste start at day 1.
-Pasting a new chapter into a waiting scene replaces the board.
+Entering a new chapter from a pasted pack replaces the board, keeping the pin.
 
 Jump preserves Story mode and the used difficulty change. Start over clears
 both. Both clear rests, days and history. The Mode control does not spend

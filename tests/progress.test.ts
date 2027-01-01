@@ -145,7 +145,7 @@ test("migration keeps old promotions and null, moves focus, and rejects malforme
   }
 });
 
-test("1.8, 1.9, 1.10, 1.11, 1.12, 1.13, 1.14, 1.15 and 1.16 ambush history requests verification without fetching the cast", async () => {
+test("1.8, 1.9, 1.10, 1.11, 1.12, 1.13, 1.14, 1.15, 1.16 and 1.17 ambush history requests verification without fetching the cast", async () => {
   const draft = structuredClone(ridge);
   (draft.scenes[0].next as BattleInstruction).encounter!.ambush = true;
   const safe = browserStory(draft,[]);
@@ -154,11 +154,11 @@ test("1.8, 1.9, 1.10, 1.11, 1.12, 1.13, 1.14, 1.15 and 1.16 ambush history reque
   const verify = vi.fn(async () => true);
   vi.doMock("../app/battle/reveal",()=>({checkAmbushRecord:verify}));
   try {
-    for (const saved of [result,{...result,schema_version:"1.15"},{...result,schema_version:"1.14"},{...result,schema_version:"1.13"},{...old,progress,day,quests,quest_log,story_mode,resting,rest_days,mode_changed,schema_version:"1.12"},{...old,progress,day,quests,quest_log,story_mode,resting,rest_days,schema_version:"1.11"},{...old,progress,day,quests,quest_log,schema_version:"1.10"},{...old,progress,schema_version:"1.9"},{...old,schema_version:"1.8"}]) {
+    for (const saved of [result,{...result,schema_version:"1.16"},{...result,schema_version:"1.15"},{...result,schema_version:"1.14"},{...result,schema_version:"1.13"},{...old,progress,day,quests,quest_log,story_mode,resting,rest_days,mode_changed,schema_version:"1.12"},{...old,progress,day,quests,quest_log,story_mode,resting,rest_days,schema_version:"1.11"},{...old,progress,day,quests,quest_log,schema_version:"1.10"},{...old,progress,schema_version:"1.9"},{...old,schema_version:"1.8"}]) {
       vi.stubGlobal("local"+"Storage",{ getItem:()=>JSON.stringify(saved) });
       expect((await loadStory(safe))?.scene_id).toBe("done");
     }
-    expect(verify).toHaveBeenCalledTimes(9);
+    expect(verify).toHaveBeenCalledTimes(10);
     expect(verify).toHaveBeenCalledWith("ridge","road",["watch"]);
   } finally { vi.unstubAllGlobals(); vi.doUnmock("../app/battle/reveal"); }
 });

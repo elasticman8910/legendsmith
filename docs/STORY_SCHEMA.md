@@ -1,6 +1,6 @@
 # Story files and saved stories
 
-New stories use `schema_version` "1.11". Saves use "1.15". Readers accept stories from "1.0" through "1.11". A story file never selects a mode. Unknown fields are rejected.
+New stories use `schema_version` "1.11". Saves use "1.17". Readers accept stories from "1.0" through "1.11". A story file never selects a mode. Unknown fields are rejected.
 
 ## Story file
 
@@ -36,7 +36,9 @@ With places, every scene needs `at` naming its place ID. An optional
 `spot` names a spot there. Use `"carried": true` when the story itself
 moves the party to the scene's place. Otherwise omit `carried`. Without
 places, omit all three fields. The reader always shows the scene's
-required free-text `place` and plays a carried scene like any other.
+required free-text `place`. When `at` is elsewhere, `carried` moves the party
+immediately. Otherwise the player travels there on the map and opens the
+story to enter. Local scenes and stories without places play straight through.
 
 A place or a scene may name a `picture`. Use the scene's picture ID first,
 then the place's picture ID. If neither supplies one, there is no
@@ -242,6 +244,14 @@ the story’s starting supplies. Editable item notes are independent of bag cont
 
 ## Saved story
 
+Save 1.17 adds optional `after`, the scene just read. While present,
+`scene_id` is the chosen destination, still unopened at line zero.
+Use `after` for the current chapter and new requests. Replay quest records
+marked `before: true` at that destination before applying its party changes.
+Remove `after` on entry. Older saves have already entered their current scene.
+Repair an invalid stop using the preceding scene on the recorded route.
+Copy my turn includes `entered: false` only for this stop.
+
 Save 1.15 adds the private [storyteller](ui/STORYTELLER_SCREEN.md) to the save only.
 Older saves start with Dawn, no requests and no attempted battle.
 
@@ -344,7 +354,7 @@ Migrate older saves through 1.8. Use the pending fight's level, otherwise
 the last recorded fight's level, otherwise the nearest reachable fight's
 level or 1. Start at zero XP. Move the old effective focus into the first
 segment and remove setup focus. Preserve an implicit promotion by writing
-its key. Keep explicit choices, including null. Versions 1.8 through 1.15 check past
+its key. Keep explicit choices, including null. Versions 1.8 through 1.17 check past
 ambush opponent IDs on the server without exposing the hidden cast.
 
 Never infer a saved balance from battle records. Keep the highest published
@@ -379,7 +389,7 @@ Version 1.2 adds four arrays to the 1.1 example below.
 
 Story entries start unlocked. New player notes and edits to notes or recaps lock them unless explicitly unlocked. Locked content is protected. A “so far” update leaves a locked recap unchanged. An ending marks an unfinished recap as finished and supplies its title. It preserves locked text and the lock, or replaces unlocked text with the ending recap. Later story writes leave finished recaps untouched. The editor derives attribution from the lock and unsaved changes without storing a separate author field. History additions are independent of the person lock. Starting over resets all four arrays to their initial values.
 
-The reader gives a 1.0 save an empty battle list. Versions 1.0 and 1.1 receive starting notes and empty history, recap and tracking lists without replaying earlier updates. The next write uses 1.15 through `src/story/storage.ts` alone. Starting at the first scene, it follows jumps and consumes the next choice or battle record according to the scene type. All records must match the route and lead to the saved position. Saves pointing to removed scenes start fresh.
+The reader gives a 1.0 save an empty battle list. Versions 1.0 and 1.1 receive starting notes and empty history, recap and tracking lists without replaying earlier updates. The next write uses 1.17 through `src/story/storage.ts` alone. Starting at the first scene, it follows jumps and consumes the next choice or battle record according to the scene type. All records must match the route and lead to the saved position. Saves pointing to removed scenes start fresh.
 
 ```json
 {
@@ -417,8 +427,9 @@ Run the regular story validator and prepare all battle screens. Return the check
 story, battles and ordered `openEnds` separately. Errors leave both documents intact.
 Only the browser keeps the source. Temporary scenes never enter it. Check for a different chapter on a chapter exit once its real destination exists.
 
-Wait at line zero. When a paste fills the current end, run ordinary scene entry once,
-including remember instructions and automatic pins, before checking save compatibility.
+Wait at line zero. When a paste fills the current end, use the usual travel rule.
+Defer remember instructions and automatic pins until entry. Quests at the
+placeholder came before the real scene's party changes.
 Restart an incompatible save in the same mode. A fresh playtest defaults to Standard. Jump and Start over retain the selected mode. Keep other progress unchanged.
 
 Copy my turn writes `LEGENDSMITH TURN v1`, a newline and two-space JSON. Include

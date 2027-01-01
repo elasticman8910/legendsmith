@@ -25,7 +25,14 @@ of priority, show the following.
 - Grey question mark for an unknown neighbour. Selecting this gives
   “Nobody has told you about this place yet.” Keep its name hidden.
 
-Select the story's place initially. Show the name, time or “You are here”,
+Select the story's place initially, even if its star is the first lead
+to an undiscovered destination. The star alone grants no discoveries.
+Count days along the shortest road. From the party's saved cell, compare
+row and column to name the direction, combining them for diagonals. At
+the start use the author's bearing when given, even if a crowded row
+forced a pin aside.
+
+Show the name, time or “You are here”,
 and one line about the story, local quests or kind of place. “Look around”
 opens the current place. “Travel there” opens a confirmation sheet.
 
@@ -54,8 +61,9 @@ name, kind and current day. Try the place's picture, then the kind's
 landscape. Each uses WebP first, SVG second. Respect reduced motion and
 the game's Motion setting.
 
-Use the star to return to the story here. Use the current spot's name
-when there is one. Towns have a Notice board with the local count.
+The star opens the story here. Show the destination spot when given.
+Arriving, looking around and reloading the map leave the scene unopened.
+Following the star or returning to the reader here enters it once. Towns have a Notice board with the local count.
 Elsewhere show the local notices directly, expanding a lone notice.
 “Stay the night” opens the usual rest sheet when rest is available.
 If no action is available, show “Nothing keeps you here today.”

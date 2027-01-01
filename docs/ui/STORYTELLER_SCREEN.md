@@ -55,13 +55,18 @@ end of the exchange. Help remains free even after five requests. Use the
 first matching line from the selected voice.
 
 1. Finished story.
-2. Playtest open end.
-3. Chapter card. Use the voice’s chapter line alone.
-4. Pending battle already tried. Include the card below.
-5. Pending battle. Use the Battle ahead title and win text with a lower-case
+2. Playtest open end already entered.
+3. Story elsewhere. Give the voice’s travel line with the place and days.
+   Show only a gold-edged card with ★ and the place, the reader’s spot or
+   reason and distance with direction, and **Open the map**.
+4. Arrived but still outside the scene. Give the reading line with the place name.
+   Keep counting requests against the chapter last read until the reader opens.
+5. Chapter card. Use the voice’s chapter line alone.
+6. Pending battle already tried. Include the card below.
+7. Pending battle. Use the Battle ahead title and win text with a lower-case
    first letter. For an ambush use the same public wording.
-6. Visible choices. Use the current place.
-7. Reading. Use the current place.
+8. Visible choices. Use the current place.
+9. Reading. Use the current place.
 
 Entering a story fight counts even when the player turns back from Prepare.
 Quests do not count. Recording the fight or changing scene clears the attempt.
