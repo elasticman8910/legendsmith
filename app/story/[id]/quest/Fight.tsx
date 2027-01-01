@@ -16,7 +16,7 @@ import { revealBattle, revealStoryBattle } from "../../../battle/reveal";
 import { buildEncounter, type Encounter } from "../../../../src/translate/encounter";
 import { scaledBattle } from "../../../../src/translate/fixedBattle";
 import { resolveTalk, type BattleTalk, fieldParty, revealedStory } from "../../../../src/story/lineupBattle";
-import { continueBattle, pendingBattle } from "../../../../src/story/reader";
+import { continueBattle, offerRetry, pendingBattle } from "../../../../src/story/reader";
 
 import { revealQuest, type QuestRequest } from "../../questActions";
 import type { ScreenBattle } from "../../../../components/screenBattle";
@@ -104,7 +104,8 @@ export default function Fight({ quest }: { quest?: Quest }) {
       storyHref={quest ? (road || progress.story_mode ? back : board) : plan ? reader + "/send" : reader}
       resultActions={(summary, restart) => (
         <>
-          {summary.outcome === "defeat" && <button className="primary" onClick={restart}>Try again</button>}
+          {offerRetry(progress.party, lineup ?? [], summary) &&
+            <button className={summary.outcome === "defeat" ? "primary" : ""} onClick={restart}>Try again</button>}
           <button className={summary.outcome === "victory" ? "primary" : ""} onClick={() => proceed(summary)}>
             {quest ? (summary.outcome === "victory" ? "Continue" : "Return to Camp") : story.party ? "Continue" : "Continue story"}
           </button>

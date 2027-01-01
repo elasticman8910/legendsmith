@@ -111,7 +111,7 @@ test.each([0,1,2,3,4,5,6,7])("1.%i progress resumes in Easy at the same line", m
     { notes, recaps, remembered, deleted }, { pins, attempted_pins }, {}, { bag }, { party }, { setups },
   ];
   const old = Object.assign({ schema_version: "1." + minor }, ...fields.slice(0, minor + 1));
-  expect(checkStorySave(story, old)).toMatchObject({ schema_version: "1.17", mode: "easy", scene_id, line_index });
+  expect(checkStorySave(story, old)).toMatchObject({ schema_version: "1.18", mode: "easy", scene_id, line_index });
 });
 
 test("a Standard wipe offers Game over only in story play", () => {

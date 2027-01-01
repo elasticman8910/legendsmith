@@ -68,3 +68,9 @@ fight in person only after travelling. When sending, confirm the account
 to save the journey and quest together. Travel days pass before the quest
 day and the party stays at the destination. Resting members follow behind.
 A notice due to expire on the way needs a pin before either action.
+
+For a [road fight](ROAD_SCREEN.md), offer both ways to play with the
+usual enemy level and XP choices. The journey has already happened.
+Sending spends only the fight day. Accepting the account leads through
+results to the destination. Sending to a distant notice never triggers
+another road encounter.

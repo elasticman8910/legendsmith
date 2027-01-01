@@ -287,7 +287,7 @@ Show the net changes before applying them. Keep one temporary Undo.
 
 ## Places and travel
 
-Save 1.17 keeps the party's `place`, discovered IDs in `known`, destinations
+Save 1.18 keeps the party's `place`, discovered IDs in `known`, destinations
 in `visited`, permanent map cells in `map` and journeys in `trips`. Leave
 these fields out in a story without places. For earlier saves use the current
 scene's place. Recover discoveries from the starting places and scenes
@@ -408,3 +408,28 @@ Every recorded fight and settled quest counts for absent members. Attending
 preserves the remaining time and another injury keeps the longer rest.
 Leaving removes it. Switching modes leaves rests in place. A day spent
 resting advances every recovery and the board once, without XP or supplies.
+
+## Optional road encounters
+
+In a story with places, save 1.18 sets `random_encounters` only when
+enabled. Older saves start off. After voluntary map travel, draw from the
+board seed and departure day on an independent stream. Start at one in
+three, always leave the next trip quiet after an encounter, then use
+one in two after a quiet trip. This averages one encounter in three.
+Ignore story journeys and sending a party. Prefer an eligible encounter
+never offered, then the least recent, breaking ties by the same stream.
+
+The last trip holds the encounter ID, a discovery or fight size and level
+when needed, and `stopped` once answered. Moving on without answering
+counts as walking past. Record a day's help by lengthening the trip,
+aging unpinned notices and bringing those behind one day closer. Soup
+clears all injuries. Spend and grant items in the stash, capped at 99.
+News reveals an unknown neighbour other than the story destination or
+posts an extra notice. Up to six notices can stay until expiry or completion.
+Normal refills still stop at five.
+
+Fights and extra notices require a recorded story battle. A fight also
+requires someone ready. Use quest strength for up to four members.
+A road fight spends its day through the quest log alone, including the
+usual mark before an unentered scene. Apply quest XP, injuries, losses
+and rewards without posting or completing a board notice.

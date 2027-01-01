@@ -69,8 +69,9 @@
 .road-trip .scene-picture::after { background: linear-gradient(#0c102590,transparent 25%, transparent 57%, var(--bg) 82%); }
 .walkers { position: absolute; top: 58%; width: 32%; left: 50%; color: #151421; fill: currentColor; transform: translateX(-50%); }
 .camp.location { padding: 0 8px; padding-bottom: max(16px,env(safe-area-inset-bottom)); background: var(--bg); }
-.vista { margin: 0 -8px; height: 45dvh; min-height: 192px; text-align: left; }
-.location:not(.town) .vista { height: 60dvh; }
+.vista { width: 100vw; flex: none; margin: 0 -8px; height: 45dvh; min-height: 192px; text-align: left; }
+.location:not(.town) .vista { height: min(60dvh, 133vw); }
+.vista .scene-picture { mask-image: linear-gradient(black 60%, transparent 96%); }
 .camp .vista .camp-back { left: 10px; top: 6px; min-width: 44px; }
 .vista .scene-picture img { object-position: 50% 38%; }
 .vista .scene-picture::after { background: linear-gradient(#0e1128bd,transparent 30%,transparent 55%,var(--bg) 90%); }

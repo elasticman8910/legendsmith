@@ -165,3 +165,8 @@ Test battle lineups use the same defaults for resting members. Copy my turn
 includes the setting, resting rows, number of days rested and, when present,
 the told flag, wounded IDs and player words on the arrival battle and last
 five quest entries. See [the save format](../STORY_SCHEMA.md).
+
+In stories with places, Copy my turn includes `encounters` when the party
+has answered a road encounter. List the last three, newest first, with
+`title`, departure `day` and `stopped` (true for stopping, false for
+walking past). An unanswered choice stays out of the list.

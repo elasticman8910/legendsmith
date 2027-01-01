@@ -52,7 +52,7 @@ test.each(original.scenes)("the reader shows the same lines in $id with places",
 
 test("a saved victory from before places reopens on its original line", () => {
   const reopened = checkStorySave(story, saved)!;
-  expect(reopened).toMatchObject({ ...passLocation(), schema_version: "1.17", scene_id: saved.scene_id, line_index: saved.line_index });
+  expect(reopened).toMatchObject({ ...passLocation(), schema_version: "1.18", scene_id: saved.scene_id, line_index: saved.line_index });
   const scene = original.scenes.find(s => s.id === saved.scene_id)!;
   expect(currentLine(story, reopened)).toEqual(scene.lines[saved.line_index]);
 });
