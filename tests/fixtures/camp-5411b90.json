@@ -1,0 +1,257 @@
+{
+  "notes": [
+    {
+      "id": "char_player",
+      "name": "You",
+      "text": "Leader of the three. Chose to hold the pass.",
+      "locked": false,
+      "kind": "person",
+      "character_id": "char_player",
+      "history": []
+    },
+    {
+      "id": "char_aldric",
+      "name": "Ser Aldric",
+      "text": "Garrison knight who carries the shield. Steady and speaks little.",
+      "kind": "person",
+      "character_id": "char_aldric",
+      "history": [
+        {
+          "chapter": 1,
+          "text": "Stopped the road with his shield at the northern pass."
+        }
+      ],
+      "locked": false
+    },
+    {
+      "id": "char_mira",
+      "name": "Mira",
+      "text": "Scout and archer. Counts everything twice.",
+      "kind": "person",
+      "character_id": "char_mira",
+      "history": [
+        {
+          "chapter": 1,
+          "text": "Held the high rocks at the northern pass."
+        }
+      ],
+      "locked": false
+    },
+    {
+      "id": "pass",
+      "name": "The Northern Pass",
+      "text": "A road between two walls of rock, two days north of Harrow's Ford.",
+      "kind": "place",
+      "locked": false
+    },
+    {
+      "id": "gate",
+      "name": "The Garrison Gate",
+      "text": "Closes at the eighth bell.",
+      "kind": "place",
+      "locked": false
+    },
+    {
+      "id": "shield",
+      "name": "Aldric's shield",
+      "text": "Wide enough to block the road at its narrowest.",
+      "kind": "item",
+      "locked": false
+    },
+    {
+      "id": "caravan",
+      "name": "The missing caravan",
+      "text": "The last caravan never reached the gate.",
+      "kind": "thread",
+      "status": "open",
+      "locked": false
+    },
+    {
+      "id": "raiders",
+      "name": "Who sent the raiders?",
+      "text": "Men with torches, more of them than of you. At least one bow.",
+      "kind": "thread",
+      "status": "open",
+      "locked": false
+    },
+    {
+      "id": "bell",
+      "name": "Hold until the eighth bell",
+      "text": "The gate closed behind you. The pass held.",
+      "locked": false,
+      "kind": "thread",
+      "status": "done"
+    },
+    {
+      "id": "char_tobin",
+      "name": "Tobin",
+      "text": "A hedge-mage met at the pass. Offered to fight.",
+      "kind": "person",
+      "character_id": "char_tobin",
+      "history": [],
+      "locked": false
+    }
+  ],
+  "remembered": [
+    "hold",
+    "hold_victory"
+  ],
+  "deleted": [],
+  "recaps": [
+    {
+      "chapter": 1,
+      "title": "The Northern Road",
+      "text": "You chose to hold the northern pass against the raiders.",
+      "locked": false,
+      "finished": false
+    }
+  ],
+  "day": 1,
+  "quests": {
+    "seed": 1182945498,
+    "draws": 0,
+    "chapter": "Chapter 1 - The Northern Road",
+    "board": [],
+    "seen": {}
+  },
+  "quest_log": [],
+  "gear": [],
+  "schema_version": "1.15",
+  "storyteller": "dawn",
+  "requests": [],
+  "mode_changed": false,
+  "story_mode": false,
+  "resting": [],
+  "rest_days": [],
+  "progress": [
+    {
+      "character": "char_player",
+      "level": 6,
+      "xp": 0,
+      "growth": [
+        {
+          "from": 1,
+          "focus": [
+            "attack"
+          ]
+        }
+      ]
+    },
+    {
+      "character": "char_aldric",
+      "level": 6,
+      "xp": 0,
+      "growth": [
+        {
+          "from": 1,
+          "focus": [
+            "defense"
+          ]
+        }
+      ]
+    },
+    {
+      "character": "char_mira",
+      "level": 6,
+      "xp": 0,
+      "growth": [
+        {
+          "from": 1,
+          "focus": [
+            "speed",
+            "attack"
+          ]
+        }
+      ]
+    },
+    {
+      "character": "char_tobin",
+      "level": 6,
+      "xp": 0,
+      "growth": [
+        {
+          "from": 1,
+          "focus": [
+            "magic"
+          ]
+        }
+      ]
+    }
+  ],
+  "mode": "standard",
+  "setups": [],
+  "party": [
+    {
+      "character": "char_player",
+      "unit": "unit_hero_swordsman",
+      "protagonist": true
+    },
+    {
+      "character": "char_aldric",
+      "unit": "unit_knight"
+    },
+    {
+      "character": "char_mira",
+      "unit": "unit_militia_archer"
+    },
+    {
+      "character": "char_tobin",
+      "unit": "unit_mage"
+    }
+  ],
+  "bag": [
+    {
+      "id": "bandage",
+      "count": 2
+    },
+    {
+      "id": "healing_draught",
+      "count": 1
+    },
+    {
+      "id": "smelling_salts",
+      "count": 1
+    }
+  ],
+  "pins": [
+    {
+      "scene_id": "road",
+      "line_index": 5,
+      "chapter": "Chapter 1 - The Northern Road",
+      "speaker": "char_aldric",
+      "text": "They mean to take the pass before the garrison wakes. If we hold until the eighth bell, the gate closes behind us."
+    }
+  ],
+  "attempted_pins": [
+    {
+      "scene_id": "road",
+      "line_index": 5
+    }
+  ],
+  "battles": [
+    {
+      "scene_id": "hold",
+      "outcome": "victory",
+      "turns": 5,
+      "down": [],
+      "dead": [],
+      "lineup": [
+        "char_player",
+        "char_aldric",
+        "char_mira",
+        "char_tobin"
+      ]
+    }
+  ],
+  "story_id": "the-pass-at-dusk",
+  "scene_id": "hold_victory",
+  "line_index": 0,
+  "choices": [
+    {
+      "scene_id": "road",
+      "choice_id": "hold"
+    }
+  ],
+  "finished": false,
+  "updated_at": "2026-12-30T12:00:00Z"
+}

@@ -280,7 +280,9 @@ Optimize preserves weapon type, elemental armor and locked slots. It chooses
 accessories for current training. It works through the last line-up, then the
 rest of camp, repeating until there are no upgrades. Prepare uses the chosen
 members in display order. With explicit permission the line-up can also use
-unlocked ordinary gear from reserves. Reserves then choose from the free stock.
+unlocked ordinary gear from reserves. In a party preview, reserves then choose
+from the free stock. When optimizing one member, only reserves who gave up
+a piece can take replacements.
 Show the net changes before applying them. Keep one temporary Undo.
 
 ## Camp days and optional quests
@@ -350,7 +352,15 @@ permanent death, even on Easy, and never for the hero. Surviving participants
 earn normal XP or half on defeat. Downed and Killed count for the usual
 exits. Wounded does not. Defeats stand even on Standard with the hero.
 
-Only sent outings start rests. Wounded lasts one absence, Downed two.
+A fought victory on Standard can start a rest for a party member in a story
+battle or quest, even with Story mode on. Read the member’s condition from
+the [battle summary](BATTLE_SCHEMA.md#2-outbound-battle-summary). For older
+summaries and test tools, a final down fate counts as Downed. Guests never
+rest. Fought defeats, Easy fights, retries, going back and practice add no
+injuries. Sent parties keep the accepted injuries on either outcome and
+either difficulty.
+
+Wounded lasts one absence, Downed two.
 Every recorded fight and settled quest counts for absent members. Attending
 preserves the remaining time and another injury keeps the longer rest.
 Leaving removes it. Switching modes leaves rests in place. A day spent

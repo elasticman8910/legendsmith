@@ -43,7 +43,7 @@ export function Settings({ back }: { back: () => void }) {
       {progress.story_mode && <strong>✓ On for the rest of this story</strong>}
     </section>
     <section><h2>Difficulty <small>{current}</small></h2>
-      <p>{easy ? "Nobody dies in a fight." : "A unit that is not helped in time dies."}{" "}
+      <p>{easy ? "Nobody dies in a fight." : "A unit that is not helped in time dies. A badly hurt unit must rest."}{" "}
         {allowed ? "You can change this once in this story." : "You have already changed this."}</p>
       {allowed && <button className="difficulty-change" onClick={() => open("difficulty")}>Change to {target}</button>}
     </section>

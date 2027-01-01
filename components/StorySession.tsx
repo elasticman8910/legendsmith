@@ -14,7 +14,7 @@ import type { ScreenBattle } from "./screenBattle";
 
 import type { rewards, XP } from "../src/story/progress";
 type Results = {
-  title: string; outcome: "victory" | "defeat"; paid: ReturnType<typeof rewards>;
+  title: string; outcome: "victory" | "defeat"; paid: (ReturnType<typeof rewards>[number] & { hurt?: boolean })[];
   quest?: boolean; piece?: string; found?: string; fallen?: ReturnType<typeof settleQuest>["results"]["fallen"];
 };
 

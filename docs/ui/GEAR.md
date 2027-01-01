@@ -86,10 +86,13 @@ differences rounded to one decimal. Use green for gains and a minus for losses.
 Explain locks that block improvements. Offer the borrowing tick only when
 it makes a difference. Start unchecked. Use free copies before borrowing,
 protect locked slots and elemental armor, and name recipients on donor rows.
-Reserves may use the pieces released. Count the final changed slots.
+For **Optimize** on one member, only reserves who gave up gear may take
+free replacements. For **Optimize party**, all reserves remain eligible,
+even with only one member chosen on Prepare. Count the final changed slots.
 
 Keep the preview in the address. Reload recomputes from saved gear.
 Cancel, Back and Escape leave gear alone. With no changes show “Nothing
 better is free.” Accept applies the displayed plan once. Offer Undo beside
-the change count on returning to the card or Gear. Discard it on reload,
+the change count on returning to the card or Gear. Match the width of the
+other cards in Camp and on Prepare. Discard it on reload,
 leaving the screen, changing party, promotion, loadouts or gear.

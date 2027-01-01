@@ -1,5 +1,6 @@
 "use client";
 
+import { RestLabel, Treatment } from "./camp/Recovery";
 import { Reward } from "./camp/Reward";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -76,6 +77,8 @@ export default function StoryResults() {
       </div>
     </main>;
   }
+  const hurt = rows.filter(r => r.hurt && progress.party.some(m => m.character === r.member.character))
+    .map(row => ({ ...row, rest: progress.resting.find(r => r.character === row.member.character) }));
   const amounts = rows.map(r => r.xp);
   const min = Math.min(...amounts);
   const max = Math.max(...amounts);
@@ -101,6 +104,19 @@ export default function StoryResults() {
         </div>;
       })}
     </section></>}
+    {!!hurt.length && <section className="hurt">
+      <h2>Hurt</h2>
+      {hurt.map(({ member, name, choices, rest }) =>
+        <div className="paid" key={member.character}>
+          <Badge unit={{ rosterRef: choices.ref, name, faction: "ally", promotedLetters: choices.promotion?.letters }} />
+          <div>
+            <b>{name}</b>
+            <small>{rest ? <RestLabel rest={rest} /> : <>Ready again <span className="rest-mark treated">Treated</span></>}</small>
+          </div>
+          {rest && <Treatment id={member.character} />}
+        </div>)}
+      {hurt.some(r => r.rest) && <p>A day of rest in Camp helps too.</p>}
+    </section>}
     {!!results.fallen?.length && <section>
       <h2>Fallen</h2>
       {results.fallen.map(({ character, name, rosterRef, promotedLetters, job, level }) =>

@@ -20,8 +20,8 @@ export function differences(user: Wearer, old: Piece, piece: Piece) {
   });
 }
 
-export function proposal(company: Company, order: string[], donors: string[] = []) {
-  const { setups, transfers } = optimize(company,order,donors);
+export function proposal(company: Company, order: string[], donors: string[] = [], single = order.length === 1) {
+  const { setups, transfers } = optimize(company,order,donors,single);
   const units = [...order,...donors].flatMap(id => {
     const user = wearer(company,id);
     const worn = setups.find(r => r.character === id)?.worn;
@@ -123,7 +123,7 @@ function Preview({editor, single, prepare, order, bench, close, accept}: {
   const acted = useRef(false);
   const {company,names} = editor;
   const regular = proposal(company,order);
-  const extra = bench.length ? proposal(company,order.filter(id => !bench.includes(id)),bench) : regular;
+  const extra = bench.length ? proposal(company,order.filter(id => !bench.includes(id)),bench,!!single) : regular;
   const transfers = extra.units.some(u => u.changes.some(c => c.to));
   const plan = borrow && transfers ? extra : regular;
   const {units,count} = plan;
