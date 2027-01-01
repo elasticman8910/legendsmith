@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { quests, notices } from "../app/story/questCatalog";
 import { questBattle, revealQuest } from "../app/story/questActions";
+import { passAtDusk18 } from "./fixtures/passAtDusk";
 import { stories } from "../src/story/catalog";
 import { questSchema, fillBoard, settleQuest, dusk } from "../src/story/quests";
 import { advance, currentScene, choose, continueStory, startStory, fitsStory } from "../src/story/reader";
@@ -102,7 +103,9 @@ test("the first battle unlocks five fixed offers, variety, levels and determinis
     }
     expect(fillBoard({...won,quests:board},chapter,notices)).toEqual(board);
   }
-  expect(load(ready)).toEqual(ready);
+  const original = passAtDusk18();
+  const plain = { ...jumpToScene(original,"hold_victory",now)!, quests:ready.quests };
+  expect(checkStorySave(original,plain,undefined,notices)).toEqual(plain);
   expect(startStory(story,now)).toMatchObject({day:1,quest_log:[]});
   expect(jumpToScene(story,won.scene_id,now)?.day).toBe(1);
 });
@@ -211,7 +214,9 @@ test("Fallen keeps the class and level from before permanent losses, even with n
 test("migrate 1.9 deterministically, replace removed notices, preserve history without the pool", () => {
   const {day,quests,quest_log,story_mode,resting,rest_days,mode_changed,gear,...old} = ready;
   const before = {...old,schema_version:"1.9"};
-  expect(load(before)).toEqual(ready);
+  const mapped = fillBoard(won,chapter,notices,story);
+  expect(mapped.board.every(o => won.known!.includes(o.at!))).toBe(true);
+  expect(load(before)).toEqual({...ready,quests:mapped});
   expect(load(before)).toEqual(load(before));
   const past = settleQuest(story,rescueSave("easy"),notices,rescue,lineup,{...summary,items_used:[]},now).next;
   past.quests.board[0].quest = "no-longer-posted";
@@ -258,13 +263,15 @@ test("replay consumes days after recruits and departures, before choices and bef
 });
 
 test("six days of failed quests expire and refill, Copy my turn keeps the five newest", () => {
-  let save = rescueSave("easy");
+  const story = passAtDusk18();
+  const {quests,bag,setups} = rescueSave("easy");
+  let save = {...jumpToScene(story,"hold_victory",now,"easy")!,quests,bag,setups};
   for (let i=0;i<6;i++) {
     const q = save.quests.board[0];
     save = settleQuest(story,save,notices,q.quest,[lineup[0]],
       {outcome:"defeat",items_used:[],unit_fates:{hero:"down"}},now).next;
     if (i===2) expect(save.quests.board.map(o=>o.quest)).not.toContain(rescue);
-    expect(load(save)).toEqual(save);
+    expect(checkStorySave(story,save,undefined,notices)).toEqual(save);
   }
   const turn = JSON.parse(turnText(story,save,[]).split("\n").slice(1).join("\n"));
   expect(turn.day).toBe(7);

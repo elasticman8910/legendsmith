@@ -1,3 +1,4 @@
+import { layout } from "../../src/story/mapLayout";
 import input from "../../data/stories/the_pass_at_dusk.json";
 import { storySchema } from "../../src/story/schema";
 
@@ -8,4 +9,12 @@ export function passAtDusk18() {
     ...story, schema_version: "1.8",
     scenes: scenes.map(({ picture, at, carried, ...scene }) => scene),
   });
+}
+
+export function passLocation(place = "northern_pass") {
+  return {
+    place, known: ["northern_pass", "garrison_gate", "garrison_road", "harrows_ford", "harrow_farms"],
+    visited: place === "northern_pass" ? [place] : ["northern_pass", place],
+    map: layout(storySchema.parse(input)), trips: [],
+  };
 }

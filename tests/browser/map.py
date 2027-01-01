@@ -18,7 +18,7 @@ def check(page, width):
     page.set_default_timeout(12000)
     page.add_init_script('localStorage.setItem("legendsmith:motion","off")')
 
-    def save():
+    def save(key=key):
         return page.evaluate("k=>JSON.parse(localStorage.getItem(k))", key)
 
     def restore(state, path=""):
@@ -48,6 +48,107 @@ def check(page, width):
         tap("Load it")
         page.get_by_text("Loaded.", exact=False).first.wait_for()
         tap("Play from where I was")
+
+    def finish_watch(limit, seed=None):
+        tap("To formation")
+        if seed is not None:
+            page.get_by_role("button", name="Start battle", exact=True).wait_for()
+            # Use the engine default for the first enemy roll only.
+            page.evaluate("""seed => {
+              const draw = crypto.getRandomValues.bind(crypto);
+              crypto.getRandomValues = a => {
+                if (!(a instanceof Uint32Array && a.length === 1)) return draw(a);
+                delete crypto.getRandomValues;
+                return a.fill(seed);
+              };
+            }""", seed)
+        tap("Start battle")
+        for _ in range(limit):
+            page.wait_for_function("""() => [...document.querySelectorAll("button")].some(b=>
+              b.textContent.trim()==='Continue' || b.textContent.trim()==='End turn' && !b.disabled)""")
+            if page.get_by_text("Continue", exact=True).is_visible():
+                break
+            tap("End turn")
+            confirm = page.get_by_role("dialog").get_by_text("End turn", exact=True)
+            if confirm.is_visible():
+                confirm.tap()
+            page.wait_for_timeout(350)
+        tap("Continue")
+        page.locator(".results").wait_for()
+
+    pass_reader = base + "/story/the-pass-at-dusk"
+    pass_key = "legendsmith:story:the-pass-at-dusk"
+    page.goto(pass_reader)
+    tap("Next")
+    tap("Begin the story")
+    page.locator("button.dialogue").tap()
+    line = page.locator("button.dialogue").inner_text()
+    initial = save(pass_key)
+    page.get_by_role("link", name="Camp", exact=True).tap()
+    page.locator(".map-pin.here").wait_for()
+    assert page.locator(".map-pin").count() == 7
+    screen("pass-map")
+    page.locator(".map-pin").filter(has_text="Harrow's Ford").tap()
+    tap("Travel there")
+    # Two physical taps at the same point, over the Stash tab behind the dialog.
+    rect = page.get_by_role("button", name="Travel", exact=True).bounding_box()
+    for _ in range(2):
+        page.touchscreen.tap(rect["x"] + rect["width"] * .3, rect["y"] + rect["height"] / 2)
+    page.locator(".road-trip").wait_for()
+    screen("pass-road")
+    assert save(pass_key)["trips"] == [dict(day=1, days=2, to="harrows_ford")]
+    tap("Go on")
+    page.get_by_text("Nothing keeps you here today.").wait_for()
+    screen("pass-empty")
+    tap("Map")
+    tap("Travel there")
+    tap("Travel")
+    tap("Go on")
+    page.locator('.vista .scene-picture:not([hidden]) img[src$="kind_hills.svg"]').wait_for()
+    screen("pass-hills")
+    page.get_by_text("The story continues here", exact=True).tap()
+    assert page.locator("button.dialogue").inner_text() == line
+    assert save(pass_key)["line_index"] == initial["line_index"] and save(pass_key)["day"] == 5
+
+    # A promoted Guard and an unpromoted Scout must match their Camp badges.
+    hurt = save(pass_key)
+    hurt["resting"] = [dict(character="char_mira", fate="wounded", left=1),
+                       dict(character="char_aldric", fate="downed", left=2)]
+    next(m for m in hurt["progress"] if m["character"] == "char_aldric")["level"] = 25
+    hurt["setups"] = [dict(character="char_aldric", setup=dict(promotion="unit_guard"), loadouts=[])]
+    page.evaluate("([k,s])=>localStorage.setItem(k,JSON.stringify(s))", [pass_key, hurt])
+    page.goto(pass_reader + "/camp")
+    page.locator(".camp-member").first.wait_for()
+    badges = page.locator(".camp-member .mini b").all_text_contents()
+    assert badges[1:] == ["GD", "SC"], badges
+    tap("Map")
+    page.locator(".map-pin").filter(has_text="Harrow's Ford").tap()
+    tap("Travel there")
+    page.get_by_role("dialog").wait_for()
+    assert page.locator(".traveller .mini b").all_text_contents() == badges[1:][::-1]
+    screen("pass-trip")
+    tap("Stay here")
+    page.get_by_role("dialog").wait_for(state="hidden")
+
+    page.evaluate("([k,s])=>localStorage.setItem(k,JSON.stringify(s))", [pass_key, initial])
+    page.goto(pass_reader)
+    for _ in range(7):
+        page.locator("button.dialogue").tap()
+    tap("Hold the pass.")
+    for _ in range(6):
+        page.locator("button.dialogue").tap()
+    page.get_by_text("Begin battle", exact=True).wait_for()
+    fight = save(pass_key)
+    for member in fight["progress"]:
+        member.update(level=7 if member["character"] == "char_tobin" else 28, xp=0)
+    page.evaluate("([k,s])=>localStorage.setItem(k,JSON.stringify(s))", [pass_key, fight])
+    page.reload()
+    tap("Begin battle")
+    finish_watch(9, seed=1)
+    page.get_by_role("heading", name="Victory", exact=True).wait_for()
+    assert "Misses 1 battle" in page.locator(".hurt").text_content(), page.locator(".results").inner_text()
+    assert any(r["fate"] == "wounded" and r["left"] == 1 for r in save(pass_key)["resting"])
+    screen("pass-victory", True)
 
     paste(story)
     page.locator("button.dialogue").tap()
@@ -155,20 +256,7 @@ def check(page, width):
     page.get_by_text("Until the Mill Stops Burning").first.tap()
     page.get_by_role("link", name="Choose party").tap()
     page.get_by_text("Catching up").first.wait_for()
-    tap("To formation")
-    tap("Start battle")
-    for _ in range(7):
-        page.wait_for_function("""() => [...document.querySelectorAll("button")].some(b=>
-          b.textContent.trim()==='Continue' || b.textContent.trim()==='End turn' && !b.disabled)""")
-        if page.get_by_text("Continue", exact=True).is_visible():
-            break
-        tap("End turn")
-        confirm = page.get_by_role("dialog").get_by_text("End turn", exact=True)
-        if confirm.is_visible():
-            confirm.tap()
-        page.wait_for_timeout(350)
-    tap("Continue")
-    page.locator(".results").wait_for()
+    finish_watch(7)
     assert save()["quest_log"][-1]["outcome"] == "done" and save()["place"] == "fenwick"
     print(width, "local victory")
     page.evaluate("localStorage.clear()")
@@ -192,14 +280,17 @@ def check(page, width):
     if out and width == 320:
         page.add_style_tag(content=".camp.atlas {height:auto}.map-frame{flex:none}.atlas nav{position:static}")
         page.locator(".parchment").screenshot(path=f"{out}/all-pins.png")
-    page.goto(base + "/story/the-pass-at-dusk")
-    tap("Next")
-    tap("Begin the story")
+    page.evaluate("localStorage.clear()")
+    plain = json.loads(json.dumps(story))
+    del plain["places"]
+    for scene in plain["scenes"]:
+        for field in ("at", "spot", "carried"):
+            scene.pop(field, None)
+    paste(plain)
     page.get_by_role("link", name="Camp", exact=True).tap()
     page.locator(".camp-row").first.wait_for()
     assert page.locator("nav button").count() == 3
     assert not errors, errors
-
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=which("chromium"), args=["--no-sandbox"])

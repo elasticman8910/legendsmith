@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { stories } from "../src/story/catalog";
+import { passAtDusk18 } from "./fixtures/passAtDusk";
 import { layout } from "../src/story/mapLayout";
 import { pasteStory, resumePaste } from "../src/story/playtest";
 import { jumpToScene, parseSaveText, saveText } from "../src/story/playtestJump";
@@ -31,8 +31,9 @@ test("1.15 discovers earlier reveals and starts at the scene without charging fo
   expect(checkStorySave(file,{ ...saved, place:"gone", known:["gone"] })).toEqual(next);
   expect(next).toMatchObject({ schema_version: "1.16", day: 1, trips: [], place: "mossgate",
     visited: ["hollow_oak","mossgate"], known: ["hollow_oak","mine","mossgate"] });
-  const plain = startStory(stories[0],now);
-  expect(checkStorySave(stories[0],old(plain))).toEqual(plain);
+  const original = passAtDusk18();
+  const plain = startStory(original,now);
+  expect(checkStorySave(original,old(plain))).toEqual(plain);
 });
 
 test("bad place references and missing cells are repaired without rejecting travel history", () => {
@@ -85,15 +86,15 @@ test("travellers follow one or two days behind regardless of distance, even on a
   expect(travel(story,treat(injured,"char_mira",now),"woods",now).resting).toHaveLength(1);
 });
 
-test("a three day trip costs no recovery, story travel rests everyone", () => {
+test("a three day trip leaves members behind, story travel reunites them without resting", () => {
   const file = storySchema.parse(oak);
   const save = startStory(file, now);
   const hurt = { ...save, resting: [{ ...injured.resting[1], character:"char_player" }] };
   const move = travel(file, hurt, "mine", now);
   expect(move.day).toBe(4);
   expect(move.resting[0]).toMatchObject({ behind:true, left:2 });
-  const arrival = advance(file,advance(file,hurt,now),now);
-  expect(arrival.resting).toEqual([]);
+  const arrival = advance(file,advance(file,{...hurt,resting:move.resting},now),now);
+  expect(arrival.resting).toEqual(hurt.resting);
   expect(arrival.trips).toEqual([{ day:1, days:2, to:"mossgate", story:true }]);
 });
 

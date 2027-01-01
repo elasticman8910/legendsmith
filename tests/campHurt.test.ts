@@ -1,4 +1,8 @@
-import { expect, test } from "vitest";
+import { passLocation } from "./fixtures/passAtDusk";
+import { expect, test, vi } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import StoryResults from "../components/StoryResults";
 import { notices } from "../app/story/questCatalog";
 import mainSave from "./fixtures/camp-5411b90.json";
 import conditions from "../data/conditions.json";
@@ -139,7 +143,7 @@ test("deaths and departures remove rests, the longest party can recover", () => 
 
 test.each([0, 1, 2])("treating two members with %i items survives reload and a second tap", count => {
   const saved = checkStorySave(story, mainSave)!;
-  expect(saved).toEqual({ ...mainSave, schema_version: "1.16" });
+  expect(saved).toEqual({ ...mainSave, ...passLocation(), schema_version: "1.16" });
   expect(saved.schema_version).toBe("1.16");
   const bag = count ? [{ id: "bandage", count }] : [];
   const start = { ...saved, resting: [wound, { ...wound, character: mage }], bag };
@@ -149,4 +153,26 @@ test.each([0, 1, 2])("treating two members with %i items survives reload and a s
   expect(second.resting).toHaveLength(2 - count);
   expect(second.bag).toEqual([]);
   expect(checkStorySave(story, second)).toEqual(second);
+});
+
+let session: unknown;
+vi.mock("../components/StorySession", () => ({ useStory: () => session }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
+
+test.each(["fought victory", "sent defeat"])("%s keeps both injuries on arrival and in results", kind => {
+  const book = structuredClone(story);
+  const sent = kind === "sent defeat";
+  // The real defeat already goes to the gate. Send the victory there too.
+  pendingBattle(book, card)!.victory = "hold_defeat";
+  const result = sent
+    ? report(card, lineup, { outcome: "defeat", fates: { [hero]: "wounded", [guard]: "downed" } })
+    : fought("hold-the-pass");
+  const { save, paid } = continueBattle(book, { ...card, story_mode: sent }, result, now, lineup);
+  expect(save.trips).toEqual([{ day: 1, days: 1, to: "garrison_gate", story: true }]);
+  expect(save.resting).toEqual([wound, down]);
+  session = { story: book, progress: save, results: { paid, title: "Hold the Pass", outcome: result.outcome } };
+  const html = renderToStaticMarkup(createElement(StoryResults));
+  expect(html).toContain("Misses 1 battle");
+  expect(html).toContain("Misses 2 battles");
+  expect(html).not.toMatch(/Ready again|Treated/);
 });

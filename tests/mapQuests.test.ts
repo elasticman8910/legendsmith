@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { expect, test } from "vitest";
 import { notices } from "../app/story/questCatalog";
-import { stories } from "../src/story/catalog";
+import { passAtDusk18 } from "./fixtures/passAtDusk";
 import { daysBetween } from "../src/story/places";
 import { jumpToScene } from "../src/story/playtestJump";
 import { fillBoard, pinQuest, settleQuest, tooLate } from "../src/story/quests";
@@ -23,13 +23,14 @@ const remote: SavedStory = { ...won, story_mode:true, quests:{ ...won.quests,boa
 
 test("3,000 entire daily saves for a story without places match main f9d0f20 except for version", () => {
   const hash = createHash("sha256");
-  const before = jumpToScene(stories[0],"hold_victory",now)!;
+  const plain = passAtDusk18();
+  const before = jumpToScene(plain,"hold_victory",now)!;
   for (let seed=0;seed<300;seed++) {
     let save = { ...before,quests:{ ...before.quests,seed } };
-    save.quests = fillBoard(save,save.quests.chapter,notices,stories[0]);
+    save.quests = fillBoard(save,save.quests.chapter,notices,plain);
     for (let d=0;d<10;d++) {
       hash.update(JSON.stringify({ ...save,schema_version:"1.15" }));
-      save = restDay(save,notices,now,stories[0]);
+      save = restDay(save,notices,now,plain);
     }
   }
   expect(hash.digest("hex")).toBe("551b3070a3c6d01d58114db75c01b6d3880a7c970eabde2a9ea03cb91a9a31a1");
@@ -61,7 +62,7 @@ test("a small map fills to three, discovered places unlock offers and ties favor
   const many = post({ ...won,known:[...won.known!,"road"] },pool);
   expect(many.board).toHaveLength(5);
   expect(many.board.some(o=>o.at==="road")).toBe(true);
-  expect(post({...won,known:["mine","greywater"]},[notices.find(n=>n.id===quest)!]).board[0].at).toBe("mine");
+  expect(post({...won,known:["mine","woods"]},[notices.find(n=>n.id==="what-spins-in-the-cellar")!]).board[0].at).toBe("mine");
 });
 
 test("an old board acquires locations without extending the days", () => {
