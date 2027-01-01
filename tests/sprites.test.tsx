@@ -77,19 +77,22 @@ test("ambush waits for revealed units, deduplicates files and ignores late compl
   vi.stubGlobal("document", { hidden: false });
   vi.stubGlobal("fetch", async (url: string) => {
     files.push(url);
-    return { ok: true, json: () => read(url.slice("/art/sprites/".length)) };
+    return { ok: true, blob: async () => new Blob(), json: () => read(url.slice("/art/sprites/".length)) };
   });
-  vi.stubGlobal("Image", class {
-    src = "";
-    async decode() { files.push(this.src); }
-  });
+  vi.stubGlobal("createImageBitmap", async () => ({}));
   const stage = new SpriteStage();
   const before = { ...state, units: [fighter] };
   stage.sync(false, before);
   expect(files).toEqual([]);
   stage.sync(true, before);
   await vi.waitFor(() => expect(stage.person(fighter)).toBeDefined());
-  expect(files.filter(f => f.includes("look_"))).toHaveLength(1);
+  const { look } = stage.person(fighter)!;
+  expect(files.sort()).toEqual([
+    "/art/sprites/index.json",
+    `/art/sprites/unit_fighter/legs_${look.body}.webp`,
+    `/art/sprites/unit_fighter/look_${look.id}.webp`,
+    `/art/sprites/unit_fighter/moves_${look.body}.json`,
+  ]);
   expect(stage.person(enemy)).toBeUndefined();
   stage.sync(true, { ...state, units: [fighter,enemy] });
   await vi.waitFor(() => expect(stage.person(enemy)).toBeDefined());
@@ -104,6 +107,36 @@ test("ambush waits for revealed units, deduplicates files and ignores late compl
   stage.dispose();
   await Promise.resolve();
   expect(stage.due(400, 1)).toBe(false);
+});
+
+test("a missing sheet or a failed bitmap leaves only the affected scouts as tokens", async () => {
+  // Start with an empty sheet cache, independent of looks loaded by other tests.
+  vi.resetModules();
+  const { SpriteStage } = await import("../src/engine/scene/spriteStage");
+  const scouts = ["missing", "invalid", "ready"].map(id => ({
+    ...enemy, id, rosterRef: "unit_scout", weapon: undefined,
+  }));
+  const looks = chooseLooks(pack, scouts);
+  const sheet = (id: string) => `/art/sprites/unit_scout/look_${looks.get(id)!.look.id}.webp`;
+  const decoded: string[] = [];
+  vi.stubGlobal("fetch", async (url: string) => ({
+    ok: url !== sheet("missing"),
+    blob: async () => new Blob([url]),
+    json: () => read(url.slice("/art/sprites/".length)),
+  }));
+  vi.stubGlobal("createImageBitmap", async (blob: Blob) => {
+    const url = await blob.text();
+    decoded.push(url);
+    if (url === sheet("invalid")) throw Error("Invalid bitmap");
+    return {};
+  });
+  const stage = new SpriteStage();
+  stage.sync(true, { ...state, units: scouts });
+  await vi.waitFor(() => expect(stage.person(scouts[2])).toBeDefined());
+  expect(decoded).not.toContain(sheet("missing"));
+  expect(decoded).toContain(sheet("invalid"));
+  expect(stage.person(scouts[0])).toBeUndefined();
+  expect(stage.person(scouts[1])).toBeUndefined();
 });
 
 test("clip endpoints, idle wrap, discrete layers and feet", () => {
