@@ -1,3 +1,4 @@
+import { passAtDusk18 } from "./fixtures/passAtDusk";
 import { afterEach, expect, test, vi } from "vitest";
 import { shouldConfirmLeave } from "../components/BattleBack";
 import { stories } from "../src/story/catalog";
@@ -59,7 +60,7 @@ test("the 20-line limit skips automatic pins permanently and rejects oversized s
 });
 
 test("version 1.3 permits a pin on the first narration but 1.2 does not", () => {
-  const draft = structuredClone(story);
+  const draft = passAtDusk18();
   delete draft.bag;
   delete draft.party;
   draft.scenes[1].remember = draft.scenes[1].remember?.filter(e => e.type !== "recruit");

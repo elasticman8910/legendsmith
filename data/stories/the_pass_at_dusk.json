@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.8",
+  "schema_version": "1.11",
   "bag": [{ "id": "bandage", "count": 2 }, { "id": "healing_draught", "count": 1 }, { "id": "smelling_salts", "count": 1 }],
   "id": "the-pass-at-dusk",
   "title": "The Pass at Dusk",
@@ -29,6 +29,7 @@
   "scenes": [
     {
       "id": "road",
+      "picture": "pass_dusk",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Northern Pass - Dusk",
       "lines": [
@@ -49,6 +50,7 @@
     },
     {
       "id": "hold",
+      "picture": "pass_dusk",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Northern Pass - Dusk",
       "remember": [
@@ -82,6 +84,7 @@
     },
     {
       "id": "hold_victory",
+      "picture": "pass_dusk",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Northern Pass - Dusk",
       "remember": [
@@ -98,6 +101,7 @@
     },
     {
       "id": "hold_victory_aldric",
+      "picture": "pass_dusk",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Northern Pass - Dusk",
       "remember": [
@@ -114,6 +118,7 @@
     },
     {
       "id": "hold_victory_mira",
+      "picture": "pass_dusk",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Northern Pass - Dusk",
       "remember": [
@@ -130,6 +135,7 @@
     },
     {
       "id": "hold_victory_player",
+      "picture": "pass_dusk",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Northern Pass - Dusk",
       "remember": [
@@ -145,6 +151,7 @@
     },
     {
       "id": "hold_victory_aldric_dead",
+      "picture": "pass_dusk",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Northern Pass - Dusk",
       "remember": [
@@ -160,6 +167,7 @@
     },
     {
       "id": "hold_victory_mira_dead",
+      "picture": "pass_dusk",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Northern Pass - Dusk",
       "remember": [
@@ -175,6 +183,7 @@
     },
     {
       "id": "hold_victory_tobin_dead",
+      "picture": "pass_dusk",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Northern Pass - Dusk",
       "remember": [
@@ -190,6 +199,7 @@
     },
     {
       "id": "hold_defeat",
+      "picture": "gate_night",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Garrison Gate - Night",
       "remember": [
@@ -205,6 +215,7 @@
     },
     {
       "id": "gate",
+      "picture": "gate_night",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Garrison Gate - Night",
       "remember": [
@@ -221,6 +232,7 @@
     },
     {
       "id": "runner",
+      "picture": "pass_night",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Northern Pass - Night",
       "remember": [

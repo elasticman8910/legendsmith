@@ -1,3 +1,4 @@
+import { passAtDusk18 } from "./fixtures/passAtDusk";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import Prepare from "../components/Prepare";
@@ -23,8 +24,7 @@ const battle = pendingBattle(story, card)!;
 const original = ["char_player", "char_aldric", "char_mira"];
 const all = [...original, "char_tobin"];
 
-function change(edit: (s: Story) => void) {
-  const s = structuredClone(story);
+function change(edit: (s: Story) => void, s = structuredClone(story)) {
   edit(s);
   return storySchema.parse(s);
 }
@@ -54,7 +54,10 @@ test("reject duplicate, impossible or thirteenth recruits on a reachable branch"
 });
 
 test("leave ignores absent members, releases required members and refuses the protagonist", () => {
-  const leave = (character: string) => change(s => s.scenes[0].remember = [{ type: "leave", character }]);
+  // Before 1.9 a member could leave even if a later battle had exits for their fall.
+  const leave = (character: string) => change(s => {
+    s.scenes[0].remember = [{ type: "leave", character }];
+  }, passAtDusk18());
   expect(() => leave("char_player")).toThrow(/protagonist/);
   expect(atCard(leave("char_tobin")).party).toEqual(card.party);
   const party = atCard(leave("char_mira")).party;
@@ -89,7 +92,7 @@ test("legacy 1.5 cast becomes a party in cast order with all members required", 
     s.scenes = s.scenes.filter(s => !s.id.endsWith("_dead") && s.id !== "hold_victory_player");
     s.scenes[1].next = { ...rest, victory: [{ if_fallen: "char_aldric", goto: "hold_victory_aldric" },
       { if_fallen: "char_mira", goto: "hold_victory_mira" }, { goto: "hold_victory" }], cast: { hero: "char_player", knight: "char_aldric", archer: "char_mira" } };
-  });
+  }, passAtDusk18());
   expect(legacy.party).toEqual(story.party);
   expect(legacy.scenes[1].next).toMatchObject({ required: original });
   expect(legacy.scenes[1].next).not.toHaveProperty("cast");
