@@ -17,7 +17,7 @@ import { castArea } from "../src/engine/core/area";
 
 afterEach(() => vi.unstubAllGlobals());
 
-const root = "public/art/sprites/";
+const root = "public/art/units/";
 const read = (path: string) => JSON.parse(readFileSync(root + path, "utf8"));
 const pack: Pack = read("index.json");
 const moves: Person["moves"] = read("unit_fighter/moves_m.json");
@@ -26,29 +26,59 @@ const fighter = { ...state.units.find(u => u.id === "fighter")!, row: 4, column:
 const enemy: BattleUnit = { ...fighter, id: "other", faction: "enemy", row: 3 };
 const camera = { span: 240, pan: { x: 0, y: 0 }, turn: 0 };
 
-test("every listed look, joint and motion in version 1 is usable in four directions", () => {
-  expect(pack).toMatchObject({ version: 1, body: 200 });
+test("every listed look, joint and motion in version 2 is usable in four directions", () => {
+  expect(pack).toMatchObject({ version: 2, body: 200 });
+  const drawings: Record<string, string[]> = {
+    unit_fighter: ["guard","sweep_hold","sweep_1","sweep_2","sweep_3","sweep_4"],
+    unit_scout: ["guard","hit_left"],
+    unit_guard: ["bash_wind","bash_hit","block"],
+    unit_class_mage: ["up","aid"],
+    unit_acolyte: ["mend","aid"],
+    unit_monk: ["hit_left","aid","recover"],
+  };
+  expect(Object.keys(pack.classes).sort()).toEqual(Object.keys(drawings).sort());
   for (const [kind, art] of Object.entries(pack.classes)) {
-    const extra = kind === "unit_scout" ? ["hit_left"] : ["sweep_hold","sweep_1","sweep_2","sweep_3","sweep_4"];
-    for (const { id, pictures } of art.looks) {
+    const staff = art.weapon === "staff";
+    const monk = kind === "unit_monk";
+    expect(art.looks).toHaveLength(4);
+    for (const { id, pictures, rows, legs, body } of art.looks) {
       expect(existsSync(root + kind + "/look_" + id + ".webp")).toBe(true);
+      if (monk) expect(legs).toBeTruthy();
+      expect(existsSync(root + kind + "/legs_" + (legs ?? body) + ".webp")).toBe(true);
+      expect(!!rows).toBe(staff || monk);
       for (const view of views) {
-        for (const drawing of ["ready","run","wind","hit","hurt","downed","guard",...extra]) {
+        const extra = [...drawings[kind]];
+        if (staff || (kind === "unit_guard" && view.startsWith("back"))) extra.push("ready_lo","run_lo");
+        if (staff) extra.push("ready_hi","run_hi","ready_halo","ready_gem");
+        for (const drawing of ["ready","run","wind","hit","hurt","downed",...extra]) {
           expect(pictures[view + "_" + drawing]).toHaveLength(6);
         }
+        if (rows) for (const name of monk ? ["ready","run","recover"] : ["ready","run"]) {
+          expect(rows[view+"_"+name]).toHaveLength(7);
+        }
       }
-      if (kind === "unit_fighter") expect(pictures.back_r_run_blade).toHaveLength(6);
+      if (kind === "unit_fighter") expect(pictures.back_r_run_lo).toHaveLength(6);
     }
     for (const [body, { legs }] of Object.entries(art.bodies)) {
-      expect(existsSync(root + kind + "/legs_" + body + ".webp")).toBe(true);
-      expect(legs.thigh).toHaveLength(8);
+      if (staff) expect(legs.thigh).toBeUndefined();
+      else expect(legs.thigh).toHaveLength(8);
       for (let i=0; i<5; i++) {
         expect(legs["shin"+i]).toHaveLength(8);
         expect(legs["foot"+i]).toHaveLength(6);
       }
       const all: Person["moves"] = read(kind + "/moves_" + body + ".json");
-      for (const view of views) expect(all.idle.v[view]).toHaveLength(20 * all.idle.frames);
+      expect(!!all.hide).toBe(kind === "unit_fighter" || kind === "unit_scout");
+      expect(!!all.recover).toBe(monk);
+      for (const clip of [all.idle, all.recover, ...Object.values(all.run), ...Object.values(all.hide ?? {})]) {
+        if (!clip) continue;
+        expect(!!clip.rows).toBe(staff || monk);
+        for (const view of views) {
+          expect(clip.v[view]).toHaveLength(20 * clip.frames);
+          if (clip.rows) expect(clip.rows[view]).toHaveLength(28 * clip.frames);
+        }
+      }
       for (const set of [all.run, all.hide]) for (let n=1; n<=10; n++) {
+        if (!set) continue;
         const clip = set[n];
         for (const view of views) expect(clip.v[view]).toHaveLength(20 * clip.frames);
         expect(clip.at).toHaveLength(clip.frames);
@@ -77,7 +107,7 @@ test("ambush waits for revealed units, deduplicates files and ignores late compl
   vi.stubGlobal("document", { hidden: false });
   vi.stubGlobal("fetch", async (url: string) => {
     files.push(url);
-    return { ok: true, blob: async () => new Blob(), json: () => read(url.slice("/art/sprites/".length)) };
+    return { ok: true, blob: async () => new Blob(), json: () => read(url.slice("/art/units/".length)) };
   });
   vi.stubGlobal("createImageBitmap", async () => ({}));
   const stage = new SpriteStage();
@@ -88,10 +118,10 @@ test("ambush waits for revealed units, deduplicates files and ignores late compl
   await vi.waitFor(() => expect(stage.person(fighter)).toBeDefined());
   const { look } = stage.person(fighter)!;
   expect(files.sort()).toEqual([
-    "/art/sprites/index.json",
-    `/art/sprites/unit_fighter/legs_${look.body}.webp`,
-    `/art/sprites/unit_fighter/look_${look.id}.webp`,
-    `/art/sprites/unit_fighter/moves_${look.body}.json`,
+    "/art/units/index.json",
+    `/art/units/unit_fighter/legs_${look.body}.webp`,
+    `/art/units/unit_fighter/look_${look.id}.webp`,
+    `/art/units/unit_fighter/moves_${look.body}.json`,
   ]);
   expect(stage.person(enemy)).toBeUndefined();
   stage.sync(true, { ...state, units: [fighter,enemy] });
@@ -117,12 +147,12 @@ test("a missing sheet or a failed bitmap leaves only the affected scouts as toke
     ...enemy, id, rosterRef: "unit_scout", weapon: undefined,
   }));
   const looks = chooseLooks(pack, scouts);
-  const sheet = (id: string) => `/art/sprites/unit_scout/look_${looks.get(id)!.look.id}.webp`;
+  const sheet = (id: string) => `/art/units/unit_scout/look_${looks.get(id)!.look.id}.webp`;
   const decoded: string[] = [];
   vi.stubGlobal("fetch", async (url: string) => ({
     ok: url !== sheet("missing"),
     blob: async () => new Blob([url]),
-    json: () => read(url.slice("/art/sprites/".length)),
+    json: () => read(url.slice("/art/units/".length)),
   }));
   vi.stubGlobal("createImageBitmap", async (blob: Blob) => {
     const url = await blob.text();

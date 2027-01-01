@@ -1,3 +1,4 @@
+import { behindShield } from "./spriteShield";
 import { onBoard, type BattleState, type BattleUnit } from "../core/battleState";
 import { chooseLooks, fits, loadIndex, loadPerson, type Pack, type Person } from "./spriteLibrary";
 import { diamondOf } from "./projection";
@@ -52,6 +53,10 @@ export class SpriteStage {
   doubleHit(since: number, id: string, target?: string) {
     return this.log.slice(since).some(event => event.type === "attack" && event.attackerId === id &&
       event.targetId === target && event.secondDamage);
+  }
+
+  blocked(since: number, target: BattleUnit, hp: number) {
+    return !!this.units && behindShield(this.log.slice(since), this.units, target, hp);
   }
 
   person(unit: BattleUnit) {

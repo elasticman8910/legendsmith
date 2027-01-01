@@ -1,3 +1,4 @@
+import type { Point } from "./projection";
 import type { BattleState, BattleUnit, Tile } from "../core/battleState";
 import { distance } from "../core/combat";
 import { shortestRoute } from "../core/reachability";
@@ -24,6 +25,8 @@ export interface UnitView {
   walk(unit: BattleUnit, path: Tile[], slide: boolean): Promise<void>;
   strike(unit: BattleUnit, target: Tile & { id?: string }, ranged: boolean, impact: () => Promise<void>, skill?: boolean): Promise<void>;
   cast?(unit: BattleUnit, color: Color): Promise<void>;
+  spell?(unit: BattleUnit, kind: "harm" | "mend" | "help", color: Color,
+    play: (start?: Point) => Promise<void>): Promise<boolean>;
   sweep?(unit: BattleUnit, tiles: Tile[], hit: (tile: Tile) => Promise<void>): Promise<boolean>;
   guard?(unit: BattleUnit): Promise<void>;
   kit?: Pick<EffectKit, "projectile" | "pulse" | "arc" | "shove" | "burst" | "shake">;

@@ -89,10 +89,15 @@ export function rearBonus(user: BattleUnit, hit: BattleUnit, aim: Tile = hit) {
   return rearTiles(hit).some(t => distance(t, source) === 0) ? passive.effect.bonus : 0;
 }
 
-function shieldFraction(user: Tile, hit: BattleUnit, aim: Tile) {
-  if (!hit.shield) return 1;
+// Whether the raised shield stands in the way of a hit. Magic ignores it, which the caller decides.
+export function shieldCovers(user: Tile, hit: BattleUnit, aim: Tile = hit) {
+  if (!hit.shield) return false;
   const source = attackOrigin(user, hit, aim);
-  return frontTiles(hit).some(t => distance(t, source) === 0) ? hit.shield.fraction : 1;
+  return frontTiles(hit).some(t => distance(t, source) === 0);
+}
+
+function shieldFraction(user: Tile, hit: BattleUnit, aim: Tile) {
+  return shieldCovers(user, hit, aim) ? hit.shield!.fraction : 1;
 }
 
 function applyShield(target: BattleUnit, base: number, fraction: number) {

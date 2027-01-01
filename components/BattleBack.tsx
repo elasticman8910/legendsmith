@@ -149,7 +149,7 @@ export function BattleMenu({ storyHref, outcome, pause, settings, view, placemen
           </div>}
           </div>
           {settings.reduced && <small>Your device’s reduced motion setting controls motion.</small>}
-          {view?.diamonds && <Switch label="Sprites (test)" hint="Fighters and Scouts as figures" {...settings.sprites} />}
+          {view?.diamonds && <Switch label="Sprites (test)" hint="Starting classes as figures" {...settings.sprites} />}
           <Switch label="Direction pad" hint="Arrows under the board move a cursor" {...settings.pad} />
           {!placement && <Switch label="Enemy reach" hint="Same as the Reach button" {...settings.reach} />}
           <div className={canRestart ? "actions fight-actions" : "actions"}>
