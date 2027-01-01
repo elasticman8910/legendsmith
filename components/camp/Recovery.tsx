@@ -11,6 +11,7 @@ import { Icon } from "../BattleIcon";
 import { QuestPool } from "./QuestPool";
 
 export function RestLabel({ rest }: { rest: Rest }) {
+  if (rest.behind) return <><span className="rest-mark wounded">Catching up</span> {rest.left === 1 ? "Arrives tomorrow" : "Arrives in 2 days"}</>;
   return <>Misses {rest.left} {rest.left === 1 ? "battle" : "battles"} <span className={"rest-mark " + rest.fate}>
     {rest.fate === "wounded" ? "Wounded" : "Downed"}</span></>;
 }
@@ -76,8 +77,10 @@ export function RestSheet({ back }: { back: () => void }) {
   const last = expiring(progress.quests);
   return <Confirm title="Rest for a day?" cancel="Stay up" action={<><Moon />Rest</>} back={back}
     accept={() => update(restDay(progress, pool, new Date().toISOString(), story))}>
-      {progress.resting.map(({character,left}) => {
+      {progress.resting.map(rest => {
+        const {character,left} = rest;
         const member = progress.party.find(m => m.character === character)!;
+        if (rest.behind) return <p key={character}>{memberName(story, member)} · <RestLabel rest={rest} /></p>;
         return <p key={character}>{memberName(story, member)} will {left === 1 ? "be ready" : "need 1 more day"}</p>;
       })}
       <Warnings />
@@ -86,7 +89,7 @@ export function RestSheet({ back }: { back: () => void }) {
 }
 
 export function Confirm({ title, cancel, action, back, accept, children }: {
-  title: string; cancel: string; action?: React.ReactNode; back: () => void; accept?: () => void; children: React.ReactNode;
+  title: React.ReactNode; cancel: string; action?: React.ReactNode; back: () => void; accept?: () => void; children: React.ReactNode;
 }) {
   const done = useRef(false);
   function close(apply = false) {
@@ -126,20 +129,20 @@ export function Confirm({ title, cancel, action, back, accept, children }: {
   </dialog>;
 }
 
-export function Warnings({ except }: { except?: string }) {
+export function Warnings({ except, days }: { except?: string; days?: number }) {
   const { progress, update } = useStory();
   const pool = useContext(QuestPool);
-  const rows = expiring(progress.quests,except);
+  const rows = expiring(progress.quests,except,days);
   if (!rows.length) return null;
   const old = pool.find(q => q.id === progress.quests.pinned);
   const content = <>
-    <h3 className="urgent">{except ? "Gone when they return" : "Gone by morning"}</h3>
+    <h3 className="urgent">{days ? "Gone before you arrive" : except ? "Gone when they return" : "Gone by morning"}</h3>
     {old && <p>Pinning this lets go of {old.title}</p>}
     {rows.map(o => {
       const q = pool.find(q => q.id === o.quest)!;
       const difficulty = q.difficulty === "even" ? "Medium" : q.difficulty[0].toUpperCase() + q.difficulty.slice(1);
       return <div className="last-day" key={q.id}><span>{q.title}
-        <small>{difficulty} · {baseAward(q.difficulty)} XP</small></span>
+        <small>{difficulty} · {days ? o.days + (o.days === 1 ? " day left" : " days left") : baseAward(q.difficulty) + " XP"}</small></span>
         <button onClick={() => update({ ...progress, quests: pinQuest(progress.quests,q.id) })}>Pin</button>
       </div>;
     })}

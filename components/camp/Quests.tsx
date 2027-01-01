@@ -2,7 +2,8 @@
 
 import { useSearchParams } from "next/navigation";
 import { pieces } from "../../src/story/gear";
-import { pinQuest } from "../../src/story/quests";
+import { askTravel, duration } from "./Travel";
+import { pinQuest, questDistance, tooLate } from "../../src/story/quests";
 import { Confirm, Warnings } from "./Recovery";
 import { Reward } from "./Reward";
 import SendParty from "./SendParty";
@@ -23,17 +24,17 @@ const icons = {
   Rescue: "M8 7a4 4 0 1 1 8 0 4 4 0 1 1-8 0M4 21a8 8 0 0 1 16 0",
   Ambush: "M2 12Q12-2 22 12 12 26 2 12zm7 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0",
 };
-function Kind({ q }: { q: Notice }) {
+export function Kind({ q, iconOnly }: { q: Notice; iconOnly?: boolean }) {
   return <span className="quest-kind">
     <svg viewBox="0 0 24 24" aria-hidden="true">
       {q.paw || q.kind === "Great Hunt" ? <g fill="currentColor" stroke="none">
         {[4,9,15,20].map(x => <ellipse key={x} cx={x} cy={x===4||x===20 ? 10 : 6} rx="2.2" ry="3.4" />)}
         <path d="M5 18q7-15 14 0c1 6-5 2-7 2s-8 4-7-2" /></g> : <path d={icons[q.kind]} />}
-    </svg>{q.kind}
+    </svg>{!iconOnly && q.kind}
   </span>;
 }
 
-export default function Quests({ id, show }: { id: string | null; show: (query: string) => void }) {
+export default function Quests({ id, show, local, sheet }: { sheet?: React.ReactNode; local?: boolean; id: string | null; show: (query: string) => void }) {
   const confirm = useSearchParams().has("pin");
   const { story, progress, update, finishQuest } = useStory();
   const pool = useContext(QuestPool);
@@ -43,13 +44,27 @@ export default function Quests({ id, show }: { id: string | null; show: (query: 
     if (!q) return [];
     const days = pinned === q.id ? <strong>Pinned</strong> : <span className={o.days === 1 ? "urgent" : ""}>{o.days} {o.days === 1 ? "day" : "days"} left</span>;
     const badge = <span className={"difficulty " + q.difficulty}>{labels[q.difficulty]}</span>;
-    return [{ ...o, q, days, badge, xp: baseAward(q.difficulty), item: pieces.get(o.piece ?? "")?.name ?? (q.item && itemsById.get(q.item)!.name) }];
+    const site = story.places?.find(p => p.id === o.at);
+    const distance = questDistance(story, progress, o);
+    return [{ ...o, q, days, badge, site, distance, late: tooLate(story, progress, o), xp: baseAward(q.difficulty), item: pieces.get(o.piece ?? "")?.name ?? (q.item && itemsById.get(q.item)!.name) }];
   });
-  board.sort((a,b) => Number(b.quest === pinned) - Number(a.quest === pinned));
+  board.sort((a,b) => Number(b.quest === pinned) - Number(a.quest === pinned) || a.distance - b.distance);
   const here = "?tab=quests";
-  const opened = board.find(row => row.q.id === id);
+  const nearby = board.filter(o => !o.distance);
+  const away = board.filter(o => o.distance);
+  const opened = local && nearby.length === 1 ? nearby[0] : board.find(row => row.q.id === id);
+  const open = (quest: string) => show(here + "&quest=" + quest);
   if (opened) {
     const { q, badge, days, level, size, xp, item } = opened;
+    if (local) return <section className="site-quest">
+      <h2>{q.title}{badge}</h2><p>{q.text}</p>
+      <p><strong>{xp} XP</strong>{item && " · " + item} · party of up to {size}</p>
+      <div className="quest-actions"><button onClick={() => history.replaceState(null,"","?tab=map")}>Leave it</button>
+        {progress.story_mode ? <button className="gold" onClick={() => open(q.id)}>Choose party</button>
+          : progress.party.length > progress.resting.length ? <Link href={"/story/" + story.id + "/quest?id=" + q.id}>Choose party</Link>
+          : <button disabled>Choose party</button>}
+      </div>
+    </section>;
     const goal = q.goal.type === "survive" ? "Hold out for " + q.goal.turns + " turns"
       : q.goal.type === "defeat_all" ? "Defeat every enemy"
       : q.kind === "Great Hunt" ? "Bring down the beast" : "Bring down their leader";
@@ -58,12 +73,14 @@ export default function Quests({ id, show }: { id: string | null; show: (query: 
       finishQuest(q.id, ready.slice(0,size).map(m => m.character), { outcome, unit_fates: {}, items_used: [] });
     }
     const sections = (amount: number) => <>
-      <section><h2>{q.title}</h2>{badge}<p>{q.text}</p></section>
+      {sheet}
+      <section><h2>{q.title}</h2>{badge}{opened.site && <small>{opened.site.name} · {opened.distance ? duration(opened.distance) : "you are here"}</small>}<p>{q.text}</p></section>
       <section><h2>Objective</h2><p>{goal}</p>{q.guest && <p>{q.guest} must stay standing</p>}<small>Party of up to {size}</small></section>
       <section><h2>Rewards</h2><p><strong>{amount ? amount + " XP each" : "No XP"}</strong>{!opened.piece && item && " · " + item}</p>
         {opened.piece && <Reward id={opened.piece}/>}</section>
     </>;
-    const tools = TEST_TOOLS && <div className="quest-actions">
+    const travel = opened.distance ? <button className="gold" disabled={opened.late} onClick={() => askTravel(opened.at!)}>Travel there</button> : null;
+    const tools = !opened.distance && TEST_TOOLS && <div className="quest-actions">
       <button disabled={!ready.length} onClick={() => skip("victory")}><small>TEST</small> Skip: done</button>
       <button disabled={!ready.length} onClick={() => skip("defeat")}><small>TEST</small> Skip: failed</button>
     </div>;
@@ -79,7 +96,7 @@ export default function Quests({ id, show }: { id: string | null; show: (query: 
         <p>This lets go of {replacing.title}</p>
       </Confirm>}
       <h1><Kind q={q} /></h1><div className="turn">Level {level} · {days}</div></>;
-    if (progress.story_mode) return <SendParty key={q.id} title={q.title} quest={q} tools={tools}
+    if (progress.story_mode) return <SendParty key={q.id} title={q.title} quest={q} tools={tools} travel={travel} late={opened.late}
       back={() => show(here)} heading={heading}
       instruction={{ type: "battle", optionalHero: true, lineup: { max: size }, level, victory: here, defeat: here }}>
       {sections}
@@ -87,23 +104,33 @@ export default function Quests({ id, show }: { id: string | null; show: (query: 
     return <main className="camp notice">
       <header>{heading}</header>
       {sections(xp)}
-      <Warnings except={q.id}/>
+      {!opened.distance && <Warnings except={q.id}/>}
+      {opened.late && <p>It will be over before you get there.</p>}
       {!ready.length && <p>Everyone is resting.</p>}
       <div className="quest-actions">
         <button onClick={() => show(here)}>Leave it</button>
-        {ready.length ? <Link href={"/story/" + story.id + "/quest?id=" + q.id}>Choose party</Link>
-          : <button disabled>Choose party</button>}
+        {travel ?? (ready.length ? <Link href={"/story/" + story.id + "/quest?id=" + q.id}>Choose party</Link>
+          : <button disabled>Choose party</button>)}
       </div>
       {tools}
     </main>;
   }
+  function group(rows: typeof board, title?: string) {
+    if (!rows.length) return null;
+    return <>
+      {title && <h2>{title}</h2>}
+      {rows.map(({ q, badge, days, level, xp, item, site, distance }) =>
+        <button className={q.id === pinned ? "quest-pinned" : ""} key={q.id} onClick={() => open(q.id)}>
+          <span><Kind q={q} />{badge}</span>
+          <b>{q.title}</b><small>{site ? site.name + " · " + (distance ? duration(distance) : "you are here") : q.hook}</small>
+          <span className="quest-meta"><strong>{xp} XP</strong>Level {level}{item && <span>{item}</span>}{days}</span>
+        </button>)}
+    </>;
+  }
+  if (local && !nearby.length) return null;
   return <div className="quest-board">
     {!board.length && <p>No word has reached you yet.</p>}
-    {board.map(({ q, badge, days, level, xp, item }) =>
-      <button className={q.id === pinned ? "quest-pinned" : ""} key={q.id} onClick={() => show(here + "&quest=" + q.id)}>
-        <span><Kind q={q} />{badge}</span>
-        <b>{q.title}</b><small>{q.hook}</small>
-        <span className="quest-meta"><strong>{xp} XP</strong>Level {level}{item && <span>{item}</span>}{days}</span>
-      </button>)}
+    {group(nearby, !local && progress.place ? "Here" : undefined)}
+    {!local && group(away, "A day or more away")}
   </div>;
 }

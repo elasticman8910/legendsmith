@@ -205,7 +205,7 @@ export function PrepareView({ quest, screen, storyHref, rows, supplies, guests, 
             <Badge unit={{ rosterRef: member.unit, promotedLetters: promoted?.letters ?? member.sheet?.choice.promotion?.letters, name: member.protagonist ? "You" : role.name, faction: enemy ? "enemy" : "ally" }} />
             <span className="member-name">
               <b>{name}{!enemy && promoted && <i className="promotion-tag">Promoted</i>}</b>
-              <small>{secondary}</small>
+              <small>{member.rest?.behind ? <>{secondary.replace(" · Resting", "")}<br /><RestLabel rest={member.rest} /></> : secondary}</small>
               {member.sheet?.eligible && <strong className="promotable">Can promote</strong>}
             </span>
           </button>

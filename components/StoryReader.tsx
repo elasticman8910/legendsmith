@@ -2,6 +2,8 @@
 
 import "../app/story/chapter.css";
 import DialogueBox from "./DialogueBox";
+import StoryWaits from "./camp/StoryWaits";
+import { waitingAt } from "../src/story/trips";
 import ScenePicture from "./ScenePicture";
 import { scenePicture } from "../src/story/places";
 import { EnemyNames } from "./RoleTag";
@@ -49,6 +51,7 @@ export default function StoryReader() {
   const ends = useContext(OpenEnds);
   const scene = currentScene(story, progress);
   const picture = scenePicture(story, scene);
+  const away = waitingAt(story, progress);
   const history = earlierLines(story, progress);
   const waiting = ends?.includes(scene.id);
   const line = waiting ? null : currentLine(story, progress);
@@ -70,7 +73,7 @@ export default function StoryReader() {
       <header className="story-header">
         {ends ? <Link className="test-control" href="/story/playtest/tools">Test tools</Link>
           : <Link className="stories-back" href="/story" aria-label="Stories"><Icon name="back" /><span>Stories</span></Link>}
-        {camp && <Link className="notes-link camp-link" href={camp}><Tent />Camp</Link>}
+        {camp && <Link className="notes-link camp-link" href={camp + (story.places ? "?tab=map" : "")}><Tent />Camp</Link>}
         <Link className="notes-link" href={`/story/${story.id}/notes`}><NoteIcon name="notes" />Notes</Link>
         <h1>{story.title}</h1>
         <div className="turn">{scene.chapter}</div>
@@ -88,6 +91,7 @@ export default function StoryReader() {
         </div>
       </section>
       <section className="story-controls" aria-live="polite">
+        {away ? <StoryWaits at={away} /> : <>
         {waiting && ends && <OpenEnd ends={ends} />}
         {line && (
           <DialogueBox storyId={story.id} line={{ ...line, speakerName: line.speaker ? name(line.speaker) : undefined }}
@@ -147,6 +151,7 @@ export default function StoryReader() {
             </div>
           </div>
         )}
+        </>}
       </section>
     </main>
   );
