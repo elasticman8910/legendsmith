@@ -20,7 +20,7 @@ Omit `places` or list 2 to 12 places at the top of the story. See
 Versions through 1.10 cannot use `places`, `at`, `spot`, `carried`, `picture` or `reveal`.
 
 - Give each place a unique text `id`, a `name` of 1 to 24 characters and a
-  `kind` of `woods`, `road`, `river`, `mine`, `farmland` or `town`.
+  `kind` of `woods`, `road`, `river`, `mine`, `farmland`, `town` or `hills`.
 - Optional `near` lists other place IDs. A link on either side connects
   both ways. Every place must be reachable from the starting place.
   The shortest route takes one day per link, zero within the same place.

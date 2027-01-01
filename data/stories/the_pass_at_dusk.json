@@ -25,10 +25,28 @@
     { "kind": "thread", "id": "caravan", "status": "open", "name": "The missing caravan", "text": "The last caravan never reached the gate." },
     { "kind": "thread", "id": "raiders", "status": "open", "name": "Who sent the raiders?", "text": "Men with torches, more of them than of you. At least one bow." }
   ],
+  "places": [
+    { "id": "northern_pass", "name": "The Northern Pass", "kind": "hills",
+      "near": ["garrison_gate", "garrison_road", "silver_mine"] },
+    { "id": "garrison_gate", "name": "The Garrison Gate", "kind": "town",
+      "shop": true, "known": true, "direction": "n" },
+    { "id": "garrison_road", "name": "The Garrison Road", "kind": "road",
+      "known": true, "direction": "s",
+      "near": ["harrows_ford", "pinewatch"] },
+    { "id": "harrows_ford", "name": "Harrow's Ford", "kind": "river",
+      "known": true, "direction": "s", "near": ["harrow_farms"] },
+    { "id": "harrow_farms", "name": "Harrow Farms", "kind": "farmland",
+      "known": true, "direction": "sw" },
+    { "id": "pinewatch", "name": "Pinewatch", "kind": "woods",
+      "direction": "se" },
+    { "id": "silver_mine", "name": "The Old Silver Mine", "kind": "mine",
+      "direction": "ne" }
+  ],
   "start": "road",
   "scenes": [
     {
       "id": "road",
+      "at": "northern_pass",
       "picture": "pass_dusk",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Northern Pass - Dusk",
@@ -50,6 +68,7 @@
     },
     {
       "id": "hold",
+      "at": "northern_pass",
       "picture": "pass_dusk",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Northern Pass - Dusk",
@@ -84,6 +103,7 @@
     },
     {
       "id": "hold_victory",
+      "at": "northern_pass",
       "picture": "pass_dusk",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Northern Pass - Dusk",
@@ -101,6 +121,7 @@
     },
     {
       "id": "hold_victory_aldric",
+      "at": "northern_pass",
       "picture": "pass_dusk",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Northern Pass - Dusk",
@@ -118,6 +139,7 @@
     },
     {
       "id": "hold_victory_mira",
+      "at": "northern_pass",
       "picture": "pass_dusk",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Northern Pass - Dusk",
@@ -135,6 +157,7 @@
     },
     {
       "id": "hold_victory_player",
+      "at": "northern_pass",
       "picture": "pass_dusk",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Northern Pass - Dusk",
@@ -151,6 +174,7 @@
     },
     {
       "id": "hold_victory_aldric_dead",
+      "at": "northern_pass",
       "picture": "pass_dusk",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Northern Pass - Dusk",
@@ -167,6 +191,7 @@
     },
     {
       "id": "hold_victory_mira_dead",
+      "at": "northern_pass",
       "picture": "pass_dusk",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Northern Pass - Dusk",
@@ -183,6 +208,7 @@
     },
     {
       "id": "hold_victory_tobin_dead",
+      "at": "northern_pass",
       "picture": "pass_dusk",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Northern Pass - Dusk",
@@ -199,6 +225,8 @@
     },
     {
       "id": "hold_defeat",
+      "at": "garrison_gate",
+      "carried": true,
       "picture": "gate_night",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Garrison Gate - Night",
@@ -215,6 +243,8 @@
     },
     {
       "id": "gate",
+      "at": "garrison_gate",
+      "carried": true,
       "picture": "gate_night",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Garrison Gate - Night",
@@ -232,6 +262,7 @@
     },
     {
       "id": "runner",
+      "at": "northern_pass",
       "picture": "pass_night",
       "chapter": "Chapter 1 - The Northern Road",
       "place": "The Northern Pass - Night",

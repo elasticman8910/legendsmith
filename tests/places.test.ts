@@ -118,6 +118,12 @@ test("place counts, ids, links, connectivity and shops are checked even for unvi
   refuses({ ...raw, places: [oak, road, { ...town, shop: false }, mine] }, "Use true");
 });
 
+test("hills is a place kind and unknown kinds list all seven choices", () => {
+  const withKind = (kind: string) => ({ ...raw, places: [{ ...oak, kind }, road, town, mine] });
+  expect(storySchema.parse(withKind("hills")).places?.[0].kind).toBe("hills");
+  refuses(withKind("marsh"), "Use woods, road, river, mine, farmland, town or hills for a place.");
+});
+
 test("directions use the eight compass points relative to the actual starting place", () => {
   for (const direction of ["n", "ne", "e", "se", "s", "sw", "w", "nw"]) {
     const places = [oak, { ...road, direction }, town, mine];
