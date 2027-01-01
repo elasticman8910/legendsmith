@@ -2,7 +2,7 @@ import { drawElement } from "./creatureArt";
 import { beastArt } from "./beastArt";
 import { hasHide } from "../core/beasts";
 import { iceMarks } from "./iceArt";
-import { protectionMarks, recoveryGreen, stanceBadge } from "./stanceBadges";
+import { crackedShield, protectionMarks, recoveryGreen, stanceBadge } from "./stanceBadges";
 import { roundedRect } from "./roundedRect";
 import { isInBattle, selectionLocked, type BattleState, type BattleUnit } from "../core/battleState";
 
@@ -119,7 +119,7 @@ function drawWeapon(ctx: Context, unit: BattleUnit, ally: boolean, finished: boo
   }
 }
 
-function checkBadge(ctx: Context) {
+export function checkBadge(ctx: Context) {
   ctx.beginPath();
   ctx.arc(96, 24, 22, 0, Math.PI * 2);
   ctx.fillStyle = "#e9e3d1";
@@ -169,21 +169,7 @@ export function drawToken(ctx: Context, unit: BattleUnit, finished: boolean, ins
   if (unit.sanctuary || unit.fortifyBonus || unit.aegis || unit.elementalShield || unit.imbue) {
     protectionMarks(ctx, unit);
   }
-  if (unit.sunderedUntil || unit.pierced) {
-    ctx.save();
-    // Leave the upper left check visible when the unit also has a stance.
-    const checked = finished && (unit.recovery || unit.stealth?.bonus || unit.confronting || unit.shield);
-    ctx.translate(17, checked || unit.channel ? 72 : 16);
-    ctx.scale(.76, .76);
-    ctx.fillStyle = "#ffab72";
-    ctx.strokeStyle = "#19151d";
-    ctx.lineWidth = 5;
-    const broken = new Path2D("M-18 -16H18V2Q18 14 0 22Q-18 14 -18 2Z");
-    ctx.fill(broken);
-    ctx.stroke(broken);
-    ctx.stroke(new Path2D("M4 -16L-6 1H5L-3 19"));
-    ctx.restore();
-  }
+  crackedShield(ctx, unit, finished);
   if (unit.stealth?.hidden) {
     ctx.strokeStyle = "#c9c2ff";
     ctx.lineWidth = 5;

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { BattleState } from "../src/engine/core/battleState";
 import type { Motion } from "../src/engine/scene/playback";
-import { readView, saveView, loadPad, readMotion, saveMotion, savePad } from "../src/story/storage";
+import { readSprites, saveSprites, readView, saveView, loadPad, readMotion, saveMotion, savePad } from "../src/story/storage";
 import { Icon } from "./BattleIcon";
 import { useReach } from "./Reach";
 
@@ -35,11 +35,13 @@ export function useBattleSettings() {
   const reach = useReach();
   const [motion, setMotion] = useState<Motion>("normal");
   const [reduced, setReduced] = useState(false);
+  const [sprites, setSprites] = useState(false);
   const [pad, setPad] = useState(false);
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setReduced(media.matches);
     update();
+    setSprites(readSprites());
     setPad(loadPad());
     setMotion(readMotion());
     media.addEventListener("change", update);
@@ -52,6 +54,10 @@ export function useBattleSettings() {
       setMotion(mode);
       saveMotion(mode);
     },
+    sprites: { enabled: sprites, toggle() {
+      setSprites(!sprites);
+      saveSprites(!sprites);
+    } },
     pad: { enabled: pad, toggle() {
       setPad(!pad);
       savePad(!pad);
@@ -143,6 +149,7 @@ export function BattleMenu({ storyHref, outcome, pause, settings, view, placemen
           </div>}
           </div>
           {settings.reduced && <small>Your device’s reduced motion setting controls motion.</small>}
+          {view?.diamonds && <Switch label="Sprites (test)" hint="Fighters and Scouts as figures" {...settings.sprites} />}
           <Switch label="Direction pad" hint="Arrows under the board move a cursor" {...settings.pad} />
           {!placement && <Switch label="Enemy reach" hint="Same as the Reach button" {...settings.reach} />}
           <div className={canRestart ? "actions fight-actions" : "actions"}>

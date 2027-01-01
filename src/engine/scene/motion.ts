@@ -2,11 +2,11 @@ import type Phaser from "phaser";
 import type { Facing } from "../core/facing";
 import type { BattleState, Tile } from "../core/battleState";
 import { feedbackSince, showFeedback, showFlight } from "./feedback";
-import { changes, Playback, type PlaybackControl, type UnitView } from "./playback";
+import { changes, Playback, type PlaybackControl, type EffectView } from "./playback";
 import { starts } from "./skillClip";
 import { TokenView } from "./tokenView";
 
-export interface BoardView extends Required<UnitView> {
+export interface BoardView extends EffectView {
   readonly state: BattleState;
   tick(time: number): void;
   cancel(): void;

@@ -7,7 +7,7 @@ import { atIllusion } from "../core/ice";
 import { crosshair, drawAreaAim, drawAreaTargets } from "./areaArt";
 import { castingMoves } from "../core/actionReach";
 import type { Facing } from "../core/facing";
-import { markTarget, showHolds, shieldFront, shieldArrows, tintTiles, highlightArea, atTile, drawNotch, drawRoute } from "./tileArt";
+import { shot, markTarget, showHolds, shieldFront, shieldArrows, tintTiles, highlightArea, atTile, drawNotch, drawRoute } from "./tileArt";
 import { broodTiles } from "../core/summon";
 import { dispelTargets, itemOptions, skillOptions } from "../core/skills";
 import { inspectionArea } from "../core/boardReach";
@@ -24,6 +24,8 @@ import { hatch, clock, origin } from "./channelArt";
 import { doubleBadge, doubleTargets, markPush, rearBadge, rearTargets } from "./feedback";
 import { annotation, figures, paintBoard } from "./diamondArt";
 import { ground, type Diamond, width, height, squareToScreen, tileCentre, tileSize } from "./projection";
+import { SpriteStage } from "./spriteStage";
+import { SpriteView } from "./spriteView";
 import { MotionBoard } from "./motion";
 import { motionScale, type Motion } from "./playback";
 
@@ -61,22 +63,8 @@ function grass(ctx: Context) {
   }
 }
 
-function shot(ctx: Context, from: Tile, to: Tile, color: string, dashed = false) {
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = dashed ? 7 : 10;
-  ctx.lineCap = "round";
-  if (dashed) ctx.setLineDash([11, 16]);
-  ctx.shadowColor = "#000";
-  ctx.shadowBlur = 5;
-  ctx.beginPath();
-  ctx.moveTo(tileCentre(from).x, tileCentre(from).y);
-  ctx.lineTo(tileCentre(to).x, tileCentre(to).y);
-  ctx.stroke();
-  ctx.restore();
-}
-
 class BattleScene extends Phaser.Scene {
+  readonly sprites = new SpriteStage();
   controller?: BoardCamera;
   cursor?: Tile;
   private route: Tile[] | null = null;
@@ -119,7 +107,7 @@ class BattleScene extends Phaser.Scene {
       this.renderBoard();
       return;
     }
-    if (moving) this.renderBoard();
+    if (moving || this.sprites.due(time, this.motion?.scale ?? 0)) this.renderBoard();
     if (!this.pulse || !this.state?.selectedUnitId) return;
     this.pulse.setAlpha(!this.motion?.scale ? 1 : .84 + .16 * Math.sin(time / 250));
   }
@@ -136,7 +124,7 @@ class BattleScene extends Phaser.Scene {
         }
       }
       if (!this.motion) {
-        this.motion = new MotionBoard(this, state, scale, () => this.renderBoard());
+        this.motion = new MotionBoard(this, state, scale, () => this.renderBoard(), SpriteView);
         this.ready?.(this.motion);
       }
       this.motion.scale = scale;
@@ -178,6 +166,7 @@ class BattleScene extends Phaser.Scene {
             ? "M32 -55H88L60 -12Z" : "M32 170H88L60 128Z"));
         });
         ctx.restore();
+        if (this.diamond && this.sprites.person(unit)) (this.motion.view as SpriteView).speaker(ctx, unit, this.diamond);
       }
     }
     this.board.refresh();
@@ -416,6 +405,7 @@ class BattleScene extends Phaser.Scene {
 export function createBattle(parent: HTMLElement, mode: Motion, ready?: (motion: MotionBoard) => void) {
   const scene = new BattleScene(mode, ready);
   const game = new Phaser.Game({
+    canvas: document.createElement("canvas"),
     parent,
     type: Phaser.CANVAS,
     width,

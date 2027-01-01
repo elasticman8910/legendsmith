@@ -6,7 +6,7 @@ import type { BattleUnit, BattleState, Tile } from "../core/battleState";
 import { crossingGains } from "../core/ice";
 import { stepAccess } from "../core/reachability";
 
-import { squareToScreen, tileSize } from "./projection";
+import { tileCentre, squareToScreen, tileSize } from "./projection";
 
 type Context = CanvasRenderingContext2D;
 
@@ -167,4 +167,19 @@ export function markTarget(ctx: Context, friendly: boolean, skill: boolean, area
   ctx.stroke(badge);
   ctx.lineWidth = 6;
   ctx.stroke(new Path2D("M24 15V28 M24 32V37"));
+}
+
+export function shot(ctx: Context, from: Tile, to: Tile, color: string, dashed = false) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = dashed ? 7 : 10;
+  ctx.lineCap = "round";
+  if (dashed) ctx.setLineDash([11, 16]);
+  ctx.shadowColor = "#000";
+  ctx.shadowBlur = 5;
+  ctx.beginPath();
+  ctx.moveTo(tileCentre(from).x, tileCentre(from).y);
+  ctx.lineTo(tileCentre(to).x, tileCentre(to).y);
+  ctx.stroke();
+  ctx.restore();
 }

@@ -13,6 +13,7 @@ import type { Motion, PlaybackControl } from "../src/engine/scene/playback";
 import { readMotion } from "../src/story/storage";
 
 type Props = {
+  sprites?: boolean;
   diamonds?: boolean;
   cursor?: Tile | null;
   onTurn?: (delta: number) => void;
@@ -27,7 +28,7 @@ type Props = {
 };
 
 export default function BattleGrid({ state, focus, onTile, onDrag, reach, ready, motion, skipPress,
-  diamonds, cursor, onTurn }: Props) {
+  sprites, diamonds, cursor, onTurn }: Props) {
   const pointers = useRef(new Map<number, Point>());
   const [whole, setWhole] = useState(false);
   const camera = () => battle.current?.scene.controller;
@@ -52,6 +53,7 @@ export default function BattleGrid({ state, focus, onTile, onDrag, reach, ready,
     const instance = createBattle(host.current!, readMotion(), ready);
     battle.current = instance;
     return () => {
+      instance.scene.sprites.dispose();
       instance.scene.motion?.skip();
       battle.current = null;
       instance.game.destroy(true);
@@ -90,10 +92,11 @@ export default function BattleGrid({ state, focus, onTile, onDrag, reach, ready,
 
   useLayoutEffect(() => {
     press.current = null;
+    battle.current?.scene.sprites.sync(!!sprites && !!diamonds, state);
     if (motion && battle.current) battle.current.scene.mode = motion;
     battle.current?.scene.syncState(state, focus, null, danger, dragged.current);
     dragged.current = null;
-  }, [state, focus, canDrag, danger, motion, diamonds]);
+  }, [state, focus, canDrag, danger, motion, diamonds, sprites, ready]);
 
   function start(e: PointerEvent<HTMLDivElement>) {
     if (!state || (!e.isPrimary && !diamonds) || e.button !== 0) return;

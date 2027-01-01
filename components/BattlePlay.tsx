@@ -308,7 +308,7 @@ export default function BattlePlay({ questReturn, title, storyId, talk, descript
           <DialogueBox storyId={storyId!} line={speech.line} onNext={speech.next} more />
         </div>}
         <div className="grid-frame" inert={speech.active}>
-          <BattleGrid diamonds={view.diamonds} cursor={speech.active ? null : cursor} onTurn={view.rotate}
+          <BattleGrid sprites={settings.sprites.enabled} diamonds={view.diamonds} cursor={speech.active ? null : cursor} onTurn={view.rotate}
             reach={showReach(settings.reach.enabled, state, aiming && !direction)} state={state} focus={speech.line ? { kind: "speaker", id: speech.line.speaker } : focus} ready={ready}
             motion={settings.motion} skipPress={skipPress} onTile={onTile}
             onDrag={warning || blocked || finished || aiming || sheet || focus?.kind === "wait" ? undefined : onDrag} />

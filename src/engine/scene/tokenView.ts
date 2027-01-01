@@ -4,7 +4,7 @@ import type Phaser from "phaser";
 import { onBoard, type BattleState, type BattleUnit, type Tile } from "../core/battleState";
 import { hasHide } from "../core/beasts";
 import { faceToward, type Facing } from "../core/facing";
-import { badge } from "./channelArt";
+import { statusMarks, type Side } from "./statusMarks";
 import { feedbackSince, showFeedback, showFlight } from "./feedback";
 import type { BoardView } from "./motion";
 import { EffectKit, colors } from "./effects";
@@ -18,21 +18,21 @@ type Pose = { flight?: number; squash?: number; light?: number; tip?: number; gl
 
 // Only these display copies move. Phaser supplies one clock for all simultaneous orders.
 export class TokenView implements BoardView {
-  private standing = new Map<string, Tile>();
-  private lift = new Map<string, number>();
-  private buffer?: Context;
+  protected standing = new Map<string, Tile>();
+  protected lift = new Map<string, number>();
+  private buffers = new Map<number, Context>();
   private frames = new Set<Frame>();
-  private poses = new Map<string, Pose>();
+  protected poses = new Map<string, Pose>();
   readonly kit = new EffectKit((ms, frame) => this.animate(ms, frame),
     (x, y) => this.scene.cameras?.main.setScroll(x, y),
     (unit, end) => this.walk(unit, [unit, end], true));
   private area?: Tile[];
   private numbersShown: Phaser.GameObjects.Text[] = [];
-  private time = 0;
-  private cancelled = false;
+  protected time = 0;
+  protected cancelled = false;
   state: BattleState;
 
-  constructor(private scene: Phaser.Scene, before: BattleState, private scale: number) {
+  constructor(protected scene: Phaser.Scene, before: BattleState, private scale: number) {
     for (const { id, row, column } of before.units) this.standing.set(id, { row, column });
     this.state = { ...before, selectedUnitId: null, units: before.units.map(u => ({ ...u })) };
   }
@@ -42,7 +42,7 @@ export class TokenView implements BoardView {
     for (const frame of this.frames) frame(time);
   }
 
-  private animate(ms: number, draw: (progress: number) => void) {
+  protected animate(ms: number, draw: (progress: number) => void) {
     if (this.cancelled) return Promise.resolve();
     return new Promise<void>(resolve => {
       let start = this.time;
@@ -66,7 +66,7 @@ export class TokenView implements BoardView {
     for (const text of this.numbersShown) text.destroy();
   }
 
-  private copy(unit: BattleUnit) {
+  protected copy(unit: BattleUnit) {
     return this.state.units.find(u => u.id === unit.id)!;
   }
 
@@ -208,20 +208,23 @@ export class TokenView implements BoardView {
         marks, forming, clocks, view || flight ? undefined : notches);
       if (faded || flight) {
         // Fade the complete figure once, including every badge.
-        if (!this.buffer) {
+        const { size, y } = this.fadeBox(unit);
+        let buffer = this.buffers.get(size);
+        if (!buffer) {
           const canvas = document.createElement("canvas");
-          canvas.width = canvas.height = 160;
-          this.buffer = canvas.getContext("2d")!;
+          canvas.width = canvas.height = size;
+          buffer = canvas.getContext("2d")!;
+          this.buffers.set(size, buffer);
         }
         const pos = tileCentre(unit);
-        this.buffer.clearRect(0, 0, 160, 160);
-        this.buffer.save();
-        this.buffer.translate(80 - pos.x, 80 - pos.y);
-        paint(this.buffer);
-        this.buffer.restore();
+        buffer.clearRect(0, 0, size, size);
+        buffer.save();
+        buffer.translate(size/2 - pos.x, y - pos.y);
+        paint(buffer);
+        buffer.restore();
         ctx.save();
-        ctx.globalAlpha = (faded ? .4 : 1) * (1 - flight);
-        ctx.drawImage(this.buffer.canvas, pos.x - 80, pos.y - 80);
+        ctx.globalAlpha = (faded ? this.fade(unit) : 1) * (1 - flight);
+        ctx.drawImage(buffer.canvas, pos.x - size/2, pos.y - y);
         ctx.restore();
       } else paint(ctx);
       if (view) {
@@ -233,7 +236,7 @@ export class TokenView implements BoardView {
   }
 
   // One figure, in local token coordinates, independent of its plate.
-  private drawUnit(ctx: Context, unit: BattleUnit, state: BattleState, inspection: string | null,
+  protected drawUnit(ctx: Context, unit: BattleUnit, state: BattleState, inspection: string | null,
     direction: Facing | undefined, marks: string[] | undefined, forming: boolean, clocks: Tile[],
     notches: Phaser.GameObjects.Graphics | undefined) {
     const finished = !unit.companion?.mountOnly && unit.faction === state.phase && unit.hasActed;
@@ -241,150 +244,39 @@ export class TokenView implements BoardView {
     const previewing = !!direction && unit.id === state.selectedUnitId;
     const opacity = tokenOpacity(state, unit, forming);
     const pose = this.poses.get(unit.id);
-    atTile(ctx, unit, () => {
-      if (pose?.glow) {
-        ctx.shadowColor = pose.glow;
-        ctx.shadowBlur = 28;
-      }
-      if (pose?.squash) {
-        ctx.translate(0, 96 * pose.squash);
-        ctx.scale(1, 1 - pose.squash);
-      }
-      if (pose?.tip) {
-        ctx.translate(60 - 10 * pose.tip, 49 + 6 * pose.tip);
-        ctx.rotate(-Math.PI / 2 * pose.tip);
-        ctx.scale(1 - .2 * pose.tip, 1 - .2 * pose.tip);
-        ctx.translate(-60, -49);
-        ctx.filter = 'grayscale(' + pose.tip + ')';
-      }
-      if (pose?.light) ctx.filter = 'brightness(' + (1 + 5 * pose.light) + ')';
-      if (opacity < 1) drawDimmedToken(ctx, unit, inspected, opacity);
-      else drawToken(ctx, unit, finished, inspected, previewing);
-    });
+    atTile(ctx, unit, () => this.drawFigure(ctx, unit, finished, inspected, previewing, opacity, direction));
     const clockHere = clocks.some(c => c.column === unit.column && c.row === unit.row);
     if (notches && !unit.companion?.mountOnly && !pose?.tip) drawNotch(notches, previewing ? { ...unit, facing: direction } : unit, unit, clockHere, opacity, hasHide(unit));
-    if (unit.downed && state.units.some(u => u.vigil === unit.id)) atTile(ctx, unit, () => {
-      const star = new Path2D("M24 0L31 16L48 23L31 30L24 46L17 30L0 23L17 16Z");
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = "#161328";
-      ctx.fillStyle = "#ffe590";
-      ctx.stroke(star);
-      ctx.fill(star);
-    });
-    const linked = unit.lifelink || state.units.some(u => u.lifelink === unit.id);
-    if (linked || unit.haste) atTile(ctx, unit, () => {
-      // Keep the centre letters and HP bar clear.
-      for (const x of [17, 103]) {
-        if (x === 17 ? !linked : !unit.haste) continue;
-        ctx.save();
-        ctx.translate(x, 71);
-        ctx.beginPath();
-        ctx.arc(0, 0, 19, 0, 2 * Math.PI);
-        ctx.fillStyle = "#111629";
-        ctx.fill();
-        ctx.strokeStyle = x === 17 ? "#70f5d3" : "#ffd577";
-        ctx.lineWidth = 5;
-        if (x === 17) {
-          for (const dx of [-6, 6]) {
-            ctx.beginPath();
-            ctx.arc(dx, 0, 8, 0, 2 * Math.PI);
-            ctx.stroke();
-          }
-        } else ctx.stroke(new Path2D("M-10 10L0 1L10 10 M-10 0L0 -9L10 0"));
-        ctx.restore();
-      }
-    });
-    if (unit.hexedUntil && !unit.downed) atTile(ctx, unit, () => {
-      const x = linked ? 103 : 17;
-      ctx.beginPath();
-      ctx.arc(x, 71, 18, 0, 2 * Math.PI);
-      ctx.fillStyle = "#2a173f";
-      ctx.fill();
-      ctx.strokeStyle = "#e3aeff";
-      ctx.lineWidth = 4;
-      ctx.stroke();
-      ctx.fillStyle = "#f7daff";
-      ctx.font = "bold 30px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("H", x, 81);
-    });
-    if (unit.weakened && !unit.downed) atTile(ctx, unit, () => {
-      ctx.fillStyle = "#381b42";
-      ctx.beginPath();
-      ctx.arc(22, 82, 16, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#f7afff";
-      ctx.font = "bold 26px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("↓", 22, 90);
-    });
-    if (unit.bleed && !unit.downed) atTile(ctx, unit, () => {
-      const drop = new Path2D("M98 39Q78 62 78 74A20 20 0 0 0 118 74Q118 62 98 39Z");
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = "#280e1b";
-      ctx.fillStyle = "#ca1336";
-      ctx.stroke(drop);
-      ctx.fill(drop);
-      ctx.fillStyle = "#fff";
-      ctx.font = "bold 33px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(String(unit.bleed), 98, 86);
-    });
-    if (hasHide(unit) && !unit.downed) atTile(ctx, unit, () => {
-      ctx.fillStyle = "#042a2e";
-      ctx.strokeStyle = "#8cf6db";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.roundRect(28, 1, 64, 30, 7);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#baffed";
-      ctx.font = "bold 26px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("Hide", 60, 25, 59);
-    });
-    if (unit.ward && !unit.downed) atTile(ctx, unit, () => {
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = "#14172a";
-      ctx.fillStyle = "#ffe78e";
-      const ward = new Path2D("M79 5L116 5L113 30L98 44L82 30Z");
-      ctx.stroke(ward);
-      ctx.fill(ward);
-      ctx.fillStyle = "#332336";
-      ctx.font = "bold 26px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("W", 98, 30);
-    });
-    if (unit.pinned || marks?.includes(unit.id)) atTile(ctx, unit, () => {
-      ctx.lineWidth = 7;
-      ctx.strokeStyle = "#131620";
-      if (unit.pinned) {
-        ctx.save();
-        if (hasHide(unit)) ctx.scale(.63, .75);
-        const pin = new Path2D("M7 10H39L32 30L23 44L14 30Z");
-        ctx.fillStyle = "#99e2ff";
-        ctx.stroke(pin);
-        ctx.fill(pin);
-        ctx.restore();
-      }
-      if (marks?.includes(unit.id)) {
-        const arrows = new Path2D("M76 10L88 10L100 24L88 38H76L88 24Z M94 10H106L118 24L106 38H94L106 24Z");
-        ctx.fillStyle = "#ffce72";
-        ctx.stroke(arrows);
-        ctx.fill(arrows);
-      }
-    });
-    if (unit.challenged && !unit.downed) atTile(ctx, unit, () => {
-      ctx.fillStyle = "#341e27";
-      ctx.fillRect(1, 1, 118, 30);
-      ctx.fillStyle = "#ffce72";
-      ctx.font = "bold 24px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("Challenged", 60, 24, 115);
-    });
-    if (unit.dazzled || unit.channel || unit.silencePhases) atTile(ctx, unit, () => {
-      ctx.globalAlpha = opacity;
-      badge(ctx, unit, hasHide(unit));
-    });
+    statusMarks(ctx, unit, state, marks, opacity, (side, draw) => this.mark(ctx, unit, side, draw));
+  }
+
+  protected mark(ctx: Context, unit: BattleUnit, side: Side, draw: () => void) {
+    atTile(ctx, unit, draw);
+  }
+
+  protected fade(unit: BattleUnit) { return .4; }
+  protected fadeBox(unit: BattleUnit) { return { size: 160, y: 80 }; }
+
+  protected drawFigure(ctx: Context, unit: BattleUnit, finished: boolean, inspected: boolean,
+    previewing: boolean, opacity: number, direction?: Facing) {
+    const pose = this.poses.get(unit.id);
+    if (pose?.glow) {
+      ctx.shadowColor = pose.glow;
+      ctx.shadowBlur = 28;
+    }
+    if (pose?.squash) {
+      ctx.translate(0, 96 * pose.squash);
+      ctx.scale(1, 1 - pose.squash);
+    }
+    if (pose?.tip) {
+      ctx.translate(60 - 10 * pose.tip, 49 + 6 * pose.tip);
+      ctx.rotate(-Math.PI / 2 * pose.tip);
+      ctx.scale(1 - .2 * pose.tip, 1 - .2 * pose.tip);
+      ctx.translate(-60, -49);
+      ctx.filter = 'grayscale(' + pose.tip + ')';
+    }
+    if (pose?.light) ctx.filter = 'brightness(' + (1 + 5 * pose.light) + ')';
+    if (opacity < 1) drawDimmedToken(ctx, unit, inspected, opacity);
+    else drawToken(ctx, unit, finished, inspected, previewing);
   }
 }
