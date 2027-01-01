@@ -1,5 +1,5 @@
 import { prize, rewardGrade } from "./gear";
-import { afterBattle, type Told } from "./telling";
+import { recovery, type BattleReport } from "./telling";
 import type { BattleSummary } from "../translate/battleSummary";
 import type { SavedStory, Story } from "./schema";
 import { memberChoices } from "../translate/storyField";
@@ -138,7 +138,7 @@ export function fallenMembers(story: Story, save: SavedStory, dead: string[], fi
   });
 }
 
-type Result = Pick<BattleSummary,"outcome" | "unit_fates" | "items_used"> & BattleOptions & { telling?: Told };
+type Result = BattleReport & Pick<BattleSummary, "items_used"> & BattleOptions;
 
 export function settleQuest(story: Story, save: SavedStory, pool: Notice[], id: string,
   lineup: string[], result: Result, now: string) {
@@ -159,7 +159,7 @@ export function settleQuest(story: Story, save: SavedStory, pool: Notice[], id: 
   }
   const fallen = fallenMembers(story, save, dead, offer.level);
   const options = recordOptions(save, result);
-  const paid = reset ? [] : rewards(save, { level: offer.level, encounter: q }, { lineup, dead, outcome: result.outcome, ...options });
+  const awards = reset ? [] : rewards(save, { level: offer.level, encounter: q }, { lineup, dead, outcome: result.outcome, ...options });
   const bag = save.bag.map(s => {
     const spent = reset || telling ? 0 : result.items_used.find(i => i.id === s.id)?.count ?? 0;
     return { id: s.id, count: s.count - spent };
@@ -190,10 +190,11 @@ export function settleQuest(story: Story, save: SavedStory, pool: Notice[], id: 
     ...(piece && { piece }), quest: id, title: q.title, day: save.day, level: offer.level, outcome: done ? "done" : "failed",
     lineup, down, dead, ...telling, ...options, scene_id: save.scene_id, choices: save.choices.length, battles: save.battles.length,
   };
+  const { resting, paid } = recovery(save, lineup, dead, down, result, awards);
   const next = { ...save, gear, day: save.day + 1, updated_at: now, bag, notes, party: survivors(save.party,dead),
     setups: save.setups.filter(s => !dead.includes(s.character)),
     progress: save.progress.filter(p => !dead.includes(p.character)).map(p => paid.find(r => r.before === p)?.after ?? p),
-    resting: afterBattle(save.resting, lineup, dead, down, telling),
+    resting,
     quest_log: [...save.quest_log,log], quests: dusk(save.quests,done ? id : undefined) };
   next.quests = fillBoard(next,save.quests.chapter,pool);
   return { next, reset, results: { title: q.title, outcome: result.outcome, paid, fallen, found, piece, quest: true } };

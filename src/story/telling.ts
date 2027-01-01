@@ -33,11 +33,45 @@ export function available(party: Member[], battle: Mission, resting: Rest[], def
   return !defaults && !battle.optionalHero && ready.length < (battle.lineup?.max ?? 4) ? party : ready;
 }
 
-export function afterBattle(resting: Rest[], lineup: string[], dead: string[], down: string[], told?: Told) {
+export type BattleReport = Pick<BattleSummary, "outcome" | "unit_fates"> & {
+  units?: Extract<BattleSummary, { schema_version: "1.4" }>["units"];
+  telling?: Told;
+};
+
+// Sent accounts use character IDs. Fought summaries use field IDs, including "hero".
+function injuries(save: SavedStory, lineup: string[], result: BattleReport, down: string[]) {
+  if (result.telling) return { down, wounded: result.telling.wounded };
+  const hurt: { down: string[]; wounded: string[] } = { down: [], wounded: [] };
+  if (save.mode !== "standard" || result.outcome !== "victory") return hurt;
+  for (const member of save.party) {
+    if (!lineup.includes(member.character)) continue;
+    const id = unitId(member);
+    const condition = result.units?.find(u => u.id === id)?.condition;
+    if (condition === "wounded") hurt.wounded.push(member.character);
+    // Older summaries and the test tools can only tell us who finished down.
+    else if (condition === "downed" || result.unit_fates[id] === "down") hurt.down.push(member.character);
+  }
+  return hurt;
+}
+
+// Only results need to distinguish a new injury from an old rest carried through this fight.
+export function recovery(save: SavedStory, lineup: string[], dead: string[], down: string[], result: BattleReport,
+  awards: ReturnType<typeof import("./progress").rewards>) {
+  const hurt = injuries(save, lineup, result, down);
+  const resting = afterBattle(save.resting, lineup, dead, hurt.down, hurt);
+  const paid = awards.map(row => {
+    const id = row.member.character;
+    return hurt.down.includes(id) || hurt.wounded.includes(id) ? { ...row, hurt: true } : row;
+  });
+  return { resting, paid };
+}
+
+export function afterBattle(resting: Rest[], lineup: string[], dead: string[], down: string[], hurt?: Told | { wounded: string[] }) {
   const rows = resting.filter(r => !dead.includes(r.character))
     .map(r => lineup.includes(r.character) ? { ...r } : { ...r, left: r.left - 1 }).filter(r => r.left);
-  if (told) for (const character of lineup) {
-    const fate = down.includes(character) ? "downed" : told.wounded.includes(character) ? "wounded" : null;
+  if (hurt) for (const character of lineup) {
+    if (dead.includes(character)) continue;
+    const fate = down.includes(character) ? "downed" : hurt.wounded.includes(character) ? "wounded" : null;
     if (!fate) continue;
     const row = rows.find(r => r.character === character);
     const left = rules.rest[fate];
