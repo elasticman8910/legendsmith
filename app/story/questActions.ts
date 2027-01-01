@@ -4,6 +4,7 @@ import { z } from "zod";
 import { screenBattle, type ScreenBattle } from "../../components/screenBattle";
 import { prepareBattle } from "../../src/translate/prepareBattle";
 import { enemyShift, battleLevel, partySize } from "../../src/translate/fixedBattle";
+import { roadQuest } from "../../src/story/road";
 import { quests } from "./questCatalog";
 
 const word = z.string().trim().min(1);
@@ -15,7 +16,7 @@ export type QuestRequest = z.infer<typeof requestSchema>;
 
 function build(request: QuestRequest) {
   const { id, level, size, storyId, characters, shift } = requestSchema.parse(request);
-  const q = quests.find(q => q.id === id);
+  const q = quests.find(q => q.id === id) ?? roadQuest(id);
   if (!q || level < q.from || size > q.max) throw Error("Quest unavailable");
   const fight = structuredClone(q.fight);
   const used = new Set(characters.map(c => c.name.toLowerCase()));

@@ -1,6 +1,7 @@
 "use client";
 
 import { useContext, useEffect, useRef } from "react";
+import { closeRoad } from "../../src/story/road";
 import { expiring, pinQuest } from "../../src/story/quests";
 import { baseAward } from "../../src/story/progress";
 import { useSearchParams } from "next/navigation";
@@ -26,7 +27,7 @@ export function Treatment({ id }: { id: string }) {
 }
 
 export function Settings({ back }: { back: () => void }) {
-  const { progress, update } = useStory();
+  const { story, progress, update } = useStory();
   const sheet = useSearchParams().get("confirm");
   const easy = progress.mode === "easy";
   const current = easy ? "Easy" : "Standard";
@@ -43,6 +44,14 @@ export function Settings({ back }: { back: () => void }) {
       <p>Send a party and hear how it went. Change what happened, the enemies' levels and the XP. You can still fight any battle yourself.</p>
       {progress.story_mode && <strong>✓ On for the rest of this story</strong>}
     </section>
+    {story.places && <section className="encounters">
+      <button role="switch" aria-checked={!!progress.random_encounters} onClick={() => {
+        const { random_encounters, ...off } = progress;
+        update({ ...(random_encounters ? closeRoad(off) : { ...off, random_encounters:true as const }),
+          updated_at:new Date().toISOString() });
+      }}>Random encounters<span aria-hidden="true" /></button>
+      <p>Now and then something happens on the road. You choose whether to stop.</p>
+    </section>}
     <section><h2>Difficulty <small>{current}</small></h2>
       <p>{easy ? "Nobody dies in a fight." : "A unit that is not helped in time dies. A badly hurt unit must rest."}{" "}
         {allowed ? "You can change this once in this story." : "You have already changed this."}</p>

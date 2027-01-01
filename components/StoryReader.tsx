@@ -3,6 +3,7 @@
 import "../app/story/chapter.css";
 import DialogueBox from "./DialogueBox";
 import StoryWaits from "./camp/StoryWaits";
+import { pendingRoad } from "../src/story/road";
 import { travelHint } from "../src/story/trips";
 import ScenePicture from "./ScenePicture";
 import { scenePicture } from "../src/story/places";
@@ -54,7 +55,7 @@ export default function StoryReader() {
   const trip = travelHint(story, progress);
   const opening = useRef<typeof progress | null>(null);
   useEffect(() => {
-    if (!progress.after || trip || opening.current === progress) return;
+    if (opening.current === progress || ((!progress.after || trip) && !pendingRoad(progress))) return;
     opening.current = progress;
     update(openStory(story, progress));
   }, [story, progress, update, trip]);

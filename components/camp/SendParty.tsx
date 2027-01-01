@@ -24,11 +24,11 @@ import ReturnReport from "./ReturnReport";
 type Props = {
   instruction: BattleInstruction & { optionalHero?: boolean };
   title: string; quest?: Notice; children: React.ReactNode | ((xp: number) => React.ReactNode); heading?: React.ReactNode;
-  travel?: React.ReactNode; late?: boolean;
+  travel?: React.ReactNode; late?: boolean; backLabel?: string;
   tools?: React.ReactNode; back?: () => void; leaving?: () => void;
 };
 
-export default function SendParty({ instruction, title, quest, children, heading, tools, back, leaving, travel, late }: Props) {
+export default function SendParty({ instruction, title, quest, children, heading, tools, back, leaving, travel, late, backLabel = "Quests" }: Props) {
   const { story, progress, battle: screen, plan, finish, finishQuest, pick, setStarted } = useStory();
   const reader = "/story/" + story.id;
   const router = useRouter();
@@ -128,7 +128,7 @@ export default function SendParty({ instruction, title, quest, children, heading
 
   return <main className="camp notice telling">
     <header>
-      {back ? <button className="camp-back" onClick={back}><Icon name="back" />Quests</button>
+      {back ? <button className="camp-back" onClick={back}><Icon name="back" />{backLabel}</button>
         : <Link href={reader} replace><Icon name="back" />Story</Link>}
       {heading ?? <><h1>Battle ahead</h1><div className="turn">Level {instruction.level ?? screen?.initialState?.fixedLevel}</div></>}
     </header>

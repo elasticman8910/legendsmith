@@ -22,7 +22,8 @@ export default function StoryResults() {
   const [page, show] = useState(-1);
   const [editing, edit] = useState(false);
   useEffect(() => {
-    if (!results) router.replace(new URLSearchParams(location.search).has("quest") ? reader + "/camp?tab=quests" : reader);
+    const params = new URLSearchParams(location.search);
+    if (!results) router.replace(reader + (params.has("road") ? "/camp?place" : params.has("quest") ? "/camp?tab=quests" : ""));
   }, [results, reader, router]);
   if (!results) return null;
   const heading = results.outcome === "victory" ? "Victory" : "Defeat";
@@ -129,7 +130,7 @@ export default function StoryResults() {
     {results.found && <section><h2>Found</h2><b>{itemsById.get(results.found)?.name}</b></section>}
     <div className="actions">
       {!!raised.length && <button onClick={() => open(0)}>See level-ups</button>}
-      <button className="primary" onClick={() => router.replace(results.quest ? reader + "/camp?tab=quests" : reader)}>{results.quest ? "Return to Camp" : "Continue story"}</button>
+      <button className="primary" onClick={() => router.replace(results.road ? reader + "/camp?place" : results.quest ? reader + "/camp?tab=quests" : reader)}>{results.road ? "Go on" : results.quest ? "Return to Camp" : "Continue story"}</button>
     </div>
   </main>;
 }

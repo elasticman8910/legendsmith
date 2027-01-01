@@ -154,3 +154,8 @@ body:has(.rest-sheet[open]) { overflow: hidden; }
 .last-day { display: flex; align-items: center; justify-content: space-between; gap: 7px; padding: 6px 0; font-size: 14px; }
 .last-day button { flex: none; }
 .notice h3 { font: 600 16px var(--serif); margin: 0; }
+@media (max-height: 625px) {
+  .camp.settings:has(.encounters) { padding-bottom: 12px; }
+  .camp.settings:has(.encounters) > section { gap: 6px; padding: 10px; }
+  .camp.settings:has(.encounters) p { font: 14px/1.4 var(--sans); }
+}

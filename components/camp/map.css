@@ -92,3 +92,15 @@
   .walkers > g:nth-child(even) { animation-delay: -.38s; }
   @keyframes stride { to { translate: 0 -3px; } }
 }
+.camp.road-trip > section { margin-top: auto; z-index: 1; }
+.camp.road-trip section p { margin: 6px 0 0; font: italic 16px/1.35 var(--serif); }
+.road-trip section small, .road-trip section b { display: block; margin-top: 9px; }
+.road-trip section b { color: var(--gold-hi); font-size: 14px; }
+.road-actions { display: grid; width: min(100%,480px); grid-template-columns: 1fr 1fr; gap: 8px; }
+.camp.road-trip .road-actions button { margin: 0; padding: 6px; min-height: 48px; }
+.camp.road-trip .road-actions button:first-child { background: linear-gradient(#32394c,#202533); box-shadow: inset 0 0 0 1px var(--line); }
+.road-actions button small { color: inherit; font-size: 12px; }
+@media (max-height: 625px) {
+  .road-trip:has(section) h1 { font-size: 22px; }
+  .road-trip:has(section) .walkers { top: 54%; }
+}
