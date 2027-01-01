@@ -79,7 +79,7 @@ test("only Continue removes permanent deaths, and the same loss replays on migra
     progress: result.progress.map(row => ({ ...row, level: 10, xp: 0 })),
     setups: ["unit_fighter", "unit_guard", "unit_class_mage"].map((promotion, i) => ({
       character: result.party[i].character, setup: { promotion }, loadouts: [],
-    })), mode: "easy", battles: [{ ...battles[0], down: [] }] });
+    })), mode: "easy", resting: [], battles: [{ ...battles[0], down: [] }] });
   expect(continueStory(source, card, { ...victory, unit_fates: { hero: "dead" } }, now)).toBe(card);
 });
 

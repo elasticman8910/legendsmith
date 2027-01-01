@@ -168,7 +168,7 @@ test("required members keep their rest, optional ones may fill holes only, quest
   const summary = {outcome:"victory" as const,turns:3,unit_fates:{hero:"down" as const}};
   const next = continueBattle(story,tired,summary,now).save;
   expect(next.resting.map(r=>r.left)).toEqual([2,2,2,1]);
-  expect(continueBattle(story,card,summary,now).save.resting).toEqual([]);
+  expect(continueBattle(story,card,summary,now).save.resting).toEqual([{character:hero,fate:"downed",left:2}]);
   expect(afterBattle(resting,[guard],[],[],{told:true,wounded:[guard]})[1]).toEqual(resting[1]);
   expect(afterBattle([{character:guard,fate:"wounded",left:1}],[guard],[],[guard],{told:true,wounded:[]})[0].left).toBe(2);
   const leaving = structuredClone(story);
