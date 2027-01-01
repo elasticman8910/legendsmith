@@ -1,0 +1,49 @@
+.reader:has(> .scene-picture:not([hidden])) {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+.scene-picture {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.scene-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+.scene-picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#090c18dd, #090c1880 75px, transparent 150px),
+    linear-gradient(transparent 40%, var(--bg) 80%);
+}
+.reader .scene-picture:not([hidden]) ~ .scene {
+  border-color: transparent;
+  background: transparent;
+}
+.scene-picture:not([hidden]) ~ .scene h2 {
+  color: var(--gold-hi);
+  text-shadow: 0 1px 4px #080911, 0 1px 9px #080911;
+}
+/* Let the shade behind earlier lines fade out beyond the text edges. */
+.scene-picture:not([hidden]) ~ .scene .history {
+  margin: 0 -24px -24px;
+  padding: 0 24px 24px;
+  mask-image: linear-gradient(transparent, black 32px, black calc(100% - 24px), transparent);
+}
+.scene-picture:not([hidden]) ~ .scene .history > div:not(:empty) {
+  background: #0d101bd9;
+  box-shadow: 0 0 28px 20px #0d101bd9;
+  color: var(--text);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene-picture[data-motion=fade] { animation: scene-in 300ms ease-out; }
+  @keyframes scene-in { from { opacity: 0; } }
+}

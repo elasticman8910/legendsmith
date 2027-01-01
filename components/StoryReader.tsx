@@ -2,6 +2,8 @@
 
 import "../app/story/chapter.css";
 import DialogueBox from "./DialogueBox";
+import ScenePicture from "./ScenePicture";
+import { scenePicture } from "../src/story/places";
 import { EnemyNames } from "./RoleTag";
 import { useContext } from "react";
 import { OpenEnds } from "./playtest/PlaytestSession";
@@ -46,6 +48,7 @@ export default function StoryReader() {
 
   const ends = useContext(OpenEnds);
   const scene = currentScene(story, progress);
+  const picture = scenePicture(story, scene);
   const history = earlierLines(story, progress);
   const waiting = ends?.includes(scene.id);
   const line = waiting ? null : currentLine(story, progress);
@@ -63,6 +66,7 @@ export default function StoryReader() {
 
   return (
     <main className="reader">
+      {picture && <ScenePicture key={picture} id={picture} />}
       <header className="story-header">
         {ends ? <Link className="test-control" href="/story/playtest/tools">Test tools</Link>
           : <Link className="stories-back" href="/story" aria-label="Stories"><Icon name="back" /><span>Stories</span></Link>}

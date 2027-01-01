@@ -15,8 +15,8 @@ Show an Easy or Standard tag beside a saved story title. Continue opens the save
 ## Order of the screen, top to bottom
 1. Keep Stories on the left and [Camp](CAMP_SCREEN.md) beside Notes on the right. Give each link at least 44 × 44px. Center the title and chapter between them, one line each with an ellipsis. Below 360px show only the Stories arrow with its accessible name. Keep Test tools visible for playtest. Show Camp whenever the party is present during reading, including the waiting card and Battle ahead. Hide it before beginning and at the end.
 2. Scene panel: the place line in gold capitals, then the earlier lines of the current scene, newest at the bottom. When they do not fit, the oldest fade out at the top.
-3. Dialogue box: the current line. A spoken line shows the speaker's name on a gold tab on the box's top edge. Narration has no tab and is italic serif. A small gold arrow shows there is more. Tapping anywhere on the box moves on.
-4. Choices, when the scene offers them: one button per choice under the dialogue box, all with equal weight. The arrow is hidden.
+3. Dialogue box: the current line. A spoken line shows the speaker's name on a gold tab on the box's top edge. Narration has no tab and is italic serif. When tapping the box advances the story, show “Tap to go on” in gold at the bottom right, at least 12px. The hint moves gently unless reduced motion is on. The same hint appears in battle dialogue.
+4. Choices, when the scene offers them: one button per choice under the dialogue box, all with equal weight. Hide the hint while the player chooses.
 5. After the last line of a battle scene, the Battle ahead card replaces the dialogue box. It shows the battle title, win and lose objectives, and a gold "Begin battle" button. With a party, put a plain "Camp first" to its left. Returning from Camp preserves the card or current line.
 6. When a chapter closes, show the chapter card below.
 7. At the end of the story: an end card in place of the dialogue box, with "The end" in gold capitals, the ending text, the saved recap under "Saved to your notes" when available, and two buttons, "Start over" and "Stories".
@@ -24,6 +24,23 @@ Show an Easy or Standard tag beside a saved story title. Continue opens the save
 Omit a dead character's dialogue from both the box and earlier lines, even
 on returning from a quest. Keep narration and anyone who merely left. If
 nothing remains to read, follow the jump or show the choices or card at once.
+
+## Scene pictures
+
+In the reader, including playtest, use the scene’s picture or, if absent, its
+place’s picture. Try WebP first, then SVG. Keep the usual scene panel until
+the picture loads. If neither file loads or there is no ID, keep that panel
+without an error or a change in layout.
+
+Cover the screen from the top centre. Shade the header lightly and fade the
+lower part into the page colour from 40% to 80% of the screen height. Keep
+earlier lines readable over the picture. Dialogue, choices and all cards
+keep their own panels, including Battle ahead, chapter and ending cards.
+The picture is decorative. It takes no taps and screen readers ignore it.
+
+Fade in a new picture over 300 ms, or show it immediately with reduced
+motion or Motion off. A shared picture stays in place across scenes.
+Leave other screens, including battles, without the reader background.
 
 ## Chapter complete
 
@@ -44,7 +61,7 @@ Tapping the pin remembers the exact line and fills the pin gold. Tapping again f
 
 ## Presentation tiers
 The mockup shows how paid tiers will change this screen later. Only tier 1 is built now.
-- Tier 1, tab A: text only.
+- Tier 1, tab A: the dialogue box shows text only.
 - Tier 2, tab D: one fixed picture of the speaker inside the dialogue box.
 - Tier 3, tab E: a side portrait on the top left corner of the dialogue box that changes with the line's expression.
 - Tier 4: the tier 3 portrait with a moving mouth and blinking.

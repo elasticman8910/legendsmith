@@ -10,6 +10,6 @@ type Props = {
 export default function DialogueBox({ line, more, onNext }: Props) {
   return <button className="dialogue" disabled={!onNext} onClick={onNext}>
     {line.speaker ? <><strong>{line.speakerName}</strong>{line.text}</> : <em>{line.text}</em>}
-    {more && <span className="more" aria-hidden="true" />}
+    {more && onNext && <span className="more" aria-hidden="true">Tap to go on</span>}
   </button>;
 }

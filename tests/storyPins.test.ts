@@ -64,6 +64,7 @@ test("version 1.3 permits a pin on the first narration but 1.2 does not", () => 
   delete draft.party;
   draft.scenes[1].remember = draft.scenes[1].remember?.filter(e => e.type !== "recruit");
   draft.schema_version = "1.3";
+  for (const scene of draft.scenes) delete scene.picture;
   draft.scenes = draft.scenes.filter(s => !s.id.startsWith("hold_victory_"));
   draft.scenes[1].next = { type: "battle", battle: "hold-the-pass", victory: "hold_victory", defeat: "hold_defeat" };
   draft.scenes[0].lines[0].pin = true;

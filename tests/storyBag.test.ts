@@ -84,6 +84,7 @@ test("an empty story bag replaces any standalone stock, even after the last use"
 
 test("1.4 stories and saves start empty and preserve prior turns and falls", async () => {
   const { bag, party, ...legacy } = structuredClone(story);
+  for (const scene of legacy.scenes) delete scene.picture;
   legacy.scenes[1].remember = legacy.scenes[1].remember?.filter(e => e.type !== "recruit");
   const next = legacy.scenes[1].next;
   if (next.type !== "battle") throw Error("Expected battle");

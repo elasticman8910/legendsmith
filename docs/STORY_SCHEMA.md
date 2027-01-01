@@ -42,7 +42,7 @@ A place or a scene may name a `picture`. Use the scene's picture ID first,
 then the place's picture ID. If neither supplies one, there is no
 picture. Even a story without places can supply scene pictures. Each
 picture ID must contain 1 to 40 lowercase letters (`a` to `z`), digits
-or underscores. Only the ID's shape is checked. The reader loads no art.
+or underscores. The reader tries `public/art/places/<id>.webp`, then `public/art/places/<id>.svg`.
 
 The starting scene's place and places marked `"known": true` are known
 at the start. Omitted `known` means false. Each scene makes its own place

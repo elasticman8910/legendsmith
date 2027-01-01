@@ -48,6 +48,7 @@ test("version-specific exits require exactly one condition before the fallback",
   fight.victory = [{ ...base, if_fallen: "char_mira" }, { goto: "hold_victory" }];
   expect(storySchema.safeParse(draft).success).toBe(false);
   draft.schema_version = "1.7";
+  for (const scene of draft.scenes) delete scene.picture;
   const legacy = pendingBattle(storySchema.parse(draft), card)!;
   for (const fate of ["down","dead"]) {
     expect(destination(legacy.victory, { down: [], dead: [], [fate]: ["char_mira"] })).toBe(base.goto);

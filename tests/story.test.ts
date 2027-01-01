@@ -142,6 +142,7 @@ test("1.0 stories still load but cannot declare a battle", () => {
   legacy.scenes = legacy.scenes.filter(s => !s.id.startsWith("hold_victory_"));
   legacy.scenes[1].next = { type: "battle", battle: "hold-the-pass", victory: "hold_victory", defeat: "hold_defeat" };
   delete legacy.bag;
+  for (const scene of legacy.scenes) delete scene.picture;
   delete legacy.party;
   legacy.scenes[1].remember = legacy.scenes[1].remember?.filter(e => e.type !== "recruit");
   legacy.schema_version = "1.3";
