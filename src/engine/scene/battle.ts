@@ -101,13 +101,14 @@ class BattleScene extends Phaser.Scene {
   }
 
   update(time: number) {
+    const breathe = this.sprites.due(time, this.motion?.scale ?? 0);
     const moving = this.controller?.tick();
     if (this.motion?.playing) {
       this.motion.view.tick(time);
       this.renderBoard();
       return;
     }
-    if (moving || this.sprites.due(time, this.motion?.scale ?? 0)) this.renderBoard();
+    if (moving || breathe) this.renderBoard();
     if (!this.pulse || !this.state?.selectedUnitId) return;
     this.pulse.setAlpha(!this.motion?.scale ? 1 : .84 + .16 * Math.sin(time / 250));
   }

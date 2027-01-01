@@ -42,7 +42,7 @@ export class SpriteView extends TokenView {
     if (!stage || !person) return super.drawFigure(ctx, unit, finished, inspected, previewing, opacity, direction);
     const facing = previewing && direction ? direction : unit.facing;
     const ahead = ["up","right","down","left"].indexOf(facing) + Math.round(diamondOf(this.scene)!.turn);
-    const idle = !unit.hasActed && stage.idle ? ((stage.idle + face(unit.id)) % 24) / 24 : 0;
+    const idle = !finished && stage.idle ? ((stage.idle + face(unit.id)) % 24) / 24 : 0;
     const pose: Pose = this.drawings.get(unit.id) ?? (unit.downed ? { whole: "downed" } : { progress: idle });
     const view = views[((ahead + (pose.turn ?? 0)) % 4 + 4) % 4];
     const effect = this.poses.get(unit.id);
