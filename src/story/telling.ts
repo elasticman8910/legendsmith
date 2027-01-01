@@ -1,3 +1,4 @@
+import { closeRoad } from "./road";
 import { shiftedLevel } from "../translate/fixedBattle";
 import { z } from "zod";
 import data from "../../data/telling.json";
@@ -87,7 +88,7 @@ export function changeDifficulty(save: SavedStory, now: string): SavedStory {
 }
 
 export function restDay(save: SavedStory, pool: Notice[], now: string, story?: Story): SavedStory {
-  const next = { ...save, updated_at: now, day: save.day + 1, rest_days: [...save.rest_days, save.day],
+  const next = { ...closeRoad(save), updated_at: now, day: save.day + 1, rest_days: [...save.rest_days, save.day],
     resting: afterBattle(save.resting, [], [], []), quests: dusk(save.quests) };
   return { ...next, quests: fillBoard(next, save.quests.chapter, pool, story) };
 }
@@ -118,7 +119,7 @@ export function chance(difficulty: Difficulty, level: number, levels: number[], 
 }
 
 // Independent draws keep a member's fate stable across reordering and never advance the board.
-function draw(seed: string, key: string) {
+export function draw(seed: string, key: string) {
   let hash = 2166136261;
   for (const c of seed + "/" + key) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619);
   hash = Math.imul(hash ^ hash >>> 16, 0x21f0aaad);

@@ -2,6 +2,7 @@ import { destinations } from "./reactions";
 import { repairTravel } from "./trips";
 import { daysBetween, storyPlaces } from "./places";
 import { pieces, slots, wornAt } from "./gear";
+import { roadHistory } from "./road";
 import { atEntry, expectedLevel } from "./progress";
 import { readPlaytestBattle } from "./storage";
 import { TEST_TOOLS } from "./testTools";
@@ -212,6 +213,7 @@ export function turnText(story: Story, save: SavedStory, openEnds: string[]) {
       places: places.map(({ picture, ...place }) => place),
       at: scene.at, spot: scene.spot, party_at: save.place, known: save.known,
       days_from_party: places.map(({ id }) => ({ id, days: daysBetween(story, save.place!, id) })),
+      encounters: roadHistory(save),
       days_travelled: save.trips?.reduce((sum, t) => sum + t.days, 0) ?? 0,
     }),
     party: save.party.map(({ character, unit, protagonist }) => ({

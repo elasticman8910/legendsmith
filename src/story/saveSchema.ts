@@ -158,24 +158,39 @@ const travelSave = z.strictObject({
   trips: z.array(z.strictObject({ day: positive, days: positive, to: z.string(), story: z.literal(true).optional() })).optional(),
 }).refine(validDays).refine(validOptions);
 
-const currentSave = z.strictObject({
+const waitingSave = z.strictObject({
   ...travelSave.shape,
   schema_version: z.literal("1.17"),
   after: text.optional().catch(""),
   quest_log: z.array(travelSave.shape.quest_log.element.safeExtend({ before: z.literal(true).optional() })),
 }).refine(validDays).refine(validOptions);
 
+const encounter = z.strictObject({
+  id: text, stopped: z.boolean().optional(), reveal: text.optional(),
+  level: positive.max(40).optional(), size: positive.max(4).optional(),
+});
+const currentSave = z.strictObject({
+  ...waitingSave.shape, schema_version: z.literal("1.18"),
+  random_encounters: z.literal(true).optional().catch(undefined),
+  trips: z.array(travelSave.shape.trips.unwrap().element.extend({
+    sent: z.literal(true).optional().catch(undefined),
+    encounter: encounter.optional().catch(undefined),
+  })).optional(),
+}).refine(validDays).refine(validOptions);
+
 const versions = z.discriminatedUnion("schema_version", [
   z.strictObject({ ...progress, schema_version: z.literal("1.0") }),
   z.strictObject({ ...progress, schema_version: z.literal("1.1"), battles: z.array(battleRecord) }),
-  previousSave, pinnedSave, castSave, bagSave, partySave, setupSave, modeSave, trainedSave, boardSave, storyModeSave, optionsSave, ownedSave, lockedSave, chatSave, travelSave, currentSave,
+  previousSave, pinnedSave, castSave, bagSave, partySave, setupSave, modeSave, trainedSave, boardSave, storyModeSave, optionsSave, ownedSave, lockedSave, chatSave, travelSave, waitingSave, currentSave,
 ]).refine(save => !("progress" in save) || save.party.every(m => save.progress.some(r => r.character === m.character)));
 
 // Ignore fields from later versions in a pasted save. Old saves discover
 // their places from the story route, even if a stale place ID was pasted.
 export const saveSchema = z.preprocess(value => {
-  if (!value || typeof value !== "object" || !("schema_version" in value) || value.schema_version === "1.17") return value;
+  if (!value || typeof value !== "object" || !("schema_version" in value) || value.schema_version === "1.18") return value;
   const old: Record<string, unknown> = { ...value };
+  delete old.random_encounters;
+  if (old.schema_version === "1.17") return old;
   delete old.after;
   if (old.schema_version === "1.16") return old;
   for (const field of ["place", "map", "known", "visited", "trips"]) delete old[field];
