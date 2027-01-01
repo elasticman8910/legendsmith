@@ -1,3 +1,4 @@
+import { passAtDusk18 } from "./fixtures/passAtDusk";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import BattlePlay from "../components/BattlePlay";
@@ -41,14 +42,13 @@ test("each victory exit can be played, and death takes priority over a down play
 });
 
 test("version-specific exits require exactly one condition before the fallback", () => {
-  const draft = structuredClone(story);
+  const draft = passAtDusk18();
   draft.scenes = draft.scenes.filter(s => !s.id.startsWith("hold_victory_") || s.id === "hold_victory_mira");
   const fight = pendingBattle(draft, card)!;
   const base = { goto: "hold_victory_mira" };
   fight.victory = [{ ...base, if_fallen: "char_mira" }, { goto: "hold_victory" }];
   expect(storySchema.safeParse(draft).success).toBe(false);
   draft.schema_version = "1.7";
-  for (const scene of draft.scenes) delete scene.picture;
   const legacy = pendingBattle(storySchema.parse(draft), card)!;
   for (const fate of ["down","dead"]) {
     expect(destination(legacy.victory, { down: [], dead: [], [fate]: ["char_mira"] })).toBe(base.goto);

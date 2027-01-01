@@ -1,3 +1,4 @@
+import { passAtDusk18 } from "./fixtures/passAtDusk";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import DialogueBox from "../components/DialogueBox";
@@ -19,9 +20,7 @@ test("The Pass at Dusk uses the three backgrounds on the intended scenes", () =>
 });
 
 test("a save partway through the original 1.8 story opens on the same line", () => {
-  const original = storySchema.parse({
-    ...input, schema_version: "1.8", scenes: input.scenes.map(({ picture, ...scene }) => scene),
-  });
+  const original = passAtDusk18();
   const now = "2026-12-15T12:00:00.000Z";
   let save = startStory(original, now);
   for (const line of original.scenes[0].lines) {

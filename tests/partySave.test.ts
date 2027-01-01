@@ -1,3 +1,4 @@
+import { passAtDusk18 } from "./fixtures/passAtDusk";
 import { afterEach, expect, test, vi } from "vitest";
 import { stories } from "../src/story/catalog";
 import { enterScene } from "../src/story/notes";
@@ -53,7 +54,7 @@ test.each(["1.0", "1.1", "1.2", "1.3", "1.4", "1.5"])("rebuilds %s party at the 
 });
 
 test("old saves apply departures even when the original scene is behind them", async () => {
-  const draft = structuredClone(story);
+  const draft = passAtDusk18();
   draft.scenes[0].remember = [{ type: "leave", character: "char_mira" }];
   const source = storySchema.parse(draft);
   const { party, setups, mode, progress, day, quests, quest_log,story_mode,resting,rest_days,mode_changed,gear, ...legacy } = hold;

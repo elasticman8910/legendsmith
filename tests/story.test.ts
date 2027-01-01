@@ -1,3 +1,4 @@
+import { passAtDusk18 } from "./fixtures/passAtDusk";
 import { expect, test } from "vitest";
 import { prepareBattle } from "../src/translate/prepareBattle";
 import { goals } from "../components/battleGoals";
@@ -138,11 +139,10 @@ test("a jump enters the next scene without carrying over earlier lines", () => {
 });
 
 test("1.0 stories still load but cannot declare a battle", () => {
-  const legacy = structuredClone(story);
+  const legacy = passAtDusk18();
   legacy.scenes = legacy.scenes.filter(s => !s.id.startsWith("hold_victory_"));
   legacy.scenes[1].next = { type: "battle", battle: "hold-the-pass", victory: "hold_victory", defeat: "hold_defeat" };
   delete legacy.bag;
-  for (const scene of legacy.scenes) delete scene.picture;
   delete legacy.party;
   legacy.scenes[1].remember = legacy.scenes[1].remember?.filter(e => e.type !== "recruit");
   legacy.schema_version = "1.3";
