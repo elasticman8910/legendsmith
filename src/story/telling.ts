@@ -26,7 +26,7 @@ export type Fate = "unhurt" | "wounded" | "downed" | "killed";
 export type Account = { outcome: Outcome; fates: Record<string, Fate>; words?: string };
 export type Told = { told: true; wounded: string[]; words?: string };
 export type Mission = Pick<BattleInstruction, "required" | "lineup"> & { optionalHero?: boolean };
-export type Rest = { character: string; fate: keyof typeof rules.rest; left: number };
+export type Rest = { character: string; fate: keyof typeof rules.rest; left: number; behind?: true };
 
 export function available(party: Member[], battle: Mission, resting: Rest[], defaults = false) {
   const ready = party.filter(m => mandatory(m, battle) || !resting.some(r => r.character === m.character));
@@ -68,7 +68,7 @@ export function recovery(save: SavedStory, lineup: string[], dead: string[], dow
 
 export function afterBattle(resting: Rest[], lineup: string[], dead: string[], down: string[], hurt?: Told | { wounded: string[] }) {
   const rows = resting.filter(r => !dead.includes(r.character))
-    .map(r => lineup.includes(r.character) ? { ...r } : { ...r, left: r.left - 1 }).filter(r => r.left);
+    .map(r => lineup.includes(r.character) ? { character: r.character, left: r.left, fate: r.fate } : { ...r, left: r.left - 1 }).filter(r => r.left);
   if (hurt) for (const character of lineup) {
     if (dead.includes(character)) continue;
     const fate = down.includes(character) ? "downed" : hurt.wounded.includes(character) ? "wounded" : null;
@@ -94,7 +94,7 @@ export function restDay(save: SavedStory, pool: Notice[], now: string): SavedSto
 
 export function remedy(save: SavedStory, id: string) {
   const rest = save.resting.find(r => r.character === id);
-  if (!rest) return;
+  if (!rest || rest.behind) return;
   const effect = rest.fate === "wounded" ? "heal" : "revive";
   return save.bag.flatMap(stack => {
     const item = itemsById.get(stack.id)!;

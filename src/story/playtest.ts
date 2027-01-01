@@ -1,5 +1,6 @@
 import { destinations } from "./reactions";
-import { storyPlaces } from "./places";
+import { repairTravel } from "./trips";
+import { daysBetween, storyPlaces } from "./places";
 import { pieces, slots, wornAt } from "./gear";
 import { atEntry, expectedLevel } from "./progress";
 import { readPlaytestBattle } from "./storage";
@@ -115,8 +116,10 @@ export function resumePaste(story: Story, previousEnds: string[], openEnds: stri
     && story.scenes.some(scene => scene.id === save.scene_id);
   const next = filled ? enterStoryScene(story, { ...save, line_index: 0, updated_at: now }, previousChapter) : save;
   const pastEnd = openEnds.includes(next.scene_id) && (next.finished || next.line_index !== 0);
-  if (pastEnd || !fitsStory(story, next)) return { save: { ...startStory(story, now, save.mode, save.story_mode, save.storyteller), mode_changed: save.mode_changed }, restarted: true };
-  return { save: !filled && !next.battles.length ? atEntry(story, next, next) : next, restarted: false };
+  const entered = new Set<string>();
+  if (pastEnd || !fitsStory(story, next, undefined, entered)) return { save: { ...startStory(story, now, save.mode, save.story_mode, save.storyteller), mode_changed: save.mode_changed }, restarted: true };
+  const placed = story.places || next.place ? repairTravel(story, next, entered) : next;
+  return { save: !filled && !next.battles.length ? atEntry(story, placed, placed) : placed, restarted: false };
 }
 
 export function cleanAction(text: string) {
@@ -198,7 +201,9 @@ export function turnText(story: Story, save: SavedStory, openEnds: string[]) {
     chapter: scene.chapter,
     ...(places.length && {
       places: places.map(({ picture, ...place }) => place),
-      at: scene.at, spot: scene.spot,
+      at: scene.at, spot: scene.spot, party_at: save.place, known: save.known,
+      days_from_party: places.map(({ id }) => ({ id, days: daysBetween(story, save.place!, id) })),
+      days_travelled: save.trips?.reduce((sum, t) => sum + t.days, 0) ?? 0,
     }),
     party: save.party.map(({ character, unit, protagonist }) => ({
       ...turnGear(save,character),

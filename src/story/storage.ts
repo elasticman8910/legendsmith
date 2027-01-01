@@ -1,3 +1,4 @@
+import { repairTravel } from "./trips";
 import { pieces, repairGear } from "./gear";
 import { fillBoard, newDay, type Notice } from "./quests";
 import { migrateProgress } from "./progress";
@@ -30,7 +31,7 @@ export async function loadStory(story: Story, pool?: Notice[]): Promise<SavedSto
     value = JSON.parse(localStorage.getItem(key(story.id)) ?? "null");
   } catch { return null; }
   const saved = saveSchema.safeParse(value).data;
-  if (saved?.schema_version === "1.8" || saved?.schema_version === "1.9" || saved?.schema_version === "1.10" || saved?.schema_version === "1.11" || saved?.schema_version === "1.12" || saved?.schema_version === "1.13" || saved?.schema_version === "1.14" || saved?.schema_version === "1.15") {
+  if (saved && "mode" in saved) {
     // A redacted scene cannot verify a past opponent locally. Only check ids
     // already in the record. Never request the cast to open a save.
     const verified = new Map<string, string[]>();
@@ -61,13 +62,15 @@ export function checkStorySave(story: Story, value: unknown, verified?: Map<stri
     const chapter = story.scenes.find(s => s.id === data.scene_id)?.chapter ?? "";
     const first = newDay(data.story_id,data.updated_at);
     first.quests.chapter = chapter;
-    const chat = { schema_version: "1.15" as const, storyteller: "dawn" as const, requests: [] };
+    const chat = { schema_version: "1.16" as const, storyteller: "dawn" as const, requests: [] };
     const version = { ...chat, gear: [], mode_changed: false };
     const fresh = { ...version, story_mode: false, resting: [], rest_days: [] };
     const added = { ...first, ...fresh };
     function restore(save: SavedStory) {
-      if (!fitsStory(story, save, verified)) return null;
-      if (save.tried !== save.scene_id || !pendingBattle(story, save)) delete save.tried;
+      const entered = new Set<string>();
+      if (!fitsStory(story, save, verified, entered)) return null;
+      save = repairTravel(story, save, entered);
+      if (save.tried !== save.scene_id || !pendingBattle(story, { ...save, place: undefined })) delete save.tried;
       save = repairGear({ ...save, resting: save.resting.filter(r => save.party.some(m => m.character === r.character)) });
       const board = save.quests;
       if (!board.board.some(o => o.quest === board.pinned)) delete board.pinned;
@@ -75,7 +78,7 @@ export function checkStorySave(story: Story, value: unknown, verified?: Map<stri
       save = resumeReading(story, save);
       return pool ? { ...save, quests: fillBoard(save, currentScene(story, save).chapter, pool) } : save;
     }
-    if (data.schema_version === "1.15") return restore(data);
+    if (data.schema_version === "1.16" || data.schema_version === "1.15") return restore({ ...data, schema_version: "1.16" });
     if (data.schema_version === "1.13" || data.schema_version === "1.14") return restore({ ...data, ...chat });
     if (data.schema_version === "1.11" || data.schema_version === "1.12") return restore({ ...data,
       gear: [], ...chat, mode_changed: data.schema_version === "1.12" && data.mode_changed });
