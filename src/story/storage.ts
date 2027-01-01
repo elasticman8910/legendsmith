@@ -1,3 +1,4 @@
+import { repairRoad } from "./road";
 import { repairTravel } from "./trips";
 import { pieces, repairGear } from "./gear";
 import { fillBoard, newDay, type Notice } from "./quests";
@@ -16,7 +17,6 @@ function key(id: string) {
   return `legendsmith:story:${id}`;
 }
 
-// The picker has only card metadata. Full validation still runs when opening a story.
 export async function loadCard(story: Pick<Story, "id">) {
   try {
     const data = saveSchema.safeParse(JSON.parse(localStorage.getItem(key(story.id)) ?? "null")).data;
@@ -62,7 +62,7 @@ export function checkStorySave(story: Story, value: unknown, verified?: Map<stri
     const chapter = story.scenes.find(s => s.id === data.scene_id)?.chapter ?? "";
     const first = newDay(data.story_id,data.updated_at);
     first.quests.chapter = chapter;
-    const chat = { schema_version: "1.17" as const, storyteller: "dawn" as const, requests: [] };
+    const chat = { schema_version: "1.18" as const, storyteller: "dawn" as const, requests: [] };
     const version = { ...chat, gear: [], mode_changed: false };
     const fresh = { ...version, story_mode: false, resting: [], rest_days: [] };
     const added = { ...first, ...fresh };
@@ -70,7 +70,7 @@ export function checkStorySave(story: Story, value: unknown, verified?: Map<stri
       save = repairStop(story, save, verified);
       const entered = new Set<string>();
       if (!fitsStory(story, save, verified, entered)) return null;
-      save = repairTravel(story, save, entered);
+      save = repairRoad(story, repairTravel(story, save, entered));
       if (save.tried !== save.scene_id || !pendingBattle(story, { ...save, place: undefined })) delete save.tried;
       save = repairGear({ ...save, resting: save.resting.filter(r => save.party.some(m => m.character === r.character)) });
       const board = save.quests;
@@ -79,7 +79,7 @@ export function checkStorySave(story: Story, value: unknown, verified?: Map<stri
       save = resumeReading(story, save);
       return pool ? { ...save, quests: fillBoard(save, readScene(story, save).chapter, pool, story) } : save;
     }
-    if (data.schema_version === "1.17" || data.schema_version === "1.16" || data.schema_version === "1.15") return restore({ ...data, schema_version: "1.17" });
+    if (data.schema_version === "1.18" || data.schema_version === "1.17" || data.schema_version === "1.16" || data.schema_version === "1.15") return restore({ ...data, schema_version: "1.18" });
     if (data.schema_version === "1.13" || data.schema_version === "1.14") return restore({ ...data, ...chat });
     if (data.schema_version === "1.11" || data.schema_version === "1.12") return restore({ ...data,
       gear: [], ...chat, mode_changed: data.schema_version === "1.12" && data.mode_changed });

@@ -69,8 +69,9 @@
 .road-trip .scene-picture::after { background: linear-gradient(#0c102590,transparent 25%, transparent 57%, var(--bg) 82%); }
 .walkers { position: absolute; top: 58%; width: 32%; left: 50%; color: #151421; fill: currentColor; transform: translateX(-50%); }
 .camp.location { padding: 0 8px; padding-bottom: max(16px,env(safe-area-inset-bottom)); background: var(--bg); }
-.vista { margin: 0 -8px; height: 45dvh; min-height: 192px; text-align: left; }
-.location:not(.town) .vista { height: 60dvh; }
+.vista { width: 100vw; flex: none; margin: 0 -8px; height: 45dvh; min-height: 192px; text-align: left; }
+.location:not(.town) .vista { height: min(60dvh, 133vw); }
+.vista .scene-picture { mask-image: linear-gradient(black 60%, transparent 96%); }
 .camp .vista .camp-back { left: 10px; top: 6px; min-width: 44px; }
 .vista .scene-picture img { object-position: 50% 38%; }
 .vista .scene-picture::after { background: linear-gradient(#0e1128bd,transparent 30%,transparent 55%,var(--bg) 90%); }
@@ -91,4 +92,16 @@
   .scene-picture[data-motion=fade] ~ .walkers > g { animation: stride .54s infinite alternate ease-in-out; }
   .walkers > g:nth-child(even) { animation-delay: -.38s; }
   @keyframes stride { to { translate: 0 -3px; } }
+}
+.camp.road-trip > section { margin-top: auto; z-index: 1; }
+.camp.road-trip section p { margin: 6px 0 0; font: italic 16px/1.35 var(--serif); }
+.road-trip section small, .road-trip section b { display: block; margin-top: 9px; }
+.road-trip section b { color: var(--gold-hi); font-size: 14px; }
+.road-actions { display: grid; width: min(100%,480px); grid-template-columns: 1fr 1fr; gap: 8px; }
+.camp.road-trip .road-actions button { margin: 0; padding: 6px; min-height: 48px; }
+.camp.road-trip .road-actions button:first-child { background: linear-gradient(#32394c,#202533); box-shadow: inset 0 0 0 1px var(--line); }
+.road-actions button small { color: inherit; font-size: 12px; }
+@media (max-height: 625px) {
+  .road-trip:has(section) h1 { font-size: 22px; }
+  .road-trip:has(section) .walkers { top: 54%; }
 }

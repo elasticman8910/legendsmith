@@ -6,6 +6,7 @@ import { useStory } from "../../../../components/StorySession";
 import { questBattle, type QuestRequest } from "../../questActions";
 import type { ScreenBattle } from "../../../../components/screenBattle";
 import { enemyShift } from "../../../../src/translate/fixedBattle";
+import { roadFight } from "../../../../src/story/road";
 import Fight from "./Fight";
 
 function PrepareQuest() {
@@ -17,7 +18,7 @@ function PrepareQuest() {
   const xp = progress.story_mode ? params.get("xp") ?? "normal" : "normal";
   const valid = shift !== undefined && String(shift) === raw && ["none","normal","double"].includes(xp);
   const router = useRouter();
-  const offer = progress.quests.board.find(o => o.quest === id);
+  const offer = progress.quests.board.find(o => o.quest === id) ?? (id ? roadFight(progress,id)?.offer : undefined);
   const away = offer?.at && offer.at !== progress.place;
   const day = progress.day;
   const [loaded, setLoaded] = useState<{ day: number; screen: ScreenBattle; request: QuestRequest }>();

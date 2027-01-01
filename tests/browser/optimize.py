@@ -87,7 +87,7 @@ def run(page, slug):
     tap("Lock armor")
     locks = page.locator(".slot-lock svg").evaluate_all("els=>els.map(e=>getComputedStyle(e).color)")
     assert locks[0] == locks[2] == locks[3] != locks[1]
-    assert save()["schema_version"] == "1.17"
+    assert save()["schema_version"] == "1.18"
     tap("Loadouts")
     page.go_back()
     expect(panel).to_have_count(0)

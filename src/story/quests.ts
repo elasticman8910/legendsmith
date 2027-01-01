@@ -1,3 +1,4 @@
+import { closeRoad, roadFight } from "./road";
 import { travel } from "./trips";
 import { daysBetween, placesSchema } from "./places";
 import { prize, rewardGrade } from "./gear";
@@ -42,7 +43,7 @@ export const offerSchema = z.strictObject({
 export type Offer = z.infer<typeof offerSchema>;
 export const boardSchema = z.strictObject({
   pinned: text.optional(), seed: z.uint32(), draws: z.int().nonnegative(), chapter: z.string(),
-  board: z.array(offerSchema).max(5).refine(rows => new Set(rows.map(r => r.quest)).size === rows.length),
+  board: z.array(offerSchema).max(6).refine(rows => new Set(rows.map(r => r.quest)).size === rows.length),
   seen: z.record(text,z.int().nonnegative()),
 });
 type Board = z.infer<typeof boardSchema>;
@@ -96,19 +97,21 @@ export function tooLate(story: Story, save: SavedStory, offer: Offer) {
   return save.quests.pinned !== offer.quest && offer.days <= questDistance(story, save, offer);
 }
 
-export function fillBoard(save: Company, chapter: string, pool: Notice[], story?: Story): Board {
+export function questScale(save: Company, max: number) {
+  const levels = save.party.map(m => save.progress.find(p => p.character === m.character)!.level).sort((a,b) => b-a);
+  const size = Math.min(levels.length, max);
+  const level = Math.floor(levels.slice(0,size).reduce((a,b) => a+b,0) / size);
+  return { size, level };
+}
+
+export function fillBoard(save: Company, chapter: string, pool: Notice[], story?: Story, limit: 5 | 6 = 5): Board {
   const old = save.quests;
   const board = !save.battles.length ? [] : old.board.filter(o =>
     (old.chapter === chapter || o.quest === old.pinned) && pool.some(q => q.id === o.quest));
   const next = { ...old, chapter, board, seen: { ...old.seen } };
   if (!board.some(o => o.quest === next.pinned)) delete next.pinned;
   if (!save.battles.length || !save.party.length) return next;
-  const levels = save.party.map(m => save.progress.find(p => p.character === m.character)!.level).sort((a,b) => b-a);
-  function scale(q: Notice) {
-    const size = Math.min(levels.length, q.max);
-    const level = Math.floor(levels.slice(0,size).reduce((a,b) => a+b,0) / size);
-    return { size, level };
-  }
+  const scale = (q: Notice) => questScale(save, q.max);
   const eligible = pool.filter(q => scale(q).level >= q.from);
   const places = story?.places?.filter(p => save.known?.includes(p.id)) ?? [];
   const streamAt = { ...next, seed: next.seed ^ 0x3b752e };
@@ -130,7 +133,7 @@ export function fillBoard(save: Company, chapter: string, pool: Notice[], story?
     }
   });
   const local = places.length ? eligible.filter(preferred) : eligible;
-  while (board.length < 5) {
+  while (board.length < limit) {
     const shown = board.map(o => pool.find(q => q.id === o.quest)!);
     let options = candidates(local, shown, next.seen);
     if (!options.length && board.length < 3) options = candidates(eligible, shown, next.seen);
@@ -179,14 +182,15 @@ type Result = BattleReport & Pick<BattleSummary, "items_used"> & BattleOptions;
 
 export function settleQuest(story: Story, save: SavedStory, pool: Notice[], id: string,
   lineup: string[], result: Result, now: string) {
-  const offer = save.quests.board.find(o => o.quest === id);
-  const q = pool.find(q => q.id === id);
+  const road = roadFight(save,id);
+  const offer = road?.offer ?? save.quests.board.find(o => o.quest === id);
+  const q = road?.notice ?? pool.find(q => q.id === id);
   const players = save.party.filter(m => lineup.includes(m.character));
   if (save.resting.some(r => lineup.includes(r.character)) || !offer || !q || !players.length || players.length !== lineup.length || players.length > offer.size)
     throw Error("This quest or party is unavailable.");
   if (offer.at && offer.at !== save.place) {
     if (!save.story_mode || !result.telling || tooLate(story, save, offer)) throw Error("Travel to the quest first.");
-    save = travel(story, save, offer.at, now, pool);
+    save = travel(story, save, offer.at, now, pool, "sent");
     if (save.place !== offer.at) throw Error("Unknown quest destination.");
   }
   const done = result.outcome === "victory";
@@ -233,11 +237,11 @@ export function settleQuest(story: Story, save: SavedStory, pool: Notice[], id: 
     ...(save.after && { before: true as const }), lineup, down, dead, ...telling, ...options, scene_id: save.scene_id, choices: save.choices.length, battles: save.battles.length,
   };
   const { resting, paid } = recovery(save, lineup, dead, down, result, awards);
-  const next = { ...save, gear, day: save.day + 1, updated_at: now, bag, notes, party: survivors(save.party,dead),
+  const next = { ...closeRoad(save, !!road), gear, day: save.day + 1, updated_at: now, bag, notes, party: survivors(save.party,dead),
     setups: save.setups.filter(s => !dead.includes(s.character)),
     progress: save.progress.filter(p => !dead.includes(p.character)).map(p => paid.find(r => r.before === p)?.after ?? p),
     resting,
-    quest_log: [...save.quest_log,log], quests: dusk(save.quests,done ? id : undefined) };
+    quest_log: [...save.quest_log,log], quests: dusk(save.quests,done && !road ? id : undefined) };
   next.quests = fillBoard(next,save.quests.chapter,pool,story);
   return { next, reset, results: { title: q.title, outcome: result.outcome, paid, fallen, found, piece, quest: true } };
 }

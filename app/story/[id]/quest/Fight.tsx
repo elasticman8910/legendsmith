@@ -16,11 +16,12 @@ import { revealBattle, revealStoryBattle } from "../../../battle/reveal";
 import { buildEncounter, type Encounter } from "../../../../src/translate/encounter";
 import { scaledBattle } from "../../../../src/translate/fixedBattle";
 import { resolveTalk, type BattleTalk, fieldParty, revealedStory } from "../../../../src/story/lineupBattle";
-import { continueBattle, pendingBattle } from "../../../../src/story/reader";
+import { continueBattle, offerRetry, pendingBattle } from "../../../../src/story/reader";
 
 import { revealQuest, type QuestRequest } from "../../questActions";
 import type { ScreenBattle } from "../../../../components/screenBattle";
 import type { BattleInstruction } from "../../../../src/story/schema";
+import { roadFight } from "../../../../src/story/road";
 import { goals } from "../../../../components/battleGoals";
 
 import type { XP } from "../../../../src/story/progress";
@@ -43,6 +44,8 @@ export default function Fight({ quest }: { quest?: Quest }) {
 
   if (!battle || (!quest && !started)) return null;
   const board = reader + "/camp?tab=quests";
+  const road = quest && roadFight(progress, quest.request.id);
+  const back = road ? reader + "/camp?place" : board + "&quest=" + quest?.request.id;
   const base = battle.initialState!;
   const instruction: BattleInstruction & { optionalHero?: boolean } = quest ? {
     type: "battle", optionalHero: true, level: quest.request.level, lineup: { max: quest.request.size },
@@ -53,7 +56,7 @@ export default function Fight({ quest }: { quest?: Quest }) {
       lose: goals(state,"lose",false,true) } } : battle!;
   }
   if ((quest || story.party) && !lineup) {
-    return <Prepare picked={picked} questBack={quest && board + "&quest=" + quest.request.id} story={story} save={progress} screen={screen(base)} battle={instruction} start={(ids, setups, progress) => setSelection({ ids, setups, progress })} />;
+    return <Prepare picked={picked} questBack={quest && back} story={story} save={progress} screen={screen(base)} battle={instruction} start={(ids, setups, progress) => setSelection({ ids, setups, progress })} />;
   }
   const size = instruction.lineup?.max ?? 4;
   async function reveal() {
@@ -98,10 +101,11 @@ export default function Fight({ quest }: { quest?: Quest }) {
       size={size} reveal={reveal} storyId={story.id}
       talk={battle.ambushId ? revealed?.talk : resolveTalk(story, instruction)}
       onStart={() => { if (selection) update({ ...progress, setups: selection.setups, progress: selection.progress }); }}
-      storyHref={quest ? (progress.story_mode ? board + "&quest=" + quest.request.id : board) : plan ? reader + "/send" : reader}
+      storyHref={quest ? (road || progress.story_mode ? back : board) : plan ? reader + "/send" : reader}
       resultActions={(summary, restart) => (
         <>
-          {summary.outcome === "defeat" && <button className="primary" onClick={restart}>Try again</button>}
+          {offerRetry(progress.party, lineup ?? [], summary) &&
+            <button className={summary.outcome === "defeat" ? "primary" : ""} onClick={restart}>Try again</button>}
           <button className={summary.outcome === "victory" ? "primary" : ""} onClick={() => proceed(summary)}>
             {quest ? (summary.outcome === "victory" ? "Continue" : "Return to Camp") : story.party ? "Continue" : "Continue story"}
           </button>

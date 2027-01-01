@@ -1,0 +1,81 @@
+[
+  {
+    "id": "broken-wheel", "title": "The Broken Wheel",
+    "text": "A potter sits beside her cart and a wheel in two pieces. Her whole winter is packed in straw behind her.",
+    "button": "Mend it", "day": true, "give": "healing_draught",
+    "then": "It takes until dark. She makes you take something for it, and it is not a pot."
+  },
+  {
+    "id": "limping-courier", "title": "A Limping Courier",
+    "text": "He has a letter, a bad ankle, and more pride than road left.",
+    "button": "Help him", "cost": "bandage", "give": "smelling_salts",
+    "then": "He walks better at once. “You never saw me,” he says, and leaves something on the wall."
+  },
+  {
+    "id": "well-without-a-rope", "title": "The Well Without a Rope",
+    "text": "The bucket is at the bottom. So is the rope. The children are all looking at you.",
+    "button": "Climb down", "give": "bandage",
+    "then": "You come up wet, with the rope, the bucket and an old boot. There is something in the boot."
+  },
+  {
+    "id": "open-toll-house", "title": "The Open Toll House",
+    "text": "The gate is open, the strongbox is open, and a note says: back soon.",
+    "button": "Wait for him", "day": true, "give": "healing_tonic",
+    "then": "He comes back at dusk, counts the box twice, and looks at you differently."
+  },
+  {
+    "id": "too-much-soup", "title": "Too Much Soup",
+    "text": "An old soldier has made too much soup. He says so before you can ask.",
+    "button": "Sit down", "day": true, "effect": "recover",
+    "then": "He has a story for every scar and the wrong ending for each. By morning the others have caught up, and everybody feels better."
+  },
+  {
+    "id": "cart-off-the-road", "title": "A Cart off the Road",
+    "text": "A family, a broken axle, and riders coming back for the rest.",
+    "button": "Help them", "day": true, "give": "bandage",
+    "fight": { "difficulty": "easy", "goal": { "type": "defeat_all" },
+      "cast": [{ "class": "unit_fighter", "role": "Rider" }, { "class": "unit_scout", "role": "Rider" }] }
+  },
+  {
+    "id": "wolves-at-the-milestone", "title": "Wolves at the Milestone",
+    "text": "A shepherd is standing on the milestone. The wolves have decided to wait.",
+    "button": "Drive them off", "day": true,
+    "fight": { "difficulty": "easy", "goal": { "type": "defeat_all" },
+      "cast": [{ "beast": "wolf", "role": "Wolf" }] }
+  },
+  {
+    "id": "borrowed-uniforms", "title": "Borrowed Uniforms",
+    "text": "The men at the barrier wear good uniforms. None of them fit.",
+    "button": "Ask who they are", "day": true, "give": "healing_draught",
+    "fight": { "difficulty": "even", "goal": { "type": "defeat_all" }, "cast": [
+      { "class": "unit_guard", "role": "False Guard" },
+      { "class": "unit_fighter", "role": "False Guard" },
+      { "class": "unit_scout", "weapon": "bow", "promotion": "unit_scout:ranger", "role": "Lookout" }
+    ] }
+  },
+  {
+    "id": "humming-bridge", "title": "The Humming Bridge",
+    "text": "The ropes hum as if there were wind. There is no wind.",
+    "button": "Clear the bridge", "day": true,
+    "fight": { "difficulty": "even", "goal": { "type": "defeat_all" },
+      "cast": [{ "beast": "spider", "role": "Cave Spider" }] }
+  },
+  {
+    "id": "map-seller", "title": "The Map Seller",
+    "text": "He sells maps of places he has never seen. One corner of this one is not in his hand.",
+    "button": "Look closer", "effect": "reveal",
+    "then": "It is an old road, drawn by somebody who had walked it."
+  },
+  {
+    "id": "boy-with-a-goat", "title": "A Boy with a Goat",
+    "text": "The goat knows a way that the boy does not. He would like you to know that they are not lost.",
+    "button": "Follow the goat", "effect": "reveal",
+    "then": "They were not lost."
+  },
+  {
+    "id": "notice-in-the-rain", "title": "A Notice in the Rain",
+    "text": "Somebody nailed it up in a hurry, and the ink is running. You can still read where.",
+    "button": "Take it down", "effect": "notice",
+    "then": "You fold it while it is still a notice."
+  }
+]

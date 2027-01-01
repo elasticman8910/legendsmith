@@ -78,6 +78,11 @@ Explain sending a party, choosing enemy levels and XP, and the permanent
 commitment. Offer Not now and Turn on. Replace the switch with a tick and
 “On for the rest of this story” after confirmation.
 
+Between Story mode and Difficulty, only in stories with places, show
+**Random encounters** and “Now and then something happens on the road.
+You choose whether to stop.” This reversible switch starts off and controls
+[road encounters](ROAD_SCREEN.md) for this story.
+
 Show Difficulty and the current Easy or Standard setting. Under Standard
 include “A badly hurt unit must rest.” On the story start screen, add
 “A unit that ends a fight badly hurt misses the next one or two.” to Standard. Offer one change

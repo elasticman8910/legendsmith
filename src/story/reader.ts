@@ -29,6 +29,13 @@ function others(fight: BattleInstruction) {
   ] : fight.guests ?? [];
 }
 
+// Only played fights reach this prompt. Guests and other allies do not belong to the party.
+export function offerRetry(party: SavedStory["party"], lineup: string[], result: Pick<BattleReport, "outcome" | "unit_fates" | "telling">) {
+  if (result.telling) return false;
+  return result.outcome === "defeat" || party.some(member =>
+    lineup.includes(member.character) && result.unit_fates[unitId(member)] === "dead");
+}
+
 export function casualties(save: SavedStory, battle: BattleInstruction, lineup: string[], fates: BattleSummary["unit_fates"]) {
   const fighters = save.party.length
     ? save.party.filter(m => lineup.includes(m.character)).map(m => [unitId(m), m.character])

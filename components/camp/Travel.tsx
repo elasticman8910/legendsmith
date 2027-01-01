@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { closeRoad, pendingRoad, roadFight, stopOnRoad } from "../../src/story/road";
+import { expiring } from "../../src/story/quests";
+import { baseAward } from "../../src/story/progress";
+import SendParty from "./SendParty";
+import { QuestPool } from "./QuestPool";
+import { useContext, useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import text from "../../data/travel.json";
 import { daysBetween, placesSchema } from "../../src/story/places";
@@ -25,6 +31,7 @@ export function TravelSheet({ to, badge, arrive }: {
   to: Site; badge: (id: string) => React.ReactNode; arrive: () => void;
 }) {
   const { progress, story, update } = useStory();
+  const pool = useContext(QuestPool);
   const days = daysBetween(story, progress.place!, to.id)!;
   const arrival = progress.day + days;
   const going = useRef(false);
@@ -38,7 +45,7 @@ export function TravelSheet({ to, badge, arrive }: {
   return <Confirm title={<>Travel to {to.name}?<small>{duration(days)}</small></>}
     cancel="Stay here" action="Travel" back={back} accept={() => {
       going.current = true;
-      update(travel(story, progress, to.id, new Date().toISOString()));
+      update(travel(story, progress, to.id, new Date().toISOString(), pool));
     }}>
     <p>You arrive on day {arrival}.</p>
     <Warnings days={days} />
@@ -56,14 +63,59 @@ export function TravelSheet({ to, badge, arrive }: {
   </Confirm>;
 }
 
-export function Road({ place, done }: { place: Site; done: () => void }) {
-  const { progress } = useStory();
+// A second tap must not land on the place or the next set of actions.
+function guardTransition({clientX, clientY}: React.MouseEvent) {
+  function block(e: MouseEvent) {
+    if (Math.hypot(e.clientX - clientX, e.clientY - clientY) > 30) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }
+  window.addEventListener("click", block, true);
+  setTimeout(() => window.removeEventListener("click", block, true), 350);
+}
+
+export function Road({ place, show }: { place: Site; show: (open: boolean) => void }) {
+  const { progress, story, update } = useStory();
+  const pool = useContext(QuestPool);
+  const params = useSearchParams();
+  const router = useRouter();
+  const [result, setResult] = useState<ReturnType<typeof stopOnRoad>>();
+  const event = pendingRoad(progress);
+  const battle = event?.fight && roadFight(progress, event.id);
+  const last = event?.day ? expiring(progress.quests).map(o => pool.find(q => q.id === o.quest)!.title) : [];
+  function done(tap: React.MouseEvent) {
+    guardTransition(tap);
+    if (event) update({ ...closeRoad(progress), updated_at: new Date().toISOString() });
+    show(false);
+  }
+  function stop(tap: React.MouseEvent) {
+    guardTransition(tap);
+    if (battle) {
+      if (progress.story_mode) history.pushState(null, "", "?place&send");
+      else router.push("/story/" + story.id + "/quest?id=" + battle.notice.id);
+      return;
+    }
+    const outcome = stopOnRoad(story, progress, pool, new Date().toISOString());
+    if (outcome) {
+      show(true);
+      setResult(outcome);
+      update(outcome.next);
+    }
+  }
   // Go on sits under Travel. Let the second tap of a double tap pass.
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setReady(true), 350);
     return () => clearTimeout(timer);
   }, []);
+  if (battle && event && progress.story_mode && params.has("send")) {
+    return <SendParty title={event.title} quest={battle.notice} backLabel="Road"
+      back={() => history.replaceState(null, "", "?place")}
+      instruction={{ type: "battle", optionalHero: true, level: battle.offer.level,
+        lineup: { max: battle.offer.size }, victory: "?place", defeat: "?place" }}>
+      <section><h2>{event.title}</h2><p>{event.text}</p></section>
+    </SendParty>;
+  }
   const trip = progress.trips!.at(-1)!;
   const choices = lines[place.kind];
   const line = choices[(progress.quests.seed + trip.day) % choices.length];
@@ -82,7 +134,18 @@ export function Road({ place, done }: { place: Site; done: () => void }) {
         </g>;
       })}
     </svg>
-    <p>{line}</p>
-    <button className="gold" disabled={!ready} onClick={done}>Go on</button>
+    {event || result ? <section>
+      <h2>{event?.title ?? result?.title}</h2>
+      <p>{event?.text ?? result?.text}</p>
+      {result && <b>{result.gain}</b>}
+      {battle && <small>{battle.notice.difficulty === "easy" ? "Easy" : "Medium"} · Level {battle.offer.level} · {baseAward(battle.notice.difficulty)} XP</small>}
+      {!!last.length && <small className="urgent">{last.length > 2 ? last.length + " quests" : last.join(" and ")} would be over.</small>}
+    </section> : <p>{line}</p>}
+    {event ? <div className="road-actions">
+      <button disabled={!ready} onClick={done}>Keep walking</button>
+      <button className="gold" disabled={!ready} onClick={stop}>{event.button}
+        {event.day ? <small>Takes a day</small> : event.cost && <small>A Bandage</small>}
+      </button>
+    </div> : <button className="gold" disabled={!ready} onClick={done}>Go on</button>}
   </main>;
 }

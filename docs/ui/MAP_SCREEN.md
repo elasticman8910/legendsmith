@@ -49,6 +49,8 @@ cancel the trip. Pins and treatments already made remain in effect.
 the departure and arrival days, destination and the travelling party.
 The destination kind, board seed and departure day select a line from
 `data/travel.json`. “Go on” and reload both open the destination.
+An unanswered [road encounter](ROAD_SCREEN.md) replaces this line and
+survives reload until answered or dismissed by moving on.
 Ignore a second tap as the road opens. Story-directed trips skip this
 screen and bring everyone together. Travel never reduces the battles
 left to recover. Use the same class badges as Party on the trip sheet,
@@ -63,7 +65,9 @@ the game's Motion setting.
 
 The star opens the story here. Show the destination spot when given.
 Arriving, looking around and reloading the map leave the scene unopened.
-Following the star or returning to the reader here enters it once. Towns have a Notice board with the local count.
+Following the star or returning to the reader here enters it once. Towns have a Notice board with the local count
+or “Nothing new today” when empty. Fill the phone width with the landscape
+and fade its foot into the page, including on tall phones.
 Elsewhere show the local notices directly, expanding a lone notice.
 “Stay the night” opens the usual rest sheet when rest is available.
 If no action is available, show “Nothing keeps you here today.”

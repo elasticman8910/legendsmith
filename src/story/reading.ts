@@ -1,3 +1,4 @@
+import { closeRoad } from "./road";
 import { isCarried } from "./places";
 import { arrive, waitingAt } from "./trips";
 import { newDay } from "./quests";
@@ -9,6 +10,7 @@ import { died, sceneDestination } from "./reactions";
 import { displayedPosition, pinDisplayed } from "./pins";
 
 function enter(story: Story, save: SavedStory, previousChapter?: string, from?: string): SavedStory {
+  save = closeRoad(save);
   const scene = currentScene(story, save);
   if (from && scene.at && save.place && scene.at !== save.place && !isCarried(scene)) {
     const { tried, ...stop } = save;
@@ -33,7 +35,7 @@ export function startStory(story: Story, now: string, mode: SavedStory["mode"] =
   storyteller: SavedStory["storyteller"] = "dawn"): SavedStory {
   return enterStoryScene(story, {
     ...startingMemory(story), ...newDay(story.id,now), gear: [],
-    schema_version: "1.17", storyteller, requests: [], mode_changed: false, story_mode, resting: [], rest_days: [], progress: [], mode, setups: [], party: story.party ?? [], bag: story.bag ?? [],
+    schema_version: "1.18", storyteller, requests: [], mode_changed: false, story_mode, resting: [], rest_days: [], progress: [], mode, setups: [], party: story.party ?? [], bag: story.bag ?? [],
     pins: [], attempted_pins: [], battles: [], story_id: story.id, scene_id: story.start,
     line_index: 0, choices: [], finished: false, updated_at: now,
   });
@@ -111,6 +113,7 @@ export function enterStoryScene(story: Story, save: SavedStory, previousChapter?
 
 // Arrival alone is not entry. Only opening the reader commits the new scene.
 export function openStory(story: Story, save: SavedStory): SavedStory {
+  save = closeRoad(save);
   if (!save.after || waitingAt(story, save)) return save;
   const { after, ...ready } = save;
   return enterStoryScene(story, ready, readScene(story, save).chapter);
@@ -128,7 +131,7 @@ export function advance(story: Story, save: SavedStory, now: string): SavedStory
   const at = displayedPosition(story, save);
   if (!at) return resumeReading(story, save);
   if (save.line_index >= currentScene(story, save).lines.length) return save;
-  return settle(story, { ...save, line_index: at.line_index + 1, updated_at: now });
+  return settle(story, { ...closeRoad(save), line_index: at.line_index + 1, updated_at: now });
 }
 
 export function chapterCard(story: Story, save: SavedStory) {

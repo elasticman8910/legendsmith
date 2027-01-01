@@ -6,6 +6,7 @@ import { pendingBattle, readScene, resumeReading, startStory } from "../src/stor
 import type { SavedStory, Story } from "../src/story/schema";
 import { loadStory, saveStory } from "../src/story/storage";
 import { QuestPool } from "./camp/QuestPool";
+import { roadFight } from "../src/story/road";
 import { fallenMembers, fillBoard, settleQuest } from "../src/story/quests";
 import StoryStart from "./StoryStart";
 import { goals } from "./battleGoals";
@@ -15,7 +16,7 @@ import type { ScreenBattle } from "./screenBattle";
 import type { rewards, XP } from "../src/story/progress";
 type Results = {
   title: string; outcome: "victory" | "defeat"; paid: (ReturnType<typeof rewards>[number] & { hurt?: boolean })[];
-  quest?: boolean; piece?: string; found?: string; fallen?: ReturnType<typeof settleQuest>["results"]["fallen"];
+  road?: boolean; quest?: boolean; piece?: string; found?: string; fallen?: ReturnType<typeof settleQuest>["results"]["fallen"];
 };
 
 export type Plan = {
@@ -134,14 +135,16 @@ export function StorySession({ story, battles, children }: {
     } else if (started) router.replace(reader);
   }
   function finishQuest(id: string, lineup: string[], result: Parameters<typeof settleQuest>[5]) {
-    if (!progress || progress === settledFrom.current || !progress.quests.board.some(o => o.quest === id)) return;
+    if (!progress || progress === settledFrom.current) return;
+    const road = !!roadFight(progress,id);
+    if (!road && !progress.quests.board.some(o => o.quest === id)) return;
     const settled = settleQuest(story, progress, pool, id, lineup, result, new Date().toISOString());
     settledFrom.current = progress;
     update(settled.next);
     const reader = "/story/" + story.id;
-    if (settled.reset) return router.replace(reader + "/camp?tab=quests");
-    setResults(settled.results);
-    router.replace(reader + "/results?quest=1");
+    if (settled.reset) return router.replace(reader + (road ? "/camp?place" : "/camp?tab=quests"));
+    setResults({ ...settled.results, road });
+    router.replace(reader + (road ? "/results?road=1" : "/results?quest=1"));
   }
   return (
     <Context.Provider value={{ story, progress, update, plan, pick, battle, results, finish, finishQuest, started, setStarted: startBattle }}>

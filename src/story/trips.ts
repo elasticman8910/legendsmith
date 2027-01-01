@@ -1,3 +1,4 @@
+import { closeRoad, meetOnRoad } from "./road";
 import { layout } from "./mapLayout";
 import { sceneSpot, scenePlace, daysBetween, knownAtStart, knownFromScene, neighbours, startPlace, storyPlaces } from "./places";
 import { dusk, fillBoard, type Notice } from "./quests";
@@ -57,12 +58,14 @@ export function repairTravel(story: Story, save: SavedStory, entered: Set<string
     trips: (trips ?? []).map(t => valid.has(t.to) ? t : { ...t, to: current }) };
 }
 
-export function travel(story: Story, save: SavedStory, to: string, now: string, pool?: Notice[], together = false): SavedStory {
+export function travel(story: Story, save: SavedStory, to: string, now: string, pool?: Notice[], kind: "map" | "sent" | "story" = "map"): SavedStory {
+  const together = kind === "story";
   if (!save.place || save.place === to || (!together && !onMap(story, save, to))) return save;
   const path = way(story, save.place, to, save.known ?? []);
   const days = path.length;
   if (!days) return save;
-  const trip = { day: save.day, days, to, ...(together && { story: true as const }) };
+  save = closeRoad(save);
+  const trip = { day: save.day, days, to, ...(kind === "sent" && save.random_encounters && {sent:true as const}), ...(together && { story: true as const }) };
   let quests = save.quests;
   for (let i = 0; i < days; i++) quests = dusk(quests);
   // Story travel reunites the party, but neither kind of trip is rest.
@@ -71,12 +74,13 @@ export function travel(story: Story, save: SavedStory, to: string, now: string, 
   const next = { ...save, day: save.day + days, place: to, resting, quests, updated_at: now,
     known: [...new Set([...save.known ?? [], ...path])], visited: [...new Set([...save.visited ?? [], to])],
     trips: [...save.trips ?? [], trip] };
-  return pool ? { ...next, quests: fillBoard(next, quests.chapter, pool, story) } : next;
+  if (pool) next.quests = fillBoard(next, quests.chapter, pool, story);
+  return kind === "map" && next.random_encounters ? meetOnRoad(story, next, pool) : next;
 }
 
 export function arrive(story: Story, save: SavedStory, scene: Story["scenes"][number]): SavedStory {
   if (!scene.at) return save;
-  const here = save.place ? travel(story, save, scene.at, save.updated_at, undefined, true)
+  const here = save.place ? travel(story, save, scene.at, save.updated_at, undefined, "story")
     : repairTravel(story, save, new Set([scene.id]));
   return { ...here, known: [...new Set([...here.known ?? [], ...knownFromScene(story, scene).map(p => p.id)])] };
 }

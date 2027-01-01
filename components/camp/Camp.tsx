@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { itemsById } from "../../src/translate/itemRegistry";
 import { Badge, Icon } from "../BattleIcon";
 import { UnitSheet } from "../Prepare";
+import { pendingRoad } from "../../src/story/road";
 import { onMap } from "../../src/story/trips";
 import { useStory } from "../StorySession";
 import { GearStash, Pictures } from "./Gear";
@@ -65,7 +66,9 @@ export default function Camp() {
     window.scrollTo(0,0);
   }} />;
   // Replace the tabs in the same render as the trip, before search params catch up.
-  if (road && here && progress.trips?.length) return <Road place={here} done={() => setRoad(false)} />;
+  if (here && progress.trips?.length && (road || (params.has("place") && pendingRoad(progress)))) {
+    return <Road place={here} show={setRoad} />;
+  }
   if (here && params.has("place")) {
     return <Place place={here} show={show} map={() => history.replaceState(null,"","?tab=map")} />;
   }
