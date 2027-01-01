@@ -7,8 +7,8 @@ export const pictureId = z.string().regex(/^[a-z0-9_]{1,40}$/,
   "Use 1 to 40 lowercase letters, digits or underscores for a picture id.");
 const place = z.strictObject({
   id, name,
-  kind: z.enum(["woods", "road", "river", "mine", "farmland", "town"], {
-    error: "Use woods, road, river, mine, farmland or town for a place.",
+  kind: z.enum(["woods", "road", "river", "mine", "farmland", "town", "hills"], {
+    error: "Use woods, road, river, mine, farmland, town or hills for a place.",
   }),
   near: z.array(id).optional(),
   known: z.boolean().optional(),
