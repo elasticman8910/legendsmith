@@ -242,3 +242,23 @@ test("the second pass gives an earlier member the unwanted accessory released la
   expect(worn(next,guard)[2]).toBe("front:power:superior");
   expect(worn(next,hero).slice(2)).toEqual([power,"front:swift:fine"]);
 });
+
+test.each([0, 1, 2])("single Optimize only refits the %i members who gave up gear", count => {
+  const s = kit(sword, high, power, "light:swift:fine", "caster:guard:fine");
+  const [, , , mage] = ids;
+  const donors = ids.slice(1);
+  if (count) put(s, guard, "weapon", high);
+  if (count === 2) {
+    s.party = s.party.map(m => m.character === mira ? { ...m, unit: "unit_fighter", weapon: "sword" } : m);
+    put(s, mira, 0, power);
+  }
+  const plan = proposal(s, [hero], donors);
+  const next = { ...s, setups: plan.setups };
+  expect(plan.units.map(u => u.user.id)).toEqual(ids.slice(0, count + 1));
+  expect(worn(next)[0]).toBe(high);
+  if (count) expect(worn(next, guard)[0]).toBe(sword);
+  for (const id of donors.slice(count)) expect(worn(next, id)).toEqual(worn(s, id));
+  // The party page can still refit the whole bench, even with a lineup of one.
+  const party = proposal(s, [hero], donors, false);
+  expect(party.units.some(u => u.user.id === mage)).toBe(true);
+});

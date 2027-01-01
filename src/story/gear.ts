@@ -251,7 +251,7 @@ export function improve(user: Wearer, stock: Piece[], open = slots.filter(s => !
   return user.worn;
 }
 
-export function optimize(save: Company, order: string[], donors: string[] = []) {
+export function optimize(save: Company, order: string[], donors: string[] = [], single = order.length === 1) {
   const transfers = new Map<string,string>();
   const next = { ...save };
   function assign(id: string, worn?: Worn) {
@@ -285,6 +285,8 @@ export function optimize(save: Company, order: string[], donors: string[] = []) 
     } while (changed);
   }
   pass(order,!!donors.length);
-  if (donors.length) pass(donors,false);
+  // In a single-member preview only actual donors get a replacement pass.
+  const replacements = single ? donors.filter(id => slots.some(slot => transfers.has(id + ":" + slot))) : donors;
+  if (replacements.length) pass(replacements,false);
   return { setups: next.setups, transfers };
 }

@@ -249,7 +249,7 @@
 }
 .upgrade button.primary { background: linear-gradient(#f8d887,#daaa47); color: #211506; font-weight: bold; }
 .prepare .undo-line { margin-bottom: 8px; }
-.camp .undo-line { width: min(100%,480px); text-align: left; }
+.prepare .undo-line, .camp .undo-line { width: min(100%,480px); text-align: left; }
 .optimize h2 { align-items: center; gap: 8px; }
 .optimize h2 small { margin-left: auto; max-width: 48%; text-align: right; }
 .optimize .mini { width: 30px; height: 33px; font-size: 12px; flex-shrink: 0; }

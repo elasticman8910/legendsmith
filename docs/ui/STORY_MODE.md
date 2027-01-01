@@ -51,7 +51,9 @@ Continue and Confirm record exactly once, then open Results. When a sent
 story party loses a member permanently, show **Fallen** after **Who fought**
 as for a quest. Use each fallen member’s name, badge, class and level from
 before the battle. Omit guests and opponents. Hide the panel when no party
-member died. Fought story battles keep their existing results.
+member died. List [Hurt](RESULTS_SCREEN.md#hurt) before Fallen for injuries from
+accepted accounts, including defeats. Fighting by hand on Standard uses the
+same recovery rules as a fought victory outside Story mode.
 
 Leaving or reloading before acceptance restores the notice or the battle
 card without a record. The player's [words](NOTES_SCREEN.md) remain with the record.

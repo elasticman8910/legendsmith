@@ -24,7 +24,7 @@ When the free stock can improve the party, put “Better gear is waiting”
 above the groups. Count members who would change. Show a green arrow labeled
 “Better gear is free” for each member who could upgrade individually.
 After accepting [Optimize party](GEAR.md#optimize), replace the card with
-the change count and Undo. Keep Rest for a day and the bottom tabs in place.
+the change count and Undo at the same width as the other cards. Keep Rest for a day and the bottom tabs in place.
 
 Tap a member to open the [unit sheet](PREPARE_SCREEN.md). Camp returns to
 Party. Show the member’s level and XP towards the next level under the
@@ -72,7 +72,9 @@ Explain sending a party, choosing enemy levels and XP, and the permanent
 commitment. Offer Not now and Turn on. Replace the switch with a tick and
 “On for the rest of this story” after confirmation.
 
-Show Difficulty and the current Easy or Standard setting. Offer one change
+Show Difficulty and the current Easy or Standard setting. Under Standard
+include “A badly hurt unit must rest.” On the story start screen, add
+“A unit that ends a fight badly hurt misses the next one or two.” to Standard. Offer one change
 to the other difficulty. Explain the new death and defeat rules, that prior
 deaths stand, and that the change is final. Offer Keep and Change buttons
 naming their difficulties. Afterward show “You have already changed this.”
@@ -83,6 +85,8 @@ Use the same bottom sheet as Rest for both confirmations. Trap focus,
 scroll only the list, keep actions visible and accept once per opening.
 Escape and browser Back cancel without saving.
 
+Both sent parties and fought Standard victories can leave members
+[Hurt](RESULTS_SCREEN.md#hurt). Treatment on Results uses the same stash as Camp.
 Show **Misses 1 battle** or **Misses 2 battles** beside the level and on
 the sheet, with Wounded in gold or Downed in orange. Show a single Use
 button with the remaining count when treatment is possible. Spend the
