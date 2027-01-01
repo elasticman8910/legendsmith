@@ -1,3 +1,4 @@
+import type { Point } from "./projection";
 import type { BattleState, BattleUnit, Tile } from "../core/battleState";
 import { fortifyGroup } from "../core/skills";
 import { frontTiles } from "../core/facing";
@@ -125,13 +126,14 @@ export async function playClip(view: EffectView, clip: Clip, before: BattleState
     if (!stopped()) reaction ??= react();
   }
 
-  async function sequence() {
+  async function sequence(start?: Point) {
     const concurrent: Promise<void>[] = [];
     for (const effect of effects) {
       if (stopped()) return;
       switch (effect.type) {
         case "projectile":
-          await kit.projectile(user, aim, effect.style, effect.color);
+          if (start) await kit.projectile(user, aim, effect.style, effect.color, undefined, start);
+          else await kit.projectile(user, aim, effect.style, effect.color);
           if (!clip.centre) impact();
           break;
         case "burst":
@@ -177,7 +179,14 @@ export async function playClip(view: EffectView, clip: Clip, before: BattleState
       return view.strike(user, aim, effects.some(e => e.type === "projectile"), sequence, true);
     }
     if (presentation.pose === "guard") await view.guard(user);
-    else await view.cast(user, color);
+    else {
+      const kind = event?.type === "heal" ? "mend"
+        : event?.type === "cast" && !event.landing && !event.released ? "harm"
+        : (event?.type === "item" || event?.type === "revive" || event?.type === "aid") &&
+          target && target.id !== user.id ? "help" : undefined;
+      if (kind && view.spell && (await view.spell(user, kind, color, sequence) || stopped())) return;
+      await view.cast(user, color);
+    }
   }
   if (!stopped()) await sequence();
   if (stopped() || event?.type !== "cast" || !event.landing) return;

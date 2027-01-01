@@ -1,3 +1,4 @@
+import { bend, line } from "./spriteCloth";
 import { blend, type Clip, type Person, type View } from "./spriteLibrary";
 
 type Context = CanvasRenderingContext2D;
@@ -27,7 +28,7 @@ function leg(ctx: Context, person: Person, frame: number[], i: number) {
   const { legs, legSheet } = person;
   const points = frame.slice(i, i + 6).map(x => x / 10);
   const code = frame[i + 6], n = Math.floor(code / 2), flip = !!(code % 2);
-  limb(ctx, legSheet, legs.thigh, false, points);
+  if (legs.thigh) limb(ctx, legSheet, legs.thigh, false, points);
   ctx.save();
   ctx.translate(points[4], points[5]);
   ctx.rotate(frame[i + 7] / 1000);
@@ -40,37 +41,58 @@ function leg(ctx: Context, person: Person, frame: number[], i: number) {
 function drawing(person: Person, view: View, pose: Drawing) {
   const { pictures } = person.look;
   if (pose.whole) return { whole: pictures[view + "_" + pose.whole] };
-  const { frame, running } = blend(pose.clip ?? person.moves.idle, view, pose.progress ?? 0, !pose.clip);
-  return { frame, blade: running && pictures[view + "_run_blade"], body: pictures[view + (running ? "_run" : "_ready")] };
+  const clip = pose.clip ?? person.moves.idle;
+  const loop = !clip.at;
+  const progress = pose.progress ?? 0;
+  const { frame, running, rows } = blend(clip, view, progress, loop);
+  const name = view + (clip === person.moves.recover ? "_recover" : running ? "_run" : "_ready");
+  return {
+    frame, rows, at: person.look.rows?.[name], body: pictures[name],
+    lo: pictures[name+"_lo"], hi: pictures[name+"_hi"],
+    halo: pictures[name+"_halo"], gem: pictures[name+"_gem"],
+    glow: loop ? .5 - .5 * Math.cos(2 * Math.PI * progress) : 0,
+  };
 }
 type Parts = ReturnType<typeof drawing>;
 
 function assemble(ctx: Context, person: Person, parts: Parts) {
   if (parts.whole) return put(ctx, person.sheet, parts.whole);
-  const { frame, blade, body } = parts;
-  function torso(piece: number[]) {
+  const { frame, body, rows, at, lo, hi, halo, gem, glow } = parts;
+  function torso(piece: number[], alpha = 1) {
     ctx.save();
+    ctx.globalAlpha *= alpha;
     ctx.translate(frame[0] / 10, frame[1] / 10);
     ctx.rotate(frame[2] / 1000);
     put(ctx, person.sheet, piece);
     ctx.restore();
   }
-  if (blade) torso(blade);
+  if (halo) torso(halo, .1 + .42 * glow);
+  if (lo) torso(lo);
   leg(ctx, person, frame, frame[3] ? 12 : 4);
   leg(ctx, person, frame, frame[3] ? 4 : 12);
-  torso(body);
+  if (rows && at) bend(ctx, person.sheet, body, at, rows);
+  else torso(body);
+  if (hi) torso(hi);
+  if (gem && glow) torso(gem, glow);
 }
 
-// Bound just this pose, including the rotated blade and room for boots and the outline.
+// Bound just this pose, including cloth, rotated layers and room for boots and the outline.
 function bounds(parts: Parts) {
   if (parts.whole) {
     const [, , w, h, x, y] = parts.whole;
     return { x: -x - 4, y: -y - 4, w: w + 8, h: h + 8 };
   }
-  const { frame, body, blade } = parts;
+  const { frame, body, rows, at, lo, hi, halo, gem } = parts;
   const c = Math.cos(frame[2]/1000), s = Math.sin(frame[2]/1000);
   const xs: number[] = [], ys: number[] = [];
-  for (const piece of [body, blade]) {
+  if (rows && at) {
+    for (const height of [0, ...at, body[3]]) {
+      const [ax, ay, bx, by] = line(body, at, rows, height);
+      xs.push(ax, bx);
+      ys.push(ay, by);
+    }
+  }
+  for (const piece of [body, lo, hi, halo, gem]) {
     if (!piece) continue;
     for (const x of [-piece[4], piece[2]-piece[4]]) {
       for (const y of [-piece[5], piece[3]-piece[5]]) {

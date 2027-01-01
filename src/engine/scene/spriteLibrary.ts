@@ -5,14 +5,14 @@ export const views = ["back_r", "front_r", "front_l", "back_l"] as const;
 export type View = typeof views[number];
 export type Pieces = Record<string, number[]>;
 type Body = "m" | "f";
-type Look = { id: string; body: Body; pictures: Pieces };
-type Kind = "unit_fighter" | "unit_scout";
+type Look = { id: string; body: Body; pictures: Pieces; legs?: string; rows?: Pieces };
+type Kind = "unit_fighter" | "unit_scout" | "unit_guard" | "unit_class_mage" | "unit_acolyte" | "unit_monk";
 type ClassArt = { weapon: string; looks: Look[]; bodies: Record<Body, { legs: Pieces }> };
 export type Pack = { version: number; body: number; classes: Record<Kind, ClassArt> };
 export type Clip = {
-  ms: number; frames: number; v: Record<View, number[]>; at?: number[]; top?: string;
+  ms: number; frames: number; v: Record<View, number[]>; at?: number[]; top?: string; rows?: Record<View, number[]>;
 };
-type Moves = { idle: Clip; run: Record<string, Clip>; hide: Record<string, Clip> };
+type Moves = { idle: Clip; run: Record<string, Clip>; hide?: Record<string, Clip>; recover?: Clip };
 export type Person = {
   kind: Kind; look: Look; legs: Pieces; height: number;
   sheet: ImageBitmap; legSheet: ImageBitmap; moves: Moves;
@@ -24,6 +24,10 @@ function kindOf(unit: BattleUnit): Kind | undefined {
   switch (unit.rosterRef) {
     case "unit_fighter": case "unit_fighter_speed": return "unit_fighter";
     case "unit_scout": case "unit_scout_attack": return "unit_scout";
+    case "unit_guard": case "unit_guard_hp": return "unit_guard";
+    case "unit_class_mage": case "unit_mage_speed": return "unit_class_mage";
+    case "unit_acolyte": case "unit_acolyte_magic": return "unit_acolyte";
+    case "unit_monk": case "unit_monk_defense": return "unit_monk";
   }
 }
 
@@ -54,7 +58,7 @@ export function chooseLooks(pack: Pack, units: BattleUnit[]) {
   return result;
 }
 
-const root = "/art/sprites/";
+const root = "/art/units/";
 function once<T>(read: (path: string) => Promise<T>) {
   const files = new Map<string, Promise<T>>();
   return (path: string) => {
@@ -77,14 +81,14 @@ const picture = once(async path => {
 
 export async function loadIndex() {
   const pack = await json("index.json") as Pack;
-  if (pack.version !== 1) throw Error("Unknown sprite version");
+  if (pack.version !== 2) throw Error("Unknown sprite version");
   return pack;
 }
 
 export async function loadPerson(pack: Pack, kind: Kind, look: Look): Promise<Person> {
   const [sheet, legSheet, moves] = await Promise.all([
     picture(kind + "/look_" + look.id + ".webp"),
-    picture(kind + "/legs_" + look.body + ".webp"),
+    picture(kind + "/legs_" + (look.legs ?? look.body) + ".webp"),
     json(kind + "/moves_" + look.body + ".json") as Promise<Moves>,
   ]);
   return { kind, look, sheet, legSheet, moves, legs: pack.classes[kind].bodies[look.body].legs, height: pack.body };
@@ -106,7 +110,11 @@ export function blend(clip: Clip, view: View, progress: number, loop = false) {
     const fraction = i === 3 || i === 10 || i === 18 ? Math.round(t) : t;
     frame[i] += (data[20 * b + i] - frame[i]) * fraction;
   }
-  return { frame, running: clip.top?.[t < .5 ? a : b] === "r" };
+  const grid = clip.rows?.[view];
+  // A change of body also changes the heights where the cloth is pinned.
+  const mix = clip.top?.[a] === clip.top?.[b] ? t : Math.round(t);
+  const rows = grid?.slice(28*a, 28*a+28).map((value, i) => (value + (grid[28*b+i] - value) * mix) / 10);
+  return { frame, rows, running: clip.top?.[t < .5 ? a : b] === "r" };
 }
 
 export function pathPosition(path: Tile[], clip: Clip, progress: number) {

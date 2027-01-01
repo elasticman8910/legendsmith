@@ -56,7 +56,7 @@ export class EffectKit {
   }
 
   projectile(from: BattleUnit, target: Tile | BattleUnit, style: "arrow" | "bolt" | "orb",
-    color: Color, duration = 150) {
+    color: Color, duration = 150, start: Point = { x: 0, y: -.26 }) {
     const origin = { column: from.column, row: from.row };
     const end = { column: target.column, row: target.row };
     return this.paint(duration, (ctx, t) => {
@@ -66,7 +66,8 @@ export class EffectKit {
       if (view) {
         // Launch from the upright token. A ground-targeted spell descends.
         ctx.resetTransform();
-        a.y -= view.span * .26;
+        a.x += view.span * start.x;
+        a.y += view.span * start.y;
         if ("id" in target) b.y -= view.span * .26;
         const scale = view.span / 190;
         ctx.scale(scale, scale);
