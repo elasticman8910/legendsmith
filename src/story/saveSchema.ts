@@ -148,7 +148,7 @@ const chatSave = z.strictObject({
   tried: text.optional().catch(undefined),
 }).refine(validDays).refine(validOptions);
 
-const currentSave = z.strictObject({
+const travelSave = z.strictObject({
   ...chatSave.shape, schema_version: z.literal("1.16"),
   place: text.optional().catch(undefined),
   known: z.array(z.string()).optional().catch(undefined),
@@ -158,17 +158,26 @@ const currentSave = z.strictObject({
   trips: z.array(z.strictObject({ day: positive, days: positive, to: z.string(), story: z.literal(true).optional() })).optional(),
 }).refine(validDays).refine(validOptions);
 
+const currentSave = z.strictObject({
+  ...travelSave.shape,
+  schema_version: z.literal("1.17"),
+  after: text.optional().catch(""),
+  quest_log: z.array(travelSave.shape.quest_log.element.safeExtend({ before: z.literal(true).optional() })),
+}).refine(validDays).refine(validOptions);
+
 const versions = z.discriminatedUnion("schema_version", [
   z.strictObject({ ...progress, schema_version: z.literal("1.0") }),
   z.strictObject({ ...progress, schema_version: z.literal("1.1"), battles: z.array(battleRecord) }),
-  previousSave, pinnedSave, castSave, bagSave, partySave, setupSave, modeSave, trainedSave, boardSave, storyModeSave, optionsSave, ownedSave, lockedSave, chatSave, currentSave,
+  previousSave, pinnedSave, castSave, bagSave, partySave, setupSave, modeSave, trainedSave, boardSave, storyModeSave, optionsSave, ownedSave, lockedSave, chatSave, travelSave, currentSave,
 ]).refine(save => !("progress" in save) || save.party.every(m => save.progress.some(r => r.character === m.character)));
 
 // Ignore fields from later versions in a pasted save. Old saves discover
 // their places from the story route, even if a stale place ID was pasted.
 export const saveSchema = z.preprocess(value => {
-  if (!value || typeof value !== "object" || !("schema_version" in value) || value.schema_version === "1.16") return value;
+  if (!value || typeof value !== "object" || !("schema_version" in value) || value.schema_version === "1.17") return value;
   const old: Record<string, unknown> = { ...value };
+  delete old.after;
+  if (old.schema_version === "1.16") return old;
   for (const field of ["place", "map", "known", "visited", "trips"]) delete old[field];
   if (old.schema_version === "1.15") return old;
   delete old.storyteller;

@@ -1,7 +1,12 @@
 import { layout } from "./mapLayout";
-import { daysBetween, knownAtStart, knownFromScene, neighbours, startPlace, storyPlaces } from "./places";
+import { sceneSpot, scenePlace, daysBetween, knownAtStart, knownFromScene, neighbours, startPlace, storyPlaces } from "./places";
 import { dusk, fillBoard, type Notice } from "./quests";
 import type { SavedStory, Story } from "./schema";
+
+// The star is reachable even when no previous scene revealed its place.
+export function onMap(story: Story, save: SavedStory, id: string) {
+  return save.known?.includes(id) || (!!save.after && waitingAt(story, save) === id);
+}
 
 export function waitingAt(story: Story, save: SavedStory) {
   if (save.finished || !save.place) return;
@@ -48,12 +53,12 @@ export function repairTravel(story: Story, save: SavedStory, entered: Set<string
   const revealed = story.scenes.filter(s => entered.has(s.id)).flatMap(s => knownFromScene(story, s));
   const visits = clean([start.id, ...visited ?? [], here]);
   return { ...rest, quests: { ...rest.quests, board }, place: here, visited: visits, map: layout(story, map),
-    known: clean([...known ?? [], ...knownAtStart(story).map(p => p.id), ...revealed.map(p => p.id), ...visits, current]),
+    known: clean([...known ?? [], ...knownAtStart(story).map(p => p.id), ...revealed.map(p => p.id), ...visits, ...(save.after ? [] : [current])]),
     trips: (trips ?? []).map(t => valid.has(t.to) ? t : { ...t, to: current }) };
 }
 
 export function travel(story: Story, save: SavedStory, to: string, now: string, pool?: Notice[], together = false): SavedStory {
-  if (!save.place || save.place === to || (!together && !save.known?.includes(to))) return save;
+  if (!save.place || save.place === to || (!together && !onMap(story, save, to))) return save;
   const path = way(story, save.place, to, save.known ?? []);
   const days = path.length;
   if (!days) return save;
@@ -74,4 +79,33 @@ export function arrive(story: Story, save: SavedStory, scene: Story["scenes"][nu
   const here = save.place ? travel(story, save, scene.at, save.updated_at, undefined, true)
     : repairTravel(story, save, new Set([scene.id]));
   return { ...here, known: [...new Set([...here.known ?? [], ...knownFromScene(story, scene).map(p => p.id)])] };
+}
+
+const bearings = { n: "north", ne: "northeast", e: "east", se: "southeast",
+  s: "south", sw: "southwest", w: "west", nw: "northwest" };
+
+export function direction(story: Story, save: Pick<SavedStory, "map" | "place">, to: string) {
+  const from = save.map?.find(p => p.id === save.place);
+  const end = save.map?.find(p => p.id === to);
+  if (!from || !end || from === end) return "";
+  // Several places due east or west may have been spread over adjacent rows.
+  const given = story.places?.find(p => p.id === to)?.direction;
+  if (given && save.place === startPlace(story)?.id) return bearings[given];
+  const vertical = end.row < from.row ? "north" : end.row > from.row ? "south" : "";
+  return vertical + (end.column < from.column ? "west" : end.column > from.column ? "east" : "");
+}
+
+export function travelHint(story: Story, save: SavedStory) {
+  const to = waitingAt(story, save);
+  if (!to) return;
+  const scene = story.scenes.find(s => s.id === save.scene_id)!;
+  const length = daysBetween(story, save.place!, to)!;
+  const days = length === 1 ? "1 day" : length + " days";
+  const reason = save.line_index < scene.lines.length ? undefined : scene.next.type;
+  const detail = save.after ? sceneSpot(story, scene)?.name :
+    reason === "battle" ? "A battle is ahead there" :
+    reason === "choices" ? "A choice waits there" :
+    reason === "chapter_end" ? "The chapter ends there" : "The scene is not over";
+  return { place: scenePlace(story, scene)!.name, days,
+    description: [detail, (days + " " + direction(story, save, to)).trim()].filter(Boolean).join(" · ") };
 }

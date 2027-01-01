@@ -10,7 +10,7 @@ import type { PartyFocus } from "../engine/core/focus";
 import { startingMemory } from "./notes";
 import { saveSchema, type SavedStory } from "./saveSchema";
 import type { Story } from "./schema";
-import { currentScene, fitsStory, pendingBattle, replayParty, resumeReading } from "./reader";
+import { readScene, repairStop, fitsStory, pendingBattle, replayParty, resumeReading } from "./reader";
 
 function key(id: string) {
   return `legendsmith:story:${id}`;
@@ -62,11 +62,12 @@ export function checkStorySave(story: Story, value: unknown, verified?: Map<stri
     const chapter = story.scenes.find(s => s.id === data.scene_id)?.chapter ?? "";
     const first = newDay(data.story_id,data.updated_at);
     first.quests.chapter = chapter;
-    const chat = { schema_version: "1.16" as const, storyteller: "dawn" as const, requests: [] };
+    const chat = { schema_version: "1.17" as const, storyteller: "dawn" as const, requests: [] };
     const version = { ...chat, gear: [], mode_changed: false };
     const fresh = { ...version, story_mode: false, resting: [], rest_days: [] };
     const added = { ...first, ...fresh };
     function restore(save: SavedStory) {
+      save = repairStop(story, save, verified);
       const entered = new Set<string>();
       if (!fitsStory(story, save, verified, entered)) return null;
       save = repairTravel(story, save, entered);
@@ -76,9 +77,9 @@ export function checkStorySave(story: Story, value: unknown, verified?: Map<stri
       if (!board.board.some(o => o.quest === board.pinned)) delete board.pinned;
       for (const row of [...board.board,...save.quest_log]) if (!pieces.has(row.piece ?? "")) delete row.piece;
       save = resumeReading(story, save);
-      return pool ? { ...save, quests: fillBoard(save, currentScene(story, save).chapter, pool, story) } : save;
+      return pool ? { ...save, quests: fillBoard(save, readScene(story, save).chapter, pool, story) } : save;
     }
-    if (data.schema_version === "1.16" || data.schema_version === "1.15") return restore({ ...data, schema_version: "1.16" });
+    if (data.schema_version === "1.17" || data.schema_version === "1.16" || data.schema_version === "1.15") return restore({ ...data, schema_version: "1.17" });
     if (data.schema_version === "1.13" || data.schema_version === "1.14") return restore({ ...data, ...chat });
     if (data.schema_version === "1.11" || data.schema_version === "1.12") return restore({ ...data,
       gear: [], ...chat, mode_changed: data.schema_version === "1.12" && data.mode_changed });

@@ -40,7 +40,7 @@ export function pinsFit(story: Story, save: SavedStory) {
 // The choice prompt keeps displaying the last line, one index past the lines array.
 export function displayedPosition(story: Story, save: SavedStory): Position | undefined {
   const scene = story.scenes.find(s => s.id === save.scene_id);
-  if (!scene || save.finished) return;
+  if (!scene || save.after || save.finished) return;
   let index = save.line_index;
   while (index < scene.lines.length && died(save, scene.lines[index].speaker)) index++;
   if (index >= scene.lines.length) {

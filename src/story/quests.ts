@@ -230,7 +230,7 @@ export function settleQuest(story: Story, save: SavedStory, pool: Notice[], id: 
   });
   const log: SavedStory["quest_log"][number] = {
     ...(piece && { piece }), quest: id, title: q.title, day: save.day, level: offer.level, outcome: done ? "done" : "failed",
-    lineup, down, dead, ...telling, ...options, scene_id: save.scene_id, choices: save.choices.length, battles: save.battles.length,
+    ...(save.after && { before: true as const }), lineup, down, dead, ...telling, ...options, scene_id: save.scene_id, choices: save.choices.length, battles: save.battles.length,
   };
   const { resting, paid } = recovery(save, lineup, dead, down, result, awards);
   const next = { ...save, gear, day: save.day + 1, updated_at: now, bag, notes, party: survivors(save.party,dead),

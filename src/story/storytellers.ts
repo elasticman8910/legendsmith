@@ -9,6 +9,7 @@ export const storytellers = [
     protest: "You would send me away? I have watched you since the first page.",
     stay: "Good. I had not finished watching.",
     go: "Go, then. I will still be watching. I always am.",
+    away: "The story waits for you at {place}, {days} away. I will keep the light on.",
     reading: "The story is waiting at {place}. Go on, read.",
     choice: "A choice waits for you at {place}. None of them is a trap.",
     fight: "A fight stands in your way: {title}. To win: {goal}.",
@@ -26,6 +27,7 @@ export const storytellers = [
     protest: "Replace me? Mid-song? The audience will riot.",
     stay: "Ha! I knew you had taste.",
     go: "Fine! But I am keeping the good verses.",
+    away: "The next verse is at {place}, {days} from here. Off you go!",
     reading: "We left our heroes at {place}, mid-breath. Read on!",
     choice: "A choice at {place}, and the whole room leaning in. Pick one.",
     fight: "Here comes the loud part: {title}. To win: {goal}.",
@@ -43,6 +45,7 @@ export const storytellers = [
     protest: "A change of chronicler is requested. For the record, I object.",
     stay: "Request withdrawn. The record will be kind to you.",
     go: "Objection noted. Handing over the pen. It is a very good pen.",
+    away: "Next entry: {place}. Distance: {days}. Travel when ready.",
     reading: "Current position: {place}. Unread lines remain.",
     choice: "A decision is pending at {place}. All options are valid.",
     fight: "Next entry: {title}. Condition for victory: {goal}.",
@@ -60,6 +63,7 @@ export const storytellers = [
     protest: "Oh. Did I put you to sleep a little too well?",
     stay: "Mm. Good. Stay under the blanket.",
     go: "All right. I will tuck the story in for them. Sweet dreams.",
+    away: "The story is resting at {place}, {days} away. There is no hurry.",
     reading: "The story is resting at {place}. Read a little more.",
     choice: "There is a choice at {place}. Take your time with it.",
     fight: "There is a fight ahead, {title}. To win: {goal}. No hurry.",
@@ -77,6 +81,7 @@ export const storytellers = [
     protest: "Wow. Okay. You know I can see how this ends, right?",
     stay: "Knew it. Literally.",
     go: "Fine, fine. No hard feelings. Mostly.",
+    away: "It's all waiting at {place}, {days} out. The map's right there.",
     reading: "You are at {place}. Nothing is stopping you, keep reading.",
     choice: "You have a call to make at {place}. Honestly, any of them works.",
     fight: "Next up is a fight: {title}. To win: {goal}.",
@@ -105,6 +110,6 @@ export function requestsLeft(save: SavedStory, chapter: string) {
 
 export function addRequest(save: SavedStory, chapter: string, text: string, now: string): SavedStory {
   if (save.finished || !requestsLeft(save, chapter)) return save;
-  const request = requestSchema.safeParse({ chapter, scene_id: save.scene_id, text });
+  const request = requestSchema.safeParse({ chapter, scene_id: save.after ?? save.scene_id, text });
   return request.success ? { ...save, requests: [...save.requests, request.data], updated_at: now } : save;
 }
