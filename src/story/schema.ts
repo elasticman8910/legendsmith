@@ -1,4 +1,4 @@
-import { placesSchema, validatePlaces } from "./places";
+import { pictureId, placesSchema, validatePlaces } from "./places";
 import { sceneRoute, destinations } from "./reactions";
 import { buildEncounter, encounterSchema } from "../translate/encounter";
 import { battleLevel } from "../translate/fixedBattle";
@@ -68,6 +68,8 @@ const recruit = z.strictObject({ type:z.literal("recruit"), character:text, unit
   .refine(m => canStartWith(m.unit, m.weapon), "This recruit cannot start with that weapon.");
 const scene = z.strictObject({
   at: text.optional(), spot: text.optional(),
+  carried: z.literal(true, { error: "Use true for carried or leave it out." }).optional(),
+  picture: pictureId.optional(),
   remember: z.array(rememberEntry.or(recruit)).optional(),
   id: text, chapter: text, place: text, lines: z.array(line).min(1), next,
 });

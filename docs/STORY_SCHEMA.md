@@ -17,20 +17,32 @@ Each entry in `data/stories/index.json` gives the story's `id`, JSON `file` name
 
 Omit `places` or list 2 to 12 places at the top of the story. See
 [The Last Lantern](../tests/fixtures/places.json) for a playable example.
-Versions through 1.10 cannot use `places`, `at`, `spot` or `reveal`.
+Versions through 1.10 cannot use `places`, `at`, `spot`, `carried`, `picture` or `reveal`.
 
 - Give each place a unique text `id`, a `name` of 1 to 24 characters and a
   `kind` of `woods`, `road`, `river`, `mine`, `farmland` or `town`.
 - Optional `near` lists other place IDs. A link on either side connects
   both ways. Every place must be reachable from the starting place.
   The shortest route takes one day per link, zero within the same place.
+  Routes count all links, even through places the player has yet to discover.
+- Optional `direction` locates a place as seen from the starting place.
+  Use `n`, `ne`, `e`, `se`, `s`, `sw`, `w` or `nw`. Omit it on the starting place.
+  Directions have no effect on links or travel time.
 - Only a town may have `"shop": true`. Otherwise omit the field.
 - Optional `spots` lists up to six objects with an `id` unique within
   that place and a `name` of 1 to 24 characters.
 
 With places, every scene needs `at` naming its place ID. An optional
-`spot` names a spot there. Without places, omit both fields. The reader
-always shows the scene's required free-text `place`.
+`spot` names a spot there. Use `"carried": true` when the story itself
+moves the party to the scene's place. Otherwise omit `carried`. Without
+places, omit all three fields. The reader always shows the scene's
+required free-text `place` and plays a carried scene like any other.
+
+A place or a scene may name a `picture`. Use the scene's picture ID first,
+then the place's picture ID. If neither supplies one, there is no
+picture. Even a story without places can supply scene pictures. Each
+picture ID must contain 1 to 40 lowercase letters (`a` to `z`), digits
+or underscores. Only the ID's shape is checked. The reader loads no art.
 
 The starting scene's place and places marked `"known": true` are known
 at the start. Omitted `known` means false. Each scene makes its own place
@@ -392,15 +404,15 @@ Read from the first opening brace to the last closing brace. A whole story repla
 source and takes the reserved id. A pack needs an existing story and contains
 one or more of `scenes`, `characters` and `places`. Replace matching ids in place
 and append new entries in pack order. Omitted rows stay. A pack cannot clear
-places, remove a place or change its name or kind. To add spots or links, send
-the complete place including any existing fields to keep. Check the complete
+places, remove a place or change its name or kind. To add spots, links, a direction
+or a picture, send the complete place including any existing fields to keep. Check the complete
 result before changing either document.
 
 POST `{ "story": … }` to `/api/playtest` (300 KB maximum). For each missing choice,
 jump, chapter or battle destination, including conditional exits, append one temporary ending
-with the first referring scene's chapter, place and `at` if present. Leave out `spot`.
-Its narration is “The story is not
-written past this point yet.” and its ending is “Waiting for the storyteller.”
+with the first referring scene's chapter, place and `at` if present. Leave out
+`spot`, `carried` and the referring scene's `picture`. Its narration is “The story
+is not written past this point yet.” and its ending is “Waiting for the storyteller.”
 Run the regular story validator and prepare all battle screens. Return the checked
 story, battles and ordered `openEnds` separately. Errors leave both documents intact.
 Only the browser keeps the source. Temporary scenes never enter it. Check for a different chapter on a chapter exit once its real destination exists.
@@ -415,8 +427,10 @@ Copy my turn writes `LEGENDSMITH TURN v1`, a newline and two-space JSON. Include
 flags, `bag`, newest-first `pins`, `player_notes` (locked notes followed by locked or finished recaps with their saved titles)
 and `open_ends`. Prefer the last battle when its first matching outcome exit leads here,
 then the last choice when its destination matches, otherwise report a jump.
-Only for stories with places, include the story's `places` list as written,
-the current scene's place ID in `at` and its `spot` ID if present.
+Only for stories with places, include `places`, the current scene's place ID
+in `at` and its `spot` ID if present. Each place has `id`, `name`, `kind` and
+any supplied `near`, `known`, `shop`, `direction` and `spots`. Leave `picture`
+and `carried` out of the turn.
 
 With TEST_TOOLS on, Copy battle result writes `LEGENDSMITH BATTLE v1`, a newline
 and two-space JSON. The object contains `scene`, `battle`, `title`, `mode`,

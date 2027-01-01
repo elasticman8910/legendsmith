@@ -3,6 +3,8 @@ import type { Story } from "./schema";
 
 const id = z.string().trim().min(1);
 const name = z.string().trim().min(1).max(24, "Keep place and spot names to 24 characters.");
+export const pictureId = z.string().regex(/^[a-z0-9_]{1,40}$/,
+  "Use 1 to 40 lowercase letters, digits or underscores for a picture id.");
 const place = z.strictObject({
   id, name,
   kind: z.enum(["woods", "road", "river", "mine", "farmland", "town"], {
@@ -11,6 +13,10 @@ const place = z.strictObject({
   near: z.array(id).optional(),
   known: z.boolean().optional(),
   shop: z.literal(true, { error: "Use true for a shop or leave it out." }).optional(),
+  direction: z.enum(["n", "ne", "e", "se", "s", "sw", "w", "nw"], {
+    error: "Use n, ne, e, se, s, sw, w or nw for a direction.",
+  }).optional(),
+  picture: pictureId.optional(),
   spots: z.array(z.strictObject({ id, name })).max(6, "A place has at most 6 spots.").optional(),
 });
 export const placesSchema = z.array(place)
@@ -29,6 +35,14 @@ export function scenePlace(story: Story, scene: Scene) {
 
 export function sceneSpot(story: Story, scene: Scene) {
   return scenePlace(story, scene)?.spots?.find(s => s.id === scene.spot);
+}
+
+export function isCarried(scene: Scene) {
+  return scene.carried === true;
+}
+
+export function scenePicture(story: Story, scene: Scene) {
+  return scene.picture ?? scenePlace(story, scene)?.picture;
 }
 
 export function startPlace(story: Story) {
@@ -73,8 +87,9 @@ export function knownFromScene(story: Story, scene: Scene) {
 
 export function validatePlaces(story: Story, report: (message: string) => void) {
   if (story.schema_version !== "1.11") {
-    if (story.places || story.scenes.some(s => s.at || s.spot || s.remember?.some(e => e.type === "reveal"))) {
-      report("Places, at, spot and reveal require story version 1.11.");
+    if (story.places || story.scenes.some(s =>
+      s.at || s.spot || s.carried || s.picture || s.remember?.some(e => e.type === "reveal"))) {
+      report("Places, at, spot, carried, picture and reveal require story version 1.11.");
     }
     return;
   }
@@ -95,7 +110,9 @@ export function validatePlaces(story: Story, report: (message: string) => void) 
 
   for (const scene of story.scenes) {
     if (!story.places) {
-      if (scene.at || scene.spot) report("List places before using at or spot in " + scene.id + ".");
+      if (scene.at || scene.spot || scene.carried) {
+        report("List places before using at, spot or carried in " + scene.id + ".");
+      }
     } else if (!scene.at) report("Scene " + scene.id + " needs a place id in at.");
     else if (!ids.has(scene.at)) report("Unknown place " + scene.at + " in " + scene.id + ".");
     else if (scene.spot && !sceneSpot(story, scene)) {
@@ -109,6 +126,7 @@ export function validatePlaces(story: Story, report: (message: string) => void) 
   }
   const start = startPlace(story);
   if (!start) return;
+  if (start.direction) report("Remove direction from the start place " + start.id + ".");
   const reached = distances(story, start.id);
   for (const p of places) {
     if (!reached.has(p.id)) report("No links lead from " + start.id + " to " + p.id + ".");

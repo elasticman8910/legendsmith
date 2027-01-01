@@ -7,10 +7,10 @@
   "characters": [{ "id": "char_player", "name": "You" }],
   "party": [{ "character": "char_player", "unit": "unit_fighter", "protagonist": true }],
   "places": [
-    { "id": "hollow_oak", "name": "The Hollow Oak", "kind": "woods" },
-    { "id": "north_road", "name": "The North Road", "kind": "road", "near": ["hollow_oak", "mossgate"] },
+    { "id": "hollow_oak", "name": "The Hollow Oak", "kind": "woods", "picture": "oak_at_dusk" },
+    { "id": "north_road", "name": "The North Road", "kind": "road", "near": ["hollow_oak", "mossgate"], "direction": "n" },
     { "id": "mossgate", "name": "Mossgate", "kind": "town", "shop": true,
-      "spots": [{ "id": "gate", "name": "The Old Gate" }] },
+      "picture": "mossgate", "spots": [{ "id": "gate", "name": "The Old Gate" }] },
     { "id": "mine", "name": "The Tin Mine", "kind": "mine", "known": true, "near": ["mossgate"] }
   ],
   "scenes": [
@@ -28,6 +28,7 @@
     },
     {
       "id": "arrival", "chapter": "One", "place": "Outside the city wall", "at": "mossgate", "spot": "gate",
+      "carried": true, "picture": "gate_2",
       "lines": [{ "speaker": null, "text": "The gate opens." }],
       "next": { "type": "end", "ending": "The light is home." }
     }

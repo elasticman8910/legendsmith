@@ -196,7 +196,10 @@ export function turnText(story: Story, save: SavedStory, openEnds: string[]) {
     waiting_for: save.scene_id,
     arrived_by: arrival(story, save),
     chapter: scene.chapter,
-    ...(places.length && { places, at: scene.at, spot: scene.spot }),
+    ...(places.length && {
+      places: places.map(({ picture, ...place }) => place),
+      at: scene.at, spot: scene.spot,
+    }),
     party: save.party.map(({ character, unit, protagonist }) => ({
       ...turnGear(save,character),
       level: save.progress.find(p => p.character === character)!.level,

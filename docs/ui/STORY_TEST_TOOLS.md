@@ -35,14 +35,19 @@ on all playtest pages and makes the check return 404.
 ## Places in playtest stories
 
 Load a whole 1.11 story with places or add them in a pack. Include the
-complete place when adding a link or spot. Keep its ID, name and kind.
+complete place when adding a link, spot, direction or picture. Keep its
+ID, name and kind.
 Places left out of a pack stay in the story. A pack cannot clear the list.
 Load it checks the merged story, including every scene's location. The
 loaded and replaced counts still refer to scenes.
 
-The reader keeps showing the author's place text. An open end takes the
-first referring scene's `at` and has no spot. With places, Copy my turn
-includes `places`, the current `at` and any `spot`. Without places the
+The reader keeps showing the author's place text, including in a carried
+scene. Picture IDs are checked even in stories without places. No pictures
+are loaded. An open end borrows `at` from the first referring scene and
+leaves out its `spot`, `carried` and `picture`.
+
+With places, Copy my turn includes `places` with any directions, the current
+`at` and any `spot`. It omits picture IDs and `carried`. Without places the
 turn stays unchanged.
 
 ## Jump and save controls
