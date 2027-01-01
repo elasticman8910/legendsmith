@@ -207,12 +207,12 @@ test("an indexed battle keeps its action order, damage and outcome with personal
   expect(run(true)).toEqual(run(false));
 });
 
-test("1.15 saves and indexed stories load without an upgrade", () => {
+test("1.16 saves and indexed stories load without an upgrade", () => {
   const indexed = { ...next, battle:"hold-the-pass", encounter:undefined, talk:undefined };
   const source = {...story, schema_version:"1.8", scenes:[{...story.scenes[0],next:indexed},story.scenes[1]]};
   const original = storySchema.parse(source);
   const old = startStory(original,now,"easy");
-  expect(old.schema_version).toBe("1.15");
+  expect(old.schema_version).toBe("1.16");
   expect(checkStorySave(original,old)).toEqual(old);
   function withTurn(turn:number) {
     const talk = {during:[{when:{turn},lines:next.talk!.win}]};

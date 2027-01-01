@@ -198,11 +198,13 @@ test("the server checks the same links and gives an open end its source place wi
   expect(invalid.errors[0]).toContain("picture id");
 });
 
-test("Copy my turn adds only places, at and the current spot where present", () => {
+test("Copy my turn includes location and travel only in mapped stories", () => {
   const copy = (file: Story, id: string) => turnText(file, jumpToScene(file, id, now)!, []);
   const turn = (file: Story, id: string) => JSON.parse(copy(file, id).split("\n").slice(1).join("\n"));
   const places = raw.places.map(({ picture, ...place }) => place);
-  expect(turn(story, last.id)).toEqual({ ...turn(without, last.id), places, at: town.id, spot: gate.id });
+  expect(turn(story, last.id)).toEqual({ ...turn(without, last.id), places, at: town.id, spot: gate.id,
+    day: 3, party_at: town.id, known: [oak.id, mine.id, town.id, road.id], days_travelled: 2,
+    days_from_party: places.map(({ id }, i) => ({ id, days: [2, 1, 0, 1][i] })) });
   expect(turn(story, last.id).places[1].direction).toBe("n");
   const illustrated = storySchema.parse({ ...plain, scenes: [plain.scenes[0], { ...plain.scenes[1], picture: "gate" }] });
   expect(copy(illustrated, last.id)).toBe(copy(without, last.id));
@@ -211,19 +213,22 @@ test("Copy my turn adds only places, at and the current spot where present", () 
   expect(copy(without, last.id)).toEqual(copy({ ...without, schema_version: "1.10" }, last.id));
 });
 
-test("reading, pins, Jump and the 1.15 save stay identical with and without places", () => {
+test("reading, pins, Jump and the 1.16 save match apart from travel", () => {
+  function withoutTravel({ place, known, visited, map, trips, day, ...save }: ReturnType<typeof startStory>) {
+    return { ...save, day: day - (trips ?? []).reduce((n, t) => n + t.days, 0) };
+  }
   function read(file: Story) {
     let save = startStory(file, now);
     const steps = [];
     for (let i = 0; i < 4; i++) {
       expect(fitsStory(file, save)).toBe(true);
       steps.push({ place: currentScene(file, save).place, line: currentLine(file, save),
-        earlier: earlierLines(file, save), ending: ending(file, save), save });
+        earlier: earlierLines(file, save), ending: ending(file, save), save: withoutTravel(save) });
       save = advance(file, save, now);
     }
-    expect(save).toMatchObject({ schema_version: "1.15", finished: true });
+    expect(save).toMatchObject({ schema_version: "1.16", finished: true });
     return steps;
   }
   expect(read(story)).toEqual(read(without));
-  expect(jumpToScene(story, last.id, now)).toEqual(jumpToScene(without, last.id, now));
+  expect(withoutTravel(jumpToScene(story, last.id, now)!)).toEqual(jumpToScene(without, last.id, now));
 });

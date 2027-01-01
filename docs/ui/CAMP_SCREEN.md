@@ -8,12 +8,18 @@ a fight returns to the reader.
 ## Order of the screen
 
 1. Show Story on the left, Camp in the middle and “N in the party · Day D” below it.
-2. Start on Party. Let the contents scroll above three fixed tabs, Party,
+2. With places, the reader opens the [Map](MAP_SCREEN.md) tab before Party,
+   Stash and Quests. Camp first always opens Party. Without places, start on Party. Let the contents scroll above three fixed tabs, Party,
    Stash and [Quests](QUESTS_SCREEN.md), with room for the safe area. Mark the selected tab in gold.
 3. Keep the tab, open notice or open unit in the address so a reload restores the view.
-   Changing views replaces the Camp history entry.
+   Switching tabs replaces the Camp history entry. Mapped places, trip sheets
+   and opened quests support browser Back to the previous view.
 
 ## Party
+
+Members behind the party show **Catching up** in gold with “Arrives tomorrow”
+or “Arrives in 2 days” here, in Prepare and on the rest sheet. Hide treatment
+until they are present again.
 
 Before the first battle show one Party group. After a battle show Last line-up
 in recorded order, leaving out anyone who died or left. Show everyone else

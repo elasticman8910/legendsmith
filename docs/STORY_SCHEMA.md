@@ -48,7 +48,7 @@ The starting scene's place and places marked `"known": true` are known
 at the start. Omitted `known` means false. Each scene makes its own place
 known along with any places it names in its `remember` list using
 `{ "type": "reveal", "place": "mossgate" }`. Each reveal must name a listed
-place. The reader and save have no new behavior for reveals.
+place. Save 1.16 tracks discoveries on the [map](ui/MAP_SCREEN.md), with six fallback pictures in `public/art/places/kind_<kind>.svg`.
 
 ### Reactions and chapter endings in 1.10
 

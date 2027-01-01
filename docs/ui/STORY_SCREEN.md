@@ -17,9 +17,14 @@ Show an Easy or Standard tag beside a saved story title. Continue opens the save
 2. Scene panel: the place line in gold capitals, then the earlier lines of the current scene, newest at the bottom. When they do not fit, the oldest fade out at the top.
 3. Dialogue box: the current line. A spoken line shows the speaker's name on a gold tab on the box's top edge. Narration has no tab and is italic serif. When tapping the box advances the story, show “Tap to go on” in gold at the bottom right, at least 12px. The hint moves gently unless reduced motion is on. The same hint appears in battle dialogue.
 4. Choices, when the scene offers them: one button per choice under the dialogue box, all with equal weight. Hide the hint while the player chooses.
-5. After the last line of a battle scene, the Battle ahead card replaces the dialogue box. It shows the battle title, win and lose objectives, and a gold "Begin battle" button. With a party, put a plain "Camp first" to its left. Returning from Camp preserves the card or current line.
-6. When a chapter closes, show the chapter card below.
-7. At the end of the story: an end card in place of the dialogue box, with "The end" in gold capitals, the ending text, the saved recap under "Saved to your notes" when available, and two buttons, "Start over" and "Stories".
+5. When the party is away from the current scene, replace the controls with
+   **The story waits**, the place name, distance and **Open the map**. Keep
+   Camp and Notes. Returning restores the same line or card. Block advancing,
+   starting or sending a story battle while away. A finished story never waits.
+
+6. After the last line of a battle scene, the Battle ahead card replaces the dialogue box. It shows the battle title, win and lose objectives, and a gold "Begin battle" button. With a party, put a plain "Camp first" to its left. Returning from Camp preserves the card or current line.
+7. When a chapter closes, show the chapter card below.
+8. At the end of the story: an end card in place of the dialogue box, with "The end" in gold capitals, the ending text, the saved recap under "Saved to your notes" when available, and two buttons, "Start over" and "Stories".
 
 Omit a dead character's dialogue from both the box and earlier lines, even
 on returning from a quest. Keep narration and anyone who merely left. If

@@ -1,5 +1,18 @@
 # Quests
 
+## Quests on the map
+
+In a story with places, add the current place beside the day. Group notices
+under “Here” and “A day or more away”, hiding empty groups. Within each
+group put a pinned notice first, then sort by travel time. Show the place
+and “you are here” or the number of days away in place of the hook.
+
+Open a distant notice to travel via the [trip sheet](MAP_SCREEN.md).
+An address for a fight elsewhere returns to that notice. Disable travel
+and dispatch if the notice would expire by arrival and say “It will be
+over before you get there.” Pinning protects it. The test result buttons
+appear only at the quest's location.
+
 ## The board
 
 Choose Quests in Camp. Center the heading above the current day. Until the
