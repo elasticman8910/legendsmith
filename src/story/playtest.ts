@@ -1,4 +1,5 @@
 import { destinations } from "./reactions";
+import { storyPlaces } from "./places";
 import { pieces, slots, wornAt } from "./gear";
 import { atEntry, expectedLevel } from "./progress";
 import { readPlaytestBattle } from "./storage";
@@ -8,9 +9,11 @@ import { destination, currentScene, enterStoryScene, fitsStory, startStory } fro
 import type { SavedStory, Story } from "./schema";
 
 const rows = z.array(z.looseObject({ id: z.string().trim().min(1) }));
-const source = z.looseObject({ schema_version: z.string(), start: z.string(), scenes: rows, characters: rows });
-const pack = z.strictObject({ scenes: rows.optional(), characters: rows.optional() })
-  .refine(value => value.scenes || value.characters);
+const source = z.looseObject({
+  schema_version: z.string(), start: z.string(), scenes: rows, characters: rows, places: rows.optional(),
+});
+const pack = z.strictObject({ scenes: rows.optional(), characters: rows.optional(), places: rows.optional() })
+  .refine(value => value.scenes || value.characters || value.places);
 type Rows = z.infer<typeof rows>;
 
 function mergeRows(original: Rows, incoming: Rows = []) {
@@ -22,6 +25,17 @@ function mergeRows(original: Rows, incoming: Rows = []) {
     return replacement ?? row;
   });
   return [...result, ...changes.values()];
+}
+
+function mergePlaces(original: Rows = [], incoming: Rows) {
+  if (original.length && !incoming.length) throw Error("A pack cannot remove places.");
+  for (const place of incoming) {
+    const existing = original.find(p => p.id === place.id);
+    if (existing && (existing.name !== place.name || existing.kind !== place.kind)) {
+      throw Error("Keep the name and kind of place " + place.id + " in a pack.");
+    }
+  }
+  return mergeRows(original, incoming);
 }
 
 export function pasteStory(text: string, stored: unknown) {
@@ -40,13 +54,14 @@ export function pasteStory(text: string, stored: unknown) {
     incoming = story.scenes;
   } else {
     const result = pack.safeParse(input);
-    if (!result.success) throw Error("Paste a whole story or a pack containing only scenes or characters with ids.");
+    if (!result.success) throw Error("Paste a whole story or a pack of scenes, characters or places with ids.");
     if (!previous) throw Error("Paste a whole story first.");
     incoming = result.data.scenes ?? [];
     story = {
       ...previous, id: "playtest",
       scenes: mergeRows(previous.scenes, incoming),
       characters: mergeRows(previous.characters, result.data.characters),
+      ...(result.data.places && { places: mergePlaces(previous.places, result.data.places) }),
     };
   }
   const known = new Set(previous?.scenes.map(scene => scene.id));
@@ -85,6 +100,7 @@ export function withOpenEnds(raw: unknown) {
       openEnds.push(id);
       scenes.push({
         id, chapter: scene.chapter, place: scene.place,
+        ...(scene.at !== undefined && { at: scene.at }),
         lines: [{ speaker: null, text: "The story is not written past this point yet." }],
         next: { type: "end", ending: "Waiting for the storyteller." },
       });
@@ -164,6 +180,8 @@ function arrival(story: Story, save: SavedStory) {
 }
 
 export function turnText(story: Story, save: SavedStory, openEnds: string[]) {
+  const scene = currentScene(story, save);
+  const places = storyPlaces(story);
   const names = new Map(story.characters.map(c => [c.id, c.name]));
   const labels = new Map<string, string>();
   for (const { next } of story.scenes) {
@@ -177,7 +195,11 @@ export function turnText(story: Story, save: SavedStory, openEnds: string[]) {
     expected_level: expectedLevel(story, save),
     waiting_for: save.scene_id,
     arrived_by: arrival(story, save),
-    chapter: currentScene(story, save).chapter,
+    chapter: scene.chapter,
+    ...(places.length && {
+      places: places.map(({ picture, ...place }) => place),
+      at: scene.at, spot: scene.spot,
+    }),
     party: save.party.map(({ character, unit, protagonist }) => ({
       ...turnGear(save,character),
       level: save.progress.find(p => p.character === character)!.level,

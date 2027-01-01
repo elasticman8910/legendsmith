@@ -34,6 +34,7 @@ export const rememberEntry = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("recruit"), character: id, unit: rosterId }),
   z.strictObject({ type: z.literal("leave"), character: id }),
   stackSchema.extend({ type: z.literal("give") }),
+  z.strictObject({ type: z.literal("reveal"), place: id }),
   recapInput.extend({ type: z.literal("so_far") }),
 ]);
 

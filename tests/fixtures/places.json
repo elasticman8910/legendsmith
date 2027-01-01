@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.11",
+  "id": "oak",
+  "title": "The Last Lantern",
+  "description": "Carry a light into Mossgate.",
+  "start": "lantern",
+  "characters": [{ "id": "char_player", "name": "You" }],
+  "party": [{ "character": "char_player", "unit": "unit_fighter", "protagonist": true }],
+  "places": [
+    { "id": "hollow_oak", "name": "The Hollow Oak", "kind": "woods", "picture": "oak_at_dusk" },
+    { "id": "north_road", "name": "The North Road", "kind": "road", "near": ["hollow_oak", "mossgate"], "direction": "n" },
+    { "id": "mossgate", "name": "Mossgate", "kind": "town", "shop": true,
+      "picture": "mossgate", "spots": [{ "id": "gate", "name": "The Old Gate" }] },
+    { "id": "mine", "name": "The Tin Mine", "kind": "mine", "known": true, "near": ["mossgate"] }
+  ],
+  "scenes": [
+    {
+      "id": "lantern", "chapter": "One", "place": "Under the branches at dusk", "at": "hollow_oak",
+      "remember": [
+        { "type": "so_far", "chapter": 1, "title": "A light", "text": "You found the lantern." },
+        { "type": "reveal", "place": "mossgate" }
+      ],
+      "lines": [
+        { "speaker": null, "text": "One light remains.", "pin": true },
+        { "speaker": "char_player", "expression": "neutral", "text": "I can see the gate." }
+      ],
+      "next": { "type": "goto", "scene": "arrival" }
+    },
+    {
+      "id": "arrival", "chapter": "One", "place": "Outside the city wall", "at": "mossgate", "spot": "gate",
+      "carried": true, "picture": "gate_2",
+      "lines": [{ "speaker": null, "text": "The gate opens." }],
+      "next": { "type": "end", "ending": "The light is home." }
+    }
+  ]
+}
