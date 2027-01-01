@@ -76,7 +76,7 @@ function validTelling(r: { told?: boolean; wounded?: string[]; words?: string; l
   return !r.wounded?.some(id => !r.lineup.includes(id) || r.down.includes(id) || r.dead.includes(id));
 }
 const rest = z.strictObject({
-  character: text, fate: z.enum(["wounded","downed"]), left: positive.max(2),
+  character: text, fate: z.enum(["wounded","downed"]), left: positive.max(2), behind: z.literal(true).optional(),
 }).refine(r => r.fate === "downed" || r.left === 1);
 const storyModeSave = trainedSave.extend({
   schema_version: z.literal("1.11"), day: positive, quests: boardSchema,
@@ -88,9 +88,15 @@ const storyModeSave = trainedSave.extend({
   quest_log: z.array(questRecord.safeExtend(telling).refine(validTelling)),
 }).refine(validDays);
 
-function validDays(save: { day: number; rest_days: number[]; quest_log: {day: number}[]; resting: {character:string}[] }) {
+function validDays(save: { day: number; rest_days: number[]; quest_log: {day: number}[]; resting: {character:string}[]; trips?: {day:number; days:number}[] }) {
   const days = [...save.rest_days, ...save.quest_log.map(q => q.day)];
-  return days.length === save.day - 1 && days.every(d => d < save.day) && new Set(days).size === days.length
+  const spans = [...days.map(day => ({ day, days: 1 })), ...save.trips ?? []].sort((a,b) => a.day - b.day);
+  let next = 1;
+  for (const span of spans) {
+    if (span.day !== next) return false;
+    next += span.days;
+  }
+  return next === save.day
     && save.quest_log.every((q,i) => !i || q.day > save.quest_log[i-1].day)
     && new Set(save.resting.map(r => r.character)).size === save.resting.length;
 }
@@ -135,23 +141,36 @@ const lockedSave = z.strictObject({ ...ownedSave.shape,
   })).refine(rows => new Set(rows.map(r => r.character)).size === rows.length),
 }).refine(validDays).refine(validOptions);
 
-const currentSave = z.strictObject({
+const chatSave = z.strictObject({
   ...lockedSave.shape, schema_version: z.literal("1.15"),
   storyteller: storytellerId.catch("dawn"),
   requests: z.array(requestSchema.nullable().catch(null)).catch([]).transform(rows => rows.filter(r => r !== null)),
   tried: text.optional().catch(undefined),
 }).refine(validDays).refine(validOptions);
 
+const currentSave = z.strictObject({
+  ...chatSave.shape, schema_version: z.literal("1.16"),
+  place: text.optional().catch(undefined),
+  known: z.array(z.string()).optional().catch(undefined),
+  visited: z.array(z.string()).optional().catch(undefined),
+  map: z.array(z.object({ id: text, column: z.int().min(-1).max(1), row: z.int().min(-12).max(12) })
+    .nullable().catch(null)).transform(rows => rows.filter(r => r !== null)).optional().catch(undefined),
+  trips: z.array(z.strictObject({ day: positive, days: positive, to: z.string(), story: z.literal(true).optional() })).optional(),
+}).refine(validDays).refine(validOptions);
+
 const versions = z.discriminatedUnion("schema_version", [
   z.strictObject({ ...progress, schema_version: z.literal("1.0") }),
   z.strictObject({ ...progress, schema_version: z.literal("1.1"), battles: z.array(battleRecord) }),
-  previousSave, pinnedSave, castSave, bagSave, partySave, setupSave, modeSave, trainedSave, boardSave, storyModeSave, optionsSave, ownedSave, lockedSave, currentSave,
+  previousSave, pinnedSave, castSave, bagSave, partySave, setupSave, modeSave, trainedSave, boardSave, storyModeSave, optionsSave, ownedSave, lockedSave, chatSave, currentSave,
 ]).refine(save => !("progress" in save) || save.party.every(m => save.progress.some(r => r.character === m.character)));
 
-// Earlier versions know nothing about chat, even when a pasted save includes it.
+// Ignore fields from later versions in a pasted save. Old saves discover
+// their places from the story route, even if a stale place ID was pasted.
 export const saveSchema = z.preprocess(value => {
-  if (!value || typeof value !== "object" || !("schema_version" in value) || value.schema_version === "1.15") return value;
+  if (!value || typeof value !== "object" || !("schema_version" in value) || value.schema_version === "1.16") return value;
   const old: Record<string, unknown> = { ...value };
+  for (const field of ["place", "map", "known", "visited", "trips"]) delete old[field];
+  if (old.schema_version === "1.15") return old;
   delete old.storyteller;
   delete old.requests;
   delete old.tried;

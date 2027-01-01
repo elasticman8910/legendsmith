@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { notices } from "../app/story/questCatalog";
 import { questBattle } from "../app/story/questActions";
 import { campParty } from "../components/camp/party";
+import { travel } from "../src/story/trips";
 import { stories } from "../src/story/catalog";
 import { changeWeapon, equip, fits, inventory, pieces, prize, recommendation, rewardGrade,
   slots, wearer } from "../src/story/gear";
@@ -233,11 +234,15 @@ test("training chooses two distinct requests and worn kinds and adequate free ge
 });
 
 test("the pinned notice survives real chapter entry and time spent elsewhere",()=>{
-  const s=posted();
+  const initial=posted();
+  const s={...initial,quests:fillBoard(initial,chapter,notices,story)};
+  expect(s.quests.board[0].at).toBe("garrison_gate");
   const next=enterStoryScene(story,{...s,quests:{...s.quests,chapter:"Old chapter"}});
   expect(next.quests.board).toEqual([s.quests.board[0]]);
   const other=s.quests.board[1];
-  const {next:after}=settleQuest(story,s,notices,other.quest,[hero],outcome,now);
+  const here=travel(story,s,other.at!,now,notices);
+  expect(here.place).toBe(other.at);
+  const {next:after}=settleQuest(story,here,notices,other.quest,[hero],outcome,now);
   expect(after.quests.pinned).toBe(offer.quest);
   expect(after.quests.board).toContainEqual(s.quests.board[0]);
   expect(after.quests.board.length).toBeLessThanOrEqual(5);

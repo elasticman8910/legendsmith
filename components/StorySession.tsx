@@ -72,7 +72,7 @@ export function StorySession({ story, battles, children }: {
       if (!saved && location.pathname.endsWith("/storyteller")) router.replace("/story/" + story.id);
       const initial = saved ?? startStory(story, new Date().toISOString());
       setProgress(initial);
-      if (!saved) void saveStory(initial);
+      if (!saved || story.places) void saveStory(initial);
     });
     return () => { active = false; };
   }, [story,pool,router]);
@@ -92,7 +92,7 @@ export function StorySession({ story, battles, children }: {
       next = { ...next, mode: progress.mode, storyteller: progress.storyteller };
     }
     const chapter = story.scenes.find(s => s.id === next.scene_id)?.chapter ?? "";
-    next = { ...next, quests: fillBoard(next, chapter, pool) };
+    next = { ...next, quests: fillBoard(next, chapter, pool, story) };
     setProgress(next);
     void saveStory(next);
   }

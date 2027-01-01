@@ -24,10 +24,11 @@ import ReturnReport from "./ReturnReport";
 type Props = {
   instruction: BattleInstruction & { optionalHero?: boolean };
   title: string; quest?: Notice; children: React.ReactNode | ((xp: number) => React.ReactNode); heading?: React.ReactNode;
+  travel?: React.ReactNode; late?: boolean;
   tools?: React.ReactNode; back?: () => void; leaving?: () => void;
 };
 
-export default function SendParty({ instruction, title, quest, children, heading, tools, back, leaving }: Props) {
+export default function SendParty({ instruction, title, quest, children, heading, tools, back, leaving, travel, late }: Props) {
   const { story, progress, battle: screen, plan, finish, finishQuest, pick, setStarted } = useStory();
   const reader = "/story/" + story.id;
   const router = useRouter();
@@ -168,11 +169,12 @@ export default function SendParty({ instruction, title, quest, children, heading
       })}
       {!chosen.length && <p>Everyone is resting.</p>}
     </section>
-    {quest && <Warnings except={quest.id}/>}
+    {quest && !travel && <Warnings except={quest.id}/>}
+    {late && <p>It will be over before you get there.</p>}
     {error && <p role="alert">No word has come back yet.</p>}
     <div className="quest-actions">
-      <button disabled={!chosen.length || waiting} onClick={fight}>{error === "fight" ? "Try again" : "Fight it yourself"}</button>
-      <button disabled={!chosen.length || waiting} className="gold" onClick={send}>{error === "send" ? "Try again" : "Send them"}</button>
+      {travel || <button disabled={!chosen.length || waiting} onClick={fight}>{error === "fight" ? "Try again" : "Fight it yourself"}</button>}
+      <button disabled={!chosen.length || waiting || late} className="gold" onClick={send}>{error === "send" ? "Try again" : "Send them"}</button>
     </div>
     {tools}
   </main>;

@@ -86,7 +86,7 @@ export function continueStory(...args: Parameters<typeof continueBattle>) {
 }
 
 // The scene determines which history to consume. Only jumps can loop without consuming a record.
-export function fitsStory(story: Story, save: SavedStory, verified?: Map<string, string[]>) {
+export function fitsStory(story: Story, save: SavedStory, verified?: Map<string, string[]>, entered?: Set<string>) {
   if ((!story.party && save.progress.length) || save.progress.some(row => !story.characters.some(c => c.id === row.character))) return false;
   if (save.setups.some(row => !story.characters.some(c => c.id === row.character))) return false;
   if (save.story_id !== story.id || !pinsFit(story, save)) return false;
@@ -96,7 +96,7 @@ export function fitsStory(story: Story, save: SavedStory, verified?: Map<string,
     if (note.kind === "person" && note.character_id &&
         !story.characters.some(c => c.id === note.character_id)) return false;
   }
-  const route = replayParty(story, save, false, verified);
+  const route = replayParty(story, save, false, verified, entered);
   if (!route || (story.party && !route.party.some(m => m.protagonist))) return false;
   for (const scene of story.scenes) {
     if (!scene.remember?.some(e => e.type === "recruit" || e.type === "leave")) continue;
@@ -112,7 +112,7 @@ export function fitsStory(story: Story, save: SavedStory, verified?: Map<string,
   return save.finished ? next.type === "end" : next.type === "choices" || next.type === "battle" || next.type === "chapter_end";
 }
 
-export function replayParty(story: Story, save: SavedStory, legacy = false, verified?: Map<string, string[]>) {
+export function replayParty(story: Story, save: SavedStory, legacy = false, verified?: Map<string, string[]>, entered?: Set<string>) {
   const scenes = new Map(story.scenes.map(scene => [scene.id, scene]));
   let id = story.start;
   let choices = 0;
@@ -126,6 +126,7 @@ export function replayParty(story: Story, save: SavedStory, legacy = false, veri
   while (true) {
     const scene = scenes.get(id);
     if (!scene) return null;
+    entered?.add(id);
     if (!applied.has(id) && scene.remember?.some(e => e.type === "recruit" || e.type === "leave")) {
       party = survivors(changeParty(party, scene.remember), lost);
       applied.add(id);

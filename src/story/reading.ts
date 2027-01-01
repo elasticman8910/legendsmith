@@ -1,3 +1,4 @@
+import { arrive, waitingAt } from "./trips";
 import { newDay } from "./quests";
 import { atEntry } from "./progress";
 import { survivors } from "./party";
@@ -7,6 +8,7 @@ import { died, sceneDestination } from "./reactions";
 import { displayedPosition, pinDisplayed } from "./pins";
 
 function enter(story: Story, save: SavedStory, previousChapter?: string) {
+  save = arrive(story, save, currentScene(story, save));
   const entered = enterScene(story, save);
   const gone = [...save.quest_log.flatMap(q => q.dead), ...save.battles.flatMap(b => b.told ? b.dead.filter(id => b.lineup.includes(id)) : [])];
   const present = gone.length ? { ...entered, party: survivors(entered.party, gone) } : entered;
@@ -25,7 +27,7 @@ export function startStory(story: Story, now: string, mode: SavedStory["mode"] =
   storyteller: SavedStory["storyteller"] = "dawn"): SavedStory {
   return enterStoryScene(story, {
     ...startingMemory(story), ...newDay(story.id,now), gear: [],
-    schema_version: "1.15", storyteller, requests: [], mode_changed: false, story_mode, resting: [], rest_days: [], progress: [], mode, setups: [], party: story.party ?? [], bag: story.bag ?? [],
+    schema_version: "1.16", storyteller, requests: [], mode_changed: false, story_mode, resting: [], rest_days: [], progress: [], mode, setups: [], party: story.party ?? [], bag: story.bag ?? [],
     pins: [], attempted_pins: [], battles: [], story_id: story.id, scene_id: story.start,
     line_index: 0, choices: [], finished: false, updated_at: now,
   });
@@ -97,11 +99,13 @@ export function enterStoryScene(story: Story, save: SavedStory, previousChapter?
 
 // A quest can take the current speaker away while the reader is closed.
 export function resumeReading(story: Story, save: SavedStory) {
+  if (waitingAt(story, save)) return save;
   const line = currentScene(story, save).lines[save.line_index];
   return line && died(save, line.speaker) ? settle(story, save) : save;
 }
 
 export function advance(story: Story, save: SavedStory, now: string): SavedStory {
+  if (waitingAt(story, save)) return save;
   const at = displayedPosition(story, save);
   if (!at) return resumeReading(story, save);
   if (save.line_index >= currentScene(story, save).lines.length) return save;
@@ -110,18 +114,19 @@ export function advance(story: Story, save: SavedStory, now: string): SavedStory
 
 export function chapterCard(story: Story, save: SavedStory) {
   const { lines, next } = currentScene(story, save);
-  if (next.type !== "chapter_end" || save.line_index !== lines.length) return;
+  if (waitingAt(story, save) || next.type !== "chapter_end" || save.line_index !== lines.length) return;
   return save.recaps.find(r => r.chapter === next.recap.chapter) ?? next.recap;
 }
 
 export function nextChapter(story: Story, save: SavedStory, now: string) {
   const { next, chapter } = currentScene(story, save);
-  if (next.type !== "chapter_end" || !chapterCard(story, save)) return save;
+  if (waitingAt(story, save) || next.type !== "chapter_end" || !chapterCard(story, save)) return save;
   const scene_id = sceneDestination(next.scene, save);
   return enterStoryScene(story, { ...save, scene_id, line_index: 0, updated_at: now }, chapter);
 }
 
 export function choose(story: Story, save: SavedStory, id: string, now: string): SavedStory {
+  if (waitingAt(story, save)) return save;
   const choice = visibleChoices(story, save).find(option => option.id === id);
   if (!choice) return save;
   return enterStoryScene(story, {
@@ -138,5 +143,5 @@ export function endingRecap(story: Story, save: SavedStory) {
 
 export function pendingBattle(story: Story, save: SavedStory) {
   const { lines, next } = currentScene(story, save);
-  return next.type === "battle" && save.line_index === lines.length && !save.finished ? next : null;
+  return !waitingAt(story, save) && next.type === "battle" && save.line_index === lines.length && !save.finished ? next : null;
 }

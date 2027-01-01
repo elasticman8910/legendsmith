@@ -1,0 +1,94 @@
+.camp.atlas { height: 100dvh; padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+.atlas header h1 { margin-inline: 58px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.atlas header { margin-bottom: -7px; }
+.atlas nav { z-index: 2; }
+.map-frame {
+  width: min(100vw, 496px); flex: 1; min-height: 0; overflow: hidden auto;
+  overscroll-behavior: contain; touch-action: pan-y; background: #d4b67f;
+}
+.parchment {
+  position: relative; height: 100%; overflow: hidden;
+  background:
+    radial-gradient(ellipse at 13% 23%, #faf0c660, transparent 40%),
+    radial-gradient(ellipse at 92% 84%, #a8682630, transparent 40%),
+    radial-gradient(ellipse, #edd7a3, #d9bc83 75%, #b58e56);
+  box-shadow: inset 0 0 28px #6d3f2055;
+}
+.roads { position: absolute; inset: 0; transform: translateY(var(--lift)); }
+.roads line { stroke: #73502d; stroke-dasharray: 2 5; stroke-width: 2.1; stroke-linecap: round; }
+.camp .map-pin {
+  position: absolute; width: 44px; height: 44px; padding: 0;
+  transform: translate(-50%, -50%); margin-top: var(--lift); color: #321e0e;
+}
+.seal {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  position: relative; margin: auto; color: #ffedc6; border-radius: 50%; border: 2px solid #291b17;
+  box-shadow: inset 0 1px #fff4, inset 0 -4px 6px #18131847, 0 3px 4px #54331975;
+  background: #33303b; font: bold 21px var(--serif);
+}
+.here .seal { background: #2c72bb; color: white; }
+.waiting .seal { color: #392810; background: #edb84c; }
+.errand .seal { background: #783732; }
+.unknown .seal { background: #a89779; color: #30271b; }
+.map-pin[aria-pressed=true] .seal { outline: 2px solid #fffcdf; outline-offset: 1px; }
+.seal .quest-kind { gap: 0; color: inherit; }
+.caption {
+  position: absolute; left: 50%; transform: translateX(-50%); top: 45px;
+  width: min(29vw, 141px); font: 12px/1.14 var(--sans); overflow-wrap: anywhere;
+  text-shadow: 0 0 2px #ffeac1, 1px 0 3px #ffeac1, -1px 0 3px #ffeac1;
+}
+.caption b, .caption span { display: block; width: fit-content; margin: auto; background: #e7cd96db; }
+.caption b { font: 700 13px/1.08 var(--serif); }
+.terrain { position: absolute; left: -45px; top: -16px; width: 98px; opacity: .66; pointer-events: none; z-index: -1; }
+.terrain.river { width: 200px; left: -70px; top: -29px; }
+.terrain.woods { left: -26px; }
+.terrain.town { left: -30px; }
+.map-scenery { position: absolute; width: 26%; transform: translate(-50%,-50%); pointer-events: none; }
+.map-scenery .terrain { position: static; display: block; width: 100%; opacity: .38; }
+.map-scenery .woods { width: 76%; margin: auto; }
+.destination h2 small, .rest-sheet h2 small { flex-shrink: 0; margin-left: 8px; }
+.destination p { padding-top: 4px; }
+.camp .destination button, .camp.road-trip button {
+  width: min(100%,480px); margin-top: 10px; border-radius: 8px;
+  box-shadow: inset 0 1px #ffedb4, 0 2px 3px #0009; min-height: 46px; font-weight: 700;
+}
+.camp .traveller { border-top: 1px solid var(--line); margin-top: 8px; }
+.traveller .mini { flex: none; width: 28px; height: 31px; font-size: 12px; }
+.traveller span:not(.mini) { flex: 1; }
+.traveller button { max-width: 90px; overflow-wrap: anywhere; }
+.camp .rest-sheet:has(h2 small) h2 { font-size: 18px; }
+.camp .rest-sheet:has(h2 small) .last-day { padding: 9px 6px; }
+.camp.road-trip, .vista {
+  position: relative; isolation: isolate; width: min(100vw,496px); margin: 0 auto;
+  background: var(--bg); overflow: hidden;
+}
+.camp.road-trip { height: 100dvh; padding: 5dvh 14px max(16px,env(safe-area-inset-bottom)); }
+.road-trip strong { font: bold 13px var(--sans); color: var(--gold-hi); text-transform: uppercase; letter-spacing: .13em; }
+.road-trip h1, .vista h1 { margin: 4px 0; font: 700 26px/1.1 var(--serif); overflow-wrap: anywhere; }
+.camp.road-trip p { margin-top: auto; font: italic 18px/1.4 var(--serif); color: var(--text); }
+.road-trip .scene-picture::after { background: linear-gradient(#0c102590,transparent 25%, transparent 57%, var(--bg) 82%); }
+.walkers { position: absolute; top: 58%; width: 32%; left: 50%; color: #151421; fill: currentColor; transform: translateX(-50%); }
+.camp.location { padding: 0 8px; padding-bottom: max(16px,env(safe-area-inset-bottom)); background: var(--bg); }
+.vista { margin: 0 -8px; height: 45dvh; min-height: 192px; text-align: left; }
+.location:not(.town) .vista { height: 60dvh; }
+.camp .vista .camp-back { left: 10px; top: 6px; min-width: 44px; }
+.vista .scene-picture img { object-position: 50% 38%; }
+.vista .scene-picture::after { background: linear-gradient(#0e1128bd,transparent 30%,transparent 55%,var(--bg) 90%); }
+.vista > div:last-child { position: absolute; inset: auto 16px 7px; font-size: 13px; }
+.camp .site-row {
+  width: min(480px,100%); border-radius: 9px; background: linear-gradient(110deg,#232838,#191c28);
+  border: 1px solid var(--line); display: flex; padding: 12px; align-items: center; gap: 11px;
+  color: var(--text); text-decoration: none; font-weight: 600; text-align: left; overflow-wrap: anywhere;
+}
+.site-row svg { width: 34px; height: 34px; padding: 7px; flex: none; color: var(--gold-hi); background: var(--bg); border-radius: 7px; }
+.site-row i { margin-left:auto; color:var(--gold-hi); font: 600 12px var(--sans); border: 1px solid; border-radius: 15px; padding: 3px 7px; }
+.site-quest p { margin: 9px 0; }
+.site-quest strong { color: var(--gold-hi); }
+.site-quest .difficulty { margin-left: 8px; }
+.camp .quest-board h2 { margin-top: 6px; min-width: 44px; }
+.camp .rest-sheet:has(h2 small) .rest-list:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .scene-picture[data-motion=fade] ~ .walkers > g { animation: stride .54s infinite alternate ease-in-out; }
+  .walkers > g:nth-child(even) { animation-delay: -.38s; }
+  @keyframes stride { to { translate: 0 -3px; } }
+}

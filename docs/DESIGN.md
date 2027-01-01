@@ -285,6 +285,35 @@ from the free stock. When optimizing one member, only reserves who gave up
 a piece can take replacements.
 Show the net changes before applying them. Keep one temporary Undo.
 
+## Places and travel
+
+Save 1.16 keeps the party's `place`, discovered IDs in `known`, destinations
+in `visited`, permanent map cells in `map` and journeys in `trips`. Leave
+these fields out in a story without places. For earlier saves use the current
+scene's place. Recover discoveries from the starting places and scenes
+entered along the saved route. Mark the start and current places visited.
+Repair unknown references and fill missing cells without moving saved pins.
+Lay out new places by distance and file order, preferring the indicated
+direction and short links. See the [map screen](ui/MAP_SCREEN.md).
+
+A trip records departure `day`, duration `days` and destination `to`.
+Take the fewest links, then prefer the most familiar route, then file
+order. Reveal intermediate places and visit the destination. Age unpinned
+notices once per day, refilling at arrival. A two-day journey starting on
+day 4 reaches its destination on day 6. Every past day belongs to exactly
+one trip, one rest or one quest. Travel gives no XP or supplies.
+
+On voluntary travel, hurt members keep their remaining count and get
+`behind: true`. They cannot use supplies until present. A second trip
+preserves their delay. Rest or a battle missed counts down as usual.
+Fighting clears the flag. Keep existing story line-up exceptions.
+
+Entering a scene at another place moves everyone there, with or without
+`carried`. Record one trip with `story: true`. Anyone behind rejoins the
+party. Both kinds of trip keep every remaining battle of recovery, even
+when the trip follows a fight immediately. Apply scene discoveries even at the same place.
+Voluntary travel leaves the scene and line intact until the party returns.
+
 ## Camp days and optional quests
 
 The party starts on day 1. The first recorded story battle unlocks the
@@ -296,7 +325,14 @@ wild beasts. Only story fights set the starting and expected levels.
 Draw up to five notices, one at a time. At posting, take the lesser of the
 quest limit and party count. Average that many strongest members' levels,
 round down and check the quest's minimum. Fix the resulting size and level
-even if a smaller team goes. Draw a lifetime of three to five days.
+even if a smaller team goes. Without places draw a lifetime of three to five days.
+
+With places, use the first known kind in each notice's ordered `at` list.
+Prefer the least busy matching place, breaking ties by seed. If fewer than
+three notices qualify, fill to three from otherwise eligible quests at
+known places. A separate stream draws locations and four to seven days
+plus the distance at posting. Keep the posted location and remaining time
+through travel and reload. Give older offers locations without adding time.
 
 Fill missing Easy then Medium places first when possible. Exclude duplicates
 and a second Boss. Prefer at most two of a kind among eligible candidates,

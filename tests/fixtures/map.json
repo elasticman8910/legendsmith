@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.11", "id": "northern-road", "title": "The Northern Road",
+  "description": "A message for the captain of Greywater.", "start": "gate",
+  "bag": [{ "id": "bandage", "count": 2 }, { "id": "smelling_salts", "count": 1 }],
+  "characters": [
+    { "id": "char_player", "name": "You" },
+    { "id": "char_aldric", "name": "Ser Aldric" },
+    { "id": "char_mira", "name": "Mira" },
+    { "id": "char_tobin", "name": "Tobin" }
+  ],
+  "party": [
+    { "character": "char_player", "unit": "unit_fighter", "protagonist": true },
+    { "character": "char_aldric", "unit": "unit_guard" },
+    { "character": "char_mira", "unit": "unit_scout", "weapon": "bow" },
+    { "character": "char_tobin", "unit": "unit_class_mage" }
+  ],
+  "places": [
+    { "id": "greywater", "name": "Greywater", "kind": "town", "near": ["crossing", "woods"],
+      "spots": [{ "id": "house", "name": "The captain's house" }] },
+    { "id": "crossing", "name": "Old Crossing", "kind": "river", "known": true, "direction": "n", "near": ["road"] },
+    { "id": "woods", "name": "Lambing Woods", "kind": "woods", "known": true, "direction": "sw" },
+    { "id": "fenwick", "name": "Fenwick", "kind": "farmland", "known": true, "direction": "w", "near": ["crossing", "woods", "mine"] },
+    { "id": "mine", "name": "Harrow Pass", "kind": "mine", "known": true, "direction": "nw", "near": ["crossing"] },
+    { "id": "road", "name": "White Road", "kind": "road", "direction": "ne" }
+  ],
+  "scenes": [
+    { "id": "gate", "chapter": "The messenger", "at": "greywater", "place": "At the gate",
+      "lines": [{ "speaker": null, "text": "The bell rings twice. Riders are coming up the pass." }],
+      "next": { "type": "battle", "chapter": 1, "level": 5, "battle": "hold-the-pass", "lineup": { "max": 4 }, "victory": "report", "defeat": "report" } },
+    { "id": "report", "chapter": "The messenger", "at": "greywater", "spot": "house", "place": "The captain's house",
+      "lines": [{ "speaker": null, "text": "A second message lies on the table." }, { "speaker": null, "text": "The captain calls for the guard." }],
+      "next": { "type": "battle", "chapter": 1, "level": 5, "battle": "hold-the-pass", "lineup": { "max": 4 }, "victory": "bell", "defeat": "bell" } },
+    { "id": "bell", "chapter": "The messenger", "at": "greywater", "place": "The bell tower",
+      "lines": [{ "speaker": null, "text": "On the far bank, a lantern answers." }],
+      "next": { "type": "chapter_end", "recap": { "chapter": 1, "title": "The messenger", "text": "You carried word to the guard." }, "scene": "farm" } },
+    { "id": "farm", "chapter": "The fields", "at": "fenwick", "carried": true, "place": "By the mill",
+      "lines": [{ "speaker": null, "text": "The fields are still." }], "next": { "type": "end", "ending": "Home again." } }
+  ]
+}

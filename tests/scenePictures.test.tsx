@@ -1,4 +1,4 @@
-import { passAtDusk18 } from "./fixtures/passAtDusk";
+import { passAtDusk18, passLocation } from "./fixtures/passAtDusk";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import DialogueBox from "../components/DialogueBox";
@@ -30,7 +30,7 @@ test("a save partway through the original 1.8 story opens on the same line", () 
   save = advance(original, choose(original, save, "hold", now), now);
   expect(save).toMatchObject({ scene_id: "hold", line_index: 1 });
   const reopened = checkStorySave(story, JSON.parse(JSON.stringify(save)));
-  expect(reopened).toEqual(save);
+  expect(reopened).toEqual({ ...save, ...passLocation() });
   expect(currentLine(story, reopened!)).toEqual(currentLine(original, save));
 });
 

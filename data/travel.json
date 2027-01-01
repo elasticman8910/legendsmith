@@ -1,0 +1,37 @@
+{
+  "hills": [
+    "The path goes up, thinks better of it, and goes up again.",
+    "Goats watch from the ledges and do not move for you.",
+    "Every rise shows you the next one."
+  ],
+  "town": [
+    "You can smell the bread before you can see the walls.",
+    "The road fills with carts, and every driver has an opinion.",
+    "A dog follows you for the last mile and leaves at the gate."
+  ],
+  "woods": [
+    "The path narrows, and the talk gets quieter with it.",
+    "Somebody has cut a mark into every tenth tree. It helps.",
+    "It rains under the leaves long after it has stopped above."
+  ],
+  "road": [
+    "Mile after mile of ruts, and one good stone to sit on.",
+    "The milestones are worn smooth. You count them anyway.",
+    "Two travelers nod, step aside, and ask nothing."
+  ],
+  "river": [
+    "You hear the water a good while before you find it.",
+    "The ground goes soft, then wet, then there is no ground.",
+    "Mist sits on the water, and nobody is in a hurry to cross."
+  ],
+  "mine": [
+    "The way climbs, and the packs remember every stone in them.",
+    "Old rails cross the path and go into the hill without you.",
+    "The wind up here has had all day to get cold."
+  ],
+  "farmland": [
+    "A scarecrow by the lane has a better coat than yours.",
+    "Geese object to you for the length of an entire field.",
+    "A farmer leans on a gate and watches you out of sight."
+  ]
+}

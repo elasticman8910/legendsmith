@@ -43,12 +43,18 @@ loaded and replaced counts still refer to scenes.
 
 The reader keeps showing the author's place text, including in a carried
 scene. Picture IDs are checked even in stories without places. No pictures
-are loaded. An open end borrows `at` from the first referring scene and
+are needed for a pack to pass validation. An open end borrows `at` from the first referring scene and
 leaves out its `spot`, `carried` and `picture`.
 
 With places, Copy my turn includes `places` with any directions, the current
 `at` and any `spot`. It omits picture IDs and `carried`. Without places the
 turn stays unchanged.
+
+A mapped turn also includes `party_at`, `known`, `days_from_party` (one
+`id` and `days` per place, even unknown ones) and `days_travelled`. A pack
+extends the saved layout. Jump follows the same story trips as reading.
+Load save repairs old map references. Use the [six-place test story](../../tests/fixtures/map.json)
+to try travel. Skip a quest only after reaching it.
 
 ## Jump and save controls
 
@@ -142,7 +148,7 @@ controls. Skip: done and Skip: failed send the default party with no falls
 or items used. Both settle the day like a real quest. On Standard, skipping
 a failure with the hero advances just the day. Copy my turn includes the day
 and up to five latest quests in reverse order, with title, outcome, day,
-down and dead. Jump, Start over and a restarted paste start at day 1.
+down and dead. Jump starts from day 1 and includes trips along its route. Start over and a restarted paste start at day 1.
 Pasting a new chapter into a waiting scene replaces the board.
 
 Jump preserves Story mode and the used difficulty change. Start over clears

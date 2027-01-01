@@ -60,3 +60,11 @@ card without a record. The player's [words](NOTES_SCREEN.md) remain with the rec
 
 On They have returned, show the posted piece alongside Found on success.
 Settling the account awards it once, just as in a played quest.
+
+## Sending a party to another place
+
+A distant notice offers **Travel there** and **Send them**. The party can
+fight in person only after travelling. When sending, confirm the account
+to save the journey and quest together. Travel days pass before the quest
+day and the party stays at the destination. Resting members follow behind.
+A notice due to expire on the way needs a pin before either action.
