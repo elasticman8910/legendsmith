@@ -20,7 +20,7 @@ function storage(data?: unknown) {
 }
 afterEach(() => { vi.unstubAllGlobals(); });
 
-test("recruit and note appear once on entry and survive a 1.16 round trip", async () => {
+test("recruit and note appear once on entry and survive a 1.17 round trip", async () => {
   expect(hold.party).toEqual([...story.party!, tobin]);
   expect(hold.notes.find(n => n.id === "char_tobin")).toMatchObject({ kind: "person", character_id: "char_tobin" });
   expect(enterScene(story, hold)).toBe(hold);
@@ -28,7 +28,7 @@ test("recruit and note appear once on entry and survive a 1.16 round trip", asyn
   await saveStory(hold);
   expect(await loadStory(story)).toEqual(hold);
   const result = continueStory(story, card, victory, now, original);
-  expect(result).toMatchObject({ schema_version: "1.16", setups: [], battles: [{ lineup: original, down: [], dead: ["char_mira"] }] });
+  expect(result).toMatchObject({ schema_version: "1.17", setups: [], battles: [{ lineup: original, down: [], dead: ["char_mira"] }] });
   await saveStory(result);
   expect(await loadStory(story)).toEqual(result);
   expect(startStory(story, now).party).toEqual(story.party);
@@ -46,7 +46,7 @@ test.each(["1.0", "1.1", "1.2", "1.3", "1.4", "1.5"])("rebuilds %s party at the 
   };
   storage(legacy);
   const saved = (await loadStory(story))!;
-  expect(saved).toMatchObject({ schema_version: "1.16", mode: "easy", setups: [], party: hold.party, scene_id: "hold", line_index: 2 });
+  expect(saved).toMatchObject({ schema_version: "1.17", mode: "easy", setups: [], party: hold.party, scene_id: "hold", line_index: 2 });
   expect(saved.notes.filter(n => n.id === "char_tobin")).toHaveLength(1);
   expect(enterScene(story, saved)).toBe(saved);
   await saveStory(saved);

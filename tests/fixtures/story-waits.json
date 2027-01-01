@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.11", "id": "lantern-road", "title": "The Lantern Road",
+  "description": "A lantern answers across the hills.", "start": "gate",
+  "bag": [{ "id": "bandage", "count": 2 }],
+  "characters": [
+    { "id": "char_player", "name": "You" },
+    { "id": "char_aldric", "name": "Ser Aldric" },
+    { "id": "char_mira", "name": "Mira" },
+    { "id": "char_tobin", "name": "Tobin" }
+  ],
+  "party": [
+    { "character": "char_player", "unit": "unit_fighter", "protagonist": true },
+    { "character": "char_aldric", "unit": "unit_guard" },
+    { "character": "char_mira", "unit": "unit_scout", "weapon": "bow" }
+  ],
+  "places": [
+    { "id": "camp", "name": "Pine Camp", "kind": "woods", "near": ["road"], "picture": "pass_dusk" },
+    { "id": "road", "name": "The North Road", "kind": "road", "known": true, "direction": "n", "near": ["town"] },
+    { "id": "town", "name": "Mossgate", "kind": "town", "direction": "n", "picture": "gate_night",
+      "spots": [{ "id": "market", "name": "The Market" }] },
+    { "id": "mine", "name": "Cold Hollow", "kind": "mine", "direction": "ne", "near": ["town"] }
+  ],
+  "scenes": [
+    { "id": "gate", "chapter": "The signal", "at": "camp", "place": "Above the road at dusk",
+      "lines": [{ "speaker": null, "text": "A lantern flashes twice. Riders are coming up the pass." }],
+      "next": { "type": "battle", "chapter": 1, "level": 5, "battle": "hold-the-pass", "lineup": { "max": 3 }, "victory": "report", "defeat": "report" } },
+    { "id": "report", "chapter": "The signal", "at": "town", "spot": "market", "place": "The lamp stall",
+      "remember": [
+        { "type": "recruit", "character": "char_tobin", "unit": "unit_class_mage" },
+        { "type": "give", "id": "bandage", "count": 1 },
+        { "type": "set", "note": { "kind": "item", "id": "lamp", "name": "Blue lamp", "text": "It burns without oil." } },
+        { "type": "so_far", "chapter": 1, "title": "The signal", "text": "Tobin has joined you." },
+        { "type": "reveal", "place": "mine" }
+      ],
+      "lines": [{ "speaker": "char_tobin", "expression": "neutral", "text": "My light brought you here.", "pin": true }],
+      "next": { "type": "choices", "choices": [
+        { "id": "light", "text": "Light the lamp", "goto": "bell" },
+        { "id": "wait", "text": "Wait for dusk", "goto": "bell" }
+      ] } },
+    { "id": "bell", "chapter": "The signal", "at": "town", "place": "The bell tower",
+      "lines": [{ "speaker": null, "text": "On the far bank, a lantern answers." }],
+      "next": { "type": "chapter_end", "recap": { "chapter": 1, "title": "The signal", "text": "You found the keeper of the blue lamp." }, "scene": "return" } },
+    { "id": "return", "chapter": "The watch", "at": "camp", "place": "The old fire",
+      "lines": [{ "speaker": null, "text": "There is still warmth in the ashes." }], "next": { "type": "end", "ending": "Home again." } }
+  ]
+}

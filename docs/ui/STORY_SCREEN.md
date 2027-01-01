@@ -17,10 +17,15 @@ Show an Easy or Standard tag beside a saved story title. Continue opens the save
 2. Scene panel: the place line in gold capitals, then the earlier lines of the current scene, newest at the bottom. When they do not fit, the oldest fade out at the top.
 3. Dialogue box: the current line. A spoken line shows the speaker's name on a gold tab on the box's top edge. Narration has no tab and is italic serif. When tapping the box advances the story, show “Tap to go on” in gold at the bottom right, at least 12px. The hint moves gently unless reduced motion is on. The same hint appears in battle dialogue.
 4. Choices, when the scene offers them: one button per choice under the dialogue box, all with equal weight. Hide the hint while the player chooses.
-5. When the party is away from the current scene, replace the controls with
-   **The story waits**, the place name, distance and **Open the map**. Keep
-   Camp and Notes. Returning restores the same line or card. Block advancing,
-   starting or sending a story battle while away. A finished story never waits.
+5. While away, keep Camp, Notes and the last scene’s heading, picture and history.
+   Replace the controls with a gold-edged card and a full-width **Open the map**.
+   For a new destination show **★ The story continues at**, the place name,
+   then its spot if present and the distance with direction, e.g. “The Market · 2 days north”.
+   When the party left mid-scene use **★ The story waits at** with “A battle is
+   ahead there”, “A choice waits there”, “The chapter ends there” or “The scene
+   is not over” in place of the spot. Returning restores the same line or card.
+   Hide battle, send, skip, pins and chapter actions while waiting. After a fight,
+   Continue story goes from results to this card. A finished story never waits.
 
 6. After the last line of a battle scene, the Battle ahead card replaces the dialogue box. It shows the battle title, win and lose objectives, and a gold "Begin battle" button. With a party, put a plain "Camp first" to its left. Returning from Camp preserves the card or current line.
 7. When a chapter closes, show the chapter card below.
@@ -54,8 +59,9 @@ In place of dialogue show the notes icon with “Chapter N complete”, the
 recap title, “Saved to your notes:” and the saved words. Let long recap
 text scroll inside the card. Keep both actions in view at 320 × 568.
 
-Plain “Edit recap” opens that chapter in Notes. Gold “Next chapter” enters
-the next scene. Reloading or returning from Notes keeps the card in place
+Plain “Edit recap” opens that chapter in Notes. Gold “Next chapter” follows
+the exit and shows the travel card if the next scene is elsewhere and the
+story does not carry the party. Reloading or returning from Notes keeps the card in place
 until the player moves on.
 
 ## Remembering a line

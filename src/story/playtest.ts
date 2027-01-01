@@ -6,7 +6,7 @@ import { atEntry, expectedLevel } from "./progress";
 import { readPlaytestBattle } from "./storage";
 import { TEST_TOOLS } from "./testTools";
 import { z } from "zod";
-import { destination, currentScene, enterStoryScene, fitsStory, startStory } from "./reader";
+import { destination, currentScene, readScene, replayParty, enterStoryScene, fitsStory, startStory } from "./reader";
 import type { SavedStory, Story } from "./schema";
 
 const rows = z.array(z.looseObject({ id: z.string().trim().min(1) }));
@@ -114,12 +114,20 @@ export function resumePaste(story: Story, previousEnds: string[], openEnds: stri
   previousChapter?: string) {
   const filled = previousEnds.includes(save.scene_id) && !openEnds.includes(save.scene_id)
     && story.scenes.some(scene => scene.id === save.scene_id);
-  const next = filled ? enterStoryScene(story, { ...save, line_index: 0, updated_at: now }, previousChapter) : save;
+  let next = save;
+  if (filled) {
+    // Quests at the placeholder preceded any party changes in the new pack.
+    const quest_log = save.quest_log.map(q => q.scene_id === save.scene_id
+      && q.choices === save.choices.length && q.battles === save.battles.length ? { ...q, before: true as const } : q);
+    const { after, ...ready } = save;
+    const from = replayParty(story, { ...save, quest_log })?.previous;
+    next = enterStoryScene(story, { ...ready, quest_log, line_index: 0, updated_at: now }, previousChapter, from);
+  }
   const pastEnd = openEnds.includes(next.scene_id) && (next.finished || next.line_index !== 0);
   const entered = new Set<string>();
   if (pastEnd || !fitsStory(story, next, undefined, entered)) return { save: { ...startStory(story, now, save.mode, save.story_mode, save.storyteller), mode_changed: save.mode_changed }, restarted: true };
   const placed = story.places || next.place ? repairTravel(story, next, entered) : next;
-  return { save: !filled && !next.battles.length ? atEntry(story, placed, placed) : placed, restarted: false };
+  return { save: !filled && !next.after && !next.battles.length ? atEntry(story, placed, placed) : placed, restarted: false };
 }
 
 export function cleanAction(text: string) {
@@ -198,8 +206,9 @@ export function turnText(story: Story, save: SavedStory, openEnds: string[]) {
     expected_level: expectedLevel(story, save),
     waiting_for: save.scene_id,
     arrived_by: arrival(story, save),
-    chapter: scene.chapter,
+    chapter: readScene(story, save).chapter,
     ...(places.length && {
+      ...(save.after && { entered: false }),
       places: places.map(({ picture, ...place }) => place),
       at: scene.at, spot: scene.spot, party_at: save.place, known: save.known,
       days_from_party: places.map(({ id }) => ({ id, days: daysBetween(story, save.place!, id) })),

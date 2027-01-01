@@ -3,11 +3,11 @@ import { passAtDusk18 } from "./fixtures/passAtDusk";
 import { layout } from "../src/story/mapLayout";
 import { pasteStory, resumePaste } from "../src/story/playtest";
 import { jumpToScene, parseSaveText, saveText } from "../src/story/playtestJump";
-import { advance, choose, continueStory, nextChapter, pendingBattle, startStory } from "../src/story/reader";
+import { advance, choose, continueStory, nextChapter, openStory, pendingBattle, startStory } from "../src/story/reader";
 import { storySchema, type Story, type SavedStory } from "../src/story/schema";
 import { checkStorySave } from "../src/story/storage";
 import { afterBattle, restDay, treat } from "../src/story/telling";
-import { travel, waitingAt, way } from "../src/story/trips";
+import { direction as bearing, travel, waitingAt, way } from "../src/story/trips";
 import raw from "./fixtures/map.json";
 import oak from "./fixtures/places.json";
 
@@ -26,10 +26,10 @@ function old({ place, visited, known, map, trips, ...save }: SavedStory) {
 test("1.15 discovers earlier reveals and starts at the scene without charging for past moves", () => {
   const file = storySchema.parse(oak);
   const saved = old(jumpToScene(file,"arrival",now)!);
-  const next = checkStorySave(file,parseSaveText(saveText({ ...saved, schema_version: "1.16" })));
+  const next = checkStorySave(file,parseSaveText(saveText({ ...saved, schema_version: "1.17" })));
   expect(checkStorySave(file,saved)).toEqual(next);
   expect(checkStorySave(file,{ ...saved, place:"gone", known:["gone"] })).toEqual(next);
-  expect(next).toMatchObject({ schema_version: "1.16", day: 1, trips: [], place: "mossgate",
+  expect(next).toMatchObject({ schema_version: "1.17", day: 1, trips: [], place: "mossgate",
     visited: ["hollow_oak","mossgate"], known: ["hollow_oak","mine","mossgate"] });
   const original = passAtDusk18();
   const plain = startStory(original,now);
@@ -98,20 +98,27 @@ test("a three day trip leaves members behind, story travel reunites them without
   expect(arrival.trips).toEqual([{ day:1, days:2, to:"mossgate", story:true }]);
 });
 
-test.each(["greywater","fenwick"])("all scene exits move to %s once, carried or not", at => {
+test.each(["greywater","fenwick"])("all scene exits stop for travel to %s unless carried or already there", at => {
   const trips = at === "greywater" ? [] : [{day:1,days:2,to:at,story:true}];
   for (const carried of [true,undefined]) {
     const scenes = raw.scenes.map((s,i) => i === 1 ? {...s,at,carried,spot:undefined} : s);
     const file = storySchema.parse({...raw,scenes});
-    expect(continueStory(file,advance(file,start,now),won,now).trips).toEqual(trips);
+    const stop = at !== "greywater" && !carried;
+    const result = continueStory(file,advance(file,start,now),won,now);
+    expect(result.trips).toEqual(stop ? [] : trips);
+    expect(result.after).toBe(stop ? "gate" : undefined);
     const chapter = storySchema.parse({...raw, scenes:[...raw.scenes.slice(0,3),{...raw.scenes[3],at,carried}]});
-    expect(jumpToScene(chapter,"farm",now)!.trips).toEqual(trips);
+    const closed = advance(chapter,jumpToScene(chapter,"bell",now)!,now);
+    expect(nextChapter(chapter,closed,now).after).toBe(stop ? "bell" : undefined);
+    expect(jumpToScene(chapter,"farm",now)!.trips).toEqual(stop ? [{day:1,days:2,to:at}] : trips);
     const paths = [ { type:"goto",scene:"report" },
       { type:"choices",choices:[{id:"go",text:"Go",goto:"report"},{id:"run",text:"Run",goto:"report"}]} ];
     for (const next of paths) {
       const path = storySchema.parse({...raw, scenes:[{...scenes[0],next},...scenes.slice(1)]});
       const card = advance(path,startStory(path,now),now);
-      expect(choose(path,card,"go",now).trips).toEqual(trips);
+      const moved = choose(path,card,"go",now);
+      expect(moved.trips).toEqual(stop ? [] : trips);
+      expect(moved.after).toBe(stop ? "gate" : undefined);
     }
   }
 });
@@ -121,7 +128,11 @@ test("a silent scene still costs its own trip", () => {
     {...raw.scenes[1],at:"woods",spot:undefined,lines:[{speaker:"char_mira",expression:"neutral",text:"Wait."}],
       next:{type:"goto",scene:"bell"}}, ...raw.scenes.slice(2)]});
   const save = continueStory(file,advance(file,start,now),{...won,unit_fates:{char_mira:"dead"}},now);
-  expect(save.trips?.map(t=>t.to)).toEqual(["woods","greywater"]);
+  expect(save.trips).toEqual([]);
+  const again = openStory(file,travel(file,save,"woods",now));
+  expect(again.after).toBe("report");
+  const back = openStory(file,travel(file,again,"greywater",now));
+  expect(back.trips?.map(t=>t.to)).toEqual(["woods","greywater"]);
 });
 
 test("the story waits mid-line, at battle and at the next chapter", () => {
@@ -167,6 +178,8 @@ test("2,000 maps keep distinct label cells, compass directions and stable positi
       if (map.some(p=>p.column===column && p.row===row)) throw Error("Shared cell");
       if (direction.includes("n") && row>=0 || direction.includes("s") && row<=0 ||
         direction.includes("e") && column!==1 || direction.includes("w") && column!==-1) throw Error("Wrong bearing");
+      const words = ["north","northeast","east","southeast","south","southwest","west","northwest"];
+      if (bearing(file,{place:"greywater", map:next},"p"+j) !== words[compass.indexOf(direction)]) throw Error("Wrong hint");
       map = next;
     }
     expect(layout(file)).toEqual(layout(file));

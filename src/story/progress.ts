@@ -90,7 +90,7 @@ export function expectedLevel(story: Story, save: SavedStory) {
     if (fight?.type !== "battle") continue;
     balance = award(balance ?? { level: fightLevel(fight), xp: 0 }, fight, record.outcome).after;
   }
-  return balance?.level ?? startLevel(story, save.scene_id);
+  return balance?.level ?? startLevel(story, save.after ?? save.scene_id);
 }
 
 function initial(m: Member, level: number, setups: SavedStory["setups"]): Row {

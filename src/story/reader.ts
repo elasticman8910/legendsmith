@@ -7,7 +7,8 @@ import type { BattleInstruction, SavedStory, Story } from "./schema";
 
 import { pinsFit } from "./pins";
 import { sceneDestination } from "./reactions";
-import { currentScene, enterStoryScene, pendingBattle } from "./reading";
+import { isCarried } from "./places";
+import { currentScene, enterStoryScene, openStory, pendingBattle } from "./reading";
 export * from "./reading";
 
 type Casualties = { down: string[]; dead: string[] };
@@ -77,7 +78,7 @@ export function continueBattle(
     ...save, progress, party, notes, bag, setups, resting,
     scene_id: destination(battle[outcome], { down, dead }), line_index: 0, updated_at: now,
     battles: [...save.battles, record],
-  }, currentScene(story, save).chapter);
+  }, currentScene(story, save).chapter, save.scene_id);
   return { save: next, paid };
 }
 
@@ -115,6 +116,7 @@ export function fitsStory(story: Story, save: SavedStory, verified?: Map<string,
 export function replayParty(story: Story, save: SavedStory, legacy = false, verified?: Map<string, string[]>, entered?: Set<string>) {
   const scenes = new Map(story.scenes.map(scene => [scene.id, scene]));
   let id = story.start;
+  let previous: string | undefined;
   let choices = 0;
   let battles = 0;
   let quest = 0;
@@ -123,29 +125,36 @@ export function replayParty(story: Story, save: SavedStory, legacy = false, veri
   let party = story.party ?? [];
   const applied = new Set<string>();
   const records: SavedStory["battles"] = [];
+  function settleQuests(before: boolean) {
+    while (quest < save.quest_log.length) {
+      const q = save.quest_log[quest];
+      if (q.scene_id !== id || q.choices !== choices || q.battles !== battles || !!q.before !== before) break;
+      const hero = party.find(m => m.protagonist)?.character;
+      if (!battles || !hero || !q.lineup.length || q.lineup.some(who => !party.some(m => m.character === who)) ||
+          q.dead.includes(hero) || [...q.dead,...q.down].some(who => !q.lineup.includes(who))) return false;
+      party = survivors(party,q.dead);
+      lost.push(...q.dead);
+      quest++;
+    }
+    return true;
+  }
+  function reached() {
+    return id === save.scene_id && choices === save.choices.length && battles === save.battles.length &&
+      quest === save.quest_log.length;
+  }
   while (true) {
     const scene = scenes.get(id);
     if (!scene) return null;
+    if (!settleQuests(true)) return null;
+    if (save.after !== undefined && reached()) break;
     entered?.add(id);
     if (!applied.has(id) && scene.remember?.some(e => e.type === "recruit" || e.type === "leave")) {
       party = survivors(changeParty(party, scene.remember), lost);
       applied.add(id);
     }
-    // Process successive days at the same scene after its one-time party changes.
-    while (quest < save.quest_log.length) {
-      const q = save.quest_log[quest];
-      if (q.scene_id !== id || q.choices !== choices || q.battles !== battles) break;
-      const hero = party.find(m => m.protagonist)?.character;
-      // The playtest mode can change between quests. Validate the party at the time,
-      // without interpreting a past outcome using today’s mode.
-      if (!battles || !hero || !q.lineup.length || q.lineup.some(who => !party.some(m => m.character === who)) ||
-          q.dead.includes(hero) || [...q.dead,...q.down].some(who => !q.lineup.includes(who))) return null;
-      party = survivors(party,q.dead);
-      lost.push(...q.dead);
-      quest++;
-    }
-    if (id === save.scene_id && choices === save.choices.length && battles === save.battles.length &&
-        quest === save.quest_log.length) break;
+    if (!settleQuests(false)) return null;
+    if (reached()) break;
+    previous = id;
     const next = scene.next;
     if (!next || next.type === "end") return null;
     if (next.type === "goto" || next.type === "chapter_end") {
@@ -186,5 +195,20 @@ export function replayParty(story: Story, save: SavedStory, legacy = false, veri
     }
   }
   if (quest !== save.quest_log.length) return null;
-  return { party, battles: records, applied };
+  return { party, battles: records, applied, previous };
+}
+
+// Derive the previous scene from the route, never from an untrusted save ID.
+export function repairStop(story: Story, save: SavedStory, verified?: Map<string, string[]>) {
+  if (save.after === undefined) return save;
+  const { after, ...entered } = save;
+  const scene = currentScene(story, save);
+  if (!scene || save.line_index || save.finished) return entered;
+  const visited = new Set<string>();
+  const previous = replayParty(story, save, false, verified, visited)?.previous;
+  if (!previous || (!visited.has(scene.id) && save.remembered.includes(scene.id))) return entered;
+  const from = story.scenes.find(s => s.id === previous);
+  if (previous === after && scene.at && !isCarried(scene) && from?.at !== scene.at) return save;
+  // Even a damaged stop must not bypass a recruit, gift or chapter change.
+  return openStory(story, { ...save, after: previous });
 }

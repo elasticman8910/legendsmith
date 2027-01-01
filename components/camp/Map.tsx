@@ -1,6 +1,7 @@
 import { useContext, useLayoutEffect, useRef, useState } from "react";
 import { daysBetween, neighbours } from "../../src/story/places";
 import { currentScene } from "../../src/story/reader";
+import { onMap } from "../../src/story/trips";
 import { useStory } from "../StorySession";
 import { QuestPool } from "./QuestPool";
 import { Kind } from "./Quests";
@@ -49,7 +50,7 @@ export default function MapTab({ look }: { look: () => void }) {
   const scene = currentScene(story, save);
   const [id, choose] = useState(scene.at);
   const frame = useRef<HTMLDivElement>(null);
-  const known = (id: string) => save.known!.includes(id);
+  const known = (id: string) => onMap(story, save, id);
   const visible = save.map!.filter(p => known(p.id) || neighbours(story,p.id).some(n => known(n.id)));
   const rows = [...new Set(visible.map(p => p.row))].sort((a,b) => a-b);
   const sites = visible.map(({id, column, row}) => {

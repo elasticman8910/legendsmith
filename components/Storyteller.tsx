@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { currentScene } from "../src/story/reader";
+import { readScene } from "../src/story/reader";
 import { addRequest, requestsLeft, storytellers, voice } from "../src/story/storytellers";
 import { storytellerHelp } from "../src/story/storytellerHelp";
 import { goals } from "./battleGoals";
@@ -18,8 +18,16 @@ type Message =
   | { kind: "help"; answer: Answer };
 
 function Help({ answer }: { answer: Answer }) {
+  const { story } = useStory();
   return <>
     <p className="reply answer">{answer.text}</p>
+    {answer.trip && <section className="note" style={{ borderColor: "var(--gold-lo)", background: "#211a10" }}>
+      <div className="suggestion" style={{ margin: "0 0 10px", flexWrap: "wrap" }}>
+        <h2 className="heading" style={{ flex: "0 1 auto", whiteSpace: "normal" }}>★ {answer.trip.place}</h2>
+        <small>{answer.trip.description}</small>
+      </div>
+      <Link className="btn gold" style={{ width: "fit-content" }} href={`/story/${story.id}/camp?tab=map`}>Open the map</Link>
+    </section>}
     {!!answer.rows.length && <section className="note">
       <h2 className="heading">What can help</h2>
       {answer.rows.map(row => (
@@ -92,7 +100,7 @@ export default function Storyteller() {
   const [changing, setChanging] = useState(false);
   const list = useRef<HTMLDivElement>(null);
   const teller = voice(progress.storyteller);
-  const { chapter } = currentScene(story, progress);
+  const { chapter } = readScene(story, progress);
   const left = requestsLeft(progress, chapter);
   const disabled = !left || progress.finished;
   const { requests } = progress;

@@ -1,5 +1,7 @@
 import { chapterCard, currentScene, pendingBattle, visibleChoices } from "./reader";
 import type { Story, SavedStory } from "./schema";
+import { travelHint } from "./trips";
+import { scenePlace } from "./places";
 import { voice } from "./storytellers";
 
 type Row = { name: string; detail: string; button: string; href: string };
@@ -10,7 +12,13 @@ export function storytellerHelp(story: Story & { ahead?: { title: string; goal: 
   const lines = voice(save.storyteller);
   const rows: Row[] = [];
   if (save.finished) return { text: lines.finished, rows };
-  if (openEnds.includes(save.scene_id)) return { text: lines.open, rows };
+  if (!save.after && openEnds.includes(save.scene_id)) return { text: lines.open, rows };
+  const trip = travelHint(story, save);
+  if (trip) {
+    const text = lines.away.replace(/\{place\}|\{days\}/g, key => key === "{place}" ? trip.place : trip.days);
+    return { text, rows, trip };
+  }
+  if (save.after) return { text: lines.reading.replace("{place}", () => scenePlace(story, currentScene(story, save))!.name), rows };
   if (chapterCard(story, save)) return { text: lines.chapter, rows };
   if (pendingBattle(story, save) && story.ahead) {
     const { title, goal } = story.ahead;
