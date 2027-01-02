@@ -412,12 +412,20 @@ resting advances every recovery and the board once, without XP or supplies.
 ## Optional road encounters
 
 In a story with places, save 1.18 sets `random_encounters` only when
-enabled. Older saves start off. After voluntary map travel, draw from the
-board seed and departure day on an independent stream. Start at one in
-three, always leave the next trip quiet after an encounter, then use
-one in two after a quiet trip. This averages one encounter in three.
-Ignore story journeys and sending a party. Prefer an eligible encounter
-never offered, then the least recent, breaking ties by the same stream.
+enabled. Older saves start off. Count days walked on map trips, including
+trips with the switch off. Exclude story travel and sending a party.
+Draw 3, 4, 5 or 6 days with equal chances on a separate road stream.
+Use the board seed alone at first, then the seed and the departure day of
+the last encounter. Count from the trip after that encounter, whether
+the party stopped or walked on. Its trip contributes no days to the next
+interval, even if it took longer than the threshold.
+
+With encounters on, offer one on the first trip that reaches the threshold.
+Two long trips in succession can both qualify. If nothing fits, try again
+next trip. Prefer a fight first, then alternate fights with help or news.
+Use the other group when the preferred group has no eligible encounter.
+Within a group prefer the unseen, then the least recent, breaking ties by
+the road stream. Keep existing encounters on reload.
 
 The last trip holds the encounter ID, a discovery or fight size and level
 when needed, and `stopped` once answered. Moving on without answering
@@ -429,7 +437,10 @@ posts an extra notice. Up to six notices can stay until expiry or completion.
 Normal refills still stop at five.
 
 Fights and extra notices require a recorded story battle. A fight also
-requires someone ready. Use quest strength for up to four members.
+requires someone ready. Use quest strength for up to four members and
+check the fight's `from` level when drawing it. The Fire Without Badges
+starts at level 4 and pays a Healing Tonic on victory. Road fights give
+no gear, even on Hard.
 A road fight spends its day through the quest log alone, including the
 usual mark before an unentered scene. Apply quest XP, injuries, losses
 and rewards without posting or completing a board notice.

@@ -72,8 +72,12 @@ to wrap. Keep the tabs reachable in portrait at 320 × 568 and 390 × 844.
 
 ## Settings and recovery
 
-The Party header gear opens Settings at `?settings`. Camp returns to the
-party. The [Story mode](STORY_MODE.md) switch opens **Turn on Story mode?**.
+Map, Party, Stash and Quests share a 44px Settings gear at the top
+right. Keep the tab in the address when opening Settings so **Camp**
+returns to that tab even after a reload. Shorten long header text with
+an ellipsis to leave room for the gear.
+
+The [Story mode](STORY_MODE.md) switch opens **Turn on Story mode?**.
 Explain sending a party, choosing enemy levels and XP, and the permanent
 commitment. Offer Not now and Turn on. Replace the switch with a tick and
 “On for the rest of this story” after confirmation.

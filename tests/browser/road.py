@@ -31,6 +31,10 @@ def run(page, width):
     def tap(label):
         button(label).tap()
 
+    def gold():
+        page.locator(".road-actions .gold").tap()
+        page.wait_for_timeout(400)  # The next action can occupy the same spot.
+
     def double(b):
         expect(b).to_be_enabled()
         r = b.bounding_box()
@@ -61,8 +65,43 @@ def run(page, width):
     screen("settings")
     initial = save()
 
-    def trip(seed, title, hurt=False, warning=False, mode=False):
+    tap("Camp")
+    for tab in ("Party", "Stash", "Quests", "Map"):
+        tap(tab)
+        expect(button(tab)).to_have_attribute("aria-pressed", "true")
+        gear = button("Settings")
+        for part in ("h1", ".turn"):
+            label = page.locator("header " + part).bounding_box()
+            assert label["x"] + label["width"] <= gear.bounding_box()["x"]
+        screen(tab.lower())
+        gear.tap()
+        expect(switch).to_have_attribute("aria-checked", "true")
+        page.reload()
+        tap("Camp")
+        expect(button(tab)).to_have_attribute("aria-pressed", "true")
+
+    for place, kind, name in [("Harrow's Ford","river","quiet"),("The Garrison Gate","town","town")]:
+        restore(initial,"/camp?tab=map")
+        page.locator(".map-pin").filter(has_text=place).tap()
+        tap("Travel there")
+        tap("Travel")
+        expect(button("Go on")).to_be_visible()
+        expect(page.locator(".scene-picture img")).to_have_attribute("src", f"/art/places/kind_{kind}.webp")
+        assert not page.locator(".walkers").count()
+        screen(name)
+        tap("Go on")
+        page.wait_for_timeout(400)
+        page.locator(".vista").wait_for()
+
+    def trip(seed, title, hurt=False, warning=False, mode=False, fight=False):
         state = deepcopy(initial)
+        # Six days already walked. A past fight makes help or news due.
+        state["day"] = 7
+        state["trips"] = [dict(day=1,days=2,to="harrows_ford"),dict(day=3,days=2,to="northern_pass"),
+                          dict(day=5,days=1,to="garrison_gate"),dict(day=6,days=1,to="northern_pass")]
+        state["visited"] = ["northern_pass","harrows_ford","garrison_gate"]
+        if not fight:
+            state["trips"][0]["encounter"] = dict(id="wolves-at-the-milestone",level=6,size=4,stopped=False)
         state["story_mode"] = mode
         state["quests"]["seed"] = seed
         if warning:
@@ -82,53 +121,60 @@ def run(page, width):
         page.wait_for_timeout(400)
         return opened
 
-    trip(19,"The Broken Wheel",warning=True)
+    trip(10,"The Broken Wheel",warning=True)
     expect(page.locator(".urgent")).to_have_text("Boars in the Barley would be over.")
     screen("choice")
     double(page.locator(".road-actions .gold"))
     expect(page.locator(".road-trip b")).to_have_text("Healing Draught")
     screen("outcome")
-    assert save()["day"] == 4
+    assert save()["day"] == 10
     double(button("Go on"))
     page.locator(".vista").wait_for()
     page.reload()
     page.locator(".vista").wait_for()
     page.go_back()
     page.locator(".map-pin.here").wait_for()
-    assert save()["day"] == 4
-    trip(19,"The Broken Wheel")
+    assert save()["day"] == 10
+    trip(10,"The Broken Wheel")
     double(button("Keep walking"))
     page.locator(".vista").wait_for()
-    assert save()["day"] == 3 and not save()["trips"][-1]["encounter"]["stopped"]
-    trip(28,"Too Much Soup",hurt=True)
-    page.locator(".road-actions .gold").tap()
+    assert save()["day"] == 9 and not save()["trips"][-1]["encounter"]["stopped"]
+    trip(1,"Too Much Soup",hurt=True)
+    gold()
     expect(page.locator(".road-trip b")).to_have_text("Everybody is well again")
     assert not save()["resting"]
-    trip(6,"The Map Seller")
+    trip(5,"The Map Seller")
     tap("Look closer")
+    page.wait_for_timeout(400)
     expect(page.locator(".road-trip b")).to_contain_text("is on your map")
     screen("news")
-    opened = trip(64,"Wolves at the Milestone")
+    trip(3,"A Limping Courier")
+    expect(page.locator(".road-actions .gold small")).to_have_text("A Bandage")
+    new_fight = trip(14,"The Fire Without Badges",fight=True)
+    expect(page.locator(".road-trip section small")).to_have_text("Hard · Level 6 · 130 XP")
+    assert not page.locator(".walkers").count()
+    screen("new-fight")
+    opened = trip(3,"Wolves at the Milestone",fight=True)
     screen("fight")
-    page.locator(".road-actions .gold").tap()
+    gold()
     page.locator(".prepare").wait_for()
     page.go_back()
     page.locator(".road-actions").wait_for()
     assert save() == opened
     # The travel day is already paid. Sending pays for the encounter once.
-    trip(64,"Wolves at the Milestone",mode=True)
-    page.locator(".road-actions .gold").tap()
+    trip(3,"Wolves at the Milestone",fight=True,mode=True)
+    gold()
     button("Send them").wait_for()
     page.reload()
     button("Send them").wait_for()
     page.go_back()
-    page.locator(".road-actions .gold").tap()
+    gold()
     tap("−2")
     tap("Double")
     tap("Send them")
     tap("Continue")
     page.locator(".results").wait_for()
-    assert save()["day"] == 4 and save()["quest_log"][-1]["xp"] == "double"
+    assert save()["day"] == 10 and save()["quest_log"][-1]["xp"] == "double"
     assert save()["quest_log"][-1]["enemy_shift"] == -2
     tap("Go on")
     page.locator(".vista").wait_for()
@@ -157,32 +203,34 @@ def run(page, width):
         page.wait_for_timeout(400)
 
     # An isolated low-level hero falls. Accepting the loss costs exactly one day.
-    loss = deepcopy(opened)
-    loss["progress"][0].update(level=1,xp=0)
-    restore(loss,"/camp?place")
-    page.locator(".road-actions .gold").tap()
-    page.locator(".prepare").wait_for()
-    page.reload()
-    for i in (1,2,3):
-        page.get_by_role("checkbox").nth(i).tap()
-    start()
-    for _ in range(12):
-        page.wait_for_function("""() => [...document.querySelectorAll("button")].some(b=>
-          b.textContent.trim()==='Return to Camp' || b.textContent.trim()==='End turn' && !b.disabled)""")
-        if button("Return to Camp").is_visible():
-            break
-        end_turn()
-    button("Try again").wait_for()
-    tap("Return to Camp")
-    page.locator(".vista").wait_for()
-    assert save()["day"] == 4 and save()["quest_log"][-1]["outcome"] == "failed"
+    for fight, quest_id in [(opened,"wolves-at-the-milestone"),(new_fight,"fire-without-badges")]:
+        loss = deepcopy(fight)
+        loss["progress"][0].update(level=1,xp=0)
+        restore(loss,"/camp?place")
+        gold()
+        page.locator(".prepare").wait_for()
+        page.reload()
+        for i in (1,2,3):
+            page.get_by_role("checkbox").nth(i).tap()
+        start()
+        for _ in range(12):
+            page.wait_for_function("""() => [...document.querySelectorAll("button")].some(b=>
+              b.textContent.trim()==='Return to Camp' || b.textContent.trim()==='End turn' && !b.disabled)""")
+            if button("Return to Camp").is_visible():
+                break
+            end_turn()
+        button("Try again").wait_for()
+        tap("Return to Camp")
+        page.locator(".vista").wait_for()
+        assert save()["day"] == 10 and save()["quest_log"][-1]["outcome"] == "failed"
+        assert save()["quest_log"][-1]["quest"] == quest_id
 
     # A fixed wolf board. Field just Mira and Tobin. The wolves strike
     # Tobin down before Mira's fourth shot, and he runs out of time.
     for member in opened["progress"]:
         member.update(level=40 if member["character"] == "char_mira" else 1,xp=0)
     restore(opened,"/camp?place")
-    page.locator(".road-actions .gold").tap()
+    gold()
     for i in (0,1):
         page.get_by_role("checkbox").nth(i).tap()
     start()
