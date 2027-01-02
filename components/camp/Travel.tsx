@@ -1,5 +1,6 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { closeRoad, pendingRoad, roadFight, stopOnRoad } from "../../src/story/road";
+import { itemsById } from "../../src/translate/itemRegistry";
 import { expiring } from "../../src/story/quests";
 import { baseAward } from "../../src/story/progress";
 import SendParty from "./SendParty";
@@ -119,32 +120,22 @@ export function Road({ place, show }: { place: Site; show: (open: boolean) => vo
   const trip = progress.trips!.at(-1)!;
   const choices = lines[place.kind];
   const line = choices[(progress.quests.seed + trip.day) % choices.length];
-  const walkers = progress.party.filter(m => !progress.resting.some(r => r.character === m.character));
+  const cost = event?.cost && itemsById.get(event.cost)!.name;
+  const difficulty = battle?.notice.difficulty;
   return <main className="camp road-trip">
-    <ScenePicture id="kind_road" />
+    <ScenePicture key={place.kind} id={"kind_" + place.kind} fallback="kind_road" />
     <div><strong>Day {trip.day} to {progress.day}</strong><h1>The road to {place.name}</h1></div>
-    <svg className="walkers" viewBox="0 0 150 130" aria-hidden="true">
-      {walkers.map((m,i) => {
-        const row = Math.floor(i / 3);
-        const x = 75 + [0,-24,24][i % 3] + row * 5;
-        return <g key={m.character} transform={`translate(${x} ${30 + row*16 + (i%3 ? -10 : 0)}) scale(${1+row*.09})`}>
-          <circle cy="-5" r="6"/><path d="M-7 2Q0-2 7 2L11 27H-11Z"/>
-          <path d="M-4 24l-2 11m10-11 2 11" stroke="currentColor" strokeWidth="4"/>
-          {i%3===0 && <path d="M12-5L10 36" stroke="currentColor" strokeWidth="2"/>}
-        </g>;
-      })}
-    </svg>
     {event || result ? <section>
       <h2>{event?.title ?? result?.title}</h2>
       <p>{event?.text ?? result?.text}</p>
       {result && <b>{result.gain}</b>}
-      {battle && <small>{battle.notice.difficulty === "easy" ? "Easy" : "Medium"} · Level {battle.offer.level} · {baseAward(battle.notice.difficulty)} XP</small>}
+      {battle && <small>{difficulty === "easy" ? "Easy" : difficulty === "hard" ? "Hard" : "Medium"} · Level {battle.offer.level} · {baseAward(battle.notice.difficulty)} XP</small>}
       {!!last.length && <small className="urgent">{last.length > 2 ? last.length + " quests" : last.join(" and ")} would be over.</small>}
     </section> : <p>{line}</p>}
     {event ? <div className="road-actions">
       <button disabled={!ready} onClick={done}>Keep walking</button>
       <button className="gold" disabled={!ready} onClick={stop}>{event.button}
-        {event.day ? <small>Takes a day</small> : event.cost && <small>A Bandage</small>}
+        {event.day ? <small>Takes a day</small> : cost && <small>{/^[aeiou]/i.test(cost) ? "An " : "A "}{cost}</small>}
       </button>
     </div> : <button className="gold" disabled={!ready} onClick={done}>Go on</button>}
   </main>;

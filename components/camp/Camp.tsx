@@ -51,7 +51,8 @@ export default function Camp() {
     window.scrollTo(0, 0);
   }
   const canRest = !!progress.battles.length || !!progress.resting.length;
-  if (params.has("settings")) return <Settings back={() => show()} />;
+  const tab = map ? "?tab=map" : stash ? "?tab=stash" : quests ? "?tab=quests" : "";
+  if (params.has("settings")) return <Settings back={() => show(tab)} />;
 
   if (member) return <UnitSheet member={member} upgrades={upgrades} {...member.sheet} backLabel="Camp" back={() => show()} />;
 
@@ -77,12 +78,12 @@ export default function Camp() {
   return <main className={map ? "camp atlas" : "camp"}>
     <header>
       <Link href={reader} replace><Icon name="back" />Story</Link>
-      {!map && !quests && !stash && <button className="settings-link" aria-label="Settings" onClick={() => show("?settings")}>
+      <button className="settings-link" aria-label="Settings" onClick={() => show(tab ? tab + "&settings" : "?settings")}>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
           <path d="M10 2h4l.7 2.7 2 .9L19 4.3l2.7 3-1.5 2.3.7 1.7 2.1.7-.6 4-2.5.1-1.4 1.8.6 2.3-3.6 1.7-1.7-2H11l-1.6 2L6 20.2l.5-2.3-1.6-1.8-2.6-.1-.8-4 2.4-.7.7-1.7-1.5-2.3 2.7-3 2.3 1.3 1.4-.9Z" />
           <circle cx="12" cy="12" r="3.5"/>
         </svg>
-      </button>}
+      </button>
       <h1>{map ? story.title : quests ? "Quests" : "Camp"}</h1>
       <div className="turn">{!map && !quests && rows.length + " in the party · "}Day {progress.day}{quests && here && " · " + here.name}</div>
     </header>
