@@ -7,7 +7,7 @@ import { stackSchema, type Item } from "../../src/translate/itemRegistry";
 import { Icon } from "../BattleIcon";
 import { useStory } from "../StorySession";
 import { Confirm } from "./Recovery";
-import { Coin } from "./Gold";
+import { Coin, formatGold } from "./Gold";
 import "./trade.css";
 
 type Row = ReturnType<typeof stock>[number];
@@ -25,7 +25,9 @@ export function useTradeGuard() {
       event.stopPropagation();
       return;
     }
-    last.current = (event.target as Element).closest(".market button") ? { x, y, time } : null;
+    // Check for a tap carried over from the row first. Quantity taps never arm the guard.
+    const button = (event.target as Element).closest(".market button");
+    last.current = button && !button.closest(".trade-amount") ? { x, y, time } : null;
   };
 }
 
@@ -48,20 +50,20 @@ function Exchange({ row, side, back, receipt }: {
     if (next === progress) return;
     update(next);
     const name = item.name + (quantity === 1 || item.name.endsWith("s") ? "" : "s");
-    receipt(buy ? `Bought ${quantity} ${name}.` : `Sold ${quantity} ${name} for ${total}.`);
+    receipt(buy ? `Bought ${quantity} ${name}.` : `Sold ${quantity} ${name} for ${formatGold(total)}.`);
   }
   return <Confirm title={item.name} cancel="Close" action={buy ? "Buy" : "Sell"}
     disabled={quantity > limit} back={back} accept={accept}>
     <p className="item-effect">{effect(item)}</p>
     <div className="trade-amount">
       <b>How many</b>
-      <button aria-label="Minus" disabled={quantity <= 1} onClick={() => setQuantity(quantity - 1)}>−</button>
+      <button aria-label="Minus" disabled={quantity <= 1} onClick={() => setQuantity(n => Math.max(1, n - 1))}>−</button>
       <output>{quantity}</output>
-      <button aria-label="Plus" disabled={quantity >= limit} onClick={() => setQuantity(quantity + 1)}>+</button>
+      <button aria-label="Plus" disabled={quantity >= limit} onClick={() => setQuantity(n => Math.min(limit, n + 1))}>+</button>
     </div>
     <div className="trade-total"><b>Total</b><Coin amount={total}/></div>
     <p aria-live="polite">{!limit ? count === stackSchema.shape.count.maxValue ? "The stash holds 99 at most." : "Not enough gold."
-      : <>You have {progress.gold} gold. {buy ? after + " is left after this." : "You will have " + after + " after this."}</>}</p>
+      : <>You have {formatGold(progress.gold)} gold. {buy ? formatGold(after) + " is left after this." : "You will have " + formatGold(after) + " after this."}</>}</p>
   </Confirm>;
 }
 
@@ -78,6 +80,8 @@ export default function Trade() {
   const sell = params.has("sell");
   const side = sell ? "sell" : "buy";
   const rows = stock(progress, side);
+  const carried = sell ? progress.bag.reduce((n, stack) => n + stack.count, 0)
+    - rows.reduce((n, row) => n + row.count, 0) : 0;
   const selected = rows.find(row => row.item.id === params.get("item"));
   const path = "?tab=trade" + (sell ? "&sell" : "");
   function change(selling: boolean) {
@@ -104,14 +108,17 @@ export default function Trade() {
       </div>
       {message && <p role="status">{message}</p>}
       {sell && <p>Only what nobody carries. Shops pay half.</p>}
-      {!rows.length && <p>Nothing to sell.</p>}
+      {!rows.length && !carried && <p>Nothing to sell.</p>}
       {rows.map(({ item, count, price }) => <button key={item.id} className="merchandise" aria-haspopup="dialog"
         onClick={() => history.pushState({tradeSheet:true}, "", path + "&item=" + item.id)}>
         <Icon name={item.effect.type === "revive" ? "skills" : "items"}/>
         <span><b>{item.name}</b><small className="item-effect">{effect(item)}</small>
           <small>{sell ? count + " free" : "You have " + (count || "none")}</small></span>
-        <strong className={!sell && progress.gold < price ? "unaffordable" : ""}>{price}</strong>
+        <strong className={!sell && progress.gold < price ? "unaffordable" : ""}>{formatGold(price)}</strong>
       </button>)}
+      {carried > 0 && <p>{carried === 1
+        ? "1 more is carried by your party. Take it off a member to sell it."
+        : carried + " more are carried by your party. Take one off a member to sell it."}</p>}
     </section>
     {selected && <Exchange key={selected.item.id} row={selected} side={side} back={back} receipt={receipt}/>}
   </div>;

@@ -7,6 +7,10 @@ there is a market town, start the line with “Market of” and the name of
 the last one visited. Shorten the town name with an ellipsis before the
 balance would run out of space.
 
+All screens use the same en-US grouping for gold, including balances,
+prices, totals, receipts, quest and road rewards, and results. For example,
+show 999, 1,000 and 9,999,999. Copy my turn keeps the plain number.
+
 ## Opening the market
 
 With places, visiting a town with `shop: true` opens Trade everywhere for
@@ -26,17 +30,23 @@ and lock. Tapping any of them says “Opens soon.” and leaves Items selected.
   for one. Dim prices above the current balance.
 - **Sell** says “Only what nobody carries. Shops pay half.” Show only free
   copies, the number free and the sale price per copy, rounded down.
-  When every item is carried or the stash is empty, show “Nothing to sell.”
+  Under the rows, count all carried copies together. Show “N more are
+  carried by your party. Take one off a member to sell it.” For one,
+  show “1 more is carried by your party. Take it off a member to sell it.”
+  Omit the line when nobody carries anything. When nothing is free,
+  show the carried line alone or “Nothing to sell.” for an empty stash.
 
 ## Confirming a trade
 
 Tap a row to open a bottom sheet. Show the name and effect, **How many**
 with minus and plus, the total and the balance before and after. Start
-at one. Limit purchases by gold and space in the stack of 99. A full
-stack or insufficient gold explains the disabled Buy button. Limit sales
-by the free count. Recheck the transaction on confirmation.
+at one. Every tap on plus or minus counts, even in rapid succession,
+between one and the limit. Limit purchases by gold and space in the
+stack of 99. A full stack or insufficient gold explains the disabled Buy
+button. Limit sales by the free count. Recheck the transaction on confirmation.
 
 **Close**, Escape and browser Back dismiss the sheet. **Buy** or **Sell**
 changes the stash and purse in one save, closes the sheet and shows a
 receipt below the switch. A second tap in the same spot cannot activate
-the next screen. Back and reload preserve completed trades.
+a control on the newly opened sheet or behind a closing sheet. A double
+tap on Buy or Sell trades once. Back and reload preserve completed trades.

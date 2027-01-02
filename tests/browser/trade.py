@@ -38,6 +38,12 @@ def run(page, width):
             page.touchscreen.tap(r["x"] + r["width"]*.5, r["y"] + r["height"]*.5)
         page.wait_for_timeout(430)
 
+    def rapid(label, taps):
+        r = button(label).bounding_box()
+        for _ in range(taps):
+            page.touchscreen.tap(r["x"] + r["width"]/2, r["y"] + r["height"]/2)
+            page.wait_for_timeout(50)
+
     def screen(name):
         page.wait_for_timeout(500)
         print(width, name, flush=True)
@@ -77,7 +83,10 @@ def run(page, width):
     tap("Items")
     sheet = page.get_by_role("dialog")
     double(rows.first)
+    expect(page.locator("output")).to_have_text("1")
     double(button("Plus"))
+    expect(page.locator("output")).to_have_text("3")
+    tap("Minus")
     expect(page.locator("output")).to_have_text("2")
     screen("sheet")
     tap("Minus")
@@ -131,6 +140,64 @@ def run(page, width):
     page.reload()
     rows.first.wait_for()
     assert save()["gold"]==245 and save()["bag"][0]["count"]==15
+
+    purse = page.locator(".purse .coin")
+    for gold, text in [(999, "999"), (1000, "1,000"), (9999999, "9,999,999")]:
+        restore(dict(state, gold=gold, bag=[]), "/camp?tab=trade")
+        expect(purse).to_have_text(text)
+        expect(purse).to_have_attribute("aria-label", text + " gold")
+
+    # Empty stack and a full purse give a limit of 99.
+    double(rows.first)
+    quantity = sheet.locator("output")
+    expect(quantity).to_have_text("1")
+    rapid("Plus", 10)
+    expect(quantity).to_have_text("11")
+    expect(sheet).to_contain_text("You have 9,999,999 gold. 9,999,559 is left after this.")
+    rapid("Minus", 10)
+    expect(quantity).to_have_text("1")
+    expect(button("Minus")).to_be_disabled()
+    double(button("Close"))
+    expect(sheet).to_have_count(0)
+    expect(button("Buy")).to_have_attribute("aria-pressed", "true")
+    assert save()["gold"] == 9999999
+
+    carried = [dict(id="bandage", count=7), dict(id="healing_draught", count=1)]
+    salts = dict(id="smelling_salts", count=1)
+    sell = "/camp?tab=trade&sell"
+    restore(dict(state, gold=1240, bag=[*carried, salts], setups=[]), sell)
+    expect(purse).to_have_text("1,240")
+    expect(rows).to_have_count(1)
+    expect(rows).to_contain_text("Smelling Salts")
+    expect(rows).to_contain_text("1 free")
+    note = page.get_by_text("carried by your party")
+    plural = "8 more are carried by your party. Take one off a member to sell it."
+    expect(note).to_have_text(plural)
+    screen("sell-carried")
+    restore(dict(state, bag=carried, setups=[]), sell)
+    expect(note).to_have_text(plural)
+    expect(rows).to_have_count(0)
+    expect(page.get_by_text("Nothing to sell.")).to_have_count(0)
+    restore(dict(state, bag=[salts], setups=[]), sell)
+    expect(note).to_have_text("1 more is carried by your party. Take it off a member to sell it.")
+    restore(dict(state, bag=[], setups=[]), sell)
+    expect(page.get_by_text("Nothing to sell.")).to_be_visible()
+    expect(note).to_have_count(0)
+
+    # Saved empty slots keep the whole stack free. Check the cap and the grouped sale receipt.
+    empty = dict(character=state["party"][0]["character"], setup=dict(items=[None, None]), loadouts=[])
+    restore(dict(state, gold=1240, bag=[dict(salts, count=17)], setups=[empty]), sell)
+    expect(rows).to_contain_text("17 free")
+    expect(note).to_have_count(0)
+    double(rows.first)
+    rapid("Plus", 16)
+    expect(quantity).to_have_text("17")
+    expect(button("Plus")).to_be_disabled()
+    expect(sheet.locator(".coin")).to_have_text("1,020")
+    expect(sheet).to_contain_text("You have 1,240 gold. You will have 2,260 after this.")
+    double(sheet.get_by_role("button", name="Sell", exact=True))
+    expect(page.get_by_role("status")).to_have_text("Sold 17 Smelling Salts for 1,020.")
+    assert save()["gold"] == 2260 and not save()["bag"]
 
     quest="until-the-mill-stops-burning"
     state["quests"]["board"]=[dict(quest=quest,size=3,level=6,days=6,at=state["place"])]
