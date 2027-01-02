@@ -3,6 +3,7 @@ import { prepareBattle } from "../src/translate/prepareBattle";
 import { selectUnit, type BattleState, type Tile } from "../src/engine/core/battleState";
 import { moveUnit, undoMove } from "../src/engine/core/movement";
 import { attackUnit } from "../src/engine/core/combat";
+import { speedHold } from "../components/holdSpeed";
 import { scheduleEnemy } from "../components/useEnemyTurn";
 import { changes, motionScale, Playback, type UnitView } from "../src/engine/scene/playback";
 import { MotionBoard } from "../src/engine/scene/motion";
@@ -105,7 +106,8 @@ test("the released drag wins over the shortest route, and undo produces no playb
   expect(changes(moved, undoMove(moved))).toEqual({ events: [], moves: [] });
 });
 
-test("skipping mid-stride synchronously settles and later frames cannot move the unit", async () => {
+test("a short board press leaves the walk playing and an outside button still settles it", async () => {
+  vi.useFakeTimers();
   const before = fight();
   const after = moveUnit(before, 6, 6);
   const board = new MotionBoard({} as Phaser.Scene, before, 1, vi.fn());
@@ -113,11 +115,20 @@ test("skipping mid-stride synchronously settles and later frames cannot move the
   board.view.tick(100);
   board.view.tick(145);
   expect(unit(board.view.state, "fighter").column).toBe(4.5);
-  const skip = { origin: tile(5, 6), route: null, time: 120, skipped: board.skip() };
-  expect(skip.skipped).toBe(true);
-  const release = releasePress(after, skip, skip.origin);
+  const skip = vi.spyOn(board, "skip");
+  const speed = vi.fn();
+  const hold = speedHold(() => board.playing, speed);
+  const press = { origin: tile(5, 6), route: null, time: 120, skipped: hold.start(1) };
+  vi.advanceTimersByTime(299);
+  hold.release(1);
+  vi.advanceTimersByTime(1);
+  expect(speed).not.toHaveBeenCalled();
+  expect(skip).not.toHaveBeenCalled();
+  expect(board.playing).toBe(true);
+  const release = releasePress(after, press, press.origin);
   expect(release.tap).toBeNull();
   expect(release.state).toBe(after);
+  expect(board.skip()).toBe(true);
   expect(board.view.state).toBe(after);
   await board.done;
   board.view.tick(800);
@@ -235,4 +246,45 @@ test("a fleeing target retreats after the hit instead of falling", async () => {
   await vi.runAllTimersAsync();
   await play.done;
   expect(calls).toEqual(["melee enemy_fighter", "number", "hurt 7", "flee enemy_fighter", "settle"]);
+});
+
+test.each([1, .5])("a 300 ms hold speeds the current and following walks at scale %s", async scale => {
+  vi.useFakeTimers();
+  const scene = { time: { timeScale: 1 }, tweens: { timeScale: 1 } } as Phaser.Scene;
+  const before = fight();
+  const board = new MotionBoard(scene, before, scale, vi.fn());
+  const hold = speedHold(() => board.playing, on => board.double(on));
+  const skip = vi.spyOn(board,"skip");
+  const after = moveUnit(before, 6, 6);
+  const tick = (ms: number) => {
+    vi.advanceTimersByTime(ms);
+    board.view.tick(board.clock.at());
+  };
+  expect(hold.start("Enter")).toBe(false);
+  board.transition(before, after, null);
+  skip.mockClear();
+  expect(hold.start("Enter")).toBe(true);
+  vi.advanceTimersByTime(299);
+  expect(scene.time.timeScale).toBe(1);
+  tick(1);
+  expect(scene.time.timeScale).toBe(2);
+  expect(scene.tweens.timeScale).toBe(2);
+  tick(45 * scale);
+  expect(unit(board.view.state,"fighter").column).toBeCloseTo(5);
+  expect(skip).not.toHaveBeenCalled();
+  tick(45 * scale);
+  await board.done;
+  expect(board.view.state).toBe(after);
+  board.transition(before, after, null);
+  tick(0);
+  tick(45 * scale);
+  expect(unit(board.view.state,"fighter").column).toBeCloseTo(5);
+  hold.release("Enter");
+  expect(scene.tweens.timeScale).toBe(1);
+  expect(scene.time.timeScale).toBe(1);
+  tick(45 * scale);
+  expect(unit(board.view.state,"fighter").column).toBeCloseTo(5.5);
+  tick(45 * scale);
+  await board.done;
+  expect(board.view.state).toBe(after);
 });

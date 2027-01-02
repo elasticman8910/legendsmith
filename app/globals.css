@@ -477,3 +477,45 @@ body:has(.battle-menu[open]) { overflow: hidden; }
   position: absolute; pointer-events: none; fill: none; stroke: white;
   stroke-width: 3; filter: drop-shadow(0 1px 1px #000);
 }
+
+/* Sit on the upper rim, in the gap beside Menu and clear of the first row's HP bars. */
+.speed-mark {
+  position: absolute;
+  bottom: calc(100% - 2px);
+  left: 50px;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 5px 5px 0 0;
+  background: var(--gold);
+  color: var(--ink);
+  padding: 2px 5px;
+  font: 800 13px/1 var(--sans);
+}
+@media (max-height: 620px) and (max-width: 360px) {
+  .battle:not(.diamonds, .formation) {
+    --board: min(100vw - 16px, 100svh - 264px);
+    height: 100dvh;
+    padding-bottom: 4px;
+  }
+  .battle:not(.diamonds, .formation):has(.direction-pad) {
+    --board: min(100vw - 16px, 100svh - 316px);
+  }
+  .battle:not(.diamonds, .formation) .grid { width: var(--board); }
+  .battle:not(.diamonds, .formation) > .status:empty { display: none; }
+  .battle:not(.diamonds, .formation) > .turn-panel {
+    min-height: 0;
+    overflow-y: auto;
+    align-content: start;
+  }
+  .battle:not(.diamonds, .formation) .battle-stage > .turn-panel {
+    max-height: 160px;
+    overflow-y: auto;
+    grid-auto-rows: max-content;
+  }
+  .battle:not(.diamonds, .formation) .battle-stage .unit-info {
+    padding-block: 4px;
+    align-items: safe center;
+    max-height: 100px;
+    overflow-y: auto;
+  }
+}

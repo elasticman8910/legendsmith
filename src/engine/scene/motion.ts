@@ -14,8 +14,36 @@ export interface BoardView extends EffectView {
     inspection: string | null, forming: boolean, clocks: Tile[], direction?: Facing): void;
 }
 
+// Accumulate only the extra elapsed time. Releasing a hold never rewinds a clip.
+export class PlaybackClock {
+  private extra = 0;
+  private since?: number;
+
+  at(time = performance.now()) {
+    return time + this.extra + (this.since === undefined ? 0 : Math.max(0, time - this.since));
+  }
+
+  double(on: boolean) {
+    const now = performance.now();
+    this.extra = this.at(now) - now;
+    this.since = on ? now : undefined;
+  }
+}
+
 export class MotionBoard implements PlaybackControl {
   private playback?: Playback;
+  readonly clock = new PlaybackClock();
+
+  double(on: boolean) {
+    this.clock.double(on);
+    this.scene.tweens.timeScale = this.scene.time.timeScale = on ? 2 : 1;
+  }
+
+  pauseBetweenActions(act: () => void) {
+    const timer = this.scene.time.delayedCall(150 * this.scale, act);
+    return () => timer.remove();
+  }
+
   done = Promise.resolve();
   view: BoardView;
 

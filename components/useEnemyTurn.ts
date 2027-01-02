@@ -5,15 +5,20 @@ import type { PlaybackControl } from "../src/engine/scene/playback";
 
 export function scheduleEnemy(playback: PlaybackControl, act: () => void) {
   let cancelled = false;
-  let timer: number | undefined;
+  let clear: (() => void) | undefined;
   playback.done.then(() => {
     if (cancelled) return;
     // Preserve the old reading pace when there is no motion.
-    timer = window.setTimeout(act, playback.scale ? 150 * playback.scale : 500);
+    if (playback.scale && playback.pauseBetweenActions) {
+      clear = playback.pauseBetweenActions(act);
+    } else {
+      const timer = window.setTimeout(act, playback.scale ? 150 * playback.scale : 500);
+      clear = () => window.clearTimeout(timer);
+    }
   });
   return () => {
     cancelled = true;
-    window.clearTimeout(timer);
+    clear?.();
   };
 }
 
