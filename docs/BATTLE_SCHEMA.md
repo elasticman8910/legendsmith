@@ -123,12 +123,14 @@ A story 1.9 encounter compiles to the same scaled configuration. A Scout or Figh
 
 | Difficulty | Count | Level adjustment | Leader |
 | --- | --- | --- | --- |
-| easy | N | −2 | −2 |
+| easy | N − 1 at fight levels 1 and 2 (minimum 1), otherwise N | −2 | −2 |
 | even | N | 0 | 0 |
 | hard | N + 1 | −1 | −1 |
 | horde | N + 3 | −4 | −4 |
 | mini-boss | N | 0 | +2 |
 | boss | N | −1 | +4 |
+
+When the fight level plus the band’s offset falls below 1, subtract the band’s optional `fewerAtFloor` from the count, keeping at least one enemy. The player’s enemy level shift does not affect this check.
 
 Trim from the end, first ordinary entries and then named characters. Always keep the leader. If there are too few entries, repeat ordinary entries in order until full. With nobody eligible to repeat, use the shorter list. Characters keep their IDs. Assign the rest `enemy_1`, `enemy_2` and so on, skipping reserved character IDs. A leader goal uses `defeat_target`, survival uses `survive_turns`, and each required standing guest supplies a loss target. Fleeing uses the usual below-25% exit.
 

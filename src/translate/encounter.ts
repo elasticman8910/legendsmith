@@ -50,8 +50,11 @@ export const encounterSchema = z.strictObject({
 export type Encounter = z.infer<typeof encounterSchema>;
 export type Naming = { seed: string; characters?: { id: string; name: string }[] };
 
-export function fitCast(fight: Encounter, size: number) {
-  const count = Math.min(difficulty.limit, partySize.parse(size) + difficulty.bands[fight.difficulty].extra);
+export function fitCast(fight: Encounter, size: number, level?: number) {
+  const band = difficulty.bands[fight.difficulty];
+  // Only the authored level affects headcount. The player's shift applies later.
+  const fewer = level !== undefined && level + band.offset < 1 && "fewerAtFloor" in band ? band.fewerAtFloor : 0;
+  const count = Math.max(1, Math.min(difficulty.limit, partySize.parse(size) + band.extra - fewer));
   const rows = fight.cast.map((entry, index) => ({ entry, index, repeat: 0 }));
   while (rows.length > count) {
     let drop = rows.findLastIndex(({ entry: e }) => !e.leader && !e.character);
@@ -70,7 +73,7 @@ export function buildEncounter(input: Encounter, level: number, size: number, se
   const fight = encounterSchema.parse(input);
   battleLevel.parse(level);
   const band = difficulty.bands[fight.difficulty];
-  const rows = fitCast(fight, size);
+  const rows = fitCast(fight, size, level);
   const reserved = new Set([...characters.map(c => c.id), ...fight.guests.map(g => g.character),
     ...fight.cast.map(c => c.character)]);
   function ids(prefix: string) {
