@@ -140,7 +140,7 @@ def run(page):
             expect(reward).to_contain_text("Fits You, Mira")
             assert icon(reward) == bow
             if holder:
-                expect(reward).to_contain_text("Attack +1.3 on Mira")
+                expect(reward).to_contain_text("Attack +2.0 on Mira")
                 check_gains(reward)
             else:
                 expect(reward).not_to_contain_text("better than worn")

@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { UnitDetails } from "../components/UnitDetails";
-import { gearSchema, type Gear } from "../src/translate/gear";
+import { gearGains, gearSchema, type Gear } from "../src/translate/gear";
 import { prepareBattle } from "../src/translate/prepareBattle";
 import { classes, fieldMembers, memberChoices, starters, type FieldMember } from "../src/translate/storyField";
 import { openingSide, statsAtLevel, type BattleUnit } from "../src/engine/core/battleState";
@@ -65,18 +65,18 @@ test.each(starters)("%s gets each exact piece bonus at the wearer's level",unit=
 test("growth, tree points and gear round together before multipliers",()=>{
   const entry = classes.get("unit_fighter")!;
   const build = statsAtLevel(entry,10,{attack:2},["defense"],undefined,["attack"],[],full);
-  // 30.4 grown + 3.8 tree + 4.8 worn = 39.
-  expect(build.gearGains?.attack).toBeCloseTo(4.8);
-  expect(build.stats.attack).toBe(78);
+  // 30.4 grown + 3.8 tree + 9 worn = 43.2, rounded to 43 before doubling.
+  expect(build.gearGains?.attack).toBeCloseTo(9);
+  expect(build.stats.attack).toBe(86);
 });
 
 test("the final weapon determines Power, both accessories appear in details",()=>{
   const unit = field(member("unit_class_mage",10,full));
-  expect(unit.gearGains?.magic).toBeCloseTo(4.8);
+  expect(unit.gearGains?.magic).toBeCloseTo(9);
   expect(unit.gearGains?.attack).toBeUndefined();
   const panel = renderToStaticMarkup(<UnitDetails unit={unit} inspecting />);
-  for(const text of ["Master staff · Magic +3.2","Master Mage&#x27;s robe (Fire) · Defense +1.6 · Resistance +1.6",
-    "Master power ring · Magic +1.6","Superior swift band · Speed +0.6"]) expect(panel).toContain(text);
+  for(const text of ["Master staff · Magic +6.0","Master Mage&#x27;s robe (Fire) · Defense +3.0 · Resistance +3.0",
+    "Master power ring · Magic +3.0","Superior swift band · Speed +0.9"]) expect(panel).toContain(text);
   const sword = field(member("unit_class_mage",20,full,{promotion:"unit_class_mage:runeknight",weapon:"sword"}));
   expect(sword.weapon?.id).toBe("sword");
   expect(sword.gearGains?.attack).toBeGreaterThan(0);
@@ -152,4 +152,36 @@ test("shifts start from the visible rank at either boundary, enemy gear defaults
     expect(enemy(level).level).toBe(level);
     expect(enemy(level)).not.toHaveProperty("gear");
   }
+});
+
+test.each([
+  ["sturdy",    [0.75, 0.95, 1.7, 2.7]],
+  ["fine",      [1.5, 1.9, 3.4, 5.4]],
+  ["superior",  [2.25, 2.85, 5.1, 8.1]],
+  ["exquisite", [3, 3.8, 6.8, 10.8]],
+  ["master",    [3.75, 4.75, 8.5, 13.5]],
+] as const)("%s exact gains before stat rounding at levels 1, 5, 20 and 40", (grade, amounts) => {
+  for (const [i, level] of [1, 5, 20, 40].entries()) {
+    const points = amounts[i], half = points / 2;
+    const gains = (gear: Gear, weapon = "sword") => gearGains(gear, level, weapon);
+    const power = { kind: "power" as const, grade };
+    expect(gains({ weapon: grade })).toEqual({ attack: expect.closeTo(points, 12) });
+    expect(gains({ armor: { grade } })).toEqual({
+      defense: expect.closeTo(points, 12), resistance: expect.closeTo(points, 12),
+    });
+    const defense = { defense: expect.closeTo(half, 12), resistance: expect.closeTo(half, 12) };
+    expect(gains({ armor: { grade, element: "ice" } })).toEqual(defense);
+    expect(gains({ accessories: [{ kind: "guard", grade }] })).toEqual(defense);
+    expect(gains({ accessories: [power] })).toEqual({ attack: expect.closeTo(half, 12) });
+    expect(gains({ accessories: [{ kind: "vigor", grade }] })).toEqual({ hp: expect.closeTo(half * 5, 12) });
+    expect(gains({ accessories: [{ kind: "swift", grade }] })).toEqual({ speed: expect.closeTo(half / 2, 12) });
+    expect(gains({ weapon: grade, accessories: [power] }, "staff")).toEqual({ magic: expect.closeTo(points + half, 12) });
+  }
+});
+
+test("a Sturdy weapon and Exquisite armor show individual one-decimal gains", () => {
+  const unit = field(member("unit_fighter", 6, { weapon: "sturdy", armor: { grade: "exquisite" } }));
+  const panel = renderToStaticMarkup(<UnitDetails unit={unit} inspecting />);
+  expect(panel).toContain("Sturdy sword · Attack +1.0");
+  expect(panel).toContain("Exquisite Fighter&#x27;s mail · Defense +4.0 · Resistance +4.0");
 });

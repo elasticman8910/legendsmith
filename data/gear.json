@@ -1,5 +1,5 @@
 {
-  "points": { "fine": 1, "superior": 1.5, "master": 2 },
+  "points": { "sturdy": 0.75, "fine": 1.5, "superior": 2.25, "exquisite": 3, "master": 3.75 },
   "accessoryFactor": 0.5,
   "vigorHp": 5,
   "swiftFactor": 0.5,
@@ -7,10 +7,13 @@
   "growthDivisor": 15,
   "enemy": {
     "enabled": false,
+    "accessoryLag": 1,
     "bands": [
-      { "from": 5, "grade": "fine" },
-      { "from": 12, "grade": "superior" },
-      { "from": 20, "grade": "master" }
+      { "from": 8, "grade": "sturdy" },
+      { "from": 13, "grade": "fine" },
+      { "from": 19, "grade": "superior" },
+      { "from": 27, "grade": "exquisite" },
+      { "from": 36, "grade": "master" }
     ]
   }
 }
