@@ -1,7 +1,8 @@
+import { QuestPool } from "../camp/QuestPool";
 import { storytellers, type StorytellerId } from "../../src/story/storytellers";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { loadMessage, pasteStory, resumePaste } from "../../src/story/playtest";
 import { jumpToScene, saveText } from "../../src/story/playtestJump";
 import type { SavedStory } from "../../src/story/schema";
@@ -14,6 +15,7 @@ import Copy from "./Copy";
 import LoadSave from "./LoadSave";
 
 export default function TestTools({ state, update }: { state: State; update: (state: State) => void }) {
+  const pool = useContext(QuestPool);
   const { raw, checked } = state;
   const router = useRouter();
   const path = usePathname();
@@ -32,9 +34,9 @@ export default function TestTools({ state, update }: { state: State; update: (st
     let active = true;
     setNotice(undefined);
     setSaved(undefined);
-    if (checked) loadStory(checked.story).then(save => { if (active) setSaved(save); });
+    if (checked) loadStory(checked.story, pool, false).then(save => { if (active) setSaved(save); });
     return () => { active = false; };
-  }, [checked]);
+  }, [checked, pool]);
 
   useEffect(() => {
     if (path !== "/story/playtest/tools") router.replace("/story/playtest/tools");
@@ -65,7 +67,7 @@ export default function TestTools({ state, update }: { state: State; update: (st
         setErrors(next.errors);
         return;
       }
-      const save = checked ? await loadStory(checked.story) : null;
+      const save = checked ? await loadStory(checked.story, pool, false) : null;
       const resume = save && checked
         ? resumePaste(next.story, checked.openEnds, next.openEnds, save, new Date().toISOString(),
           readScene(checked.story, save).chapter) : null;
@@ -94,7 +96,7 @@ export default function TestTools({ state, update }: { state: State; update: (st
     const valid = checkStorySave(checked.story, save);
     if (!valid) return false;
     await saveStory(valid);
-    const stored = await loadStory(checked.story);
+    const stored = await loadStory(checked.story, pool, false);
     if (!stored || JSON.stringify(stored) !== JSON.stringify(valid)) return false;
     removePlaytestBattle();
     setSaved(stored);

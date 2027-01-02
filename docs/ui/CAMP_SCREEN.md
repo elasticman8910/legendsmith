@@ -8,9 +8,10 @@ a fight returns to the reader.
 ## Order of the screen
 
 1. Show Story on the left, Camp in the middle and “N in the party · Day D” below it.
-2. With places, the reader opens the [Map](MAP_SCREEN.md) tab before Party,
-   Stash and Quests. Camp first always opens Party. Without places, start on Party. Let the contents scroll above three fixed tabs, Party,
-   Stash and [Quests](QUESTS_SCREEN.md), with room for the safe area. Mark the selected tab in gold.
+2. With places, the reader opens [Map](MAP_SCREEN.md). Camp first and
+   stories without places open Party. Keep the tabs fixed above the safe
+   area in this order — Map when present, Party, Stash, [Quests](QUESTS_SCREEN.md)
+   and [Trade](TRADE_SCREEN.md). Mark the selected tab in gold.
 3. Keep the tab, open notice or open unit in the address so a reload restores the view.
    Switching tabs replaces the Camp history entry. Mapped places, trip sheets
    and opened quests support browser Back to the previous view.
@@ -62,6 +63,7 @@ that still has no suitable item.
 
 ## Stash
 
+End the second header line with a coin and the gold balance.
 Start with [Gear](GEAR.md#stash). Choose Items to show each stack in bag order with its effect, total count and carriers.
 Use “The stash is empty.” when needed. To change a slot, go to Party.
 
@@ -72,7 +74,7 @@ to wrap. Keep the tabs reachable in portrait at 320 × 568 and 390 × 844.
 
 ## Settings and recovery
 
-Map, Party, Stash and Quests share a 44px Settings gear at the top
+Map, Party, Stash, Quests and Trade share a 44px Settings gear at the top
 right. Keep the tab in the address when opening Settings so **Camp**
 returns to that tab even after a reload. Shorten long header text with
 an ellipsis to leave room for the gear.

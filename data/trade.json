@@ -1,0 +1,15 @@
+{
+  "base": 150,
+  "perLevel": 15,
+  "rewardScale": 100,
+  "questShare": 0.5,
+  "atRisk": 0.5,
+  "sellShare": 0.5,
+  "maximum": 9999999,
+  "prices": [
+    { "id": "bandage", "price": 40 },
+    { "id": "healing_draught", "price": 55 },
+    { "id": "healing_tonic", "price": 80 },
+    { "id": "smelling_salts", "price": 120 }
+  ]
+}

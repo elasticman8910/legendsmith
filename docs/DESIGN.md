@@ -285,9 +285,35 @@ from the free stock. When optimizing one member, only reserves who gave up
 a piece can take replacements.
 Show the net changes before applying them. Keep one temporary Undo.
 
+## Gold and trade
+
+Save 1.19 keeps one party balance in `gold`, from zero to 9,999,999.
+Apply the change alongside XP and the record. Older saves receive the
+value of recorded victories once, including successful quests and road
+fights with known levels and difficulties. Skip unpriced records. Later
+changes to prices and rewards leave stored balances alone.
+
+Use `data/trade.json` and the difficulty rewards in `data/progression.json`.
+At level L an even win pays 150 + 15 × L. Multiply by the difficulty's
+base XP divided by 100 and round halves up. Story victories and Bounties
+pay this amount. Other quests and road fights pay half, again rounding
+halves up. Use the original fight or offer level. Enemy shifts and XP
+choices have no effect on the purse.
+
+Defeats give nothing. Only a failed Standard quest or road fight that
+stands costs gold. Multiply half the balance by the number of party
+members down or dead divided by the offer size, then round down. Count
+Downed and Killed in accepted accounts. Retrying and a played Standard
+loss rolled back for the hero cost nothing.
+
+[Trade](ui/TRADE_SCREEN.md) opens permanently on visiting a market town
+or after the first recorded story battle in stories without places.
+Buying adds items to the stash. Selling pays half price rounded down
+per free item. Neither action takes a day or changes gear.
+
 ## Places and travel
 
-Save 1.18 keeps the party's `place`, discovered IDs in `known`, destinations
+Save 1.19 keeps the party's `place`, discovered IDs in `known`, destinations
 in `visited`, permanent map cells in `map` and journeys in `trips`. Leave
 these fields out in a story without places. For earlier saves use the current
 scene's place. Recover discoveries from the starting places and scenes
@@ -411,7 +437,7 @@ resting advances every recovery and the board once, without XP or supplies.
 
 ## Optional road encounters
 
-In a story with places, save 1.18 sets `random_encounters` only when
+In a story with places, save 1.19 sets `random_encounters` only when
 enabled. Older saves start off. Count days walked on map trips, including
 trips with the switch off. Exclude story travel and sending a party.
 Draw 3, 4, 5 or 6 days with equal chances on a separate road stream.

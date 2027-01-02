@@ -28,7 +28,7 @@ display up to five notices, pinned first with a gold edge and Pinned in place of
 Keep the address at `camp?tab=quests`, adding `&quest=<id>` for the open notice.
 On reload, fall back to the board if the notice is gone.
 
-Each card shows kind, difficulty, title, hook, base XP, level, any item or piece and days
+Each card shows kind, difficulty, title, hook, base XP, gold, level, any item or piece and days
 left. Use orange for “1 day left”. Use a paw for beast Hunts and Great Hunts,
 a sword for other Hunts, a skull for Bounty, a shield for Watch, a person for
 Rescue and an eye for Ambush. Label easy green Easy and even light gold Medium.
@@ -41,7 +41,7 @@ Display the kind above “Level N · N days left”, then the title, difficulty 
 full text. The objective says “Defeat every enemy”, “Bring down their leader”,
 “Bring down the beast” for a Great Hunt, or “Hold out for N turns”. Add the
 guest's name and “must stay standing” if present. Show the fixed party limit
-and the base XP each fighter can earn, followed by any item or [piece](GEAR.md). For gear show its picture, name
+and the base XP per fighter beside the gold for the whole party, followed by any item or [piece](GEAR.md). For gear show its picture, name
 and who it fits. When someone gains, show the greatest improvement with
 the member's name and “better than worn”.
 
@@ -79,3 +79,11 @@ them button. The hero can stay home. Resting members cannot go, even with
 Story mode off. If nobody can go, show “Everyone is resting.” and disable
 dispatch, Prepare and test actions. A sent failure with the hero pays half
 XP even on Standard. Only a fought Standard loss with the hero is undone.
+
+## Gold
+
+Show gold beside XP on the board, the opened notice and road fight cards.
+A Bounty pays the full story rate. Other quests and road fights pay half.
+See [Gold and trade](../DESIGN.md#gold-and-trade) for the Standard loss rule.
+Results include a coin and the actual gain or loss beside XP. Use warning
+colour for a loss and omit the line for zero.

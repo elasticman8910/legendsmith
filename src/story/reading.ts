@@ -35,7 +35,7 @@ export function startStory(story: Story, now: string, mode: SavedStory["mode"] =
   storyteller: SavedStory["storyteller"] = "dawn"): SavedStory {
   return enterStoryScene(story, {
     ...startingMemory(story), ...newDay(story.id,now), gear: [],
-    schema_version: "1.18", storyteller, requests: [], mode_changed: false, story_mode, resting: [], rest_days: [], progress: [], mode, setups: [], party: story.party ?? [], bag: story.bag ?? [],
+    schema_version: "1.19", gold: 0, storyteller, requests: [], mode_changed: false, story_mode, resting: [], rest_days: [], progress: [], mode, setups: [], party: story.party ?? [], bag: story.bag ?? [],
     pins: [], attempted_pins: [], battles: [], story_id: story.id, scene_id: story.start,
     line_index: 0, choices: [], finished: false, updated_at: now,
   });

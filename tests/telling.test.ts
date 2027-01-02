@@ -204,7 +204,8 @@ test("1.10 deaths migrate, unknown rests drop, malformed records cannot load", (
   const past = settleQuest(story,board,notices,rescue.id,[mage],{...fought,unit_fates:{[mage]:"dead"},items_used:[]},now).next;
   const {resting,story_mode,rest_days,mode_changed,gear,...old}=past;
   const save = check({...old,schema_version:"1.10"})!;
-  expect(save).toEqual({...past,story_mode:false});
+  expect(past.gold).toBe(197);
+  expect(save).toEqual({...past,story_mode:false,gold:225});
   const row = {character:mage,fate:"wounded",left:1};
   expect(check({...save,resting:[row]})).toEqual(save);
   for (const bad of [[row,row],[{...row,left:2}]]) expect(check({...save,resting:bad})).toBeNull();

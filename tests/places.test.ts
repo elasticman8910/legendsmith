@@ -219,7 +219,7 @@ test("Copy my turn includes location and travel only in mapped stories", () => {
   expect(copy(without, last.id)).toEqual(copy({ ...without, schema_version: "1.10" }, last.id));
 });
 
-test("reading, pins, Jump and the 1.18 save match apart from travel", () => {
+test("reading, pins, Jump and the 1.19 save match apart from travel", () => {
   function withoutTravel({ place, known, visited, map, trips, day, ...save }: ReturnType<typeof startStory>) {
     return { ...save, day: day - (trips ?? []).reduce((n, t) => n + t.days, 0) };
   }
@@ -232,7 +232,7 @@ test("reading, pins, Jump and the 1.18 save match apart from travel", () => {
         earlier: earlierLines(file, save), ending: ending(file, save), save: withoutTravel(save) });
       save = advance(file, save, now);
     }
-    expect(save).toMatchObject({ schema_version: "1.18", finished: true });
+    expect(save).toMatchObject({ schema_version: "1.19", finished: true });
     return steps;
   }
   expect(read(story)).toEqual(read(without));

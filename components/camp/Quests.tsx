@@ -9,6 +9,8 @@ import { Reward } from "./Reward";
 import SendParty from "./SendParty";
 import Link from "next/link";
 import { useContext } from "react";
+import { formatGold } from "./Gold";
+import { questGold } from "../../src/story/trade";
 import { baseAward } from "../../src/story/progress";
 import type { Notice } from "../../src/story/quests";
 import { TEST_TOOLS } from "../../src/story/testTools";
@@ -46,7 +48,7 @@ export default function Quests({ id, show, local, sheet }: { sheet?: React.React
     const badge = <span className={"difficulty " + q.difficulty}>{labels[q.difficulty]}</span>;
     const site = story.places?.find(p => p.id === o.at);
     const distance = questDistance(story, progress, o);
-    return [{ ...o, q, days, badge, site, distance, late: tooLate(story, progress, o), xp: baseAward(q.difficulty), item: pieces.get(o.piece ?? "")?.name ?? (q.item && itemsById.get(q.item)!.name) }];
+    return [{ ...o, q, days, badge, site, distance, late: tooLate(story, progress, o), xp: baseAward(q.difficulty), gold: questGold(q,o.level), item: pieces.get(o.piece ?? "")?.name ?? (q.item && itemsById.get(q.item)!.name) }];
   });
   board.sort((a,b) => Number(b.quest === pinned) - Number(a.quest === pinned) || a.distance - b.distance);
   const here = "?tab=quests";
@@ -55,10 +57,10 @@ export default function Quests({ id, show, local, sheet }: { sheet?: React.React
   const opened = local && nearby.length === 1 ? nearby[0] : board.find(row => row.q.id === id);
   const open = (quest: string) => show(here + "&quest=" + quest);
   if (opened) {
-    const { q, badge, days, level, size, xp, item } = opened;
+    const { q, badge, days, level, size, xp, gold, item } = opened;
     if (local) return <section className="site-quest">
       <h2>{q.title}{badge}</h2><p>{q.text}</p>
-      <p><strong>{xp} XP</strong>{item && " · " + item} · party of up to {size}</p>
+      <p><strong>{xp} XP · {formatGold(gold)} gold</strong>{item && " · " + item} · party of up to {size}</p>
       <div className="quest-actions"><button onClick={() => history.replaceState(null,"","?tab=map")}>Leave it</button>
         {progress.story_mode ? <button className="gold" onClick={() => open(q.id)}>Choose party</button>
           : progress.party.length > progress.resting.length ? <Link href={"/story/" + story.id + "/quest?id=" + q.id}>Choose party</Link>
@@ -76,7 +78,7 @@ export default function Quests({ id, show, local, sheet }: { sheet?: React.React
       {sheet}
       <section><h2>{q.title}</h2>{badge}{opened.site && <small>{opened.site.name} · {opened.distance ? duration(opened.distance) : "you are here"}</small>}<p>{q.text}</p></section>
       <section><h2>Objective</h2><p>{goal}</p>{q.guest && <p>{q.guest} must stay standing</p>}<small>Party of up to {size}</small></section>
-      <section><h2>Rewards</h2><p><strong>{amount ? amount + " XP each" : "No XP"}</strong>{!opened.piece && item && " · " + item}</p>
+      <section><h2>Rewards</h2><p><strong>{amount ? amount + " XP each" : "No XP"} · {formatGold(gold)} gold</strong>{!opened.piece && item && " · " + item}</p>
         {opened.piece && <Reward id={opened.piece}/>}</section>
     </>;
     const travel = opened.distance ? <button className="gold" disabled={opened.late} onClick={() => askTravel(opened.at!)}>Travel there</button> : null;
@@ -119,11 +121,11 @@ export default function Quests({ id, show, local, sheet }: { sheet?: React.React
     if (!rows.length) return null;
     return <>
       {title && <h2>{title}</h2>}
-      {rows.map(({ q, badge, days, level, xp, item, site, distance }) =>
+      {rows.map(({ q, badge, days, level, xp, gold, item, site, distance }) =>
         <button className={q.id === pinned ? "quest-pinned" : ""} key={q.id} onClick={() => open(q.id)}>
           <span><Kind q={q} />{badge}</span>
           <b>{q.title}</b><small>{site ? site.name + " · " + (distance ? duration(distance) : "you are here") : q.hook}</small>
-          <span className="quest-meta"><strong>{xp} XP</strong>Level {level}{item && <span>{item}</span>}{days}</span>
+          <span className="quest-meta"><strong>{xp} XP · {formatGold(gold)} gold</strong>Level {level}{item && <span>{item}</span>}{days}</span>
         </button>)}
     </>;
   }

@@ -1,6 +1,9 @@
 "use client";
 
 import "./map.css";
+import Trade, { useTradeGuard } from "./Trade";
+import { Coin } from "./Gold";
+import { market } from "../../src/story/trade";
 import MapTab from "./Map";
 import Place from "./Place";
 import { Road, TravelSheet } from "./Travel";
@@ -23,6 +26,7 @@ export default function Camp() {
   const { story, progress, started, update, pick } = useStory();
   const [road, setRoad] = useState(false);
   const [items, setItems] = useState(false);
+  const guardTrade = useTradeGuard();
   const params = useSearchParams();
   const router = useRouter();
   const reader = "/story/" + story.id;
@@ -42,6 +46,9 @@ export default function Camp() {
   const quests = params.get("tab") === "quests";
   const here = story.places?.find(p => p.id === progress.place);
   const map = !!here && (mapOnly || params.get("tab") === "map");
+  const trade = !map && params.get("tab") === "trade";
+  const party = !map && !quests && !stash && !trade;
+  const town = trade && market(story,progress).name;
   const member = rows.find(row => row.id === params.get("unit"));
   function show(query = "") {
     if (!query.includes("quest=")) pick(undefined);
@@ -51,7 +58,7 @@ export default function Camp() {
     window.scrollTo(0, 0);
   }
   const canRest = !!progress.battles.length || !!progress.resting.length;
-  const tab = map ? "?tab=map" : stash ? "?tab=stash" : quests ? "?tab=quests" : "";
+  const tab = trade ? "?tab=trade" : map ? "?tab=map" : stash ? "?tab=stash" : quests ? "?tab=quests" : "";
   if (params.has("settings")) return <Settings back={() => show(tab)} />;
 
   if (member) return <UnitSheet member={member} upgrades={upgrades} {...member.sheet} backLabel="Camp" back={() => show()} />;
@@ -75,7 +82,7 @@ export default function Camp() {
   }
   const board = <Quests sheet={sheet} id={params.get("quest")} show={show} />;
   if (quests && progress.quests.board.some(o => o.quest === params.get("quest"))) return board;
-  return <main className={map ? "camp atlas" : "camp"}>
+  return <main className={map ? "camp atlas" : "camp"} onClickCapture={trade ? guardTrade : undefined}>
     <header>
       <Link href={reader} replace><Icon name="back" />Story</Link>
       <button className="settings-link" aria-label="Settings" onClick={() => show(tab ? tab + "&settings" : "?settings")}>
@@ -84,11 +91,15 @@ export default function Camp() {
           <circle cx="12" cy="12" r="3.5"/>
         </svg>
       </button>
-      <h1>{map ? story.title : quests ? "Quests" : "Camp"}</h1>
-      <div className="turn">{!map && !quests && rows.length + " in the party · "}Day {progress.day}{quests && here && " · " + here.name}</div>
+      <h1>{map ? story.title : trade ? "Trade" : quests ? "Quests" : "Camp"}</h1>
+      {trade || stash ? <div className="turn purse">
+        {town && <span>Market of {town}</span>}
+        {stash && <span>{rows.length} in the party · Day {progress.day}</span>}
+        {(town || stash) && " · "}<Coin amount={progress.gold}/>
+      </div> : <div className="turn">{party && rows.length + " in the party · "}Day {progress.day}{quests && here && " · " + here.name}</div>}
     </header>
-    {!map && !quests && !stash && upgrades.card}
-    {map ? <MapTab look={() => history.pushState(null, "", "?place")} /> : quests ? board : stash ? <>
+    {party && upgrades.card}
+    {map ? <MapTab look={() => history.pushState(null, "", "?place")} /> : trade ? <Trade/> : quests ? board : stash ? <>
       <div className="quest-actions stash-tabs">
         <button aria-pressed={!items} onClick={() => setItems(false)}>Gear</button>
         <button aria-pressed={items} onClick={() => setItems(true)}>Items</button>
@@ -123,7 +134,7 @@ export default function Camp() {
         {row.rest && <Treatment id={id} />}</div>;
       })}
     </section>)}
-    {!map && !quests && !stash && canRest && <>
+    {party && canRest && <>
       <button className="day-end" aria-haspopup="dialog"
         onClick={() => history.pushState({ restSheet: true }, "", "?rest")}>
         <Moon />Rest for a day
@@ -133,7 +144,7 @@ export default function Camp() {
     {!mapOnly && <nav aria-label="Camp">
       {here && <button aria-pressed={map} onClick={() => show("?tab=map")}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg>Map</button>}
-      <button aria-pressed={!map && !stash && !quests} onClick={() => show()}>
+      <button aria-pressed={party} onClick={() => show()}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4" />
           <path d="M2 21v-3a7 6 0 0 1 14 0v3M16 3a4 4 0 0 1 0 8m2 2q4 1 4 6" /></svg>Party
       </button>
@@ -142,6 +153,9 @@ export default function Camp() {
       </button>
       <button aria-pressed={quests} onClick={() => show("?tab=quests")}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5a3 3 0 0 1 3-3h10v15M6 5v13m3 4a3 3 0 0 1-3-3v-2h13v2a3 3 0 0 1-3 3zM10 7h6m-6 5h5" /></svg>Quests
+      </button>
+      <button aria-pressed={trade} onClick={() => show("?tab=trade")}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v10h18V11M2 8l2-5h16l2 5q0 5-5 2-2 3-5 0-3 3-5 0-5 3-5-2ZM8 3 7 9m5-6v6m4-6 1 6M3 15h18M10 15v6"/></svg>Trade
       </button>
     </nav>}
     {sheet}

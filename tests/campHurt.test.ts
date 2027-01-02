@@ -143,8 +143,8 @@ test("deaths and departures remove rests, the longest party can recover", () => 
 
 test.each([0, 1, 2])("treating two members with %i items survives reload and a second tap", count => {
   const saved = checkStorySave(story, mainSave)!;
-  expect(saved).toEqual({ ...mainSave, ...passLocation(), schema_version: "1.18" });
-  expect(saved.schema_version).toBe("1.18");
+  expect(saved).toEqual({ ...mainSave, ...passLocation(), gold: 225, schema_version: "1.19" });
+  expect(saved.schema_version).toBe("1.19");
   const bag = count ? [{ id: "bandage", count }] : [];
   const start = { ...saved, resting: [wound, { ...wound, character: mage }], bag };
   const first = treat(start, hero, now);

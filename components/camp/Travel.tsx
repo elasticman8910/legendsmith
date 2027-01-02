@@ -2,6 +2,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { closeRoad, pendingRoad, roadFight, stopOnRoad } from "../../src/story/road";
 import { itemsById } from "../../src/translate/itemRegistry";
 import { expiring } from "../../src/story/quests";
+import { formatGold } from "./Gold";
+import { questGold } from "../../src/story/trade";
 import { baseAward } from "../../src/story/progress";
 import SendParty from "./SendParty";
 import { QuestPool } from "./QuestPool";
@@ -65,7 +67,7 @@ export function TravelSheet({ to, badge, arrive }: {
 }
 
 // A second tap must not land on the place or the next set of actions.
-function guardTransition({clientX, clientY}: React.MouseEvent) {
+export function guardTransition({clientX, clientY}: React.MouseEvent) {
   function block(e: MouseEvent) {
     if (Math.hypot(e.clientX - clientX, e.clientY - clientY) > 30) return;
     e.preventDefault();
@@ -129,7 +131,7 @@ export function Road({ place, show }: { place: Site; show: (open: boolean) => vo
       <h2>{event?.title ?? result?.title}</h2>
       <p>{event?.text ?? result?.text}</p>
       {result && <b>{result.gain}</b>}
-      {battle && <small>{difficulty === "easy" ? "Easy" : difficulty === "hard" ? "Hard" : "Medium"} · Level {battle.offer.level} · {baseAward(battle.notice.difficulty)} XP</small>}
+      {battle && <small>{difficulty === "easy" ? "Easy" : difficulty === "hard" ? "Hard" : "Medium"} · Level {battle.offer.level} · {baseAward(battle.notice.difficulty)} XP · {formatGold(questGold(battle.notice, battle.offer.level))} gold</small>}
       {!!last.length && <small className="urgent">{last.length > 2 ? last.length + " quests" : last.join(" and ")} would be over.</small>}
     </section> : <p>{line}</p>}
     {event ? <div className="road-actions">

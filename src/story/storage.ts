@@ -1,3 +1,4 @@
+import { legacyGold } from "./trade";
 import { repairRoad } from "./road";
 import { repairTravel } from "./trips";
 import { pieces, repairGear } from "./gear";
@@ -25,16 +26,17 @@ export async function loadCard(story: Pick<Story, "id">) {
   return null;
 }
 
-export async function loadStory(story: Story, pool?: Notice[]): Promise<SavedStory | null> {
-  let value: unknown;
+export async function loadStory(story: Story, pool?: Notice[], refill = true): Promise<SavedStory | null> {
+  let value: unknown, raw: string | null;
   try {
-    value = JSON.parse(localStorage.getItem(key(story.id)) ?? "null");
+    raw = localStorage.getItem(key(story.id));
+    value = JSON.parse(raw ?? "null");
   } catch { return null; }
   const saved = saveSchema.safeParse(value).data;
+  const verified = new Map<string, string[]>();
   if (saved && "mode" in saved) {
     // A redacted scene cannot verify a past opponent locally. Only check ids
     // already in the record. Never request the cast to open a save.
-    const verified = new Map<string, string[]>();
     for (const r of saved.battles) {
       const fight = story.scenes.find(s => s.id === r.scene_id)?.next;
       if (fight?.type !== "battle" || !fight.encounter || fight.encounter.cast) continue;
@@ -45,24 +47,26 @@ export async function loadStory(story: Story, pool?: Notice[]): Promise<SavedSto
       if (!await checkAmbushRecord(story.id, r.scene_id, ids)) return null;
       verified.set(r.scene_id, [...verified.get(r.scene_id) ?? [], ...ids]);
     }
-    return checkStorySave(story, saved, verified, pool);
   }
-  return checkStorySave(story, value, undefined, pool);
+  const opened = checkStorySave(story, saved, verified, pool, refill);
+  if (opened && saved?.schema_version !== "1.19" && pool) await saveStory(opened, raw);
+  return opened;
 }
 
 // These were the permanent-loss battles before modes replaced the index rules.
 const oldDeaths = new Set(["slay-the-brute", "the-rearguard", "the-burning-ford",
   "the-ember-circle", "the-night-riders", "the-proving-ground"]);
 
-export function checkStorySave(story: Story, value: unknown, verified?: Map<string, string[]>, pool?: Notice[]): SavedStory | null {
+export function checkStorySave(story: Story, value: unknown, verified?: Map<string, string[]>, pool?: Notice[], refill = true): SavedStory | null {
   try {
     const result = saveSchema.safeParse(value);
     if (!result.success) return null;
     const data = result.data;
+    const gold = data.schema_version === "1.19" ? data.gold : data.schema_version === "1.0" ? 0 : legacyGold(story, data, pool);
     const chapter = story.scenes.find(s => s.id === data.scene_id)?.chapter ?? "";
     const first = newDay(data.story_id,data.updated_at);
     first.quests.chapter = chapter;
-    const chat = { schema_version: "1.18" as const, storyteller: "dawn" as const, requests: [] };
+    const chat = { schema_version: "1.19" as const, gold, storyteller: "dawn" as const, requests: [] };
     const version = { ...chat, gear: [], mode_changed: false };
     const fresh = { ...version, story_mode: false, resting: [], rest_days: [] };
     const added = { ...first, ...fresh };
@@ -77,9 +81,10 @@ export function checkStorySave(story: Story, value: unknown, verified?: Map<stri
       if (!board.board.some(o => o.quest === board.pinned)) delete board.pinned;
       for (const row of [...board.board,...save.quest_log]) if (!pieces.has(row.piece ?? "")) delete row.piece;
       save = resumeReading(story, save);
-      return pool ? { ...save, quests: fillBoard(save, readScene(story, save).chapter, pool, story) } : save;
+      return refill && pool ? { ...save, quests: fillBoard(save, readScene(story, save).chapter, pool, story) } : save;
     }
-    if (data.schema_version === "1.18" || data.schema_version === "1.17" || data.schema_version === "1.16" || data.schema_version === "1.15") return restore({ ...data, schema_version: "1.18" });
+    if (data.schema_version === "1.19") return restore(data);
+    if (data.schema_version === "1.18" || data.schema_version === "1.17" || data.schema_version === "1.16" || data.schema_version === "1.15") return restore({ ...data, schema_version: "1.19", gold });
     if (data.schema_version === "1.13" || data.schema_version === "1.14") return restore({ ...data, ...chat });
     if (data.schema_version === "1.11" || data.schema_version === "1.12") return restore({ ...data,
       gear: [], ...chat, mode_changed: data.schema_version === "1.12" && data.mode_changed });
@@ -124,8 +129,10 @@ export function checkStorySave(story: Story, value: unknown, verified?: Map<stri
   }
 }
 
-export async function saveStory(save: SavedStory) {
+export async function saveStory(save: SavedStory, original?: string | null) {
   try {
+    // A migration waiting on an ambush check must not overwrite a newer save.
+    if (original !== undefined && localStorage.getItem(key(save.story_id)) !== original) return;
     localStorage.setItem(key(save.story_id), JSON.stringify(save));
   } catch {
     // Keep reading in memory when storage is unavailable or full.

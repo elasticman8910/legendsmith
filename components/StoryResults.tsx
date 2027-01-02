@@ -1,5 +1,6 @@
 "use client";
 
+import { GoldChange } from "./camp/Gold";
 import { RestLabel, Treatment } from "./camp/Recovery";
 import { Reward } from "./camp/Reward";
 import { useEffect, useState } from "react";
@@ -85,11 +86,14 @@ export default function StoryResults() {
   const max = Math.max(...amounts);
   return <main className="prepare results">
     <header><h1>{heading}</h1><div className="turn">{results.title}</div></header>
+    {(!!rows.length || !!results.gold) && <section className="earned">
+      <div className="payout">
+        {!!rows.length && <strong>{max ? <>+{min}{min !== max && " to +" + max} XP</> : "No XP"}</strong>}
+        <GoldChange amount={results.gold}/>
+      </div>
+      {!!rows.length && !!max && <p>{min === max ? "for everyone who fought" : "by level"}</p>}
+    </section>}
     {!!rows.length && <>
-    <section className="earned">
-      <strong>{max ? <>+{min}{min !== max && " to +" + max} XP</> : "No XP"}</strong>
-      {!!max && <p>{min === max ? "for everyone who fought" : "by level"}</p>}
-    </section>
     <section>
       <h2>Who fought</h2>
       {rows.map(({ member, name, choices, before, after, levels, job, eligible, xp }) => {

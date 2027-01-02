@@ -1,3 +1,4 @@
+import { goldSchema } from "./trade";
 import { storytellerId, requestSchema } from "./storytellers";
 import { gearSchema } from "../translate/gear";
 import { wornSchema } from "./gear";
@@ -59,7 +60,7 @@ const trainedSave = modeSave.extend({
 
 const positive = z.int().positive();
 const questRecord = z.strictObject({
-  quest: text, title: text, level: positive.max(40), day: positive, outcome: z.enum(["done","failed"]),
+  quest: text, title: text, level: positive.max(40).optional(), day: positive, outcome: z.enum(["done","failed"]),
   lineup: ids.min(1).max(8), down: ids, dead: ids, scene_id: text,
   choices: z.int().nonnegative(), battles: positive,
 }).refine(r => [...r.down,...r.dead].every(id => r.lineup.includes(id)) && !r.dead.some(id => r.down.includes(id)));
@@ -169,7 +170,7 @@ const encounter = z.strictObject({
   id: text, stopped: z.boolean().optional(), reveal: text.optional(),
   level: positive.max(40).optional(), size: positive.max(4).optional(),
 });
-const currentSave = z.strictObject({
+const roadSave = z.strictObject({
   ...waitingSave.shape, schema_version: z.literal("1.18"),
   random_encounters: z.literal(true).optional().catch(undefined),
   trips: z.array(travelSave.shape.trips.unwrap().element.extend({
@@ -178,17 +179,23 @@ const currentSave = z.strictObject({
   })).optional(),
 }).refine(validDays).refine(validOptions);
 
+const currentSave = z.strictObject({
+  ...roadSave.shape, schema_version: z.literal("1.19"), gold: goldSchema,
+}).refine(validDays).refine(validOptions);
+
 const versions = z.discriminatedUnion("schema_version", [
   z.strictObject({ ...progress, schema_version: z.literal("1.0") }),
   z.strictObject({ ...progress, schema_version: z.literal("1.1"), battles: z.array(battleRecord) }),
-  previousSave, pinnedSave, castSave, bagSave, partySave, setupSave, modeSave, trainedSave, boardSave, storyModeSave, optionsSave, ownedSave, lockedSave, chatSave, travelSave, waitingSave, currentSave,
+  previousSave, pinnedSave, castSave, bagSave, partySave, setupSave, modeSave, trainedSave, boardSave, storyModeSave, optionsSave, ownedSave, lockedSave, chatSave, travelSave, waitingSave, roadSave, currentSave,
 ]).refine(save => !("progress" in save) || save.party.every(m => save.progress.some(r => r.character === m.character)));
 
 // Ignore fields from later versions in a pasted save. Old saves discover
 // their places from the story route, even if a stale place ID was pasted.
 export const saveSchema = z.preprocess(value => {
-  if (!value || typeof value !== "object" || !("schema_version" in value) || value.schema_version === "1.18") return value;
+  if (!value || typeof value !== "object" || !("schema_version" in value) || value.schema_version === "1.19") return value;
   const old: Record<string, unknown> = { ...value };
+  delete old.gold;
+  if (old.schema_version === "1.18") return old;
   delete old.random_encounters;
   if (old.schema_version === "1.17") return old;
   delete old.after;
