@@ -105,7 +105,7 @@ Each unit has a unique `id`, a `roster_ref` and a `faction`. Ordinary ally slots
 | `name` | Required display name. Number duplicates in file order after filtering. |
 | `joins_at` | Integer 1–8, default 1. Include this enemy when selected size reaches the threshold. |
 | `level_offset` | Signed integer, default 0. Add to the party level and clamp to 1–40. |
-| `promotion` | Optional saved promotion key such as `unit_scout:ranger`. Omit for the pure path. Pure paths also accept the roster ID or an explicit key such as `unit_monk:juggernaut`. |
+| `promotion` | Optional saved promotion key such as `unit_scout:ranger`. If omitted, train from level 1 for the pure path if it supports the weapon, otherwise for the first compatible path in promotion file order. Pure paths also accept the roster ID or an explicit key such as `unit_monk:juggernaut`. |
 | `weapon` | Optional. The starting and promoted classes must both allow it. |
 | `steps`, `beast` | Optional choices for stat steps 13 and 22 and the Beastmaster companion. Use Prepare's validation and defaults. |
 
@@ -119,7 +119,7 @@ Story mode accepts every non-retired 1.4 battle, including Slay the Brute. It sh
 
 ### Story encounters
 
-A story 1.9 encounter compiles to the same scaled configuration. See [the story format](STORY_SCHEMA.md#encounters-and-talk) for the author fields. Use the lineup maximum N even if fewer members take part. The numbers come from `data/encounter_difficulty.json`. Clamp levels to 1–40 and cap the cast at 20.
+A story 1.9 encounter compiles to the same scaled configuration. A Scout or Fighter cast entry with a bow needs no explicit promotion. Both train toward Ranger. See [the story format](STORY_SCHEMA.md#encounters-and-talk) for the author fields. Use the lineup maximum N even if fewer members take part. The numbers come from `data/encounter_difficulty.json`. Clamp levels to 1–40 and cap the cast at 20.
 
 | Difficulty | Count | Level adjustment | Leader |
 | --- | --- | --- | --- |

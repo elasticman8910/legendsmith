@@ -13,7 +13,7 @@ import { activeEffects } from "../src/engine/core/status";
 import { effectCount } from "../src/engine/core/hybridStrikes";
 import { loadStandaloneLineup, saveStandaloneLineup } from "../src/story/storage";
 import { prepareBattle } from "../src/translate/prepareBattle";
-import { changedWeapons, classWeapons, promotionsFor, weaponsFor } from "../src/translate/promotions";
+import { changedWeapons, classWeapons, promotionsFor, weaponPath, weaponsFor } from "../src/translate/promotions";
 import { enemyFor, fieldLineup } from "../src/translate/standaloneParty";
 import { fixedUnit } from "../src/translate/fixedBattle";
 import { at, get, skill } from "./lightningSetup";
@@ -82,7 +82,10 @@ test("a fixed slot can give a bow to either starter but never an Assassin", () =
   const slot = { id:"archer", name:"Archer", faction:"enemy", roster_ref:"unit_scout", weapon:"bow", promotion:"unit_scout:ranger" };
   expect(fixedUnit.safeParse(slot).success).toBe(true);
   expect(fixedUnit.safeParse({ ...slot, roster_ref:"unit_fighter", promotion:"unit_fighter:ranger" }).success).toBe(true);
-  expect(fixedUnit.safeParse({ ...slot, promotion:undefined }).error?.message).toContain("cannot equip bow");
+  expect(fixedUnit.safeParse({ ...slot, promotion:undefined }).success).toBe(true);
+  expect(weaponPath(slot.roster_ref, slot.weapon)?.key).toBe("unit_scout:ranger");
+  expect(fixedUnit.safeParse({ ...slot, promotion:"unit_scout:assassin" }).error?.message).toContain("cannot equip bow");
+  expect(fixedUnit.safeParse({ ...slot, promotion:undefined, weapon:"axe" }).error?.message).toContain("cannot equip axe");
 });
 
 test("both starting enemies shoot at range in a seeded replay", () => {
@@ -210,4 +213,27 @@ test("a downed Ranger loses the aim chain", () => {
   const hit = attackUnit({ ...s, phase:"enemy",selectedUnitId:foe.id }, user.id);
   expect(get(hit,user.id).hp).toBe(0);
   expect(get(hit,user.id).aimBonus).toBeUndefined();
+});
+
+test.each(["unit_scout","unit_fighter"] as const)("%s trains for the same bow path on both sides", unit => {
+  const archer = { class: unit, weapon: "bow" };
+  const fight = { title: "Archers", description: "On the ridge.", ambush: false,
+    difficulty: "even" as const, goal: { type: "defeat_all" as const },
+    cast: [archer], guests: [{ ...archer, character: "guide" }] };
+  const member = { id: "hero", unit, weapon: "bow" };
+  const party = { members: [member], guests: ["guide"], stash: [] };
+  for (const level of [5,9,10,22]) {
+    const units = prepareBattle(fight, "story", 1, level, party)!.initialState!.units;
+    const named = { ...fight, cast: [{ ...archer, promotion: unit + ":ranger" }] };
+    expect(units).toEqual(prepareBattle(named, "story", 1, level, party)!.initialState!.units);
+    expect(units.map(u => u.id)).toEqual(["hero", "guide", "enemy_1"]);
+    for (const u of units) {
+      expect(u.weapon?.id).toBe("bow");
+      expect(u.promotedLetters).toBe(level >= 10 ? "RA" : undefined);
+    }
+  }
+  const progress = { level: 22, growth: [{ from: 1, focus: ["attack", "speed"] as ("attack"|"speed")[] }] };
+  const veteran = prepareBattle(fight, "story", 1, 22, { ...party, members: [{ ...member, progress }] })!.initialState!.units[0];
+  expect(veteran.weapon?.id).toBe("bow");
+  expect(veteran.promotedLetters).toBeUndefined();
 });

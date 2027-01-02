@@ -113,6 +113,11 @@ export function classWeapons(id: string, rule?: Promotion) {
   return rule ? rule.weapons ?? [starting[0]] : starting;
 }
 
+export function weaponPath(id: string, weapon: string, paths = promotionsFor(id)) {
+  return paths.find(p => !p.hybrid && classWeapons(id, p).includes(weapon))
+    ?? paths.find(p => classWeapons(id, p).includes(weapon));
+}
+
 export function classMove(id: string, rule?: Promotion) {
   return rule ? rule.move ?? 4 : units.get(id)!.stats.move;
 }
