@@ -1,5 +1,7 @@
 "use client";
 
+import { GoldChange } from "./Gold";
+import { balance, goldLost, questGold, storyGold } from "../../src/story/trade";
 import { pieces } from "../../src/story/gear";
 import { useState } from "react";
 import { itemsById } from "../../src/translate/itemRegistry";
@@ -76,6 +78,10 @@ export default function ReturnReport({ xpChoice, title, battle, quest, lineup, a
   }
 
   const { outcome, fates } = account;
+  const fallen = lineup.filter(id => fates[id] === "downed" || fates[id] === "killed").length;
+  const gain = quest ? questGold(quest, battle.level!) : storyGold(battle);
+  const loss = quest ? goldLost(progress, fallen, battle.lineup!.max) : 0;
+  const gold = balance(progress.gold, outcome === "victory" ? gain : -loss) - progress.gold;
   const fight = quest ? { level: battle.level, encounter: quest } : battle;
   const piece = pieces.get(progress.quests.board.find(o => o.quest === quest?.id)?.piece ?? "");
   const xp = rewards(progress, fight, { lineup, outcome, dead: lineup.filter(id => fates[id] === "killed"), xp: xpChoice }).map(r => r.xp);
@@ -89,7 +95,7 @@ export default function ReturnReport({ xpChoice, title, battle, quest, lineup, a
     <p className="return-line"><i>{line}</i></p>
     <section>
       <h2>{outcome === "victory" ? "Victory" : "Defeat"}</h2>
-      <strong>{xp.length && max ? <>+{min}{min === max ? " XP each" : " to +" + max + " XP"}</> : "No XP"}</strong>
+      <strong>{xp.length && max ? <>+{min}{min === max ? " XP each" : " to +" + max + " XP"}</> : "No XP"}</strong> <GoldChange amount={gold}/>
       {members.filter(m => !healthy.includes(m)).map(m => <p key={m.character}>
         {memberName(story,m)} {fates[m.character] === "downed" ? "went down" : m.protagonist ? "were wounded" : "was wounded"}</p>)}
       {!!healthy.length && <p>{unhurt} {plural ? "are" : "is"} unhurt</p>}

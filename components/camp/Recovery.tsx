@@ -97,8 +97,8 @@ export function RestSheet({ back }: { back: () => void }) {
   </Confirm>;
 }
 
-export function Confirm({ title, cancel, action, back, accept, children }: {
-  title: React.ReactNode; cancel: string; action?: React.ReactNode; back: () => void; accept?: () => void; children: React.ReactNode;
+export function Confirm({ title, cancel, action, disabled, back, accept, children }: {
+  title: React.ReactNode; cancel: string; action?: React.ReactNode; disabled?: boolean; back: () => void; accept?: () => void; children: React.ReactNode;
 }) {
   const done = useRef(false);
   function close(apply = false) {
@@ -132,8 +132,8 @@ export function Confirm({ title, cancel, action, back, accept, children }: {
       {children}
     </div>
     <div className="quest-actions">
-      <button autoFocus ref={!action ? confirm : undefined} onClick={() => close()}>{cancel}</button>
-      {action && <button className="gold" ref={confirm} onClick={() => close(true)}>{action}</button>}
+      <button autoFocus ref={!action || disabled ? confirm : undefined} onClick={() => close()}>{cancel}</button>
+      {action && <button className="gold" ref={disabled ? undefined : confirm} disabled={disabled} onClick={() => close(true)}>{action}</button>}
     </div>
   </dialog>;
 }

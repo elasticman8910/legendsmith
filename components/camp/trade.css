@@ -1,0 +1,50 @@
+.coin { display: inline-flex; align-items: center; gap: 4px; color: var(--gold-hi); white-space: nowrap; vertical-align: middle; }
+.coin.loss { color: #ffad70; }
+.payout { display: flex; align-items: center; justify-content: center; gap: 4px 14px; flex-wrap: wrap; }
+.payout .coin { font-size: 16px; }
+.camp .turn.purse { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.purse span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.purse .coin { flex: none; }
+.camp nav button { padding-inline: 2px; }
+.market-closed p { padding-top: 8px; }
+.market { width: min(100%,480px); display: grid; gap: 8px; text-align: left; }
+.shops { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) minmax(78px,1fr); gap: 5px; }
+.camp .shops button {
+  display: grid; justify-items: center; gap: 3px; padding: 8px 0; border: 1px dashed var(--line);
+  border-radius: 9px; color: var(--muted); font-weight: 600; font-size: clamp(12px,3.6vw,14px);
+}
+.shops svg { height: 19px; width: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.camp .shops [aria-pressed=true] { border: 1px solid var(--gold); color: var(--gold-hi); }
+.market > section {
+  display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; padding: 9px;
+  background: #181b24; border: 1px solid var(--line); border-radius: 10px;
+}
+.market .tell-choices { margin: 0; gap: 0; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+.camp .market .tell-choices button { min-height: 44px; border: none; border-radius: 0; font-size: 15px; background: transparent; }
+.camp .market .tell-choices [aria-pressed=true] { background: var(--line); color: var(--text); }
+.camp .merchandise {
+  min-height: 72px; display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: center;
+  padding: 8px; text-align: left; border: 1px solid var(--line); border-radius: 9px;
+  background: linear-gradient(#262c3b,#1f2431);
+}
+.merchandise svg { width: 34px; height: 34px; color: var(--gold-hi); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 6px; }
+.merchandise strong { font-size: 17px; color: var(--gold-hi); }
+.merchandise .unaffordable { color: var(--muted); opacity: .75; }
+.camp .merchandise small { font-size: 12px; margin-top: 2px; }
+.camp .market .item-effect { color: #a6ebba; }
+.camp .market [role=status] { color: var(--gold-hi); }
+.trade-amount, .trade-total { display: flex; gap: 10px; align-items: center; margin: 14px 0; font-size: 16px; }
+.trade-amount b, .trade-total b:first-child { margin-right: auto; }
+.trade-amount output { min-width: 22px; text-align: center; }
+.camp .trade-amount button { width: 44px; height: 44px; font-size: 22px; background: var(--panel-hi); border: 1px solid var(--line); border-radius: 9px; }
+@media (max-width: 359px) {
+  .camp nav button { font-size: 12px; }
+  .camp .merchandise { gap: 6px; }
+}
+@media (max-height: 625px) {
+  .market, .market > section { gap: 5px; }
+  .market > section { padding: 6px; }
+  .camp .shops button { padding-block: 5px; }
+  .camp .merchandise { padding-block: 4px; line-height: 1.1; }
+  .camp .merchandise small { line-height: 1.2; margin-top: 1px; }
+}

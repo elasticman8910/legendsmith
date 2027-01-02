@@ -16,7 +16,7 @@ import type { ScreenBattle } from "./screenBattle";
 import type { rewards, XP } from "../src/story/progress";
 type Results = {
   title: string; outcome: "victory" | "defeat"; paid: (ReturnType<typeof rewards>[number] & { hurt?: boolean })[];
-  road?: boolean; quest?: boolean; piece?: string; found?: string; fallen?: ReturnType<typeof settleQuest>["results"]["fallen"];
+  gold?: number; road?: boolean; quest?: boolean; piece?: string; found?: string; fallen?: ReturnType<typeof settleQuest>["results"]["fallen"];
 };
 
 export type Plan = {
@@ -129,7 +129,7 @@ export function StorySession({ story, battles, children }: {
     const reader = "/story/" + story.id;
     if (paid.length || record.told) {
       const fallen = record.told ? fallenMembers(story, progress, record.dead, battle.initialState?.fixedLevel ?? 1) : undefined;
-      setResults({ title: battle.title, outcome: record.outcome, paid, fallen });
+      setResults({ title: battle.title, outcome: record.outcome, paid, fallen, gold: next.gold - progress.gold });
       if (started || record.told) router.replace(reader + "/results");
       else router.push(reader + "/results");
     } else if (started) router.replace(reader);

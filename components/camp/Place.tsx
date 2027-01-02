@@ -27,6 +27,9 @@ export default function Place({ place, map, show }: { place: Site; map: () => vo
     {scene.at === place.id && <Link className="site-row" href={"/story/" + story.id} replace>
       <Sign name="star" /><span>{sceneSpot(story,scene)?.name ?? "The story"}<small>The story continues here</small></span><i>Story</i>
     </Link>}
+    {place.shop && <button className="site-row" onClick={() => show("?tab=trade")}>
+      <Sign name="town"/><span>Market<small>Items</small></span>
+    </button>}
     {town ? <button className="site-row" onClick={() => show("?tab=quests")}>
       <Sign name="board" /><span>Notice board<small>{count ? count + (count === 1 ? " quest" : " quests") + " from here" : "Nothing new today"}</small></span>
     </button> : <Quests id={null} show={show} local />}
