@@ -26,10 +26,10 @@ function old({ place, visited, known, map, trips, ...save }: SavedStory) {
 test("1.15 discovers earlier reveals and starts at the scene without charging for past moves", () => {
   const file = storySchema.parse(oak);
   const saved = old(jumpToScene(file,"arrival",now)!);
-  const next = checkStorySave(file,parseSaveText(saveText({ ...saved, schema_version: "1.18" })));
+  const next = checkStorySave(file,parseSaveText(saveText({ ...saved, schema_version: "1.19" })));
   expect(checkStorySave(file,saved)).toEqual(next);
   expect(checkStorySave(file,{ ...saved, place:"gone", known:["gone"] })).toEqual(next);
-  expect(next).toMatchObject({ schema_version: "1.18", day: 1, trips: [], place: "mossgate",
+  expect(next).toMatchObject({ schema_version: "1.19", day: 1, trips: [], place: "mossgate",
     visited: ["hollow_oak","mossgate"], known: ["hollow_oak","mine","mossgate"] });
   const original = passAtDusk18();
   const plain = startStory(original,now);

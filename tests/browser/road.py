@@ -151,7 +151,7 @@ def run(page, width):
     trip(3,"A Limping Courier")
     expect(page.locator(".road-actions .gold small")).to_have_text("A Bandage")
     new_fight = trip(14,"The Fire Without Badges",fight=True)
-    expect(page.locator(".road-trip section small")).to_have_text("Hard · Level 6 · 130 XP")
+    expect(page.locator(".road-trip section small")).to_have_text("Hard · Level 6 · 130 XP · 156 gold")
     assert not page.locator(".walkers").count()
     screen("new-fight")
     opened = trip(3,"Wolves at the Milestone",fight=True)

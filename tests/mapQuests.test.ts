@@ -21,19 +21,23 @@ const lineup = ["char_player","char_mira"];
 const remote: SavedStory = { ...won, story_mode:true, quests:{ ...won.quests,board:[offer] },
   resting:[{character:"char_tobin",left:2,fate:"downed"}] };
 
-test("3,000 entire daily saves for a story without places match main f9d0f20 except for version", () => {
+test("3,000 entire daily saves for a story without places match main f9d0f20 except for version and gold", () => {
   const hash = createHash("sha256");
+  const current = createHash("sha256");
   const plain = passAtDusk18();
   const before = jumpToScene(plain,"hold_victory",now)!;
   for (let seed=0;seed<300;seed++) {
     let save = { ...before,quests:{ ...before.quests,seed } };
     save.quests = fillBoard(save,save.quests.chapter,notices,plain);
     for (let d=0;d<10;d++) {
-      hash.update(JSON.stringify({ ...save,schema_version:"1.15" }));
+      const { gold, ...withoutGold } = save;
+      hash.update(JSON.stringify({ ...withoutGold,schema_version:"1.15" }));
+      current.update(JSON.stringify(save));
       save = restDay(save,notices,now,plain);
     }
   }
   expect(hash.digest("hex")).toBe("551b3070a3c6d01d58114db75c01b6d3880a7c970eabde2a9ea03cb91a9a31a1");
+  expect(current.digest("hex")).toBe("0dbbe860af21dbb95f7947af58313ac90ed5cc95d6fed375f74acb13e2835da4");
 },30000);
 
 test("offers use the first known kind, and leave four to seven days on arrival", () => {

@@ -128,7 +128,7 @@ test("choice turns include only locked writing, with the exact envelope", () => 
     { chapter: 2, title: "Draft", text: "Hide", finished: false, locked: false },
   ] };
   expect(turnText(story, save, openEnds)).toBe("LEGENDSMITH TURN v1\n" + JSON.stringify({
-    mode: "standard", storyteller: "dawn", requests: [], day: 1, story_mode: false, resting: [], days_rested: 0, quests: [], expected_level: 1, waiting_for: "tower", arrived_by: { type: "choice", scene: "boat", choice_id: "row", text: "Row to the tower." },
+    mode: "standard", storyteller: "dawn", requests: [], day: 1, gold: 0, story_mode: false, resting: [], days_rested: 0, quests: [], expected_level: 1, waiting_for: "tower", arrived_by: { type: "choice", scene: "boat", choice_id: "row", text: "Row to the tower." },
     chapter: "Chapter 1",
     party: [{ level: 1, character: "char_player", name: "You", unit: "unit_hero_swordsman", protagonist: true }],
     bag: [], pins: [], player_notes: [{ chapter: 1, title: "Mine", text: "Ring again" }],

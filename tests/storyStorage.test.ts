@@ -70,7 +70,7 @@ test("only the saving module mentions the browser storage API", () => {
 function migratedHold() {
   const hold = choose(story, { ...startStory(story, now), line_index: 8 }, "hold", now);
   const memory = startingMemory(story);
-  return { ...memory, storyteller: "dawn", requests: [], gear: [], story_mode: false, mode_changed: false, resting: [], rest_days: [], day: 1, quests: hold.quests, quest_log: [], progress: hold.progress, party: hold.party, remembered: ["hold"],
+  return { ...memory, gold: 0, storyteller: "dawn", requests: [], gear: [], story_mode: false, mode_changed: false, resting: [], rest_days: [], day: 1, quests: hold.quests, quest_log: [], progress: hold.progress, party: hold.party, remembered: ["hold"],
     notes: [...memory.notes, hold.notes.find(n => n.id === "char_tobin")!] };
 }
 
@@ -80,7 +80,7 @@ test("a compatible 1.0 save resumes with empty battle history, removed branches 
     choices: [{ scene_id: "road", choice_id: "hold" }], finished: false, updated_at: now,
   };
   vi.stubGlobal(storageName, { getItem: () => JSON.stringify(legacy) });
-  expect(await loadStory(story)).toEqual({ ...legacy, ...migratedHold(), ...passLocation(), schema_version: "1.18", mode: "easy", setups: [], bag: [], pins: [], attempted_pins: [], battles: [] });
+  expect(await loadStory(story)).toEqual({ ...legacy, ...migratedHold(), ...passLocation(), schema_version: "1.19", mode: "easy", setups: [], bag: [], pins: [], attempted_pins: [], battles: [] });
   legacy.scene_id = "hold_wait";
   legacy.line_index = 0;
   legacy.choices.push({ scene_id: "hold", choice_id: "wait" });
@@ -94,7 +94,7 @@ test("1.1 saves require valid battle records and matching exits", async () => {
     battles: [{ scene_id: "hold", outcome: "defeat" }],
   };
   vi.stubGlobal(storageName, { getItem: () => JSON.stringify(result) });
-  expect(await loadStory(story)).toEqual({ ...result, battles: [{ ...result.battles[0], turns: null, down: [], dead: [], lineup: story.party!.map(m => m.character) }], ...migratedHold(), ...passLocation("garrison_gate"), schema_version: "1.18", mode: "easy", setups: [], bag: [], pins: [], attempted_pins: [] });
+  expect(await loadStory(story)).toEqual({ ...result, battles: [{ ...result.battles[0], turns: null, down: [], dead: [], lineup: story.party!.map(m => m.character) }], ...migratedHold(), ...passLocation("garrison_gate"), schema_version: "1.19", mode: "easy", setups: [], bag: [], pins: [], attempted_pins: [] });
   for (const battles of [undefined, [], [{ scene_id: "hold", outcome: "draw" }], [{ scene_id: "hold", outcome: "victory" }]]) {
     vi.stubGlobal(storageName, { getItem: () => JSON.stringify({ ...result, battles }) });
     expect(await loadStory(story)).toBeNull();

@@ -110,14 +110,14 @@ unchanged. Use the same dashed teal controls and TEST tags as the reader.
   Turns starts at 5 and ranges from 1 to 99.
 - Only the member list scrolls. Four rows fit at 320 × 568. Cancel closes without saving.
   Continue story uses ordinary exits, history and party changes and keeps the bag.
-  Show [results](RESULTS_SCREEN.md) for a party. Skip and Jump award ordinary XP.
+  Show [results](RESULTS_SCREEN.md) for a party. Skip and Jump award ordinary XP and pay gold for victories.
   Jump opens the destination directly. Before any fight, recheck the starting
   level after a paste. Load save migrates earlier versions to 1.12.
 - Copy my turn includes the storyteller ID and every saved request in order
   as `{ chapter, scene, text }`. Help answers stay out of the turn.
   Include closed chapters in `player_notes` with their final titles and saved
   words, even when the player left them unedited.
-- Copy my turn includes the mode, `expected_level` and each party member’s `level`. Battle arrivals and copied results distinguish down and dead.
+- Copy my turn includes the current gold balance in `gold`, the mode, `expected_level` and each party member’s `level`. Battle arrivals and copied results distinguish down and dead.
   Jump tries standing, down and eligible deaths for party members, guests and tied opponents. Copy battle result and the remembered result in Copy my turn include personal names, roles, classes and character IDs, plus the encounter title and difficulty. Paste checks encounters and talk along with the story and fills open exits as usual. The full pasted story stays local, including hidden cast information.
   Only Easy also tries a loss.
 - Beside the real result actions, show Copy battle result with a TEST tag.
