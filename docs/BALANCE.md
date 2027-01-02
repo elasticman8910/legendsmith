@@ -424,7 +424,9 @@ A Slayer starts with an axe for Sunder and may choose a sword for Sweep or a lan
 ## Worn gear
 
 [Gear rules](../data/gear.json) supply all point values, grade bands and
-factors. Multiply the piece's points by `1 + (wearer level − 1) / growthDivisor`.
+factors. A level 1 weapon or ordinary armor gives 0.75 points for Sturdy,
+1.5 for Fine, 2.25 for Superior, 3 for Exquisite and 3.75 for Master.
+Multiply the piece's points by `1 + (wearer level − 1) / growthDivisor`.
 Combine all contributions before rounding. The weapon grade adds Magic
 for a staff and Attack otherwise, including fists. Armor adds Defense and
 Resistance equally. Element armor uses the reduced factor in exchange for
@@ -437,9 +439,11 @@ requirements. They count for Devotion, Wellspring, Judgment, Fortify,
 Mend and the Fire rune.
 
 The enemy switch defaults off. When enabled, the band at the original
-rank gives enemies, wild beasts, enemy companions and horses a weapon,
-non-elemental armor, Power and Vigor of the same grade. Below the
-first band leave all slots empty. The level shift changes the growth
+rank gives enemies, wild beasts, enemy companions and horses a weapon
+and non-elemental armor. Power and Vigor keep the prior band's grade
+for the first `accessoryLag` levels of the new band, then match the weapon.
+In the first band those accessory slots start empty until the lag ends.
+Below the first band leave all slots empty. The level shift changes the growth
 amount only. It starts from the rank after applying the enemy offset
 and clamping, so even the lowest visible rank can move up immediately.
 

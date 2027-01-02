@@ -2,7 +2,7 @@ import { z } from "zod";
 import data from "../../data/gear.json";
 import type { Stat } from "../engine/core/focus";
 
-const grade = z.enum(["fine", "superior", "master"]);
+const grade = z.enum(["sturdy", "fine", "superior", "exquisite", "master"]);
 const accessory = z.strictObject({ kind: z.enum(["power", "guard", "vigor", "swift"]), grade });
 export const gearSchema = z.strictObject({
   weapon: grade.optional(),
@@ -20,6 +20,7 @@ const rules = z.strictObject({
   elementArmorFactor: positive, growthDivisor: positive,
   enemy: z.strictObject({
     enabled: z.boolean(),
+    accessoryLag: z.int().nonnegative(),
     bands: z.array(z.strictObject({ from: z.int().min(1).max(40), grade }))
       .refine(rows => rows.every((row,i) => !i || row.from > rows[i-1].from)),
   }),
@@ -56,8 +57,13 @@ export function gearGains(gear: Gear, level: number, weapon?: string) {
 }
 
 export function enemyGear(rank: number): Gear | undefined {
-  if (!rules.enemy.enabled) return;
-  const grade = rules.enemy.bands.findLast(band => rank >= band.from)?.grade;
-  if (grade) return { weapon: grade, armor: { grade },
-    accessories: [{ kind: "power", grade }, { kind: "vigor", grade }] };
+  const { enabled, bands, accessoryLag } = rules.enemy;
+  if (!enabled) return;
+  const index = bands.findLastIndex(band => rank >= band.from);
+  if (index < 0) return;
+  const { from, grade } = bands[index];
+  const gear: Gear = { weapon: grade, armor: { grade } };
+  const accessoryGrade = rank < from + accessoryLag ? bands[index - 1]?.grade : grade;
+  if (accessoryGrade) gear.accessories = [{ kind: "power", grade: accessoryGrade }, { kind: "vigor", grade: accessoryGrade }];
+  return gear;
 }

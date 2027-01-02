@@ -4,7 +4,8 @@
 
 Under Stats, list Weapon, Armor and two Accessory rows. Each row shows
 a picture, name, slot and gains for this wearer at this level. One diamond
-means Fine, two Superior and three Master. Dim plain equipment and show
+means Sturdy, two Fine, three Superior, four Exquisite and five Master.
+Dim plain equipment and show
 Nothing for an unused accessory slot. Show each weapon type with its own
 picture, including the held type for a plain weapon. Use green for each
 piece’s stat gains on the sheet, in the picker and in quest rewards.

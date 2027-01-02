@@ -20,6 +20,7 @@ import { gearSchema } from "../src/translate/gear";
 import { classWeapons, promotionsFor } from "../src/translate/promotions";
 import { starters } from "../src/translate/storyField";
 import { prepareBattle } from "../src/translate/prepareBattle";
+import oldSave from "./fixtures/camp-5411b90.json";
 import rules from "../data/gear.json";
 
 const now = "2026-12-01T00:00:00Z";
@@ -47,7 +48,9 @@ test("every key has a name and valid battle piece, fits starters, promotions and
   expect(bundle.map(k => pieces.get(k)?.name)).toEqual(["Fine sword","Superior bow","Master bow",
     "Master Fighter's mail (Fire)","Fine power ring","Master power ring","Fine guard amulet","Fine Scout's leathers"]);
   expect(pieces.get("fists:fine")?.name).toBe("Fine hand wraps");
-  expect(pieces.size).toBe(3*(7+6*4+3*4));
+  expect(pieces.size).toBe(5*(7+6*4+3*4));
+  expect(["sturdy", "fine", "superior", "exquisite", "master"].map(g => pieces.get("sword:" + g)?.rank))
+    .toEqual([1, 2, 3, 4, 5]);
   expect(ids.map(id => wearer(won,id).ref)).toEqual(["unit_fighter","unit_guard","unit_scout","unit_class_mage"]);
   for (const p of pieces.values()) {
     expect(gearSchema.parse(p.gear)).toEqual(p.gear);
@@ -275,7 +278,20 @@ test("of two Scouts, only the one holding a bow gets the bow recommendation", ()
   expect(recommendation({ ...s, setups }, bow)).toEqual({ suitable: [hero, mira], best: undefined });
 });
 
-test.each(["fine", "superior", "master"])("a %s bow already worn leaves the Fine bow in the stash", grade => {
+test.each(["fine", "superior", "exquisite", "master"])("a %s bow already worn leaves the Fine bow in the stash", grade => {
   const s = { ...won, setups: [row(mira, { weapon: "bow:" + grade })] };
   expect(recommendation(s, bow)).toEqual({ suitable: [hero, mira], best: undefined });
+});
+
+test("the pre-expansion save keeps named pieces and loadout preferences across a reload", () => {
+  const gear = bundle.map(piece => ({ piece, count: 1 }));
+  const setups = [{ character: hero, setup: { weapon: "sword" },
+    worn: { weapon: "sword:fine", armor: "unit_fighter:fire:master", accessories: ["front:power:fine", null] },
+    loadouts: [{ name: "Pass", setup: { weapon: "sword", items: [null, null] },
+      gear: { element: "fire", accessories: ["power", null] } }],
+  }, row(mira, { weapon: "bow:superior" })];
+  const restored = open({ ...oldSave, gear, setups });
+  expect(restored.gear).toEqual(gear);
+  expect(restored.setups).toEqual(setups);
+  expect(open(JSON.parse(JSON.stringify(restored)))).toEqual(restored);
 });

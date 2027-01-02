@@ -493,10 +493,17 @@ these optional fields.
 - `accessories` holds up to two objects with `kind` (power, guard, vigor or
   swift) and `grade`. Each kind may occur once.
 
-Grades are fine, superior and master. The battle unit keeps its fixed
+Grades from weakest to strongest are `sturdy`, `fine`, `superior`, `exquisite`
+and `master`. Piece keys use the grade name. The battle unit keeps its fixed
 `gear` and the exact additions by stat in `gearGains`. Unit details show
 each piece separately to one decimal place. Units without gear omit both
 fields. See [balance](BALANCE.md#worn-gear) for point allocation.
+
+Enemy equipment defaults off. When enabled, select the band in
+`data/gear.json` using the unshifted rank. Weapon and armor change at the
+band boundary. Power and Vigor follow after `enemy.accessoryLag` levels,
+keeping the previous grade in the meantime or staying empty in the first
+band. A lag of zero changes all four slots together.
 
 Resolve promotion requirements without gear. After growth and tree steps,
 add gear to exact stats before rounding and applying stat modifiers. Keep
