@@ -1,0 +1,2429 @@
+{
+ "version": 1,
+ "skull": {
+  "m": 205.5,
+  "f": 207.0
+ },
+ "m": {
+  "bodies": {
+   "fighter": {
+    "file": "m/body_fighter.webp",
+    "w": 1152,
+    "h": 2040,
+    "cx": 577.5,
+    "top": 67.5,
+    "adj": 1.14,
+    "skin": [
+     212.0,
+     182.4,
+     160.7
+    ],
+    "cloth_ref": 50.8
+   },
+   "scout": {
+    "file": "m/body_scout.webp",
+    "w": 1152,
+    "h": 2040,
+    "cx": 576.4,
+    "top": 63.8,
+    "adj": 1.14,
+    "skin": [
+     245.1,
+     205.2,
+     179.0
+    ],
+    "cloth_ref": 72.1
+   },
+   "guard": {
+    "file": "m/body_guard.webp",
+    "w": 1152,
+    "h": 2040,
+    "cx": 576.8,
+    "top": 73.5,
+    "adj": 1.14,
+    "skin": [
+     172.6,
+     131.4,
+     119.8
+    ],
+    "cloth_ref": 73.6
+   },
+   "mage": {
+    "file": "m/body_mage.webp",
+    "w": 1152,
+    "h": 2040,
+    "cx": 576.4,
+    "top": 60.8,
+    "adj": 1.14,
+    "skin": [
+     245.1,
+     204.1,
+     177.8
+    ],
+    "cloth_ref": 37.7
+   },
+   "acolyte": {
+    "file": "m/body_acolyte.webp",
+    "w": 1152,
+    "h": 2040,
+    "cx": 576.4,
+    "top": 63.0,
+    "adj": 1.14,
+    "skin": [
+     246.2,
+     213.2,
+     188.1
+    ],
+    "cloth_ref": 147.8
+   },
+   "monk": {
+    "file": "m/body_monk.webp",
+    "w": 1152,
+    "h": 2040,
+    "cx": 576.4,
+    "top": 71.2,
+    "adj": 1.0529,
+    "skin": [
+     224.3,
+     190.6,
+     166.4
+    ],
+    "cloth_ref": 97.0
+   }
+  },
+  "faces": {
+   "1": {
+    "file": "m/face_1.webp",
+    "x": -117.62,
+    "y": -3.49,
+    "w": 238,
+    "h": 318,
+    "adj": [
+     0.938,
+     0.8988,
+     0.88
+    ],
+    "chin": 306.2,
+    "skin": [
+     217.7,
+     176.4,
+     157.1
+    ],
+    "brow_ref": 47.3,
+    "expr": {
+     "happy": {
+      "file": "m/face_1_happy.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 238,
+      "h": 318,
+      "brow_ref": 47.3
+     },
+     "delighted": {
+      "file": "m/face_1_delighted.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 238,
+      "h": 318,
+      "brow_ref": 51.3
+     },
+     "angry": {
+      "file": "m/face_1_angry.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 238,
+      "h": 318,
+      "brow_ref": 48.5
+     },
+     "sad": {
+      "file": "m/face_1_sad.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 238,
+      "h": 318,
+      "brow_ref": 47.8
+     },
+     "afraid": {
+      "file": "m/face_1_afraid.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 238,
+      "h": 318,
+      "brow_ref": 51.5
+     },
+     "surprised": {
+      "file": "m/face_1_surprised.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 238,
+      "h": 318,
+      "brow_ref": 57.5
+     }
+    }
+   },
+   "2": {
+    "file": "m/face_2.webp",
+    "x": -117.62,
+    "y": -3.49,
+    "w": 238,
+    "h": 323,
+    "adj": [
+     0.9599,
+     0.9346,
+     0.9176
+    ],
+    "chin": 311.4,
+    "skin": [
+     210.8,
+     166.9,
+     146.1
+    ],
+    "brow_ref": 74.0,
+    "beard": {
+     "file": "m/beard_2.webp",
+     "x": -92.62,
+     "y": 195.51,
+     "w": 182,
+     "h": 145,
+     "ref": 68.6
+    },
+    "expr": {
+     "happy": {
+      "file": "m/face_2_happy.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 238,
+      "h": 323,
+      "brow_ref": 74.0
+     },
+     "delighted": {
+      "file": "m/face_2_delighted.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 238,
+      "h": 323,
+      "brow_ref": 67.4
+     },
+     "angry": {
+      "file": "m/face_2_angry.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 238,
+      "h": 323,
+      "brow_ref": 72.6
+     },
+     "sad": {
+      "file": "m/face_2_sad.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 238,
+      "h": 323,
+      "brow_ref": 76.2
+     },
+     "afraid": {
+      "file": "m/face_2_afraid.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 238,
+      "h": 323,
+      "brow_ref": 72.0
+     },
+     "surprised": {
+      "file": "m/face_2_surprised.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 238,
+      "h": 323,
+      "brow_ref": 75.8
+     }
+    }
+   },
+   "3": {
+    "file": "m/face_3.webp",
+    "x": -117.62,
+    "y": -3.49,
+    "w": 239,
+    "h": 313,
+    "adj": [
+     0.9727,
+     0.9071,
+     0.88
+    ],
+    "chin": 301.3,
+    "skin": [
+     211.4,
+     167.2,
+     147.6
+    ],
+    "brow_ref": 60.5,
+    "beard": {
+     "file": "m/beard_3.webp",
+     "x": -48.62,
+     "y": 214.51,
+     "w": 104,
+     "h": 41,
+     "ref": 69.5
+    },
+    "expr": {
+     "happy": {
+      "file": "m/face_3_happy.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 239,
+      "h": 313,
+      "brow_ref": 60.5
+     },
+     "delighted": {
+      "file": "m/face_3_delighted.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 239,
+      "h": 313,
+      "brow_ref": 65.6
+     },
+     "angry": {
+      "file": "m/face_3_angry.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 239,
+      "h": 313,
+      "brow_ref": 59.2
+     },
+     "sad": {
+      "file": "m/face_3_sad.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 239,
+      "h": 313,
+      "brow_ref": 60.6
+     },
+     "afraid": {
+      "file": "m/face_3_afraid.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 239,
+      "h": 313,
+      "brow_ref": 62.1
+     },
+     "surprised": {
+      "file": "m/face_3_surprised.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 239,
+      "h": 313,
+      "brow_ref": 67.1
+     }
+    }
+   },
+   "4": {
+    "file": "m/face_4.webp",
+    "x": -122.62,
+    "y": -3.49,
+    "w": 246,
+    "h": 303,
+    "adj": [
+     0.9731,
+     0.9076,
+     0.88
+    ],
+    "chin": 291.5,
+    "skin": [
+     202.1,
+     157.8,
+     141.1
+    ],
+    "brow_ref": 133.0,
+    "beard": {
+     "file": "m/beard_4.webp",
+     "x": -101.62,
+     "y": 195.51,
+     "w": 206,
+     "h": 170,
+     "ref": 139.8
+    },
+    "expr": {
+     "happy": {
+      "file": "m/face_4_happy.webp",
+      "x": -122.62,
+      "y": -3.49,
+      "w": 246,
+      "h": 303,
+      "brow_ref": 133.0
+     },
+     "delighted": {
+      "file": "m/face_4_delighted.webp",
+      "x": -122.62,
+      "y": -3.49,
+      "w": 246,
+      "h": 303,
+      "brow_ref": 124.9
+     },
+     "angry": {
+      "file": "m/face_4_angry.webp",
+      "x": -122.62,
+      "y": -3.49,
+      "w": 246,
+      "h": 303,
+      "brow_ref": null
+     },
+     "sad": {
+      "file": "m/face_4_sad.webp",
+      "x": -122.62,
+      "y": -3.49,
+      "w": 246,
+      "h": 303,
+      "brow_ref": null
+     },
+     "afraid": {
+      "file": "m/face_4_afraid.webp",
+      "x": -122.62,
+      "y": -3.49,
+      "w": 246,
+      "h": 303,
+      "brow_ref": null
+     },
+     "surprised": {
+      "file": "m/face_4_surprised.webp",
+      "x": -122.62,
+      "y": -3.49,
+      "w": 246,
+      "h": 303,
+      "brow_ref": 160.4
+     }
+    }
+   },
+   "5": {
+    "file": "m/face_5.webp",
+    "x": -117.62,
+    "y": -3.49,
+    "w": 238,
+    "h": 315,
+    "adj": [
+     0.9355,
+     0.9001,
+     0.88
+    ],
+    "chin": 303.1,
+    "skin": [
+     219.1,
+     178.1,
+     158.3
+    ],
+    "brow_ref": 46.4,
+    "expr": {
+     "happy": {
+      "file": "m/face_5_happy.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 238,
+      "h": 315,
+      "brow_ref": 46.4
+     },
+     "delighted": {
+      "file": "m/face_5_delighted.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 238,
+      "h": 315,
+      "brow_ref": 53.6
+     },
+     "angry": {
+      "file": "m/face_5_angry.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 238,
+      "h": 315,
+      "brow_ref": 43.2
+     },
+     "sad": {
+      "file": "m/face_5_sad.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 238,
+      "h": 315,
+      "brow_ref": 49.1
+     },
+     "afraid": {
+      "file": "m/face_5_afraid.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 238,
+      "h": 315,
+      "brow_ref": 46.5
+     },
+     "surprised": {
+      "file": "m/face_5_surprised.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 238,
+      "h": 315,
+      "brow_ref": 56.6
+     }
+    }
+   },
+   "6": {
+    "file": "m/face_6.webp",
+    "x": -118.62,
+    "y": -3.49,
+    "w": 239,
+    "h": 313,
+    "adj": [
+     0.9697,
+     0.8909,
+     0.88
+    ],
+    "chin": 301.3,
+    "skin": [
+     216.0,
+     172.7,
+     157.8
+    ],
+    "brow_ref": 43.6,
+    "beard": {
+     "file": "m/beard_6.webp",
+     "x": -53.62,
+     "y": 218.51,
+     "w": 113,
+     "h": 107,
+     "ref": 66.8
+    },
+    "expr": {
+     "happy": {
+      "file": "m/face_6_happy.webp",
+      "x": -118.62,
+      "y": -3.49,
+      "w": 239,
+      "h": 313,
+      "brow_ref": 43.6
+     },
+     "delighted": {
+      "file": "m/face_6_delighted.webp",
+      "x": -118.62,
+      "y": -3.49,
+      "w": 239,
+      "h": 313,
+      "brow_ref": 63.8
+     },
+     "angry": {
+      "file": "m/face_6_angry.webp",
+      "x": -118.62,
+      "y": -3.49,
+      "w": 239,
+      "h": 313,
+      "brow_ref": 48.6
+     },
+     "sad": {
+      "file": "m/face_6_sad.webp",
+      "x": -118.62,
+      "y": -3.49,
+      "w": 239,
+      "h": 313,
+      "brow_ref": 53.3
+     },
+     "afraid": {
+      "file": "m/face_6_afraid.webp",
+      "x": -118.62,
+      "y": -3.49,
+      "w": 239,
+      "h": 313,
+      "brow_ref": 48.1
+     },
+     "surprised": {
+      "file": "m/face_6_surprised.webp",
+      "x": -118.62,
+      "y": -3.49,
+      "w": 239,
+      "h": 313,
+      "brow_ref": 45.5
+     }
+    }
+   },
+   "7": {
+    "file": "m/face_7.webp",
+    "x": -117.62,
+    "y": -3.49,
+    "w": 238,
+    "h": 316,
+    "adj": [
+     0.9366,
+     0.9151,
+     0.9014
+    ],
+    "chin": 304.5,
+    "skin": [
+     216.5,
+     177.5,
+     157.9
+    ],
+    "brow_ref": 43.1,
+    "expr": {
+     "happy": {
+      "file": "m/face_7_happy.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 238,
+      "h": 316,
+      "brow_ref": 43.1
+     },
+     "delighted": {
+      "file": "m/face_7_delighted.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 238,
+      "h": 316,
+      "brow_ref": 57.1
+     },
+     "angry": {
+      "file": "m/face_7_angry.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 238,
+      "h": 316,
+      "brow_ref": 48.8
+     },
+     "sad": {
+      "file": "m/face_7_sad.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 238,
+      "h": 316,
+      "brow_ref": 49.1
+     },
+     "afraid": {
+      "file": "m/face_7_afraid.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 238,
+      "h": 316,
+      "brow_ref": 48.1
+     },
+     "surprised": {
+      "file": "m/face_7_surprised.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 238,
+      "h": 316,
+      "brow_ref": 55.3
+     }
+    }
+   },
+   "8": {
+    "file": "m/face_8.webp",
+    "x": -119.62,
+    "y": -3.49,
+    "w": 241,
+    "h": 317,
+    "adj": [
+     0.9742,
+     0.9121,
+     0.8819
+    ],
+    "chin": 305.1,
+    "skin": [
+     208.4,
+     161.8,
+     140.1
+    ],
+    "brow_ref": 58.7,
+    "expr": {
+     "happy": {
+      "file": "m/face_8_happy.webp",
+      "x": -119.62,
+      "y": -3.49,
+      "w": 241,
+      "h": 317,
+      "brow_ref": 58.7
+     },
+     "delighted": {
+      "file": "m/face_8_delighted.webp",
+      "x": -119.62,
+      "y": -3.49,
+      "w": 241,
+      "h": 317,
+      "brow_ref": 68.9
+     },
+     "angry": {
+      "file": "m/face_8_angry.webp",
+      "x": -119.62,
+      "y": -3.49,
+      "w": 241,
+      "h": 317,
+      "brow_ref": 61.3
+     },
+     "sad": {
+      "file": "m/face_8_sad.webp",
+      "x": -119.62,
+      "y": -3.49,
+      "w": 241,
+      "h": 317,
+      "brow_ref": 56.8
+     },
+     "afraid": {
+      "file": "m/face_8_afraid.webp",
+      "x": -119.62,
+      "y": -3.49,
+      "w": 241,
+      "h": 317,
+      "brow_ref": 56.0
+     },
+     "surprised": {
+      "file": "m/face_8_surprised.webp",
+      "x": -119.62,
+      "y": -3.49,
+      "w": 241,
+      "h": 317,
+      "brow_ref": 55.1
+     }
+    }
+   },
+   "9": {
+    "file": "m/face_9.webp",
+    "x": -117.62,
+    "y": -3.49,
+    "w": 236,
+    "h": 302,
+    "adj": [
+     0.9484,
+     0.9064,
+     0.8895
+    ],
+    "chin": 290.4,
+    "skin": [
+     216.1,
+     176.5,
+     156.7
+    ],
+    "brow_ref": 59.8,
+    "expr": {
+     "happy": {
+      "file": "m/face_9_happy.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 236,
+      "h": 302,
+      "brow_ref": 59.8
+     },
+     "delighted": {
+      "file": "m/face_9_delighted.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 236,
+      "h": 302,
+      "brow_ref": 65.1
+     },
+     "angry": {
+      "file": "m/face_9_angry.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 236,
+      "h": 302,
+      "brow_ref": 54.1
+     },
+     "sad": {
+      "file": "m/face_9_sad.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 236,
+      "h": 302,
+      "brow_ref": 56.1
+     },
+     "afraid": {
+      "file": "m/face_9_afraid.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 236,
+      "h": 302,
+      "brow_ref": 61.0
+     },
+     "surprised": {
+      "file": "m/face_9_surprised.webp",
+      "x": -117.62,
+      "y": -3.49,
+      "w": 236,
+      "h": 302,
+      "brow_ref": 30
+     }
+    }
+   },
+   "10": {
+    "file": "m/face_10.webp",
+    "x": -114.62,
+    "y": -3.49,
+    "w": 235,
+    "h": 308,
+    "adj": [
+     0.9736,
+     0.955,
+     0.9446
+    ],
+    "chin": 296.4,
+    "skin": [
+     217.6,
+     180.4,
+     160.6
+    ],
+    "brow_ref": 42.6,
+    "expr": {
+     "happy": {
+      "file": "m/face_10_happy.webp",
+      "x": -114.62,
+      "y": -3.49,
+      "w": 235,
+      "h": 308,
+      "brow_ref": 42.6
+     },
+     "delighted": {
+      "file": "m/face_10_delighted.webp",
+      "x": -114.62,
+      "y": -3.49,
+      "w": 235,
+      "h": 308,
+      "brow_ref": 51.2
+     },
+     "angry": {
+      "file": "m/face_10_angry.webp",
+      "x": -114.62,
+      "y": -3.49,
+      "w": 235,
+      "h": 308,
+      "brow_ref": 44.2
+     },
+     "sad": {
+      "file": "m/face_10_sad.webp",
+      "x": -114.62,
+      "y": -3.49,
+      "w": 235,
+      "h": 308,
+      "brow_ref": 47.7
+     },
+     "afraid": {
+      "file": "m/face_10_afraid.webp",
+      "x": -114.62,
+      "y": -3.49,
+      "w": 235,
+      "h": 308,
+      "brow_ref": 45.0
+     },
+     "surprised": {
+      "file": "m/face_10_surprised.webp",
+      "x": -114.62,
+      "y": -3.49,
+      "w": 235,
+      "h": 308,
+      "brow_ref": 47.1
+     }
+    }
+   },
+   "11": {
+    "file": "m/face_11.webp",
+    "x": -124.62,
+    "y": -3.49,
+    "w": 251,
+    "h": 312,
+    "adj": [
+     0.947,
+     0.8975,
+     0.88
+    ],
+    "chin": 300.3,
+    "skin": [
+     215.5,
+     175.9,
+     157.0
+    ],
+    "brow_ref": 75.5,
+    "expr": {
+     "happy": {
+      "file": "m/face_11_happy.webp",
+      "x": -124.62,
+      "y": -3.49,
+      "w": 251,
+      "h": 312,
+      "brow_ref": 75.5
+     },
+     "delighted": {
+      "file": "m/face_11_delighted.webp",
+      "x": -124.62,
+      "y": -3.49,
+      "w": 251,
+      "h": 312,
+      "brow_ref": 75.0
+     },
+     "angry": {
+      "file": "m/face_11_angry.webp",
+      "x": -124.62,
+      "y": -3.49,
+      "w": 251,
+      "h": 312,
+      "brow_ref": 64.0
+     },
+     "sad": {
+      "file": "m/face_11_sad.webp",
+      "x": -124.62,
+      "y": -3.49,
+      "w": 251,
+      "h": 312,
+      "brow_ref": 59.7
+     },
+     "afraid": {
+      "file": "m/face_11_afraid.webp",
+      "x": -124.62,
+      "y": -3.49,
+      "w": 251,
+      "h": 312,
+      "brow_ref": 70.4
+     },
+     "surprised": {
+      "file": "m/face_11_surprised.webp",
+      "x": -124.62,
+      "y": -3.49,
+      "w": 251,
+      "h": 312,
+      "brow_ref": 30
+     }
+    }
+   },
+   "12": {
+    "file": "m/face_12.webp",
+    "x": -123.62,
+    "y": -3.49,
+    "w": 249,
+    "h": 314,
+    "adj": [
+     0.9565,
+     0.9133,
+     0.8962
+    ],
+    "chin": 302.5,
+    "skin": [
+     216.6,
+     175.9,
+     155.8
+    ],
+    "brow_ref": 49.7,
+    "expr": {
+     "happy": {
+      "file": "m/face_12_happy.webp",
+      "x": -123.62,
+      "y": -3.49,
+      "w": 249,
+      "h": 314,
+      "brow_ref": 49.7
+     },
+     "delighted": {
+      "file": "m/face_12_delighted.webp",
+      "x": -123.62,
+      "y": -3.49,
+      "w": 249,
+      "h": 314,
+      "brow_ref": 53.4
+     },
+     "angry": {
+      "file": "m/face_12_angry.webp",
+      "x": -123.62,
+      "y": -3.49,
+      "w": 249,
+      "h": 314,
+      "brow_ref": 45.7
+     },
+     "sad": {
+      "file": "m/face_12_sad.webp",
+      "x": -123.62,
+      "y": -3.49,
+      "w": 249,
+      "h": 314,
+      "brow_ref": 53.1
+     },
+     "afraid": {
+      "file": "m/face_12_afraid.webp",
+      "x": -123.62,
+      "y": -3.49,
+      "w": 249,
+      "h": 314,
+      "brow_ref": 46.6
+     },
+     "surprised": {
+      "file": "m/face_12_surprised.webp",
+      "x": -123.62,
+      "y": -3.49,
+      "w": 249,
+      "h": 314,
+      "brow_ref": 50.9
+     }
+    }
+   }
+  },
+  "hair": {
+   "1": {
+    "ref": 44.4,
+    "front": {
+     "file": "m/hair_1_front.webp",
+     "x": -149.62,
+     "y": -27.49,
+     "w": 297,
+     "h": 304
+    },
+    "back": {
+     "file": "m/hair_1_back.webp",
+     "x": -118.62,
+     "y": 118.51,
+     "w": 237,
+     "h": 164
+    },
+    "shade": {
+     "file": "m/hair_1_shade.webp",
+     "x": -114.62,
+     "y": 84.51,
+     "w": 228,
+     "h": 140
+    }
+   },
+   "2": {
+    "ref": 39.5,
+    "front": {
+     "file": "m/hair_2_front.webp",
+     "x": -120.62,
+     "y": -12.49,
+     "w": 244,
+     "h": 306
+    },
+    "back": {
+     "file": "m/hair_2_back.webp",
+     "x": -116.62,
+     "y": 109.51,
+     "w": 235,
+     "h": 184
+    },
+    "shade": {
+     "file": "m/hair_2_shade.webp",
+     "x": -110.62,
+     "y": 72.51,
+     "w": 228,
+     "h": 152
+    }
+   },
+   "3": {
+    "ref": 45.0,
+    "front": {
+     "file": "m/hair_3_front.webp",
+     "x": -114.62,
+     "y": -48.49,
+     "w": 225,
+     "h": 150
+    },
+    "shade": {
+     "file": "m/hair_3_shade.webp",
+     "x": -113.62,
+     "y": 66.51,
+     "w": 232,
+     "h": 159
+    }
+   },
+   "4": {
+    "ref": 62.3,
+    "front": {
+     "file": "m/hair_4_front.webp",
+     "x": -156.62,
+     "y": -4.49,
+     "w": 307,
+     "h": 566
+    },
+    "back": {
+     "file": "m/hair_4_back.webp",
+     "x": -123.62,
+     "y": 109.51,
+     "w": 249,
+     "h": 173
+    },
+    "shade": {
+     "file": "m/hair_4_shade.webp",
+     "x": -117.62,
+     "y": 53.51,
+     "w": 229,
+     "h": 171
+    }
+   },
+   "5": {
+    "ref": 46.4,
+    "front": {
+     "file": "m/hair_5_front.webp",
+     "x": -111.62,
+     "y": -1.49,
+     "w": 223,
+     "h": 191
+    },
+    "shade": {
+     "file": "m/hair_5_shade.webp",
+     "x": -101.62,
+     "y": -1.49,
+     "w": 200,
+     "h": 211
+    }
+   },
+   "6": {
+    "ref": 50.0,
+    "front": {
+     "file": "m/hair_6_front.webp",
+     "x": -148.62,
+     "y": -26.49,
+     "w": 288,
+     "h": 222
+    },
+    "back": {
+     "file": "m/hair_6_back.webp",
+     "x": -124.62,
+     "y": 109.51,
+     "w": 250,
+     "h": 95
+    },
+    "shade": {
+     "file": "m/hair_6_shade.webp",
+     "x": -116.62,
+     "y": 73.51,
+     "w": 241,
+     "h": 138
+    }
+   },
+   "7": {
+    "ref": 48.9,
+    "front": {
+     "file": "m/hair_7_front.webp",
+     "x": -130.62,
+     "y": -14.49,
+     "w": 253,
+     "h": 290
+    },
+    "back": {
+     "file": "m/hair_7_back.webp",
+     "x": -117.62,
+     "y": 109.51,
+     "w": 239,
+     "h": 173
+    },
+    "shade": {
+     "file": "m/hair_7_shade.webp",
+     "x": -108.62,
+     "y": 61.51,
+     "w": 222,
+     "h": 162
+    }
+   },
+   "8": {
+    "ref": 34.8,
+    "front": {
+     "file": "m/hair_8_front.webp",
+     "x": -143.62,
+     "y": -11.49,
+     "w": 283,
+     "h": 549
+    },
+    "back": {
+     "file": "m/hair_8_back.webp",
+     "x": -118.62,
+     "y": 109.51,
+     "w": 239,
+     "h": 173
+    },
+    "shade": {
+     "file": "m/hair_8_shade.webp",
+     "x": -103.62,
+     "y": 52.51,
+     "w": 207,
+     "h": 172
+    }
+   },
+   "9": {
+    "ref": 44.2,
+    "front": {
+     "file": "m/hair_9_front.webp",
+     "x": -114.62,
+     "y": -19.49,
+     "w": 225,
+     "h": 121
+    },
+    "shade": {
+     "file": "m/hair_9_shade.webp",
+     "x": -113.62,
+     "y": 66.51,
+     "w": 232,
+     "h": 159
+    }
+   },
+   "10": {
+    "ref": 46.8,
+    "front": {
+     "file": "m/hair_10_front.webp",
+     "x": -150.62,
+     "y": -19.49,
+     "w": 297,
+     "h": 309
+    },
+    "back": {
+     "file": "m/hair_10_back.webp",
+     "x": -135.62,
+     "y": 139.51,
+     "w": 262,
+     "h": 150
+    },
+    "shade": {
+     "file": "m/hair_10_shade.webp",
+     "x": -108.62,
+     "y": 98.51,
+     "w": 221,
+     "h": 126
+    }
+   },
+   "11": {
+    "ref": 110.5,
+    "front": {
+     "file": "m/hair_11_front.webp",
+     "x": -124.62,
+     "y": 24.51,
+     "w": 250,
+     "h": 136
+    }
+   },
+   "12": {
+    "ref": 43.4,
+    "front": {
+     "file": "m/hair_12_front.webp",
+     "x": -149.62,
+     "y": -12.49,
+     "w": 264,
+     "h": 570
+    },
+    "back": {
+     "file": "m/hair_12_back.webp",
+     "x": -117.62,
+     "y": 109.51,
+     "w": 236,
+     "h": 173
+    },
+    "shade": {
+     "file": "m/hair_12_shade.webp",
+     "x": -99.62,
+     "y": 55.51,
+     "w": 215,
+     "h": 164
+    }
+   }
+  }
+ },
+ "f": {
+  "bodies": {
+   "fighter": {
+    "file": "f/body_fighter.webp",
+    "w": 1152,
+    "h": 2040,
+    "cx": 581.2,
+    "top": 70.5,
+    "adj": 1.1331,
+    "skin": [
+     236.2,
+     197.6,
+     175.6
+    ],
+    "cloth_ref": 43.7
+   },
+   "scout": {
+    "file": "f/body_scout.webp",
+    "w": 1152,
+    "h": 2040,
+    "cx": 579.4,
+    "top": 64.5,
+    "adj": 1.14,
+    "skin": [
+     248.5,
+     210.9,
+     185.8
+    ],
+    "cloth_ref": 66.1
+   },
+   "guard": {
+    "file": "f/body_guard.webp",
+    "w": 1152,
+    "h": 2040,
+    "cx": 579.0,
+    "top": 78.0,
+    "adj": 1.14,
+    "skin": [
+     187.3,
+     146.8,
+     128.9
+    ],
+    "cloth_ref": 78.6
+   },
+   "mage": {
+    "file": "f/body_mage.webp",
+    "w": 1152,
+    "h": 2040,
+    "cx": 577.5,
+    "top": 66.0,
+    "adj": 1.0022,
+    "skin": [
+     230.5,
+     194.4,
+     175.4
+    ],
+    "cloth_ref": 61.5
+   },
+   "acolyte": {
+    "file": "f/body_acolyte.webp",
+    "w": 1152,
+    "h": 2040,
+    "cx": 580.5,
+    "top": 63.0,
+    "adj": 1.14,
+    "skin": [
+     234.8,
+     196.1,
+     171.0
+    ],
+    "cloth_ref": 118.9
+   },
+   "monk": {
+    "file": "f/body_monk.webp",
+    "w": 1152,
+    "h": 2040,
+    "cx": 576.0,
+    "top": 74.2,
+    "adj": 1.0678,
+    "skin": [
+     225.3,
+     193.3,
+     175.1
+    ],
+    "cloth_ref": 92.7
+   }
+  },
+  "faces": {
+   "1": {
+    "file": "f/face_1.webp",
+    "x": -115.03,
+    "y": -3.4,
+    "w": 231,
+    "h": 311,
+    "adj": [
+     0.9369,
+     0.8824,
+     0.88
+    ],
+    "chin": 299.3,
+    "skin": [
+     215.6,
+     177.6,
+     163.2
+    ],
+    "brow_ref": 68.9,
+    "expr": {
+     "happy": {
+      "file": "f/face_1_happy.webp",
+      "x": -115.03,
+      "y": -3.4,
+      "w": 231,
+      "h": 311,
+      "brow_ref": 68.9
+     },
+     "delighted": {
+      "file": "f/face_1_delighted.webp",
+      "x": -115.03,
+      "y": -3.4,
+      "w": 231,
+      "h": 311,
+      "brow_ref": 70.6
+     },
+     "angry": {
+      "file": "f/face_1_angry.webp",
+      "x": -115.03,
+      "y": -3.4,
+      "w": 231,
+      "h": 311,
+      "brow_ref": 58.6
+     },
+     "sad": {
+      "file": "f/face_1_sad.webp",
+      "x": -115.03,
+      "y": -3.4,
+      "w": 231,
+      "h": 311,
+      "brow_ref": 68.4
+     },
+     "afraid": {
+      "file": "f/face_1_afraid.webp",
+      "x": -115.03,
+      "y": -3.4,
+      "w": 231,
+      "h": 311,
+      "brow_ref": 73.9
+     },
+     "surprised": {
+      "file": "f/face_1_surprised.webp",
+      "x": -115.03,
+      "y": -3.4,
+      "w": 231,
+      "h": 311,
+      "brow_ref": 64.2
+     }
+    }
+   },
+   "2": {
+    "file": "f/face_2.webp",
+    "x": -117.03,
+    "y": -3.4,
+    "w": 235,
+    "h": 313,
+    "adj": [
+     0.946,
+     0.8941,
+     0.88
+    ],
+    "chin": 301.7,
+    "skin": [
+     217.1,
+     179.2,
+     162.6
+    ],
+    "brow_ref": 58.9,
+    "expr": {
+     "happy": {
+      "file": "f/face_2_happy.webp",
+      "x": -117.03,
+      "y": -3.4,
+      "w": 235,
+      "h": 313,
+      "brow_ref": 58.9
+     },
+     "delighted": {
+      "file": "f/face_2_delighted.webp",
+      "x": -117.03,
+      "y": -3.4,
+      "w": 235,
+      "h": 313,
+      "brow_ref": 64.2
+     },
+     "angry": {
+      "file": "f/face_2_angry.webp",
+      "x": -117.03,
+      "y": -3.4,
+      "w": 235,
+      "h": 313,
+      "brow_ref": 54.0
+     },
+     "sad": {
+      "file": "f/face_2_sad.webp",
+      "x": -117.03,
+      "y": -3.4,
+      "w": 235,
+      "h": 313,
+      "brow_ref": 67.7
+     },
+     "afraid": {
+      "file": "f/face_2_afraid.webp",
+      "x": -117.03,
+      "y": -3.4,
+      "w": 235,
+      "h": 313,
+      "brow_ref": 71.6
+     },
+     "surprised": {
+      "file": "f/face_2_surprised.webp",
+      "x": -117.03,
+      "y": -3.4,
+      "w": 235,
+      "h": 313,
+      "brow_ref": 64.5
+     }
+    }
+   },
+   "3": {
+    "file": "f/face_3.webp",
+    "x": -113.03,
+    "y": -3.4,
+    "w": 229,
+    "h": 312,
+    "adj": [
+     0.9457,
+     0.8912,
+     0.88
+    ],
+    "chin": 300.5,
+    "skin": [
+     216.6,
+     178.3,
+     162.3
+    ],
+    "brow_ref": 64.8,
+    "expr": {
+     "happy": {
+      "file": "f/face_3_happy.webp",
+      "x": -113.03,
+      "y": -3.4,
+      "w": 229,
+      "h": 312,
+      "brow_ref": 64.8
+     },
+     "delighted": {
+      "file": "f/face_3_delighted.webp",
+      "x": -113.03,
+      "y": -3.4,
+      "w": 229,
+      "h": 312,
+      "brow_ref": 70.4
+     },
+     "angry": {
+      "file": "f/face_3_angry.webp",
+      "x": -113.03,
+      "y": -3.4,
+      "w": 229,
+      "h": 312,
+      "brow_ref": 64.8
+     },
+     "sad": {
+      "file": "f/face_3_sad.webp",
+      "x": -113.03,
+      "y": -3.4,
+      "w": 229,
+      "h": 312,
+      "brow_ref": 67.1
+     },
+     "afraid": {
+      "file": "f/face_3_afraid.webp",
+      "x": -113.03,
+      "y": -3.4,
+      "w": 229,
+      "h": 312,
+      "brow_ref": 71.3
+     },
+     "surprised": {
+      "file": "f/face_3_surprised.webp",
+      "x": -113.03,
+      "y": -3.4,
+      "w": 229,
+      "h": 312,
+      "brow_ref": 69.3
+     }
+    }
+   },
+   "4": {
+    "file": "f/face_4.webp",
+    "x": -116.03,
+    "y": -3.4,
+    "w": 233,
+    "h": 313,
+    "adj": [
+     0.9444,
+     0.8873,
+     0.88
+    ],
+    "chin": 301.9,
+    "skin": [
+     214.7,
+     174.5,
+     158.6
+    ],
+    "brow_ref": 77.5,
+    "expr": {
+     "happy": {
+      "file": "f/face_4_happy.webp",
+      "x": -116.03,
+      "y": -3.4,
+      "w": 233,
+      "h": 313,
+      "brow_ref": 77.5
+     },
+     "delighted": {
+      "file": "f/face_4_delighted.webp",
+      "x": -116.03,
+      "y": -3.4,
+      "w": 233,
+      "h": 313,
+      "brow_ref": 80.6
+     },
+     "angry": {
+      "file": "f/face_4_angry.webp",
+      "x": -116.03,
+      "y": -3.4,
+      "w": 233,
+      "h": 313,
+      "brow_ref": 74.2
+     },
+     "sad": {
+      "file": "f/face_4_sad.webp",
+      "x": -116.03,
+      "y": -3.4,
+      "w": 233,
+      "h": 313,
+      "brow_ref": 76.7
+     },
+     "afraid": {
+      "file": "f/face_4_afraid.webp",
+      "x": -116.03,
+      "y": -3.4,
+      "w": 233,
+      "h": 313,
+      "brow_ref": 80.1
+     },
+     "surprised": {
+      "file": "f/face_4_surprised.webp",
+      "x": -116.03,
+      "y": -3.4,
+      "w": 233,
+      "h": 313,
+      "brow_ref": 75.0
+     }
+    }
+   },
+   "5": {
+    "file": "f/face_5.webp",
+    "x": -117.03,
+    "y": -3.4,
+    "w": 236,
+    "h": 312,
+    "adj": [
+     0.9205,
+     0.8802,
+     0.88
+    ],
+    "chin": 302.0,
+    "skin": [
+     218.3,
+     178.8,
+     164.9
+    ],
+    "brow_ref": 79.8,
+    "expr": {
+     "happy": {
+      "file": "f/face_5_happy.webp",
+      "x": -117.03,
+      "y": -3.4,
+      "w": 236,
+      "h": 312,
+      "brow_ref": 79.8
+     },
+     "delighted": {
+      "file": "f/face_5_delighted.webp",
+      "x": -117.03,
+      "y": -3.4,
+      "w": 236,
+      "h": 312,
+      "brow_ref": 81.1
+     },
+     "angry": {
+      "file": "f/face_5_angry.webp",
+      "x": -117.03,
+      "y": -3.4,
+      "w": 236,
+      "h": 312,
+      "brow_ref": 64.6
+     },
+     "sad": {
+      "file": "f/face_5_sad.webp",
+      "x": -117.03,
+      "y": -3.4,
+      "w": 236,
+      "h": 312,
+      "brow_ref": 74.4
+     },
+     "afraid": {
+      "file": "f/face_5_afraid.webp",
+      "x": -117.03,
+      "y": -3.4,
+      "w": 236,
+      "h": 312,
+      "brow_ref": 68.6
+     },
+     "surprised": {
+      "file": "f/face_5_surprised.webp",
+      "x": -117.03,
+      "y": -3.4,
+      "w": 236,
+      "h": 312,
+      "brow_ref": 30
+     }
+    }
+   },
+   "6": {
+    "file": "f/face_6.webp",
+    "x": -117.03,
+    "y": -3.4,
+    "w": 236,
+    "h": 319,
+    "adj": [
+     0.9236,
+     0.8851,
+     0.88
+    ],
+    "chin": 308.4,
+    "skin": [
+     218.2,
+     179.1,
+     163.8
+    ],
+    "brow_ref": 78.5,
+    "expr": {
+     "happy": {
+      "file": "f/face_6_happy.webp",
+      "x": -117.03,
+      "y": -3.4,
+      "w": 236,
+      "h": 319,
+      "brow_ref": 78.5
+     },
+     "delighted": {
+      "file": "f/face_6_delighted.webp",
+      "x": -117.03,
+      "y": -3.4,
+      "w": 236,
+      "h": 319,
+      "brow_ref": 83.2
+     },
+     "angry": {
+      "file": "f/face_6_angry.webp",
+      "x": -117.03,
+      "y": -3.4,
+      "w": 236,
+      "h": 319,
+      "brow_ref": 72.4
+     },
+     "sad": {
+      "file": "f/face_6_sad.webp",
+      "x": -117.03,
+      "y": -3.4,
+      "w": 236,
+      "h": 319,
+      "brow_ref": 79.7
+     },
+     "afraid": {
+      "file": "f/face_6_afraid.webp",
+      "x": -117.03,
+      "y": -3.4,
+      "w": 236,
+      "h": 319,
+      "brow_ref": 31.1
+     },
+     "surprised": {
+      "file": "f/face_6_surprised.webp",
+      "x": -117.03,
+      "y": -3.4,
+      "w": 236,
+      "h": 319,
+      "brow_ref": 30
+     }
+    }
+   },
+   "7": {
+    "file": "f/face_7.webp",
+    "x": -115.03,
+    "y": -3.4,
+    "w": 233,
+    "h": 313,
+    "adj": [
+     0.9206,
+     0.8809,
+     0.88
+    ],
+    "chin": 301.6,
+    "skin": [
+     215.8,
+     176.7,
+     162.8
+    ],
+    "brow_ref": 59.0,
+    "expr": {
+     "happy": {
+      "file": "f/face_7_happy.webp",
+      "x": -115.03,
+      "y": -3.4,
+      "w": 233,
+      "h": 313,
+      "brow_ref": 59.0
+     },
+     "delighted": {
+      "file": "f/face_7_delighted.webp",
+      "x": -115.03,
+      "y": -3.4,
+      "w": 233,
+      "h": 313,
+      "brow_ref": 72.6
+     },
+     "angry": {
+      "file": "f/face_7_angry.webp",
+      "x": -115.03,
+      "y": -3.4,
+      "w": 233,
+      "h": 313,
+      "brow_ref": 57.8
+     },
+     "sad": {
+      "file": "f/face_7_sad.webp",
+      "x": -115.03,
+      "y": -3.4,
+      "w": 233,
+      "h": 313,
+      "brow_ref": 74.2
+     },
+     "afraid": {
+      "file": "f/face_7_afraid.webp",
+      "x": -115.03,
+      "y": -3.4,
+      "w": 233,
+      "h": 313,
+      "brow_ref": 65.5
+     },
+     "surprised": {
+      "file": "f/face_7_surprised.webp",
+      "x": -115.03,
+      "y": -3.4,
+      "w": 233,
+      "h": 313,
+      "brow_ref": 46.6
+     }
+    }
+   },
+   "8": {
+    "file": "f/face_8.webp",
+    "x": -122.03,
+    "y": -3.4,
+    "w": 243,
+    "h": 307,
+    "adj": [
+     0.9909,
+     0.9421,
+     0.9149
+    ],
+    "chin": 295.8,
+    "skin": [
+     217.1,
+     178.2,
+     158.3
+    ],
+    "brow_ref": 62.9,
+    "expr": {
+     "happy": {
+      "file": "f/face_8_happy.webp",
+      "x": -122.03,
+      "y": -3.4,
+      "w": 243,
+      "h": 307,
+      "brow_ref": 62.9
+     },
+     "delighted": {
+      "file": "f/face_8_delighted.webp",
+      "x": -122.03,
+      "y": -3.4,
+      "w": 243,
+      "h": 307,
+      "brow_ref": 74.3
+     },
+     "angry": {
+      "file": "f/face_8_angry.webp",
+      "x": -122.03,
+      "y": -3.4,
+      "w": 243,
+      "h": 307,
+      "brow_ref": 67.8
+     },
+     "sad": {
+      "file": "f/face_8_sad.webp",
+      "x": -122.03,
+      "y": -3.4,
+      "w": 243,
+      "h": 307,
+      "brow_ref": 69.5
+     },
+     "afraid": {
+      "file": "f/face_8_afraid.webp",
+      "x": -122.03,
+      "y": -3.4,
+      "w": 243,
+      "h": 307,
+      "brow_ref": 65.0
+     },
+     "surprised": {
+      "file": "f/face_8_surprised.webp",
+      "x": -122.03,
+      "y": -3.4,
+      "w": 243,
+      "h": 307,
+      "brow_ref": 30
+     }
+    }
+   },
+   "9": {
+    "file": "f/face_9.webp",
+    "x": -115.03,
+    "y": -3.4,
+    "w": 231,
+    "h": 305,
+    "adj": [
+     0.9255,
+     0.8903,
+     0.88
+    ],
+    "chin": 294.9,
+    "skin": [
+     217.6,
+     178.6,
+     162.4
+    ],
+    "brow_ref": 72.7,
+    "expr": {
+     "happy": {
+      "file": "f/face_9_happy.webp",
+      "x": -115.03,
+      "y": -3.4,
+      "w": 231,
+      "h": 305,
+      "brow_ref": 72.7
+     },
+     "delighted": {
+      "file": "f/face_9_delighted.webp",
+      "x": -115.03,
+      "y": -3.4,
+      "w": 231,
+      "h": 305,
+      "brow_ref": 80.2
+     },
+     "angry": {
+      "file": "f/face_9_angry.webp",
+      "x": -115.03,
+      "y": -3.4,
+      "w": 231,
+      "h": 305,
+      "brow_ref": 65.1
+     },
+     "sad": {
+      "file": "f/face_9_sad.webp",
+      "x": -115.03,
+      "y": -3.4,
+      "w": 231,
+      "h": 305,
+      "brow_ref": 78.0
+     },
+     "afraid": {
+      "file": "f/face_9_afraid.webp",
+      "x": -115.03,
+      "y": -3.4,
+      "w": 231,
+      "h": 305,
+      "brow_ref": 72.4
+     },
+     "surprised": {
+      "file": "f/face_9_surprised.webp",
+      "x": -115.03,
+      "y": -3.4,
+      "w": 231,
+      "h": 305,
+      "brow_ref": 30
+     }
+    }
+   },
+   "10": {
+    "file": "f/face_10.webp",
+    "x": -118.03,
+    "y": -2.4,
+    "w": 240,
+    "h": 300,
+    "adj": [
+     0.9717,
+     0.9094,
+     0.88
+    ],
+    "chin": 289.3,
+    "skin": [
+     211.4,
+     168.2,
+     147.8
+    ],
+    "brow_ref": 70.5,
+    "expr": {
+     "happy": {
+      "file": "f/face_10_happy.webp",
+      "x": -118.03,
+      "y": -2.4,
+      "w": 240,
+      "h": 300,
+      "brow_ref": 70.5
+     },
+     "delighted": {
+      "file": "f/face_10_delighted.webp",
+      "x": -118.03,
+      "y": -2.4,
+      "w": 240,
+      "h": 300,
+      "brow_ref": 72.6
+     },
+     "angry": {
+      "file": "f/face_10_angry.webp",
+      "x": -118.03,
+      "y": -2.4,
+      "w": 240,
+      "h": 300,
+      "brow_ref": 56.1
+     },
+     "sad": {
+      "file": "f/face_10_sad.webp",
+      "x": -118.03,
+      "y": -2.4,
+      "w": 240,
+      "h": 300,
+      "brow_ref": 66.8
+     },
+     "afraid": {
+      "file": "f/face_10_afraid.webp",
+      "x": -118.03,
+      "y": -2.4,
+      "w": 240,
+      "h": 300,
+      "brow_ref": 69.4
+     },
+     "surprised": {
+      "file": "f/face_10_surprised.webp",
+      "x": -118.03,
+      "y": -2.4,
+      "w": 240,
+      "h": 300,
+      "brow_ref": 72.0
+     }
+    }
+   },
+   "11": {
+    "file": "f/face_11.webp",
+    "x": -121.03,
+    "y": -3.4,
+    "w": 240,
+    "h": 300,
+    "adj": [
+     0.9862,
+     0.9373,
+     0.9083
+    ],
+    "chin": 288.7,
+    "skin": [
+     212.5,
+     171.6,
+     151.4
+    ],
+    "brow_ref": 65.5,
+    "expr": {
+     "happy": {
+      "file": "f/face_11_happy.webp",
+      "x": -121.03,
+      "y": -3.4,
+      "w": 240,
+      "h": 300,
+      "brow_ref": 65.5
+     },
+     "delighted": {
+      "file": "f/face_11_delighted.webp",
+      "x": -121.03,
+      "y": -3.4,
+      "w": 240,
+      "h": 300,
+      "brow_ref": 73.9
+     },
+     "angry": {
+      "file": "f/face_11_angry.webp",
+      "x": -121.03,
+      "y": -3.4,
+      "w": 240,
+      "h": 300,
+      "brow_ref": 67.3
+     },
+     "sad": {
+      "file": "f/face_11_sad.webp",
+      "x": -121.03,
+      "y": -3.4,
+      "w": 240,
+      "h": 300,
+      "brow_ref": 70.3
+     },
+     "afraid": {
+      "file": "f/face_11_afraid.webp",
+      "x": -121.03,
+      "y": -3.4,
+      "w": 240,
+      "h": 300,
+      "brow_ref": 69.1
+     },
+     "surprised": {
+      "file": "f/face_11_surprised.webp",
+      "x": -121.03,
+      "y": -3.4,
+      "w": 240,
+      "h": 300,
+      "brow_ref": 30
+     }
+    }
+   },
+   "12": {
+    "file": "f/face_12.webp",
+    "x": -119.03,
+    "y": -3.4,
+    "w": 238,
+    "h": 297,
+    "adj": [
+     0.9847,
+     0.9253,
+     0.895
+    ],
+    "chin": 286.1,
+    "skin": [
+     215.4,
+     174.4,
+     154.2
+    ],
+    "brow_ref": 72.3,
+    "expr": {
+     "happy": {
+      "file": "f/face_12_happy.webp",
+      "x": -119.03,
+      "y": -3.4,
+      "w": 238,
+      "h": 297,
+      "brow_ref": 72.3
+     },
+     "delighted": {
+      "file": "f/face_12_delighted.webp",
+      "x": -119.03,
+      "y": -3.4,
+      "w": 238,
+      "h": 297,
+      "brow_ref": 78.9
+     },
+     "angry": {
+      "file": "f/face_12_angry.webp",
+      "x": -119.03,
+      "y": -3.4,
+      "w": 238,
+      "h": 297,
+      "brow_ref": 64.1
+     },
+     "sad": {
+      "file": "f/face_12_sad.webp",
+      "x": -119.03,
+      "y": -3.4,
+      "w": 238,
+      "h": 297,
+      "brow_ref": 71.4
+     },
+     "afraid": {
+      "file": "f/face_12_afraid.webp",
+      "x": -119.03,
+      "y": -3.4,
+      "w": 238,
+      "h": 297,
+      "brow_ref": 79.6
+     },
+     "surprised": {
+      "file": "f/face_12_surprised.webp",
+      "x": -119.03,
+      "y": -3.4,
+      "w": 238,
+      "h": 297,
+      "brow_ref": 30
+     }
+    }
+   }
+  },
+  "hair": {
+   "1": {
+    "ref": 48.5,
+    "front": {
+     "file": "f/hair_1_front.webp",
+     "x": -155.03,
+     "y": -14.4,
+     "w": 306,
+     "h": 328
+    },
+    "back": {
+     "file": "f/hair_1_back.webp",
+     "x": -114.03,
+     "y": 137.6,
+     "w": 225,
+     "h": 135
+    },
+    "shade": {
+     "file": "f/hair_1_shade.webp",
+     "x": -111.03,
+     "y": 89.6,
+     "w": 219,
+     "h": 138
+    }
+   },
+   "2": {
+    "ref": 37.2,
+    "front": {
+     "file": "f/hair_2_front.webp",
+     "x": -122.03,
+     "y": -43.4,
+     "w": 301,
+     "h": 376
+    },
+    "back": {
+     "file": "f/hair_2_back.webp",
+     "x": -113.03,
+     "y": 112.6,
+     "w": 292,
+     "h": 220
+    },
+    "shade": {
+     "file": "f/hair_2_shade.webp",
+     "x": -108.03,
+     "y": 66.6,
+     "w": 219,
+     "h": 161
+    }
+   },
+   "3": {
+    "ref": 44.6,
+    "front": {
+     "file": "f/hair_3_front.webp",
+     "x": -170.03,
+     "y": -8.4,
+     "w": 335,
+     "h": 360
+    },
+    "back": {
+     "file": "f/hair_3_back.webp",
+     "x": -106.03,
+     "y": 117.6,
+     "w": 215,
+     "h": 155
+    },
+    "shade": {
+     "file": "f/hair_3_shade.webp",
+     "x": -96.03,
+     "y": 75.6,
+     "w": 202,
+     "h": 153
+    }
+   },
+   "4": {
+    "ref": 54.0,
+    "front": {
+     "file": "f/hair_4_front.webp",
+     "x": -165.03,
+     "y": -1.4,
+     "w": 335,
+     "h": 481
+    },
+    "back": {
+     "file": "f/hair_4_back.webp",
+     "x": -106.03,
+     "y": 114.6,
+     "w": 190,
+     "h": 158
+    },
+    "shade": {
+     "file": "f/hair_4_shade.webp",
+     "x": -75.03,
+     "y": -0.4,
+     "w": 155,
+     "h": 229
+    }
+   },
+   "5": {
+    "ref": 57.2,
+    "front": {
+     "file": "f/hair_5_front.webp",
+     "x": -158.03,
+     "y": -18.4,
+     "w": 300,
+     "h": 316
+    },
+    "back": {
+     "file": "f/hair_5_back.webp",
+     "x": -127.03,
+     "y": 111.6,
+     "w": 246,
+     "h": 184
+    },
+    "shade": {
+     "file": "f/hair_5_shade.webp",
+     "x": -112.03,
+     "y": 79.6,
+     "w": 222,
+     "h": 148
+    }
+   },
+   "6": {
+    "ref": 38.2,
+    "front": {
+     "file": "f/hair_6_front.webp",
+     "x": -146.03,
+     "y": -16.4,
+     "w": 295,
+     "h": 509
+    },
+    "back": {
+     "file": "f/hair_6_back.webp",
+     "x": -111.03,
+     "y": 123.6,
+     "w": 218,
+     "h": 149
+    },
+    "shade": {
+     "file": "f/hair_6_shade.webp",
+     "x": -109.03,
+     "y": 63.6,
+     "w": 204,
+     "h": 165
+    }
+   },
+   "7": {
+    "ref": 54.5,
+    "front": {
+     "file": "f/hair_7_front.webp",
+     "x": -132.03,
+     "y": -4.4,
+     "w": 262,
+     "h": 268
+    },
+    "back": {
+     "file": "f/hair_7_back.webp",
+     "x": -113.03,
+     "y": 115.6,
+     "w": 229,
+     "h": 157
+    },
+    "shade": {
+     "file": "f/hair_7_shade.webp",
+     "x": -110.03,
+     "y": 40.6,
+     "w": 219,
+     "h": 188
+    }
+   },
+   "8": {
+    "ref": 38.1,
+    "front": {
+     "file": "f/hair_8_front.webp",
+     "x": -187.03,
+     "y": -21.4,
+     "w": 381,
+     "h": 333
+    },
+    "back": {
+     "file": "f/hair_8_back.webp",
+     "x": -106.03,
+     "y": 122.6,
+     "w": 212,
+     "h": 150
+    },
+    "shade": {
+     "file": "f/hair_8_shade.webp",
+     "x": -104.03,
+     "y": 69.6,
+     "w": 206,
+     "h": 158
+    }
+   },
+   "9": {
+    "ref": 40.6,
+    "front": {
+     "file": "f/hair_9_front.webp",
+     "x": -119.03,
+     "y": -14.4,
+     "w": 234,
+     "h": 568
+    },
+    "back": {
+     "file": "f/hair_9_back.webp",
+     "x": -120.03,
+     "y": 111.6,
+     "w": 238,
+     "h": 161
+    },
+    "shade": {
+     "file": "f/hair_9_shade.webp",
+     "x": -118.03,
+     "y": 48.6,
+     "w": 235,
+     "h": 180
+    }
+   },
+   "10": {
+    "ref": 40.3,
+    "front": {
+     "file": "f/hair_10_front.webp",
+     "x": -136.03,
+     "y": -19.4,
+     "w": 277,
+     "h": 306
+    },
+    "back": {
+     "file": "f/hair_10_back.webp",
+     "x": -118.03,
+     "y": 111.6,
+     "w": 259,
+     "h": 175
+    },
+    "shade": {
+     "file": "f/hair_10_shade.webp",
+     "x": -115.03,
+     "y": 56.6,
+     "w": 227,
+     "h": 172
+    }
+   },
+   "11": {
+    "ref": 45.0,
+    "front": {
+     "file": "f/hair_11_front.webp",
+     "x": -189.03,
+     "y": -21.4,
+     "w": 310,
+     "h": 355
+    },
+    "back": {
+     "file": "f/hair_11_back.webp",
+     "x": -104.03,
+     "y": 117.6,
+     "w": 217,
+     "h": 155
+    },
+    "shade": {
+     "file": "f/hair_11_shade.webp",
+     "x": -47.03,
+     "y": 31.6,
+     "w": 167,
+     "h": 198
+    }
+   },
+   "12": {
+    "ref": 47.4,
+    "front": {
+     "file": "f/hair_12_front.webp",
+     "x": -173.03,
+     "y": -39.4,
+     "w": 339,
+     "h": 368
+    },
+    "back": {
+     "file": "f/hair_12_back.webp",
+     "x": -116.03,
+     "y": 112.6,
+     "w": 231,
+     "h": 160
+    },
+    "shade": {
+     "file": "f/hair_12_shade.webp",
+     "x": -114.03,
+     "y": 79.6,
+     "w": 226,
+     "h": 149
+    }
+   }
+  }
+ },
+ "expressions": [
+  "neutral",
+  "happy",
+  "delighted",
+  "angry",
+  "sad",
+  "afraid",
+  "surprised"
+ ]
+}
