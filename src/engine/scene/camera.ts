@@ -18,7 +18,7 @@ export class BoardCamera {
   private closeCentre?: Tile;
   scale = 1;
 
-  constructor(state: BattleState) {
+  constructor(state: BattleState, private now = () => performance.now()) {
     const allies = state.units.filter(u => u.faction === "ally" && onBoard(u));
     if (allies.length) {
       const mean = (key: keyof Tile) => allies.reduce((sum, u) => sum + u[key], 0) / allies.length;
@@ -54,13 +54,13 @@ export class BoardCamera {
 
   private animate(draw: Animation["draw"]) {
     if (!this.scale || this.holding) return draw(1);
-    this.animation = { start: performance.now(), duration: 185 * this.scale, draw };
+    this.animation = { start: this.now(), duration: 185 * this.scale, draw };
   }
 
   tick() {
     if (!this.animation || this.holding) return false;
     const { start, duration, draw } = this.animation;
-    const t = Math.min(1, (performance.now() - start) / duration);
+    const t = Math.min(1, (this.now() - start) / duration);
     draw(1 - (1 - t) ** 3);
     if (t === 1) this.animation = undefined;
     return true;

@@ -1,3 +1,4 @@
+import { listenForHold, speedHold } from "./holdSpeed";
 import { BoardControls } from "./BoardControls";
 import { BoardCamera } from "../src/engine/scene/camera";
 import { canvasPoint, width, type Point } from "../src/engine/scene/projection";
@@ -19,7 +20,8 @@ type Props = {
   onTurn?: (delta: number) => void;
   ready?: (playback: PlaybackControl) => void;
   motion?: Motion;
-  skipPress?: (tile: Tile, time: number) => boolean;
+  paused?: boolean;
+  onSpeed?: (doubled: boolean) => void;
   reach?: boolean;
   state: BattleState | null;
   focus: UnitFocus;
@@ -27,7 +29,7 @@ type Props = {
   onDrag?: (next: BattleState) => void;
 };
 
-export default function BattleGrid({ state, focus, onTile, onDrag, reach, ready, motion, skipPress,
+export default function BattleGrid({ state, focus, onTile, onDrag, reach, ready, motion, paused, onSpeed,
   sprites, diamonds, cursor, onTurn }: Props) {
   const pointers = useRef(new Map<number, Point>());
   const [whole, setWhole] = useState(false);
@@ -42,6 +44,23 @@ export default function BattleGrid({ state, focus, onTile, onDrag, reach, ready,
   const danger = useMemo(() => state && reach ? enemyReach(state) : [], [state, reach]);
   const host = useRef<HTMLDivElement>(null);
   const battle = useRef<ReturnType<typeof createBattle> | null>(null);
+  const enemyTurn = useRef(false);
+  const hold = useMemo(() => speedHold(() => {
+    const board = battle.current?.scene.motion;
+    return !!board?.scale && (board.playing || enemyTurn.current);
+  }, doubled => {
+    battle.current?.scene.motion?.double(doubled);
+    onSpeed?.(doubled);
+  }), [onSpeed]);
+
+  useLayoutEffect(() => {
+    enemyTurn.current = state?.phase === "enemy" && !state.outcome;
+  }, [state]);
+
+  useLayoutEffect(() => {
+    if (!paused && onSpeed && motion !== "off") return listenForHold(hold, host.current!);
+  }, [hold, paused, onSpeed, motion]);
+
   const press = useRef<GridPress | null>(null);
   const dragged = useRef<Tile[] | null>(null);
   const selected = state?.units.find(u => u.id === state.selectedUnitId);
@@ -64,7 +83,7 @@ export default function BattleGrid({ state, focus, onTile, onDrag, reach, ready,
     const scene = battle.current?.scene;
     const grid = host.current;
     if (!scene || !grid || !diamonds || !state) return;
-    const controller = scene.controller = new BoardCamera(state);
+    const controller = scene.controller = new BoardCamera(state, () => scene.motion?.clock.at() ?? performance.now());
     const frame = grid.parentElement!;
     const resize = () => {
       if (!grid.clientWidth) return;
@@ -101,8 +120,10 @@ export default function BattleGrid({ state, focus, onTile, onDrag, reach, ready,
   function start(e: PointerEvent<HTMLDivElement>) {
     if (!state || (!e.isPrimary && !diamonds) || e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
+    const playing = onSpeed && !paused && e.isPrimary && hold.start(e.pointerId);
     if (diamonds) {
-      camera()?.hold(true);
+      // A stationary speed hold lets the camera follow the action until a slide begins.
+      if (!playing) camera()?.hold(true);
       pointers.current.set(e.pointerId, canvasPoint(e.currentTarget.getBoundingClientRect(), e));
       if (pointers.current.size > 1) {
         press.current = null;
@@ -112,9 +133,9 @@ export default function BattleGrid({ state, focus, onTile, onDrag, reach, ready,
     }
     const origin = tileAt(e.currentTarget, e);
     const outside = origin.column < 0 || origin.column >= GRID.columns || origin.row < 0 || origin.row >= GRID.rows;
-    const skipped = diamonds && outside ? true : skipPress?.(origin, e.timeStamp);
+    const skipped = playing || (diamonds && outside);
     const own = mover?.column === origin.column && mover.row === origin.row;
-    press.current = { skipped, origin, time: e.timeStamp, mover: own ? mover : undefined, route: null };
+    press.current = { skipped, origin, time: e.timeStamp, mover: own && !skipped ? mover : undefined, route: null };
   }
 
   function move(e: PointerEvent<HTMLDivElement>) {
@@ -127,6 +148,7 @@ export default function BattleGrid({ state, focus, onTile, onDrag, reach, ready,
       const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
       if (!other && press.current && distance(old, next) < 4 * width / box.width) return;
       press.current = null;
+      control.hold(true);
       const mid = (a: Point) => other ? { x: (other.x + a.x)/2, y: (other.y + a.y)/2 } : a;
       control.slide(mid(old), mid(next), other ? distance(next, other) / Math.max(1, distance(old, other)) : 1);
       pointers.current.set(e.pointerId, next);
@@ -145,6 +167,7 @@ export default function BattleGrid({ state, focus, onTile, onDrag, reach, ready,
   }
 
   function finish(e: PointerEvent<HTMLDivElement>, cancelled = false) {
+    hold.release(e.pointerId);
     if (pointers.current.delete(e.pointerId) && !pointers.current.size) {
       camera()?.hold(false);
       redraw();

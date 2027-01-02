@@ -29,7 +29,7 @@ test.each([
       const cast: Encounter["cast"] = [{ beast, leader: true }, mixed ? { class: "unit_fighter" } : { beast }];
       const s = prepareBattle({ ...pack, cast, difficulty }, "story", size, level)!.initialState!;
       const foes = s.units.filter(u => u.faction === "enemy");
-      expect(foes).toHaveLength(size + extra);
+      expect(foes).toHaveLength(difficulty === "easy" && level <= 2 ? Math.max(1, size - 1) : size + extra);
       foes.forEach((u, i) => {
         const rank = Math.max(1, Math.min(40, level + (i ? offset : leader)));
         expect([u.id,u.level]).toEqual(["enemy_" + (i+1),rank]);

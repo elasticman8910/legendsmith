@@ -11,7 +11,7 @@ import { focusSchema, loadRegistries } from "./registries";
 import { stackSchema, type Bag } from "./itemRegistry";
 import { beastsFor, withBeasts } from "./beastChoice";
 import { trainUnit } from "./standaloneParty";
-import { classWeapons, promotionsFor, promotionWeapon, qualifies, savedSteps } from "./promotions";
+import { classWeapons, promotionsFor, promotionWeapon, qualifies, savedSteps, weaponPath } from "./promotions";
 
 const levelSchema = z.int().min(1).max(40);
 const segmentSchema = z.strictObject({ from: levelSchema, focus: focusSchema });
@@ -70,8 +70,7 @@ export function memberChoices(member: FieldMember, fightLevel: number) {
   const given = member.weapon ?? origin?.weapon;
   const starting = promotionWeapon(ref, undefined, given);
   const held = setup.weapon && canStartWith(ref, setup.weapon) ? setup.weapon : starting.id;
-  const fallback = paths.find(p => !p.hybrid && classWeapons(ref, p).includes(held))
-    ?? paths.find(p => classWeapons(ref, p).includes(held));
+  const fallback = weaponPath(ref, held, paths);
   const path = saved ?? (progress || setup.promotion === null ? undefined : fallback);
   const focus = progress?.growth.at(-1)?.focus ?? setup.focus ?? path?.needs.stats.map(n => n.stat) ?? entry.focus!;
   const training = progress?.growth ?? focus;

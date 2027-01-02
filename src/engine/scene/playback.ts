@@ -15,6 +15,8 @@ export function motionScale(mode: Motion, reduced: boolean) {
 }
 
 export interface PlaybackControl {
+  readonly playing?: boolean;
+  pauseBetweenActions?(act: () => void): () => void;
   done: Promise<void>;
   skip(): boolean;
   scale: number;

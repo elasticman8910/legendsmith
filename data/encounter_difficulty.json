@@ -2,7 +2,7 @@
   "limit": 20,
   "fleeBelow": 0.25,
   "bands": {
-    "easy":      { "extra": 0, "offset": -2 },
+    "easy":      { "extra": 0, "offset": -2, "fewerAtFloor": 1 },
     "even":      { "extra": 0, "offset":  0 },
     "hard":      { "extra": 1, "offset": -1 },
     "horde":     { "extra": 3, "offset": -4 },

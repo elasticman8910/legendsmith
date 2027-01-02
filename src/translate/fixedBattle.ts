@@ -9,7 +9,7 @@ import { placeBeasts } from "../engine/core/beasts";
 import { equipItems } from "../engine/core/carriedItems";
 import { beasts, beastBuild, startingStealth, withBeasts } from "./beastChoice";
 import { candidates, enemyTraining, equipCompanion, fieldStats, trainUnit } from "./standaloneParty";
-import { classWeapons, promotionFor, selectedPromotion } from "./promotions";
+import { classWeapons, promotionFor, selectedPromotion, weaponPath } from "./promotions";
 import { loadRegistries, wildKind } from "./registries";
 import type { BattleConfig } from "./battleConfig";
 import type { Bag } from "./itemRegistry";
@@ -34,9 +34,10 @@ type Opponent = z.infer<typeof opponent>;
 
 function path(u: Opponent) {
   const ref = u.roster_ref;
+  if (u.promotion === undefined) return u.weapon ? weaponPath(ref, u.weapon)?.key ?? ref : ref;
   const pure = promotionFor(ref)!;
   return u.promotion === ref + ":" + promotionFor(pure.base)!.name.toLowerCase()
-    ? ref : u.promotion ?? ref;
+    ? ref : u.promotion;
 }
 
 function training(u: Opponent, level: number) {

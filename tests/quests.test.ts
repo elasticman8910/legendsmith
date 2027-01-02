@@ -59,7 +59,7 @@ test.each(quests)("$id fields every size at its floor, 5, 10, 13, 20 and 40", as
       expect(JSON.stringify(screen)).not.toMatch(/Highwayman|Footpad|Night Stalker|Kitchen Hand|enemy_1/);
     }
     const enemies = q.fight.ambush ? (await revealQuest(input)).units : state.units.filter(u => u.faction === "enemy");
-    expect(enemies).toHaveLength(fitCast(q.fight,size).length);
+    expect(enemies).toHaveLength(fitCast(q.fight,size,level).length);
     expect(enemies.some(u => request.characters.some(c => c.name === u.name))).toBe(false);
     if (q.named) expect(enemies[0].name).toBe(q.named);
     if (q.guest) {

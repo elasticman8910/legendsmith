@@ -75,6 +75,7 @@ export default function BattlePlay({ questReturn, title, storyId, talk, descript
   const [menuOpen, setPaused] = useState(false);
   const [endCount, setEndCount] = useState(0);
   const paused = menuOpen || endCount > 0;
+  const [doubled, setDoubled] = useState(false);
   const [playback, ready] = useState<PlaybackControl | null>(null);
   const speech = useBattleTalk(state, talk, playback);
   const blocked = paused || speech.active;
@@ -188,17 +189,6 @@ export default function BattlePlay({ questReturn, title, storyId, talk, descript
     previousTap.current = null;
     if (next !== state) apply(next);
   }
-  // Both inputs consume a playback skip, except taps completing a move gesture.
-  function skipPress(tile: Tile, time: number) {
-    if (!playback?.skip()) return false;
-    if (cursor) point(tile);
-    const target = approach || (action?.beforeMove && action.kind !== "area") ? focused : null;
-    if (target && target.column === tile.column && target.row === tile.row) return false;
-    if (selected?.hasMoved && !aiming && selected.column === tile.column && selected.row === tile.row &&
-        isDoubleTap(previousTap.current, { ...tile, time }, DOUBLE_TAP_MS)) return false;
-    previousTap.current = null;
-    return true;
-  }
   function onTile(column: number, row: number, time: number) {
     if (cursor) point({ column, row });
     if (warning || sheet || ask || state?.phase !== "ally" || state.outcome) return;
@@ -303,6 +293,7 @@ export default function BattlePlay({ questReturn, title, storyId, talk, descript
         )}
       </header>
       <div className="battle-stage">
+        {doubled && <span className="speed-mark">2x</span>}
         {speech.line && <div className={"battle-speech" + (speech.line.text.length > 90 ? " long" : "")}>
           <button className="skip-talk" onClick={speech.skip}>Skip talk</button>
           <DialogueBox storyId={storyId!} line={speech.line} onNext={speech.next} more />
@@ -310,7 +301,7 @@ export default function BattlePlay({ questReturn, title, storyId, talk, descript
         <div className="grid-frame" inert={speech.active}>
           <BattleGrid sprites={settings.sprites.enabled} diamonds={view.diamonds} cursor={speech.active ? null : cursor} onTurn={view.rotate}
             reach={showReach(settings.reach.enabled, state, aiming && !direction)} state={state} focus={speech.line ? { kind: "speaker", id: speech.line.speaker } : focus} ready={ready}
-            motion={settings.motion} skipPress={skipPress} onTile={onTile}
+            motion={settings.motion} paused={blocked} onSpeed={setDoubled} onTile={onTile}
             onDrag={warning || blocked || finished || aiming || sheet || focus?.kind === "wait" ? undefined : onDrag} />
           {cursor && !speech.active && !view.diamonds && <Cursor tile={cursor} />}
           {gameOver && <GameOver returnToCamp={questReturn && result?.ok ? () => questReturn(result.summary) : undefined} unit={dead} storyHref={storyHref} retry={retry} />}
@@ -330,7 +321,7 @@ export default function BattlePlay({ questReturn, title, storyId, talk, descript
         </div>
         {cursor && !speech.active && <DirectionPad turn={view.turn} diamonds={view.diamonds} cursor={cursor} point={point} paused={paused}
           select={time => {
-            if (!skipPress(cursor, time)) onTile(cursor.column, cursor.row, time);
+            if (!playback?.playing) onTile(cursor.column, cursor.row, time);
           }} />}
         {state && (
           <section inert={speech.active} className={view.diamonds && result ? "turn-panel battle-result" : "turn-panel"}>

@@ -29,10 +29,10 @@ test.each([
   ["easy",0,-2,-2], ["even",0,0,0], ["hard",1,-1,-1], ["horde",3,-4,-4],
   ["mini-boss",0,0,2], ["boss",0,-1,4],
 ] as const)("%s uses story size and clamps each level", (difficulty, extra, offset, leader) => {
-  for (const size of [1,3,4,8]) for (const level of [1,10,40]) {
+  for (const size of [1,3,4,8]) for (const level of [1,2,3,10,40]) {
     const source = buildEncounter({ ...fight, difficulty }, level, size, "test");
     const units = scaledBattle(source, level, size)!.units.filter(u => u.faction === "enemy");
-    expect(units).toHaveLength(size + extra);
+    expect(units).toHaveLength(difficulty === "easy" && level <= 2 ? Math.max(1, size - 1) : size + extra);
     units.forEach((unit,i) => expect(unit.level).toBe(Math.max(1,Math.min(40,level + (i ? offset : leader)))));
   }
 });
@@ -236,4 +236,23 @@ test("can only address reachable fighters, including optional members", () => {
   const result = buildEncounter(fight,10,3,"road",extras);
   expect(result.config.units.map(u=>u.id)).not.toContain("slot_1");
   expect(result.cast[1].id).toBe("enemy_2");
+});
+
+test("Easy fits before the shift, retaining named opponents and the leader through the summary", () => {
+  const [leader, raider] = fight.cast;
+  const named = { ...raider, character: "second" };
+  const encounter = { ...fight, difficulty: "easy" as const, cast: [raider, named, leader] };
+  const instruction = { ...next, level: 1, encounter };
+  for (const shift of [-2, 0, 2]) {
+    const card = prepareStoryScreen(story, instruction, shift);
+    const s = prepareStoryBattle(story, instruction, false, shift).initialState;
+    const enemies = s.units.filter(u => u.faction === "enemy");
+    expect(enemies.map(u => u.id)).toEqual(["second","watch"]);
+    expect(enemies.map(u => u.level)).toEqual([1,1].map(n => Math.max(1,n+shift)));
+    expect(card.initialState!.units.filter(u => u.faction === "enemy")).toEqual(enemies);
+    const result = summarizeBattle(endPhase(endPhase({ ...s, turn:2 })));
+    if (!result.ok || result.summary.schema_version !== "1.4") throw Error("Missing roster");
+    expect(result.summary.units.filter(u => u.faction === "enemy").map(u => u.id)).toEqual(["second","watch"]);
+  }
+  expect(buildEncounter(encounter,2,2,"test").cast.map(u => u.id)).toEqual(["watch"]);
 });
