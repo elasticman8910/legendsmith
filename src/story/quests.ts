@@ -1,3 +1,4 @@
+import { balance, goldLost, questGold } from "./trade";
 import { closeRoad, roadFight } from "./road";
 import { travel } from "./trips";
 import { daysBetween, placesSchema } from "./places";
@@ -237,11 +238,13 @@ export function settleQuest(story: Story, save: SavedStory, pool: Notice[], id: 
     ...(save.after && { before: true as const }), lineup, down, dead, ...telling, ...options, scene_id: save.scene_id, choices: save.choices.length, battles: save.battles.length,
   };
   const { resting, paid } = recovery(save, lineup, dead, down, result, awards);
-  const next = { ...closeRoad(save, !!road), gear, day: save.day + 1, updated_at: now, bag, notes, party: survivors(save.party,dead),
+  const change = done ? questGold(q, offer.level) : -goldLost(save, down.length + dead.length, offer.size);
+  const gold = balance(save.gold, change);
+  const next = { ...closeRoad(save, !!road), gold, gear, day: save.day + 1, updated_at: now, bag, notes, party: survivors(save.party,dead),
     setups: save.setups.filter(s => !dead.includes(s.character)),
     progress: save.progress.filter(p => !dead.includes(p.character)).map(p => paid.find(r => r.before === p)?.after ?? p),
     resting,
     quest_log: [...save.quest_log,log], quests: dusk(save.quests,done && !road ? id : undefined) };
   next.quests = fillBoard(next,save.quests.chapter,pool,story);
-  return { next, reset, results: { title: q.title, outcome: result.outcome, paid, fallen, found, piece, quest: true } };
+  return { next, reset, results: { gold: gold - save.gold, title: q.title, outcome: result.outcome, paid, fallen, found, piece, quest: true } };
 }

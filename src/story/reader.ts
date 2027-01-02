@@ -1,3 +1,4 @@
+import { balance, storyGold } from "./trade";
 import { available, recovery, type BattleReport } from "./telling";
 import { rewards, recordOptions, type BattleOptions } from "./progress";
 import { changeParty, defaultLineup, mandatory, survivors, unitId, validLineup } from "./party";
@@ -83,6 +84,7 @@ export function continueBattle(
     .map(row => paid.find(r => r.before === row)?.after ?? row);
   const next = enterStoryScene(story, {
     ...save, progress, party, notes, bag, setups, resting,
+    gold: outcome === "victory" ? balance(save.gold, storyGold(battle)) : save.gold,
     scene_id: destination(battle[outcome], { down, dead }), line_index: 0, updated_at: now,
     battles: [...save.battles, record],
   }, currentScene(story, save).chapter, save.scene_id);

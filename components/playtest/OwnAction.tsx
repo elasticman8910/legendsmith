@@ -1,3 +1,4 @@
+import { QuestPool } from "../camp/QuestPool";
 import { useContext, useLayoutEffect, useRef, useState } from "react";
 import { appendAction, cleanAction } from "../../src/story/playtest";
 import { choose } from "../../src/story/reader";
@@ -8,6 +9,7 @@ import { ReplacePlaytest } from "./PlaytestSession";
 import { check } from "./session";
 
 export default function OwnAction({ children }: { children: React.ReactNode }) {
+  const pool = useContext(QuestPool);
   const { progress } = useStory();
   const replace = useContext(ReplacePlaytest);
   const [writing, setWriting] = useState(false);
@@ -48,7 +50,7 @@ export default function OwnAction({ children }: { children: React.ReactNode }) {
       const save = choose(checked.story, progress, action.id, new Date().toISOString());
       await saveStory(save);
       // Storage can fail quietly. Only reload the session once the new choice is durable.
-      const stored = await loadStory(checked.story);
+      const stored = await loadStory(checked.story, pool, false);
       if (stored?.scene_id !== action.id) {
         writePlaytestStory(raw);
         throw Error();

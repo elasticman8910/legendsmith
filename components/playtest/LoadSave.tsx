@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { QuestPool } from "../camp/QuestPool";
+import { useContext, useEffect, useRef, useState } from "react";
 import { parseSaveText } from "../../src/story/playtestJump";
 import type { SavedStory, Story } from "../../src/story/schema";
 import { checkStorySave } from "../../src/story/storage";
@@ -8,6 +9,7 @@ export default function LoadSave({ story, close, replace }: {
   close: () => void;
   replace: (save: SavedStory) => Promise<boolean>;
 }) {
+  const pool = useContext(QuestPool);
   const dialog = useRef<HTMLDialogElement>(null);
   const [text, setText] = useState("");
   const [hint, setHint] = useState("");
@@ -29,7 +31,7 @@ export default function LoadSave({ story, close, replace }: {
 
   async function load() {
     setHint("");
-    const save = checkStorySave(story, parseSaveText(text));
+    const save = checkStorySave(story, parseSaveText(text), undefined, pool, false);
     if (!save) {
       setError("Not loaded. This save does not fit the current playtest story.");
       return;

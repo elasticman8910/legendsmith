@@ -202,7 +202,7 @@ export function turnText(story: Story, save: SavedStory, openEnds: string[]) {
   const turn = {
     mode: save.mode, storyteller: save.storyteller,
     requests: save.requests.map(({ chapter, scene_id, text }) => ({ chapter, scene: scene_id, text })),
-    day: save.day, story_mode: save.story_mode, resting: save.resting, days_rested: save.rest_days.length,
+    day: save.day, gold: save.gold, story_mode: save.story_mode, resting: save.resting, days_rested: save.rest_days.length,
     quests: save.quest_log.slice(-5).reverse().map(({title,outcome,day,down,dead,told,wounded,words,enemy_shift,xp,piece}) => ({ piece: pieces.get(piece ?? "")?.name, title,outcome,day,down,dead,told,wounded,words,enemy_shift,xp })),
     expected_level: expectedLevel(story, save),
     waiting_for: save.scene_id,
